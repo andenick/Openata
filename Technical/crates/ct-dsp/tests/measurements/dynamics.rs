@@ -19,7 +19,10 @@ fn envelope_times_and_levels() {
             e.tick(1.0);
         }
         let down = time_ms(sr, || e.tick(0.0) <= 0.368);
-        assert!((up - 10.0).abs() < 0.2 && (down - 100.0).abs() < 1.0, "{up} {down}");
+        assert!(
+            (up - 10.0).abs() < 0.2 && (down - 100.0).abs() < 1.0,
+            "{up} {down}"
+        );
         let mut e = EnvelopeFollower::new(Detector::Rms);
         e.prepare(sr);
         e.set_times(20.0, 20.0);
@@ -34,7 +37,13 @@ fn envelope_times_and_levels() {
 #[test]
 fn static_curves() {
     let g = GainComputer::new(-20.0, 4.0, 6.0);
-    for (level, want) in [(-40.0, 0.0), (-23.0, 0.0), (-20.0, -0.5625), (-17.0, -2.25), (0.0, -15.0)] {
+    for (level, want) in [
+        (-40.0, 0.0),
+        (-23.0, 0.0),
+        (-20.0, -0.5625),
+        (-17.0, -2.25),
+        (0.0, -15.0),
+    ] {
         assert!((g.compress_db(level) - want).abs() < 1e-4);
     }
     // The curve has no kinks: slope changes by less than 0.01 per 0.01 dB step.
@@ -98,10 +107,25 @@ fn ballistics() {
         assert!(long > 4.0 * short, "{short} {long}");
         // Opto: half recovers in 40..90 ms, the rest takes at least twice as long after a long burst.
         let half = recover(Release::Opto, 1.0, 0.5);
-        let (a, b) = (recover(Release::Opto, 1.0, 0.1), recover(Release::Opto, 10.0, 0.1));
-        show(&format!("opto 50 % recovery at {sr}"), half as f64, "40..90 ms");
-        show(&format!("opto 90 % recovery after 1 s at {sr}"), a as f64, "ms");
-        show(&format!("opto 90 % recovery after 10 s at {sr}"), b as f64, "ms, at least double");
+        let (a, b) = (
+            recover(Release::Opto, 1.0, 0.1),
+            recover(Release::Opto, 10.0, 0.1),
+        );
+        show(
+            &format!("opto 50 % recovery at {sr}"),
+            half as f64,
+            "40..90 ms",
+        );
+        show(
+            &format!("opto 90 % recovery after 1 s at {sr}"),
+            a as f64,
+            "ms",
+        );
+        show(
+            &format!("opto 90 % recovery after 10 s at {sr}"),
+            b as f64,
+            "ms, at least double",
+        );
         assert!((40.0..90.0).contains(&half) && b > 2.0 * a);
     }
 }
@@ -115,7 +139,11 @@ fn true_peak_16x(x: &[f32]) -> f32 {
             (-half + 1..=half)
                 .map(|k| {
                     let t = k as f64 - f;
-                    let s = if t.abs() < 1e-9 { 1.0 } else { (std::f64::consts::PI * t).sin() / (std::f64::consts::PI * t) };
+                    let s = if t.abs() < 1e-9 {
+                        1.0
+                    } else {
+                        (std::f64::consts::PI * t).sin() / (std::f64::consts::PI * t)
+                    };
                     s * (0.5 + 0.5 * (std::f64::consts::PI * t / (half as f64 + 1.0)).cos())
                 })
                 .collect()
@@ -124,7 +152,11 @@ fn true_peak_16x(x: &[f32]) -> f32 {
     let mut m = 0.0f64;
     for i in half as usize..x.len() - half as usize {
         for t in &taps {
-            let v: f64 = t.iter().enumerate().map(|(j, c)| c * x[i + 1 + j - half as usize] as f64).sum();
+            let v: f64 = t
+                .iter()
+                .enumerate()
+                .map(|(j, c)| c * x[i + 1 + j - half as usize] as f64)
+                .sum();
             m = m.max(v.abs());
         }
     }
@@ -143,7 +175,9 @@ fn limiter_never_exceeds_the_ceiling() {
                 for i in (0..n).step_by(777) {
                     spikes[i] = 8.0;
                 }
-                let square: Vec<f32> = (0..n).map(|i| if (i / 37) % 2 == 0 { 4.0 } else { -4.0 }).collect();
+                let square: Vec<f32> = (0..n)
+                    .map(|i| if (i / 37) % 2 == 0 { 4.0 } else { -4.0 })
+                    .collect();
                 // White noise reaches Nyquist, where interpolators disagree; real material stops at 20 kHz.
                 let mut band = noise.clone();
                 let mut cut = ct_dsp::filter::Biquad::new();
@@ -153,7 +187,13 @@ fn limiter_never_exceeds_the_ceiling() {
                     band.iter_mut().for_each(|v| *v = cut.tick(*v));
                 }
                 let tone = sine(sr / 4.0 + 1.0, sr, n, 4.0);
-                for (name, x) in [("white noise", noise), ("noise below 0.4 fs", band), ("spikes", spikes), ("square", square), ("fs/4", tone)] {
+                for (name, x) in [
+                    ("white noise", noise),
+                    ("noise below 0.4 fs", band),
+                    ("spikes", spikes),
+                    ("square", square),
+                    ("fs/4", tone),
+                ] {
                     let mut l = Limiter::new();
                     l.prepare(sr, lookahead);
                     l.set_ceiling_db(-1.0);
@@ -164,7 +204,11 @@ fn limiter_never_exceeds_the_ceiling() {
                     assert!(peak(&y) <= c, "{name} {sr} {lookahead} {tp}: {}", peak(&y));
                     if tp && sr == 48000.0 {
                         let over = lin_to_db(true_peak_16x(&y[..60000])) + 1.0;
-                        show(&format!("limiter true peak over ceiling, {name}, {lookahead} ms"), over as f64, "dB on a 16x meter");
+                        show(
+                            &format!("limiter true peak over ceiling, {name}, {lookahead} ms"),
+                            over as f64,
+                            "dB on a 16x meter",
+                        );
                         if name != "white noise" {
                             worst_tp = worst_tp.max(over);
                         }
@@ -174,7 +218,11 @@ fn limiter_never_exceeds_the_ceiling() {
             }
         }
     }
-    show("limiter worst true-peak overshoot except white noise", worst_tp as f64, "< 0.1 dB");
+    show(
+        "limiter worst true-peak overshoot except white noise",
+        worst_tp as f64,
+        "< 0.1 dB",
+    );
     assert!(worst_tp < 0.1);
 }
 
@@ -187,7 +235,10 @@ fn limiter_is_transparent_below_threshold_and_latency_is_exact() {
             let x = white_noise(20000, 0.5, 4);
             let y: Vec<f32> = x.iter().map(|&v| l.tick(v, v).1).collect();
             let d = l.latency();
-            assert!(y[d..].iter().zip(&x).all(|(a, b)| a == b), "not transparent at {sr}");
+            assert!(
+                y[d..].iter().zip(&x).all(|(a, b)| a == b),
+                "not transparent at {sr}"
+            );
         }
     }
 }
@@ -206,9 +257,15 @@ fn gate_hysteresis_and_hold() {
         }
         lin_to_db(v)
     };
-    assert!((run(-35.0, 500.0) + 60.0).abs() < 0.1, "below threshold stays shut");
+    assert!(
+        (run(-35.0, 500.0) + 60.0).abs() < 0.1,
+        "below threshold stays shut"
+    );
     assert!(run(-29.0, 5.0) > -0.1, "opens quickly");
-    assert!(run(-35.0, 1000.0) > -0.1, "stays open inside the hysteresis");
+    assert!(
+        run(-35.0, 1000.0) > -0.1,
+        "stays open inside the hysteresis"
+    );
     assert!(run(-80.0, 90.0) > -0.1, "holds");
     assert!(run(-80.0, 1000.0) < -59.0, "then closes");
 }
@@ -230,26 +287,59 @@ fn transient_detector() {
         let top = |v: &[Transient]| v.iter().map(|t| t.attack_db).fold(0.0, f32::max);
         assert!(top(&loud) > 12.0 && (top(&loud) - top(&quiet)).abs() < 1.5);
         assert_eq!(loud.iter().filter(|t| t.onset).count(), 1);
-        assert!(loud[sr as usize / 4..].iter().map(|t| t.sustain_db).fold(0.0, f32::max) > 3.0);
+        assert!(
+            loud[sr as usize / 4..]
+                .iter()
+                .map(|t| t.sustain_db)
+                .fold(0.0, f32::max)
+                > 3.0
+        );
         // A steady low tone must not modulate the gain.
         let mut t = TransientDetector::new();
         t.prepare(sr);
-        let y: Vec<f32> =
-            sine(100.0, sr, sr as usize * 2, 0.5).iter().map(|&x| t.tick(x).attack_db).collect();
+        let y: Vec<f32> = sine(100.0, sr, sr as usize * 2, 0.5)
+            .iter()
+            .map(|&x| t.tick(x).attack_db)
+            .collect();
         let tail = &y[sr as usize..];
-        let ripple = tail.iter().fold(0.0f32, |a, &v| a.max(v)) - tail.iter().fold(99.0f32, |a, &v| a.min(v));
-        show(&format!("transient ripple on steady 100 Hz at {sr}"), ripple as f64, "< 0.3 dB");
+        let ripple = tail.iter().fold(0.0f32, |a, &v| a.max(v))
+            - tail.iter().fold(99.0f32, |a, &v| a.min(v));
+        show(
+            &format!("transient ripple on steady 100 Hz at {sr}"),
+            ripple as f64,
+            "< 0.3 dB",
+        );
         assert!(ripple < 0.3);
     }
 }
 
 #[test]
 fn dynamics_survive_torture() {
-    torture("follower", 1.1, || EnvelopeFollower::new(Detector::Rms), |e, x| e.tick(x));
+    torture(
+        "follower",
+        1.1,
+        || EnvelopeFollower::new(Detector::Rms),
+        |e, x| e.tick(x),
+    );
     torture("limiter", 1.0, Limiter::new, |l, x| l.tick(x * 100.0, x).0);
     torture("gate", 1.0, Gate::new, |g, x| g.tick(x));
-    torture("transient", 25.0, TransientDetector::new, |t, x| t.tick(x).attack_db);
-    for release in [Release::Fixed { ms: 0.0 }, Release::Auto { ms: 50.0 }, Release::Opto] {
-        torture("compressor", 1.0, || { let mut c = Compressor::new(Detector::Peak); c.set_times(0.0, release); c }, |c, x| c.tick(x));
+    torture("transient", 25.0, TransientDetector::new, |t, x| {
+        t.tick(x).attack_db
+    });
+    for release in [
+        Release::Fixed { ms: 0.0 },
+        Release::Auto { ms: 50.0 },
+        Release::Opto,
+    ] {
+        torture(
+            "compressor",
+            1.0,
+            || {
+                let mut c = Compressor::new(Detector::Peak);
+                c.set_times(0.0, release);
+                c
+            },
+            |c, x| c.tick(x),
+        );
     }
 }

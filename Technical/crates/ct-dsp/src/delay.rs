@@ -33,11 +33,17 @@ impl DelayLine {
     /// Creates a line able to delay by `max_samples`.
     pub fn with_capacity(max_samples: usize) -> Self {
         let n = (max_samples + 4).next_power_of_two();
-        Self { buf: vec![0.0; n], mask: n - 1, pos: 0, max: max_samples }
+        Self {
+            buf: vec![0.0; n],
+            mask: n - 1,
+            pos: 0,
+            max: max_samples,
+        }
     }
     /// Allocates for delays up to `max_ms`.
     pub fn prepare(&mut self, sample_rate: f32, max_ms: f32) {
-        *self = Self::with_capacity((sample_rate as f64 * max_ms as f64 * 0.001).ceil() as usize + 1);
+        *self =
+            Self::with_capacity((sample_rate as f64 * max_ms as f64 * 0.001).ceil() as usize + 1);
     }
     /// Clears the contents.
     pub fn reset(&mut self) {

@@ -58,7 +58,7 @@ def picture(previews):
     with tempfile.TemporaryDirectory() as tmp:
         page = Path(tmp) / "sheet.html"
         page.write_text('<meta charset="utf-8"><body style="margin:16px;background:#fff">' + "".join(f'<div style="margin-bottom:16px">{s.read_text()}</div>' for s in svgs))
-        subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", "--disable-background-networking", "--disable-component-update", "--hide-scrollbars", f"--user-data-dir={tmp}/profile", "--force-device-scale-factor=2",
+        subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", "--disable-background-networking", "--disable-component-update", "--host-resolver-rules=MAP * ~NOTFOUND", "--hide-scrollbars", f"--user-data-dir={tmp}/profile", "--force-device-scale-factor=2",
                         f"--window-size=960,{int(sum(heights) + 20 * len(heights) + 40)}", f"--screenshot={previews / 'all.png'}", page.as_uri()], capture_output=True, timeout=60)
 
 

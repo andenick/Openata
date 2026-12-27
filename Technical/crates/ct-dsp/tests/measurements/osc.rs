@@ -21,7 +21,11 @@ fn alias_floor_of_classic_waves() {
                 o.set_freq(f);
                 o.set_pulse_width(0.37);
                 let a = alias_floor_db(&run(&mut o, N), f, sr, 20000.0);
-                show(&format!("{wave:?} {f} Hz alias at {sr}"), a as f64, "< -100 dB");
+                show(
+                    &format!("{wave:?} {f} Hz alias at {sr}"),
+                    a as f64,
+                    "< -100 dB",
+                );
                 assert!(a < -100.0, "{wave:?} {f} {sr}: {a}");
             }
         }
@@ -36,9 +40,18 @@ fn saw_harmonics_are_flat() {
         o.set_freq(500.3);
         let x = run(&mut o, N);
         let worst = (1..=31)
-            .map(|h| db(goertzel(&x, 500.3 * h as f32, sr) as f64 * h as f64 * std::f64::consts::PI / 2.0))
+            .map(|h| {
+                db(
+                    goertzel(&x, 500.3 * h as f32, sr) as f64 * h as f64 * std::f64::consts::PI
+                        / 2.0,
+                )
+            })
             .fold(0.0f64, |a, d| if d.abs() > a.abs() { d } else { a });
-        show(&format!("saw harmonic error to 15.5 kHz at {sr}"), worst, "±0.5 dB");
+        show(
+            &format!("saw harmonic error to 15.5 kHz at {sr}"),
+            worst,
+            "±0.5 dB",
+        );
         assert!(worst.abs() < 0.5);
     }
 }
@@ -106,7 +119,11 @@ fn through_zero_fm_stays_bounded_and_symmetric() {
         let mut r = ct_dsp::util::Rng::new(4);
         let x: Vec<f32> = (0..200_000)
             .map(|i| {
-                let m = if i < 100_000 { r.bipolar() * 24000.0 } else { 3000.0 * (i as f32 * 0.05).sin() };
+                let m = if i < 100_000 {
+                    r.bipolar() * 24000.0
+                } else {
+                    3000.0 * (i as f32 * 0.05).sin()
+                };
                 o.set_freq(m);
                 o.set_pulse_width(r.uniform());
                 o.tick_sync((r.uniform() < 0.1).then(|| r.uniform()))
@@ -133,7 +150,11 @@ fn wavetable_alias_level_and_morph() {
             o.set_position(2.0 / 3.0); // saw
             let x: Vec<f32> = (0..N).map(|_| o.tick(&table)).collect();
             let a = alias_floor_db(&x, f, sr, 20000.0);
-            show(&format!("wavetable saw {f} alias at {sr}"), a as f64, "< -80 dB");
+            show(
+                &format!("wavetable saw {f} alias at {sr}"),
+                a as f64,
+                "< -80 dB",
+            );
             assert!(a < -80.0, "{f} {sr} {a}");
             let h1 = goertzel(&x, f, sr);
             assert!((h1 - 2.0 / std::f32::consts::PI).abs() < 2e-3, "{h1}");
@@ -150,10 +171,13 @@ fn wavetable_alias_level_and_morph() {
 
 #[test]
 fn wavetable_from_cycle_round_trips() {
-    let cycle: Vec<f32> =
-        (0..600).map(|i| (i as f32 / 600.0 * std::f32::consts::TAU).sin().powi(3)).collect();
+    let cycle: Vec<f32> = (0..600)
+        .map(|i| (i as f32 / 600.0 * std::f32::consts::TAU).sin().powi(3))
+        .collect();
     let mut t = Wavetable::from_cycles(std::slice::from_ref(&cycle));
-    let err = (0..600).map(|i| (t.sample(0, i as f32 / 600.0) - cycle[i]).abs()).fold(0.0, f32::max);
+    let err = (0..600)
+        .map(|i| (t.sample(0, i as f32 / 600.0) - cycle[i]).abs())
+        .fold(0.0, f32::max);
     show("wavetable cycle reconstruction error", err as f64, "< 1e-5");
     assert!(err < 1e-5);
     t.normalize(0.5);
@@ -202,7 +226,13 @@ fn supersaw_is_centred_and_detuned() {
 #[test]
 fn lfo_rate_shapes_and_sync() {
     for sr in RATES {
-        for shape in [LfoShape::Sine, LfoShape::Triangle, LfoShape::SawUp, LfoShape::SawDown, LfoShape::Square] {
+        for shape in [
+            LfoShape::Sine,
+            LfoShape::Triangle,
+            LfoShape::SawUp,
+            LfoShape::SawDown,
+            LfoShape::Square,
+        ] {
             let mut l = Lfo::new(1);
             l.prepare(sr);
             l.set_shape(shape);
@@ -218,7 +248,10 @@ fn lfo_rate_shapes_and_sync() {
     l.set_shape(LfoShape::SmoothRandom);
     l.set_rate(5.0);
     let x: Vec<f32> = (0..480_000).map(|_| l.tick()).collect();
-    let step = x.windows(2).map(|w| (w[1] - w[0]).abs()).fold(0.0, f32::max);
+    let step = x
+        .windows(2)
+        .map(|w| (w[1] - w[0]).abs())
+        .fold(0.0, f32::max);
     assert!(step < 4.0 * 5.0 / 48000.0, "smooth random jumps by {step}");
     // An eighth note at 120 bpm is a quarter of a second.
     assert!((division_seconds(11, 120.0) - 0.25).abs() < 1e-6);
@@ -240,6 +273,10 @@ fn poly_blep_is_the_cheap_option() {
         })
         .collect();
     let a = alias_floor_db(&x, f, sr, 20000.0);
-    show("two-point polyBLEP saw alias, 1013 Hz", a as f64, "about -40 dB");
+    show(
+        "two-point polyBLEP saw alias, 1013 Hz",
+        a as f64,
+        "about -40 dB",
+    );
     assert!((-45.0..-37.0).contains(&a));
 }

@@ -60,7 +60,9 @@ fn main() {
         for factor in [2, 4, 8] {
             let mut o = Oversampler::new();
             o.prepare(SR, factor, phase);
-            time(&format!("Oversampler {factor}x {phase:?}"), |x| o.tick(x, |v| v));
+            time(&format!("Oversampler {factor}x {phase:?}"), |x| {
+                o.tick(x, |v| v)
+            });
         }
     }
     let mut m = ModDelay::new(1);
@@ -94,7 +96,12 @@ fn main() {
     time("Yin (average)", |x| y.push(x) as i32 as f32);
     let mut g = GrainEngine::new(1);
     g.prepare(SR, 2.0);
-    g.params = GrainParams { size_s: 0.2, density_hz: 160.0, spray_s: 0.5, ..Default::default() };
+    g.params = GrainParams {
+        size_s: 0.2,
+        density_hz: 160.0,
+        spray_s: 0.5,
+        ..Default::default()
+    };
     time("GrainEngine, 32 grains", |x| g.tick(x, x).0);
     let mut k = KarplusString::new(1);
     k.pluck(1.0, 0.2, 0.5);

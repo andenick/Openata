@@ -126,7 +126,11 @@ impl Yin {
     #[inline]
     pub fn push(&mut self, x: f32) -> bool {
         self.ring[self.pos] = crate::util::flush32(x);
-        self.pos = if self.pos + 1 == self.ring.len() { 0 } else { self.pos + 1 };
+        self.pos = if self.pos + 1 == self.ring.len() {
+            0
+        } else {
+            self.pos + 1
+        };
         self.filled = (self.filled + 1).min(self.ring.len());
         self.count += 1;
         if self.count >= self.hop && self.filled == self.ring.len() {
@@ -153,15 +157,21 @@ impl Yin {
         self.b[..total].copy_from_slice(&self.frame);
         self.b[total..].fill(0.0);
         let len = self.fwd.get_scratch_len();
-        let _ = self.fwd.process_with_scratch(&mut self.a, &mut self.fa, &mut self.scratch[..len]);
-        let _ = self.fwd.process_with_scratch(&mut self.b, &mut self.fb, &mut self.scratch[..len]);
+        let _ = self
+            .fwd
+            .process_with_scratch(&mut self.a, &mut self.fa, &mut self.scratch[..len]);
+        let _ = self
+            .fwd
+            .process_with_scratch(&mut self.b, &mut self.fb, &mut self.scratch[..len]);
         for (x, y) in self.fa.iter_mut().zip(&self.fb) {
             *x = x.conj() * y;
         }
         self.fa[0].im = 0.0;
         self.fa[n / 2].im = 0.0;
         let len = self.inv.get_scratch_len();
-        let _ = self.inv.process_with_scratch(&mut self.fa, &mut self.a, &mut self.scratch[..len]);
+        let _ = self
+            .inv
+            .process_with_scratch(&mut self.fa, &mut self.a, &mut self.scratch[..len]);
         // d(t) = energy(0) + energy(t) - 2·corr(t), with a running energy.
         let e0: f64 = self.frame[..w].iter().map(|&v| v as f64 * v as f64).sum();
         let (mut et, mut sum) = (e0, 0.0f64);
@@ -171,7 +181,11 @@ impl Yin {
             self.diff[t] = d as f32;
             if t > 0 {
                 sum += d;
-                self.norm[t] = if sum > 0.0 { (d * t as f64 / sum) as f32 } else { 1.0 };
+                self.norm[t] = if sum > 0.0 {
+                    (d * t as f64 / sum) as f32
+                } else {
+                    1.0
+                };
             }
             let (out, new) = (self.frame[t] as f64, self.frame[t + w] as f64);
             et += new * new - out * out;
@@ -206,7 +220,10 @@ impl Yin {
             period = self.vertex(c) / m as f32;
             m *= 2;
         }
-        Some(PitchEstimate { hz: self.sr / period, clarity: (1.0 - self.norm[t]).clamp(0.0, 1.0) })
+        Some(PitchEstimate {
+            hz: self.sr / period,
+            clarity: (1.0 - self.norm[t]).clamp(0.0, 1.0),
+        })
     }
     /// Position of the parabola through a minimum of the difference function and its neighbours.
     fn vertex(&self, t: usize) -> f32 {
@@ -306,7 +323,11 @@ impl GrainShifter {
         let len = (self.fade as usize).max(16);
         let step = (len / 48).max(1); // compare about 48 points
         let score = |jump: usize| -> f32 {
-            let at = if later { base + jump } else { base.saturating_sub(jump).max(1) };
+            let at = if later {
+                base + jump
+            } else {
+                base.saturating_sub(jump).max(1)
+            };
             let (mut dot, mut e) = (0.0f32, 1e-9f32);
             let mut i = 0;
             while i < len {
@@ -343,10 +364,18 @@ impl GrainShifter {
         let j = fine.1.max(2);
         let (a, b, c) = (score(j - 1), score(j), score(j + 1));
         let den = a - 2.0 * b + c;
-        let frac = if den < 0.0 { (0.5 * (a - c) / den).clamp(-0.5, 0.5) } else { 0.0 };
+        let frac = if den < 0.0 {
+            (0.5 * (a - c) / den).clamp(-0.5, 0.5)
+        } else {
+            0.0
+        };
         let jump = j as f32 + frac;
         self.old = self.head;
-        self.head = if later { self.head + jump } else { (self.head - jump).max(1.0) };
+        self.head = if later {
+            self.head + jump
+        } else {
+            (self.head - jump).max(1.0)
+        };
         self.mix = 0.0;
     }
 }
@@ -369,7 +398,14 @@ pub struct FreqShifter {
 impl FreqShifter {
     /// Creates a shifter at 48 kHz with zero shift.
     pub fn new() -> Self {
-        let mut f = Self { a: Vec::new(), b: Vec::new(), delay: 0.0, phase: 0.0, inc: 0.0, sr: 48000.0 };
+        let mut f = Self {
+            a: Vec::new(),
+            b: Vec::new(),
+            delay: 0.0,
+            phase: 0.0,
+            inc: 0.0,
+            sr: 48000.0,
+        };
         f.prepare(48000.0);
         f
     }
@@ -378,15 +414,29 @@ impl FreqShifter {
         let hz = self.inc * self.sr;
         self.sr = sample_rate as f64;
         self.inc = hz / self.sr;
-        let n = if sample_rate < 60_000.0 { 18 } else if sample_rate < 120_000.0 { 20 } else { 22 };
+        let n = if sample_rate < 60_000.0 {
+            18
+        } else if sample_rate < 120_000.0 {
+            20
+        } else {
+            22
+        };
         let c = halfband_allpass(n, 20.0 / self.sr);
         self.a = c.iter().step_by(2).map(|&c| (c, [0.0; 4])).collect();
-        self.b = c.iter().skip(1).step_by(2).map(|&c| (c, [0.0; 4])).collect();
+        self.b = c
+            .iter()
+            .skip(1)
+            .step_by(2)
+            .map(|&c| (c, [0.0; 4]))
+            .collect();
         self.reset();
     }
     /// Clears state.
     pub fn reset(&mut self) {
-        self.a.iter_mut().chain(&mut self.b).for_each(|s| s.1 = [0.0; 4]);
+        self.a
+            .iter_mut()
+            .chain(&mut self.b)
+            .for_each(|s| s.1 = [0.0; 4]);
         self.delay = 0.0;
         self.phase = 0.0;
     }
@@ -436,7 +486,12 @@ pub struct Drift {
 impl Drift {
     /// Creates a drift source.
     pub fn new(seed: u64) -> Self {
-        let mut d = Self { rng: Rng::new(seed), y: [0.0; 2], coef: 0.0, gain: 0.0 };
+        let mut d = Self {
+            rng: Rng::new(seed),
+            y: [0.0; 2],
+            coef: 0.0,
+            gain: 0.0,
+        };
         d.prepare(48000.0, 1.0);
         d
     }

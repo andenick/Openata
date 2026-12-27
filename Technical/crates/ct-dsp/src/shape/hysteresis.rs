@@ -74,8 +74,14 @@ fn advance(m0: f64, h0: f64, h1: f64, c: f64) -> f64 {
 impl Hysteresis {
     /// Creates a model with 0 dB drive and half width.
     pub fn new() -> Self {
-        let mut t =
-            Self { drive: 3.0, c: 0.5, makeup: 1.0, key: (f32::NAN, f32::NAN), h: 0.0, m: 0.0 };
+        let mut t = Self {
+            drive: 3.0,
+            c: 0.5,
+            makeup: 1.0,
+            key: (f32::NAN, f32::NAN),
+            h: 0.0,
+            m: 0.0,
+        };
         t.set(0.0, 0.5);
         t
     }
@@ -95,7 +101,8 @@ impl Hysteresis {
             return;
         }
         self.key = (drive_db, width);
-        self.drive = 3.0 * (drive_db.clamp(-40.0, 40.0) as f64 / 20.0 * std::f64::consts::LN_10).exp();
+        self.drive =
+            3.0 * (drive_db.clamp(-40.0, 40.0) as f64 / 20.0 * std::f64::consts::LN_10).exp();
         self.c = 1.0 - 0.9 * width.clamp(0.0, 1.0) as f64;
         // Trace two loops of a -12 dBFS sine and compare the fundamental of the second.
         let (mut h, mut m, mut re, mut im) = (0.0, 0.0, 0.0, 0.0);

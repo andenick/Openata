@@ -121,7 +121,9 @@ impl GrainEngine {
         self.spawn(0.0);
     }
     fn spawn(&mut self, late: f32) {
-        let Some(slot) = self.grains.iter().position(|g| !g.active) else { return };
+        let Some(slot) = self.grains.iter().position(|g| !g.active) else {
+            return;
+        };
         let p = self.params;
         let size = (p.size_s.clamp(0.001, 2.0) * self.sr).min(self.buf.len() as f32 * 0.5);
         let mut rate = p.pitch.clamp(0.05, 8.0);

@@ -13,7 +13,11 @@ pub struct Vowel {
 }
 
 const fn v(name: &'static str, freq: [f32; 3], level_db: [f32; 3]) -> Vowel {
-    Vowel { name, freq, level_db }
+    Vowel {
+        name,
+        freq,
+        level_db,
+    }
 }
 
 /// Average male vowel formants measured by G. Peterson and H. Barney, "Control Methods Used in a
@@ -43,7 +47,10 @@ pub struct FormantBank {
 impl FormantBank {
     /// Creates a bank set to "ah" at 48 kHz.
     pub fn new() -> Self {
-        let mut f = Self { bands: std::array::from_fn(|_| Svf::new()), gain: [0.0; 5] };
+        let mut f = Self {
+            bands: std::array::from_fn(|_| Svf::new()),
+            gain: [0.0; 5],
+        };
         f.set(4.0, 1.0, 1.0);
         f
     }
@@ -80,7 +87,11 @@ impl FormantBank {
     /// Processes one sample.
     #[inline]
     pub fn tick(&mut self, x: f32) -> f32 {
-        self.bands.iter_mut().zip(&self.gain).map(|(b, g)| b.tick(x) * g).sum()
+        self.bands
+            .iter_mut()
+            .zip(&self.gain)
+            .map(|(b, g)| b.tick(x) * g)
+            .sum()
     }
     /// Linear gain at `freq`.
     pub fn magnitude_at(&self, freq: f32) -> f32 {

@@ -35,7 +35,7 @@ export class Canvas {
   arc(x, y, r, a, b) { const p = t => `${this.n(x + r * Math.cos(t))} ${this.n(y + r * Math.sin(t))}`; if (b - a >= 2 * Math.PI - 1e-6) return this.ellipse(x - r, y - r, 2 * r, 2 * r); this.d += `${this.d ? 'L' : 'M'}${p(a)}A${this.n(r)} ${this.n(r)} 0 ${b - a > Math.PI ? 1 : 0} 1 ${p(b)}` }
   fill() { this.svg.push(`<path d="${this.d}" fill="${this.c}" fill-opacity="${this.a}"/>`); this.d = '' }
   stroke() { this.svg.push(`<path d="${this.d}" fill="none" stroke="${this.c}" stroke-opacity="${this.a}" stroke-width="${this.lw}" stroke-linejoin="round"/>`); this.d = '' }
-  text_measure(t) { return [String(t).length * this.fs * 0.54, this.fs * 1.2] }
+  text_measure(t) { let w = 0; for (const c of String(t)) w += /[0-9]/.test(c) ? 0.62 : /[mwMW%]/.test(c) ? 0.86 : /[A-Z]/.test(c) ? 0.68 : /[ .,:;ijltfr1|\/]/.test(c) ? 0.31 : 0.57; return [w * this.fs, this.fs * 1.2] }
   show_text(t) { this.svg.push(`<text x="${this.n(this.p[0])}" y="${this.n(this.p[1])}" font-size="${this.fs}" fill="${this.c}" fill-opacity="${this.a}">${String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>`); this.d = '' }
 }
 

@@ -69,7 +69,11 @@ impl Shaper for HardClip {
     }
     #[inline]
     fn ad(&self, x: f64) -> f64 {
-        if x.abs() <= 1.0 { 0.5 * x * x } else { x.abs() - 0.5 }
+        if x.abs() <= 1.0 {
+            0.5 * x * x
+        } else {
+            x.abs() - 0.5
+        }
     }
 }
 
@@ -89,7 +93,11 @@ impl Tube {
     pub fn new(bias: f32) -> Self {
         let bias = bias.clamp(-1.5, 1.5) as f64;
         let offset = bias.tanh();
-        Self { bias, offset, gain: 1.0 / (1.0 - offset * offset) }
+        Self {
+            bias,
+            offset,
+            gain: 1.0 / (1.0 - offset * offset),
+        }
     }
 }
 
@@ -132,7 +140,11 @@ impl Shaper for TriangleFold {
     #[inline]
     fn ad(&self, x: f64) -> f64 {
         let t = (x + 1.0).rem_euclid(4.0);
-        if t < 2.0 { t * (0.5 * t - 1.0) } else { (t - 2.0) * (2.0 - 0.5 * t) }
+        if t < 2.0 {
+            t * (0.5 * t - 1.0)
+        } else {
+            (t - 2.0) * (2.0 - 0.5 * t)
+        }
     }
 }
 
@@ -153,7 +165,11 @@ impl<S: Shaper> Adaa1<S> {
     /// Wraps a curve. No sample rate is needed.
     pub fn new(shape: S) -> Self {
         let ad1 = shape.ad(0.0);
-        Self { shape, x1: 0.0, ad1 }
+        Self {
+            shape,
+            x1: 0.0,
+            ad1,
+        }
     }
     /// Clears state.
     pub fn reset(&mut self) {
@@ -171,7 +187,11 @@ impl<S: Shaper> Adaa1<S> {
         let x = flush(x as f64).clamp(-1e6, 1e6);
         let ad = self.shape.ad(x);
         let d = x - self.x1;
-        let y = if d.abs() < 1e-4 { self.shape.f(0.5 * (x + self.x1)) } else { (ad - self.ad1) / d };
+        let y = if d.abs() < 1e-4 {
+            self.shape.f(0.5 * (x + self.x1))
+        } else {
+            (ad - self.ad1) / d
+        };
         self.x1 = x;
         self.ad1 = ad;
         y as f32
@@ -231,7 +251,11 @@ impl Bitcrush {
     pub fn tick(&mut self, x: f32) -> f32 {
         if self.phase >= 1.0 {
             self.phase -= 1.0;
-            let d = if self.dither { self.rng.uniform() - self.rng.uniform() } else { 0.0 };
+            let d = if self.dither {
+                self.rng.uniform() - self.rng.uniform()
+            } else {
+                0.0
+            };
             self.held = (x * self.steps + d).round() / self.steps;
         }
         self.phase += self.inc;

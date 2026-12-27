@@ -12,7 +12,9 @@ type C32 = Complex<f32>;
 
 /// Periodic Hann window.
 fn hann(n: usize) -> Vec<f32> {
-    (0..n).map(|i| 0.5 - 0.5 * sin_turns(i as f32 / n as f32 + 0.25)).collect()
+    (0..n)
+        .map(|i| 0.5 - 0.5 * sin_turns(i as f32 / n as f32 + 0.25))
+        .collect()
 }
 
 struct Fft {
@@ -26,11 +28,17 @@ impl Fft {
         let mut p = RealFftPlanner::new();
         let (fwd, inv) = (p.plan_fft_forward(n), p.plan_fft_inverse(n));
         let len = fwd.get_scratch_len().max(inv.get_scratch_len());
-        Self { fwd, inv, scratch: vec![C32::default(); len] }
+        Self {
+            fwd,
+            inv,
+            scratch: vec![C32::default(); len],
+        }
     }
     fn forward(&mut self, x: &mut [f32], out: &mut [C32]) {
         let n = self.fwd.get_scratch_len();
-        let _ = self.fwd.process_with_scratch(x, out, &mut self.scratch[..n]);
+        let _ = self
+            .fwd
+            .process_with_scratch(x, out, &mut self.scratch[..n]);
     }
     /// Unscaled inverse; forces the DC and Nyquist bins to be real, as they must be.
     fn inverse(&mut self, spec: &mut [C32], out: &mut [f32]) {
@@ -38,7 +46,9 @@ impl Fft {
         spec[0].im = 0.0;
         spec[last].im = 0.0;
         let n = self.inv.get_scratch_len();
-        let _ = self.inv.process_with_scratch(spec, out, &mut self.scratch[..n]);
+        let _ = self
+            .inv
+            .process_with_scratch(spec, out, &mut self.scratch[..n]);
     }
 }
 
@@ -104,7 +114,16 @@ impl Core {
         // Square-root Hann twice makes one Hann, whose overlapped copies sum to overlap / 2.
         let window: Vec<f32> = hann(n).iter().map(|w| w.max(0.0).sqrt()).collect();
         let scale = 2.0 / (overlap as f32 * n as f32);
-        Self { sr: sample_rate, n, hop, pos: 0, count: 0, window, scale, fft: Fft::new(n) }
+        Self {
+            sr: sample_rate,
+            n,
+            hop,
+            pos: 0,
+            count: 0,
+            window,
+            scale,
+            fft: Fft::new(n),
+        }
     }
     /// Advances one sample; true when a frame is due.
     #[inline]
@@ -471,7 +490,11 @@ impl<const C: usize> PhaseVocoder<C> {
                 end += 1;
             }
             let loud = (0..C).fold(0, |a, c| {
-                if self.ch[c].spec[k].norm_sqr() > self.ch[a].spec[k].norm_sqr() { c } else { a }
+                if self.ch[c].spec[k].norm_sqr() > self.ch[a].spec[k].norm_sqr() {
+                    c
+                } else {
+                    a
+                }
             });
             let measured = (self.ch[loud].spec[k] * self.ch[loud].last[k].conj()).arg();
             // Bin k advances by k·interval/n turns between frames; the measurement refines that.
@@ -520,7 +543,10 @@ impl SpectralFreeze {
             drift: 0.05,
             rng: Rng::new(seed),
         };
-        let mut f = Self { stft: Stft::new(), state };
+        let mut f = Self {
+            stft: Stft::new(),
+            state,
+        };
         f.prepare(48000.0, 4096);
         f
     }

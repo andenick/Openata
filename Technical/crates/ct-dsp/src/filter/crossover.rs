@@ -16,7 +16,11 @@ pub struct LinkwitzRiley4 {
 impl LinkwitzRiley4 {
     /// Creates a 1 kHz crossover at 48 kHz.
     pub fn new() -> Self {
-        let mut c = Self { first: Svf::new(), low: Svf::new(), high: Svf::new() };
+        let mut c = Self {
+            first: Svf::new(),
+            low: Svf::new(),
+            high: Svf::new(),
+        };
         c.set_freq(1000.0);
         c
     }
@@ -46,7 +50,10 @@ impl LinkwitzRiley4 {
     }
     /// Gains `(low, high)` at `freq`.
     pub fn magnitude_at(&self, freq: f32) -> (f32, f32) {
-        (self.low.magnitude_at(freq).powi(2), self.high.magnitude_at(freq).powi(2))
+        (
+            self.low.magnitude_at(freq).powi(2),
+            self.high.magnitude_at(freq).powi(2),
+        )
     }
 }
 
@@ -75,7 +82,10 @@ impl Crossover {
     /// Sets the sample rate and the split frequencies (n frequencies give n + 1 bands).
     pub fn prepare(&mut self, sample_rate: f32, freqs: &[f32]) {
         self.split.iter_mut().for_each(|s| s.prepare(sample_rate));
-        self.align.iter_mut().flatten().for_each(|s| s.prepare(sample_rate));
+        self.align
+            .iter_mut()
+            .flatten()
+            .for_each(|s| s.prepare(sample_rate));
         self.set_freqs(freqs);
     }
     /// Clears state.
@@ -150,8 +160,15 @@ pub struct TiltEq {
 impl TiltEq {
     /// Creates a flat filter with a 1 kHz pivot at 48 kHz.
     pub fn new() -> Self {
-        let mut t =
-            Self { sr: 48000.0, pivot: 1000.0, tilt_db: 0.0, pole: 0.0, lo: 1.0, hi: 1.0, s: 0.0 };
+        let mut t = Self {
+            sr: 48000.0,
+            pivot: 1000.0,
+            tilt_db: 0.0,
+            pole: 0.0,
+            lo: 1.0,
+            hi: 1.0,
+            s: 0.0,
+        };
         t.set(1000.0, 0.0);
         t
     }

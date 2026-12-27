@@ -51,7 +51,18 @@ fn multitap_and_mod_delay() {
     for sr in RATES {
         let mut m = MultiTap::new();
         m.prepare(sr, 100.0);
-        m.set_taps(&[Tap { time_ms: 10.0, gain: 1.0, pan: -1.0 }, Tap { time_ms: 20.0, gain: 0.5, pan: 1.0 }]);
+        m.set_taps(&[
+            Tap {
+                time_ms: 10.0,
+                gain: 1.0,
+                pan: -1.0,
+            },
+            Tap {
+                time_ms: 20.0,
+                gain: 0.5,
+                pan: 1.0,
+            },
+        ]);
         m.reset();
         let y: Vec<(f32, f32)> = impulse(8192).iter().map(|&x| m.tick(x)).collect();
         let (a, b) = ((0.01 * sr) as usize, (0.02 * sr) as usize);
@@ -62,11 +73,19 @@ fn multitap_and_mod_delay() {
         d.set(10.0, 0.0, 1.0, 0.5);
         d.reset();
         let y: Vec<f32> = impulse(8192).iter().map(|&x| d.tick(x)).collect();
-        assert!((y[a] - 1.0).abs() < 1e-3 && (y[2 * a] - 0.5).abs() < 2e-3, "{} {}", y[a], y[2 * a]);
+        assert!(
+            (y[a] - 1.0).abs() < 1e-3 && (y[2 * a] - 0.5).abs() < 2e-3,
+            "{} {}",
+            y[a],
+            y[2 * a]
+        );
         // Vibrato depth: ±1 ms at 1 Hz shifts pitch by up to 2π·0.001 = 0.63 %.
         d.set(10.0, 1.0, 1.0, 0.0);
         d.reset();
-        let y: Vec<f32> = sine(1000.0, sr, sr as usize, 1.0).iter().map(|&x| d.tick(x)).collect();
+        let y: Vec<f32> = sine(1000.0, sr, sr as usize, 1.0)
+            .iter()
+            .map(|&x| d.tick(x))
+            .collect();
         assert!(is_sane(&y, 1.01));
     }
 }
@@ -76,7 +95,10 @@ fn fdn_ir<const N: usize>(sr: f32, seconds: f32, setup: impl Fn(&mut Fdn<N>)) ->
     f.prepare(sr, 60.0);
     setup(&mut f);
     f.reset();
-    impulse((sr * seconds) as usize).iter().map(|&x| f.tick(x, x).0).collect()
+    impulse((sr * seconds) as usize)
+        .iter()
+        .map(|&x| f.tick(x, x).0)
+        .collect()
 }
 
 #[test]
@@ -96,18 +118,38 @@ fn fdn_rt60_is_accurate() {
             }
         }
         // Frequency-dependent decay, 16 lines, reduced size.
-        let d = Decay { low_s: 3.0, mid_s: 2.0, high_s: 0.8, low_hz: 200.0, high_hz: 4000.0 };
+        let d = Decay {
+            low_s: 3.0,
+            mid_s: 2.0,
+            high_s: 0.8,
+            low_hz: 200.0,
+            high_hz: 4000.0,
+        };
         let ir = fdn_ir::<16>(sr, 5.0, |f| {
             f.set_decay(d);
             f.set_size(0.6);
         });
         // Scooped: mids shortest.
-        let scoop = Decay { low_s: 3.0, mid_s: 1.0, high_s: 2.0, low_hz: 200.0, high_hz: 5000.0 };
+        let scoop = Decay {
+            low_s: 3.0,
+            mid_s: 1.0,
+            high_s: 2.0,
+            low_hz: 200.0,
+            high_hz: 5000.0,
+        };
         let ir2 = fdn_ir::<16>(sr, 5.0, |f| f.set_decay(scoop));
-        assert!((rt60_band(&ir2, sr, 1000.0) - 1.0).abs() < 0.15, "{}", rt60_band(&ir2, sr, 1000.0));
+        assert!(
+            (rt60_band(&ir2, sr, 1000.0) - 1.0).abs() < 0.15,
+            "{}",
+            rt60_band(&ir2, sr, 1000.0)
+        );
         for (band, want) in [(40.0, 3.0), (900.0, 2.0), (16000.0, 0.8)] {
             let got = rt60_band(&ir, sr, band);
-            show(&format!("FDN16 RT60 at {band} Hz, {sr}, set {want} s"), got as f64, "±12 %");
+            show(
+                &format!("FDN16 RT60 at {band} Hz, {sr}, set {want} s"),
+                got as f64,
+                "±12 %",
+            );
             assert!((got / want - 1.0).abs() < 0.12, "{band}: {got}");
         }
     }
@@ -163,10 +205,16 @@ fn plate_decay_and_decorrelation() {
             let mut p = Plate::new();
             p.prepare(sr);
             p.set(want, 0.0, 20000.0, 20000.0, 0.0);
-            let (l, r): (Vec<f32>, Vec<f32>) =
-                impulse((sr * want * 1.5) as usize).iter().map(|&x| p.tick(x, x)).unzip();
+            let (l, r): (Vec<f32>, Vec<f32>) = impulse((sr * want * 1.5) as usize)
+                .iter()
+                .map(|&x| p.tick(x, x))
+                .unzip();
             let t = rt60_band(&l, sr, 500.0);
-            show(&format!("plate RT60 at 500 Hz, {sr}, set {want} s"), t as f64, "±10 %");
+            show(
+                &format!("plate RT60 at 500 Hz, {sr}, set {want} s"),
+                t as f64,
+                "±10 %",
+            );
             assert!((t / want - 1.0).abs() < 0.10);
             times.push(t / want);
             let k = sr as usize / 5;
@@ -175,8 +223,14 @@ fn plate_decay_and_decorrelation() {
             assert!(c.abs() < 0.3, "correlation {c}");
         }
     }
-    let (lo, hi) = times.iter().fold((9.0f32, 0.0f32), |a, &t| (a.0.min(t), a.1.max(t)));
-    show("plate RT60 spread over sample rates", ((hi / lo - 1.0) * 100.0) as f64, "%");
+    let (lo, hi) = times
+        .iter()
+        .fold((9.0f32, 0.0f32), |a, &t| (a.0.min(t), a.1.max(t)));
+    show(
+        "plate RT60 spread over sample rates",
+        ((hi / lo - 1.0) * 100.0) as f64,
+        "%",
+    );
 }
 
 #[test]
@@ -196,22 +250,77 @@ fn early_reflections_follow_geometry() {
         assert_eq!(e.taps().len(), 24);
         let want = ((20f32.sqrt() - 2.0) / 343.0 * sr) as u32;
         let gain = 2.0 / 20f32.sqrt() * 0.5 * std::f32::consts::FRAC_1_SQRT_2;
-        let hits = e.taps().iter().filter(|t| t.0.abs_diff(want) <= 1 && (t.1 - gain).abs() < 1e-3).count();
+        let hits = e
+            .taps()
+            .iter()
+            .filter(|t| t.0.abs_diff(want) <= 1 && (t.1 - gain).abs() < 1e-3)
+            .count();
         assert_eq!(hits, 2);
-        let y: Vec<f32> = impulse(sr as usize / 2).iter().map(|&x| e.tick(x).0).collect();
+        let y: Vec<f32> = impulse(sr as usize / 2)
+            .iter()
+            .map(|&x| e.tick(x).0)
+            .collect();
         assert!(y[..want as usize - 1].iter().all(|v| *v == 0.0) && peak(&y) > 0.1);
     }
 }
 
 #[test]
 fn delays_and_reverbs_survive_torture() {
-    torture("fdn", 20.0, || { let mut f = Fdn16::new(); f.prepare(48000.0, 50.0); f.set_modulation(5.0); f.set_decay(Decay::flat(30.0)); f }, |f, x| f.tick(x, x).0);
-    torture("plate", 40.0, || { let mut p = Plate::new(); p.prepare(48000.0); p.set(60.0, 20.0, 20000.0, 20000.0, 1.0); p }, |p, x| p.tick(x, x).0);
-    torture("early", 10.0, || { let mut e = EarlyReflections::new(); e.prepare(48000.0); e }, |e, x| e.tick(x).0);
-    torture("mod delay", 110.0, || { let mut d = ModDelay::new(1); d.prepare(48000.0, 20.0); d.set(5.0, 5.0, 9.0, 0.99); d }, |d, x| d.tick(x));
+    torture(
+        "fdn",
+        20.0,
+        || {
+            let mut f = Fdn16::new();
+            f.prepare(48000.0, 50.0);
+            f.set_modulation(5.0);
+            f.set_decay(Decay::flat(30.0));
+            f
+        },
+        |f, x| f.tick(x, x).0,
+    );
+    torture(
+        "plate",
+        40.0,
+        || {
+            let mut p = Plate::new();
+            p.prepare(48000.0);
+            p.set(60.0, 20.0, 20000.0, 20000.0, 1.0);
+            p
+        },
+        |p, x| p.tick(x, x).0,
+    );
+    torture(
+        "early",
+        10.0,
+        || {
+            let mut e = EarlyReflections::new();
+            e.prepare(48000.0);
+            e
+        },
+        |e, x| e.tick(x).0,
+    );
+    torture(
+        "mod delay",
+        110.0,
+        || {
+            let mut d = ModDelay::new(1);
+            d.prepare(48000.0, 20.0);
+            d.set(5.0, 5.0, 9.0, 0.99);
+            d
+        },
+        |d, x| d.tick(x),
+    );
     // Unprepared types must not panic.
-    let _ = (Fdn8::new().tick(1.0, 1.0), Plate::new().tick(1.0, 1.0), EarlyReflections::new().tick(1.0));
-    let _ = (ModDelay::new(1).tick(1.0), MultiTap::new().tick(1.0), Diffuser::new().tick(1.0));
+    let _ = (
+        Fdn8::new().tick(1.0, 1.0),
+        Plate::new().tick(1.0, 1.0),
+        EarlyReflections::new().tick(1.0),
+    );
+    let _ = (
+        ModDelay::new(1).tick(1.0),
+        MultiTap::new().tick(1.0),
+        Diffuser::new().tick(1.0),
+    );
 }
 
 #[test]
@@ -225,8 +334,20 @@ fn reverb_parameters_can_move_while_sounding() {
     for i in 0..480_000 {
         if i % 512 == 0 {
             f.set_size(r.uniform());
-            f.set_decay(Decay { low_s: 20.0 * r.uniform(), mid_s: 20.0 * r.uniform(), high_s: 20.0 * r.uniform(), low_hz: 200.0, high_hz: 5000.0 });
-            m.set_taps(&[Tap { time_ms: 200.0 * r.uniform(), gain: 1.0, pan: r.bipolar() }][..(i / 512) % 2]);
+            f.set_decay(Decay {
+                low_s: 20.0 * r.uniform(),
+                mid_s: 20.0 * r.uniform(),
+                high_s: 20.0 * r.uniform(),
+                low_hz: 200.0,
+                high_hz: 5000.0,
+            });
+            m.set_taps(
+                &[Tap {
+                    time_ms: 200.0 * r.uniform(),
+                    gain: 1.0,
+                    pan: r.bipolar(),
+                }][..(i / 512) % 2],
+            );
         }
         let x = 0.3 * r.bipolar();
         let (y, z) = (f.tick(x, x), m.tick(x));

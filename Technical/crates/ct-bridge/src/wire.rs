@@ -98,8 +98,10 @@ impl Line {
     /// Moves what can move. An error means the other side is gone or misbehaving.
     pub fn pump(&mut self, max_line: usize) -> io::Result<()> {
         while !self.unsent.is_empty() {
-            match self.stream.write(&self.unsent) {
-                // A full Windows pipe reports zero bytes instead of "would block".
+            // A Windows pipe without room for everything may take nothing at all and says "zero
+            // bytes", so offer what fits its 512-byte buffer.
+            let some = if cfg!(windows) { self.unsent.len().min(512) } else { self.unsent.len() };
+            match self.stream.write(&self.unsent[..some]) {
                 Ok(0) => break,
                 Ok(n) => drop(self.unsent.drain(..n)),
                 Err(e) if e.kind() == ErrorKind::WouldBlock => break,

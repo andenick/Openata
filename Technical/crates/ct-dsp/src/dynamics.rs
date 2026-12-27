@@ -30,8 +30,16 @@ pub struct EnvelopeFollower {
 impl EnvelopeFollower {
     /// Creates a follower with 5 ms attack and 100 ms release at 48 kHz.
     pub fn new(mode: Detector) -> Self {
-        let mut e =
-            Self { sr: 48000.0, mode, rms_ms: 10.0, att: 1.0, rel: 1.0, win: 1.0, sq: 0.0, env: 0.0 };
+        let mut e = Self {
+            sr: 48000.0,
+            mode,
+            rms_ms: 10.0,
+            att: 1.0,
+            rel: 1.0,
+            win: 1.0,
+            sq: 0.0,
+            env: 0.0,
+        };
         e.prepare(48000.0);
         e.set_times(5.0, 100.0);
         e
@@ -96,7 +104,11 @@ pub struct GainComputer {
 impl GainComputer {
     /// Creates a curve.
     pub fn new(threshold_db: f32, ratio: f32, knee_db: f32) -> Self {
-        Self { threshold_db, ratio, knee_db }
+        Self {
+            threshold_db,
+            ratio,
+            knee_db,
+        }
     }
     #[inline]
     fn knee(&self, over: f32) -> f32 {
@@ -214,7 +226,11 @@ impl GainSmoother {
             Release::Auto { .. } => {
                 let c = if t > self.fast { self.att } else { self.rel };
                 self.fast = flush(self.fast + c * (t - self.fast));
-                let c = if t > self.slow { self.slow_att } else { self.slow_rel };
+                let c = if t > self.slow {
+                    self.slow_att
+                } else {
+                    self.slow_rel
+                };
                 self.slow = flush(self.slow + c * (t - self.slow));
                 self.fast.max(self.slow)
             }
@@ -263,7 +279,11 @@ impl Compressor {
     pub fn new(mode: Detector) -> Self {
         let mut detector = EnvelopeFollower::new(mode);
         detector.set_times(0.0, 0.0);
-        Self { curve: GainComputer::new(-18.0, 4.0, 6.0), detector, smoother: GainSmoother::new() }
+        Self {
+            curve: GainComputer::new(-18.0, 4.0, 6.0),
+            detector,
+            smoother: GainSmoother::new(),
+        }
     }
     /// Sets the sample rate and clears state. Call [`set_times`](Self::set_times) afterwards.
     pub fn prepare(&mut self, sample_rate: f32) {
@@ -317,7 +337,11 @@ impl<const T: usize> InterSample<T> {
             let s: f64 = t.iter().sum();
             *row = t.map(|v| (v / s) as f32);
         }
-        Self { taps, phases: factor - 1, hist: [0.0; T] }
+        Self {
+            taps,
+            phases: factor - 1,
+            hist: [0.0; T],
+        }
     }
     pub(crate) fn reset(&mut self) {
         self.hist = [0.0; T];
@@ -382,7 +406,11 @@ const FIX: f64 = 2_147_483_648.0; // 1.0 in 1.31 fixed point
 
 impl MovingAverage {
     fn new(n: usize) -> Self {
-        let mut m = Self { buf: vec![0; n.max(1)], pos: 0, sum: 0 };
+        let mut m = Self {
+            buf: vec![0; n.max(1)],
+            pos: 0,
+            sum: 0,
+        };
         m.reset();
         m
     }
@@ -394,7 +422,11 @@ impl MovingAverage {
     fn tick(&mut self, x: u32) -> u32 {
         self.sum = self.sum + x as u64 - self.buf[self.pos] as u64;
         self.buf[self.pos] = x;
-        self.pos = if self.pos + 1 == self.buf.len() { 0 } else { self.pos + 1 };
+        self.pos = if self.pos + 1 == self.buf.len() {
+            0
+        } else {
+            self.pos + 1
+        };
         (self.sum / self.buf.len() as u64) as u32
     }
 }
@@ -428,7 +460,13 @@ impl Limiter {
         self.sr = sample_rate;
         let n = ((lookahead_ms * 0.001 * sample_rate).round() as usize).max(4);
         let (a, b) = (n / 2, n - n / 2);
-        let factor = if sample_rate < 80_000.0 { 8 } else if sample_rate < 160_000.0 { 4 } else { 2 };
+        let factor = if sample_rate < 80_000.0 {
+            8
+        } else if sample_rate < 160_000.0 {
+            4
+        } else {
+            2
+        };
         self.isp = std::array::from_fn(|_| LimiterDetector::new(factor, 5.0));
         // Averages of length a and b together reach a + b - 1 samples.
         self.boxes = [MovingAverage::new(a), MovingAverage::new(b)];
@@ -475,7 +513,11 @@ impl Limiter {
         let (l, r) = (crate::util::flush32(l), crate::util::flush32(r));
         let delayed = self.audio[self.audio_pos];
         self.audio[self.audio_pos] = (l, r);
-        self.audio_pos = if self.audio_pos + 1 == self.audio.len() { 0 } else { self.audio_pos + 1 };
+        self.audio_pos = if self.audio_pos + 1 == self.audio.len() {
+            0
+        } else {
+            self.audio_pos + 1
+        };
 
         // Peak around the sample DELAY ago. An inter-sample peak belongs to both of
         // its neighbours, so include the previous interval.
@@ -486,7 +528,11 @@ impl Limiter {
         };
         let p = here.max(self.prev_peak);
         self.prev_peak = if self.true_peak { here } else { 0.0 };
-        let need = if p > self.ceiling { self.ceiling / p } else { 1.0 };
+        let need = if p > self.ceiling {
+            self.ceiling / p
+        } else {
+            1.0
+        };
 
         // Sliding minimum over `window` samples (monotonic queue).
         let cap = self.queue.len();
@@ -502,14 +548,21 @@ impl Limiter {
         self.time += 1;
         let hold = self.queue[self.q_head].1 as f64;
 
-        self.env = if hold < self.env { hold } else { self.env + self.rel * (hold - self.env) };
+        self.env = if hold < self.env {
+            hold
+        } else {
+            self.env + self.rel * (hold - self.env)
+        };
         // Rounding down keeps the guarantee.
         let g = self.boxes[0].tick((self.env * FIX) as u32);
         let g = self.boxes[1].tick(g);
         self.gain = (g as f64 / FIX) as f32;
         let c = self.ceiling;
         // The clamp only catches the last bit of f32 rounding.
-        ((delayed.0 * self.gain).clamp(-c, c), (delayed.1 * self.gain).clamp(-c, c))
+        (
+            (delayed.0 * self.gain).clamp(-c, c),
+            (delayed.1 * self.gain).clamp(-c, c),
+        )
     }
 }
 
@@ -589,7 +642,11 @@ impl Gate {
         } else {
             self.open = false;
         }
-        let (goal, c) = if self.open { (0.0, self.att) } else { (self.floor_db as f64, self.rel) };
+        let (goal, c) = if self.open {
+            (0.0, self.att)
+        } else {
+            (self.floor_db as f64, self.rel)
+        };
         self.gain_db += c * (goal - self.gain_db);
         db_to_lin(self.gain_db as f32)
     }
@@ -652,7 +709,9 @@ impl TransientDetector {
         self.sr = sample_rate;
         // fast attack, slow attack (same release); normal release, long release (same attack)
         for (e, (a, r)) in
-            self.env.iter_mut().zip([(0.5, 60.0), (20.0, 60.0), (1.0, 60.0), (1.0, 400.0)])
+            self.env
+                .iter_mut()
+                .zip([(0.5, 60.0), (20.0, 60.0), (1.0, 60.0), (1.0, 400.0)])
         {
             e.prepare(sample_rate);
             e.set_times(a, r);
@@ -698,6 +757,10 @@ impl TransientDetector {
         } else if attack_db < self.threshold * 0.5 {
             self.armed = true;
         }
-        Transient { attack_db, sustain_db: diff(e[3], e[2]), onset }
+        Transient {
+            attack_db,
+            sustain_db: diff(e[3], e[2]),
+            onset,
+        }
     }
 }

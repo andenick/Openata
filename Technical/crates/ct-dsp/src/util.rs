@@ -120,7 +120,11 @@ pub(crate) fn bessel_i0(x: f64) -> f64 {
 
 /// Kaiser window at `x` in -1..1.
 pub(crate) fn kaiser(x: f64, beta: f64) -> f64 {
-    if x.abs() > 1.0 { 0.0 } else { bessel_i0(beta * (1.0 - x * x).sqrt()) / bessel_i0(beta) }
+    if x.abs() > 1.0 {
+        0.0
+    } else {
+        bessel_i0(beta * (1.0 - x * x).sqrt()) / bessel_i0(beta)
+    }
 }
 
 /// Kaiser beta for a given stopband attenuation in dB (Kaiser 1974).
@@ -240,7 +244,12 @@ impl Noise {
         let sr = sample_rate as f64;
         for (i, s) in self.pink.iter_mut().enumerate() {
             let fp = 10.0 * 4f64.powi(i as i32);
-            *s = ((-TAU * fp / sr).exp(), (-TAU * fp * 2.0 / sr).exp(), 0.0, 0.0);
+            *s = (
+                (-TAU * fp / sr).exp(),
+                (-TAU * fp * 2.0 / sr).exp(),
+                0.0,
+                0.0,
+            );
         }
         self.brown_coef = -(-TAU * 20.0 / sr).exp_m1();
         // Normalise from the exact power gain, integrated numerically over log frequency.
@@ -355,7 +364,10 @@ pub struct OnePoleSmoother {
 impl OnePoleSmoother {
     /// Creates a smoother resting at `value`.
     pub fn new(value: f32) -> Self {
-        Self { coef: 1.0, y: value as f64 }
+        Self {
+            coef: 1.0,
+            y: value as f64,
+        }
     }
     /// Sets sample rate and time constant.
     pub fn prepare(&mut self, sample_rate: f32, ms: f32) {
@@ -391,7 +403,13 @@ pub struct Ramp {
 impl Ramp {
     /// Creates a ramp resting at `value`.
     pub fn new(value: f32) -> Self {
-        Self { value, target: value, step: 0.0, left: 0, length: 1 }
+        Self {
+            value,
+            target: value,
+            step: 0.0,
+            left: 0,
+            length: 1,
+        }
     }
     /// Sets the duration of later moves.
     pub fn prepare(&mut self, sample_rate: f32, ms: f32) {
@@ -417,7 +435,11 @@ impl Ramp {
     pub fn tick(&mut self) -> f32 {
         if self.left > 0 {
             self.left -= 1;
-            self.value = if self.left == 0 { self.target } else { self.value + self.step };
+            self.value = if self.left == 0 {
+                self.target
+            } else {
+                self.value + self.step
+            };
         }
         self.value
     }
@@ -496,5 +518,11 @@ pub fn mix_equal_power(mix: f32) -> (f32, f32) {
 /// Gain that keeps the level steady when summing `n` uncorrelated voices.
 #[inline]
 pub fn voice_gain(n: f32) -> f32 {
-    if n <= 1.0 { 1.0 } else if n == 2.0 { FRAC_1_SQRT_2 } else { n.sqrt().recip() }
+    if n <= 1.0 {
+        1.0
+    } else if n == 2.0 {
+        FRAC_1_SQRT_2
+    } else {
+        n.sqrt().recip()
+    }
 }

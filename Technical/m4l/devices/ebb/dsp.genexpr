@@ -30,8 +30,11 @@ wob = smooth(wobble * 0.01, 60);
 // Saturate what goes into the line.
 g = 0.6 + 5.4 * dr * dr;
 bias = 0.25 * dr;
-inL = mix(in1, (in1 + in2) * 0.5, cross);
-inR = in2 * (1 - cross);
+// A bad sample from another device must not live on in the feedback, so the line gets a cleaned input.
+safeL = clamp(fixnan(in1), -8, 8);
+safeR = clamp(fixnan(in2), -8, 8);
+inL = mix(safeL, (safeL + safeR) * 0.5, cross);
+inR = safeR * (1 - cross);
 left.write(warm(inL + fb * mix(backL, backR, cross), g, bias));
 right.write(warm(inR + fb * mix(backR, backL, cross), g, bias));
 
@@ -51,7 +54,7 @@ backR = lowpass(highpass(wetR, lo), hi);
 makeup = 0.25 * g / tanh(0.25 * g);
 
 // Ducking: none below -45 dB of input, full above -15 dB.
-key = atodb(follow(max(abs(in1), abs(in2)), 3, recover));
+key = atodb(follow(max(abs(safeL), abs(safeR)), 3, recover));
 down = smooth(duck * clamp((key + 45) / 30, 0, 1), 4);
 gain = dbtoa(-down) * makeup;
 

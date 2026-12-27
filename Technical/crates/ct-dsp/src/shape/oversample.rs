@@ -28,8 +28,16 @@ pub struct Oversampler {
 
 #[derive(Clone, Debug)]
 enum Stage {
-    Fir { up: FirHalf, down: FirHalf, down_center: Vec<f32>, down_pos: usize },
-    Iir { up: [Vec<Section>; 2], down: [Vec<Section>; 2] },
+    Fir {
+        up: FirHalf,
+        down: FirHalf,
+        down_center: Vec<f32>,
+        down_pos: usize,
+    },
+    Iir {
+        up: [Vec<Section>; 2],
+        down: [Vec<Section>; 2],
+    },
 }
 
 #[derive(Clone, Debug)]
@@ -41,7 +49,11 @@ struct FirHalf {
 
 impl FirHalf {
     fn new(taps: &[f32]) -> Self {
-        Self { taps: taps.to_vec(), hist: vec![0.0; taps.len() * 2], pos: 0 }
+        Self {
+            taps: taps.to_vec(),
+            hist: vec![0.0; taps.len() * 2],
+            pos: 0,
+        }
     }
     #[inline]
     fn push(&mut self, x: f32) {
@@ -135,13 +147,29 @@ impl Stage {
     fn iir(n: usize, transition: f64) -> Self {
         let c = halfband_allpass(n, transition);
         let branch = |b: usize| -> Vec<Section> {
-            c.iter().skip(b).step_by(2).map(|&c| Section { c, x1: 0.0, y1: 0.0 }).collect()
+            c.iter()
+                .skip(b)
+                .step_by(2)
+                .map(|&c| Section {
+                    c,
+                    x1: 0.0,
+                    y1: 0.0,
+                })
+                .collect()
         };
-        Self::Iir { up: [branch(0), branch(1)], down: [branch(0), branch(1)] }
+        Self::Iir {
+            up: [branch(0), branch(1)],
+            down: [branch(0), branch(1)],
+        }
     }
     fn reset(&mut self) {
         match self {
-            Self::Fir { up, down, down_center, .. } => {
+            Self::Fir {
+                up,
+                down,
+                down_center,
+                ..
+            } => {
                 up.hist.fill(0.0);
                 down.hist.fill(0.0);
                 down_center.fill(0.0);
@@ -163,7 +191,8 @@ impl Stage {
                 (up.run(), up.hist[up.pos + up.taps.len() / 2 - 1])
             }
             Self::Iir { up, .. } => {
-                let run = |b: &mut Vec<Section>| b.iter_mut().fold(x as f64, |v, s| s.tick(v)) as f32;
+                let run =
+                    |b: &mut Vec<Section>| b.iter_mut().fold(x as f64, |v, s| s.tick(v)) as f32;
                 (run(&mut up[0]), run(&mut up[1]))
             }
         }
@@ -171,12 +200,21 @@ impl Stage {
     #[inline]
     fn down(&mut self, a: f32, b: f32) -> f32 {
         match self {
-            Self::Fir { down, down_center, down_pos, .. } => {
+            Self::Fir {
+                down,
+                down_center,
+                down_pos,
+                ..
+            } => {
                 down.push(a);
                 // Centre branch: the odd samples, k + 1 output samples late.
                 let c = down_center[*down_pos];
                 down_center[*down_pos] = b;
-                *down_pos = if *down_pos + 1 == down_center.len() { 0 } else { *down_pos + 1 };
+                *down_pos = if *down_pos + 1 == down_center.len() {
+                    0
+                } else {
+                    *down_pos + 1
+                };
                 0.5 * (down.run() + c)
             }
             Self::Iir { down, .. } => {
@@ -191,7 +229,11 @@ impl Stage {
         match self {
             Self::Fir { up, .. } => (up.taps.len() - 1) as f64,
             Self::Iir { up, .. } => {
-                let d = |b: &[Section]| b.iter().map(|s| 2.0 * (1.0 - s.c) / (1.0 + s.c)).sum::<f64>();
+                let d = |b: &[Section]| {
+                    b.iter()
+                        .map(|s| 2.0 * (1.0 - s.c) / (1.0 + s.c))
+                        .sum::<f64>()
+                };
                 0.5 * (d(&up[0]) + 1.0 + d(&up[1]))
             }
         }
@@ -201,7 +243,14 @@ impl Stage {
 impl Oversampler {
     /// Creates a pass-through (factor 1).
     pub fn new() -> Self {
-        Self { stages: Vec::new(), factor: 1, pad: [0.0; 8], pad_len: 0, pad_pos: 0, latency: 0 }
+        Self {
+            stages: Vec::new(),
+            factor: 1,
+            pad: [0.0; 8],
+            pad_len: 0,
+            pad_pos: 0,
+            latency: 0,
+        }
     }
     /// Builds filters for `factor` 1, 2, 4 or 8 (other values round up to the next of these).
     /// The filters scale with the sample rate, which is accepted only for uniformity.
@@ -272,7 +321,11 @@ impl Oversampler {
             let mut s = *v;
             if self.pad_len > 0 {
                 std::mem::swap(&mut s, &mut self.pad[self.pad_pos]);
-                self.pad_pos = if self.pad_pos + 1 >= self.pad_len { 0 } else { self.pad_pos + 1 };
+                self.pad_pos = if self.pad_pos + 1 >= self.pad_len {
+                    0
+                } else {
+                    self.pad_pos + 1
+                };
             }
             *v = f(s);
         }

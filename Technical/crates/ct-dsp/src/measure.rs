@@ -9,7 +9,9 @@ use std::f64::consts::{PI, TAU};
 /// `n` samples of a sine with peak amplitude `amp`, starting at phase 0.
 pub fn sine(freq: f32, sample_rate: f32, n: usize, amp: f32) -> Vec<f32> {
     let w = TAU * freq as f64 / sample_rate as f64;
-    (0..n).map(|i| (amp as f64 * (w * i as f64).sin()) as f32).collect()
+    (0..n)
+        .map(|i| (amp as f64 * (w * i as f64).sin()) as f32)
+        .collect()
 }
 
 /// A single 1.0 followed by zeros.
@@ -84,13 +86,20 @@ pub fn spectrum(x: &[f32]) -> Vec<f64> {
         .enumerate()
         .map(|(i, &v)| {
             let p = TAU * i as f64 / n as f64;
-            v as f64 * C.iter().enumerate().map(|(k, c)| c * (k as f64 * p).cos()).sum::<f64>()
+            v as f64
+                * C.iter()
+                    .enumerate()
+                    .map(|(k, c)| c * (k as f64 * p).cos())
+                    .sum::<f64>()
         })
         .collect();
     let fft = RealFftPlanner::<f64>::new().plan_fft_forward(n);
     let mut out = fft.make_output_vec();
-    fft.process(&mut buf, &mut out).expect("lengths match by construction");
-    out.iter().map(|c| c.norm() * 2.0 / (n as f64 * C[0])).collect()
+    fft.process(&mut buf, &mut out)
+        .expect("lengths match by construction");
+    out.iter()
+        .map(|c| c.norm() * 2.0 / (n as f64 * C[0]))
+        .collect()
 }
 
 /// Total harmonic distortion as a ratio: RMS sum of harmonics 2..=`harmonics` over the fundamental.
@@ -146,7 +155,10 @@ pub fn gain_at(
 /// Complex frequency response of an impulse response at one frequency.
 pub fn response(ir: &[f32], freq: f32, sample_rate: f32) -> Complex<f64> {
     let w = TAU * freq as f64 / sample_rate as f64;
-    ir.iter().enumerate().map(|(i, &v)| Complex::from_polar(v as f64, -w * i as f64)).sum()
+    ir.iter()
+        .enumerate()
+        .map(|(i, &v)| Complex::from_polar(v as f64, -w * i as f64))
+        .sum()
 }
 
 /// Reverberation time (to -60 dB) from an impulse response: Schroeder backward integration and a
@@ -190,7 +202,10 @@ pub fn rt60_band(ir: &[f32], sample_rate: f32, freq: f32) -> f32 {
         b.prepare(sample_rate);
         b.set(SvfMode::Bandpass, freq, 1.414, 0.0);
     }
-    let y: Vec<f32> = ir.iter().map(|&v| bands.iter_mut().fold(v, |a, b| b.tick(a))).collect();
+    let y: Vec<f32> = ir
+        .iter()
+        .map(|&v| bands.iter_mut().fold(v, |a, b| b.tick(a)))
+        .collect();
     rt60(&y, sample_rate)
 }
 
@@ -251,7 +266,12 @@ pub fn torture_signals(n: usize) -> Vec<(&'static str, Vec<f32>)> {
         ("impulse", impulse(n)),
         ("denormal", vec![1e-39; n]),
         ("noise", white_noise(n, 1.0, 3)),
-        ("square", (0..n).map(|i| if (i / 50) % 2 == 0 { 1.0 } else { -1.0 }).collect()),
+        (
+            "square",
+            (0..n)
+                .map(|i| if (i / 50) % 2 == 0 { 1.0 } else { -1.0 })
+                .collect(),
+        ),
         ("burst", burst),
     ]
 }

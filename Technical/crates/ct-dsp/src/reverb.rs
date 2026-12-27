@@ -10,7 +10,10 @@ use std::f64::consts::{LN_10, PI};
 fn next_prime(n: usize) -> usize {
     let mut n = n.max(2);
     loop {
-        if (2..).take_while(|d| d * d <= n).all(|d| !n.is_multiple_of(d)) {
+        if (2..)
+            .take_while(|d| d * d <= n)
+            .all(|d| !n.is_multiple_of(d))
+        {
             return n;
         }
         n += 1;
@@ -103,7 +106,13 @@ pub struct Decay {
 impl Decay {
     /// The same decay at all frequencies.
     pub fn flat(seconds: f32) -> Self {
-        Self { low_s: seconds, mid_s: seconds, high_s: seconds, low_hz: 250.0, high_hz: 4000.0 }
+        Self {
+            low_s: seconds,
+            mid_s: seconds,
+            high_s: seconds,
+            low_hz: 250.0,
+            high_hz: 4000.0,
+        }
     }
 }
 
@@ -201,7 +210,11 @@ impl<const N: usize> Fdn<N> {
             let d = &mut self.len[i];
             let gap = self.goal[i] - *d;
             // Whole-sample reads once settled: exact and lossless.
-            *d = if gap.abs() < 0.01 { self.goal[i] } else { *d + self.slew * gap };
+            *d = if gap.abs() < 0.01 {
+                self.goal[i]
+            } else {
+                *d + self.slew * gap
+            };
             let y = if self.freeze {
                 self.lines[i].read(self.goal[i] as usize - 1) as f64
             } else if self.depth > 0.0 {
@@ -247,7 +260,13 @@ impl<const N: usize> Fdn<N> {
             }
         }
         for i in 0..N {
-            let x = if self.freeze { 0.0 } else if i & 1 == 0 { l } else { r };
+            let x = if self.freeze {
+                0.0
+            } else if i & 1 == 0 {
+                l
+            } else {
+                r
+            };
             self.lines[i].push(x + v[i] as f32);
         }
         let k = (2.0 / N as f64).sqrt();
@@ -266,7 +285,10 @@ pub struct Diffuser {
 impl Diffuser {
     /// Creates an empty chain.
     pub fn new() -> Self {
-        Self { stages: Vec::new(), g: 0.6 }
+        Self {
+            stages: Vec::new(),
+            g: 0.6,
+        }
     }
     /// Allocates one allpass per entry of `times_ms`, e.g. `&[4.7, 3.6, 12.7, 9.3]`. Use different
     /// times for left and right to widen.
@@ -290,14 +312,20 @@ impl Diffuser {
     /// Processes one sample.
     #[inline]
     pub fn tick(&mut self, x: f32) -> f32 {
-        self.stages.iter_mut().fold(x, |x, (line, n)| allpass(line, *n as f32, x, self.g, false))
+        self.stages
+            .iter_mut()
+            .fold(x, |x, (line, n)| allpass(line, *n as f32, x, self.g, false))
     }
 }
 
 /// `H(z) = (z^-n - g) / (1 - g·z^-n)`.
 #[inline]
 fn allpass(line: &mut DelayLine, n: f32, x: f32, g: f32, interpolate: bool) -> f32 {
-    let d = if interpolate { line.read_cubic(n - 1.0) } else { line.read(n as usize - 1) };
+    let d = if interpolate {
+        line.read_cubic(n - 1.0)
+    } else {
+        line.read(n as usize - 1)
+    };
     let v = x + g * d;
     line.push(v);
     d - g * v
@@ -333,13 +361,22 @@ struct Tank {
 const PLATE_SR: f32 = 29761.0;
 const PLATE_DIFF: [f32; 4] = [142.0, 107.0, 379.0, 277.0];
 /// ap1, d1, ap2, d2 of each half of the tank.
-const PLATE_TANK: [[f32; 4]; 2] = [[672.0, 4453.0, 1800.0, 3720.0], [908.0, 4217.0, 2656.0, 3163.0]];
+const PLATE_TANK: [[f32; 4]; 2] = [
+    [672.0, 4453.0, 1800.0, 3720.0],
+    [908.0, 4217.0, 2656.0, 3163.0],
+];
 
 impl Plate {
     /// Creates a plate; call [`prepare`](Self::prepare) before use.
     pub fn new() -> Self {
         let l = DelayLine::new;
-        let tank = || Tank { ap1: l(), d1: l(), lp: 0.0, ap2: l(), d2: l() };
+        let tank = || Tank {
+            ap1: l(),
+            d1: l(),
+            lp: 0.0,
+            ap2: l(),
+            d2: l(),
+        };
         Self {
             sr: 48000.0,
             scale: 1.0,
@@ -359,7 +396,9 @@ impl Plate {
     pub fn prepare(&mut self, sample_rate: f32) {
         self.sr = sample_rate;
         self.scale = sample_rate / PLATE_SR;
-        let line = |n: f32| DelayLine::with_capacity((n * self.scale) as usize + 40 * self.scale as usize + 8);
+        let line = |n: f32| {
+            DelayLine::with_capacity((n * self.scale) as usize + 40 * self.scale as usize + 8)
+        };
         self.pre = DelayLine::with_capacity((0.5 * sample_rate) as usize);
         self.diff = PLATE_DIFF.map(line);
         self.tank = PLATE_TANK.map(|t| Tank {
@@ -389,7 +428,14 @@ impl Plate {
     }
     /// `rt60_s` is the decay below the damping corner, `predelay_ms` up to 500, `bandwidth_hz` a
     /// lowpass on the input, `damping_hz` a lowpass inside the tank, `modulation` 0..1.
-    pub fn set(&mut self, rt60_s: f32, predelay_ms: f32, bandwidth_hz: f32, damping_hz: f32, modulation: f32) {
+    pub fn set(
+        &mut self,
+        rt60_s: f32,
+        predelay_ms: f32,
+        bandwidth_hz: f32,
+        damping_hz: f32,
+        modulation: f32,
+    ) {
         let coef = |hz: f32| 1.0 - (-std::f32::consts::TAU * hz / self.sr).exp();
         self.bandwidth = coef(bandwidth_hz);
         self.damping = coef(damping_hz);
@@ -398,7 +444,9 @@ impl Plate {
         // gains. The allpasses hold energy a little longer than their mean delay suggests; 0.92 is the
         // measured correction.
         let trip: f32 = PLATE_TANK.iter().flatten().sum::<f32>() / PLATE_SR;
-        self.decay = 10f32.powf(-3.0 * trip / (4.0 * 0.92 * rt60_s.max(0.1))).min(0.9999);
+        self.decay = 10f32
+            .powf(-3.0 * trip / (4.0 * 0.92 * rt60_s.max(0.1)))
+            .min(0.9999);
         self.excursion = 12.0 * self.scale * modulation.clamp(0.0, 1.0);
         self.lfo[0].set_rate(0.9);
         self.lfo[1].set_rate(1.1);
@@ -412,7 +460,13 @@ impl Plate {
         self.band = flush32(self.band + self.bandwidth * (x - self.band));
         let mut x = self.band;
         for (i, line) in self.diff.iter_mut().enumerate() {
-            x = allpass(line, (PLATE_DIFF[i] * k).round(), x, if i < 2 { 0.75 } else { 0.625 }, false);
+            x = allpass(
+                line,
+                (PLATE_DIFF[i] * k).round(),
+                x,
+                if i < 2 { 0.75 } else { 0.625 },
+                false,
+            );
         }
         let g2 = (self.decay + 0.15).clamp(0.25, 0.5);
         let len = |v: f32| (v * k).round();
@@ -513,10 +567,15 @@ impl EarlyReflections {
     /// to it. Changing the room while sounding clicks; crossfade two instances if that matters.
     pub fn set_room(&mut self, room: &Room) {
         let dims = room.size_m.map(|d| d.max(0.5));
-        let at = |p: [f32; 3]| -> [f32; 3] { std::array::from_fn(|i| p[i].clamp(0.01, 0.99) * dims[i]) };
+        let at =
+            |p: [f32; 3]| -> [f32; 3] { std::array::from_fn(|i| p[i].clamp(0.01, 0.99) * dims[i]) };
         let (src, ear) = (at(room.source), at(room.listener));
         let dist = |p: [f32; 3]| {
-            (0..3).map(|i| (p[i] - ear[i]).powi(2)).sum::<f32>().sqrt().max(0.3)
+            (0..3)
+                .map(|i| (p[i] - ear[i]).powi(2))
+                .sum::<f32>()
+                .sqrt()
+                .max(0.3)
         };
         let direct = dist(src);
         let refl = room.reflection.clamp(0.0, 0.98);
@@ -532,7 +591,12 @@ impl EarlyReflections {
                     let n = [x, y, z];
                     // Image n: the source mirrored |n| times along each axis.
                     let img: [f32; 3] = std::array::from_fn(|i| {
-                        n[i] as f32 * dims[i] + if n[i] & 1 == 0 { src[i] } else { dims[i] - src[i] }
+                        n[i] as f32 * dims[i]
+                            + if n[i] & 1 == 0 {
+                                src[i]
+                            } else {
+                                dims[i] - src[i]
+                            }
                     });
                     let d = dist(img);
                     let delay = ((d - direct).max(0.0) / 343.0 * self.sr) as u32;

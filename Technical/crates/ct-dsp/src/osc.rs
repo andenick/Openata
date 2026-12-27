@@ -17,7 +17,12 @@ pub struct Phasor {
 impl Phasor {
     /// Creates a phasor at 48 kHz, 440 Hz.
     pub fn new() -> Self {
-        Self { phase: 0.0, inc: 440.0 / 48000.0, sr: 48000.0, wrap: None }
+        Self {
+            phase: 0.0,
+            inc: 440.0 / 48000.0,
+            sr: 48000.0,
+            wrap: None,
+        }
     }
     /// Sets the sample rate, keeping the frequency.
     pub fn prepare(&mut self, sample_rate: f32) {
@@ -160,7 +165,11 @@ impl std::fmt::Debug for BlepBuffer {
 impl BlepBuffer {
     /// Creates an empty buffer (builds the shared kernel on first use).
     pub fn new() -> Self {
-        Self { table: &BLEP, buf: [0.0; BL_RING], pos: 0 }
+        Self {
+            table: &BLEP,
+            buf: [0.0; BL_RING],
+            pos: 0,
+        }
     }
     /// Clears pending output.
     pub fn reset(&mut self) {
@@ -336,7 +345,10 @@ impl Osc {
             Wave::Square => {
                 // Both the phase and the width move linearly; find where they cross.
                 let mut cross = |from: f64, t0: f64, t1: f64| {
-                    let (a, b) = (from - (pw0 + dpw * t0), from + self.inc * (t1 - t0) - (pw0 + dpw * t1));
+                    let (a, b) = (
+                        from - (pw0 + dpw * t0),
+                        from + self.inc * (t1 - t0) - (pw0 + dpw * t1),
+                    );
                     if (a < 0.0) != (b < 0.0) {
                         let t = t0 + (t1 - t0) * a / (a - b);
                         self.blep.step(ago(t), if a < 0.0 { -2.0 } else { 2.0 });
@@ -370,11 +382,24 @@ impl Osc {
         match self.wave {
             Wave::Sine => {
                 let p = p as f32;
-                (sin_turns(p), std::f32::consts::TAU * d * sin_turns(p + 0.25))
+                (
+                    sin_turns(p),
+                    std::f32::consts::TAU * d * sin_turns(p + 0.25),
+                )
             }
             Wave::Saw => ((2.0 * p - 1.0) as f32, 2.0 * d),
-            Wave::Square => ((if p < self.pw { 2.0 } else { 0.0 } - 2.0 * self.pw) as f32, 0.0),
-            Wave::Triangle => (triangle(p as f32), if (0.25..0.75).contains(&p) { -4.0 * d } else { 4.0 * d }),
+            Wave::Square => (
+                (if p < self.pw { 2.0 } else { 0.0 } - 2.0 * self.pw) as f32,
+                0.0,
+            ),
+            Wave::Triangle => (
+                triangle(p as f32),
+                if (0.25..0.75).contains(&p) {
+                    -4.0 * d
+                } else {
+                    4.0 * d
+                },
+            ),
         }
     }
 }
@@ -400,8 +425,9 @@ pub struct SuperSaw {
     rng: Rng,
 }
 
-const SUPERSAW_OFFSETS: [f32; 7] =
-    [0.0, -0.110_023, -0.062_884, -0.019_524, 0.019_912, 0.062_165, 0.107_452];
+const SUPERSAW_OFFSETS: [f32; 7] = [
+    0.0, -0.110_023, -0.062_884, -0.019_524, 0.019_912, 0.062_165, 0.107_452,
+];
 
 impl SuperSaw {
     /// Creates a supersaw; `seed` sets the starting phases.
@@ -495,7 +521,9 @@ impl Wavetable {
         for l in 0..WT_LEVELS {
             let harmonics = (WT_MAX_HARMONICS as f64 * (-(l as f64) / 2.0).exp2()).round() as usize;
             // Generous oversampling keeps the interpolation error below -90 dB; small tables are cheap.
-            let size = (harmonics * 5).max((harmonics * 32).min(2048)).next_power_of_two();
+            let size = (harmonics * 5)
+                .max((harmonics * 32).min(2048))
+                .next_power_of_two();
             let ifft = planner.plan_fft_inverse(size);
             let mut data = vec![0.0; count * (size + 3)];
             let mut spec = ifft.make_input_vec();
@@ -513,9 +541,16 @@ impl Wavetable {
                 row[size + 1] = time[0];
                 row[size + 2] = time[1];
             }
-            levels.push(WtLevel { size, harmonics, data });
+            levels.push(WtLevel {
+                size,
+                harmonics,
+                data,
+            });
         }
-        Self { levels, frames: count }
+        Self {
+            levels,
+            frames: count,
+        }
     }
     /// Builds from sampled single cycles of any (even) length. DC is removed.
     pub fn from_cycles(cycles: &[Vec<f32>]) -> Self {
@@ -531,7 +566,10 @@ impl Wavetable {
                 let _ = fft.process(&mut x, &mut out);
                 let k = 2.0 / c.len() as f32;
                 let top = out.len() - usize::from(c.len() % 2 == 0);
-                out[1..top.max(1)].iter().map(|v| Complex::new(-v.im * k, v.re * k)).collect()
+                out[1..top.max(1)]
+                    .iter()
+                    .map(|v| Complex::new(-v.im * k, v.re * k))
+                    .collect()
             })
             .collect();
         Self::from_spectra(&spectra)
@@ -539,7 +577,9 @@ impl Wavetable {
     /// Four frames morphing sine, triangle, saw, square.
     pub fn classic() -> Self {
         let make = |f: &dyn Fn(usize) -> f32| {
-            (1..=WT_MAX_HARMONICS).map(|h| Complex::new(f(h), 0.0)).collect::<Vec<_>>()
+            (1..=WT_MAX_HARMONICS)
+                .map(|h| Complex::new(f(h), 0.0))
+                .collect::<Vec<_>>()
         };
         let pi = std::f32::consts::PI;
         Self::from_spectra(&[
@@ -550,7 +590,13 @@ impl Wavetable {
                 _ => 0.0,
             }),
             make(&|h| -2.0 / (pi * h as f32)),
-            make(&|h| if h % 2 == 1 { 4.0 / (pi * h as f32) } else { 0.0 }),
+            make(&|h| {
+                if h % 2 == 1 {
+                    4.0 / (pi * h as f32)
+                } else {
+                    0.0
+                }
+            }),
         ])
     }
     /// Scales every frame so its peak at full bandwidth is `peak`.
@@ -562,7 +608,9 @@ impl Wavetable {
             if p > 1e-9 {
                 for l in &mut self.levels {
                     let w = l.size + 3;
-                    l.data[f * w..(f + 1) * w].iter_mut().for_each(|v| *v *= peak / p);
+                    l.data[f * w..(f + 1) * w]
+                        .iter_mut()
+                        .for_each(|v| *v *= peak / p);
                 }
             }
         }
@@ -601,7 +649,12 @@ pub struct WavetableOsc {
 impl WavetableOsc {
     /// Creates an oscillator at 48 kHz, 440 Hz.
     pub fn new() -> Self {
-        let mut o = Self { phasor: Phasor::new(), position: 0.0, level: 0, fade: 0.0 };
+        let mut o = Self {
+            phasor: Phasor::new(),
+            position: 0.0,
+            level: 0,
+            fade: 0.0,
+        };
         o.set_freq(440.0);
         o
     }
@@ -624,13 +677,25 @@ impl WavetableOsc {
         self.phasor.set_freq(hz);
         // Level l holds 1024·2^(-l/2) harmonics; the brightest level used must stay below Nyquist.
         let inc = self.phasor.inc.abs() as f32;
-        let x = (2.0 * (inc * 2.0 * WT_MAX_HARMONICS as f32 * 1.001).max(1e-6).log2()).max(0.0);
+        let x = (2.0
+            * (inc * 2.0 * WT_MAX_HARMONICS as f32 * 1.001)
+                .max(1e-6)
+                .log2())
+        .max(0.0);
         let top = (WT_LEVELS - 1) as f32;
         let l = (x.ceil()).min(top);
         self.level = l as usize;
         // Fade towards the next darker level as the pitch approaches the switching point.
-        self.fade = if x > 0.0 { (1.0 - (l - x)).clamp(0.0, 1.0) } else { 0.0 };
-        self.fade = if l >= top { 0.0 } else { ((self.fade - 0.5) * 2.0).max(0.0) };
+        self.fade = if x > 0.0 {
+            (1.0 - (l - x)).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        self.fade = if l >= top {
+            0.0
+        } else {
+            ((self.fade - 0.5) * 2.0).max(0.0)
+        };
     }
     /// Morph position 0..1 across all frames.
     #[inline]
@@ -654,10 +719,18 @@ impl WavetableOsc {
         let read = |level: usize| {
             let l = &table.levels[level.min(WT_LEVELS - 1)];
             let a = l.read(f0, p);
-            if t > 0.0 { a + t * (l.read(f0 + 1, p) - a) } else { a }
+            if t > 0.0 {
+                a + t * (l.read(f0 + 1, p) - a)
+            } else {
+                a
+            }
         };
         let a = read(self.level);
-        if self.fade > 0.0 { a + self.fade * (read(self.level + 1) - a) } else { a }
+        if self.fade > 0.0 {
+            a + self.fade * (read(self.level + 1) - a)
+        } else {
+            a
+        }
     }
     /// Highest harmonic currently reproduced at full level.
     pub fn harmonics(&self, table: &Wavetable) -> usize {
@@ -739,7 +812,16 @@ impl Lfo {
     pub fn new(seed: u64) -> Self {
         let mut rng = Rng::new(seed);
         let (prev, next) = (rng.bipolar(), rng.bipolar());
-        Self { shape: LfoShape::Sine, phase: 0.0, inc: 1.0 / 48000.0, sr: 48000.0, offset: 0.0, rng, prev, next }
+        Self {
+            shape: LfoShape::Sine,
+            phase: 0.0,
+            inc: 1.0 / 48000.0,
+            sr: 48000.0,
+            offset: 0.0,
+            rng,
+            prev,
+            next,
+        }
     }
     /// Sets the sample rate, keeping the rate in Hz.
     pub fn prepare(&mut self, sample_rate: f32) {
@@ -783,7 +865,13 @@ impl Lfo {
             LfoShape::Triangle => triangle(p),
             LfoShape::SawUp => 2.0 * p - 1.0,
             LfoShape::SawDown => 1.0 - 2.0 * p,
-            LfoShape::Square => if p < 0.5 { 1.0 } else { -1.0 },
+            LfoShape::Square => {
+                if p < 0.5 {
+                    1.0
+                } else {
+                    -1.0
+                }
+            }
             LfoShape::SampleHold => self.next,
             LfoShape::SmoothRandom => {
                 let t = self.phase as f32;

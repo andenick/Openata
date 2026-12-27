@@ -156,7 +156,8 @@ impl Ladder {
         }
         self.y = y;
         let m = &self.mix;
-        ((m[0] * t0 * u + m[1] * y[0] + m[2] * y[1] + m[3] * y[2] + m[4] * y[3]) / self.drive) as f32
+        ((m[0] * t0 * u + m[1] * y[0] + m[2] * y[1] + m[3] * y[2] + m[4] * y[3]) / self.drive)
+            as f32
     }
     /// Small-signal linear gain at `freq` in the current mode.
     pub fn magnitude_at(&self, freq: f32) -> f32 {

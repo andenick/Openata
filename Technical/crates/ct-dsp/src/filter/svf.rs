@@ -66,7 +66,12 @@ impl Svf {
             ic1: 0.0,
             ic2: 0.0,
         };
-        s.set(SvfMode::Lowpass, 1000.0, std::f32::consts::FRAC_1_SQRT_2, 0.0);
+        s.set(
+            SvfMode::Lowpass,
+            1000.0,
+            std::f32::consts::FRAC_1_SQRT_2,
+            0.0,
+        );
         s
     }
     /// Sets the sample rate and clears state. Call [`set`](Self::set) afterwards.
@@ -148,7 +153,11 @@ impl Svf {
     pub fn tick_multi(&mut self, x: f32) -> SvfOut {
         let x = x as f64;
         let (bp, lp) = self.core(x);
-        SvfOut { lp: lp as f32, bp: (self.k * bp) as f32, hp: (x - self.k * bp - lp) as f32 }
+        SvfOut {
+            lp: lp as f32,
+            bp: (self.k * bp) as f32,
+            hp: (x - self.k * bp - lp) as f32,
+        }
     }
     /// Complex response at `freq`, exact for the digital filter.
     pub fn response_at(&self, freq: f32) -> Complex<f64> {
@@ -173,7 +182,11 @@ pub struct OnePole {
 impl OnePole {
     /// Creates a 1 kHz filter at 48 kHz.
     pub fn new() -> Self {
-        let mut f = Self { sr: 48000.0, g: 0.0, s: 0.0 };
+        let mut f = Self {
+            sr: 48000.0,
+            g: 0.0,
+            s: 0.0,
+        };
         f.set_freq(1000.0);
         f
     }
@@ -248,7 +261,15 @@ pub struct Comb {
 impl Comb {
     /// Creates a comb; call [`prepare`](Self::prepare) before use.
     pub fn new() -> Self {
-        Self { line: DelayLine::new(), sr: 48000.0, delay: 100.0, fb: 0.0, ff: 0.0, damp: 0.0, lp: 0.0 }
+        Self {
+            line: DelayLine::new(),
+            sr: 48000.0,
+            delay: 100.0,
+            fb: 0.0,
+            ff: 0.0,
+            damp: 0.0,
+            lp: 0.0,
+        }
     }
     /// Allocates for tunings down to `min_freq`.
     pub fn prepare(&mut self, sample_rate: f32, min_freq: f32) {

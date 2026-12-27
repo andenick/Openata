@@ -1,6 +1,8 @@
 //! Proves that `tick`, setters and `reset` never touch the allocator after `prepare`.
 
-use ct_dsp::{delay::*, dynamics::*, filter::*, grain::*, meter::*, osc::*, physical::*, pitch::*, reverb::*};
+use ct_dsp::{
+    delay::*, dynamics::*, filter::*, grain::*, meter::*, osc::*, physical::*, pitch::*, reverb::*,
+};
 use ct_dsp::{shape::*, spectral::*, synth::*, util::*};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
@@ -102,7 +104,8 @@ fn nothing_allocates_after_prepare() {
             lim.reset();
         }
     });
-    let mut os = [OversamplePhase::Linear, OversamplePhase::LowLatency].map(|p| ready!(Oversampler::new(), 8, p));
+    let mut os = [OversamplePhase::Linear, OversamplePhase::LowLatency]
+        .map(|p| ready!(Oversampler::new(), 8, p));
     let mut adaa = Adaa1::new(Tanh);
     let mut hys = Hysteresis::new();
     let mut crush = ready!(Bitcrush::new());
@@ -124,7 +127,11 @@ fn nothing_allocates_after_prepare() {
     let mut er = ready!(EarlyReflections::new());
     check("delay and reverb", |x, i| {
         if i % 500 == 0 {
-            tap.set_taps(&[Tap { time_ms: 10.0, gain: 1.0, pan: x }]);
+            tap.set_taps(&[Tap {
+                time_ms: 10.0,
+                gain: 1.0,
+                pan: x,
+            }]);
             fdn.set_size(x.abs());
             fdn.set_decay(Decay::flat(1.0));
             plate.set(1.0, 10.0, 9000.0, 5000.0, 1.0);

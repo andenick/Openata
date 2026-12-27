@@ -115,7 +115,8 @@ impl KarplusString {
         let total = (1.0 / (f / sr) - loss_delay).clamp(2.6, self.line.max_delay() as f64 - 3.0);
         self.whole = (total - 0.5) as usize;
         self.delay = total as f32;
-        self.frac.set_delay_at(total - self.whole as f64, f as f32, self.sr);
+        self.frac
+            .set_delay_at(total - self.whole as f64, f as f32, self.sr);
     }
     /// Plucks with a noise burst one period long. `position` 0..0.5 is the point along the string
     /// (0.5 = middle, hollow), `hardness` 0..1 the brightness of the pick.
@@ -171,12 +172,15 @@ pub enum ModalShape {
 impl ModalShape {
     /// Ratio of mode `i` (from 0) to the first mode.
     pub fn ratio(self, i: usize) -> f32 {
-        const MEMBRANE: [f32; 12] =
-            [1.0, 1.593, 2.136, 2.295, 2.653, 2.917, 3.155, 3.500, 3.598, 3.647, 4.059, 4.132];
+        const MEMBRANE: [f32; 12] = [
+            1.0, 1.593, 2.136, 2.295, 2.653, 2.917, 3.155, 3.500, 3.598, 3.647, 4.059, 4.132,
+        ];
         const BELL: [f32; 10] = [0.5, 1.0, 1.2, 1.5, 2.0, 2.5, 2.667, 3.0, 4.0, 5.333];
         // Beyond the tables, continue with the spacing of the last entries.
         let table = |t: &[f32], step: f32| {
-            t.get(i).copied().unwrap_or(t[t.len() - 1] + step * (i + 1 - t.len()) as f32)
+            t.get(i)
+                .copied()
+                .unwrap_or(t[t.len() - 1] + step * (i + 1 - t.len()) as f32)
         };
         match self {
             Self::Harmonic => (i + 1) as f32,
@@ -215,7 +219,11 @@ pub struct ModalBank {
 impl ModalBank {
     /// Creates an empty bank; call [`prepare`](Self::prepare) before use.
     pub fn new() -> Self {
-        Self { sr: 48000.0, modes: Vec::new(), count: 0 }
+        Self {
+            sr: 48000.0,
+            modes: Vec::new(),
+            count: 0,
+        }
     }
     /// Allocates `max_modes`.
     pub fn prepare(&mut self, sample_rate: f32, max_modes: usize) {
@@ -233,7 +241,9 @@ impl ModalBank {
     /// Sets one mode. Modes at or above 0.49 × sample rate are muted. Indices beyond the prepared
     /// maximum are ignored.
     pub fn set_mode(&mut self, index: usize, hz: f32, t60_s: f32, gain: f32) {
-        let Some(m) = self.modes.get_mut(index) else { return };
+        let Some(m) = self.modes.get_mut(index) else {
+            return;
+        };
         let ok = hz > 0.0 && (hz as f64) < 0.49 * self.sr;
         let r = 10f64.powf(-3.0 / (t60_s.max(1e-4) as f64 * self.sr));
         let (s, c) = (TAU * hz as f64 / self.sr).sin_cos();
@@ -253,7 +263,15 @@ impl ModalBank {
     /// Tunes the first `count` modes to a shape. `t60_s` applies to the first mode; higher modes
     /// decay faster by `ratio^damping` (0 = all equal, 1 = typical, 2 = dull). `position` 0..0.5
     /// weights modes by where the body is struck.
-    pub fn set_shape(&mut self, shape: ModalShape, hz: f32, t60_s: f32, damping: f32, position: f32, count: usize) {
+    pub fn set_shape(
+        &mut self,
+        shape: ModalShape,
+        hz: f32,
+        t60_s: f32,
+        damping: f32,
+        position: f32,
+        count: usize,
+    ) {
         for i in 0..count.min(self.modes.len()) {
             let ratio = shape.ratio(i);
             let weight = (std::f32::consts::PI * (i + 1) as f32 * position.clamp(0.02, 0.5)).sin();
@@ -419,7 +437,8 @@ impl ReedTube {
     /// Allocates for pitches down to `min_hz`.
     pub fn prepare(&mut self, sample_rate: f32, min_hz: f32) {
         self.sr = sample_rate;
-        self.bore.prepare(sample_rate, 500.0 / min_hz.max(5.0) + 1.0);
+        self.bore
+            .prepare(sample_rate, 500.0 / min_hz.max(5.0) + 1.0);
         self.coef = crate::util::time_coef(8.0, sample_rate) as f32;
         self.dc.prepare_with_cutoff(sample_rate, 15.0);
         self.set_freq(self.freq);

@@ -167,7 +167,7 @@ const pure = {
   mtof: (m, t = 440) => t * f.exp(0.057762265046662105 * (m - 69)), ftom: (h, t = 440) => 69 + 17.31234049066756 * f.log(h / t),
   dbtoa: d => 10 ** (0.05 * d), atodb: a => a <= 0 ? -999 : 20 * f.log10(a),
   switch: (c, a, b = 0) => c ? a : b,
-  isnan: x => +(x !== x), fixnan: x => Number.isFinite(x) ? x : 0, fixdenorm: x => x,
+  isnan: x => +(x !== x), fixnan: x => x === x ? x : 0, fixdenorm: x => x,
   add: (a, b) => a + b, sub: (a, b) => a - b, mul: (a, b) => a * b, neg: a => -a,
   gtp: (a, b) => a > b ? a : 0, ltp: (a, b) => a < b ? a : 0, gtep: (a, b) => a >= b ? a : 0, ltep: (a, b) => a <= b ? a : 0,
 }

@@ -60,6 +60,9 @@ test('moving Delay Time glides instead of clicking', () => {
   assert.ok(M.maxStep(y) < 0.06, `largest step ${M.maxStep(y)}`)
 })
 test('every extreme stays finite and bounded', () => { const r = M.extremes(p => compile(code, { params: p }), { limit: 30 }); assert.deepEqual(r.fail, []); assert.ok(r.worst < 20, `worst ${r.worst}`) })
+test('a NaN or infinite sample at the input does not outlive itself', () => {
+  for (const bad of [NaN, Infinity]) { const x = M.noise(48000, { amp: 0.3 }), d = make({ feedback: 90, duck: 12, dry_wet: 50 }); x[100] = bad; d.process([x, x], 48000); const y = d.process([x.fill(0.1), x], 48000); assert.ok(M.finite(y[0], y[1]), `after ${bad}`) }
+})
 test('the display follows the controls and the meters', () => {
   const p = new Patch('ebb'); const a = p.hero.paint(); p.set('feedback', 90); assert.notEqual(p.hero.paint(), a)
   p.process([M.sine(500, 48000, { amp: 0.9 }), M.sine(500, 48000, { amp: 0.9 })]); assert.ok(p.hero.g.M.duck > 7, 'ducking meter'); assert.match(p.hero.paint(), /ducking 9 dB/)

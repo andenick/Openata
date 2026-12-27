@@ -24,7 +24,9 @@ fn fast_math_error_is_as_documented() {
             t3 = t3.max(e);
         }
         let p = x / 20.0;
-        s = s.max((sin_turns(p as f32) as f64 - (std::f64::consts::TAU * p as f32 as f64).sin()).abs());
+        s = s.max(
+            (sin_turns(p as f32) as f64 - (std::f64::consts::TAU * p as f32 as f64).sin()).abs(),
+        );
         let a = p * std::f64::consts::TAU;
         r = r.max((fast_sin(a as f32) as f64 - (a as f32 as f64).sin()).abs());
     }
@@ -52,7 +54,11 @@ fn slope_db_per_octave(color: NoiseColor, sr: f32) -> (f64, f64) {
 #[test]
 fn noise_slopes() {
     for sr in RATES {
-        for (c, want) in [(NoiseColor::White, 0.0), (NoiseColor::Pink, -3.01), (NoiseColor::Brown, -6.02)] {
+        for (c, want) in [
+            (NoiseColor::White, 0.0),
+            (NoiseColor::Pink, -3.01),
+            (NoiseColor::Brown, -6.02),
+        ] {
             let (slope, level) = slope_db_per_octave(c, sr);
             show(&format!("{c:?} noise slope at {sr}"), slope, "±0.15 dB/oct");
             assert!((slope - want).abs() < 0.15, "{c:?} {slope}");
@@ -128,7 +134,10 @@ fn measurement_helpers_are_themselves_right() {
     assert!((thd(&x, 1000.7, sr, 5) - 0.01).abs() < 1e-5);
     assert!(cents(partial_hz(&x, 1010.0, 1.0, sr), 1000.7).abs() < 0.01);
     let noise = white_noise(96000, 1.0, 1);
-    let ir: Vec<f32> =
-        noise.iter().enumerate().map(|(i, v)| v * 10f32.powf(-3.0 * i as f32 / (0.8 * sr))).collect();
+    let ir: Vec<f32> = noise
+        .iter()
+        .enumerate()
+        .map(|(i, v)| v * 10f32.powf(-3.0 * i as f32 / (0.8 * sr)))
+        .collect();
     assert!((rt60(&ir, sr) - 0.8).abs() < 0.01);
 }

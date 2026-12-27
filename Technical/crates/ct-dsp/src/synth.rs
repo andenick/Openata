@@ -158,7 +158,15 @@ impl Smoothed {
     /// Creates a parameter resting at `value`.
     pub fn new(style: SmoothStyle, value: f32) -> Self {
         let value = value as f64;
-        Self { style, value, target: value, step: 0.0, left: 0, length: 1, coef: 1.0 }
+        Self {
+            style,
+            value,
+            target: value,
+            step: 0.0,
+            left: 0,
+            length: 1,
+            coef: 1.0,
+        }
     }
     /// Sets the smoothing time; 10..50 ms is usual.
     pub fn prepare(&mut self, sample_rate: f32, ms: f32) {
@@ -411,7 +419,14 @@ impl<const N: usize> VoiceAllocator<N> {
             }
         }
     }
-    fn start(&mut self, i: usize, note: u8, velocity: f32, kind: StartKind, glide_from: Option<f32>) {
+    fn start(
+        &mut self,
+        i: usize,
+        note: u8,
+        velocity: f32,
+        kind: StartKind,
+        glide_from: Option<f32>,
+    ) {
         self.clock += 1;
         self.set_pitch(i, note, glide_from);
         let v = &mut self.voices[i];
@@ -420,7 +435,12 @@ impl<const N: usize> VoiceAllocator<N> {
         v.age = self.clock;
         v.gain = 1.0;
         v.pending = None;
-        self.send(VoiceEvent::Start { voice: i, note, velocity, kind });
+        self.send(VoiceEvent::Start {
+            voice: i,
+            note,
+            velocity,
+            kind,
+        });
     }
     /// Note on; `velocity` 0..1. A velocity of 0 is a note off, as in MIDI.
     pub fn note_on(&mut self, note: u8, velocity: f32) {
@@ -458,7 +478,9 @@ impl<const N: usize> VoiceAllocator<N> {
             return self.start(i, note, velocity, StartKind::Retrigger, Some(p));
         }
         let oldest = |want: &dyn Fn(&Voice) -> bool| {
-            (0..N).filter(|&i| want(&self.voices[i])).min_by_key(|&i| self.voices[i].age)
+            (0..N)
+                .filter(|&i| want(&self.voices[i]))
+                .min_by_key(|&i| self.voices[i].age)
         };
         if let Some(i) = oldest(&|v| v.state == VoiceState::Free) {
             return self.start(i, note, velocity, StartKind::Fresh, from);
@@ -534,7 +556,10 @@ impl<const N: usize> VoiceAllocator<N> {
         for i in 0..N {
             self.voices[i].pending = None;
             self.voices[i].gain = 1.0;
-            if matches!(self.voices[i].state, VoiceState::Held | VoiceState::Sustained) {
+            if matches!(
+                self.voices[i].state,
+                VoiceState::Held | VoiceState::Sustained
+            ) {
                 self.release_voice(i);
             }
         }

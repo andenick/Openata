@@ -18,7 +18,11 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 // DSP code indexes parallel arrays by position and passes many scalar parameters by nature.
-#![allow(clippy::needless_range_loop, clippy::too_many_arguments, clippy::new_without_default)]
+#![allow(
+    clippy::needless_range_loop,
+    clippy::too_many_arguments,
+    clippy::new_without_default
+)]
 
 pub mod delay;
 pub mod dynamics;

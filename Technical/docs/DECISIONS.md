@@ -1,0 +1,57 @@
+# Decisions
+
+Every choice that a reasonable person might have made differently, with the reason and what it costs. Evidence is in `Inputs/research`. "Open" marks what only a test in real software can settle.
+
+## Scope
+
+| Decision | Why | Cost or alternative |
+|---|---|---|
+| "Every possible useful tool" became 40 effects, 23 instruments and about 30 Max for Live devices | The surveys (02, 03) ranked what adds something over Live's own devices and good free plugins | Left out: full-size neural amp loader, sample library instruments, vocal isolation. They need models or content that cannot be made or licensed here |
+| Two product lines: plugins (CLAP, VST3, AU) and Max for Live devices | Push 3 in standalone mode runs no third-party plugins, only Max for Live (reported by Ableton's help pages, 01) | The Max devices are smaller and written separately, in generated gen~ and JavaScript |
+| No emulations of named products; plain English names | Trademark and honesty | Names are not trademark-checked |
+
+## Plugin technology
+
+| Decision | Why | Cost or alternative |
+|---|---|---|
+| Rust, `clack` for CLAP, `clap-wrapper` for VST3 and AUv2 | One implementation for all formats under MIT or Apache licences; memory safety on the audio thread | JUCE is AGPL or paid; nih-plug's VST3 bindings are GPL |
+| All plugins in one library | One download of a few megabytes instead of 63 copies of the same framework | Audio Units allow four plugins per library, so macOS gets one component each |
+| Parameters exposed as 0 to 1, with our own text | Skewed knobs behave the same in every host | A host that ignores our text shows bare numbers |
+| At most 64 parameters, the first eight are the macros | Live opens the panel empty above 64; Push shows banks of eight in declaration order (seen in Live's Push scripts, 01) | Large step sequencers use 16 steps |
+| Instruments offer MIDI and MPE for one channel through the wrapper | Otherwise Live's pitch bend never reaches VST3 instruments | The wrapper adds 131 helper parameters. **Open:** whether Live counts them towards 64 |
+| Effects receive no notes | Same helper parameters, for little use | Pump and Tracer trigger from beat, sidechain or level |
+| Parameters cannot be modulated by CLAP hosts | Smoothing and undo stay simple | Bitwig modulators act as automation |
+| Audio runs in chunks of at most 32 samples, cut at notes | Sample-accurate notes with cheap control-rate code | About 1 % overhead |
+| Output that is not finite is silenced, counted and the plugin reset | Speakers and ears first | A bug could hide; the counter is shown to agents and every test requires zero |
+
+## Interface
+
+| Decision | Why | Cost or alternative |
+|---|---|---|
+| `egui` drawn with OpenGL | Works in all three systems, renders the same picture offline for tests and docs | Apple has deprecated OpenGL; it still works |
+| One flat colour per family with ink drawing on it | Recognisable at a glance, clear on Push-side lighting, no imitation hardware | Not to everyone's taste |
+| Ten family colours chosen by a program | Ink contrast of 6:1 or more, and still told apart with the common kinds of colour blindness (smallest distance 8.8 in OKLab times 100); a test enforces both | The hues are less even than a designer's palette |
+| Knob arcs start at the default, not at the minimum | The window shows at once what was changed | Unusual at first |
+| Fonts: Atkinson Hyperlegible Next and Mono | Made for legibility, open licence | No arrows, sharps or flats |
+
+## Agents
+
+| Decision | Why | Cost or alternative |
+|---|---|---|
+| Off until the user switches it on, with a read-only level | A music session is private and loud mistakes hurt | One extra step |
+| One local program (`common-tone mcp`) speaking the Model Context Protocol, plus the same functions as commands | Works with any agent, needs no cloud and opens no network port | Agents that cannot start a program cannot connect |
+| Agents try settings offline on recorded audio, level-matched, before changing the live sound | An agent cannot hear; numbers for each candidate replace guessing, and louder is not mistaken for better | The recording is up to the last few seconds only |
+| Every agent change is one undo step and is shown on the knobs for four seconds | The musician stays in charge | |
+
+## Testing
+
+| Decision | Why | Cost or alternative |
+|---|---|---|
+| Every plugin passes one common battery and proves its own claim with numbers | 63 plugins cannot be judged by ear here | Sound quality still needs musicians |
+| Formats are checked with `clap-validator` and `pluginval` at strictness 8 | Independent programs written by others | They are not Live |
+
+## Open
+
+1. Nothing has been run in Ableton Live, Max or on a Push. `LIVE_CHECKLIST.md` is the list to work through.
+2. macOS and Windows builds are only made and checked by the GitHub workflow.
+3. Bundles are not signed or notarised. That needs paid developer accounts.

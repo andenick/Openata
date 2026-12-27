@@ -54,7 +54,10 @@ struct Histogram {
 
 impl Histogram {
     fn new() -> Self {
-        Self { count: vec![0; HIST_LEN], power: vec![0.0; HIST_LEN] }
+        Self {
+            count: vec![0; HIST_LEN],
+            power: vec![0.0; HIST_LEN],
+        }
     }
     fn reset(&mut self) {
         self.count.fill(0);
@@ -148,7 +151,12 @@ impl LoudnessMeter {
         self.filters.iter_mut().flatten().for_each(|f| f.reset());
         self.ring.fill(0.0);
         (self.count, self.acc, self.pos, self.filled) = (0, 0.0, 0, 0);
-        (self.momentary, self.short, self.max_momentary, self.max_short) = (0.0, 0.0, 0.0, 0.0);
+        (
+            self.momentary,
+            self.short,
+            self.max_momentary,
+            self.max_short,
+        ) = (0.0, 0.0, 0.0, 0.0);
         self.blocks.reset();
         self.shorts.reset();
     }
@@ -177,7 +185,10 @@ impl LoudnessMeter {
         self.pos = (self.pos + 1) % BLOCKS;
         self.filled += 1;
         let recent = |n: usize| -> f64 {
-            (1..=n).map(|i| self.ring[(self.pos + BLOCKS - i) % BLOCKS]).sum::<f64>() / n as f64
+            (1..=n)
+                .map(|i| self.ring[(self.pos + BLOCKS - i) % BLOCKS])
+                .sum::<f64>()
+                / n as f64
         };
         self.momentary = recent(40);
         self.short = recent(BLOCKS);
@@ -217,7 +228,9 @@ impl LoudnessMeter {
     }
     /// Loudness range in LU (EBU Tech 3342), or 0 before 3 s have passed. Call it at display rate.
     pub fn range(&self) -> f32 {
-        let Some(g) = self.shorts.gate(20.0) else { return 0.0 };
+        let Some(g) = self.shorts.gate(20.0) else {
+            return 0.0;
+        };
         let n: u64 = self.shorts.count[g..].iter().map(|&c| c as u64).sum();
         if n == 0 {
             return 0.0;
@@ -249,7 +262,10 @@ pub struct TruePeak {
 impl TruePeak {
     /// Creates a meter.
     pub fn new() -> Self {
-        Self { isp: InterSample::new(4, 4.5), max: 0.0 }
+        Self {
+            isp: InterSample::new(4, 4.5),
+            max: 0.0,
+        }
     }
     /// Present for uniformity: the interpolator does not depend on the sample rate.
     pub fn prepare(&mut self, _sample_rate: f32) {
@@ -309,7 +325,10 @@ impl LevelMeter {
     }
     /// Clears the meter.
     pub fn reset(&mut self) {
-        *self = Self { block: self.block, ..Self::new() };
+        *self = Self {
+            block: self.block,
+            ..Self::new()
+        };
     }
     /// Feeds one sample.
     #[inline]
@@ -351,7 +370,12 @@ pub struct Correlation {
 impl Correlation {
     /// Creates a meter at 48 kHz with a 300 ms time constant.
     pub fn new() -> Self {
-        let mut c = Self { coef: 0.0, ll: 0.0, rr: 0.0, lr: 0.0 };
+        let mut c = Self {
+            coef: 0.0,
+            ll: 0.0,
+            rr: 0.0,
+            lr: 0.0,
+        };
         c.prepare(48000.0, 300.0);
         c
     }
@@ -375,7 +399,11 @@ impl Correlation {
     /// Correlation in -1..1; 0 for silence.
     pub fn value(&self) -> f32 {
         let d = (self.ll * self.rr).sqrt();
-        if d < 1e-12 { 0.0 } else { (self.lr / d).clamp(-1.0, 1.0) as f32 }
+        if d < 1e-12 {
+            0.0
+        } else {
+            (self.lr / d).clamp(-1.0, 1.0) as f32
+        }
     }
 }
 
@@ -425,7 +453,9 @@ impl ThirdOctave {
         let n = ((sample_rate / 3.0) as usize).next_power_of_two();
         self.sr = sample_rate;
         self.n = n;
-        self.window = (0..n).map(|i| 0.5 - 0.5 * sin_turns(i as f32 / n as f32 + 0.25)).collect();
+        self.window = (0..n)
+            .map(|i| 0.5 - 0.5 * sin_turns(i as f32 / n as f32 + 0.25))
+            .collect();
         self.fft = RealFftPlanner::new().plan_fft_forward(n);
         self.ring = vec![0.0; n];
         self.frame = vec![0.0; n];
@@ -459,7 +489,9 @@ impl ThirdOctave {
         for i in 0..n {
             self.frame[i] = self.ring[(self.pos + i) & (n - 1)] * self.window[i];
         }
-        let _ = self.fft.process_with_scratch(&mut self.frame, &mut self.spec, &mut self.scratch);
+        let _ = self
+            .fft
+            .process_with_scratch(&mut self.frame, &mut self.spec, &mut self.scratch);
         // One-sided power; the Hann window has a mean square of 3/8.
         let k = 2.0 / (0.375 * (n as f64) * (n as f64));
         let bin = self.sr as f64 / n as f64;
@@ -480,6 +512,7 @@ impl ThirdOctave {
     /// Average RMS level of each band in dB since the reset (a full-scale sine reads -3.01).
     pub fn levels_db(&self) -> [f32; Self::BANDS] {
         let n = self.frames.max(1) as f64;
-        self.sums.map(|s| (10.0 * (s / n).max(1e-20).log10()) as f32)
+        self.sums
+            .map(|s| (10.0 * (s / n).max(1e-20).log10()) as f32)
     }
 }
