@@ -92,10 +92,14 @@ class Device:
     tempo: bool = False                       # adds Param tempo (BPM) to the DSP
     beat: bool = False                        # adds plugphasor~ as the DSP's in3: a ramp from 0 to 1 every beat
     clock: str = ""                           # MIDI effects: a note value such as "16n" that calls tick(beats)
+    raw: bool = False                         # MIDI effects: the script gets every MIDI message through onMidi(status, a, b) and Live treats the device as MPE
+    writes: list = field(default_factory=list)  # with raw: parameter ids the script may set with turn(id, value)
+    stores: str = ""                          # with raw: name under which Live keeps the script's getvalueof() in the Set
     voices: int = 8
     latency: int = 0                          # samples reported to Live
     engine: str = "v8"                        # "js" for Live 12.0 and 12.1; see DEVICE_GUIDE.md
     canvas: tuple = None                      # tools: width, height
+    wiring: object = None                     # function(patch) that adds boxes no other device needs, after the standard wiring. See devices/lens
     opened_in_live: str = ""                  # set only after LIVE_TEST_CHECKLIST.md, e.g. "Live 12.3.2, 2027-01-10"
     folder: Path = None
 
@@ -132,6 +136,8 @@ class Device:
             bad.append("meters need an audio effect with a hero, and gen~ outlets from 3 up")
         if (self.tempo or self.beat) and not self.dsp or self.beat and self.type != "audio_effect":
             bad.append("tempo needs a dsp file; beat needs an audio effect")
+        if (self.writes or self.stores) and not self.raw or self.raw and self.type != "midi_effect" or set(self.writes) - set(self.by_id):
+            bad.append("raw needs a MIDI effect; writes and stores need raw, and writes must name parameters")
         if bad:
             raise ValueError(f"{self.name}: " + "; ".join(bad))
 
@@ -195,7 +201,7 @@ class Device:
             return head + (HERE / "hero_prelude.js").read_text() + self.read(self.hero)
         if self.tool:
             head += f"var GENERATOR = {'true' if self.type == 'midi_generator' else 'false'};\n"
-        return head + (HERE / ("tool_prelude.js" if self.tool else "midi_prelude.js")).read_text() + self.read(self.script)
+        return head + (HERE / ("tool_prelude.js" if self.tool else "raw_prelude.js" if self.raw else "midi_prelude.js")).read_text() + self.read(self.script)
 
     # ------------------------------------------------------------------ outputs
     def build(self):
@@ -240,11 +246,16 @@ class Patch:
     # ------------------------------------------------------------------ objects with code
     def script(self, kind, x, y, outs):
         code = self.d.javascript(kind)
+        if self.d.stores and kind == "script":             # Max's Parameter Mode for a script: Live stores getvalueof() and hands it to setvalueof()
+            word = {"parameter_enable": 1}
+            stored = {"saved_attribute_attributes": {"valueof": {"parameter_invisible": 1, "parameter_longname": self.d.stores, "parameter_shortname": self.d.stores, "parameter_type": 3}}}
+        else:
+            word, stored = {"parameter_enable": 0}, {}
         if self.d.engine == "v8":
             return self.add(None, x, y, 1, outs, maxclass="v8.codebox", w=420, h=120, code=code, filename="none", fontface=0, fontname="<Monospaced>", fontsize=11,
-                            saved_object_attributes={"parameter_enable": 0}, varname=kind)
+                            saved_object_attributes=word, varname=kind, **stored)
         name = self.freeze(kind, ".js", code)
-        return self.add(f"js {name}", x, y, 1, outs, saved_object_attributes={"filename": name, "parameter_enable": 0}, varname=kind)
+        return self.add(f"js {name}", x, y, 1, outs, saved_object_attributes={"filename": name, **word}, varname=kind, **stored)
 
     def gen(self, x, y, code, title):
         bare = re.sub(r"//[^\n]*", "", code)
@@ -275,6 +286,8 @@ class Patch:
             self.hero = self.add(None, 1000, 700, 1, 0, maxclass="v8ui" if d.engine == "v8" else "jsui", w=200, h=100, border=0, filename=name, ignoreclick=1, parameter_enable=0, varname="display",
                                  **({"embed": 0, "textfile": {"filename": name, "flags": 0, "embed": 0, "autowatch": 1}} if d.engine == "v8" else {}))
         getattr(self, d.type if not d.tool else "midi_tool")()
+        if d.wiring:
+            d.wiring(self)
         if d.tempo:
             self.tempo()
         for n, port in d.meters.items():
@@ -297,7 +310,27 @@ class Patch:
         self.line(self.add("midiin", 20, 400, 1, 1, ["int"]), 0, parse)
         return parse
 
+    def raw_midi(self):
+        """Every byte goes to the script. It answers through two pipes, for messages of three and of two bytes.
+        A pipe fires its outlets right to left at one instant, so a message stays whole."""
+        d, out = self.d, self.add("midiout", 20, 720, 1, 0)
+        pre = self.add("prepend midi", 20, 475)
+        self.line(self.add("midiin", 20, 400, 1, 1, ["int"]), 0, pre)
+        self.logic = self.script("script", 20, 510, 4)
+        self.chain(pre, self.logic)
+        self.line(self.device, 0, self.logic)
+        for port, size in ((0, 3), (1, 2)):
+            pipe = self.add("pipe " + "0 " * size + "0.", 20 + 140 * port, 640, size + 1, size)
+            self.line(self.logic, port, pipe)
+            for i in range(size):
+                self.line(pipe, i, out)
+        if self.hero:
+            self.line(self.logic, 2, self.hero)
+
     def midi_effect(self):
+        if self.d.raw:
+            self.raw_midi()
+            return self.ticks()
         d, parse = self.d, self.midi_in()
         fmt = self.add("midiformat", 20, 680, 7, 2, ["int", ""], w=160)
         self.line(fmt, 0, self.add("midiout", 20, 720, 1, 0))
@@ -309,6 +342,10 @@ class Patch:
         self.line(pipe, 1, pack, 1)
         if self.hero:
             self.line(self.logic, 1, self.hero)
+        self.ticks()
+
+    def ticks(self):
+        d = self.d
         if d.clock:
             metro, clock = self.add(f"metro {d.clock} @quantize {d.clock} @active 1", 480, 400, 2, 1, ["bang"]), self.add("transport", 480, 440, 2, 9, ["int", "int", "float", "float", "float", "", "int", "float", ""], w=160)
             beats, tick = self.add("/ 480.", 560, 475, 2, 1, ["float"]), self.add("prepend tick", 640, 475)
@@ -425,6 +462,13 @@ class Patch:
                 self.line(ctl, 0, self.param_in(p.id, x, y + 45))
             if not (to_dsp or self.logic):
                 raise ValueError(f"{d.name}: parameter {p.id} is not used by {d.dsp or d.script}")
+        if d.writes:
+            route = self.add("route " + " ".join(d.writes), 480, 640, len(d.writes) + 1, len(d.writes) + 1)
+            self.line(self.logic, 3, route)
+            for i, w in enumerate(d.writes):
+                put = self.add("prepend set", 480 + 100 * i, 680)
+                self.line(route, i, put)
+                self.line(put, 0, next(b["box"]["id"] for b in self.boxes if b["box"].get("varname") == w))
         if paged:
             p = Param("page", "Page", "Chooses which controls are shown. It does not change the result.", 0, 0, len(d.groups) - 1, items=tuple(g.title for g in d.groups), kind="tab", hidden=True, short="Page")
             tab, pre = self.control(p, 1000, 440, plan["tab"], 0), self.add("prepend page", 1000, 480)
@@ -486,7 +530,7 @@ class Patch:
             "fileversion": 1, "appversion": APP, "classnamespace": "box", "rect": [100, 100, 1500, 800], "openrect": [0, 0, w, h], "openrectmode": 0, "bglocked": 0, "openinpresentation": 1,
             "default_fontsize": 10, "default_fontface": 0, "default_fontname": FONT, "gridonopen": 1, "gridsize": [8, 8], "gridsnaponopen": 1, "boxanimatetime": 500, "devicewidth": 0 if d.tool else w, "integercoordinates": 1,
             "description": d.summary, "digest": d.summary, "tags": f"Common Tone {d.family}",
-            "boxes": self.boxes, "lines": self.lines, "parameters": params, "dependency_cache": [], "latency": d.latency, "is_mpe": 0, "external_mpe_tuning_enabled": 0,
+            "boxes": self.boxes, "lines": self.lines, "parameters": params, "dependency_cache": [], "latency": d.latency, "is_mpe": int(d.raw), "external_mpe_tuning_enabled": 0,
             "minimum_live_version": d.minimum_live, "minimum_max_version": "9" if d.minimum_live == "12.2" else "8.6", "platform_compatibility": 0,
             "project": {"version": 1, "creationdate": container.FIXED_TIME, "modificationdate": container.FIXED_TIME, "viewrect": [0, 0, 300, 500], "autoorganize": 1, "hideprojectwindow": 1,
                         "showdependencies": 1, "autolocalize": 0, "contents": {"patchers": {}}, "layout": {}, "searchpath": {}, "detailsvisible": 0,

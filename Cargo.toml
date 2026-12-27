@@ -37,3 +37,8 @@ codegen-units = 4
 strip = "symbols"
 panic = "unwind"
 
+# Quick to build, almost as fast as release: measuring tools.
+[profile.tools]
+inherits = "release"
+lto = false
+codegen-units = 16

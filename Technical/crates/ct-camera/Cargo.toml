@@ -1,0 +1,31 @@
+[package]
+name = "ct-camera"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Turns a webcam into modulation for Common Tone plugins, OSC and MIDI. Pictures never leave the program"
+
+[[bin]]
+name = "common-tone-camera"
+path = "src/main.rs"
+
+[dependencies]
+ct-core.workspace = true
+ct-ui.workspace = true
+egui.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# Same minor version as the workspace's egui. OpenGL, like the plugin windows.
+eframe = { version = "0.37.0", default-features = false, features = ["glow", "x11", "wayland", "accesskit"] }
+# Media Foundation, AVFoundation, V4L2. Its own JPEG decoder is C code; we decode in Rust instead.
+nokhwa = { version = "0.10", default-features = false, features = ["input-native"] }
+zune-jpeg = "0.5"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+tract-tflite = "0.23"
+midir = "0.11"
+sha2 = "0.10"
+
+[dev-dependencies]
+# An independent reader for the OSC messages we write by hand.
+rosc = "0.11"

@@ -1,0 +1,139 @@
+use ct_core::{Note, Timed};
+use ct_dsp::measure::{alias_floor_db, cents, goertzel, partial_hz, spectrum};
+use ct_orbit::PLUGIN;
+use ct_test::*;
+
+#[global_allocator]
+static A: CountingAlloc = CountingAlloc;
+const SR: f32 = 48_000.0;
+
+#[test]
+fn standard() {
+    ct_test::standard(&PLUGIN);
+}
+
+fn hz(key: u8) -> f32 {
+    440.0 * 2f32.powf((key as f32 - 69.0) / 12.0)
+}
+/// A steady mono orbit that does not travel, turn or fall.
+fn still(extra: &[(&str, f32)]) -> Rig {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    rig.set(&[("travel", 0.0), ("spin", 0.0), ("fall", 0.0), ("width", 0.0), ("space", 0.0), ("sustain", 1.0), ("attack", 1.0), ("velocity", 0.0)]);
+    rig.set(extra);
+    rig
+}
+fn press(at: u32, key: u8, v: f32) -> Timed {
+    Timed { at, note: Note::Pressure { v, ch: 0, key: Some(key) } }
+}
+fn step(x: &[f32]) -> f32 {
+    x.windows(2).fold(0.0f32, |a, w| a.max((w[1] - w[0]).abs()))
+}
+/// Centre of the spectrum in Hz.
+fn centroid(x: &[f32]) -> f32 {
+    let s = spectrum(x);
+    let (a, b) = s.iter().enumerate().fold((0.0, 0.0), |(a, b), (i, m)| (a + i as f64 * m * m, b + m * m));
+    (a / b * SR as f64 / x.len() as f64) as f32
+}
+
+/// On every terrain the played note is there and in tune, also after a bend.
+#[test]
+fn in_tune_everywhere() {
+    let (mut worst, mut weakest) = (0.0f32, 0.0f32);
+    for land in 0..8 {
+        for (key, size) in [(31, 0.4), (60, 0.2), (91, 0.1)] {
+            let mut rig = still(&[("terrain", land as f32), ("size", size)]);
+            let z = vec![0.0; 84_000];
+            let bend = Timed { at: 42_000, note: Note::Bend { semis: -5.0, ch: 0, key: Some(key) } };
+            let y = rig.run(&z, &z, None, &[on(0, key, 0.8), bend]).0;
+            let down = hz(key) * 2f32.powf(-5.0 / 12.0);
+            worst = worst.max(cents(partial_hz(&y[6_000..41_000], hz(key), 1.0, SR), hz(key)).abs());
+            worst = worst.max(cents(partial_hz(&y[48_000..83_000], down, 1.0, SR), down).abs());
+            weakest = weakest.min(db(goertzel(&y[6_000..38_768], hz(key), SR) / rms(&y[6_000..38_768])));
+        }
+    }
+    println!("load 8 terrains, 3 keys, before and after a bend: at most {worst:.3} cents off; fundamental at least {weakest:.1} dB of the whole");
+    assert!(worst < 0.5 && weakest > -14.0);
+}
+
+/// The land is worn down as notes rise, so that the wave stays below the top of the band.
+#[test]
+fn alias_floor() {
+    let mut worst = -200.0f32;
+    for (key, land) in [(71, 7), (83, 3), (95, 1), (95, 4)] {
+        let y = still(&[("terrain", land as f32), ("size", 0.35), ("loops", 0.6), ("petals", 5.0), ("erosion", 0.0), ("body", 0.0)]).note(key, 0.8, 1.0, 1.0).0;
+        let floor = alias_floor_db(&y[12_000..44_768], hz(key), SR, 20_000.0);
+        println!("load terrain {land} at {:.0} Hz: alias floor {floor:.0} dB", hz(key));
+        worst = worst.max(floor);
+    }
+    assert!(worst < -60.0);
+}
+
+/// Size, place and terrain change the tone, not the loudness.
+#[test]
+fn level_holds() {
+    let level = |s: &[(&str, f32)]| db(rms(&still(s).note(60, 0.8, 0.3, 0.3).0[4_800..]));
+    let (mut lo, mut hi) = (f32::MAX, f32::MIN);
+    for land in 0..8 {
+        for (size, east) in [(0.03, 0.1), (0.15, 0.5), (0.45, 0.8)] {
+            let v = level(&[("terrain", land as f32), ("size", size), ("east", east)]);
+            (lo, hi) = (lo.min(v), hi.max(v));
+        }
+    }
+    println!("load over 8 terrains, 3 sizes and places the level moves {:.1} dB", hi - lo);
+    assert!(hi - lo < 4.0);
+}
+
+/// Pressing widens one orbit: the other note must not notice.
+#[test]
+fn pressure_widens_one_orbit() {
+    let z = vec![0.0; 72_000];
+    let run = |keys: &[u8], who: Option<u8>| {
+        let ev: Vec<Timed> = keys.iter().map(|k| on(0, *k, 0.8)).chain(who.map(|k| press(12_000, k, 1.0))).collect();
+        still(&[("size", 0.1)]).run(&z, &z, None, &ev).0
+    };
+    let both = run(&[48, 55], Some(48));
+    let sum: Vec<f32> = run(&[48], Some(48)).iter().zip(run(&[55], None)).map(|(a, b)| a + b).collect();
+    let diff: Vec<f32> = both.iter().zip(&sum).map(|(a, b)| a - b).collect();
+    let leak = db(rms(&diff[24_000..]) / rms(&both[24_000..]));
+    let (before, after) = (centroid(&run(&[48], None)[36_000..68_768]), centroid(&run(&[48], Some(48))[36_000..68_768]));
+    println!("load pressed note moves its centre from {before:.0} to {after:.0} Hz; the other note is untouched to {leak:.0} dB");
+    assert!(leak < -90.0 && after > before * 1.5);
+}
+
+/// Moving everything at once must not jump: compare the largest step with the brightest still sound.
+#[test]
+fn moves_are_smooth() {
+    let z = vec![0.0; 96_000];
+    for (id, a, b) in [("size", 0.05, 0.3), ("east", 0.1, 0.9), ("loops", 0.0, 1.0), ("terrain", 0.0, 4.0), ("petals", 2.0, 7.0)] {
+        let held = |v: f32| step(&still(&[(id, v)]).run(&z, &z, None, &[on(0, 45, 0.8)]).0[24_000..]);
+        let loudest = (0..5).map(|k| held(a + (b - a) * k as f32 / 4.0)).fold(0.0, f32::max);
+        let mut rig = still(&[(id, a)]);
+        let mut y = rig.run(&z[..24_000], &z[..24_000], None, &[on(0, 45, 0.8)]).0;
+        for k in 0..20 {
+            // Knob steps every 50 ms, as from an encoder.
+            let i = rig.shared.index_of(id).unwrap();
+            rig.shared.store_plain(i, if k % 2 == 0 { b } else { a });
+            y.extend(rig.run(&z[..2_400], &z[..2_400], None, &[]).0);
+        }
+        let r = step(&y[12_000..]) / loudest;
+        println!("load jumping {id} between {a} and {b}: largest step {r:.2} times the still sound");
+        assert!(r < 1.6, "{id}");
+    }
+}
+
+/// The default patch as it is played.
+#[test]
+fn level_and_dynamics() {
+    let z = vec![0.0; 72_000];
+    let play = |keys: &[u8], vel: f32, p: f32| {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        let ev: Vec<Timed> = keys.iter().map(|k| on(0, *k, vel)).chain(keys.iter().map(|k| press(9_600, *k, p))).collect();
+        rig.run(&z, &z, None, &ev).0
+    };
+    let (one, four) = (db(peak(&play(&[60], 0.8, 0.0))), db(peak(&play(&[48, 60, 64, 67], 1.0, 1.0))));
+    let bright = |vel, p| centroid(&play(&[55], vel, p)[19_200..51_968]);
+    let (soft, hard, pressed) = (bright(0.25, 0.0), bright(1.0, 0.0), bright(0.25, 1.0));
+    println!("load one note peaks at {one:.1} dBFS, four hard pressed ones at {four:.1}; centre of the spectrum: soft {soft:.0} Hz, hard {hard:.0} Hz, soft but pressed {pressed:.0} Hz");
+    assert!((-18.0..-9.0).contains(&one) && four < 0.0);
+    assert!(hard > soft * 1.2 && pressed > soft * 1.2);
+}

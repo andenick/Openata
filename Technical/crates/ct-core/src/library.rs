@@ -32,6 +32,10 @@ impl PluginDef {
     }
     /// The library and everything that is wrong with it.
     pub fn read_library(&self) -> (Vec<Entry>, Vec<String>) {
+        self.read_library_with(self.bank)
+    }
+    /// The same with another `presets.json`, for people writing one.
+    pub fn read_library_with(&self, bank: &str) -> (Vec<Entry>, Vec<String>) {
         let mut out: Vec<Entry> = self
             .presets
             .iter()
@@ -44,10 +48,10 @@ impl PluginDef {
             })
             .collect();
         let mut bad = vec![];
-        if self.bank.trim().is_empty() {
+        if bank.trim().is_empty() {
             return (out, bad);
         }
-        let v: Value = match serde_json::from_str(self.bank) {
+        let v: Value = match serde_json::from_str(bank) {
             Ok(v) => v,
             Err(e) => return (out, vec![format!("presets.json is not valid JSON: {e}")]),
         };

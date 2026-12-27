@@ -18,3 +18,4 @@ ct-ui.workspace = true
 [dev-dependencies]
 ct-core.workspace = true
 ct-test.workspace = true
+ct-analysis.workspace = true

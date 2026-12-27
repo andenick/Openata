@@ -1,0 +1,17 @@
+[package]
+name = "ct-kits"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Kits: presets of several Common Tone plugins that belong together"
+
+[dependencies]
+ct-core.workspace = true
+ct-registry.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+ct-analysis.workspace = true
+ct-test.workspace = true

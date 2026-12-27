@@ -6,10 +6,15 @@ A free, open-source suite of effects, instruments and MIDI tools for Ableton Liv
 
 | Part | State |
 |---|---|
-| Core, interface, CLAP and VST3 wrapper | Works on Linux; passes `clap-validator` and `pluginval` with the first plugin loaded |
+| Core, interface, CLAP and VST3 wrapper | Works on Linux; `clap-validator` and `pluginval` passed with the first plugin loaded, not yet repeated with all of them |
+| Movement: LFOs, steps, recorded moves, touch and camera, built into every plugin | Works in tests and pictures |
 | Shared DSP library | Done, measured, 109 tests |
-| Plugins | Keel and Thud finished. 40 effects are being built and may not compile. 21 instruments are planned |
-| Max for Live | Ebb, Spokes and Pocket built and simulated. 38 more devices are being built |
+| Effects | All 40 built, with their own tests. A performance review is under way |
+| Instruments | Thud finished. 28 being built, some may not compile |
+| Presets | Essentials in every finished plugin; larger grouped collections are drafts being measured |
+| Kits: presets of several plugins that belong together | First 28 written, being measured |
+| Common Tone Camera: hands as controllers | Being built. Never tried with a real camera |
+| Max for Live | Being built and simulated outside Max |
 | Agent access | Being built |
 | macOS, Windows, Audio Units | Build workflow written, never run |
 
@@ -17,7 +22,7 @@ A free, open-source suite of effects, instruments and MIDI tools for Ableton Liv
 
 - `Inputs/research`: the research the design rests on, with sources
 - `Technical/crates`: shared code. `Technical/plugins`: one folder per plugin. `Technical/m4l`: Max for Live devices
-- `Technical/docs`: [decisions](Technical/docs/DECISIONS.md), [roster](Technical/docs/ROSTER.md), [testing](Technical/docs/TESTING.md), [checks that need real software](Technical/docs/LIVE_CHECKLIST.md), [how to write a plugin](Technical/docs/PLUGIN_GUIDE.md)
+- `Technical/docs`: [decisions](Technical/docs/DECISIONS.md), [roster](Technical/docs/ROSTER.md), [testing](Technical/docs/TESTING.md), [checks that need real software](Technical/docs/LIVE_CHECKLIST.md), [how to write a plugin](Technical/docs/PLUGIN_GUIDE.md), [how to write presets](Technical/docs/PRESET_GUIDE.md), [Windows, Apollo and Push](Technical/docs/SETUP_WINDOWS_APOLLO_PUSH.md)
 - `Outputs`: Max for Live devices and screenshots
 
 ## Build

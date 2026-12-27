@@ -10,9 +10,9 @@ const words = s => s.trim().split(/\s+/).map(atom)
 
 export class Patch {
   /** device: a slug, or { doc, files }. Options: sr, seed, tempo, load (send start-up messages, default true). */
-  constructor(device, { sr = 48000, seed = 1, tempo = 120, load = true, clock = new Clock(), voice } = {}) {
+  constructor(device, { sr = 48000, seed = 1, tempo = 120, load = true, clock = new Clock(), voice, bus = { names: new Map(), ports: {} } } = {}) {
     const d = typeof device === 'string' ? open(device) : device
-    Object.assign(this, { sr, seed, tempo, clock, voice, files: d.files, log: [], midi: [], replies: [], nodes: new Map(), params: {}, outputs: new Map(), active: false })
+    Object.assign(this, { sr, seed, tempo, clock, voice, files: d.files, bus, log: [], midi: [], bytes: [], replies: [], nodes: new Map(), params: {}, outputs: new Map(), active: false })
     const p = d.doc.patcher
     for (const b of boxes(p)) this.nodes.set(b.id, this.make(b))
     for (const { patchline: l } of p.lines) { const n = this.nodes.get(l.source[0]); (n.out[l.source[1]] ??= []).push([this.nodes.get(l.destination[0]), l.destination[1]]) }
@@ -32,7 +32,7 @@ export class Patch {
     }
     const type = kind.startsWith('live.') && b.parameter_enable ? 'control' : kind
     switch (type) {
-      case 'control': { const v = b.saved_attribute_attributes.valueof; this.params[b.varname] = { node: n, spec: v, value: v.parameter_initial[0] }; break }
+      case 'control': { const v = b.saved_attribute_attributes.valueof; this.params[b.varname] = { node: n, spec: v, value: v.parameter_initial[0] }; n.in = a => a[0] === 'set' ? this.params[b.varname].value = a[1] : fail(`${b.varname}: a patch may only turn a control with "set"`); break }
       case 'comment': case 'live.comment': case 'panel': case 'live.banks': case 'plugout~': case 'plugin~': case 'plugphasor~': case 'out~': break
       case 'live.thisdevice': case 'in': break
       case 'prepend': n.in = a => out(0, ...args, ...a); break
@@ -52,21 +52,30 @@ export class Patch {
       case 'live.observer': { let id = 0; n.in = (a, i) => { if (i === 1) id = a[1]; else if (a[0] === 'property' && a[1] === 'tempo' && id) out(0, this.tempo); else fail('live.observer needs an id before a property') }; this.setTempo = v => { this.tempo = v; out(0, v) }; break }
       case 'live.miditool.in': n.in = () => { if (!this.clip) return; const { notes, context } = this.clip, c = new Dict(), d = new Dict(); c.parse(JSON.stringify(context)); d.parse(JSON.stringify({ notes })); this.cycle = { replies: 0 }; out(1, 'dictionary', c.name); out(0, 'dictionary', d.name); if (this.cycle.replies !== 1) this.log.push(`Live would report: ${this.cycle.replies ? 'more than one reply' : 'did not receive a Note dictionary in time'}`); this.cycle = null }; break
       case 'live.miditool.out': n.in = a => { if (!this.cycle) return this.log.push('Live would report: received a Note dictionary asynchronously'); if (a[0] !== 'dictionary') return this.log.push(`Live would report: not a dictionary: ${a}`); this.cycle.replies++; this.replies.push(new Dict(a[1]).value.notes) }; break
-      case 'midiin': break
+      case 'midiin': this.midiin = n; break
       case 'midiparse': n.in = () => {}; this.midiparse = n; break
       case 'midiformat': n.in = (a, i) => this.midi.push({ time: clock.now, port: i, data: a }); break
-      case 'midiout': break
-      case 'pipe': { const v = [0, 0, 0]; n.in = (a, i) => { a.forEach((x, k) => { v[i + k] = x }); if (i === 0) { const [x, y, ms] = v; clock.at(ms, () => { out(1, y); out(0, x) }) } }; break }
+      case 'midiout': n.in = a => this.bytes.push({ time: clock.now, data: a }); break
+      case 'iter': n.in = a => { for (const x of a) out(0, x) }; break
+      // Global names and UDP ports are shared by every device in Live, so patches that share a `bus` hear each other. One udpreceive holds the port.
+      case 's': n.in = a => { for (const [p, r] of this.bus.names.get(args[0]) ?? []) p.emit(r, 0, a) }; break
+      case 'r': this.bus.names.set(args[0], [...this.bus.names.get(args[0]) ?? [], [this, n]]); break
+      case 'udpreceive': { this.udp = n; const bind = p => { this.bus.ports[p] ??= this }; bind(args[0]); n.in = a => a[0] === 'port' ? bind(a[1]) : fail(`udpreceive does not know "${a[0]}"`); break }
+      case 'line~': { let from = 0, to = 0, t0 = 0, ms = 0; n.at = (t = clock.now) => t >= t0 + ms ? to : from + (to - from) * (t - t0) / ms; n.in = ([v, r = 0], i) => { if (i) fail('line~ ramp time inlet is not modelled'); from = n.at(); to = v; t0 = clock.now; ms = r }; break }
+      case 'live.remote~': n.id = 0; n.in = (a, i) => i === 1 && a[0] === 'id' ? n.id = a[1] : fail(`live.remote~ got "${a}" in inlet ${i}`); break
+      case 'pattr': n.value = [0]; n.in = a => { if (a[0] !== 'bang') n.value = a; out(0, ...n.value) }; break
+      case 'pipe': { const v = args.map(Number); n.in = (a, i) => { a.forEach((x, k) => { v[i + k] = x }); if (i === 0) { const held = v.slice(0, -1); clock.at(v.at(-1), () => { for (let k = held.length - 1; k >= 0; k--) out(k, held[k]) }) } }; break }
       case 'pack': { const v = [...args]; n.in = (a, i) => { a.forEach((x, k) => { v[i + k] = x }); if (i === 0) out(0, ...v) }; break }
       case 'unpack': n.in = a => { for (let i = args.length - 1; i >= 0; i--) if (i in a) out(i, a[i]) }; break
       case 'sel': n.in = ([v]) => v === args[0] ? out(0, 'bang') : out(1, v); break
-      case 'route': n.in = a => a[0] === args[0] ? out(0, ...a.slice(1)) : out(1, ...a); break
+      case 'route': n.in = a => { const k = args.indexOf(a[0]); k < 0 ? out(args.length, ...a) : out(k, ...a.slice(1)) }; break
       case 'counter': { let c = args[0] - 1; n.in = () => { c = c >= args[1] ? args[0] : c + 1; out(0, c) }; break }
       case '>': n.in = ([v]) => out(0, +(v > args[0])); break
       case '/': n.in = ([v]) => out(0, v / args[0]); break
       case 'change': { let l = 0; n.in = ([v]) => { if (v !== l) { l = v; out(0, v) } }; break }
       case 'expr': { const f = new Function('$f1', `return ${b.text.slice(5)}`); n.in = ([v]) => out(0, f(v)); break }
       case 'thispoly~': n.in = ([v]) => { this.active = !!v }; break
+      case 'node.script': n.sent = []; n.in = a => { n.sent.push(a); n.heard?.(a) }; this.node = n; break   // the test plays Node
       case 'metro': this.metro = n; break
       case 'transport': n.in = () => out(7, this.beats * 480); break
       case 'poly~': {
@@ -105,6 +114,8 @@ export class Patch {
   errors() { return [...this.nodes.values()].flatMap(n => n.script?.errors ?? []) }
   /** Send a note into a MIDI effect or instrument. */
   note(pitch, velocity) { this.emit(this.midiparse, 0, [pitch, velocity]) }
+  /** Send raw MIDI bytes into a device built with raw=True. What it sends back is in `bytes`. */
+  send(...bytes) { for (const b of bytes) this.emit(this.midiin, 0, [b]) }
   /** Run a synced device's clock up to `beats`, in steps of `step` beats. */
   play(from, to, step) { for (let b = from; b < to - 1e-9; b += step) { this.beats = b; this.emit(this.metro, 0, ['bang']); this.clock.advance(step * 60000 / this.tempo) } }
   /** Process audio in blocks. Meters (snapshot~) fire about 30 times a second. Returns the plug-out channels. */

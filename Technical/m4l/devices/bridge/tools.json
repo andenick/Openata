@@ -1,0 +1,66 @@
+[
+ {"name": "live_overview", "title": "Look at the Live Set", "writes": false, "destructive": false, "idempotent": true,
+  "description": "Start here. Tempo, scale, tracks with their devices and session clips, scenes, what the user allows, and the last changes made by agents. Gives the handles the other tools need, such as track-12 or clip-45. A handle belongs to one thing until that thing is deleted or the Set is closed, even if tracks move.",
+  "inputSchema": {"type": "object", "additionalProperties": false, "properties": {
+   "tracks": {"type": "array", "minItems": 1, "maxItems": 24, "items": {"type": "string", "pattern": "^track-[0-9]{1,9}$"}, "description": "Only these tracks; leave out for all"},
+   "from_track": {"type": "integer", "minimum": 1, "maximum": 1000, "description": "Continue a long Set at this track number"},
+   "from_scene": {"type": "integer", "minimum": 1, "maximum": 10000, "description": "Continue a long Set at this scene number"}}}},
+ {"name": "live_selection", "title": "See what the user has selected", "writes": false, "destructive": false, "idempotent": true,
+  "description": "The track, scene, clip, device and parameter the user has selected in Live right now. Use it when they say \"this clip\" or \"this device\".",
+  "inputSchema": {"type": "object", "additionalProperties": false, "properties": {}}},
+ {"name": "live_get_notes", "title": "Read a MIDI clip", "writes": false, "destructive": false, "idempotent": true,
+  "description": "The notes of a MIDI clip as rows [pitch, start, length, velocity], with a fifth number for a chance below 1. Pitch 60 is C3 in Live. Start and length are in quarter-note beats from the clip's own zero. Also returns version, which live_set_notes needs to replace notes.",
+  "inputSchema": {"type": "object", "additionalProperties": false, "required": ["clip"], "properties": {
+   "clip": {"type": "string", "pattern": "^clip-[0-9]{1,9}$", "description": "Handle from live_overview or live_selection"},
+   "from": {"type": "number", "minimum": -10000, "maximum": 100000, "description": "First beat; leave out for the whole clip"},
+   "to": {"type": "number", "minimum": -10000, "maximum": 100000, "description": "Beat to stop before"}}}},
+ {"name": "live_set_notes", "title": "Write a MIDI clip", "writes": true, "destructive": true, "idempotent": false,
+  "description": "Writes notes into an existing MIDI clip. add puts notes beside those that are there. replace makes the range from..to hold exactly the given notes; notes that stay the same are not touched, so read first and send back rows with your changes. The answer says how many notes really landed.",
+  "inputSchema": {"type": "object", "additionalProperties": false, "required": ["clip", "mode", "notes", "reason"], "properties": {
+   "clip": {"type": "string", "pattern": "^clip-[0-9]{1,9}$", "description": "Handle from live_overview or live_selection"},
+   "mode": {"type": "string", "enum": ["add", "replace"]},
+   "notes": {"type": "array", "maxItems": 1000, "items": {"type": "array", "minItems": 4, "maxItems": 5, "items": {"type": "number"}}, "description": "Rows [pitch 0-127, start beat, length in beats, velocity 1-127] and optionally a chance from 0 to 1"},
+   "version": {"type": "string", "maxLength": 32, "description": "From live_get_notes. Needed for replace, so that newer edits by the user are never overwritten"},
+   "from": {"type": "number", "minimum": -10000, "maximum": 100000, "description": "replace only: first beat of the range; leave out for the whole clip"},
+   "to": {"type": "number", "minimum": -10000, "maximum": 100000, "description": "replace only: beat to stop before"},
+   "reason": {"type": "string", "minLength": 1, "maxLength": 120, "description": "What this change is for, in a few words. The user sees it"},
+   "op_id": {"type": "string", "minLength": 1, "maxLength": 64, "description": "Any text of your own. Repeating a call with the same op_id changes nothing and returns the first answer"}}}},
+ {"name": "live_get_device", "title": "Read a device or mixer", "writes": false, "destructive": false, "idempotent": true,
+  "description": "Parameters of one device: name, current value as Live shows it, and range or choices. The volume, pan and sends of track-12 are the device mixer-12. Racks also list the devices inside. A plugin shows only the parameters in its Live panel; for Common Tone plugins use the ct_ tools of the common-tone server instead.",
+  "inputSchema": {"type": "object", "additionalProperties": false, "required": ["device"], "properties": {
+   "device": {"type": "string", "pattern": "^(device|mixer)-[0-9]{1,9}$", "description": "device-33 from live_overview, or mixer- and the number of a track"},
+   "params": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"type": "string", "minLength": 1, "maxLength": 128}, "description": "Only these names; leave out for all"},
+   "from": {"type": "integer", "minimum": 1, "maximum": 10000, "description": "Continue a long list at this parameter number"}}}},
+ {"name": "live_set_device", "title": "Change a device or mixer", "writes": true, "destructive": false, "idempotent": true,
+  "description": "Sets parameters of one device as one change. Give values as Live shows them: \"-6 dB\", \"2 kHz\", \"35 %\", or a choice by name. A bare number is Live's internal value. One bad entry means that nothing changes. The answer reports the value that landed.",
+  "inputSchema": {"type": "object", "additionalProperties": false, "required": ["device", "changes", "reason"], "properties": {
+   "device": {"type": "string", "pattern": "^(device|mixer)-[0-9]{1,9}$", "description": "device-33 from live_overview, or mixer- and the number of a track"},
+   "changes": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"type": "object", "additionalProperties": false, "required": ["name", "value"], "properties": {
+    "name": {"type": "string", "minLength": 1, "maxLength": 128, "description": "Exact name from live_get_device"},
+    "value": {"type": ["string", "number", "boolean"], "maxLength": 64, "description": "Text with a unit, a choice, true or false, or an internal value"}}}},
+   "reason": {"type": "string", "minLength": 1, "maxLength": 120, "description": "What this change is for, in a few words. The user sees it"},
+   "op_id": {"type": "string", "minLength": 1, "maxLength": 64, "description": "Any text of your own. Repeating a call with the same op_id changes nothing and returns the first answer"}}}},
+ {"name": "live_launch", "title": "Start and stop clips", "writes": true, "destructive": false, "idempotent": false,
+  "description": "launch starts a clip or a scene; stop stops a clip, a track or, with target all, every clip. The user hears this at once or at the next launch point. It cannot be undone, only stopped again. While they perform, ask first.",
+  "inputSchema": {"type": "object", "additionalProperties": false, "required": ["action", "target", "reason"], "properties": {
+   "action": {"type": "string", "enum": ["launch", "stop"]},
+   "target": {"type": "string", "pattern": "^((clip|scene|track)-[0-9]{1,9}|all)$", "description": "clip-, scene- or track- handle, or all"},
+   "reason": {"type": "string", "minLength": 1, "maxLength": 120, "description": "Shown to the user"},
+   "op_id": {"type": "string", "minLength": 1, "maxLength": 64, "description": "Any text of your own. Repeating a call with the same op_id changes nothing and returns the first answer"}}}},
+ {"name": "live_create", "title": "Add a clip or a scene", "writes": true, "destructive": false, "idempotent": false,
+  "description": "Adds an empty scene, or a MIDI clip in an empty slot, with its notes if you give them. It never replaces a clip.",
+  "inputSchema": {"type": "object", "additionalProperties": false, "required": ["kind", "reason"], "properties": {
+   "kind": {"type": "string", "enum": ["clip", "scene"]},
+   "track": {"type": "string", "pattern": "^track-[0-9]{1,9}$", "description": "clip only: a MIDI track"},
+   "scene": {"type": "string", "pattern": "^scene-[0-9]{1,9}$", "description": "clip: the row it goes in. scene: the new one comes after this one; leave out for the end"},
+   "beats": {"type": "number", "minimum": 0.25, "maximum": 1024, "description": "clip only: length in quarter-note beats, default one bar"},
+   "name": {"type": "string", "minLength": 1, "maxLength": 64},
+   "notes": {"type": "array", "maxItems": 1000, "items": {"type": "array", "minItems": 4, "maxItems": 5, "items": {"type": "number"}}, "description": "clip only: rows as in live_set_notes"},
+   "reason": {"type": "string", "minLength": 1, "maxLength": 120, "description": "What this change is for, in a few words. The user sees it"},
+   "op_id": {"type": "string", "minLength": 1, "maxLength": 64, "description": "Any text of your own. Repeating a call with the same op_id changes nothing and returns the first answer"}}}},
+ {"name": "live_undo", "title": "Take back an agent's change", "writes": true, "destructive": false, "idempotent": false,
+  "description": "Takes back one change made through this server: the last one, or the one you name. Anything the user has edited since stays as it is and is listed under kept. The user can also press Undo in Live or on Push.",
+  "inputSchema": {"type": "object", "additionalProperties": false, "properties": {
+   "change": {"type": "string", "pattern": "^tx-[0-9]{1,9}$", "description": "From the answer of the change, or from live_overview"},
+   "op_id": {"type": "string", "minLength": 1, "maxLength": 64, "description": "Any text of your own. Repeating a call with the same op_id changes nothing and returns the first answer"}}}}
+]
