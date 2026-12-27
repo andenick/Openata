@@ -1,0 +1,76 @@
+// A volume dip per cycle: clock -> dip shape -> gain for the bass and gain for the rest.
+// The clock is Live's beat ramp (in3). That input is unproven, so the clock runs on at Live's tempo whenever the ramp stands still.
+// Band split: a second-order high-pass with Q 0.5 and its complement (input minus high-pass), so equal gains give back the input exactly.
+// Filter: trapezoidal state-variable form, after Zavalishin, "The Art of VA Filter Design", ch. 4. The rest is our own.
+
+// Song position in beats, 0 to 48, and 1 while the beat ramp moves. Beats count from where the ramp last started.
+beatclock(ramp, bpm, lock) {
+	History last(0);
+	History still(1000000);
+	History count(0);
+	History pos(0);
+	r = clamp(fixnan(ramp), 0, 1);
+	d = r - last;
+	rest = samplerate * 0.02;
+	first = still > rest;
+	still = d != 0 ? 0 : min(still + 1, 1000000);
+	one = d < -0.5 ? 1 : 0;
+	next = first ? 0 : count + one;
+	count = d != 0 ? wrap(next, 0, 48) : count;
+	moving = still <= rest;
+	pos = wrap(lock && moving ? count + r : pos + bpm / (60 * samplerate), 0, 48);
+	last = r;
+	return pos, moving;
+}
+// 1 for one sample when a hit rises above the level and clearly above what was there before.
+hits(x, least) {
+	History ago(1000000);
+	History armed(1);
+	fast = follow(x, 1, 60);
+	slow = lowpass(fast, 6);
+	up = fast > least && fast > 1.7 * slow;
+	go = up && armed && ago > samplerate * 0.09;
+	ago = go ? 0 : min(ago + 1, 1000000);
+	armed = up ? 0 : 1;
+	return go;
+}
+// Volume along the cycle: 0 at the start of the dip, 1 once the length has passed.
+back(p, len, power) {
+	return pow(clamp(p / len, 0, 1), power);
+}
+// @params
+History shot(8);
+
+cycle_beats = note < 1 ? 0.25 : note < 2 ? 1 / 3 : note < 3 ? 0.5 : note < 4 ? 1 : note < 5 ? 2 : 4;
+bpm = max(tempo, 20);
+cleanL = clamp(fixnan(in1), -64, 64);
+cleanR = clamp(fixnan(in2), -64, 64);
+border = smooth(split, 30);
+
+pos, moving = beatclock(in3, bpm, trigger < 1);
+late = smooth(offset * 0.01, 60);
+steady = wrap(pos / cycle_beats - late, 0, 1);
+
+// One dip per hit. It starts 30 ms after the hit, so the hit itself is heard.
+hit = hits(lowpass(cleanL + cleanR, border) * 0.5, dbtoa(sense));
+shot = hit ? 0 : min(shot + bpm / (60 * samplerate * cycle_beats), 8);
+once = shot - max(late, 0) - 0.03 * bpm / (60 * cycle_beats);
+
+phase = trigger < 2 ? steady : once;
+curve = back(phase, smooth(span * 0.01, 30), exp2(smooth(shape * 0.02, 30)));
+drop = phase < 0 ? 0 : 1 - curve;
+// Two short glides round the edge of the dip, so that it does not click.
+dip = smooth(smooth(drop, 1), 1);
+
+deep = smooth(amount * 0.01, 30);
+cutLow = -deep * dip;
+cutHigh = cutLow * smooth(highs * 0.01, 30);
+l1, l2, highL = svf(cleanL, border, 0.5);
+r1, r2, highR = svf(cleanR, border, 0.5);
+out = dbtoa(smooth(level, 30));
+out1 = (cleanL + (cleanL - highL) * cutLow + highL * cutHigh) * out;
+out2 = (cleanR + (cleanR - highR) * cutLow + highR * cutHigh) * out;
+// Meters for the display: where we are in the cycle, the bass gain, and whether Live's beat ramp is moving.
+out3 = clamp(phase, 0, 1);
+out4 = 1 + cutLow;
+out5 = moving;

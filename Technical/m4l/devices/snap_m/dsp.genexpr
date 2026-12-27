@@ -1,0 +1,87 @@
+// Input -> two bands -> for each band: how much is hit, how much is dying away -> gain -> clip -> mix.
+// Method: the difference between a quick and a slow envelope, in dB, so the result does not depend on the level. An idea known
+// since the transient shapers of the 1990s. Envelope followers as in Zölzer (ed.), "DAFX: Digital Audio Effects". The rules are our own.
+// Bands: a second-order high-pass with Q 0.5 and its complement, so equal gains give back the input exactly.
+// Clip: first-order antiderivative antialiasing after Parker, Zavalishin, Le Bivic, DAFx-16.
+
+// Returns how much the sound is a hit now (0 to 1) and how far it has died away since the last one (0 to 1).
+judge(x, length, tail) {
+	quick = follow(x, 0.3, 50) + 0.00001;
+	slow = follow(quick, length, 50);
+	held = follow(quick, 0.01, tail);
+	// Up to 1 dB is ripple, not a hit. 8 dB is a full hit: the slow envelope is half way after the set length.
+	hit = clamp((atodb(quick / max(slow, 0.00001)) - 1) / 7, 0, 1);
+	fall = clamp((atodb(held / quick) - 1) / 11, 0, 1);
+	return hit, fall;
+}
+// Soft clip at 1: straight up to 0.8, a parabola up to 1.2, flat above. And its antiderivative.
+bent(x) {
+	m = abs(x);
+	y = m < 0.8 ? m : m < 1.2 ? m - (m - 0.8) * (m - 0.8) / 0.8 : 1;
+	return x < 0 ? -y : y;
+}
+gathered(x) {
+	m = abs(x);
+	o = m - 0.8;
+	knee = 0.5 * m * m - o * o * o / 2.4;
+	flat = 0.72 - 0.064 / 2.4 + m - 1.2;
+	return m < 0.8 ? 0.5 * m * m : m < 1.2 ? knee : flat;
+}
+// The clip averaged between two samples. It can never pass 1. The one-pole in front makes up for the treble that the averaging loses.
+clipped(x) {
+	History lift(0);
+	History x1(0);
+	History g1(0);
+	lift = 1.6 * x - 0.6 * lift;
+	g = gathered(lift);
+	d = lift - x1;
+	y = abs(d) > 0.0001 ? (g - g1) / d : bent(0.5 * (lift + x1));
+	x1 = lift;
+	g1 = g;
+	return y;
+}
+// @params
+xL = clamp(fixnan(in1), -64, 64);
+xR = clamp(fixnan(in2), -64, 64);
+border = smooth(split, 30);
+l1, l2, highL = svf(xL, border, 0.5);
+r1, r2, highR = svf(xR, border, 0.5);
+lowL = xL - highL;
+lowR = xR - highR;
+
+len = smooth(hit_ms, 30);
+hang = smooth(tail, 30);
+hitLow, fallLow = judge(max(abs(lowL), abs(lowR)), len, hang);
+hitHigh, fallHigh = judge(max(abs(highL), abs(highR)), len, hang);
+
+aim = smooth(focus * 0.01, 30);
+onLow = clamp(1 - aim, 0, 1);
+onHigh = clamp(1 + aim, 0, 1);
+up = smooth(attack, 30);
+stay = smooth(sustain, 30);
+gLow = dbtoa(smooth((up * hitLow + stay * fallLow) * onLow, 0.4));
+gHigh = dbtoa(smooth((up * hitHigh + stay * fallHigh) * onHigh, 0.4));
+shapedL = xL + lowL * (gLow - 1) + highL * (gHigh - 1);
+shapedR = xR + lowR * (gLow - 1) + highR * (gHigh - 1);
+
+// The clip fades in over the first half dB, so that 0 is exactly off.
+top = dbtoa(smooth(ceiling, 30));
+use = smooth(min(1, -2 * ceiling), 30);
+cutL = mix(shapedL, clipped(shapedL / top) * top, use);
+cutR = mix(shapedR, clipped(shapedR / top) * top, use);
+
+// Listen: the hit is the input times "how much is hit"; the body is the rest.
+partL = lowL * hitLow + highL * hitHigh;
+partR = lowR * hitLow + highR * hitHigh;
+solo = smooth(listen > 0, 10);
+which = smooth(listen > 1, 10);
+wetL = mix(cutL, mix(partL, xL - partL, which), solo);
+wetR = mix(cutR, mix(partR, xR - partR, which), solo);
+
+m = max(smooth(dry_wet * 0.01, 30), solo);
+out = dbtoa(smooth(level, 30));
+out1 = mix(xL, wetL, m) * out;
+out2 = mix(xR, wetR, m) * out;
+// Meters for the display.
+out3 = follow(max(hitLow * onLow, hitHigh * onHigh), 0.1, 120);
+out4 = max(fallLow * onLow, fallHigh * onHigh);

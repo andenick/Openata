@@ -1,0 +1,194 @@
+// Twelve tuned strings, each a delay line with losses, hang beside your sound and ring when it holds their notes.
+// Sources: K. Karplus and A. Strong, "Digital synthesis of plucked-string and drum timbres", CMJ 7(2), 1983;
+// D. A. Jaffe and J. O. Smith, "Extensions of the Karplus-Strong plucked-string algorithm", CMJ 7(2), 1983 (tuning and decay of the loop).
+// Cost, counted from the code: about 650 simple operations and memory accesses a sample. One string a time gets its tuning worked out, every 8 samples.
+
+// Glide with a shared, precomputed coefficient. Starts at its target.
+ease(x, a) {
+	History y(0);
+	History live(0);
+	y = live ? y + a * (x - y) : x;
+	live = 1;
+	return y;
+}
+// One string: the loop holds a delay, a shelf that takes more from the treble, and the loss of one period.
+string(x, period, loss, corner, treble) {
+	Delay line(samplerate * 0.036);
+	History low(0);
+	z = line.read(period, interp="spline");
+	low = low + corner * (z - low);
+	v = loss * (low + treble * (z - low));
+	line.write(x + v);
+	return v;
+}
+// @params
+// Per string: period in samples, loss per period, shelf corner, shelf gain, input gain.
+Data period(12);
+Data loss(12);
+Data corner(12);
+Data treble(12);
+Data feed(12);
+History e1(0);
+History e2(0);
+History e3(0);
+History e4(0);
+History e5(0);
+History e6(0);
+History e7(0);
+History e8(0);
+History e9(0);
+History e10(0);
+History e11(0);
+History e12(0);
+History count(0);
+History ready(0);
+History lazy(0);
+History quick(0);
+History h_fast(0);
+History h_slow(0);
+History h_cut(0);
+History h_gain(0);
+History h_even(0);
+History h_quicker(0);
+History h_lazier(0);
+History hum(0);
+History humA(0);
+History humB(0);
+
+fast = h_fast;
+slow = h_slow;
+cut = h_cut;
+gain = h_gain;
+even = h_even;
+quicker = h_quicker;
+lazier = h_lazier;
+ring = ease(decay, fast);
+shine = ease(bright * 0.01, fast);
+// The tuning of the strings, one string at a time; all of them at the very first sample.
+if (count % 8 == 0) {
+	fast = 1 - exp(-1000 / (25 * samplerate));
+	slow = 1 - exp(-1000 / (60 * samplerate));
+	cut = 1 - exp(-twopi * 30 / samplerate);
+	quicker = exp(-1000 / (4 * samplerate));
+	lazier = exp(-1000 / (90 * samplerate));
+	gain = dbtoa(level);
+	even = 1 / sqrt(strings);
+	// Each scale is a list of semitones, packed four bits each: six in the first number, the rest in the second.
+	first = key_scale < 1 ? 9917472 : key_scale < 2 ? 8868640 : key_scale < 3 ? 9917216 : key_scale < 4 ? 9917472 : key_scale < 5 ? 9921568 : key_scale < 6 ? 8868624 : key_scale < 7 ? 8868640 : key_scale < 8 ? 619552 : key_scale < 9 ? 685360 : key_scale < 10 ? 11035680 : key_scale < 11 ? 112 : 5517840;
+	second = key_scale < 1 ? 11 : key_scale < 2 ? 10 : key_scale < 3 ? 10 : key_scale < 4 ? 10 : key_scale < 5 ? 11 : key_scale < 6 ? 10 : key_scale < 7 ? 11 : key_scale < 8 ? 0 : key_scale < 9 ? 0 : key_scale < 10 ? 0 : key_scale < 11 ? 0 : 12228726;
+	size = key_scale < 1 ? 7 : key_scale < 2 ? 7 : key_scale < 3 ? 7 : key_scale < 4 ? 7 : key_scale < 5 ? 7 : key_scale < 6 ? 7 : key_scale < 7 ? 7 : key_scale < 8 ? 5 : key_scale < 9 ? 5 : key_scale < 10 ? 6 : key_scale < 11 ? 2 : 12;
+	from = ready ? count / 8 : 0;
+	to = ready ? from + 1 : 12;
+	for (i = from; i < to; i += 1) {
+		rung = i * spacing;
+		turn = floor(rung / size);
+		degree = rung - turn * size;
+		note = degree < 6 ? floor(first / pow(16, degree)) % 16 : floor(second / pow(16, degree - 6)) % 16;
+		midi = 24 + 12 * register + root + note + 12 * turn;
+		// Strings above G7 fold down by octaves.
+		midi = midi > 103 ? midi - 12 * ceil((midi - 103) / 12) : midi;
+		hz = 440 * pow(2, (midi - 69 + tune * 0.01) / 12);
+		// The treble dies sooner than the rest: 40 times at Bright 0, equally at 100. The shelf sits at eight times the pitch.
+		// For the highest strings it must come closer, and then takes less, or the string itself could not last as long as Decay says.
+		edge = min(8 * hz, 0.3 * samplerate);
+		c = 1 - exp(-twopi * edge / samplerate);
+		r = exp(-6.907755 / (hz * ring) * min(pow(40, 1 - shine) - 1, 0.7 * edge * edge / (hz * hz)));
+		// Gain and phase of the shelf at the string's own pitch, so that both the decay time and the tuning come out exact.
+		w = twopi * hz / samplerate;
+		re = 1 - (1 - c) * cos(w);
+		im = (1 - c) * sin(w);
+		q = c * (1 - r) / (re * re + im * im);
+		re = r + q * re;
+		im = q * im;
+		g = min(exp(-6.907755 / (hz * ring)) / sqrt(re * re + im * im), 0.99995);
+		poke(period, samplerate / hz - atan2(im, re) / w, i);
+		poke(loss, g, i);
+		poke(corner, c, i);
+		poke(treble, r, i);
+		// A string that rings long also builds up more. This lies between even loudness for noise and for a held note.
+		poke(feed, i < strings ? pow(1 - g, 0.65) : 0, i);
+	}
+}
+ready = 1;
+count = count >= 95 ? 0 : count + 1;
+h_fast = fast;
+h_slow = slow;
+h_cut = cut;
+h_gain = gain;
+h_even = even;
+h_quicker = quicker;
+h_lazier = lazier;
+
+// What reaches the strings: the middle of the input without rumble. Pluck lets only the attacks through:
+// it compares a fast and a slow follower, and opens while the fast one is ahead.
+safeL = clamp(fixnan(in1), -8, 8);
+safeR = clamp(fixnan(in2), -8, 8);
+mono = 0.5 * (safeL + safeR);
+hum = hum + cut * (mono - hum);
+mono = mono - hum;
+loud = abs(mono);
+quick = max(loud, quick * quicker);
+lazy = lazy + (1 - lazier) * (loud - lazy);
+open = clamp(quick > 0.00001 ? 1.6 - 3 * lazy / quick : 0, 0, 1);
+wake = mono * (1 - ease(pluck * 0.01, fast) * (1 - ease(open, 1 - quicker)));
+v1 = string(wake * peek(feed, 0), ease(peek(period, 0), slow), peek(loss, 0), peek(corner, 0), peek(treble, 0));
+v2 = string(wake * peek(feed, 1), ease(peek(period, 1), slow), peek(loss, 1), peek(corner, 1), peek(treble, 1));
+v3 = string(wake * peek(feed, 2), ease(peek(period, 2), slow), peek(loss, 2), peek(corner, 2), peek(treble, 2));
+v4 = string(wake * peek(feed, 3), ease(peek(period, 3), slow), peek(loss, 3), peek(corner, 3), peek(treble, 3));
+v5 = string(wake * peek(feed, 4), ease(peek(period, 4), slow), peek(loss, 4), peek(corner, 4), peek(treble, 4));
+v6 = string(wake * peek(feed, 5), ease(peek(period, 5), slow), peek(loss, 5), peek(corner, 5), peek(treble, 5));
+v7 = string(wake * peek(feed, 6), ease(peek(period, 6), slow), peek(loss, 6), peek(corner, 6), peek(treble, 6));
+v8 = string(wake * peek(feed, 7), ease(peek(period, 7), slow), peek(loss, 7), peek(corner, 7), peek(treble, 7));
+v9 = string(wake * peek(feed, 8), ease(peek(period, 8), slow), peek(loss, 8), peek(corner, 8), peek(treble, 8));
+v10 = string(wake * peek(feed, 9), ease(peek(period, 9), slow), peek(loss, 9), peek(corner, 9), peek(treble, 9));
+v11 = string(wake * peek(feed, 10), ease(peek(period, 10), slow), peek(loss, 10), peek(corner, 10), peek(treble, 10));
+v12 = string(wake * peek(feed, 11), ease(peek(period, 11), slow), peek(loss, 11), peek(corner, 11), peek(treble, 11));
+
+// Each string has a fixed place; the two sides always add up to the same whole.
+whole = v1 + v2 + v3 + v4 + v5 + v6 + v7 + v8 + v9 + v10 + v11 + v12;
+sides = -0.15 * v1 + 0.3 * v2 - 0.45 * v3 + 0.6 * v4 - 0.75 * v5 + 0.9 * v6 - 1 * v7 + 1 * v8 - 0.85 * v9 + 0.7 * v10 - 0.55 * v11 + 0.4 * v12;
+sides = sides * ease(spread * 0.01, fast);
+// A sudden offset at the input can linger in the loops. It must not reach the output.
+humA = humA + cut * (whole - humA);
+humB = humB + cut * (sides - humB);
+whole = whole - humA;
+sides = sides - humB;
+drive = 1.6 * ease(even, fast);
+// Strings that agree with a held note grow very loud. A curve close to tanh holds them (Pade approximation, exact limits at +-3).
+a = clamp((whole - sides) * drive, -3, 3);
+b = clamp((whole + sides) * drive, -3, 3);
+wetL = a * (27 + a * a) / (27 + 9 * a * a);
+wetR = b * (27 + b * b) / (27 + 9 * b * b);
+
+// Mix: the input stays at unity up to 50, the strings reach unity at 50.
+m = ease(dry_wet * 0.01, fast);
+dry = min(1, 2 - 2 * m);
+wet = min(1, 2 * m);
+out = ease(gain, fast);
+out1 = (in1 * dry + wetL * wet) * out;
+out2 = (in2 * dry + wetR * wet) * out;
+// Meters for the display: the level of every string.
+e1 = max(abs(v1), e1 * 0.9998);
+out3 = e1;
+e2 = max(abs(v2), e2 * 0.9998);
+out4 = e2;
+e3 = max(abs(v3), e3 * 0.9998);
+out5 = e3;
+e4 = max(abs(v4), e4 * 0.9998);
+out6 = e4;
+e5 = max(abs(v5), e5 * 0.9998);
+out7 = e5;
+e6 = max(abs(v6), e6 * 0.9998);
+out8 = e6;
+e7 = max(abs(v7), e7 * 0.9998);
+out9 = e7;
+e8 = max(abs(v8), e8 * 0.9998);
+out10 = e8;
+e9 = max(abs(v9), e9 * 0.9998);
+out11 = e9;
+e10 = max(abs(v10), e10 * 0.9998);
+out12 = e10;
+e11 = max(abs(v11), e11 * 0.9998);
+out13 = e11;
+e12 = max(abs(v12), e12 * 0.9998);
+out14 = e12;

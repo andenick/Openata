@@ -2,12 +2,30 @@
 
 use ct_ui::Plugin;
 
+pub use ct_clearing as clearing;
+pub use ct_contour as contour;
+pub use ct_ember as ember;
 pub use ct_keel as keel;
+pub use ct_plumb as plumb;
+pub use ct_press as press;
+pub use ct_slowtime as slowtime;
+pub use ct_snap as snap;
+pub use ct_squeeze as squeeze;
 pub use ct_thud as thud;
+pub use ct_tracer as tracer;
 
 static ALL: &[&Plugin] = &[
+    &ct_clearing::PLUGIN,
+    &ct_contour::PLUGIN,
+    &ct_ember::PLUGIN,
     &ct_keel::PLUGIN,
+    &ct_plumb::PLUGIN,
+    &ct_press::PLUGIN,
+    &ct_slowtime::PLUGIN,
+    &ct_snap::PLUGIN,
+    &ct_squeeze::PLUGIN,
     &ct_thud::PLUGIN,
+    &ct_tracer::PLUGIN,
 ];
 
 pub fn all() -> &'static [&'static Plugin] {

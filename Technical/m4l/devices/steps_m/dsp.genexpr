@@ -1,0 +1,108 @@
+// Clock -> step number -> height of that step -> glide -> volume, low-pass and pan.
+// The clock is Live's beat ramp (in3). That input is unproven, so the clock runs on at Live's tempo whenever the ramp stands still.
+// Filter: trapezoidal state-variable form, after Zavalishin, "The Art of VA Filter Design", ch. 4. The rest is our own.
+
+// Song position in beats, and 1 while the beat ramp moves. Beats count from where the ramp last started.
+// It wraps after 720720 beats, a multiple of every pattern length from 2 to 16, so odd lengths never stumble.
+beatclock(ramp, bpm, lock) {
+	History last(0);
+	History still(1000000);
+	History whole(0);
+	History pos(0);
+	r = clamp(fixnan(ramp), 0, 1);
+	d = r - last;
+	rest = samplerate * 0.02;
+	first = still > rest;
+	still = d != 0 ? 0 : min(still + 1, 1000000);
+	one = d < -0.5 ? 1 : 0;
+	next = first ? 0 : whole + one;
+	whole = d != 0 ? wrap(next, 0, 720720) : whole;
+	moving = still <= rest;
+	pos = wrap(lock && moving ? whole + r : pos + bpm / (60 * samplerate), 0, 720720);
+	last = r;
+	return pos, moving;
+}
+// One of eight values.
+eighth(i, v1, v2, v3, v4, v5, v6, v7, v8) {
+	low = i < 2 ? (i < 1 ? v1 : v2) : i < 3 ? v3 : v4;
+	high = i < 6 ? (i < 5 ? v5 : v6) : i < 7 ? v7 : v8;
+	return i < 4 ? low : high;
+}
+// The ready-made patterns, 0 to 1, by rule. hero.js has the same rules.
+ready(i, kind, nr) {
+	q = i % 4;
+	o = i % 8;
+	since = o < 3 ? o : o < 6 ? o - 3 : o - 6;
+	pulse = i % 2 < 1 ? 1 : 0.1;
+	off = q == 2 ? 1 : q == 3 ? 0.55 : 0.1;
+	three = since < 1 ? 1 : since < 2 ? 0.45 : 0.1;
+	five = i * 5 % 16 < 5 ? 1 : 0.12;
+	arch = 0.5 - 0.5 * cos(twopi * i / 16);
+	chance = fract(abs(sin((i + 1) * 12.7 + nr * 41.3)) * 917.3);
+	a = kind < 3 ? (kind < 2 ? pulse : off) : kind < 4 ? three : five;
+	b = kind < 7 ? (kind < 6 ? 1 - q * 0.3 : o / 7) : kind < 8 ? arch : chance;
+	return kind < 5 ? a : b;
+}
+// Moves in a straight line from wherever it is to the target, starting when the step changes.
+line(target, i, part, length) {
+	History from(0);
+	History y(0);
+	History seen(-1);
+	from = i != seen ? y : from;
+	seen = i;
+	y = from + (target - from) * clamp(part / max(length, 0.001), 0, 1);
+	return y;
+}
+// @params
+beats = note < 1 ? 0.125 : note < 2 ? 1 / 6 : note < 3 ? 0.25 : note < 4 ? 1 / 3 : note < 5 ? 0.5 : 1;
+bpm = max(tempo, 20);
+pos, moving = beatclock(in3, bpm, clock < 1);
+
+// Place in the pattern in steps, swung in pairs that start at the first step.
+raw = wrap(pos / beats - shift, 0, 720720);
+pair = raw % 2;
+long = smooth(swing * 0.02, 60);
+swung = pair < long ? pair / long : 1 + (pair - long) / (2 - long);
+whole = raw - pair + floor(swung);
+part = swung - floor(swung);
+now = whole % count;
+nowF = (whole + count * 8 - filter_late) % count;
+nowP = (whole + count * 8 - pan_late) % count;
+
+h1 = now < 8 ? eighth(now, s1, s2, s3, s4, s5, s6, s7, s8) : eighth(now - 8, s9, s10, s11, s12, s13, s14, s15, s16);
+h2 = nowF < 8 ? eighth(nowF, s1, s2, s3, s4, s5, s6, s7, s8) : eighth(nowF - 8, s9, s10, s11, s12, s13, s14, s15, s16);
+h3 = nowP < 8 ? eighth(nowP, s1, s2, s3, s4, s5, s6, s7, s8) : eighth(nowP - 8, s9, s10, s11, s12, s13, s14, s15, s16);
+g = smooth(glide * 0.01, 30);
+v1 = line(pattern < 1 ? h1 * 0.01 : ready(now, pattern, seed), whole, part, g);
+v2 = line(pattern < 1 ? h2 * 0.01 : ready(nowF, pattern, seed), whole, part, g);
+v3 = line(pattern < 1 ? h3 * 0.01 : ready(nowP, pattern, seed), whole, part, g);
+
+// Length closes the volume before the step ends. Two glides of 1 ms take the click out of every jump.
+sounding = part < smooth(hold * 0.01, 30) || hold >= 100;
+loud = smooth(smooth(v1 * sounding, 1), 1);
+bright = smooth(smooth(v2, 1), 1);
+side = smooth(smooth(v3, 1), 1);
+
+cleanL = clamp(fixnan(in1), -64, 64);
+cleanR = clamp(fixnan(in2), -64, 64);
+gain = 1 - smooth(depth * 0.01, 30) * (1 - loud);
+
+// The filter glides over octaves from open to Low Point. It fades in over the first 5 % of its knob, so that 0 is exactly off.
+amount = smooth(filter * 0.01, 30);
+hz = 20000 * pow(smooth(cutoff, 30) / 20000, amount * (1 - bright));
+q = 0.7 * exp2(3.2 * smooth(reso * 0.01, 30));
+l1, b1, t1 = svf(cleanL, hz, q);
+l2, b2, t2 = svf(cleanR, hz, q);
+on = min(1, amount * 20);
+fL = mix(cleanL, l1, on);
+fR = mix(cleanR, l2, on);
+
+// Equal-power balance: centre is 0 dB, one side alone is 3 dB up.
+turn = (1 + smooth(sides * 0.01, 30) * (2 * side - 1)) * pi * 0.25;
+m = smooth(dry_wet * 0.01, 30);
+out = dbtoa(smooth(level, 30));
+out1 = (cleanL + m * (fL * gain * sqrt2 * cos(turn) - cleanL)) * out;
+out2 = (cleanR + m * (fR * gain * sqrt2 * sin(turn) - cleanR)) * out;
+// Meters for the display: place in the pattern, and whether Live's beat ramp is moving.
+out3 = now + part;
+out4 = moving;

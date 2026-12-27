@@ -1,0 +1,133 @@
+// Sixteen decaying partials, set ringing by a mallet and by noise. Shape moves their frequencies between five objects.
+// Sources: J.-M. Adrien, "The missing link: modal synthesis", in Representations of Musical Signals, MIT Press 1991 (the method);
+// N. H. Fletcher and T. D. Rossing, The Physics of Musical Instruments, 2nd ed. 1998 (partials of the stiff string, the free bar,
+// the undercut marimba bar, the bell and the membrane; mallet contact); S. K. Park and K. W. Miller, "Random number generators:
+// good ones are hard to find", CACM 31(10), 1988 (the noise). For every object, Position uses the mode shapes of a string.
+// Cost, counted from the code: about 290 simple operations and memory accesses a sample for each voice. One partial gets
+// its coefficients worked out every 4 samples, and all of them when a note starts.
+
+// One partial: a point that turns and shrinks. Its speed may change at any time without a click.
+partial(x, c, s) {
+	History a(0);
+	History b(0);
+	y = c * a - s * b + x;
+	b = s * a + c * b;
+	a = y;
+	return b;
+}
+// @params
+// log2 of the partial's frequency over the lowest: 16 for each of string, marimba, bar, bell, drumhead.
+Data table(80);
+Data turn(16);
+Data move(16);
+Data feed(16);
+History ready(0);
+History count(0);
+History n(1000000000);
+History lift(0);
+History heard(0);
+History contact(100);
+History norm(0);
+History brush(0);
+History seed(1);
+History env(0);
+History dull(0);
+History h_rubbed(0);
+
+if (ready == 0) {
+	for (k = 1; k <= 16; k += 1) {
+		// Roots of cos(x) cosh(x) = 1 for the free bar. From the second on they are odd multiples of pi / 2 to 4 decimals.
+		root = k == 1 ? 4.730041 : (k + 0.5) * pi;
+		poke(table, log2(k * sqrt((1 + 0.0002 * k * k) / 1.0002)), k - 1);
+		poke(table, k == 1 ? 0 : k == 2 ? 2 : log2(10 * (root / 10.995608) * (root / 10.995608)), k + 15);
+		poke(table, 2 * log2(root / 4.730041), k + 31);
+		// The last partials of the bell continue its spacing.
+		poke(table, log2(k == 1 ? 1 : k == 2 ? 1.183 : k == 3 ? 1.506 : k == 4 ? 2 : k == 5 ? 2.514 : k == 6 ? 2.662 : k == 7 ? 3.011 : k == 8 ? 4.166 : k == 9 ? 5.433 : k == 10 ? 6.796 : k == 11 ? 8.215 : 8.215 * pow(1.19, k - 11)), k + 47);
+		// Zeros of the Bessel functions over the first of them.
+		poke(table, log2((k == 1 ? 2.404826 : k == 2 ? 3.831706 : k == 3 ? 5.135622 : k == 4 ? 5.520078 : k == 5 ? 6.380162 : k == 6 ? 7.015587 : k == 7 ? 7.588342 : k == 8 ? 8.417244 : k == 9 ? 8.653728 : k == 10 ? 8.771484 : k == 11 ? 9.761023 : k == 12 ? 9.936110 : k == 13 ? 10.173468 : k == 14 ? 11.064709 : k == 15 ? 11.086370 : 11.619841) / 2.404826), k + 63);
+	}
+}
+ready = 1;
+struck = change(strike) != 0;
+form = smooth(shape * 0.04, 25);
+held = velocity > 0;
+heard = struck ? 1 - touch * 0.01 * (1 - velocity / 127) : heard;
+seed = struck ? 1 + pitch * 7919 + velocity * 104729 : seed;
+lift = struck ? heard * heard : lift * (1 - 14 / samplerate);
+n = struck ? 0 : n + 1;
+hz = min(440 * exp2((pitch + tune - 69 + smooth(bend, 5) + slack * lift) / 12), 0.4 * samplerate);
+rubbed = h_rubbed;
+
+if (struck || count % 4 == 0) {
+	from = struck ? 0 : count * 0.25;
+	to = struck ? 16 : from + 1;
+	// Loss a second at the lowest partial, and how much faster the higher ones lose.
+	loss = 6.907755 / decay * sqrt(hz / 261.6256);
+	damper = held ? 0 : 6.907755 / release;
+	steep = 2 - 0.02 * material;
+	left = min(floor(form), 3);
+	part = form - left;
+	// Mallet contact in ms, 8 for felt and 0.05 for steel, but never so long that the lowest partial is lost.
+	touching = min(8 * pow(0.00625, hard * 0.01 * (0.35 + 0.65 * heard)), 700 / hz);
+	sum = 0;
+	for (i = from; i < to; i += 1) {
+		above = mix(peek(table, left * 16 + i), peek(table, left * 16 + 16 + i), part);
+		f = hz * exp2(above);
+		r = exp(-min(loss * exp2(steep * above) + damper, 3000) / samplerate);
+		w = twopi * f / samplerate;
+		poke(turn, r * cos(w), i);
+		poke(move, r * sin(w), i);
+		// Partials fade out between 15 and 19 kHz, so that none can fold back.
+		g = sin(pi * (i + 1) * place * 0.01) * exp2(-0.3 * above) * clamp((min(19000, 0.46 * samplerate) - f) / 4000, 0, 1);
+		poke(feed, g, i);
+		u = f * touching * 0.001;
+		g = g / (1 + 1.5 * u * u);
+		sum += g * g;
+	}
+	if (struck) {
+		contact = max(touching * 0.001 * samplerate, 2);
+		// A harder mallet wakes more partials. This keeps the loudness about even.
+		norm = 1 / sqrt(max(sum, 0.001));
+	}
+	rubbed = sqrt(2 * loss / samplerate);
+}
+h_rubbed = rubbed;
+count = count >= 63 ? 0 : count + 1;
+
+// The mallet: one raised cosine with an area of 1. Then the noises, the same for every equal hit.
+hit = n < contact ? (1 - cos(twopi * (n + 0.5) / contact)) / contact : 0;
+seed = (seed * 16807) % 2147483647;
+grain = seed / 1073741823.5 - 1;
+fade = exp(-n / (0.012 * samplerate));
+brush = brush + (1 - exp(-8 / samplerate)) * (held * rub * 0.01 - brush);
+corner = 700 * pow(20, hard * 0.01);
+dull = dull + (1 - exp(-twopi * corner / samplerate)) * (grain - dull);
+scrape = dull * grit * 0.01 * fade;
+x = norm * heard * heard * (hit + scrape * 7 / sqrt(samplerate) + dull * brush * rubbed * 1.7);
+
+v1 = partial(x * peek(feed, 0), peek(turn, 0), peek(move, 0));
+v2 = partial(x * peek(feed, 1), peek(turn, 1), peek(move, 1));
+v3 = partial(x * peek(feed, 2), peek(turn, 2), peek(move, 2));
+v4 = partial(x * peek(feed, 3), peek(turn, 3), peek(move, 3));
+v5 = partial(x * peek(feed, 4), peek(turn, 4), peek(move, 4));
+v6 = partial(x * peek(feed, 5), peek(turn, 5), peek(move, 5));
+v7 = partial(x * peek(feed, 6), peek(turn, 6), peek(move, 6));
+v8 = partial(x * peek(feed, 7), peek(turn, 7), peek(move, 7));
+v9 = partial(x * peek(feed, 8), peek(turn, 8), peek(move, 8));
+v10 = partial(x * peek(feed, 9), peek(turn, 9), peek(move, 9));
+v11 = partial(x * peek(feed, 10), peek(turn, 10), peek(move, 10));
+v12 = partial(x * peek(feed, 11), peek(turn, 11), peek(move, 11));
+v13 = partial(x * peek(feed, 12), peek(turn, 12), peek(move, 12));
+v14 = partial(x * peek(feed, 13), peek(turn, 13), peek(move, 13));
+v15 = partial(x * peek(feed, 14), peek(turn, 14), peek(move, 14));
+v16 = partial(x * peek(feed, 15), peek(turn, 15), peek(move, 15));
+
+// Each partial has a fixed place. Left and right always add up to the same whole.
+whole = v1 + v2 + v3 + v4 + v5 + v6 + v7 + v8 + v9 + v10 + v11 + v12 + v13 + v14 + v15 + v16 + 0.12 * heard * heard * scrape;
+sides = 0.55 * v2 - 0.7 * v3 + 0.8 * v4 - 0.9 * v5 + v6 - v7 + v8 - v9 + v10 - v11 + v12 - v13 + v14 - v15 + v16;
+sides = sides * smooth(width * 0.01, 20);
+out = 0.17 * smooth(dbtoa(level), 20);
+out1 = (whole - sides) * out;
+out2 = (whole + sides) * out;
+env = max(max(abs(whole), n < 0.1 * samplerate ? 0.001 : 0), env * (1 - 12 / samplerate));
+out3 = env;

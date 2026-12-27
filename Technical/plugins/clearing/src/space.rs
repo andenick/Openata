@@ -12,6 +12,9 @@ const DIFFUSE_L: [f32; 6] = [1.03, 1.61, 2.69, 4.07, 6.43, 9.31];
 const DIFFUSE_R: [f32; 6] = [1.13, 1.49, 2.87, 3.79, 6.89, 8.87];
 const SPREAD: [f32; 3] = [0.45, 1.15, 3.0];
 
+/// Allpass gain. Lower lets single echoes through, higher starts to ring.
+const DIFFUSION: f32 = 0.64;
+
 /// What the tail should do, in units people use.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Shape {
@@ -134,7 +137,7 @@ impl Space {
         self.tap = (0, 0, 1.0);
     }
     /// Once per chunk of `n` samples.
-    pub fn set(&mut self, s: Shape, pre_ms: f32, diffusion: f32, motion: f32, freeze: bool, n: usize) {
+    pub fn set(&mut self, s: Shape, pre_ms: f32, motion: f32, freeze: bool, n: usize) {
         let first = self.shape.is_none();
         let pre = (pre_ms * 0.001 * self.sr).round() as usize;
         if first {
@@ -171,7 +174,7 @@ impl Space {
         // An allpass rings for its own length times 3 / log10(1 / g). Keep that inside the decay.
         for (k, set) in self.diff.iter_mut().enumerate() {
             let longest = DIFFUSE_L[5] * SPREAD[k] * 0.001;
-            let g = diffusion.min(10f32.powf(-3.0 * longest / s.decay_s.max(0.05)));
+            let g = DIFFUSION.min(10f32.powf(-3.0 * longest / s.decay_s.max(0.05)));
             set.iter_mut().for_each(|d| d.set_amount(g));
             let near = (1.0 - (2.0 * s.size - k as f32).abs()).max(0.0);
             self.blend[k] = (std::f32::consts::FRAC_PI_2 * near).sin();

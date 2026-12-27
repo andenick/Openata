@@ -1,0 +1,198 @@
+// Input -> low cut -> pre-delay -> four allpasses per side -> eight delay lines in a lossless loop -> ducking.
+// Sources: J.-M. Jot and A. Chaigne, "Digital delay networks for designing artificial reverberators", AES 90, 1991 (loss per line from decay time);
+// M. R. Schroeder, "Natural sounding artificial reverberation", JAES 10, 1962 (allpass diffusers);
+// S. J. Schlecht and E. A. P. Habets, "Time-varying feedback matrices in feedback delay networks", JASA 138, 2015 (motion by rotation).
+// Cost, counted from the code: about 450 simple operations and memory accesses a sample, and one sine, cosine and phasor. Exponentials run once in 32 samples.
+
+// Glide with a shared, precomputed coefficient. Starts at its target.
+ease(x, a) {
+	History y(0);
+	History live(0);
+	y = live ? y + a * (x - y) : x;
+	live = 1;
+	return y;
+}
+// Schroeder allpass, n samples.
+diffuse(x, n, g) {
+	Delay d(samplerate * 0.012);
+	z = d.read(n, interp="none");
+	v = x - g * z;
+	d.write(v);
+	return z + g * v;
+}
+// High shelf inside the loop: gain 1 for lows, r for highs. With r = 1 it returns x exactly, which Freeze needs.
+shade(x, c, r) {
+	History y(0);
+	y = y + c * (x - y);
+	return y + r * (x - y);
+}
+// 4-point Hadamard transform, not scaled.
+cross4(a, b, c, d) {
+	p = a + b;
+	q = a - b;
+	r = c + d;
+	s = c - d;
+	return p + r, q + s, p - r, q - s;
+}
+// @params
+Delay preL(samplerate * 0.26);
+Delay preR(samplerate * 0.26);
+Delay d1(samplerate * 0.13);
+Delay d2(samplerate * 0.13);
+Delay d3(samplerate * 0.13);
+Delay d4(samplerate * 0.13);
+Delay d5(samplerate * 0.13);
+Delay d6(samplerate * 0.13);
+Delay d7(samplerate * 0.13);
+Delay d8(samplerate * 0.13);
+// Per line: length in samples, gain per pass, extra treble gain per pass.
+Data span(8);
+Data loss(8);
+Data treble(8);
+History count(0);
+History key(0);
+History meter(0);
+History h_fast(0);
+History h_slow(0);
+History h_attack(0);
+History h_release(0);
+History h_cut(0);
+History h_tone(0);
+History h_even(0);
+History h_down(0);
+History h_press(0);
+History h_gain(0);
+History lowL(0);
+History lowR(0);
+
+// One bad sample from another device must not live on in the loop.
+safeL = clamp(fixnan(in1), -8, 8);
+safeR = clamp(fixnan(in2), -8, 8);
+
+fast = h_fast;
+slow = h_slow;
+attack = h_attack;
+release = h_release;
+cut = h_cut;
+tone = h_tone;
+even = h_even;
+down = h_down;
+press = h_press;
+gain = h_gain;
+rate = ease((1 - freeze) / decay, fast);
+dark = ease(damping * 0.01, fast);
+low = ease(low_cut, fast);
+
+// Everything that needs exp or log is worked out once in 32 samples and kept.
+if (count == 0) {
+	fast = 1 - exp(-1000 / (25 * samplerate));
+	slow = 1 - exp(-1000 / (150 * samplerate));
+	attack = exp(-1000 / (3 * samplerate));
+	// Recover is the time for the 30 dB between full and no ducking: 3.454 time constants.
+	release = exp(-3454 / (recover * samplerate));
+	cut = 1 - exp(-twopi * low / samplerate);
+	tone = 1 - exp(-twopi * (5200 - 3200 * dark) / samplerate);
+	// Line lengths in ms at medium size, chosen by us: no two in a simple ratio.
+	ms = samplerate * 0.001 * 0.35 * pow(7.4, size * 0.01);
+	poke(span, round(19.1 * ms), 0);
+	poke(span, round(21.7 * ms), 1);
+	poke(span, round(24.3 * ms), 2);
+	poke(span, round(27.1 * ms), 3);
+	poke(span, round(30.7 * ms), 4);
+	poke(span, round(34.3 * ms), 5);
+	poke(span, round(38.9 * ms), 6);
+	poke(span, round(43.1 * ms), 7);
+	// A line of m samples loses its share of the 60 dB: gain = 10^(-3 m / (rate T60)). Treble has a shorter T60.
+	per = -6.907755 / samplerate;
+	extra = rate * (pow(16, dark) - 1);
+	for (i = 0; i < 8; i += 1) {
+		m = peek(span, i);
+		poke(loss, exp(per * m * rate), i);
+		poke(treble, exp(per * m * extra), i);
+	}
+	// Long tails store more energy. Give back most of the difference, so Decay is not a volume control.
+	even = 0.5 * pow(1 - exp(60 * per * ms / decay), 0.35);
+	down = duck * clamp((atodb(key) + 45) / 30, 0, 1);
+	press = dbtoa(-down);
+	gain = dbtoa(level);
+}
+count = count >= 31 ? 0 : count + 1;
+h_fast = fast;
+h_slow = slow;
+h_attack = attack;
+h_release = release;
+h_cut = cut;
+h_tone = tone;
+h_even = even;
+h_down = down;
+h_press = press;
+h_gain = gain;
+
+// Low cut, pre-delay, diffusion. Freeze closes the door to new sound.
+lpL = lowL + cut * (safeL - lowL);
+lpR = lowR + cut * (safeR - lowR);
+lowL = lpL;
+lowR = lpR;
+preL.write(safeL - lpL);
+preR.write(safeR - lpR);
+wait = max(ease(mstosamps(pre_delay), slow), 1);
+k = samplerate * 0.001;
+door = (1 - ease(freeze, fast)) * ease(even, fast);
+goL = door * diffuse(diffuse(diffuse(diffuse(preL.read(wait), 1.93 * k, 0.7), 3.11 * k, 0.7), 5.27 * k, 0.6), 8.33 * k, 0.6);
+goR = door * diffuse(diffuse(diffuse(diffuse(preR.read(wait), 2.09 * k, 0.7), 2.87 * k, 0.7), 5.81 * k, 0.6), 7.69 * k, 0.6);
+
+// The loop. Lengths are whole samples once a Size change has settled, so nothing is lost to interpolation.
+x1 = peek(loss, 0) * shade(d1.read(ease(peek(span, 0), slow)), tone, peek(treble, 0));
+x2 = peek(loss, 1) * shade(d2.read(ease(peek(span, 1), slow)), tone, peek(treble, 1));
+x3 = peek(loss, 2) * shade(d3.read(ease(peek(span, 2), slow)), tone, peek(treble, 2));
+x4 = peek(loss, 3) * shade(d4.read(ease(peek(span, 3), slow)), tone, peek(treble, 3));
+x5 = peek(loss, 4) * shade(d5.read(ease(peek(span, 4), slow)), tone, peek(treble, 4));
+x6 = peek(loss, 5) * shade(d6.read(ease(peek(span, 5), slow)), tone, peek(treble, 5));
+x7 = peek(loss, 6) * shade(d7.read(ease(peek(span, 6), slow)), tone, peek(treble, 6));
+x8 = peek(loss, 7) * shade(d8.read(ease(peek(span, 7), slow)), tone, peek(treble, 7));
+
+// Motion: pairs of lines turn into each other by a slowly changing angle. t = tan(angle / 2) keeps each turn exactly lossless.
+swing = 0.7 * ease(motion * 0.01, fast);
+turn = twopi * phasor(0.31);
+t1 = swing * sin(turn);
+t2 = swing * cos(turn);
+n1 = 1 / (1 + t1 * t1);
+n2 = 1 / (1 + t2 * t2);
+c1 = (1 - t1 * t1) * n1;
+s1 = 2 * t1 * n1;
+c2 = (1 - t2 * t2) * n2;
+s2 = 2 * t2 * n2;
+a1, a2, a3, a4 = cross4(c1 * x1 - s1 * x2, s1 * x1 + c1 * x2, c2 * x3 - s2 * x4, s2 * x3 + c2 * x4);
+b1, b2, b3, b4 = cross4(c1 * x5 + s1 * x6, c1 * x6 - s1 * x5, c2 * x7 + s2 * x8, c2 * x8 - s2 * x7);
+h = 0.3535533905932738;
+d1.write(h * (a1 + b1) + goL);
+d2.write(h * (a2 + b2) + goR);
+d3.write(h * (a3 + b3) - goL);
+d4.write(h * (a4 + b4) - goR);
+d5.write(h * (a1 - b1) + goL);
+d6.write(h * (a2 - b2) + goR);
+d7.write(h * (a3 - b3) - goL);
+d8.write(h * (a4 - b4) - goR);
+// The diffused sound itself fills the gap before the lines answer.
+tailL = x1 + x3 - x5 - x7 + goL;
+tailR = x2 + x4 - x6 - x8 + goR;
+
+// Ducking listens to the input: none below -45 dB, full above -15 dB.
+loud = max(abs(safeL), abs(safeR));
+key = loud + (key - loud) * (loud > key ? attack : release);
+soft = ease(press, 1 - attack);
+
+// Mix: the input stays at unity up to 50, the reverb reaches unity at 50.
+m = ease(dry_wet * 0.01, fast);
+dry = min(1, 2 - 2 * m);
+wet = min(1, 2 * m) * soft;
+mid = 0.5 * (tailL + tailR);
+side = 0.5 * (tailL - tailR) * ease(width * 0.01, fast);
+out = ease(gain, fast);
+out1 = (in1 * dry + (mid + side) * wet) * out;
+out2 = (in2 * dry + (mid - side) * wet) * out;
+// Meters for the display: ducking in dB, reverb level.
+out3 = down;
+heard = max(abs(tailL), abs(tailR)) * soft;
+meter = heard > meter ? heard : heard + (meter - heard) * 0.9998;
+out4 = meter;

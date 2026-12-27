@@ -1,0 +1,96 @@
+// One sine whose pitch falls, a click, and a clipper. One voice: a new hit takes over from the last.
+// The falling sine follows the usual account of analogue kicks (Werner, Abel, Smith, "A Physically-Informed, Circuit-Bendable,
+// Digital Model of the Roland TR-808 Bass Drum Circuit", DAFx-14), not their circuit equations. The clipper is tanh with
+// first-order antiderivative antialiasing (Parker, Zavalishin, Le Bivic, "Reducing the Aliasing of Nonlinear Waveshaping
+// Using Continuous-Time Convolution", DAFx-16). Tanh is odd and every hit ends, so no DC blocker is needed to bend the bass.
+
+// Pitch above rest at t from 0 to 1 of the sweep: 1 falling to exactly 0.
+fall(t, c) {
+	k = 0.05 + 9 * c;
+	end = exp(-k);
+	return (exp(-k * min(t, 1)) - end) / (1 - end);
+}
+// tanh, averaged over the step from the last sample to this one: (F(x) - F(x1)) / (x - x1) with F = log(cosh).
+logcosh(x) {
+	a = abs(x);
+	return a - ln2 + log(1 + exp(-2 * a));
+}
+clipper(x, fx, x1, f1) {
+	d = x - x1;
+	return abs(d) > 0.00001 ? (fx - f1) / d : tanh(0.5 * (x + x1));
+}
+// Two samples at twice the rate become one: a pair of allpass chains, 6 coefficients, 75 dB down above 22 kHz at 48 kHz
+// (Valenzuela and Constantinides, "Digital Signal Processing Schemes for Efficient Interpolation and Decimation", 1983).
+allpass(x, a) {
+	History x1(0);
+	History y1(0);
+	y1 = a * (x - y1) + x1;
+	x1 = x;
+	return y1;
+}
+half(older, newer) {
+	p = allpass(allpass(allpass(newer, 0.066691629671), 0.441964767273), 0.795088603512);
+	q = allpass(allpass(allpass(older, 0.235677024895), 0.634402037785), 0.932599892113);
+	return 0.5 * (p + q);
+}
+// Semitones above Tune for a key. Fixed, Any C, C1, C3.
+offset(key, how) {
+	return how == 1 ? key % 12 : how == 2 ? key - 36 : how == 3 ? key - 60 : 0;
+}
+// @params
+History ms(1000000000);
+History phase(0);
+History goal(0);
+History now(0);
+History heard(0);
+History gated(0);
+History last(0);
+History ghost(0);
+History open(1);
+History s1(0);
+History f1(0);
+
+dt = 1000 / samplerate;
+// A strike while the last key is still down can slide. The same key always hits again.
+struck = change(strike) != 0;
+wish = offset(pitch, keys);
+legato = bind && gated && wish != goal;
+hit = struck && !legato;
+gated = velocity > 0;
+goal = struck ? wish : goal;
+now = hit ? goal : now + (goal - now) * (1 - exp(-3 * dt / glide));
+ms = hit ? 0 : ms + dt;
+heard = hit ? 1 - touch * 0.01 * (1 - velocity / 127) : heard;
+open = hit ? 1 : gate && velocity == 0 ? open * exp(-dt / 6) : open;
+
+// Body.
+semis = punch * (0.5 + 0.5 * heard) * fall(max(ms - 0.5 * dt, 0) / sweep, curve * 0.01) + now + smooth(bend, 5);
+hz = min(smooth(tune, 20) * exp2(semis / 12), 10000);
+phase = hit ? 0 : fract(phase + hz / samplerate);
+env = (ms < hold ? 1 : exp(-6.907755 * (ms - hold) / decay)) * open;
+body = sin(twopi * phase) * env * min(ms / 0.3, 1);
+
+// Click: a short tone and a noise that is the same for every hit, so that layers add up the same way each time.
+len = 1.2 + 1500 / snap;
+tick = exp(-ms / len) * (ms < 60) * open;
+grain = ms < 60 ? 2 * fract(43758.5453 * (1 + sin(12.9898 * (ms / dt + 1)))) - 1 : 0;
+low, band, high = svf(grain, snap, 1);
+x = heard * (body + click * 0.01 * heard * tick * 0.7 * (0.6 * sin(twopi * snap * ms * 0.001) + band));
+
+// A hit that cuts off a ringing one leaves its last value, which fades within 3 ms. Without that it would click.
+ghost = (hit ? ghost + last : ghost) * exp(-dt);
+last = x;
+g = max(dbtoa(smooth(drive, 20)) - 1, 0.001);
+// The clipper runs at twice the rate, on the line between this sample and the last.
+s = (x + ghost) * g;
+f = logcosh(s);
+m = 0.5 * (s + s1);
+fm = logcosh(m);
+y = half(clipper(m, fm, s1, f1), clipper(s, f, m, fm)) / tanh(g);
+s1 = s;
+f1 = f;
+corner = smooth(tone, 20);
+y = lowpass(lowpass(y, corner), corner);
+out1 = y * 0.28 * dbtoa(smooth(level, 20));
+out2 = out1;
+out3 = max(env, tick) * heard;

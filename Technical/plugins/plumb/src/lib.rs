@@ -42,6 +42,8 @@ pub mod slot {
     pub const TILT: usize = 16;
     /// Ten octave bands, 31 Hz to 16 kHz.
     pub const OCTAVES: usize = 17;
+    /// Seconds the history curves cover right now, for the picture only.
+    pub const SHOWN: usize = 40;
 }
 
 macro_rules! meter {

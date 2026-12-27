@@ -99,7 +99,7 @@ class Validator(unittest.TestCase):
             (lambda p: gen(p).__setitem__("code", gen(p)["code"] + "\nout1 = nope(1);"), "unknown function"), (lambda p: gen(p).__setitem__("code", gen(p)["code"].replace("out4 =", "out5 =")), "code uses"),
             (lambda p: p["project"].__setitem__("amxdtype", 0), "amxdtype"), (lambda p: p.pop("parameters"), "root key"), (lambda p: p["boxes"][1]["box"].__setitem__("text", "node.script x"), "unknown object"),
             (lambda p: val(p, "sync")["parameter_enum"].pop(), "items but maximum"), (lambda p: box(p, "display").__setitem__("filename", "gone.js"), "not inside"),
-            (lambda p: p.__setitem__("description", "/Users/nick/x"), "absolute path"), (lambda p: box(p, "dsp").__setitem__("numoutlets", 2), "inlets and outlets"),
+            (lambda p: p.__setitem__("description", "/Users/someone/x"), "absolute path"), (lambda p: box(p, "dsp").__setitem__("numoutlets", 2), "inlets and outlets"),
         ]:
             with self.subTest(words):
                 self.damage(change, words)

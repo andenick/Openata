@@ -9,7 +9,8 @@ description = "Lets agents on this computer reach running Common Tone plugins: t
 [dependencies]
 ct-core.workspace = true
 ct-analysis.workspace = true
-serde_json.workspace = true
+# Keeps bands from low to high and ids first, which is how people and models read them.
+serde_json = { workspace = true, features = ["preserve_order"] }
 interprocess = "2.4"
 getrandom = "0.3"
 

@@ -66,6 +66,7 @@ struct Bins {
 pub struct Plumb {
     sr: f32,
     lufs: LoudnessMeter,
+    integrated: Option<f32>,
     mono: LoudnessMeter,
     peak: [Reconstructed; 2],
     top: f32,
@@ -100,6 +101,7 @@ impl Plumb {
         Self {
             sr: 48_000.0,
             lufs: LoudnessMeter::new(),
+            integrated: None,
             mono: LoudnessMeter::new(),
             peak: std::array::from_fn(|_| Reconstructed::new()),
             top: 0.0,
@@ -129,6 +131,7 @@ impl Plumb {
 
     fn restart(&mut self) {
         self.lufs.reset();
+        self.integrated = None;
         self.mono.reset();
         self.average.iter_mut().for_each(ThirdOctave::reset);
         (self.top, self.column_top) = (0.0, 0.0);
@@ -166,20 +169,25 @@ impl Plumb {
         self.column_top = 0.0;
         match self.points % 2 {
             0 => {
-                c.viz.set(slot::INTEGRATED, self.lufs.integrated().unwrap_or(NOTHING));
+                self.integrated = self.lufs.integrated();
                 c.viz.set(slot::RANGE, self.lufs.range());
             }
             _ => {
-                let both = self.lufs.integrated().zip(self.mono.integrated());
-                // Without gating the two would differ only by what cancels.
-                c.viz.set(slot::MONO_CHANGE, both.map_or(0.0, |(a, b)| (b - a).max(-60.0)));
+                // A mix that cancels completely leaves the mono meter empty.
+                let mono = self.mono.integrated().unwrap_or(NOTHING);
+                let both = self.lufs.integrated().map(|a| mono - a);
+                c.viz.set(slot::MONO_CHANGE, both.map_or(0.0, |d| d.max(-60.0)));
             }
         }
     }
 
     fn publish(&mut self, c: &Ctx, trim: f32) {
         let v = c.viz;
-        let k = SPANS[c.choice(SPAN)] as usize * RATE / COLUMNS;
+        // The shortest span that holds everything heard, up to the chosen one: a check of a few
+        // seconds then has as much detail as a long one.
+        let span = SPANS[..c.choice(SPAN)].iter().copied().find(|s| self.points <= *s as usize * RATE).unwrap_or(SPANS[c.choice(SPAN)]);
+        v.set(slot::SHOWN, span);
+        let k = span as usize * RATE / COLUMNS;
         let last = self.points.max(1) - 1;
         for i in 0..COLUMNS {
             let mut col = [NOTHING; 3];
@@ -202,8 +210,7 @@ impl Plumb {
         v.set(slot::OVERS, (from..self.points).filter(|p| self.history[p % HISTORY][2] > limit).count() as f32);
 
         let floor = |x: f32| if x <= FLOOR { FLOOR } else { (x + trim).max(FLOOR) };
-        let integrated = v.get(slot::INTEGRATED);
-        // INTEGRATED holds the raw value until here, once per point.
+        let integrated = self.integrated.unwrap_or(NOTHING);
         v.set(slot::INTEGRATED, floor(integrated));
         v.set(slot::TO_TARGET, if integrated <= FLOOR { 0.0 } else { c.get(TARGET) - integrated - trim });
         v.set(slot::SHORT, floor(self.lufs.short_term()));

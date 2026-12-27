@@ -20,24 +20,26 @@ pub fn signature(s: &ParamSpec) -> String {
     }
 }
 
-/// Edit distance, for spotting typing slips.
+/// Edit distance that counts two swapped neighbours as one slip.
 fn distance(a: &str, b: &str) -> usize {
-    let b: Vec<char> = b.chars().collect();
-    let mut row: Vec<usize> = (0..=b.len()).collect();
-    for (i, ca) in a.chars().enumerate() {
-        let mut diag = row[0];
-        row[0] = i + 1;
-        for (j, cb) in b.iter().enumerate() {
-            let next = (diag + (ca != *cb) as usize).min(row[j] + 1).min(row[j + 1] + 1);
-            diag = std::mem::replace(&mut row[j + 1], next);
+    let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
+    let mut d = vec![vec![0; b.len() + 1]; a.len() + 1];
+    for i in 0..=a.len() {
+        for j in 0..=b.len() {
+            d[i][j] = if i == 0 || j == 0 {
+                i + j
+            } else {
+                let swap = if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] { d[i - 2][j - 2] + 1 } else { usize::MAX };
+                (d[i - 1][j - 1] + (a[i - 1] != b[j - 1]) as usize).min(d[i][j - 1] + 1).min(d[i - 1][j] + 1).min(swap)
+            };
         }
     }
-    row[b.len()]
+    d[a.len()][b.len()]
 }
 
 /// Up to `max` candidates that resemble `wanted`, best first. Each candidate may have several names.
 pub fn nearest<'a, T>(wanted: &str, all: impl Iterator<Item = (T, Vec<&'a str>)>, max: usize) -> Vec<T> {
-    let w = wanted.to_lowercase();
+    let w: String = wanted.to_lowercase().chars().take(64).collect();
     let score = |name: &str| {
         let n = name.to_lowercase();
         let shares_word = || w.split(['_', ' ', '-']).any(|p| p.len() >= 3 && n.contains(p));
@@ -169,4 +171,20 @@ pub fn load_preset(def: &PluginDef, name: &str) -> Result<(String, Vec<f32>), Er
     let near = nearest(name, names().map(|n| (n, vec![n])), 3);
     let shown: Vec<String> = if near.is_empty() { names().take(12).map(|n| crate::clean(n, 64)).collect() } else { near.iter().map(|n| crate::clean(n, 64)).collect() };
     Err(Error::new("unknown_preset", format!("No preset \"{}\" for {}. Try: {}.", crate::clean(name, 64), def.slug, shown.join(", "))))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn typing_slips_are_recognised() {
+        let ids = ["gain", "width", "mono_below", "release"];
+        let near = |w: &str| nearest(w, ids.iter().map(|i| (*i, vec![*i])), 3);
+        for (typed, meant) in [("gian", "gain"), ("Widht", "width"), ("mono", "mono_below"), ("relese", "release"), ("release_ms", "release")] {
+            assert_eq!(near(typed), [meant], "{typed}");
+        }
+        assert!(near("feedback").is_empty());
+        assert!(near(&"x".repeat(1 << 20)).is_empty());
+    }
 }

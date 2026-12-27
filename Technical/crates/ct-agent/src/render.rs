@@ -1,0 +1,181 @@
+//! Plugins without a DAW: sound or notes in, a file and its measurements out.
+
+use crate::{find, wav};
+use ct_bridge::offline::{self, Audio};
+use ct_bridge::{Error, change, clean, view};
+use ct_core::{Kind, PluginDef, Timed};
+use serde_json::{Value, json};
+use std::path::{Path, PathBuf};
+
+pub const MAX_SECONDS: f32 = 60.0;
+
+pub struct Job {
+    pub def: &'static PluginDef,
+    pub norms: Vec<f32>,
+    pub input: Audio,
+    pub notes: Vec<Timed>,
+    pub bpm: f32,
+    /// Where the input came from, in words.
+    pub from: String,
+}
+
+/// A preset, or the defaults, with changes on top.
+pub fn settings(def: &PluginDef, preset: Option<&str>, changes: &Value) -> Result<Vec<f32>, Error> {
+    let mut norms = match preset {
+        Some(p) => change::load_preset(def, p)?.1,
+        None => offline::defaults(def),
+    };
+    if changes.as_array().is_some_and(|c| !c.is_empty()) {
+        change::resolve(def, changes)?.iter().for_each(|c| norms[c.index] = c.norm);
+    }
+    Ok(norms)
+}
+
+pub struct Ask<'a> {
+    pub plugin: &'a str,
+    pub preset: Option<&'a str>,
+    pub changes: &'a Value,
+    /// Recorded sound; otherwise `source` names a built-in one.
+    pub audio: Option<(String, Audio)>,
+    pub source: Option<&'a str>,
+    pub notes: Option<&'a str>,
+    pub bpm: f32,
+    pub seconds: Option<f32>,
+    pub sample_rate: f32,
+}
+
+pub fn prepare(a: Ask) -> Result<Job, Error> {
+    let def = &find::plugin(a.plugin)?.def;
+    let norms = settings(def, a.preset, a.changes)?;
+    if !(20.0..=999.0).contains(&a.bpm) {
+        return Err(Error::new("out_of_range", "bpm must be 20 to 999."));
+    }
+    let sr = a.audio.as_ref().map_or(a.sample_rate, |(_, x)| x.sr);
+    let plays = def.kind != Kind::Effect;
+    if plays && (a.audio.is_some() || a.source.is_some_and(|s| s != "notes")) {
+        return Err(Error::new("wrong_input", format!("{} plays notes, not sound. Give it notes such as \"C3@0:1 E3@1:1\".", def.slug)));
+    }
+    let mut from = vec![];
+    let notes = match a.notes {
+        Some(t) => {
+            from.push("the given notes".to_string());
+            offline::parse_notes(t, a.bpm, sr)?
+        }
+        None if plays => {
+            from.push("a built-in test phrase".into());
+            offline::parse_notes(offline::default_notes(def), a.bpm, sr)?
+        }
+        None => vec![],
+    };
+    let last = notes.last().map_or(0.0, |t| t.at as f32 / sr);
+    let input = match a.audio {
+        Some((name, mut x)) => {
+            from.insert(0, name);
+            if let Some(s) = a.seconds {
+                x.truncate((s * sr) as usize);
+            }
+            x
+        }
+        // Room for the last note to fade.
+        None if plays => Audio::silence(a.seconds.unwrap_or((last + 1.0).min(MAX_SECONDS)), sr),
+        None => {
+            let name = a.source.unwrap_or_else(|| offline::default_source(def));
+            from.insert(0, format!("the built-in test sound {name}"));
+            offline::source(name, a.seconds.unwrap_or(6.0), sr, a.bpm).ok_or_else(|| {
+                let all: Vec<&str> = offline::SOURCES.iter().map(|s| s.0).collect();
+                Error::new("unknown_source", format!("No source \"{}\". Built in: {}. Or name a WAV file in the render folder.", clean(name, 64), all.join(", ")))
+            })?
+        }
+    };
+    Ok(Job { def, norms, input, notes, bpm: a.bpm, from: from.join(" and ") })
+}
+
+impl Job {
+    /// The rendered sound, or `None` for a plugin that sends notes, and everything measured.
+    pub fn run(&self, detailed: bool) -> (Option<Audio>, Value) {
+        let done = offline::render(self.def, &self.norms, &self.input, &self.notes, self.bpm, &|| true).expect("nothing asks to stop");
+        let mut v = json!({ "plugin": self.def.slug, "heard_on": self.from, "seconds": view::tidy(done.audio.len() as f32 / done.audio.sr),
+            "settings": self.changed() });
+        if self.def.kind == Kind::Midi {
+            v["notes"] = view::notes(&done.notes, done.audio.sr, self.bpm);
+            return (None, v);
+        }
+        let out = done.audio.report();
+        v["output"] = view::report(&out, detailed);
+        if self.def.kind == Kind::Effect {
+            let i = self.input.report();
+            v["input"] = view::report(&i, detailed);
+            v["effect"] = view::difference(&ct_analysis::compare(&i, &out), detailed);
+        }
+        if self.def.sidechain {
+            v["warnings"] = json!(["Rendered without a sidechain signal."]);
+        }
+        (Some(done.audio), v)
+    }
+
+    /// Only what differs from the defaults, because the rest is in the description.
+    fn changed(&self) -> Value {
+        let d = offline::defaults(self.def);
+        let moved: Vec<usize> = (0..d.len()).filter(|&i| (d[i] - self.norms[i]).abs() > 1e-6).collect();
+        if moved.is_empty() { "all at default".into() } else { view::settings(self.def, &self.norms, Some(&moved)) }
+    }
+}
+
+/// A bare file name ending in .wav. Refuses anything that could point elsewhere.
+pub fn file_name(name: &str) -> Result<String, Error> {
+    let t = name.trim();
+    let stem = t.strip_suffix(".wav").or_else(|| t.strip_suffix(".WAV")).unwrap_or(t);
+    match ct_core::paths::safe_name(stem) {
+        // Windows drops trailing dots and treats these names as devices.
+        Some(s) if s == stem && !s.ends_with('.') && !reserved(&s) => Ok(format!("{s}.wav")),
+        _ => Err(Error::new(
+            "bad_name",
+            "file is 1 to 64 letters, digits, spaces and - _ . ( ), not starting with a dot. It is a name inside the render folder, not a path.",
+        )),
+    }
+}
+fn reserved(stem: &str) -> bool {
+    let s = stem.split('.').next().unwrap_or("").trim().to_ascii_uppercase();
+    matches!(s.as_str(), "CON" | "PRN" | "AUX" | "NUL")
+        || (s.len() == 4 && (s.starts_with("COM") || s.starts_with("LPT")) && s.as_bytes()[3].is_ascii_digit())
+}
+
+/// Saves under `name`, or under the first free `<plugin>-<number>.wav`.
+pub fn save(dir: &Path, name: Option<&str>, slug: &str, a: &Audio, overwrite: bool) -> Result<PathBuf, Error> {
+    std::fs::create_dir_all(dir).map_err(|e| Error::new("not_written", format!("Cannot create {}: {e}.", dir.display())))?;
+    if let Some(n) = name {
+        let path = dir.join(file_name(n)?);
+        wav::write(&path, a, overwrite)?;
+        return Ok(path);
+    }
+    for n in 1..100_000 {
+        let path = dir.join(format!("{slug}-{n}.wav"));
+        match wav::write(&path, a, false) {
+            Err(e) if e.code == "exists" => {}
+            r => return r.map(|_| path),
+        }
+    }
+    Err(Error::new("not_written", format!("{} is full of renders.", dir.display())))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn names_cannot_be_paths() {
+        assert_eq!(file_name("take 1").unwrap(), "take 1.wav");
+        assert_eq!(file_name("take 1.wav").unwrap(), "take 1.wav");
+        for bad in ["../x", "a/b", "a\\b", "/etc/x", "C:x", "..", ".hidden", "", " ", "x\0y", "~/x", "NUL", "com1.a", "a.", &"x".repeat(65)] {
+            assert_eq!(file_name(bad).err().map(|e| e.code), Some("bad_name".into()), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn a_preset_carries_changes_on_top() {
+        let def = &ct_registry::find("keel").unwrap().def;
+        let n = settings(def, Some(def.presets[0].name), &json!([{ "id": "gain", "value": "-6 dB" }])).unwrap();
+        assert!((def.params[0].to_plain(n[0]) + 6.0).abs() < 1e-3);
+        assert_eq!(settings(def, Some("nope"), &Value::Null).unwrap_err().code, "unknown_preset");
+    }
+}

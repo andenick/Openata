@@ -1,0 +1,198 @@
+// A tape loop records the input. Eight players take turns reading short, windowed pieces of it.
+// Method: C. Roads, "Microsound", MIT Press 2001 (granulation of a recorded signal); random numbers after S. K. Park and
+// K. W. Miller, "Random number generators: good ones are hard to find", CACM 31, 1988.
+// Cost, counted from the code: about 640 simple operations and memory accesses a sample; the sixteen four-point reads are most of it.
+// Chances, pan and rates are worked out only when a grain starts.
+
+// Glide with a shared, precomputed coefficient. Starts at its target.
+ease(x, a) {
+	History y(0);
+	History live(0);
+	y = live ? y + a * (x - y) : x;
+	live = 1;
+	return y;
+}
+// Trapezoidal low-pass, second order, with coefficients worked out outside.
+calm(x, g, d) {
+	History s1(0);
+	History s2(0);
+	b = (g * (x - s2) + s1) * d;
+	l = g * b + s2;
+	s1 = 2 * b - s1;
+	s2 = 2 * l - s2;
+	return l;
+}
+// One player. At `go` it takes over the new grain, and otherwise continues with its own.
+// Returns the reading position, a left and right gain, and the channel pair. The window is a Hann window from a parabola, within 0.2 %.
+player(go, start, speed, pace, left, right, pair) {
+	History h_age(1);
+	History h_place(0);
+	History h_speed(1);
+	History h_pace(0);
+	History h_left(0);
+	History h_right(0);
+	History h_pair(0);
+	h_speed = go ? speed : h_speed;
+	h_pace = go ? pace : h_pace;
+	h_left = go ? left : h_left;
+	h_right = go ? right : h_right;
+	h_pair = go ? pair : h_pair;
+	h_place = go ? start : h_place + h_speed;
+	h_age = go ? 0 : min(h_age + h_pace, 1);
+	w = 4 * h_age * (1 - h_age);
+	w = w * (0.775 + 0.225 * w);
+	w = w * w;
+	return h_place, w * h_left, w * h_right, h_pair;
+}
+// @params
+// 524288 samples are 10.9 s at 48 kHz. Channels: left, right, and both again without the top octave, for grains that play faster.
+Data tape(524288, 4);
+Data until(8);
+History head(0);
+History now(0);
+History door(1);
+History wait(0);
+History slot(0);
+History dice(1);
+History oldseed(0);
+History oldhold(0);
+History meter(0);
+History arrival(0);
+History lowL(0);
+History lowR(0);
+History topL(0);
+History topR(0);
+History count(0);
+History h_fast(0);
+History h_low(0);
+History h_top(0);
+History h_gain(0);
+
+fast = h_fast;
+low = h_low;
+top = h_top;
+gain = h_gain;
+lowhz = ease(low_cut, fast);
+tophz = ease(high_cut, fast);
+if (count == 0) {
+	fast = 1 - exp(-1000 / (25 * samplerate));
+	low = 1 - exp(-twopi * lowhz / samplerate);
+	top = 1 - exp(-twopi * min(tophz, 0.49 * samplerate) / samplerate);
+	gain = dbtoa(level);
+}
+count = count >= 31 ? 0 : count + 1;
+h_fast = fast;
+h_low = low;
+h_top = top;
+h_gain = gain;
+
+// Record, plain and through a Butterworth low-pass at a fifth of the sample rate. Freeze fades the recording out over 10 ms and then stops the tape; the fade keeps the joint free of clicks.
+safeL = clamp(fixnan(in1), -8, 8);
+safeR = clamp(fixnan(in2), -8, 8);
+door = clamp(door + (freeze ? -100 : 100) / samplerate, 0, 1);
+// g = tan(pi / 5), and 1 / (1 + g (g + k)) for the two Butterworth sections, k = 1.8478 and 0.7654.
+g = 0.7265425280053609;
+calmL = calm(calm(safeL, g, 0.348390833071849), g, 0.4798612728539054);
+calmR = calm(calm(safeR, g, 0.348390833071849), g, 0.4798612728539054);
+if (door > 0) {
+	poke(tape, safeL * door, head, 0);
+	poke(tape, safeR * door, head, 1);
+	poke(tape, calmL * door, head, 2);
+	poke(tape, calmR * door, head, 3);
+}
+head = wrap(head + (door > 0), 0, 524288);
+now = now + 1;
+
+// Start a grain when it is time and the next player is free. The dice restart with a new Seed and with Freeze.
+again = seed != oldseed || freeze > oldhold;
+oldseed = seed;
+oldhold = freeze;
+dice = again ? seed * 7919 : dice;
+wait = wait - 1;
+go = wait <= 0 && now >= peek(until, slot);
+d = dice;
+start = 0;
+speed = 1;
+pace = 0;
+left = 0;
+right = 0;
+pair = 0;
+if (go) {
+	d = (d * 16807) % 2147483647;
+	where = d / 2147483647;
+	d = (d * 16807) % 2147483647;
+	when = d / 2147483647;
+	d = (d * 16807) % 2147483647;
+	oct = d / 2147483647;
+	d = (d * 16807) % 2147483647;
+	back = d / 2147483647;
+	d = (d * 16807) % 2147483647;
+	side = (2 * d / 2147483647 - 1) * spread * 0.01;
+	samples = round(mstosamps(grain));
+	pace = 1 / samples;
+	shift = oct * 100 < octaves ? (oct * 200 < octaves ? 12 : -12) : 0;
+	speed = pow(2, (transpose + shift) / 12);
+	pair = speed > 1.2 ? 2 : 0;
+	// Far enough behind the recording head that the grain never catches it, even if the tape stops on the way.
+	behind = round(mstosamps(12 + position + where * spray)) + (back * 100 < reverse ? 0 : ceil(speed * samples));
+	speed = back * 100 < reverse ? -speed : speed;
+	start = head - min(behind, 420000) + 524288;
+	// Grains of the same material add up in step, scattered ones do not: divide by n, or by the root of n.
+	// 0.5 and 0.375 are the mean and the mean square of the window.
+	n = max(density, 1);
+	alike = 1 / (1 + 0.25 * spray + 2 * abs(transpose));
+	even = 1 / (sqrt(0.375 * n) + alike * (0.5 * n - sqrt(0.375 * n)));
+	left = even * min(1, 1 - side);
+	right = even * min(1, 1 + side);
+	// Uneven starts hide the grain rate. A little Spray is enough for that.
+	wait = samples / density * (1 + min(spray * 0.02, 1) * (when - 0.5));
+	poke(until, now + samples, slot);
+}
+dice = d;
+mine = slot;
+slot = go ? wrap(slot + 1, 0, 8) : slot;
+p1, l1, r1, c1 = player(go && mine == 0, start, speed, pace, left, right, pair);
+p2, l2, r2, c2 = player(go && mine == 1, start, speed, pace, left, right, pair);
+p3, l3, r3, c3 = player(go && mine == 2, start, speed, pace, left, right, pair);
+p4, l4, r4, c4 = player(go && mine == 3, start, speed, pace, left, right, pair);
+p5, l5, r5, c5 = player(go && mine == 4, start, speed, pace, left, right, pair);
+p6, l6, r6, c6 = player(go && mine == 5, start, speed, pace, left, right, pair);
+p7, l7, r7, c7 = player(go && mine == 6, start, speed, pace, left, right, pair);
+p8, l8, r8, c8 = player(go && mine == 7, start, speed, pace, left, right, pair);
+sumL = 0;
+sumL += l1 * peek(tape, p1, c1, interp="spline", boundmode="wrap");
+sumL += l2 * peek(tape, p2, c2, interp="spline", boundmode="wrap");
+sumL += l3 * peek(tape, p3, c3, interp="spline", boundmode="wrap");
+sumL += l4 * peek(tape, p4, c4, interp="spline", boundmode="wrap");
+sumL += l5 * peek(tape, p5, c5, interp="spline", boundmode="wrap");
+sumL += l6 * peek(tape, p6, c6, interp="spline", boundmode="wrap");
+sumL += l7 * peek(tape, p7, c7, interp="spline", boundmode="wrap");
+sumL += l8 * peek(tape, p8, c8, interp="spline", boundmode="wrap");
+sumR = 0;
+sumR += r1 * peek(tape, p1, c1 + 1, interp="spline", boundmode="wrap");
+sumR += r2 * peek(tape, p2, c2 + 1, interp="spline", boundmode="wrap");
+sumR += r3 * peek(tape, p3, c3 + 1, interp="spline", boundmode="wrap");
+sumR += r4 * peek(tape, p4, c4 + 1, interp="spline", boundmode="wrap");
+sumR += r5 * peek(tape, p5, c5 + 1, interp="spline", boundmode="wrap");
+sumR += r6 * peek(tape, p6, c6 + 1, interp="spline", boundmode="wrap");
+sumR += r7 * peek(tape, p7, c7 + 1, interp="spline", boundmode="wrap");
+sumR += r8 * peek(tape, p8, c8 + 1, interp="spline", boundmode="wrap");
+
+// Tone and mix: the input stays at unity up to 50, the grains reach unity at 50.
+lowL = lowL + low * (sumL - lowL);
+lowR = lowR + low * (sumR - lowR);
+topL = topL + top * (sumL - lowL - topL);
+topR = topR + top * (sumR - lowR - topR);
+m = ease(dry_wet * 0.01, fast);
+dry = min(1, 2 - 2 * m);
+wet = min(1, 2 * m);
+out = ease(gain, fast);
+out1 = (in1 * dry + topL * wet) * out;
+out2 = (in2 * dry + topR * wet) * out;
+// Meters for the display: grain level, input level.
+heard = max(abs(topL), abs(topR));
+meter = heard > meter ? heard : heard + (meter - heard) * 0.9998;
+out3 = meter;
+hear = max(abs(safeL), abs(safeR));
+arrival = hear > arrival ? hear : hear + (arrival - hear) * 0.9995;
+out4 = arrival;

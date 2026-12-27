@@ -9,5 +9,14 @@ description = "Every Common Tone plugin in one list"
 
 [dependencies]
 ct-ui.workspace = true
+ct-clearing = { path = "../../plugins/clearing" }
+ct-contour = { path = "../../plugins/contour" }
+ct-ember = { path = "../../plugins/ember" }
 ct-keel = { path = "../../plugins/keel" }
+ct-plumb = { path = "../../plugins/plumb" }
+ct-press = { path = "../../plugins/press" }
+ct-slowtime = { path = "../../plugins/slowtime" }
+ct-snap = { path = "../../plugins/snap" }
+ct-squeeze = { path = "../../plugins/squeeze" }
 ct-thud = { path = "../../plugins/thud" }
+ct-tracer = { path = "../../plugins/tracer" }

@@ -852,6 +852,7 @@ dependencies = [
  "ct-dsp",
  "ct-test",
  "ct-ui",
+ "realfft",
 ]
 
 [[package]]

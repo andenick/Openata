@@ -1,0 +1,167 @@
+// A chain of first-order all-passes with feedback, heard together with its own input. Where the chain turns the phase by half a turn, there is a notch.
+// Endless motion: the signal is split into two copies a quarter turn apart, and the pair is rotated before the chain. This shifts the phase of every
+// frequency by the same growing angle, so every notch moves on to the place of the next one. After
+// Esqueda, Valimaki, Parker, "Barberpole phasing and flanging illusions", DAFx-15.
+// All-pass: trapezoidal form, after Zavalishin, "The Art of VA Filter Design". The feedback loop is solved without delay, as one complex equation.
+// Quarter-turn pair: polyphase half-band, coefficients computed for 12 sections and 20 Hz at 48 kHz with the formulas of Valenzuela and Constantinides, 1983.
+
+// Second-order all-pass in z^-2, one section of the pair.
+section(x, c) {
+	History x1(0);
+	History x2(0);
+	History y1(0);
+	History y2(0);
+	y = c * (x + y2) - x2;
+	x2 = x1;
+	x1 = x;
+	y2 = y1;
+	y1 = y;
+	return y;
+}
+// Returns two copies of x, the second a quarter turn behind the first.
+quarter(x) {
+	History late(0);
+	a = section(section(section(x, 0.096349636973), 0.555920009939), 0.850850378049);
+	b = section(section(section(a, 0.956310225735), 0.987831262616), 0.997074985239);
+	c = section(section(section(x, 0.320635991831), 0.735373663022), 0.918557094921);
+	d = section(section(section(c, 0.976817236335), 0.993766588382), 0.999145268736);
+	y = late;
+	late = d;
+	return b, y;
+}
+// @params
+Data chain(24, 4);
+History mode(0);
+History stages(8);
+History fade(0);
+
+xL = clamp(fixnan(in1), -8, 8);
+xR = clamp(fixnan(in2), -8, 8);
+
+// Motion and Notches change while the effect is faded out for a moment.
+want = notches * 2;
+same = mode == motion && stages == want;
+fade = clamp(fade + (same ? 1 : -1) / (samplerate * 0.008), 0, 1);
+renew = fade <= 0 && !same;
+mode = renew ? motion : mode;
+stages = renew ? want : stages;
+if (renew) {
+	for (k = 0; k < 24; k += 1) {
+		poke(chain, 0, k, 0);
+		poke(chain, 0, k, 1);
+		poke(chain, 0, k, 2);
+		poke(chain, 0, k, 3);
+	}
+}
+
+// Speed and place.
+bar = sync < 2 ? 1 : sync < 3 ? 2 : sync < 4 ? 4 : sync < 5 ? 8 : sync < 6 ? 16 : 32;
+speed = smooth(sync > 0 ? max(tempo, 20) / 60 / bar : pace, 30);
+turn = phasor(speed);
+ahead = smooth(spread * 0.005, 30);
+loud = follow(max(abs(xL), abs(xR)), 1, 150);
+push = smooth(env * 0.03 * min(loud, 1), 10);
+middle = smooth(log2(centre), 40) + push;
+wide = mode > 1 ? smooth(sweep, 40) : 0;
+octL = middle + wide * sin(twopi * turn);
+octR = middle + wide * sin(twopi * (turn + ahead));
+
+// The pair. Sweep needs no rotation, so it works on the plain input.
+iL, qL = quarter(xL);
+iR, qR = quarter(xR);
+endless = mode < 2;
+zLi = endless ? iL : xL;
+zLq = endless ? qL : 0;
+zRi = endless ? iR : xR;
+zRq = endless ? qR : 0;
+way = mode < 1 ? twopi : -twopi;
+angleL = endless ? way * turn : 0;
+angleR = endless ? way * (turn + ahead) : 0;
+cL = cos(angleL);
+sL = sin(angleL);
+cR = cos(angleR);
+sR = sin(angleR);
+
+// One all-pass is y = a x + b s, with s its memory.
+gL = tan(pi * clamp(exp2(octL), 20, samplerate * 0.45) / samplerate);
+gR = tan(pi * clamp(exp2(octR), 20, samplerate * 0.45) / samplerate);
+bL = 2 / (1 + gL);
+bR = 2 / (1 + gR);
+aL = 1 - bL;
+aR = 1 - bR;
+
+// What the chain would give for silence, and its gain for the present input.
+wLi = 0;
+wLq = 0;
+wRi = 0;
+wRq = 0;
+powL = 1;
+powR = 1;
+for (k = 0; k < stages; k += 1) {
+	wLi = aL * wLi + bL * peek(chain, k, 0);
+	wLq = aL * wLq + bL * peek(chain, k, 1);
+	wRi = aR * wRi + bR * peek(chain, k, 2);
+	wRq = aR * wRq + bR * peek(chain, k, 3);
+	powL = powL * aL;
+	powR = powR * aR;
+}
+// Out = P (z + fb Out) + silence, with P = gain times rotation. Solved for Out.
+fb = smooth(feedback * 0.01, 30);
+pLi = powL * cL;
+pLq = powL * sL;
+pRi = powR * cR;
+pRq = powR * sR;
+dLi = 1 - fb * pLi;
+dLq = -fb * pLq;
+dRi = 1 - fb * pRi;
+dRq = -fb * pRq;
+nLi = pLi * zLi - pLq * zLq + wLi;
+nLq = pLi * zLq + pLq * zLi + wLq;
+nRi = pRi * zRi - pRq * zRq + wRi;
+nRq = pRi * zRq + pRq * zRi + wRq;
+mL = 1 / (dLi * dLi + dLq * dLq);
+mR = 1 / (dRi * dRi + dRq * dRq);
+oLi = (nLi * dLi + nLq * dLq) * mL;
+oLq = (nLq * dLi - nLi * dLq) * mL;
+oRi = (nRi * dRi + nRq * dRq) * mR;
+oRq = (nRq * dRi - nRi * dRq) * mR;
+// The chain's input: signal plus feedback. It is also the straight half of the sound, which keeps the notches at full depth.
+uLi = zLi + fb * oLi;
+uLq = zLq + fb * oLq;
+uRi = zRi + fb * oRi;
+uRq = zRq + fb * oRq;
+v0 = uLi * cL - uLq * sL;
+v1 = uLi * sL + uLq * cL;
+v2 = uRi * cR - uRq * sR;
+v3 = uRi * sR + uRq * cR;
+for (k = 0; k < stages; k += 1) {
+	m0 = peek(chain, k, 0);
+	m1 = peek(chain, k, 1);
+	m2 = peek(chain, k, 2);
+	m3 = peek(chain, k, 3);
+	poke(chain, m0 + (2 - bL) * (v0 - m0), k, 0);
+	poke(chain, m1 + (2 - bL) * (v1 - m1), k, 1);
+	poke(chain, m2 + (2 - bR) * (v2 - m2), k, 2);
+	poke(chain, m3 + (2 - bR) * (v3 - m3), k, 3);
+	v0 = aL * v0 + bL * m0;
+	v1 = aL * v1 + bL * m1;
+	v2 = aR * v2 + bR * m2;
+	v3 = aR * v3 + bR * m3;
+}
+// A broad sound keeps its level at any feedback: the mean of |1 + T|^2 / |1 - fb T|^2 over all phases of T is 2 / (1 - fb).
+even = sqrt(0.5 * (1 - fb));
+fxL = (uLi + v0) * even;
+fxR = (uRi + v2) * even;
+
+// The straight part of the mix follows the phase of the pair, except at Mix 0, which is the plain input.
+part = smooth(dry_wet * 0.01, 30);
+amount = part * fade;
+near = min(1, part * 50) * fade;
+baseL = mix(xL, zLi, near);
+baseR = mix(xR, zRi, near);
+out = dbtoa(smooth(level, 30));
+out1 = mix(baseL, fxL, amount) * out;
+out2 = mix(baseR, fxR, amount) * out;
+// Meters for the display: the turn, and the middle of the notches on the left, in octaves above 1 Hz.
+out3 = turn;
+out4 = octL;

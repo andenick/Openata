@@ -1,0 +1,132 @@
+// Input -> tape speed (a moving delay) -> saturation -> old sampler -> plus hiss and crackle -> worn bandwidth -> tone -> plus room -> mix.
+// Sampler: the companding law of ITU-T G.711 (mu), with our own depth and rate. Room: a feedback delay network, after
+// Jot and Chaigne, "Digital delay networks for designing artificial reverberators", AES 90, 1991. Speed: depth in cents, from the derivative of the delay.
+
+// Slow random drift with a standard deviation of 1 at any sample rate. Three poles, because one would leave a hiss in the pitch.
+drift(hz) {
+	return lowpass(lowpass(lowpass(noise(), hz), hz), hz) * sqrt(8 * samplerate / (pi * hz));
+}
+// Delay swing in ms that bends the pitch by so many cents at this speed.
+swing(cents, hz) {
+	return (exp2(cents / 1200) - 1) * 1000 / (twopi * hz);
+}
+// Saturation with unity gain for quiet sound, a little off centre.
+tape(x, g, b) {
+	t = tanh(b);
+	return (soften(g * x + b) - t) / (g * (1 - t * t));
+}
+// Holds each value until the slower clock ticks, then rounds it on a logarithmic scale. Silence stays silent.
+sampler(x, hz, steps) {
+	History p(1);
+	History y(0);
+	p = p + hz / samplerate;
+	y = p >= 1 ? x : y;
+	p = p >= 1 ? p - floor(p) : p;
+	u = round(log(1 + 63 * abs(y)) / log(64) * steps) / steps;
+	return sign(y) * (exp(u * log(64)) - 1) / 63;
+}
+// Two filters that close in from both sides.
+worn(x, low, high) {
+	l1, b1, h1 = svf(x, low, 0.7);
+	l2, b2, h2 = svf(h1, high, 0.7);
+	return l2;
+}
+tilt(x, a) {
+	low = lowpass(x, 900);
+	return a * low + (x - low) / a;
+}
+// @params
+Delay lineL(samplerate * 0.05);
+Delay lineR(samplerate * 0.05);
+Delay r1(samplerate * 0.07);
+Delay r2(samplerate * 0.07);
+Delay r3(samplerate * 0.07);
+Delay r4(samplerate * 0.07);
+History pan(0.5);
+
+lineL.write(clamp(fixnan(in1), -8, 8));
+lineR.write(clamp(fixnan(in2), -8, 8));
+// The input is read 2 samples late, which Live is told, so that the moving delay can start from the same place.
+dryL = lineL.read(2, interp="none");
+dryR = lineR.read(2, interp="none");
+
+// Speed: a slow turn, a fast flutter with an eighth of its depth, and a random drift.
+w = smooth(wobble * 0.01, 200);
+cents = 45 * w * sqrt(w);
+wow = swing(cents, 0.55);
+flutter = swing(cents * 0.125, 6.3);
+turn = twopi * phasor(0.55);
+quick = twopi * phasor(6.3);
+stray = 0.5 * clamp(drift(0.3), -1.5, 1.5);
+sway = sin(turn);
+moveL = mstosamps(wow * (1.8 + sway + stray) + flutter * (1 + sin(quick)));
+moveR = mstosamps(wow * (1.8 + sin(turn + 0.25) + stray) + flutter * (1 + sin(quick + 0.6)));
+aL = lineL.read(2 + moveL, interp="spline");
+aR = lineR.read(2 + moveR, interp="spline");
+
+// Each stage fades in over the first 5 % of its knob, so that 0 is exactly off.
+dr = smooth(drive * 0.01, 30);
+g = exp2(3 * dr);
+b = 0.2 * dr;
+make = 0.25 * g / tanh(0.25 * g);
+onDrive = min(1, dr * 20);
+bL = mix(aL, tape(aL, g, b) * make, onDrive);
+bR = mix(aR, tape(aR, g, b) * make, onDrive);
+
+cr = smooth(crush * 0.01, 30);
+hz = 40000 * pow(0.0875, cr);
+steps = exp2(13 - 10 * cr);
+onCrush = min(1, cr * 20);
+cL = mix(bL, sampler(bL, hz, steps), onCrush);
+cR = mix(bR, sampler(bR, hz, steps), onCrush);
+
+// Dust. A crackle is one random spike through a small resonance, somewhere between left and right.
+heardNow = follow(max(abs(dryL), abs(dryR)), 2, 300) > 0.0003;
+open = smooth(quiet ? heardNow : 1, 120);
+hiss = smooth(dust * dust * 0.000005, 30) * open;
+hissL = lowpass(highpass(noise(), 500), 7000) * hiss;
+hissR = lowpass(highpass(noise(), 500), 7000) * hiss;
+ck = smooth(crackle * 0.01, 30);
+size = noise();
+spike = noise() > 1 - 2 * (1 + 30 * ck * ck) / samplerate ? size * abs(size) * samplerate / 48000 : 0;
+pan = spike != 0 ? 0.5 + 0.4 * noise() : pan;
+c1, pop, c3 = svf(spike * 3 * ck * open, 2400, 1.2);
+
+ag = smooth(age * 0.01, 60);
+low = 20 * pow(20, ag);
+high = 20000 * pow(0.14, ag);
+onAge = min(1, ag * 20);
+// Dropouts: now and then the tape leaves the head.
+lost = smooth(clamp(drift(3) - 0.9, 0, 0.9), 15) * ag * ag;
+eL = cL + hissL + pop * (1 - pan);
+eR = cR + hissR + pop * pan;
+fL = mix(eL, worn(eL, low, high), onAge) * (1 - lost);
+fR = mix(eR, worn(eR, low, high), onAge) * (1 - lost);
+
+lean = dbtoa(-6 * smooth(tone * 0.01, 30));
+hL = tilt(fL, lean);
+hR = tilt(fR, lean);
+
+// Room: four delays, mixed by a Householder matrix, 0.9 s to fall by 60 dB, less for the treble.
+sp = smooth(space * 0.01, 30);
+o1 = lowpass(r1.read(samplerate * 0.0313), 3800) * 0.7864;
+o2 = lowpass(r2.read(samplerate * 0.0389), 3600) * 0.7418;
+o3 = lowpass(r3.read(samplerate * 0.0477), 3400) * 0.6935;
+o4 = lowpass(r4.read(samplerate * 0.0581), 3200) * 0.6403;
+all = 0.5 * (o1 + o2 + o3 + o4);
+feedL = highpass(hL, 150);
+feedR = highpass(hR, 150);
+r1.write(feedL + o1 - all);
+r2.write(feedR + o2 - all);
+r3.write(feedL + o3 - all);
+r4.write(feedR + o4 - all);
+wetL = hL + sp * (o1 - o3 + 0.6 * o4);
+wetR = hR + sp * (o2 - o4 + 0.6 * o3);
+
+m = smooth(dry_wet * 0.01, 30);
+out = dbtoa(smooth(level, 30));
+out1 = (dryL + m * (wetL - dryL)) * out;
+out2 = (dryR + m * (wetR - dryR)) * out;
+// Meters for the display: how far the tape has swung, and the level.
+out3 = (sway + stray) * w;
+out4 = follow(max(abs(wetL), abs(wetR)), 5, 200);

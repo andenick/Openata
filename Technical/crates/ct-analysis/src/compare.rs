@@ -61,8 +61,12 @@ pub fn compare(before: &Report, after: &Report) -> Difference {
 }
 
 fn hz(low: f64, high: f64) -> String {
-    let k = |f: f64| if f >= 1000.0 { format!("{}k", round(f / 1000.0)) } else { format!("{f:.0}") };
-    if high >= 1000.0 { format!("{}-{}Hz", k(low), format!("{} k", round(high / 1000.0))) } else { format!("{low:.0}-{high:.0} Hz") }
+    let k = |f: f64| round(f / 1000.0);
+    match (low >= 1000.0, high >= 1000.0) {
+        (true, _) => format!("{}-{} kHz", k(low), k(high)),
+        (_, true) => format!("{low} Hz-{} kHz", k(high)),
+        _ => format!("{low}-{high} Hz"),
+    }
 }
 fn more(d: f64) -> &'static str {
     if d > 0.0 { "more" } else { "less" }

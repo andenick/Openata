@@ -1,0 +1,138 @@
+// Input -> tilt -> curve -> the exact opposite tilt -> tone -> loudness match -> mix.
+// Curves at twice the sample rate, with first-order antiderivative antialiasing:
+//   Parker, Zavalishin, Le Bivic, "Reducing the aliasing of nonlinear waveshaping using continuous-time convolution", DAFx-16.
+// Loudness is measured with two first-order filters that approximate the K weighting of ITU-R BS.1770.
+
+// 0 Soft and 2 Tube: tanh. 1 Tape: x / sqrt(1 + x^2). 3 Clip. 4 Fold: sine. All have slope 1 at the centre.
+curve(x, shape) {
+	a = shape == 1 ? x / sqrt(1 + x * x) : tanh(x);
+	b = shape == 3 ? clamp(x, -1, 1) : sin(x);
+	return shape < 3 ? a : b;
+}
+// Their antiderivatives.
+primitive(x, shape) {
+	m = abs(x);
+	a = shape == 1 ? sqrt(1 + x * x) - 1 : m - ln2 + log(1 + exp(-2 * m));
+	b = shape == 3 ? (m < 1 ? 0.5 * x * x : m - 0.5) : 1 - cos(x);
+	return shape < 3 ? a : b;
+}
+// The curve at twice the sample rate, each step averaged between two points. 7 samples late.
+// Both rate changes use one 15-tap half-band filter (Kaiser window, beta 4): flat to 16 kHz, 46 dB down from 32 kHz, at 48 kHz.
+// "Mend" is a one-pole that takes back most of the treble loss and delay of the averaging.
+bend(x, shape) {
+	Delay xs(16);
+	Delay es(16);
+	Delay os(16);
+	History v1(0);
+	History p1(0);
+	History k1(0);
+	History y1(0);
+	// Up: the sample 4 ago, and the point halfway to the next one.
+	x4 = xs.read(4, interp="none");
+	near1 = 0.62260082 * (x4 + xs.read(3, interp="none")) - 0.16600833 * (xs.read(5, interp="none") + xs.read(2, interp="none"));
+	far1 = 0.06104649 * (xs.read(6, interp="none") + xs.read(1, interp="none")) - 0.01763898 * (xs.read(7, interp="none") + x);
+	half = near1 + far1;
+	xs.write(x);
+	// Two steps along the curve.
+	pa = primitive(x4, shape);
+	da = x4 - v1;
+	ya = abs(da) > 0.0001 && shape == k1 ? (pa - p1) / da : curve(0.5 * (x4 + v1), shape);
+	pb = primitive(half, shape);
+	db = half - x4;
+	yb = abs(db) > 0.0001 ? (pb - pa) / db : curve(0.5 * (half + x4), shape);
+	v1 = half;
+	p1 = pb;
+	k1 = shape;
+	even = 1.6 * ya - 0.6 * y1;
+	odd = 1.6 * yb - 0.6 * even;
+	y1 = odd;
+	// Down.
+	near2 = 0.62260082 * (os.read(3, interp="none") + os.read(4, interp="none")) - 0.16600833 * (os.read(2, interp="none") + os.read(5, interp="none"));
+	far2 = 0.06104649 * (os.read(1, interp="none") + os.read(6, interp="none")) - 0.01763898 * (odd + os.read(7, interp="none"));
+	y = 0.5 * (es.read(3, interp="none") + near2 + far2);
+	es.write(even);
+	os.write(odd);
+	return y;
+}
+// Bass times a, treble times b, first order. c is the pole.
+tilt(x, a, b, c) {
+	History s(0);
+	s = s + c * (x - s);
+	return a * s + b * (x - s);
+}
+// Undoes tilt exactly, also while a and b move. Solved from the lines above.
+untilt(y, a, b, c) {
+	History s(0);
+	x = (y - (a - b) * (1 - c) * s) / ((a - b) * c + b);
+	s = s + c * (x - s);
+	return x;
+}
+arms(db) {
+	a = dbtoa(db);
+	b = 1 / a;
+	n = sqrt(2 / (a * a + b * b));
+	return a * n, b * n;
+}
+// Squared level as the ear weighs it: less below 60 Hz, 4 dB more above 1.5 kHz.
+heard(x) {
+	y = highpass(x, 60) + 0.585 * highpass(x, 1500);
+	return y * y;
+}
+// @params
+History kind(0);
+History fade(0);
+Delay waitL(16);
+Delay waitR(16);
+
+inL = clamp(fixnan(in1), -8, 8);
+inR = clamp(fixnan(in2), -8, 8);
+// The input, as late as the curve. Live is told about these 7 samples.
+xL = waitL.read(7, interp="none");
+xR = waitR.read(7, interp="none");
+waitL.write(inL);
+waitR.write(inR);
+
+// A new curve is swapped in while the driven sound is faded out for a moment.
+same = kind == character;
+fade = clamp(fade + (same ? 1 : -1) / (samplerate * 0.005), 0, 1);
+kind = fade <= 0 ? character : kind;
+
+gain = smooth(drive, 40);
+k = max(dbtoa(gain) - 1, 0.001);
+entry = clamp(gain / 3, 0, 1);
+centre = smooth(bias * 0.01 + (kind == 2 ? 0.45 : 0), 30) * min(k, 1);
+lean = smooth(focus * 0.01 + (kind == 1 ? 0.4 : 0), 30);
+// Gains of the tilt's bass and treble, 18 dB apart at most, with the middle (700 Hz) kept at 0 dB.
+bass, treble = arms(-9 * lean);
+c = 1 - exp(-twopi * 700 / samplerate);
+
+rest = curve(centre, kind);
+wetL = (bend(k * tilt(inL, bass, treble, c) + centre, kind) - rest) / k;
+wetR = (bend(k * tilt(inR, bass, treble, c) + centre, kind) - rest) / k;
+// Only what the curve added passes the DC blocker, so quiet drive stays close to the input.
+addL = nodc(untilt(wetL, bass, treble, c) - xL);
+addR = nodc(untilt(wetR, bass, treble, c) - xR);
+
+dark, light = arms(-6 * smooth(tone * 0.01, 30));
+ct = 1 - exp(-twopi * 1000 / samplerate);
+hotL = tilt(xL + addL, dark, light, ct);
+hotR = tilt(xR + addR, dark, light, ct);
+
+// Loudness match: slow (0.3 s) for the level, fast (25 ms) for Punch. Input and output use the same times, so the ratio is right from the first hit.
+before = heard(xL) + heard(xR);
+after = heard(hotL) + heard(hotR);
+slow = 0.5 * log((lowpass(before, 0.5) + 0.000000001) / (lowpass(after, 0.5) + 0.000000001));
+fast = 0.5 * log((lowpass(before, 6) + 0.000000001) / (lowpass(after, 6) + 0.000000001));
+// The peak never comes out more than 6 dB above the input's, however much bass Focus and Tone uncover.
+peakIn = follow(max(abs(xL), abs(xR)), 0.1, 200);
+peakOut = follow(max(abs(hotL), abs(hotR)), 0.1, 200);
+roof = 2 * (peakIn + 0.000001) / (peakOut + 0.000001);
+match = min(exp(clamp(mix(slow, fast, smooth(punch * 0.01, 30)), -3, 5)), roof);
+
+wet = entry * fade * smooth(dry_wet * 0.01, 30);
+out = dbtoa(smooth(level, 30));
+out1 = (xL + wet * (hotL * match - xL)) * out;
+out2 = (xR + wet * (hotR * match - xR)) * out;
+// Meters for the display: how far the sound reaches along the curve, and the match in dB.
+out3 = follow(max(abs(xL), abs(xR)) * k, 5, 150);
+out4 = atodb(match);
