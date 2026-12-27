@@ -12,7 +12,7 @@ Each plugin has `presets.json` beside its `Cargo.toml`. It is built into the plu
 ]}
 ```
 
-`values`: parameter ids from the plugin's `src/lib.rs`, in plain units (Hz, ms, dB; percent parameters as 0 to 1), choices by their text, switches as true or false. Leave out whatever stays at its default.
+`values`: parameter ids from the plugin's `src/lib.rs`, in plain units (Hz, ms, dB; percent parameters as 0 to 1), choices by their text, switches as true or false. Leave out whatever stays at its default. So 30 % is `0.3` or `"30 %"`, never `30` or `"0.3"`, and half left is `-0.5`. (Until 23:45 UTC on 27 December 2026 the loader read `0.3` as 0.3 %. If you measured before the tool was rebuilt, measure again; do not change numbers to make up for it.)
 
 `movement` (all parts optional): `lfo1`, `lfo2`, `lfo3` with `shape` (Sine, Triangle, Saw up, Saw down, Square, Random, Drift), `length` ("8 bars" to "1/32") **or** `hz`, `phase` 0 to 1, `retrigger`; `steps` with 1 to 16 `values` from -1 to 1, `length`, `glide` 0 to 1; `envelope` with `attack`, `decay` in ms; `follow` with `attack`, `release`; `camera_hold`; `routes` from `lfo1..3`, `steps`, `follow` (loudness of input or sidechain), and in instruments `envelope`, `velocity`, `pressure`, `slide`, `key`, `wheel`, and from the camera `camera_right_height`, `camera_right_open`, `camera_right_pinch` and so on (ids in `ct-core/src/camera.rs`). A route adds `source x depth` to the knob's 0 to 1 travel, so 0.2 to 0.4 is a lot. Set the knob so that the sound is good at both ends.
 

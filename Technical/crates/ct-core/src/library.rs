@@ -80,6 +80,16 @@ impl PluginDef {
             let i = self.params.iter().position(|s| s.id == id).ok_or(format!("no parameter '{id}'"))?;
             let s = &self.params[i];
             let plain = match v {
+                // Numbers are plain units, as in the code: 0.3 is 30 %. Only text is read the way
+                // people type into a knob, where "0.3" would be 0.3 %.
+                Value::Number(n) if s.steps().is_none() => {
+                    let x = n.as_f64().unwrap_or(f64::NAN) as f32;
+                    let slack = 1e-5 * s.min().abs().max(s.max().abs());
+                    if !(s.min() - slack..=s.max() + slack).contains(&x) {
+                        return Err(format!("{id} = {n} is outside {} to {} (numbers are plain units: 0.3 is 30 %)", s.min(), s.max()));
+                    }
+                    Ok(x)
+                }
                 Value::Number(n) => s.parse_strict(&n.to_string()),
                 Value::Bool(b) => s.parse_strict(if *b { "on" } else { "off" }),
                 Value::String(t) => s.parse_strict(t),

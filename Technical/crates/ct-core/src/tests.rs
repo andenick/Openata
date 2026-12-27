@@ -42,9 +42,10 @@ static DEF: PluginDef = PluginDef {
     params: PARAMS,
     presets: &[Preset { name: "p", desc: "", values: &[("gain", -6.0)] }],
     bank: r#"{"presets": [
-        {"name": "Second", "group": "Moving", "desc": "Sweeps", "values": {"mode": "A", "freq": 500, "on": false},
+        {"name": "Second", "group": "Moving", "desc": "Sweeps", "values": {"mode": "A", "freq": 500, "on": false, "mix": 0.3, "pan": -0.5, "gain": "-6 dB"},
          "movement": {"lfo1": {"shape": "Triangle", "length": "2 bars"}, "routes": [{"from": "lfo1", "to": "freq", "depth": 0.3}]}},
-        {"name": "Broken", "group": "Moving", "desc": "x", "values": {"freq": 900000}}]}"#,
+        {"name": "Broken", "group": "Moving", "desc": "x", "values": {"freq": 900000}},
+        {"name": "Thirty", "group": "Moving", "desc": "x", "values": {"mix": 30}}]}"#,
     meters: &[],
     sidechain: false,
     new: || Box::new(Gain { seen: vec![] }),
@@ -312,8 +313,11 @@ fn grouped_presets_are_read_and_checked() {
     assert_eq!((e.group.as_str(), e.sound.knobs[MODE], e.sound.knobs[ON]), ("Moving", 0.0, 0.0));
     assert!((DEF.params[FREQ].to_plain(e.sound.knobs[FREQ]) - 500.0).abs() < 0.5);
     assert_eq!(e.sound.movement.depth(Source::Lfo(0), FREQ), 0.3);
-    assert_eq!(bad.len(), 1, "{bad:?}");
-    assert!(bad[0].contains("Broken"));
+    // Numbers are plain units: 0.3 is 30 %, not 0.3 %.
+    let plain = |i: usize| DEF.params[i].to_plain(e.sound.knobs[i]);
+    assert!((plain(MIX) - 0.3).abs() < 1e-3 && (plain(PAN) + 0.5).abs() < 1e-3 && (plain(GAIN) + 6.0).abs() < 1e-2);
+    assert_eq!(bad.len(), 2, "{bad:?}");
+    assert!(bad[0].contains("Broken") && bad[1].contains("Thirty"));
 }
 
 #[test]
