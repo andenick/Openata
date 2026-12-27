@@ -106,7 +106,12 @@ impl PluginDef {
     pub fn save(&self, shared: &Shared) -> serde_json::Value {
         let params: serde_json::Map<_, _> =
             self.params.iter().enumerate().map(|(i, s)| (s.id.to_string(), shared.plain(i).into())).collect();
-        serde_json::json!({ "format": 1, "plugin": self.slug, "params": params })
+        let mut v = serde_json::json!({ "format": 1, "plugin": self.slug, "params": params });
+        let movement = shared.movement().save(self.params);
+        if movement.as_object().is_some_and(|o| !o.is_empty()) {
+            v["movement"] = movement;
+        }
+        v
     }
     /// Reads what [`Self::save`] wrote. Unknown parameters are ignored and missing ones take their
     /// default, so sessions survive upgrades in both directions.
@@ -120,5 +125,9 @@ impl PluginDef {
             .iter()
             .map(|s| s.to_norm(p.get(s.id).and_then(|x| x.as_f64()).map_or(s.default, |x| x as f32)))
             .collect())
+    }
+    /// Knobs and movement of what [`Self::save`] wrote.
+    pub fn load_sound(&self, v: &serde_json::Value) -> Result<crate::Sound, String> {
+        Ok(crate::Sound { knobs: self.load(v)?, movement: crate::Movement::load(&v["movement"], self.params)? })
     }
 }

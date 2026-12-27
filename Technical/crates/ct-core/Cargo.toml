@@ -9,3 +9,4 @@ description = "Parameters, processor contract, engine, telemetry and presets sha
 [dependencies]
 serde_json.workspace = true
 crossbeam-queue = "0.3"
+memmap2 = "0.9"

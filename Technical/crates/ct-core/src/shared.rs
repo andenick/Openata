@@ -1,6 +1,6 @@
 //! State shared between audio thread, GUI, host and agent bridge. Everything is lock-free.
 
-use crate::{ParamSpec, history::History, viz::Viz};
+use crate::{ParamSpec, camera::Bus, history::History, movement::{LOOP, Movement, Source}, viz::Viz};
 use crossbeam_queue::ArrayQueue;
 use std::sync::{
     Mutex,
@@ -104,6 +104,34 @@ pub struct Shared {
     /// Blocks processed since creation. Lets a caller know its change has been heard.
     pub blocks: AtomicU64,
     waker: Mutex<Option<Waker>>,
+    movement: Mutex<Movement>,
+    /// Newest movement settings on their way to the audio thread.
+    pub(crate) movement_in: ArrayQueue<(Movement, Option<std::sync::Arc<Bus>>)>,
+    /// Knob positions including movement, for drawing. Equal to the plain value while at rest.
+    live: Vec<AtomicF32>,
+    /// Set while someone looks at the movers, so their values are only worked out then.
+    pub watching: AtomicBool,
+    pub(crate) movers: Vec<AtomicF32>,
+    pub recorder: Recorder,
+}
+/// Records one knob for one loop. Works for the mouse, for host automation and for Push encoders.
+pub struct Recorder {
+    /// One of [`recording`].
+    pub state: AtomicU32,
+    pub param: AtomicU32,
+    pub beats: AtomicF32,
+    pub base: AtomicF32,
+    /// Where in the loop recording began, 0..1.
+    pub start: AtomicF32,
+    pub data: [AtomicF32; LOOP],
+}
+/// States of a [`Recorder`].
+pub mod recording {
+    pub const IDLE: u32 = 0;
+    /// Waiting for the knob to move.
+    pub const ARMED: u32 = 1;
+    pub const RUNNING: u32 = 2;
+    pub const DONE: u32 = 3;
 }
 type Waker = Box<dyn Fn() + Send + Sync>;
 
@@ -129,7 +157,95 @@ impl Shared {
             captured: ArrayQueue::new(4),
             blocks: AtomicU64::new(0),
             waker: Mutex::new(None),
+            movement: Mutex::default(),
+            movement_in: ArrayQueue::new(2),
+            live: specs.iter().map(|s| AtomicF32::new(s.to_norm(s.default))).collect(),
+            watching: AtomicBool::new(false),
+            movers: Source::all().map(|_| AtomicF32::new(0.0)).collect(),
+            recorder: Recorder {
+                state: AtomicU32::new(recording::IDLE),
+                param: AtomicU32::new(0),
+                beats: AtomicF32::new(4.0),
+                base: AtomicF32::new(0.0),
+                start: AtomicF32::new(0.0),
+                data: std::array::from_fn(|_| AtomicF32::new(0.0)),
+            },
         }
+    }
+    pub fn movement(&self) -> Movement {
+        *self.movement.lock().unwrap_or_else(|e| e.into_inner())
+    }
+    /// Replace the movement settings. From the window, the host's state or an agent; never from
+    /// the audio thread, because the first use of the camera opens a file.
+    pub fn set_movement(&self, m: Movement) {
+        let bus = m.uses(|s| matches!(s, Source::Camera(_))).then(crate::camera::shared).flatten();
+        // Pushed under the lock so that two callers cannot reach the audio thread in the wrong order.
+        let mut now = self.movement.lock().unwrap_or_else(|e| e.into_inner());
+        *now = m;
+        self.movement_in.force_push((m, bus));
+        self.revision.fetch_add(1, Relaxed);
+    }
+    /// One undoable change.
+    pub fn edit_movement(&self, label: &str, f: impl FnOnce(&mut Movement)) {
+        self.checkpoint(label);
+        let mut m = self.movement();
+        f(&mut m);
+        self.set_movement(m);
+    }
+    /// Position of a knob including movement, 0..1.
+    pub fn live(&self, i: usize) -> f32 {
+        self.live[i].get()
+    }
+    pub(crate) fn set_live(&self, i: usize, v: f32) {
+        self.live[i].set(v);
+    }
+    /// Current output of a mover. Only kept up to date while `watching` is set.
+    pub fn mover(&self, s: Source) -> f32 {
+        Source::all().position(|x| x == s).map_or(0.0, |k| self.movers[k].get())
+    }
+    /// Wait for the knob to move, then record it for `beats` quarter notes.
+    pub fn record_move(&self, i: usize, beats: f32) {
+        let r = &self.recorder;
+        r.param.store(i as u32, Relaxed);
+        r.beats.set(beats.clamp(0.25, 64.0));
+        r.base.set(self.norm(i));
+        r.state.store(recording::ARMED, std::sync::atomic::Ordering::Release);
+    }
+    /// Turns a finished recording into a loop that keeps playing, and puts the knob back. Call now
+    /// and then from the window or a poll. Returns the knob if there was one.
+    pub fn finish_recording(&self) -> Option<usize> {
+        let r = &self.recorder;
+        if r.state.compare_exchange(recording::DONE, recording::IDLE, std::sync::atomic::Ordering::AcqRel, Relaxed).is_err() {
+            return None;
+        }
+        let (i, base) = (r.param.load(Relaxed) as usize, r.base.get());
+        let mut data: [f32; LOOP] = std::array::from_fn(|k| (r.data[k].get() - base).clamp(-1.0, 1.0));
+        // The knob ends somewhere else than it began: blend the last points into the first.
+        let start = (r.start.get() * LOOP as f32) as usize % LOOP;
+        let first = data[start];
+        const BLEND: usize = 8;
+        for k in 0..BLEND {
+            let at = (start + LOOP - BLEND + k) % LOOP;
+            let t = (k + 1) as f32 / (BLEND + 1) as f32;
+            data[at] += (first - data[at]) * t;
+        }
+        // Undo must go back to where the knob was before it was moved.
+        self.store_norm(i, base);
+        self.checkpoint("Recorded move");
+        let mut m = self.movement();
+        m.looped = data;
+        m.loop_beats = r.beats.get();
+        for r in &mut m.routes {
+            if r.source == Source::Loop {
+                *r = crate::Route { source: Source::None, param: 0, depth: 0.0 };
+            }
+        }
+        m.connect(Source::Loop, i, 1.0);
+        self.set_movement(m);
+        self.begin(i);
+        self.set_norm(i, base);
+        self.end(i);
+        Some(i)
     }
     /// The host wrapper installs this so pending edits reach the host even while audio is stopped.
     pub fn set_waker(&self, w: Option<Waker>) {

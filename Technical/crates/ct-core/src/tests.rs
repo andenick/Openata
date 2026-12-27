@@ -183,3 +183,120 @@ fn a_control_is_held_between_begin_and_end() {
     sh.end(GAIN);
     assert!(!sh.is_held(GAIN));
 }
+
+// ---- movement ----
+
+fn rig() -> (Engine, Arc<Shared>) {
+    let shared = Arc::new(Shared::new(DEF.params));
+    let mut e = Engine::new(&DEF, shared.clone());
+    e.prepare(48_000.0);
+    (e, shared)
+}
+fn run(e: &mut Engine, n: usize, beat: f64, notes: &[Timed]) {
+    let (mut l, mut r) = (vec![0.5; n], vec![0.5; n]);
+    let t = Transport { playing: true, beat, ..Default::default() };
+    e.process(&mut l, &mut r, None, notes, t, &mut Vec::with_capacity(4096));
+}
+
+#[test]
+fn lfo_moves_the_knob_and_lets_go() {
+    let (mut e, sh) = rig();
+    let mut m = Movement::default();
+    assert!(m.connect(Source::Lfo(0), FREQ, 0.25));
+    m.lfo[0].shape = 4;
+    sh.set_movement(m);
+    run(&mut e, 64, 0.0, &[]);
+    let base = sh.norm(FREQ);
+    assert!((sh.live(FREQ) - base - 0.25).abs() < 1e-4, "{}", sh.live(FREQ));
+    run(&mut e, 64, 2.0, &[]);
+    assert!((sh.live(FREQ) - base + 0.25).abs() < 1e-4);
+    assert_eq!(sh.norm(FREQ), base, "the knob itself must not move");
+    assert!(sh.edits.is_empty(), "the host must hear nothing");
+    sh.set_movement(Movement::default());
+    run(&mut e, 64, 2.1, &[]);
+    assert!((sh.live(FREQ) - base).abs() < 1e-6);
+}
+
+#[test]
+fn synced_movers_repeat_exactly() {
+    for kind in 0..movement::SHAPES.len() as u8 {
+        for c in [0.1, 7.3, 1001.9] {
+            assert_eq!(movement::shape(kind, 1, c), movement::shape(kind, 1, c));
+            assert!(movement::shape(kind, 1, c).abs() <= 1.0);
+        }
+    }
+}
+
+#[test]
+fn hardest_pressed_key_counts() {
+    let (mut e, sh) = rig();
+    let mut m = Movement::default();
+    m.connect(Source::Pressure, FREQ, 1.0);
+    sh.set_movement(m);
+    sh.store_norm(FREQ, 0.0);
+    let on = |key| Timed { at: 0, note: Note::On { key, vel: 0.8, ch: 0 } };
+    let press = |key, v| Timed { at: 0, note: Note::Pressure { v, ch: 0, key: Some(key) } };
+    run(&mut e, 9600, 0.0, &[on(60), on(64), press(60, 0.3), press(64, 0.7)]);
+    assert!((sh.live(FREQ) - 0.7).abs() < 0.01, "{}", sh.live(FREQ));
+    run(&mut e, 9600, 0.0, &[Timed { at: 0, note: Note::Off { key: 64, vel: 0.0, ch: 0 } }]);
+    assert!((sh.live(FREQ) - 0.3).abs() < 0.01);
+}
+
+#[test]
+fn movement_survives_saving() {
+    let mut m = Movement::default();
+    m.lfo[1] = movement::Lfo { shape: 6, sync: false, length: 2, hz: 1.5, phase: 0.25, retrigger: true };
+    m.steps[2] = 0.5;
+    m.step_count = 7;
+    m.camera_hold = true;
+    m.connect(Source::Camera(3), MIX, -0.5);
+    m.connect(Source::Steps, OCT, 1.0);
+    let v = m.save(DEF.params);
+    let q = Movement::load(&v, DEF.params).unwrap();
+    assert_eq!(q.lfo, m.lfo);
+    assert_eq!((q.step_count, q.depth(Source::Camera(3), MIX), q.depth(Source::Steps, OCT)), (7, -0.5, 1.0));
+    assert_eq!(Movement::default().save(DEF.params), serde_json::json!({}));
+    let bad = Movement::load(&serde_json::json!({ "routes": [{ "from": "banana", "to": "mix" }] }), DEF.params).unwrap_err();
+    assert!(bad.contains("pressure"), "{bad}");
+}
+
+#[test]
+fn a_recorded_move_plays_back() {
+    let (mut e, sh) = rig();
+    sh.store_norm(MIX, 0.5);
+    run(&mut e, 480, 0.0, &[]);
+    sh.record_move(MIX, 1.0);
+    // One beat at 120 bpm is 24,000 samples. Turn the knob up in a straight line.
+    let mut pos = 0;
+    while sh.recorder.state.load(std::sync::atomic::Ordering::Relaxed) != recording::DONE {
+        sh.store_norm(MIX, 0.5 + 0.4 * (pos as f32 / 24_000.0));
+        run(&mut e, 96, pos as f64 / 24_000.0, &[]);
+        pos += 96;
+        assert!(pos < 60_000, "never finished");
+    }
+    assert_eq!(sh.finish_recording(), Some(MIX));
+    assert_eq!(sh.norm(MIX), 0.5, "the knob returns");
+    run(&mut e, 2400, 8.5, &[]);
+    assert!((sh.live(MIX) - 0.72).abs() < 0.04, "{}", sh.live(MIX));
+    assert_eq!(sh.undo().as_deref(), Some("Recorded move"));
+    assert!(sh.movement().is_idle());
+}
+
+#[test]
+fn camera_bus_reaches_the_engine() {
+    let path = std::env::temp_dir().join(format!("ct-camera-{}", std::process::id())).join("camera.bus");
+    let bus = camera::Bus::open_at(&path).unwrap();
+    let mut v = [0.0; camera::VALUES];
+    v[0] = 0.8;
+    bus.write(&v);
+    let reader = camera::Bus::open_at(&path).unwrap();
+    assert!(reader.is_live() && (reader.value(0) - 0.8).abs() < 1e-6);
+    let (mut e, sh) = rig();
+    let mut m = Movement::default();
+    m.connect(Source::Camera(0), MIX, 0.5);
+    sh.store_norm(MIX, 0.0);
+    sh.movement_in.force_push((m, Some(Arc::new(reader))));
+    run(&mut e, 19_200, 0.0, &[]);
+    assert!((sh.live(MIX) - 0.4).abs() < 0.01, "{}", sh.live(MIX));
+    let _ = std::fs::remove_dir_all(path.parent().unwrap());
+}

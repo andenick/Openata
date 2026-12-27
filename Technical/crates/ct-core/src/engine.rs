@@ -1,7 +1,9 @@
 //! Runs a [`Processor`] in short chunks with smoothed parameters. The host wrapper and the offline
 //! renderer both use this, so what an agent measures offline is what the DAW plays.
 
-use crate::{Capture, Kind, ParamSpec, PluginDef, Shared, viz::Viz};
+use crate::movement::{LOOP, Movers};
+use crate::shared::recording;
+use crate::{Capture, Kind, ParamSpec, PluginDef, Shared, Source, viz::Viz};
 use std::sync::{Arc, atomic::Ordering::Relaxed};
 
 /// Longest chunk a processor ever sees.
@@ -63,7 +65,10 @@ impl Ramp {
 }
 
 struct Smooth {
+    /// Where the knob is, gliding towards the stored value.
     norm: f32,
+    /// How far movement pushed it in the last chunk.
+    push: f32,
     prev: f32,
     now: f32,
     changed: bool,
@@ -208,6 +213,11 @@ pub struct Engine {
     peaks: [f32; 4],
     capture: Option<Arc<Capture>>,
     cap_pos: usize,
+    movers: Movers,
+    /// Movement was active, so knobs must be put back when it stops.
+    moving: bool,
+    /// Loop position and samples left of a running knob recording.
+    rec: (usize, f64),
 }
 
 #[inline]
@@ -217,7 +227,7 @@ fn is_smoothed(s: &ParamSpec) -> bool {
 
 impl Engine {
     pub fn new(def: &'static PluginDef, shared: Arc<Shared>) -> Self {
-        let params = def.params.iter().map(|_| Smooth { norm: 0.0, prev: 0.0, now: 0.0, changed: true }).collect();
+        let params = def.params.iter().map(|_| Smooth { norm: 0.0, push: 0.0, prev: 0.0, now: 0.0, changed: true }).collect();
         Self {
             def,
             shared,
@@ -231,6 +241,9 @@ impl Engine {
             peaks: [0.0; 4],
             capture: None,
             cap_pos: 0,
+            movers: Movers::new(def.params.len()),
+            moving: false,
+            rec: (0, 0.0),
         }
     }
     pub fn prepare(&mut self, sr: f32) {
@@ -241,6 +254,7 @@ impl Engine {
     }
     pub fn reset(&mut self) {
         self.proc.reset();
+        self.movers.reset();
         self.first = true;
         for k in &self.shared.viz.keys {
             k.store(0, Relaxed);
@@ -257,21 +271,25 @@ impl Engine {
         let snap = self.shared.snap.swap(false, Relaxed) || self.first;
         for (i, (p, s)) in self.params.iter_mut().zip(self.def.params).enumerate() {
             let target = self.shared.norm(i);
+            let push = if self.moving { self.movers.offsets[i] } else { 0.0 };
             p.prev = p.now;
-            if p.norm == target && !self.first {
+            if p.norm == target && p.push == push && !self.first {
                 p.changed = false;
                 continue;
             }
             if snap || !is_smoothed(s) {
                 p.norm = target;
-            } else {
+            } else if p.norm != target {
                 let k = 1.0 - (-(n as f32) / (s.smooth_ms * 1e-3 * self.sr)).exp();
                 p.norm += (target - p.norm) * k;
                 if (p.norm - target).abs() < 2e-5 {
                     p.norm = target;
                 }
             }
-            let v = s.to_plain(p.norm);
+            p.push = push;
+            let at = (p.norm + push).clamp(0.0, 1.0);
+            self.shared.set_live(i, at);
+            let v = s.to_plain(at);
             p.changed = self.first || v != p.now;
             p.now = v;
             if self.first || !is_smoothed(s) {
@@ -279,6 +297,37 @@ impl Engine {
             }
         }
         self.first = false;
+    }
+
+    /// Follow the knob being recorded.
+    fn record_move(&mut self, n: usize, transport: &Transport) {
+        let r = &self.shared.recorder;
+        let state = r.state.load(Relaxed);
+        if state != recording::ARMED && state != recording::RUNNING {
+            return;
+        }
+        let v = self.shared.norm((r.param.load(Relaxed) as usize).min(self.def.params.len() - 1));
+        let beats = r.beats.get() as f64;
+        let at = ((transport.beat / beats).rem_euclid(1.0) * LOOP as f64) as usize % LOOP;
+        if state == recording::ARMED {
+            if (v - r.base.get()).abs() < 0.003 {
+                return;
+            }
+            r.start.set(at as f32 / LOOP as f32);
+            self.rec = (at, beats * 60.0 / transport.bpm * self.sr as f64);
+            r.data[at].set(v);
+            r.state.store(recording::RUNNING, Relaxed);
+            return;
+        }
+        // A loop point can be shorter than a chunk, so fill the ones that were passed.
+        while self.rec.0 != at {
+            self.rec.0 = (self.rec.0 + 1) % LOOP;
+            r.data[self.rec.0].set(v);
+        }
+        self.rec.1 -= n as f64;
+        if self.rec.1 <= 0.0 {
+            r.state.store(recording::DONE, std::sync::atomic::Ordering::Release);
+        }
     }
 
     /// Process one host block in place. `events` must be sorted by `at`. Notes a MIDI plugin sends
@@ -299,6 +348,16 @@ impl Engine {
         }
         let shared = self.shared.clone();
         let viz = &shared.viz;
+        while let Some((m, bus)) = shared.movement_in.pop() {
+            self.movers.set = m;
+            if let Some(b) = bus.filter(|_| !self.movers.has_bus()) {
+                // Never the last owner: the process keeps one for good.
+                self.movers.set_bus(b);
+            }
+        }
+        let watching = shared.watching.load(Relaxed);
+        let was_moving = std::mem::replace(&mut self.moving, !self.movers.set.is_idle());
+        let run_movers = self.moving || was_moving || watching;
         if !(transport.bpm.is_finite() && transport.bpm > 0.0) {
             transport.bpm = 120.0;
         }
@@ -337,6 +396,7 @@ impl Engine {
             while ev < events.len() && events[ev].at as usize <= pos {
                 if self.notes.len() < MAX_NOTES_PER_BLOCK {
                     self.notes.push(events[ev].note);
+                    self.movers.note(&events[ev].note, start_beat + pos as f64 * beats_per_sample);
                     match events[ev].note {
                         Note::On { key, .. } => viz.key(key, true),
                         Note::Off { key, .. } => viz.key(key, false),
@@ -348,8 +408,14 @@ impl Engine {
             }
             let next = events.get(ev).map_or(total, |e| (e.at as usize).min(total));
             let n = (next - pos).min(CHUNK);
-            self.update_params(n);
             transport.beat = start_beat + pos as f64 * beats_per_sample;
+            if run_movers {
+                let heard: (&[f32], &[f32]) = sidechain.unwrap_or((&*l, &*r));
+                let level = heard.0[pos..pos + n].iter().chain(&heard.1[pos..pos + n]).fold(0.0f32, |a, x| a.max(x.abs()));
+                self.movers.tick(n, self.sr, &transport, level);
+            }
+            self.record_move(n, &transport);
+            self.update_params(n);
             self.chunk_out.clear();
             let mut ctx = Ctx {
                 sr: self.sr,
@@ -375,6 +441,11 @@ impl Engine {
                 }
             }
             pos += n;
+        }
+        if watching {
+            for (slot, s) in shared.movers.iter().zip(Source::all()) {
+                slot.set(self.movers.peek(s, &transport));
+            }
         }
         self.free_beat = start_beat + total as f64 * beats_per_sample;
         viz.beat.set(start_beat as f32);
