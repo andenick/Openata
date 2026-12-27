@@ -158,6 +158,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Chopped by sidechain", desc: "A pad or noise plays the rhythm of whatever feeds the sidechain", values: &[("key", 1.0), ("threshold", -20.0), ("range", 50.0), ("attack", 2.0), ("hold", 30.0), ("release", 70.0)] },
             Preset { name: "Wider dynamics", desc: "Soft expander over a flat, over-compressed loop; brings the groove back", values: &[("threshold", -14.0), ("ratio", 1.5), ("range", 14.0), ("attack", 1.0), ("hold", 0.0), ("release", 80.0), ("hysteresis", 0.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "open", unit: "", desc: "1 while the gate is open, 0 while it is shut." },
             MeterSpec { slot: 1, id: "gain", unit: "dB", desc: "Gain right now. 0 is fully open." },

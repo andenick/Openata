@@ -41,6 +41,10 @@ static DEF: PluginDef = PluginDef {
     guide: "",
     params: PARAMS,
     presets: &[Preset { name: "p", desc: "", values: &[("gain", -6.0)] }],
+    bank: r#"{"presets": [
+        {"name": "Second", "group": "Moving", "desc": "Sweeps", "values": {"mode": "A", "freq": 500, "on": false},
+         "movement": {"lfo1": {"shape": "Triangle", "length": "2 bars"}, "routes": [{"from": "lfo1", "to": "freq", "depth": 0.3}]}},
+        {"name": "Broken", "group": "Moving", "desc": "x", "values": {"freq": 900000}}]}"#,
     meters: &[],
     sidechain: false,
     new: || Box::new(Gain { seen: vec![] }),
@@ -299,4 +303,38 @@ fn camera_bus_reaches_the_engine() {
     run(&mut e, 19_200, 0.0, &[]);
     assert!((sh.live(MIX) - 0.4).abs() < 0.01, "{}", sh.live(MIX));
     let _ = std::fs::remove_dir_all(path.parent().unwrap());
+}
+
+#[test]
+fn grouped_presets_are_read_and_checked() {
+    let (all, bad) = DEF.read_library();
+    let e = all.iter().find(|e| e.name == "Second").unwrap();
+    assert_eq!((e.group.as_str(), e.sound.knobs[MODE], e.sound.knobs[ON]), ("Moving", 0.0, 0.0));
+    assert!((DEF.params[FREQ].to_plain(e.sound.knobs[FREQ]) - 500.0).abs() < 0.5);
+    assert_eq!(e.sound.movement.depth(Source::Lfo(0), FREQ), 0.3);
+    assert_eq!(bad.len(), 1, "{bad:?}");
+    assert!(bad[0].contains("Broken"));
+}
+
+#[test]
+fn fingers_are_told_apart() {
+    let mut t = Touch::default();
+    for (key, ch) in [(60, 2), (64, 3)] {
+        t.note(&Note::On { key, vel: 0.8, ch });
+    }
+    t.note(&Note::Pressure { v: 0.9, ch: 2, key: None }); // MPE
+    t.note(&Note::Pressure { v: 0.4, ch: 0, key: Some(64) }); // polyphonic
+    t.note(&Note::Bend { semis: 2.0, ch: 3, key: None });
+    t.note(&Note::Bend { semis: -1.0, ch: 0, key: None }); // everyone
+    assert_eq!((t.pressure(60), t.pressure(64)), (0.9, 0.4));
+    assert_eq!((t.bend(60), t.bend(64)), (-1.0, 1.0));
+    let mut f = Finger::default();
+    f.start(&t, 60);
+    let mut last = 0.0;
+    for _ in 0..200 {
+        f.follow(&t, 60, true, 32, 48_000.0);
+        assert!(f.pressure - last < 0.08, "a step of {}", f.pressure - last);
+        last = f.pressure;
+    }
+    assert!((last - 0.9).abs() < 0.01);
 }

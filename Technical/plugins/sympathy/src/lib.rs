@@ -61,6 +61,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Felt under a voice", desc: "Soft octaves and fifths that fit nearly any chord", values: &[("scale", 12.0), ("brightness", 0.15), ("decay", 2.5), ("voices", 7.0), ("low_cut", 200.0), ("mix", 0.25)] },
             Preset { name: "Glass harp", desc: "High pentatonic glitter from hi-hats and picks", values: &[("scale", 6.0), ("octave", 5.0), ("voices", 14.0), ("decay", 3.5), ("struck_at", 0.5), ("exciter", 0.6), ("low_cut", 600.0), ("mix", 0.4)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             meter!(slot::STRINGS_DB, "strings_level", "dBFS", "Level of the strings before Mix, -120 when silent."),
             meter!(slot::INPUT_DB, "input_level", "dBFS", "Level of the input after Low cut. Strings much below it mean that the material misses the scale."),

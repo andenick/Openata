@@ -1,5 +1,5 @@
 // Saw or square, a four-pole diode ladder with saturation, an accent that charges up, and a clipper. One voice.
-// Oscillator, ladder and clipper run at twice the sample rate.
+// Oscillator, ladder and clipper run at twice the sample fast.
 // Sources: the diode ladder's equations are Kirchhoff's laws for four capacitors (half size at the input) between diode pairs, linearised, as in
 // T. Stinchcombe, "Analysis of the Moog Transistor Ladder and Derivative Filters" (2008); solved with the trapezoidal rule
 // without delay in the loop, V. Zavalishin, "The Art of VA Filter Design". Band-limited steps: Valimaki, Pekonen, Nam,
@@ -50,7 +50,7 @@ clipper(x, fx, x1, f1) {
 	d = x - x1;
 	return abs(d) > 0.00001 ? (fx - f1) / d : tanh(0.5 * (x + x1));
 }
-// Two samples at twice the rate become one: allpass chains, 8 coefficients, 100 dB down above 28 kHz at 48 kHz
+// Two samples at twice the fast become one: allpass chains, 8 coefficients, 100 dB down above 28 kHz at 48 kHz
 // (Valenzuela and Constantinides, 1983).
 allpass(x, a) {
 	History x1(0);
@@ -82,11 +82,11 @@ History cf(0);
 
 dt = 1000 / samplerate;
 struck = change(strike) != 0;
-gate = velocity > 0;
+down = velocity > 0;
 wants = slide_by == 0 ? velocity < 50 : slide_by == 1 ? 1 : slide_by == 2;
 joins = struck && gated && wants;
 hit = struck && !joins;
-gated = gate;
+gated = down;
 goal = struck ? pitch : goal;
 now = hit ? goal : now + (goal - now) * (1 - exp(-3 * dt / glide));
 hard = struck ? clamp((velocity - 100) / 20, 0, 1) : hard;
@@ -97,19 +97,19 @@ span = decay > 200 ? decay * pow(200 / decay, a) : decay;
 env = hit ? 1 : env * exp(-3 * dt / span);
 charge = charge + (a * env - charge) * (1 - exp(-dt / 90));
 open = smooth(env, 0.7);
-amp = amp + ((gate ? 1 : 0) - amp) * (1 - exp(-dt / (gate ? 0.8 : fall / 5)));
+amp = amp + ((down ? 1 : 0) - amp) * (1 - exp(-dt / (down ? 0.8 : fall / 6.907755)));
 
 // Oscillator and filter, twice per sample.
-rate = 2 * samplerate;
+fast = 2 * samplerate;
 hz = clamp(mtof(now + tune + smooth(bend, 5)), 8, samplerate * 0.2);
-d = hz / rate;
+d = hz / fast;
 t1 = fract(phase + d);
 t2 = fract(t1 + d);
 phase = t2;
-w = smooth(wave, 20) * 0.01;
+w = smooth(form, 20) * 0.01;
 base = smooth(cutoff, 15);
-f = clamp(base * exp2(5 * smooth(env_mod, 15) * 0.01 * open + 3 * charge), 20, samplerate * 0.36);
-g = tan(pi * f / rate) * sqrt1_2;
+f = clamp(base * exp2(5 * smooth(env_mod, 15) * 0.01 * open + a * open + 4 * charge), 20, samplerate * 0.36);
+g = tan(pi * f / fast) * sqrt1_2;
 r = smooth(resonance, 15) * 0.01;
 k = 17.4 * r;
 feed = 0.7 * (1 + 0.3 * k);
@@ -117,15 +117,18 @@ y1, z1, z2, z3, z4 = ladder(feed * osc(t1, d, w), g, k, z1, z2, z3, z4);
 y2, z1, z2, z3, z4 = ladder(feed * osc(t2, d, w), g, k, z1, z2, z3, z4);
 
 // Amplifier and distortion.
-gain = amp * (1 + 0.6 * a * open);
+gain = amp * (1 + 1.2 * a * open);
 push = max(dbtoa(smooth(drive, 20)) - 1, 0.001);
 q1 = y1 * gain * push;
 q2 = y2 * gain * push;
 f1 = logcosh(q1);
 f2 = logcosh(q2);
-y = half(clipper(q1, f1, c1, cf), clipper(q2, f2, q1, f1)) / tanh(0.7 * push);
+// Scaled before the halfband, whose memory would otherwise jump when Drive is turned.
+n = 1 / tanh(0.7 * push);
+y = half(n * clipper(q1, f1, c1, cf), n * clipper(q2, f2, q1, f1));
 c1 = q2;
 cf = f2;
-out1 = y * 0.3 * dbtoa(smooth(level, 20));
+// A lopsided wave leaves the clipper with an offset, hence the DC blocker.
+out1 = nodc(y) * 0.35 * (1 - 0.0104 * min(smooth(drive, 20), 24)) * dbtoa(smooth(level, 20));
 out2 = out1;
 out3 = amp;

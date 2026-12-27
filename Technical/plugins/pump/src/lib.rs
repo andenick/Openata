@@ -155,6 +155,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Dotted sway", desc: "Dotted eighths against a straight beat, for a rolling cross-rhythm", values: &[("rate", 10.0), ("amount", 0.7), ("length", 0.85), ("shape", 0.2)] },
             Preset { name: "Loose wobble", desc: "Runs at its own speed, unrelated to the song, for texture", values: &[("trigger", 2.0), ("free_time", 730.0), ("amount", 0.6), ("length", 1.0), ("drop", 80.0), ("shape", -0.1)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "gain", unit: "dB", desc: "Gain right now. 0 is untouched." },
             MeterSpec { slot: 1, id: "deepest", unit: "dB", desc: "Gain at the bottom of the dip." },

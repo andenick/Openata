@@ -184,6 +184,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Early sampler", desc: "Grainy eighties digital echo, clear and rhythmic", values: &[("time", 5.0), ("steps", 4.0), ("tap_1", 0.6), ("tap_2", 0.0), ("tap_3", 1.0), ("tap_4", 0.55), ("character", 3.0), ("wobble", 0.0), ("tone", 0.0), ("diffuse", 0.0), ("feedback", 0.5)] },
             Preset { name: "Doubler", desc: "Two short, drifting copies that widen a mono part", values: &[("free", 1.0), ("free_time", 31.0), ("steps", 2.0), ("tap_1", 1.0), ("tap_2", 1.0), ("feedback", 0.0), ("ping_pong", 1.0), ("wobble", 0.3), ("character", 0.0), ("duck", 0.0), ("low_cut", 180.0), ("tone", 0.0), ("diffuse", 0.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: slot::DUCK, id: "duck", unit: "dB", desc: "How far the echoes are pulled down right now. 0 means they are fully up." },
             MeterSpec { slot: slot::WET, id: "echo_level", unit: "dB", desc: "RMS level of the echoes before Duck and Mix." },

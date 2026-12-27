@@ -81,6 +81,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Pebbles", desc: "Very short repeats with gaps: turns any source into clicks and pitched drops", values: &[("fx_3", 1.0), ("amount_3", 0.75), ("amount_4", 0.75), ("fx_6", 1.0), ("amount_6", 0.6), ("fx_7", 1.0), ("amount_7", 0.6), ("fx_8", 1.0), ("amount_8", 0.6), ("fx_10", 0.0), ("amount_10", 0.5), ("fx_11", 1.0), ("amount_11", 0.9), ("fx_12", 1.0), ("amount_12", 0.9), ("fx_13", 5.0), ("amount_13", 0.3), ("amount_14", 1.0), ("amount_15", 1.0), ("amount_16", 1.0), ("length", 0.3), ("pitch", -3.0), ("fade", -0.5)] },
             Preset { name: "Drop out", desc: "Silence before the downbeat: the oldest trick, and it works", values: &[("fx_4", 0.0), ("fx_7", 0.0), ("fx_8", 0.0), ("fx_10", 0.0), ("amount_10", 0.5), ("fx_12", 0.0), ("fx_13", 0.0), ("amount_13", 0.5), ("fx_14", 9.0), ("amount_14", 0.5), ("fx_15", 9.0), ("fx_16", 9.0), ("amount_16", 0.5)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "step", unit: "", desc: "Position in the pattern: 1 is the start of step 1, 5.5 the middle of step 5." },
             MeterSpec { slot: 1, id: "effect", unit: "", desc: "Effect sounding now: 0 Thru, 1 Repeat, 2 Reverse, 3 Slow, 4 Stop, 5 Jump, 6 Gate, 7 Crush, 8 Sweep, 9 Mute." },

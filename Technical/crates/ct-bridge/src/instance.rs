@@ -695,7 +695,7 @@ impl Entry {
         self.shared.agent.note(format!("{client}, trying {} settings silently", list.len()));
         let mut rec = (self.def.kind == Kind::Effect && self.recent_input(seconds).is_none()).then(|| Recorder::new(seconds, Instant::now()));
         let mut material: Option<Material> = None;
-        let mut done: Vec<(Report, Vec<Timed>)> = vec![];
+        let mut done: Vec<Tried> = vec![];
         let e = self.clone();
         let poll = move |go: &dyn Fn() -> bool| {
             let stopped = || Some(Err(Error::new("stopped", "The plugin is closing.")));
@@ -717,7 +717,7 @@ impl Entry {
                 let Some(r) = offline::render(e.def, norms, &m.audio, &m.notes, m.bpm, go) else { return stopped() };
                 let a = r.audio.skip(m.settle);
                 let Some(report) = ct_analysis::analyse_while(&a.l, &a.r, a.sr, go) else { return stopped() };
-                done.push((report, r.notes));
+                done.push(Tried { report, notes: r.notes, meters: r.meters });
                 return None;
             }
             Some(Ok(e.tried(&todo, &done, m, full)))
@@ -754,9 +754,9 @@ impl Entry {
         Material { audio, notes: vec![], bpm, settle: 0, from: format!("the built-in test sound {name}, because no input was heard; play the track for a real answer") }
     }
 
-    fn tried(&self, todo: &[(Vec<Change>, Vec<f32>)], done: &[(Report, Vec<Timed>)], m: &Material, full: bool) -> Value {
+    fn tried(&self, todo: &[(Vec<Change>, Vec<f32>)], done: &[Tried], m: &Material, full: bool) -> Value {
         let midi = self.def.kind == Kind::Midi;
-        let show = |d: &(Report, Vec<Timed>)| if midi { view::notes(&d.1, m.audio.sr, m.bpm) } else { view::report(&d.0, full) };
+        let show = |d: &Tried| if midi { view::notes(&d.notes, m.audio.sr, m.bpm) } else { view::report(&d.report, full) };
         let key = if midi { "notes" } else { "output" };
         let input = m.audio.report();
         let (current, rest) = (&done[0], &done[1..]);
@@ -767,9 +767,12 @@ impl Entry {
             .map(|(k, (d, (changes, norms)))| {
                 let idx: Vec<usize> = changes.iter().map(|c| c.index).collect();
                 let mut v = json!({ "candidate": k + 1, "changes": view::settings(self.def, norms, Some(&idx)), key: show(d) });
+                if let Some(x) = view::rendered_meters(self.def, &d.meters) {
+                    v["meters"] = x;
+                }
                 if !midi {
-                    v["against_current"] = view::difference(&compare(&current.0, &d.0), full);
-                    if let Some(w) = level_problem(input.integrated_lufs, &current.0, &d.0) {
+                    v["against_current"] = view::difference(&compare(&current.report, &d.report), full);
+                    if let Some(w) = level_problem(input.integrated_lufs, &current.report, &d.report) {
                         v["would_be_refused"] = w.into();
                     }
                 }
@@ -778,11 +781,20 @@ impl Entry {
             .collect();
         let mut v = json!({ "instance": self.id, "heard_on": m.from, "current": { key: show(current) }, "candidates": candidates,
             "note": "Nothing audible changed. Apply one with set.", "revision": self.revision() });
+        if let Some(x) = view::rendered_meters(self.def, &current.meters) {
+            v["current"]["meters"] = x;
+        }
         if self.def.sidechain {
             v["warnings"] = json!(["The sidechain input is not recorded, so these renders ran without it."]);
         }
         v
     }
+}
+
+struct Tried {
+    report: Report,
+    notes: Vec<Timed>,
+    meters: Vec<[f32; 3]>,
 }
 
 /// What candidates are rendered over.

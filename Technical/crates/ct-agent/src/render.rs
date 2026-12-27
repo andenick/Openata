@@ -96,6 +96,9 @@ impl Job {
         let done = offline::render(self.def, &self.norms, &self.input, &self.notes, self.bpm, &|| true).expect("nothing asks to stop");
         let mut v = json!({ "plugin": self.def.slug, "heard_on": self.from, "seconds": view::tidy(done.audio.len() as f32 / done.audio.sr),
             "settings": self.changed() });
+        if let Some(m) = view::rendered_meters(self.def, &done.meters) {
+            v["meters"] = m;
+        }
         if self.def.kind == Kind::Midi {
             v["notes"] = view::notes(&done.notes, done.audio.sr, self.bpm);
             return (None, v);

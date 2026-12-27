@@ -10,7 +10,7 @@ function bend(x) {
 function draw(w, h) {
   var k = Math.max(0.001, Math.pow(10, P.drive / 20) - 1), b = (P.bias / 100 + (P.character === 2 ? 0.45 : 0)) * Math.min(1, k);
   // Without sound the display assumes a peak of -12 dB.
-  var reach = Math.min(12, Math.max(0.15, M.push > 0.02 ? M.push : k * 0.25)), i, n, x, s = 84, x0 = 12, y0 = 42, span = Math.max(3, reach * 1.25);
+  var reach = Math.min(12, Math.max(0.15, M.push > 0.02 ? M.push : k * 0.25)), i, n, x, s = 79, x0 = 12, y0 = 42, span = Math.max(3, reach * 1.25);
   label("Ember M", 12, 24, 18); label(NAMES[P.character], w - 12, 24, 18, 1);
   bar(x0, y0 + s / 2, s, 1, 0.35); bar(x0 + s / 2, y0, 1, s, 0.35);
   function at(v) { return [x0 + s / 2 * (1 + v / span), y0 + s / 2 * (1 - 0.92 * bend(v + b))]; }

@@ -103,7 +103,10 @@ impl<'a> Main<'a> {
     pub fn new(host: HostMainThreadHandle<'a>, shared: &'a Host<'a>) -> Self {
         if let Some(params) = shared.handle.get_extension::<HostParams>() {
             let h = shared.host_ref();
-            shared.state.set_waker(Some(Box::new(move || params.request_flush(h.get()))));
+            shared.state.set_waker(Some(Box::new(move || {
+                params.request_flush(h.get());
+                h.get().request_callback();
+            })));
         }
         let track = shared.handle.get_extension::<HostTrackInfo>();
         Self { host, shared, window: RefCell::new(None), track }
@@ -119,6 +122,11 @@ impl<'a> Main<'a> {
 impl<'a> PluginMainThread<'a, Host<'a>> for Main<'a> {
     fn on_main_thread(&self) {
         self.service_window();
+        if self.shared.state.unsaved.swap(false, Relaxed)
+            && let Some(s) = self.shared.handle.get_extension::<HostState>()
+        {
+            s.mark_dirty(&self.host);
+        }
     }
 }
 
@@ -225,11 +233,14 @@ impl PluginStateImpl for Main<'_> {
         let mut text = String::new();
         input.read_to_string(&mut text)?;
         let v: serde_json::Value = serde_json::from_str(&text).map_err(|_| PluginError::Message("Saved state is not readable"))?;
-        let snap = self.shared.plugin.def.load(&v).map_err(|_| PluginError::Message("Saved state belongs to another plugin"))?;
+        let snap = self.shared.plugin.def.load_sound(&v).map_err(|_| PluginError::Message("Saved state belongs to another plugin"))?;
         let st = &self.shared.state;
-        for (i, n) in snap.into_iter().enumerate() {
+        for (i, n) in snap.knobs.into_iter().enumerate() {
             st.store_norm(i, n);
         }
+        st.set_movement(snap.movement);
+        // What was just loaded is what the session already holds.
+        st.unsaved.store(false, Relaxed);
         st.snap.store(true, Relaxed);
         if let Some(p) = self.shared.handle.get_extension::<HostParams>() {
             p.rescan(&self.host, ParamRescanFlags::VALUES);

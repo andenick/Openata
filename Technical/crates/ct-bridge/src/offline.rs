@@ -46,6 +46,8 @@ pub struct Rendered {
     pub audio: Audio,
     /// Notes a MIDI plugin sent, at absolute sample positions.
     pub notes: Vec<Timed>,
+    /// Mean, lowest and highest reading of each of the plugin's meters.
+    pub meters: Vec<[f32; 3]>,
 }
 
 /// Settings nobody touched yet.
@@ -67,7 +69,7 @@ pub fn render(def: &'static PluginDef, norms: &[f32], input: &Audio, notes: &[Ti
     for (i, &n) in norms.iter().enumerate() {
         shared.store_norm(i, n);
     }
-    let mut engine = Engine::new(def, shared);
+    let mut engine = Engine::new(def, shared.clone());
     engine.prepare(input.sr);
     let lat = engine.latency();
     let mut out = input.clone();
@@ -75,6 +77,8 @@ pub fn render(def: &'static PluginDef, norms: &[f32], input: &Audio, notes: &[Ti
     out.r.resize(input.len() + lat, 0.0);
     let mut transport = Transport { playing: true, bpm: bpm as f64, ..Default::default() };
     let (mut sent, mut all) = (Vec::with_capacity(4096), vec![]);
+    let mut meters = vec![[0.0, f32::MAX, f32::MIN]; def.meters.len()];
+    let blocks = out.len().div_ceil(BLOCK).max(1) as f32;
     let (mut pos, mut next) = (0, 0);
     while pos < out.len() {
         if !go() {
@@ -89,10 +93,14 @@ pub fn render(def: &'static PluginDef, norms: &[f32], input: &Audio, notes: &[Ti
         sent.clear();
         engine.process(&mut out.l[pos..pos + n], &mut out.r[pos..pos + n], None, &events, transport, &mut sent);
         all.extend(sent.iter().map(|t| Timed { at: t.at + pos as u32, note: t.note }));
+        for (m, spec) in meters.iter_mut().zip(def.meters) {
+            let x = shared.viz.get(spec.slot);
+            *m = [m[0] + x / blocks, m[1].min(x), m[2].max(x)];
+        }
         transport.beat += n as f64 * bpm as f64 / 60.0 / input.sr as f64;
         pos += n;
     }
-    Some(Rendered { audio: out.skip(lat), notes: all })
+    Some(Rendered { audio: out.skip(lat), notes: all, meters })
 }
 
 // ---- notes -------------------------------------------------------------------------------------

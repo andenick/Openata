@@ -338,6 +338,7 @@ pub static PLUGIN: Plugin = Plugin {
         guide: "Use Contour to shape tone. It starts flat: four bands (Low, Low mid, High mid, High) are ready, four more are off until their type is set. Cut problems before boosting, and keep most moves within 4 dB. To find a problem, set Listen to a band, sweep its frequency, then set Listen back to Off. A band's dyn value makes it move only when that range is loud: for harsh vocals try High mid dyn -5 dB at 3 kHz with its threshold about 6 dB under the loudest reading of level_3; for masking, set Reacts to = Sidechain and give the busy band a dyn of -4 dB. The movement meters show whether the threshold is right: 1 to 4 dB on loud moments is usual, constant movement means the threshold is too low. Turn on Match level when comparing with bypass. Amount scales everything at the end.",
         params: PARAMS,
         presets: PRESETS,
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 8, id: "movement", unit: "dB", desc: "Largest dynamic gain change of any band right now." },
             MeterSpec { slot: 9, id: "match_gain", unit: "dB", desc: "Gain that Match level is applying; 0 when it is off." },

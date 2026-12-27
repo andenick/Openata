@@ -7,8 +7,8 @@
 // Pitch above rest at t from 0 to 1 of the sweep: 1 falling to exactly 0.
 fall(t, c) {
 	k = 0.05 + 9 * c;
-	end = exp(-k);
-	return (exp(-k * min(t, 1)) - end) / (1 - end);
+	rest = exp(-k);
+	return (exp(-k * min(t, 1)) - rest) / (1 - rest);
 }
 // tanh, averaged over the step from the last sample to this one: (F(x) - F(x1)) / (x - x1) with F = log(cosh).
 logcosh(x) {
@@ -61,7 +61,7 @@ goal = struck ? wish : goal;
 now = hit ? goal : now + (goal - now) * (1 - exp(-3 * dt / glide));
 ms = hit ? 0 : ms + dt;
 heard = hit ? 1 - touch * 0.01 * (1 - velocity / 127) : heard;
-open = hit ? 1 : gate && velocity == 0 ? open * exp(-dt / 6) : open;
+open = hit ? 1 : damp && velocity == 0 ? open * exp(-dt / 6) : open;
 
 // Body.
 semis = punch * (0.5 + 0.5 * heard) * fall(max(ms - 0.5 * dt, 0) / sweep, curve * 0.01) + now + smooth(bend, 5);
@@ -86,7 +86,9 @@ s = (x + ghost) * g;
 f = logcosh(s);
 m = 0.5 * (s + s1);
 fm = logcosh(m);
-y = half(clipper(m, fm, s1, f1), clipper(s, f, m, fm)) / tanh(g);
+// Scaled before the halfband, whose memory would otherwise jump when Drive is turned.
+n = 1 / tanh(g);
+y = half(n * clipper(m, fm, s1, f1), n * clipper(s, f, m, fm));
 s1 = s;
 f1 = f;
 corner = smooth(tone, 20);

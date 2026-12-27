@@ -133,6 +133,14 @@ pub fn meters(def: &PluginDef, sh: &Shared) -> Value {
     m.into()
 }
 
+/// Readings over a whole render, or `None` if the plugin has no meters.
+pub fn rendered_meters(def: &PluginDef, all: &[[f32; 3]]) -> Option<Value> {
+    let one = |(m, x): (&ct_core::MeterSpec, &[f32; 3])| {
+        (m.id.to_string(), json!({ "mean": tidy(x[0]), "min": tidy(x[1]), "max": tidy(x[2]), "unit": m.unit }))
+    };
+    (!all.is_empty()).then(|| def.meters.iter().zip(all).map(one).collect::<Map<_, _>>().into())
+}
+
 fn band_key(low: f64, high: f64) -> String {
     let k = |f: f64| if f >= 1000.0 { format!("{}k", f / 1000.0) } else { f.to_string() };
     format!("{}-{}", k(low), k(high))

@@ -351,6 +351,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Worn-out box", desc: "Dark, hissy, overloaded chorus with some ring; lo-fi pads and samples", values: &[("rate", 0.7), ("depth", 0.9), ("delay", 9.0), ("feedback", 0.35), ("tone", 2600.0), ("grit", 0.8), ("hiss", 0.45), ("mix", 0.6)] },
             Preset { name: "Hollow pipes", desc: "Short copies fed back upside down: a metallic, tube-like colour for percussion", values: &[("rate", 0.15), ("depth", 0.3), ("delay", 1.2), ("feedback", -0.82), ("tone", 10000.0), ("mix", 0.6)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "position", unit: "", desc: "Place in the swing, 0 to 1." },
             MeterSpec { slot: 1, id: "detune", unit: "cents", desc: "Widest pitch wobble of any copy over the last swing. 5 to 12 is natural, over 25 is seasick." },

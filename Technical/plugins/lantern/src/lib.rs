@@ -129,7 +129,7 @@ impl Lantern {
         let edge = |k: f32| FLOOR_HZ * 2f32.powf(k / 4.0);
         for k in 0..ROWS {
             let db = self.spectrum.level_between(edge(k as f32), edge(k as f32 + 1.0)) + 3.0 * (edge(k as f32) / 440.0).log2();
-            c.viz.push(k / (ROWS / viz::HISTS), ((db + 60.0) / 42.0).clamp(0.0, 1.0));
+            c.viz.push(k / (ROWS / viz::HISTS), ((db + 60.0) / 28.0).clamp(0.0, 1.0));
         }
         // The loudest partial of the source above Low cut is where the ladder in the picture starts.
         self.source.update(200.0);
@@ -256,6 +256,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Ice", desc: "Bright two-octave glass over sparse, high material", values: &[("interval", 6.0), ("amount", 0.55), ("climb", 0.1), ("damping", 0.1), ("decay", 6.0), ("low_cut", 400.0), ("swell", 200.0), ("mix", 0.35)] },
             Preset { name: "Only the glow", desc: "Fully wet bed for a return track or a pad made from any sound", values: &[("mix", 1.0), ("decay", 9.0), ("swell", 300.0), ("duck", 0.0), ("amount", 0.55), ("second", 4.0), ("blend", 0.25), ("size", 1.0), ("motion", 0.6)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: slot::DUCK, id: "duck", unit: "dB", desc: "How far the tail is pulled down right now. 0 means it is fully up." },
             MeterSpec { slot: slot::WET, id: "reverb_level", unit: "dB", desc: "RMS level of the reverb before Duck and Mix." },

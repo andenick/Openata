@@ -83,7 +83,10 @@ pub struct PluginDef {
     /// The first eight are the macros: big knobs in the GUI and Push's eight encoders.
     /// Keep to 64 or fewer, or Live opens the device with no parameters visible.
     pub params: &'static [ParamSpec],
+    /// A handful of starting points. The large collection is in `bank`.
     pub presets: &'static [Preset],
+    /// Contents of the plugin's `presets.json`, or empty. Read through [`PluginDef::library`].
+    pub bank: &'static str,
     pub meters: &'static [MeterSpec],
     pub sidechain: bool,
     pub new: fn() -> Box<dyn Processor>,

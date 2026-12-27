@@ -30,7 +30,7 @@ pub fn hero(h: &mut Hero) {
         let start = viz::HIST - (col + 1) * per;
         for k in 0..ROWS {
             let v = grid[k / per][start + k % per];
-            let v = v * v;
+            let v = v * v.sqrt();
             if v > 0.02 {
                 let c = pos2(x0 + 10.0 + (col as f32 + 0.5) * step, bottom - (k as f32 + 0.5) * row);
                 h.dot(c, 0.8 + v * (row.min(step) * 0.66 - 0.8), 1.0);

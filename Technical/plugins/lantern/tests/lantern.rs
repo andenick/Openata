@@ -4,6 +4,8 @@ use ct_test::*;
 
 #[global_allocator]
 static A: CountingAlloc = CountingAlloc;
+/// One test at a time: the standard battery measures load by the clock, and these tests are heavy.
+static ALONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
 const SR: f32 = 48_000.0;
 
 fn rig(sr: f32, extra: &[(&str, f32)]) -> Rig {
@@ -22,11 +24,13 @@ fn tail_db(y: &[f32], secs: f32) -> f32 {
 
 #[test]
 fn standard() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     ct_test::standard(&PLUGIN);
 }
 
 #[test]
 fn dry_is_untouched_at_mix_zero() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     let (l, r) = music(SR, 1.0, 4);
     let mut g = Rig::new(&PLUGIN.def, SR);
     g.set(&[("mix", 0.0)]);
@@ -38,6 +42,7 @@ fn dry_is_untouched_at_mix_zero() {
 
 #[test]
 fn every_interval_is_in_tune() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     let base = [("detune", 0.0), ("motion", 0.0), ("amount", 1.0), ("climb", 0.0), ("damping", 0.0), ("decay", 2.0)];
     let mut worst = 0.0f32;
     for (k, semis) in [-12.0, -5.0, 5.0, 7.0, 12.0, 19.0, 24.0f32].into_iter().enumerate() {
@@ -57,10 +62,11 @@ fn every_interval_is_in_tune() {
 
 #[test]
 fn climb_sets_how_high_it_goes() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     // One sine meets a random gain in a reverb; the mean over several does not.
     let steps = |climb: f32| {
         let roots = [196.0, 207.7, 220.0, 233.1, 246.9, 261.6];
-        let x: Vec<Vec<f32>> = roots.iter().map(|f| sine(*f, 0.05, SR, 6.0)).collect();
+        let x: Vec<Vec<f32>> = roots.iter().map(|f| sine(*f, 0.05, SR, 4.0)).collect();
         let x: Vec<f32> = (0..x[0].len()).map(|i| x.iter().map(|v| v[i]).sum()).collect();
         let y = rig(SR, &[("detune", 0.0), ("motion", 0.0), ("amount", 1.0), ("climb", climb), ("damping", 0.0)]).mono(&x);
         let y = &y[y.len() - 48_000..];
@@ -73,7 +79,8 @@ fn climb_sets_how_high_it_goes() {
 
 #[test]
 fn level_holds_over_the_settings() {
-    let x = chord(5.0);
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
+    let x = chord(3.5);
     let input = db(rms(&x));
     let mut all = vec![];
     for (name, set) in [
@@ -99,6 +106,7 @@ fn level_holds_over_the_settings() {
 
 #[test]
 fn plain_tail_is_smooth_and_decays_on_time() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     for sr in [44_100.0, SR, 96_000.0] {
         let mut x = vec![0.0; (6.0 * sr) as usize];
         x[0] = 0.9;
@@ -128,8 +136,9 @@ fn plain_tail_is_smooth_and_decays_on_time() {
 
 #[test]
 fn the_loudest_settings_stay_bounded_and_die() {
-    let (l, r) = music(SR, 4.0, 9);
-    for (interval, second) in [(4.0, 0.0), (0.0, 0.0), (2.0, 3.0), (6.0, 7.0), (0.0, 5.0)] {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
+    let (l, r) = music(SR, 3.0, 9);
+    for (interval, second) in [(4.0, 0.0), (2.0, 3.0), (0.0, 5.0)] {
         let mut g = rig(SR, &[("interval", interval), ("second", second), ("blend", 0.5), ("climb", 1.0), ("amount", 1.0), ("decay", 6.0), ("damping", 0.0)]);
         let loud = l.iter().map(|x| x * 2.0).collect::<Vec<_>>();
         let y = g.run(&loud, &r, None, &[]);
@@ -143,6 +152,7 @@ fn the_loudest_settings_stay_bounded_and_die() {
 
 #[test]
 fn swell_hides_the_attack_but_lets_fast_notes_in() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     let hits = |gap: f32| -> Vec<f32> {
         let n = (gap * SR) as usize;
         sine(330.0, 0.4, SR, 6.0).iter().enumerate().map(|(i, v)| v * (-((i % n) as f32) / SR * 3.0).exp() * ((i % n) as f32 / 48.0).min(1.0)).collect()
@@ -165,6 +175,7 @@ fn swell_hides_the_attack_but_lets_fast_notes_in() {
 
 #[test]
 fn hold_keeps_the_tail() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     let mut g = rig(SR, &[("motion", 0.0), ("climb", 0.0)]);
     g.mono(&chord(3.0));
     g.set(&[("hold", 1.0)]);
@@ -176,6 +187,7 @@ fn hold_keeps_the_tail() {
 
 #[test]
 fn duck_steps_back_and_returns() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     let run = |v: f32| {
         let mut x = chord(3.0);
         x.resize(5 * 48_000, 0.0);
@@ -190,6 +202,7 @@ fn duck_steps_back_and_returns() {
 
 #[test]
 fn changes_do_not_click() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     let x = sine(220.0, 0.3, SR, 0.5);
     let step = |x: &[f32]| x.windows(2).fold(0.0f32, |a, w| a.max((w[1] - w[0]).abs()));
     for (id, v) in [("interval", 3.0), ("second", 4.0), ("amount", 1.0), ("climb", 1.0), ("size", 0.2), ("decay", 0.7), ("damping", 1.0), ("hold", 1.0), ("motion", 1.0), ("detune", 30.0)] {

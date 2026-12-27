@@ -1,3 +1,4 @@
+use ct_core::{Note, Timed};
 use ct_test::*;
 use ct_thud::PLUGIN;
 
@@ -82,4 +83,32 @@ fn overlapping_notes_glide() {
     let (mid, end) = (pitch(&y[26_000..30_000]), pitch(&y[60_000..]));
     assert!(mid > 64.0 && mid < 115.0, "halfway at {mid:.1} Hz");
     assert!((end - 120.0).abs() < 0.5, "arrives at {end:.1} Hz");
+}
+
+/// Holding a pad and pressing repeats the hit in sixteenths; letting the pressure go stops it.
+#[test]
+fn pressing_rolls_in_time() {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    plain(&mut rig);
+    rig.set(&[("decay", 60.0), ("hold", 0.0)]);
+    let z = vec![0.0; 96_000];
+    let press = |at, v| Timed { at, note: Note::Pressure { v, ch: 0, key: Some(36) } };
+    let y = rig.run(&z, &z, None, &[on(0, 36, 1.0), press(3_000, 0.6), press(51_000, 0.0)]).0;
+    // At 120 bpm a sixteenth is 6,000 samples.
+    let loud = |k: usize| peak(&y[k * 6_000 + 40..k * 6_000 + 1_500]);
+    let hits: Vec<usize> = (0..16).filter(|k| loud(*k) > 0.1).collect();
+    println!("hits on sixteenths {hits:?}");
+    assert_eq!(hits, (0..9).collect::<Vec<_>>());
+}
+
+#[test]
+fn per_note_bend_is_in_tune() {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    plain(&mut rig);
+    rig.set(&[("punch", 0.0), ("tune", 60.0)]);
+    let z = vec![0.0; 48_000];
+    let y = rig.run(&z, &z, None, &[on(0, 36, 1.0), Timed { at: 4_800, note: Note::Bend { semis: 7.0, ch: 0, key: Some(36) } }]).0;
+    let cents = 1200.0 * (pitch(&y[12_000..]) / (60.0 * 2f32.powf(7.0 / 12.0))).log2();
+    println!("bend off by {cents:.2} cents");
+    assert!(cents.abs() < 2.0);
 }

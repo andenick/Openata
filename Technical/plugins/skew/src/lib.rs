@@ -48,6 +48,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Hit harder, go higher", desc: "Louder playing shifts further; percussion with an answer", values: &[("shift", 24.0), ("follow", 0.8), ("feedback", 0.4), ("delay", 45.0), ("mix", 0.6), ("low_bypass", 110.0)] },
             Preset { name: "Two ways at once", desc: "Left rises while right sinks: wide movement without chorus", values: &[("shift", 0.6), ("feedback", 0.25), ("delay", 12.0), ("width", 1.0), ("mix", 0.5)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "shift_left", unit: "Hz", desc: "Shift on the left right now, with LFO and level follower. Negative is down." },
             MeterSpec { slot: 1, id: "shift_right", unit: "Hz", desc: "Shift on the right right now." },

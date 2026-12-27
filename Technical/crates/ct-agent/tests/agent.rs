@@ -261,6 +261,9 @@ fn everything_offline_works_without_a_daw() {
     let link = r["content"].as_array().unwrap().last().unwrap();
     assert_eq!((&link["type"], &link["name"]), (&json!("resource_link"), &json!("keel-1.wav")));
 
+    let v = m.call("ct_render", json!({ "plugin": "squeeze", "write_wav": false, "changes": [{ "id": "threshold", "value": "-30 dB" }] })).unwrap();
+    assert!(v["meters"]["average_reduction"]["max"].as_f64().unwrap() > 2.0, "{}", v["meters"]);
+
     // The file of one render feeds the next.
     let v = m.call("ct_render", json!({ "plugin": "keel", "source": "keel-1.wav", "changes": [{ "id": "gain", "value": 6 }], "file": "back up" })).unwrap();
     assert_eq!((&v["heard_on"], &v["effect"]["loudness_lu"]), (&json!("keel-1.wav"), &json!(6.0)));

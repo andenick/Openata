@@ -189,6 +189,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Flatten everything", desc: "Extreme: every peak is pressed into the crowd, for pads and sound design", values: &[("depth", 24.0), ("focus", 1200.0), ("focus_width", 10.0), ("sharpness", 1.0), ("selectivity", 0.5), ("recovery", 40.0), ("match", 1.0)] },
             Preset { name: "What does it hear", desc: "Delta on, wide and eager: listen to find where the trouble is", values: &[("delta", 1.0), ("depth", 18.0), ("focus", 2500.0), ("focus_width", 7.0), ("selectivity", 2.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "cut", unit: "dB", desc: "Largest reduction at any frequency right now." },
             MeterSpec { slot: 1, id: "cut_at", unit: "Hz", desc: "Frequency of that largest reduction, 0 if there is none." },

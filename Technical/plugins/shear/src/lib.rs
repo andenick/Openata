@@ -328,6 +328,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Crushed parallel", desc: "Heavily clipped copy blended under the original for density", values: &[("drive", 20.0), ("ceiling", -8.0), ("knee", 5.0), ("low_guard", 0.6), ("mix", 0.4)] },
             Preset { name: "Finger drumming", desc: "Almost no latency, for playing live through it", values: &[("drive", 6.0), ("ceiling", -1.0), ("knee", 2.0), ("quality", 0.0), ("strict", 1.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "shaved", unit: "dB", desc: "How much the tallest recent peak was cut. Held for 1.5 seconds. 2 to 4 is usually inaudible." },
             MeterSpec { slot: 1, id: "true_peak", unit: "dBTP", desc: "Recent true peak of the output. May read slightly above Ceiling." },

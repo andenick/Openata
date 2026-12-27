@@ -63,7 +63,7 @@ test('the tail ends', () => { const n = SR * 10, y = compile(code, {}).process([
 test('jumps of any control do not click', () => {
   // The jump comes at the crest of the wave, where a click would be largest.
   const n = SR / 2, wave = M.sine(200, 4 * n + 60, { amp: 0.2 }), x = wave.subarray(0, n + 60), [y, z, e] = [1, 2, 3].map(i => wave.subarray(i * n + 60, (i + 1) * n + 60)), base = { ...plain, feedback: 40, shift: 5 }
-  for (const [k, v] of [['shift', 60], ['direction', 1], ['direction', 3], ['beat', 4], ['time', 60], ['feedback', 95], ['low_cut', 1500], ['high_cut', 600], ['sway', 100], ['duck', 36], ['dry_wet', 0], ['level', -20]]) {
+  for (const [k, v] of [['shift', 60], ['direction', 1], ['direction', 3], ['beat', 4], ['time', 56.7], ['feedback', 95], ['low_cut', 1500], ['high_cut', 600], ['sway', 100], ['duck', 36], ['dry_wet', 0], ['level', -20]]) {
     const d = compile(code, { params: base }); d.process([x, x]); const old = d.process([y, y])[0], ref = M.maxStep(old), now = (d.set(k, v), d.process([z, z])[0]), s = Math.max(M.maxStep(now), Math.abs(now[0] - old.at(-1))), after = M.maxStep(d.process([e, e])[0]); assert.ok(s < 1.6 * Math.max(ref, after), `${k}: ${s} against ${ref} before and ${after} after`)
   }
 })

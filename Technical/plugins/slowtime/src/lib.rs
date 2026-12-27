@@ -74,6 +74,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Eighth stutter drop", desc: "Quarter speed in tiny windows: gritty and broken", values: &[("speed", 0.25), ("window", 0.0), ("crossfade", 3.0), ("tone", 0.4)] },
             Preset { name: "Brake every bar", desc: "Half-time that also stops dead at the end of each bar", values: &[("auto_stop", 1.0), ("stop_time", 3.0), ("tone", 0.15)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "speed_now", unit: "", desc: "Tape speed right now, 1 is normal, negative is backwards, 0 is stopped." },
             MeterSpec { slot: 1, id: "pitch_shift", unit: "st", desc: "Pitch change at the set speed after snapping, in semitones." },

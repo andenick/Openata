@@ -353,6 +353,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Drum only bass", desc: "Low, soft throb for bass and Rhodes left hand", values: &[("speed", 2.0), ("balance", -0.85), ("drive", 12.0), ("crossover", 1100.0), ("drum_fast", 320.0), ("distance", 0.5)] },
             Preset { name: "Runaway motor", desc: "Far too fast, for effects and transitions", values: &[("speed", 2.0), ("horn_fast", 600.0), ("drum_fast", 560.0), ("drive", 18.0), ("distance", 0.35), ("spread", 180.0), ("ramp", 3.0), ("box", 0.8)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "horn_speed", unit: "rpm", desc: "Speed of the horn right now." },
             MeterSpec { slot: 1, id: "drum_speed", unit: "rpm", desc: "Speed of the drum right now. It lags behind the horn after a change." },

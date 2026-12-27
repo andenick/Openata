@@ -276,6 +276,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Whistle catcher", desc: "Very narrow; tune Frequency to a whistling ess or resonance", values: &[("amount", 15.0), ("threshold", -14.0), ("frequency", 7600.0), ("width", 0.4), ("release", 25.0)] },
             Preset { name: "Whole voice ducking", desc: "Turns everything down for a moment, like riding the fader by hand", values: &[("amount", 5.0), ("threshold", -11.0), ("frequency", 7000.0), ("width", 1.8), ("release", 50.0), ("mode", 2.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "turned_down", unit: "dB", desc: "How far the harsh range is turned down right now." },
             MeterSpec { slot: 1, id: "deepest_recent", unit: "dB", desc: "Deepest reduction of the last two seconds. Should move on esses and rest at 0 on vowels." },

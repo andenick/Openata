@@ -77,10 +77,11 @@ impl Rig {
     }
     pub fn preset(&mut self, name: &str) -> &mut Self {
         let def = self.engine.def;
-        let p = def.presets.iter().find(|p| p.name == name).unwrap_or_else(|| panic!("no preset '{name}'"));
-        for (i, v) in def.preset_snapshot(p).into_iter().enumerate() {
-            self.shared.store_norm(i, v);
+        let p = def.library().iter().find(|p| p.name == name).unwrap_or_else(|| panic!("no preset '{name}'"));
+        for (i, v) in p.sound.knobs.iter().enumerate() {
+            self.shared.store_norm(i, *v);
         }
+        self.shared.set_movement(p.sound.movement);
         self.shared.snap.store(true, Relaxed);
         self
     }
@@ -203,6 +204,23 @@ pub fn screenshot_dir() -> PathBuf {
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../Outputs/screenshots"))
 }
+/// Render the Movement panel, showing `source`, after a second of sound.
+pub fn movement_shot(p: &'static Plugin, preset: Option<&str>, source: ct_core::Source, dark: bool, file: &str) -> PathBuf {
+    let mut rig = Rig::new(&p.def, 48_000.0);
+    if let Some(n) = preset {
+        rig.preset(n);
+    }
+    rig.shared.watching.store(true, Relaxed);
+    feed(&mut rig, 1.95, 3);
+    let mut h = Headless::new(p, rig.shared.clone(), dark, 2.0);
+    h.editor.show_mover(source);
+    for _ in 0..6 {
+        h.frame(vec![]);
+    }
+    let path = screenshot_dir().join(file);
+    h.save(&path).expect("screenshot written");
+    path
+}
 /// Render the editor after a second of sound, in the given preset.
 pub fn screenshot(p: &'static Plugin, preset: Option<&str>, dark: bool, file: &str) -> PathBuf {
     let mut rig = Rig::new(&p.def, 48_000.0);
@@ -220,9 +238,54 @@ pub fn screenshot(p: &'static Plugin, preset: Option<&str>, dark: bool, file: &s
     path
 }
 
+/// Processor time this thread has used, so that other programs on the machine do not count.
+pub fn cpu_seconds() -> f64 {
+    #[cfg(unix)]
+    {
+        let mut t = libc::timespec { tv_sec: 0, tv_nsec: 0 };
+        // SAFETY: a valid clock and a valid place to write to.
+        if unsafe { libc::clock_gettime(libc::CLOCK_THREAD_CPUTIME_ID, &mut t) } == 0 {
+            return t.tv_sec as f64 + t.tv_nsec as f64 * 1e-9;
+        }
+    }
+    static START: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+    START.get_or_init(Instant::now).elapsed().as_secs_f64()
+}
+
+/// The slowest block, as a share of the time it may take, at 48 kHz. Each block is timed in
+/// several identical runs and the quickest counts, so that other programs do not disturb it.
+pub fn worst_block(p: &'static Plugin, size: usize) -> f32 {
+    let d = &p.def;
+    let blocks = 48_000 / size;
+    let mut best = vec![f32::MAX; blocks];
+    let (sl, sr) = music(48_000.0, 1.0, 1);
+    let notes = if d.kind == Kind::Effect { vec![] } else { phrase(48_000.0, 1.0) };
+    let mut out = Vec::with_capacity(8192);
+    for _ in 0..5 {
+        let mut rig = Rig::new(d, 48_000.0);
+        let (mut l, mut r) = (sl.clone(), sr.clone());
+        for (b, best) in best.iter_mut().enumerate() {
+            let a = b * size;
+            let ev: Vec<Timed> = notes
+                .iter()
+                .filter(|t| (a..a + size).contains(&(t.at as usize)))
+                .map(|t| Timed { at: t.at - a as u32, note: t.note })
+                .collect();
+            out.clear();
+            let t = cpu_seconds();
+            rig.engine.process(&mut l[a..a + size], &mut r[a..a + size], None, &ev, rig.transport, &mut out);
+            *best = best.min((cpu_seconds() - t) as f32);
+            rig.transport.beat += size as f64 / 24_000.0;
+        }
+    }
+    // The first blocks fill caches and are over before anyone plays.
+    best[4..].iter().fold(0.0f32, |a, b| a.max(*b)) * 48_000.0 / size as f32
+}
+
 pub fn standard(p: &'static Plugin) {
     let mut bad = vec![];
     metadata(p, &mut bad);
+    library(p, &mut bad);
     sound(p, &mut bad);
     interface(p, &mut bad);
     assert!(bad.is_empty(), "{} fails the standard battery:\n - {}", p.def.slug, bad.join("\n - "));
@@ -265,17 +328,65 @@ fn metadata(p: &'static Plugin, bad: &mut Vec<String>) {
     }
 }
 
+/// The grouped collection in presets.json, and touch parameters of instruments.
+fn library(p: &'static Plugin, bad: &mut Vec<String>) {
+    let d = &p.def;
+    let (all, wrong) = d.read_library();
+    bad.extend(wrong);
+    for e in &all {
+        if e.name.len() > 28 || e.desc.len() < 10 || e.desc.len() > 110 {
+            bad.push(format!("preset {}: names have 28 characters at most, descriptions 10 to 110", e.name));
+        }
+    }
+    let mut same: Vec<(&str, &str)> = vec![];
+    for (k, a) in all.iter().enumerate() {
+        for b in &all[k + 1..] {
+            let far = a.sound.knobs.iter().zip(&b.sound.knobs).fold(0.0f32, |m, (x, y)| m.max((x - y).abs()));
+            if far < 0.02 && a.sound.movement == b.sound.movement {
+                same.push((&a.name, &b.name));
+            }
+        }
+    }
+    for (a, b) in same {
+        bad.push(format!("presets {a} and {b} are the same sound"));
+    }
+    if d.kind == Kind::Instrument {
+        let ids: Vec<_> = d.params.iter().filter(|s| s.group == "Touch").map(|s| s.id).collect();
+        for id in ["press_to", "press", "slide_to", "slide"] {
+            if !ids.contains(&id) {
+                bad.push(format!("instruments need a parameter '{id}' in the group Touch (see PLUGIN_GUIDE)"));
+            }
+        }
+        // Pressure must be heard with the defaults.
+        let play = |v: f32| {
+            let mut rig = Rig::new(d, 48_000.0);
+            let z = vec![0.0; 48_000];
+            let mut ev = vec![on(0, 48, 0.8)];
+            ev.extend((0..20).map(|k| Timed { at: 9_600 + k * 480, note: Note::Pressure { v: v * (k + 1) as f32 / 20.0, ch: 0, key: Some(48) } }));
+            rig.run(&z, &z, None, &ev).0
+        };
+        let (soft, hard) = (play(0.0), play(1.0));
+        let diff: Vec<f32> = soft[24_000..].iter().zip(&hard[24_000..]).map(|(a, b)| a - b).collect();
+        let change = db(rms(&diff).max(1e-9) / rms(&soft[24_000..]).max(1e-6));
+        println!("{:<12} pressure changes the sound by {change:+.0} dB relative to it", d.slug);
+        if change < -30.0 {
+            bad.push(format!("pressing harder changes almost nothing ({change:.0} dB); see Touch in PLUGIN_GUIDE"));
+        }
+    }
+}
+
 fn sound(p: &'static Plugin, bad: &mut Vec<String>) {
     let d = &p.def;
     // Every preset, at a sensible level, without faults.
     let mut loudest = (0.0f32, "");
-    for pr in d.presets {
+    for (k, pr) in d.library().iter().enumerate() {
         let mut rig = Rig::new(d, 48_000.0);
-        rig.preset(pr.name);
-        let out = feed(&mut rig, 2.0, 11);
+        rig.preset(&pr.name);
+        // The large collection gets a shorter listen, to keep the battery quick.
+        let out = feed(&mut rig, if k < d.presets.len() { 2.0 } else { 1.0 }, 11);
         let pk = peak(&out.0).max(peak(&out.1));
         if pk > loudest.0 {
-            loudest = (pk, pr.name);
+            loudest = (pk, &pr.name);
         }
         if rig.shared.viz.faults.load(Relaxed) > 0 || !finite(&out) {
             bad.push(format!("preset {}: produced NaN or infinity", pr.name));
@@ -332,6 +443,20 @@ fn sound(p: &'static Plugin, bad: &mut Vec<String>) {
     if worst > 32.0 && !d.params.iter().any(|s| s.max() >= 30.0 && s.unit == ct_core::Unit::Db) {
         bad.push(format!("random settings reached {:+.0} dBFS; something runs away", db(worst)));
     }
+    // Everything moving at once, as the built-in movers allow.
+    {
+        let mut rig = Rig::new(d, 48_000.0);
+        let mut m = ct_core::Movement::default();
+        (m.lfo[0].sync, m.lfo[0].hz, m.lfo[1].sync, m.lfo[1].hz) = (false, 7.0, false, 0.9);
+        for i in 0..d.params.len().min(ct_core::movement::ROUTES) {
+            m.connect(ct_core::Source::Lfo((i % 2) as u8), i, 0.6);
+        }
+        rig.shared.set_movement(m);
+        let out = feed(&mut rig, 1.0, 5);
+        if rig.shared.viz.faults.load(Relaxed) > 0 || !finite(&out) {
+            bad.push("moving knobs quickly caused NaN".into());
+        }
+    }
     // Bad input must not poison state.
     if d.kind == Kind::Effect {
         let mut rig = Rig::new(d, 48_000.0);
@@ -372,7 +497,7 @@ fn sound(p: &'static Plugin, bad: &mut Vec<String>) {
         let counting = allocations() != probe;
         let mut ev: Vec<Timed> = Vec::with_capacity(1024);
         let before = allocations();
-        let t0 = Instant::now();
+        let t0 = cpu_seconds();
         let mut k = 0;
         for b in 0..l.len() / 256 {
             let a = b * 256;
@@ -385,7 +510,7 @@ fn sound(p: &'static Plugin, bad: &mut Vec<String>) {
             let ev: &[Timed] = if d.kind == Kind::Effect { &[] } else { &ev };
             rig.engine.process(&mut l[a..a + 256], &mut r[a..a + 256], None, ev, rig.transport, &mut out);
         }
-        let load = t0.elapsed().as_secs_f32() / 3.0;
+        let load = (cpu_seconds() - t0) as f32 / 3.0;
         let n = allocations() - before;
         if !counting {
             bad.push("install ct_test::CountingAlloc as the global allocator in this test file".into());
@@ -394,7 +519,12 @@ fn sound(p: &'static Plugin, bad: &mut Vec<String>) {
         }
         let lat = rig.engine.latency();
         println!("{:<12} load {:>5.1} % of one core at 48 kHz, latency {lat} samples, loudest preset {:+.1} dBFS ({})", d.slug, load * 100.0, db(loudest.0), loudest.1);
-        // Generous: test machines are shared and builds may be unoptimised.
+        let worst = worst_block(p, 64);
+        println!("{:<12} worst block of 64 samples takes {:.0} % of its time", d.slug, worst * 100.0);
+        if worst > 1.0 {
+            bad.push(format!("a single block of 64 samples takes {:.0} % of the time there is; spread the work", worst * 100.0));
+        }
+        // Generous: test builds are only lightly optimised.
         if load > 0.6 {
             bad.push(format!("uses {:.0} % of a core", load * 100.0));
         }

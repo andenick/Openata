@@ -613,6 +613,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Melting postcard", desc: "Extreme pitch slides and spring echo for transitions and textures", values: &[("noise", 0.3), ("wobble", 0.85), ("wobble_kind", 3.0), ("wobble_rate", 1.6), ("spread", 0.7), ("drive", 0.4), ("bits", 0.35), ("bits_style", 0.7), ("space", 0.6), ("space_kind", 2.0), ("seconds", 2.4), ("age", 0.55)] },
             Preset { name: "Warehouse intercom", desc: "Buzzing, crushed and hollow, for shouts and percussion", values: &[("noise", 0.4), ("noise_kind", 2.0), ("wobble", 0.0), ("drive", 0.8), ("drive_kind", 2.0), ("bits", 0.45), ("space", 0.45), ("seconds", 0.7), ("age", 0.7), ("dropouts", 0.1)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "pitch_error", unit: "ct", desc: "How far out of tune the sound is at this moment." },
             MeterSpec { slot: 1, id: "level_loss", unit: "dB", desc: "Level taken by flicker and drop-outs right now." },

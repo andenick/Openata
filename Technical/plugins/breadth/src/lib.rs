@@ -270,6 +270,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Tuck it in", desc: "Narrows a part that takes up too much room", values: &[("width", 0.5), ("low", 0.4), ("high", 1.2)] },
             Preset { name: "Mono check", desc: "Plays the mono sum on both speakers; choose another preset to go back", values: &[("listen", 1.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "lost_low", unit: "dB", desc: "What mono loses under Low below, in the output." },
             MeterSpec { slot: 1, id: "lost_mid", unit: "dB", desc: "What mono loses between the two frequencies, in the output." },

@@ -238,6 +238,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Glass shimmer", desc: "Bright copies above the note for bells, plucks and clean arpeggios", values: &[("detune", 22.0), ("delay", 20.0), ("voices", 6.0), ("drift", 0.3), ("lean", 2.0), ("mix", 0.4), ("tone", 16000.0), ("keep_below", 400.0)] },
             Preset { name: "Copies only", desc: "The original is gone: two detuned takes left and right, for send tracks", values: &[("detune", 10.0), ("delay", 13.0), ("voices", 2.0), ("drift", 0.3), ("mix", 1.0), ("keep_below", 20.0), ("tone", 12000.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 16, id: "mono_loss", unit: "dB", desc: "What this effect loses when left and right are summed, compared with the input. 0 is nothing, below -3 is noticeable." },
             MeterSpec { slot: 19, id: "furthest", unit: "cents", desc: "Pitch distance of the copy that is furthest from the original right now." },

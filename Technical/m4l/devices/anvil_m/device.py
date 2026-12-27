@@ -2,7 +2,7 @@ from builder import Device, Float, Group
 
 DEVICE = Device(
     name="Anvil M", type="instrument", family="Synth",
-    summary="Struck strings, bars, bells and drums on one Shape dial that can move while a note rings. Live's Collision and Tension need Suite and set the object with menus.",
+    summary="Struck strings, bars, bells and drums on one Shape dial that can move while a note rings. Live's Collision, a Suite device, has fixed resonator types instead.",
     params=[
         Float("shape", "Shape", "What is struck. 0 is a string, 25 a marimba bar, 50 a plain metal bar, 75 a bell, 100 a drumhead. Between them the overtones glide from one to the next, also while a note rings.", 0, 100, 25, ""),
         Float("decay", "Decay", "How long middle C rings until it is 60 dB down. Two octaves higher rings half as long, two octaves lower twice as long.", 0.05, 20, 4, "s", curve=3),

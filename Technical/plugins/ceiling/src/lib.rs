@@ -305,6 +305,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Broadcast", desc: "Aims at -23 LUFS with a -1 dB ceiling, as European broadcasters ask", values: &[("drive", 0.0), ("ceiling", -1.0), ("release", 200.0), ("smooth", 0.6), ("clip", 0.0), ("link", 1.0), ("target", -23.0)] },
             Preset { name: "Flattened", desc: "Everything as loud as it goes, as an effect; for parallel use or demos", values: &[("drive", 22.0), ("ceiling", -1.0), ("release", 12.0), ("smooth", 0.2), ("clip", 0.5), ("target", -6.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "turned_down", unit: "dB", desc: "Deepest gain reduction of the last two seconds, 0 or negative. Clipping is not included." },
             MeterSpec { slot: 1, id: "true_peak", unit: "dBTP", desc: "Highest true peak of the output since the reading restarted." },

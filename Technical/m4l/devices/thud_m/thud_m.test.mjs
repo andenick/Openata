@@ -23,6 +23,7 @@ function alias(x, f0, { sr = 48000, from = 0, n = 16384, low = 30, top = 20000 }
   let tone = 0, rest = 0; for (let i = Math.ceil(low * n / sr); i < top * n / sr; i++) { const a = Math.hypot(re[i], im[i]), h = Math.max(1, Math.round(i * sr / n / f0)); if (Math.abs(i - h * f0 * n / sr) <= 6) tone = Math.max(tone, a); else rest = Math.max(rest, a) }
   return M.db(rest / tone)
 }
+const swap = (a, b, c = code) => { assert.ok(c.includes(a), a); return c.replace(a, b) }
 const cents = (a, b) => 1200 * Math.log2(a / b)
 
 test('default hit at velocity 100 peaks between -18 and -9 dBFS on every C, and every Out value', () => {
@@ -68,6 +69,10 @@ test('Drive keeps the peak and adds the harmonics of tanh, with little aliasing'
   assert.ok(bass < -85, `${bass}`); assert.ok(high < -65, `${high}`); assert.ok(high < was - 10, `${high} against ${was}`)
   console.log(`# peak moves ${worst.toFixed(2)} dB at most over 30 dB of Drive; alias at full Drive: 227 Hz ${bass.toFixed(0)} dB, 1013 Hz ${high.toFixed(0)} dB (plain tanh ${was.toFixed(0)})`)
 })
+test('the halfband that ends the oversampling: flat to 18 kHz, and tones above 28 kHz are gone by 75 dB', () => {
+  const at = f => { const s = k => `sin(twopi * ${f} * (2 * elapsed + ${k}) / (2 * samplerate))`, y = compile(swap('out2 = out1;', `out2 = half(${s(0)}, ${s(1)});`)).process([], 14400)[1]; return M.db(M.rms(y, 4800) * Math.SQRT2) }
+  for (const f of [100, 5000, 12000, 18000]) near(at(f), 0, 0.02, `${f} Hz`); for (const f of [28500, 30000, 35000, 45000]) assert.ok(at(f) < -74, `${f} Hz: ${at(f)}`)
+})
 test('Tone is two first-order low-passes: 6 dB down at its frequency', () => {
   // A pure tone at the corner, against the same tone with the filter open.
   const a = tone => { const y = hit({ ...plain, tune: 100, keys: 3, tone }, { key: 60 + 12, s: 0.4 }); return M.tone(y, 200, { from: 4800 }).amp }
@@ -93,7 +98,7 @@ test('Slide bends the ringing note to the next key in the Glide time; without it
   const at = two({ hold: 0, decay: 500 }); assert.ok(M.peak(at, 0, 4800) < 0.05 * 0.28 * 2.2, 'a slide does not hit again')
 })
 test('Stop on Release ends the sound within 40 ms, otherwise it rings on', () => {
-  const y = gate => { const d = voiceOf({ ...plain, gate }); d.on(36).run(0.2); return d.off().run(0.2)[0] }; assert.ok(M.peak(y(1), 1920) < 0.28 * 0.002); assert.ok(M.peak(y(0), 1920) > 0.2)
+  const y = gate => { const d = voiceOf({ ...plain, damp: gate }); d.on(36).run(0.2); return d.off().run(0.2)[0] }; assert.ok(M.peak(y(1), 1920) < 0.28 * 0.002); assert.ok(M.peak(y(0), 1920) > 0.2)
 })
 test('pitch bend moves the note by its two semitones', () => near(cents(pitch(hit({ ...plain, bend: 2 }), 0.05, 0.9), 49 * 2 ** (2 / 12)), 0, 2))
 test('in the patch: one voice, one new hit per note, bend, and the voice frees itself', () => {
@@ -104,7 +109,7 @@ test('in the patch: one voice, one new hit per note, bend, and the voice frees i
 test('no DC, 44.1, 48 and 96 kHz agree, and moving a control makes no click', () => {
   const y = hit({ drive: 24, decay: 3000 }, { s: 3 }); near(M.mean(y, 0, 144000), 0, 0.001)
   const r = [44100, 48000, 96000].map(sr => M.db(M.rms(hit({}, { sr, s: 0.5 })))); near(r[0], r[1], 0.1); near(r[2], r[1], 0.1)
-  for (const [k, v] of [['level', -24], ['drive', 30], ['tone', 300], ['tune', 80]]) { const d = voiceOf(plain); d.on(36); d.run(0.0051); const a = M.maxStep(d.run(0.2)[0], 500); d.set(k, v); const b = M.maxStep(d.run(0.05)[0]); d.run(0.05); const c = M.maxStep(d.run(0.05)[0]); assert.ok(b < 1.3 * Math.max(a, c), `${k}: ${b / Math.max(a, c)}`) }
+  for (const [k, v] of [['level', -24], ['drive', 30], ['tone', 300], ['tune', 80]]) { const d = voiceOf(plain); d.on(36); const y = d.run(0.2092)[0], a = M.maxStep(y, 500); d.set(k, v); const b = M.maxStep(M.concat(y.subarray(-1), d.run(0.05)[0])); d.run(0.05); const c = M.maxStep(d.run(0.05)[0]); assert.ok(b < 1.3 * Math.max(a, c), `${k}: ${b / Math.max(a, c)}`) }
 })
 test('every extreme stays finite and bounded', () => {
   const r = M.extremes(p => { const d = compile(code, { params: p }), set = d.process; let n = 0; d.process = (x, m) => { if (!(n++ % 3)) { d.set('strike', n + 1) } return set(x, m) }; return d }, { limit: 2, seconds: 0.25 }); assert.deepEqual(r.fail, []); console.log(`# worst peak over ${r.cases} extremes ${r.worst.toFixed(2)}`)

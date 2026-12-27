@@ -59,8 +59,10 @@ test('space rings for about 0.9 s and then ends', () => {
   const y = run({ space: 100 }, M.impulse(48000 * 4, 1)); y[2] = 0; const e = (a, b) => M.db(M.rms(y, a, b)); near((e(4800, 9600) - e(24000, 28800)) / 0.4 * 0.9, 60, 18, 'dB per 0.9 s'); assert.ok(M.peak(y, 48000 * 3) < 1e-6)
 })
 test('tone tilts the worn sound', () => { const r = t => M.response(run({ tone: t }, M.impulse(24000)), [60, 15000]), a = r(100), b = r(-100); near(a[1] - a[0], 12, 1); near(b[1] - b[0], -12, 1.6) })
+/** Largest step in the output when `change` happens at a crest of a 200 Hz tone, where a jump shows most. Counts the very first sample too. */
+const jump = (d, change, ...ins) => { const n = ins[0].length, cut = n / 2 + 60, a = d.process(ins.map(c => c.subarray(0, cut)), cut)[0]; change(); return M.maxStep(M.concat(a, d.process(ins.map(c => c.subarray(cut)), n - cut)[0]), cut) }
 test('no knob clicks when it jumps', () => {
-  const x = M.sine(200, 24000, { amp: 0.4 }); for (const [k, v, most] of [['wobble', 100, 0.03], ['drive', 100, 0.05], ['age', 90, 0.03], ['space', 100, 0.04], ['tone', 100, 0.04], ['level', -20, 0.03], ['dry_wet', 0, 0.03]]) { const d = make({}); d.process([x, x], 24000); d.set(k, v); const s = M.maxStep(d.process([x, x], 24000)[0]); assert.ok(s < most, `${k}: ${s}`) }
+  const x = M.sine(200, 48000, { amp: 0.4 }); for (const [k, v, most] of [['wobble', 100, 0.03], ['drive', 100, 0.05], ['age', 90, 0.03], ['space', 100, 0.04], ['tone', 100, 0.04], ['level', -20, 0.03], ['dry_wet', 0, 0.03]]) { const d = make({}), s = jump(d, () => d.set(k, v), x, x); assert.ok(s < most, `${k}: ${s}`) }
 })
 test('no DC, and left and right stay apart without Space', () => {
   near(M.mean(run({ drive: 100, crush: 40, age: 50 }, M.sine(100, 96000, { amp: 0.6 })), 48000), 0, 0.004); assert.equal(M.peak(make({ drive: 60, wobble: 50, crush: 30 }).process([M.noise(9600, { amp: 0.5 }), S(9600)], 9600)[1], 2400), 0)

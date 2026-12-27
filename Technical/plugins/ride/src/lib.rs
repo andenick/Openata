@@ -141,6 +141,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Grow with the mix", desc: "Voice follows the level of the music in the sidechain, louder in choruses", values: &[("follow", 0.5), ("range", 8.0), ("speed", 12.0)] },
             Preset { name: "Bass line", desc: "Evens out notes that jump out or vanish, slowly enough to keep the low end clean", values: &[("target", -22.0), ("range", 6.0), ("speed", 20.0), ("window", 500.0), ("breaths", 0.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "gain", unit: "dB", desc: "Where the fader is now. If it stays at the edge of Range, Target is wrong." },
             MeterSpec { slot: 1, id: "level", unit: "LUFS", desc: "Loudness of the input right now, over about 40 ms." },

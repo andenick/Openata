@@ -1,0 +1,104 @@
+//! Factory sounds in groups. A plugin's `presets.json` holds
+//! `{"presets": [{"name", "group", "desc", "tags": [..], "values": {id: number or choice}, "movement": {..}}]}`.
+//! The few presets written in the plugin's code come first, as "Essentials".
+
+use crate::{Movement, PluginDef, Sound};
+use serde_json::Value;
+use std::collections::HashMap;
+use std::sync::{Mutex, OnceLock};
+
+#[derive(Clone, Debug)]
+pub struct Entry {
+    pub name: String,
+    pub group: String,
+    /// What it is for, in one phrase.
+    pub desc: String,
+    pub tags: Vec<String>,
+    pub sound: Sound,
+}
+
+impl PluginDef {
+    /// All factory sounds, groups together, in the order they were written. Read once per process.
+    pub fn library(&self) -> &'static [Entry] {
+        static ALL: OnceLock<Mutex<HashMap<String, &'static [Entry]>>> = OnceLock::new();
+        let mut all = ALL.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(v) = all.get(self.slug) {
+            return v;
+        }
+        // A damaged bank must not cost the plugin; the standard battery reports it.
+        let v: &'static [Entry] = Vec::leak(self.read_library().0);
+        all.insert(self.slug.into(), v);
+        v
+    }
+    /// The library and everything that is wrong with it.
+    pub fn read_library(&self) -> (Vec<Entry>, Vec<String>) {
+        let mut out: Vec<Entry> = self
+            .presets
+            .iter()
+            .map(|p| Entry {
+                name: p.name.into(),
+                group: "Essentials".into(),
+                desc: p.desc.into(),
+                tags: vec![],
+                sound: Sound { knobs: self.preset_snapshot(p), movement: Movement::default() },
+            })
+            .collect();
+        let mut bad = vec![];
+        if self.bank.trim().is_empty() {
+            return (out, bad);
+        }
+        let v: Value = match serde_json::from_str(self.bank) {
+            Ok(v) => v,
+            Err(e) => return (out, vec![format!("presets.json is not valid JSON: {e}")]),
+        };
+        for p in v["presets"].as_array().into_iter().flatten() {
+            let name = p["name"].as_str().unwrap_or_default().to_string();
+            match self.read_entry(p) {
+                Ok(e) if out.iter().any(|o| o.name.eq_ignore_ascii_case(&e.name)) => bad.push(format!("preset '{name}' exists twice")),
+                Ok(e) => out.push(e),
+                Err(e) => bad.push(format!("preset '{name}': {e}")),
+            }
+        }
+        // Groups stay in order of first appearance.
+        let mut order: Vec<String> = vec![];
+        for e in &out {
+            if !order.contains(&e.group) {
+                order.push(e.group.clone());
+            }
+        }
+        out.sort_by_key(|e| order.iter().position(|g| *g == e.group));
+        (out, bad)
+    }
+    fn read_entry(&self, p: &Value) -> Result<Entry, String> {
+        let text = |k: &str| p[k].as_str().map(str::trim).filter(|s| !s.is_empty()).map(str::to_string).ok_or(format!("needs '{k}'"));
+        let mut knobs: Vec<f32> = self.params.iter().map(|s| s.to_norm(s.default)).collect();
+        for (id, v) in p["values"].as_object().into_iter().flatten() {
+            let i = self.params.iter().position(|s| s.id == id).ok_or(format!("no parameter '{id}'"))?;
+            let s = &self.params[i];
+            let plain = match v {
+                Value::Number(n) => s.parse_strict(&n.to_string()),
+                Value::Bool(b) => s.parse_strict(if *b { "on" } else { "off" }),
+                Value::String(t) => s.parse_strict(t),
+                _ => return Err(format!("'{id}' needs a number or a choice")),
+            };
+            // Choices are also accepted by number, as in saved sessions.
+            let plain = match (plain, v.as_f64(), s.steps()) {
+                (Ok(x), _, _) => x,
+                (Err(_), Some(x), Some(n)) if x >= 0.0 && x <= n as f64 && x.fract() == 0.0 => x as f32,
+                (Err(e), _, _) => return Err(e.text().to_string()),
+            };
+            knobs[i] = s.to_norm(plain);
+        }
+        let movement = Movement::load(&p["movement"], self.params)?;
+        if let Some(r) = p["movement"]["routes"].as_array().into_iter().flatten().find(|r| !self.params.iter().any(|s| r["to"] == s.id)) {
+            return Err(format!("no parameter {} to move", r["to"]));
+        }
+        Ok(Entry {
+            name: text("name")?,
+            group: text("group")?,
+            desc: text("desc")?,
+            tags: p["tags"].as_array().into_iter().flatten().filter_map(|t| t.as_str().map(str::to_string)).collect(),
+            sound: Sound { knobs, movement },
+        })
+    }
+}

@@ -195,6 +195,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Endless", desc: "Very long drifting wash for ambient; ducks so notes stay readable", values: &[("decay", 16.0), ("size", 1.0), ("damping", 0.3), ("motion", 0.6), ("duck", 8.0), ("mix", 0.5), ("low_cut", 220.0), ("early", 0.0), ("width", 1.3)] },
             Preset { name: "Return track", desc: "Fully wet neutral starting point for a send", values: &[("mix", 1.0), ("decay", 2.2), ("size", 0.5), ("duck", 4.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: slot::DUCK, id: "duck", unit: "dB", desc: "How far the reverb is pulled down right now, averaged over four bands. 0 means it is fully back." },
             MeterSpec { slot: slot::WET, id: "reverb_level", unit: "dB", desc: "RMS level of the reverb before Mix. Compare it with the dry level." },

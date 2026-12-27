@@ -16,7 +16,7 @@ pub fn hero(h: &mut Hero) {
     let mut view = 0.25f32;
     for k in 1..=100 {
         let t = LONGEST_S * (k as f32 / 100.0).powi(2);
-        if whos.iter().any(|w| s.peak(*w, t) > FLOOR) {
+        if whos.iter().any(|w| s.outline(*w, t) > FLOOR) {
             view = 1.05 * t.max(0.25);
         }
     }
@@ -51,7 +51,7 @@ pub fn hero(h: &mut Hero) {
                     // Noise peaks stand about 5 dB above its level.
                     v * 90.0 - 77.0
                 } else {
-                    s.peak(*who, t)
+                    s.outline(*who, t)
                 };
                 pos2(side + k as f32 / POINTS as f32 * wide, base - height(db))
             })
@@ -88,10 +88,10 @@ pub fn hero(h: &mut Hero) {
     while t < view * 0.97 {
         let text = if t == 0.0 {
             "0".to_string()
-        } else if step < 1.0 {
+        } else if t < 0.99 {
             format!("{:.0} ms", t * 1000.0)
         } else {
-            format!("{t:.0} s")
+            format!("{t} s")
         };
         let x = x_of(t);
         h.segment(pos2(x, ground), pos2(x, ground + 4.0), 1.0, 0.8);
@@ -112,7 +112,7 @@ pub fn hero(h: &mut Hero) {
     h.note(pos2(t.right() + 8.0, y), Align2::LEFT_CENTER, how);
     // Drag the far slope to stretch it.
     if !s.reverse {
-        let end = (1..=POINTS).rev().map(at).find(|t| s.peak(None, *t) > -34.0).unwrap_or(0.1);
+        let end = (1..=POINTS).rev().map(at).find(|t| s.outline(None, *t) > -36.0).unwrap_or(0.1);
         if end < s.cut - 0.03 {
             let now = h.p(DECAY);
             let k = ((end / view).sqrt() * POINTS as f32).round() as usize;

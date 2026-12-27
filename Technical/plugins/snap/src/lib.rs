@@ -313,6 +313,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Loop to clicks", desc: "Only the ticks of a loop remain; layer it under the original or feed a reverb", values: &[("attack", 6.0), ("length", 4.0), ("listen", 1.0), ("split", 1.0), ("threshold", 3.0)] },
             Preset { name: "Swell", desc: "Removes hits and raises what follows, so plucks and keys fade in", values: &[("attack", -18.0), ("sustain", 9.0), ("length", 90.0), ("split", 0.0), ("tail", 1200.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "boost", unit: "dB", desc: "Largest gain applied to any band lately. Falls back over half a second." },
             MeterSpec { slot: 1, id: "cut", unit: "dB", desc: "Largest cut applied to any band lately, as a negative number." },

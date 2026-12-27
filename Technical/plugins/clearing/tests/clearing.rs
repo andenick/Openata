@@ -4,6 +4,8 @@ use ct_test::*;
 
 #[global_allocator]
 static A: CountingAlloc = CountingAlloc;
+/// One test at a time: the standard battery measures load by the clock, and these tests are heavy.
+static ALONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
 const SR: f32 = 48_000.0;
 /// Reverb alone, without the parts that colour or move it.
 const PLAIN: &[(&str, f32)] = &[("mix", 1.0), ("duck", 0.0), ("low_cut", 20.0), ("high_cut", 20_000.0), ("pre_delay", 0.0), ("damping", 0.0), ("bass_decay", 1.0), ("early", 0.0), ("motion", 0.3)];
@@ -34,11 +36,13 @@ fn largest_step(x: &[f32]) -> f32 {
 
 #[test]
 fn standard() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     ct_test::standard(&PLUGIN);
 }
 
 #[test]
 fn dry_is_untouched_at_mix_zero() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     let (l, r) = music(SR, 1.0, 4);
     let mut rig = Rig::new(&PLUGIN.def, SR);
     rig.set(&[("mix", 0.0)]);
@@ -51,6 +55,7 @@ fn dry_is_untouched_at_mix_zero() {
 /// A room must be dense within 100 ms (research test R3); a good one much sooner.
 #[test]
 fn echoes_are_dense_at_once() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     for (name, size, decay, by) in [("small", 0.15, 0.6, 20), ("default", 0.45, 1.8, 50), ("hall", 0.85, 3.2, 100)] {
         let ir = rig(SR, &[("size", size), ("decay", decay)]).mono(&impulse(SR, 1.0));
         let first = (10..300).find(|&ms| density(&ir, ms) >= 0.9).unwrap_or(999);
@@ -65,6 +70,7 @@ fn echoes_are_dense_at_once() {
 /// inside each third octave late in the tail, which is 5.6 dB for noise and rises when modes ring alone.
 #[test]
 fn tail_has_no_colour_of_its_own() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     for (name, size, decay) in [("small", 0.15, 0.6), ("default", 0.45, 1.8), ("hall", 0.85, 3.2)] {
         let ir = rig(SR, &[("size", size), ("decay", decay)]).mono(&impulse(SR, decay * 1.5));
         let from = (0.1 * SR) as usize;
@@ -102,6 +108,7 @@ fn tail_has_no_colour_of_its_own() {
 
 #[test]
 fn decay_times_are_right_in_every_band() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     for (sr, size, decay) in [(SR, 0.45, 1.0), (SR, 0.45, 3.0), (96_000.0, 0.45, 1.0), (44_100.0, 0.8, 1.0)] {
         let x = impulse(sr, decay * 1.3);
         let (l, r) = rig(sr, &[("size", size), ("decay", decay), ("motion", 0.0)]).run(&x, &x, None, &[]);
@@ -122,6 +129,7 @@ fn decay_times_are_right_in_every_band() {
 
 #[test]
 fn loudness_holds_while_decay_and_size_move() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     let x = noise(4.0);
     let level = |v: &[(&str, f32)]| db(rms(&rig(SR, v).mono(&x)[(2.5 * SR) as usize..]));
     let all: Vec<f32> = [(0.4, 0.45), (1.0, 0.45), (3.0, 0.45), (6.0, 0.45), (1.8, 0.0), (1.8, 1.0)].iter().map(|(d, s)| level(&[("decay", *d), ("size", *s)]) - db(rms(&x))).collect();
@@ -132,6 +140,7 @@ fn loudness_holds_while_decay_and_size_move() {
 
 #[test]
 fn freeze_holds_and_does_not_click() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     let (l, r) = music(SR, 2.0, 3);
     let mut g = rig(SR, &[("decay", 0.8), ("size", 0.4)]);
     let free = largest_step(&g.run(&l, &r, None, &[]).0[(1.0 * SR) as usize..]);
@@ -153,6 +162,7 @@ fn freeze_holds_and_does_not_click() {
 /// 440 Hz bursts: the tail steps back by the amount on the knob and returns in the gap.
 #[test]
 fn duck_steps_back_and_returns() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     let mut x = sine(440.0, 0.4, SR, 2.0);
     x.resize((3.0 * SR) as usize, 0.0);
     let run = |v: &[(&str, f32)]| rig(SR, &[&[("decay", 3.0)], v].concat()).mono(&x);
@@ -177,6 +187,7 @@ fn duck_steps_back_and_returns() {
 
 #[test]
 fn moving_knobs_do_not_click() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     let x = sine(300.0, 0.3, SR, 0.5);
     let mut g = rig(SR, &[("decay", 2.0)]);
     g.mono(&sine(300.0, 0.3, SR, 2.0));
@@ -192,6 +203,7 @@ fn moving_knobs_do_not_click() {
 
 #[test]
 fn decay_lock_follows_the_song() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     let mut g = rig(SR, &[("decay_lock", 3.0), ("motion", 0.0)]);
     g.transport.bpm = 150.0;
     let got = rt60_band(&g.mono(&impulse(SR, 2.5)), SR, 1000.0);
@@ -201,6 +213,7 @@ fn decay_lock_follows_the_song() {
 
 #[test]
 fn sides_are_independent() {
+    let _alone = ALONE.lock().unwrap_or_else(|e| e.into_inner());
     let (l, r) = {
         let x = impulse(SR, 1.5);
         rig(SR, &[]).run(&x, &x, None, &[])

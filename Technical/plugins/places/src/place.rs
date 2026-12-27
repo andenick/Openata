@@ -1,8 +1,8 @@
 //! The places: what each one's impulse response is made of, and how it is rendered.
 //!
 //! A response is a texture (sound of constant level: noise, sparse reflections, a spring, bells)
-//! in four bands, each band following its own level curve. Two places blend by meeting halfway in
-//! decibels, band by band, so the space between a small room and a cathedral is a medium hall
+//! in four bands, each band following its own level curve. Two places blend by blending those curves'
+//! decay times, levels and arrival, so the space between a small room and a cathedral is a medium hall
 //! instead of both at once.
 
 use crate::conv::Convolver;
@@ -99,18 +99,28 @@ impl Spec {
         let [a, b] = self.pair();
         (a.start + (b.start - a.start) * self.morph) * 0.001 * self.size
     }
-    /// Level in dB of one place `t` seconds after the first arrival.
-    fn one(&self, p: &Place, band: usize, t: f32) -> f32 {
+    /// Level in dB `t` seconds after the first arrival, `m` of the way from place A to place B.
+    /// Decay times blend by ratio, everything else in a straight line.
+    fn curve(&self, m: f32, band: usize, t: f32) -> f32 {
+        let [a, b] = self.pair();
+        let mid = |a: f32, b: f32| a + (b - a) * m;
+        let p = (
+            a.t60[band] * (b.t60[band] / a.t60[band]).powf(m),
+            mid(a.level[band], b.level[band]),
+            mid(a.rise, b.rise),
+            mid(a.swell, b.swell),
+        );
+        let (natural, level, rise, swell) = p;
         let trim = [self.bass, 1.0, self.treble.sqrt(), self.treble][band];
-        let t60 = (p.t60[band] * self.decay * trim).min(12.0);
-        let mut db = p.level[band] - 60.0 * t / t60;
-        if p.rise > 0.0 {
-            db += 20.0 * (1.0 - (-3.0 * (t + 0.0005) * 1000.0 / (p.rise * self.size)).exp()).max(1e-4).log10();
+        let t60 = (natural * self.decay * trim).min(12.0);
+        let mut db = level - 60.0 * t / t60;
+        if rise > 0.0 {
+            db += 20.0 * (1.0 - (-3.0 * (t + 0.0005) * 1000.0 / (rise * self.size)).exp()).max(1e-4).log10();
         }
-        let swell = p.swell * self.size;
+        let swell = swell * self.size;
         if t < swell {
             // Up to the peak in a straight line, then down with the decay.
-            db = p.level[band] - 38.0 * (1.0 - t / swell);
+            db = level - 38.0 * (1.0 - t / swell);
         } else {
             db += 60.0 * swell / t60;
         }
@@ -123,14 +133,11 @@ impl Spec {
             return SILENCE;
         }
         let u = (t - self.start()).max(0.0);
-        let [a, b] = self.pair();
-        let mut db = match who {
-            Some(k) => self.one(if k == 0 { a } else { b }, band, u),
-            None => {
-                let (a, b) = (self.one(a, band, u), self.one(b, band, u));
-                a + (b - a) * self.morph
-            }
+        let m = match who {
+            Some(k) => k as f32,
+            None => self.morph,
         };
+        let mut db = self.curve(m, band, u);
         if u < self.build {
             db -= 40.0 * (1.0 - u / self.build).powi(2);
         }
@@ -140,6 +147,12 @@ impl Spec {
     /// Loudest band at `t` seconds.
     pub fn peak(&self, who: Option<usize>, t: f32) -> f32 {
         (0..4).fold(SILENCE, |m, b| m.max(self.level(who, b, t)))
+    }
+    /// Level of the whole waveform at `t` seconds, with every band as strong as its share of noise.
+    pub fn outline(&self, who: Option<usize>, t: f32) -> f32 {
+        const PART: [f32; 4] = [0.0104, 0.052, 0.1875, 0.75];
+        let e: f32 = (0..4).map(|b| PART[b] * 10f32.powf(0.1 * self.level(who, b, t))).sum();
+        10.0 * e.max(1e-12).log10()
     }
     /// Length in seconds and the gain that evens out loudness.
     fn measure(&self, sr: f32) -> (f32, f32) {

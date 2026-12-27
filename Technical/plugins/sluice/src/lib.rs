@@ -259,6 +259,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Two peaks", desc: "Low-pass and band-pass an octave and a half apart, rolling in stereo", values: &[("cutoff", 420.0), ("resonance", 0.7), ("offset", 19.0), ("morph", 0.5), ("lfo_rate", 0.5), ("lfo_depth", 0.2), ("lfo_stereo", 180.0), ("envelope", 0.2)] },
             Preset { name: "Just warmer", desc: "Still, gentle low-pass with a little saturation for bright tracks", values: &[("morph", 0.0), ("cutoff", 7500.0), ("resonance", 0.05), ("type_a", 1.0), ("envelope", 0.0), ("lfo_depth", 0.0), ("drive", 8.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "cutoff_now", unit: "Hz", desc: "Cutoff of the left channel after envelope and LFO." },
             MeterSpec { slot: 1, id: "morph_now", unit: "", desc: "Morph after modulation, 0 is filter A and 1 is filter B." },

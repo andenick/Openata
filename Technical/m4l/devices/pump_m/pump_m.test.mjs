@@ -77,9 +77,11 @@ test('Input starts one dip per hit, after the hit, and does not need the clock',
   const soft = make({ trigger: 2, sense: 0 }).process([x, x, S(n)], n)[3]; assert.equal(dips(soft).length, 0, 'nothing below Sensitivity')
   const hats = M.noise(n, { amp: 0.5 }).map((v, i, a) => i % 12000 < 1500 && i > 4 ? v - a[i - 1] : 0); assert.equal(dips(make({ trigger: 2, sense: -24, split: 100 }).process([hats, hats, S(n)], n)[3]).length, 0, 'hats do not trigger')
 })
+/** Largest step in the output when `change` happens at a crest of a 200 Hz tone, where a jump shows most. Counts the very first sample too. */
+const jump = (d, change, ...ins) => { const n = ins[0].length, cut = n / 2 + 60, a = d.process(ins.map(c => c.subarray(0, cut)), cut)[0]; change(); return M.maxStep(M.concat(a, d.process(ins.map(c => c.subarray(cut)), n - cut)[0]), cut) }
 test('the dip does not click', () => {
   const x = M.sine(200, 96000, { amp: 0.5 }), y = make({ shape: 100 }).process([x, x, ramp(96000)], 96000)[0]; assert.ok(M.maxStep(y) < 0.025, `largest step ${M.maxStep(y)}`)
-  const d = make({ amount: 0 }); d.process([x, x, ramp(96000)], 96000); d.set('amount', 100); d.set('split', 900); d.set('offset', 30); assert.ok(M.maxStep(d.process([x, x, ramp(96000)], 96000)[0]) < 0.025)
+  for (const [k, v] of [['amount', 0], ['split', 900], ['offset', 30], ['shape', -100], ['highs', 0], ['level', -20], ['note', 1], ['trigger', 1]]) { const d = make({ amount: 80 }), s = jump(d, () => d.set(k, v), x, x, ramp(96000)); assert.ok(s < 0.03, `${k}: ${s}`) }
 })
 test('the same dips at 44.1, 48 and 96 kHz', () => {
   const at = sr => { const y = gain(make({ span: 80, shape: 40, amount: 80 }, sr), ramp(sr, { sr }), sr); return [0.02, 0.2, 0.33, 0.49, 0.6].map(t => y[Math.round(t * sr)]) }

@@ -479,6 +479,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Cranked little combo", desc: "One small amp at its limit, spongy and loud", values: &[("amp", 0.0), ("gain", 9.0), ("bass", 4.0), ("middle", 7.0), ("treble", 6.0), ("cabinet", 0.0), ("master", 9.5), ("sag", 0.8), ("room", 0.2)] },
             Preset { name: "Battery amp", desc: "Tiny honking speaker for vocals, drum loops and intros", values: &[("amp", 1.0), ("gain", 6.0), ("bass", 3.0), ("middle", 7.0), ("cabinet", 4.0), ("mic", 0.1), ("room", 0.0), ("master", 7.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "preamp_drive", unit: "dB", desc: "How far peaks go past the knee of the valves. Below 0 clean, 6 to 15 crunch, above 25 saturated." },
             MeterSpec { slot: 1, id: "sag", unit: "dB", desc: "Headroom the power stage has lost under load, 0 or below." },

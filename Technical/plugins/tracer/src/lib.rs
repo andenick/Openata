@@ -431,6 +431,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Plucked by hits", desc: "Each hit opens the filter and lets it fall, like an envelope filter; for drums and funk guitar", values: &[("shape", 2.0), ("length", 11.0), ("run", 2.0), ("volume", 0.3), ("filter", 0.7), ("resonance", 0.4), ("closed_at", 250.0)] },
             Preset { name: "Drifting air", desc: "Free-running and slow: a gentle high-pass breath, wide, half blended", values: &[("shape", 5.0), ("run", 1.0), ("free_rate", 0.11), ("spread", 0.25), ("join", 2.0), ("volume", 0.35), ("filter", 0.6), ("filter_type", 1.0), ("closed_at", 1800.0), ("smooth", 0.4), ("mix", 0.7)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "line", unit: "", desc: "Height of the line right now, 0 at the bottom to 1 at the top." },
             MeterSpec { slot: 1, id: "position", unit: "", desc: "Where in the loop the line is, 0 to 1." },

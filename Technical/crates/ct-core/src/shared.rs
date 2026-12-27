@@ -105,6 +105,8 @@ pub struct Shared {
     pub blocks: AtomicU64,
     waker: Mutex<Option<Waker>>,
     movement: Mutex<Movement>,
+    /// Movement changed and the host has not been told that the session needs saving.
+    pub unsaved: AtomicBool,
     /// Newest movement settings on their way to the audio thread.
     pub(crate) movement_in: ArrayQueue<(Movement, Option<std::sync::Arc<Bus>>)>,
     /// Knob positions including movement, for drawing. Equal to the plain value while at rest.
@@ -158,6 +160,7 @@ impl Shared {
             blocks: AtomicU64::new(0),
             waker: Mutex::new(None),
             movement: Mutex::default(),
+            unsaved: AtomicBool::new(false),
             movement_in: ArrayQueue::new(2),
             live: specs.iter().map(|s| AtomicF32::new(s.to_norm(s.default))).collect(),
             watching: AtomicBool::new(false),
@@ -180,6 +183,7 @@ impl Shared {
     pub fn set_movement(&self, m: Movement) {
         let bus = m.uses(|s| matches!(s, Source::Camera(_))).then(crate::camera::shared).flatten();
         // Pushed under the lock so that two callers cannot reach the audio thread in the wrong order.
+        self.unsaved.store(true, Relaxed);
         let mut now = self.movement.lock().unwrap_or_else(|e| e.into_inner());
         *now = m;
         self.movement_in.force_push((m, bus));
@@ -253,7 +257,7 @@ impl Shared {
     }
     /// Call after making edits. Never from the audio thread.
     pub fn wake(&self) {
-        if !self.edits.is_empty()
+        if (!self.edits.is_empty() || self.unsaved.load(Relaxed))
             && let Some(w) = &*self.waker.lock().unwrap_or_else(|e| e.into_inner())
         {
             w();

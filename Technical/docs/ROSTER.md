@@ -54,7 +54,7 @@ Names are not trademark-checked.
 
 | Slug | Family | Brief | One line |
 |---|---|---|---|
-| vesper | Synth | new | Two-oscillator analogue-style polysynth, the everyday instrument |
+| vesper | Synth | new | Big analogue-style polysynth in the tradition of early-1980s American instruments: two oscillators per voice with sync and cross modulation, 12 and 24 dB filter, twelve voices that each drift, detune and pan on their own (a "Voices" picture shows them), stacked unison, portamento per voice |
 | nettle | Synth | I2 | Mono bass with diode-type ladder, slide and accent |
 | loom | Synth | I21 | Wavetable polysynth with warp and unison |
 | anvil | Synth | I4 | Modal and string resonator: strike, noise, bow |
@@ -77,3 +77,9 @@ Names are not trademark-checked.
 | mosaic | Synth | I3 | Many small engines behind three meaningful knobs |
 | hearth | Synth | I1 | String machine with three-phase ensemble |
 | thud | Drum | new | Kick and 808 designer with drawn pitch and level curves |
+| satchel | Synth | new | Pocket studio in the spirit of small portable synth-sequencers: eight simple characterful engines behind four big knobs, a 16-step sequencer with a drawn lane for each of pitch, gate and accent, transposed by the played key, and momentary punch-in effects on pressure (stutter, filter dive, half speed, crush) |
+| wand | Synth | new | Continuous-pitch lead without frets: slides between notes, pressure is volume, scale snapping from none to full, vocal and theremin-like tones; made for the camera and for one finger on a pad |
+| bowl | Synth | new | Singing bowls and bowed glass: pressing rubs the rim, letting go lets it ring; beating mode pairs |
+| zither | Synth | new | Plucked strings with sympathetic strings tuned to a scale; pressure bends behind the bridge |
+| palm | Drum | new | Hand drums: two membranes with tuned overtones, strokes chosen by velocity and slide, pressure of the palm bends the pitch and damps |
+| thicket | Synth | new | Playable chaos: coupled chaotic oscillators held in tune, from purr to storm, with pressure as the push over the edge |

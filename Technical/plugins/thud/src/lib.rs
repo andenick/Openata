@@ -23,6 +23,11 @@ params! {
     CLICK_MS = P::skew("click_length", "Click length", 0.5, 40.0, 6.0, 4.0).unit(Unit::Ms).group("Attack").desc("Length of the tick. Longer turns it into a slap.");
     NOISE = P::lin("click_noise", "Click noise", 0.0, 1.0, 0.4).unit(Unit::Percent).group("Attack").desc("Blends the tick from a pitched blip to filtered noise.");
     VEL = P::lin("velocity", "Velocity", 0.0, 1.0, 0.5).unit(Unit::Percent).group("Attack").desc("How much playing softer lowers level, punch and click.");
+    PRESS_TO = P::choice("press_to", "Press to", &["Roll", "Pitch", "Drive", "Damp"], 0).group("Touch").desc("What pushing harder on a held pad does. Roll repeats the hit in time with the song, louder the harder you press.");
+    PRESS = P::lin("press", "Press depth", -1.0, 1.0, 0.5).unit(Unit::Percent).group("Touch").desc("How strongly pressure acts. Negative values turn Pitch and Drive around.");
+    SLIDE_TO = P::choice("slide_to", "Slide to", &["Decay", "Click", "Pitch"], 0).group("Touch").desc("What moving the finger up the pad does, on controllers that send it (MPE).");
+    SLIDE = P::lin("slide", "Slide depth", -1.0, 1.0, 0.4).unit(Unit::Percent).group("Touch").desc("How strongly the finger's position acts.");
+    ROLL = P::choice("roll", "Roll speed", &["1/8", "1/8 triplet", "1/16", "1/16 triplet", "1/32"], 2).group("Touch").desc("How fast a pressed pad repeats when Press to is Roll.");
 }
 
 /// Pitch above rest at `t` in 0..=1 of the sweep, 1 falling to 0. Exponential, normalised so that
@@ -47,7 +52,10 @@ struct Thud {
     vel: f32,
     key: f32,
     key_now: f32,
-    bend: f32,
+    touch: Touch,
+    finger: Finger,
+    /// Last roll step that was struck.
+    rolled: i64,
     held: Vec<u8>,
     release: f32,
     releasing: bool,
@@ -71,7 +79,9 @@ impl Thud {
             vel: 0.0,
             key: 36.0,
             key_now: 36.0,
-            bend: 0.0,
+            touch: Touch::default(),
+            finger: Finger::default(),
+            rolled: i64::MIN,
             held: Vec::new(),
             release: 1.0,
             releasing: false,
@@ -96,6 +106,20 @@ impl Thud {
         (self.ms, self.phase, self.vel, self.release, self.click_phase) = (0.0, 0.0, vel, 1.0, 0.0);
         self.click_bp = [0.0; 2];
     }
+    /// Repeat the hit while the pad is pressed, on the song's grid, starting with the next step.
+    fn roll(&mut self, c: &Ctx, press: f32) {
+        if c.get(PRESS_TO) as usize != 0 || self.held.is_empty() || press.abs() < 0.04 {
+            self.rolled = i64::MIN;
+            return;
+        }
+        let len = [0.5, 1.0 / 3.0, 0.25, 1.0 / 6.0, 0.125][c.get(ROLL) as usize % 5];
+        let step = (c.transport.beat / len).floor() as i64;
+        if self.rolled != i64::MIN && step != self.rolled {
+            let key = self.key as u8;
+            self.strike(key, (0.25 + 1.5 * press.abs()).min(1.0), false);
+        }
+        self.rolled = step;
+    }
 }
 
 impl Processor for Thud {
@@ -114,9 +138,12 @@ impl Processor for Thud {
     }
     fn process(&mut self, c: &mut Ctx, l: &mut [f32], r: &mut [f32]) {
         for n in c.notes {
+            self.touch.note(n);
             match *n {
                 Note::On { key, vel, .. } => {
                     self.strike(key, vel, c.get(GLIDE) > 0.5);
+                    self.finger.start(&self.touch, key);
+                    self.rolled = i64::MIN;
                     if self.held.len() < 128 {
                         self.held.push(key);
                     }
@@ -129,7 +156,6 @@ impl Processor for Thud {
                         _ => {}
                     }
                 }
-                Note::Bend { semis, key: None, .. } => self.bend = semis,
                 Note::AllOff => {
                     self.held.clear();
                     self.releasing = true;
@@ -137,12 +163,20 @@ impl Processor for Thud {
                 _ => {}
             }
         }
+        let key = self.key as u8;
+        self.finger.follow(&self.touch, key, !self.held.is_empty(), c.n, self.sr);
+        let (press, slide) = (self.finger.pressure * c.get(PRESS), self.finger.slide * c.get(SLIDE));
+        let to = |i: usize, k: usize, v: f32| if c.get(i) as usize == k { v } else { 0.0 };
+        self.roll(c, press);
         let dt = 1000.0 / self.sr;
         let soft = 1.0 - c.get(VEL) * (1.0 - self.vel);
         let (punch, sweep, curve) = (c.get(PUNCH) * (0.5 + 0.5 * soft), c.get(SWEEP), c.get(CURVE));
-        let (hold, decay) = (c.get(HOLD), c.get(DECAY));
+        let damp = 1.0 - 0.95 * to(PRESS_TO, 3, press.abs());
+        let (hold, decay) = (c.get(HOLD) * damp, (c.get(DECAY) * 4f32.powf(to(SLIDE_TO, 0, slide)) * damp).max(20.0));
         let glide = 1.0 - (-dt / (c.get(GLIDE) * 0.35).max(0.01)).exp();
-        let (click, noise) = (c.get(CLICK) * soft * soft, c.get(NOISE));
+        let (click, noise) = ((c.get(CLICK) + to(SLIDE_TO, 1, slide)).clamp(0.0, 1.0) * soft * soft, c.get(NOISE));
+        let bend = self.finger.bend + 12.0 * (to(PRESS_TO, 1, press) + to(SLIDE_TO, 2, slide));
+        let push = 10f32.powf(to(PRESS_TO, 2, press) * 18.0 / 20.0);
         let click_len = c.get(CLICK_MS);
         // Chamberlin band-pass is stable here because the frequency is capped at a sixth of the rate.
         let g = 2.0 * (std::f32::consts::PI * (c.get(CLICK_HZ) / self.sr).min(0.16)).sin();
@@ -154,7 +188,7 @@ impl Processor for Thud {
             let mut x = 0.0;
             if self.ms >= 0.0 {
                 self.key_now += (self.key - self.key_now) * glide;
-                let semis = punch * fall(self.ms / sweep, curve) + (self.key_now - 36.0) * c.get(KEY) + self.bend;
+                let semis = punch * fall(self.ms / sweep, curve) + (self.key_now - 36.0) * c.get(KEY) + bend;
                 let hz = (c.get(TUNE) * 2f32.powf(semis / 12.0)).min(0.4 * self.sr);
                 self.phase = (self.phase + (hz / self.sr) as f64).fract();
                 // 0.3 ms rise: long enough not to tick, short enough not to soften.
@@ -181,7 +215,7 @@ impl Processor for Thud {
             }
             self.last = x + self.ghost;
             self.ghost *= fade;
-            let d = drive.tick();
+            let d = (drive.tick() * push).max(1.0);
             // Dividing by the clipper's answer to full scale keeps the peak where it was.
             let mut y = self.clip.tick(self.last * d) / d.tanh();
             for z in &mut self.lp {
@@ -263,7 +297,7 @@ pub static PLUGIN: Plugin = Plugin {
         kind: Kind::Instrument,
         family: Family::Drum,
         tagline: "Kick and 808 designer",
-        guide: "Use Thud for kick drums and tuned 808 bass. Set Tune to the root of the track first (49 Hz is G0 in Live), then Decay so the kick ends before the next bass note. Punch and Sweep make the knock; Click makes it audible on small speakers; Drive adds harmonics to deep notes. For 808 lines use Decay above 1000 ms, Glide around 80 ms and Key follow at 100 %. Monophonic.",
+        guide: "Use Thud for kick drums and tuned 808 bass. Set Tune to the root of the track first (49 Hz is G0 in Live), then Decay so the kick ends before the next bass note. Punch and Sweep make the knock; Click makes it audible on small speakers; Drive adds harmonics to deep notes. For 808 lines use Decay above 1000 ms, Glide around 80 ms and Key follow at 100 %. Monophonic. Hold a pad and press harder for a roll in time with the song; Press to can turn that into pitch, drive or damping.",
         params: PARAMS,
         presets: &[
             Preset { name: "Club kick", desc: "Firm four-to-the-floor kick with a clear tick", values: &[("tune", 48.0), ("punch", 38.0), ("sweep", 42.0), ("decay", 320.0), ("click", 0.35), ("drive", 7.0)] },
@@ -275,6 +309,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Wood beater", desc: "Closer to an acoustic kick, with a slappy front", values: &[("tune", 58.0), ("punch", 14.0), ("sweep", 24.0), ("decay", 260.0), ("click", 0.7), ("click_tone", 1700.0), ("click_length", 11.0), ("click_noise", 0.85), ("drive", 4.0)] },
             Preset { name: "Zap tom", desc: "Long falling pitch, for toms and laser hits", values: &[("tune", 85.0), ("punch", 40.0), ("sweep", 210.0), ("curve", 0.35), ("decay", 420.0), ("click", 0.15), ("drive", 4.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "position", unit: "ms", desc: "Time since the hit, or -1 when silent." },
             MeterSpec { slot: 1, id: "pitch", unit: "Hz", desc: "Pitch right now, 0 when silent." },

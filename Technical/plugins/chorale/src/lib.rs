@@ -49,6 +49,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Horn section", desc: "One saxophone or trumpet becomes four, in any key", values: &[("scale", 7.0), ("voice_1", 5.0), ("voice_2", 3.0), ("voice_3", 1.0), ("formant_follow", 0.5), ("humanise", 0.3), ("spread", 0.7), ("mix", 0.6), ("breath", 0.8)] },
             Preset { name: "Someone else", desc: "Only the formants move: the same tune from a larger person", values: &[("voice_1", 0.0), ("voice_2", 0.0), ("voice_3", 8.0), ("formant", -3.5), ("tune", 0.0), ("humanise", 0.0), ("breath", 1.0), ("mix", 1.0), ("spread", 0.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "lead_note", unit: "MIDI note", desc: "Pitch heard, with cents as decimals. 0 when there is no clear single pitch." },
             MeterSpec { slot: 1, id: "voice_1_note", unit: "MIDI note", desc: "Pitch sung by voice 1, 0 when silent." },

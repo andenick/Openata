@@ -274,6 +274,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Swirling tone", desc: "Highs and lows circle through the stereo field at different times; wide and shimmering", values: &[("beat", 12.0), ("depth", 0.8), ("pan", 1.0), ("harmonic", 0.5), ("split", 900.0)] },
             Preset { name: "Rough buzz", desc: "Tremolo so fast that it turns into grit, for transitions and drones", values: &[("beat", 0.0), ("rate", 21.0), ("depth", 0.9), ("pan", 0.6), ("shape", 0.2), ("drift", 0.6)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "position", unit: "", desc: "Place in the swing, 0 to 1. The top of a shaped wave is at 0." },
             MeterSpec { slot: 1, id: "speed", unit: "Hz", desc: "Swings per second right now." },

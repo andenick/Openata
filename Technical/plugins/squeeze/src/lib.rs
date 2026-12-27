@@ -156,6 +156,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Parallel body", desc: "Heavy compression mixed low, adds weight while transients survive", values: &[("threshold", -40.0), ("ratio", 8.0), ("attack", 3.0), ("release", 160.0), ("character", 0.6), ("mix", 0.35)] },
             Preset { name: "Duck under vocal", desc: "Lowers a pad or guitars by up to 5 dB while the sidechain sings", values: &[("key", 1.0), ("threshold", -32.0), ("ratio", 4.0), ("attack", 15.0), ("release", 350.0), ("range", 5.0), ("level_match", 0.0), ("detector", 1.0), ("low_cut", 120.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "reduction", unit: "dB", desc: "Gain reduction right now, as a positive number." },
             MeterSpec { slot: 1, id: "average_reduction", unit: "dB", desc: "Gain reduction averaged over about a second of sound. 2 to 6 is normal." },

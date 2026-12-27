@@ -28,7 +28,7 @@ At 48 kHz. The singer is synthetic: pulses through resonances at 600, 1100 and 2
 | Harmonic levels against the same vowel really sung on that note | none set | 0.9 dB rms at +5 st, 2.4 dB at worst |
 | Loudness of a shifted voice | 1 dB | -0.1 to -1.9 dB |
 | Formant -5 and +4 st: pitch; place of formant 1 | 3 cents; 3 % | 0.00 cents; **+5 %, -15 %, missed** |
-| Third above a scale sung 20 cents flat, Tune 100 % | 3 cents | 0.9 cents |
+| Third above a scale sung 20 cents flat, Tune 100 % | 3 cents | 1.0 cents |
 | Melody with leaps up to an octave, vibrato, noise: wrong note | none | 0 of 312 readings; 14 without a note |
 | Loudness flutter with an unsteady lead | lead + 1 dB | 0.12 dB (lead 0.23 dB) |
 | White noise through one voice at Breath 100 % | -60 dBFS | -88 dBFS |

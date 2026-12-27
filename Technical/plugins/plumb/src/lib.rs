@@ -72,6 +72,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Mono check", desc: "Hear both channels summed, to catch parts that vanish", values: &[("listen", 1.0), ("span", 0.0)] },
             Preset { name: "Bass check", desc: "Hear only what is below 150 Hz, with a slow spectrum", values: &[("listen", 3.0), ("speed", 1500.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             meter!(slot::INTEGRATED, "integrated", "LUFS", "Gated loudness of everything since the measurement started (EBU R 128). The number streaming services use. -70 means nothing measured yet."),
             meter!(slot::TO_TARGET, "to_target", "dB", "Gain that would bring integrated to the target. Add it to Trim. 0 until something was measured."),

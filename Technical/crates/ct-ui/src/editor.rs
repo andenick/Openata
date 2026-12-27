@@ -3,8 +3,9 @@
 use crate::Plugin;
 use crate::controls::{ControlMem, button, control, fit_text};
 use crate::hero::{Hero, HeroMem};
+use crate::movement::{self, Panel};
 use crate::theme::{self, Theme, bold, regular};
-use ct_core::{PluginDef, Shared, access, now_ms, paths};
+use ct_core::{Entry, Kind, PluginDef, Shared, Source, access, now_ms, paths};
 use egui::{Align2, Id, Popup, Rect, RichText, Sense, Stroke, Ui, Vec2, pos2, vec2};
 use std::sync::{Arc, atomic::Ordering::Relaxed};
 
@@ -129,6 +130,13 @@ pub struct Editor {
     layout: Layout,
     hero: HeroMem,
     ctl: ControlMem,
+    panel: Panel,
+    /// The Movement panel is open.
+    pub moving: bool,
+    /// Group and search text of the preset list.
+    browse: (Option<String>, String),
+    /// Audio blocks seen, and when the count last changed, to rest while nothing plays.
+    seen: (u64, u64),
     save_name: String,
     message: Option<(u64, String)>,
     styled: Option<Prefs>,
@@ -145,7 +153,11 @@ impl Editor {
             shared,
             prefs,
             hero: HeroMem::default(),
-            ctl: ControlMem::default(),
+            ctl: ControlMem::new(plugin.def.kind != Kind::Effect),
+            panel: Panel::default(),
+            moving: false,
+            browse: (None, String::new()),
+            seen: (0, 0),
             save_name: String::new(),
             message: None,
             styled: None,
@@ -183,6 +195,9 @@ impl Editor {
         ui.painter().rect_filled(field, 0.0, th.field);
         let mut child = ui.new_child(egui::UiBuilder::new().max_rect(field).id_salt("hero"));
         child.set_clip_rect(field);
+        if self.moving {
+            movement::show(&mut child, field, &self.shared, &self.plugin.def, &th, &mut self.panel, &mut self.ctl);
+        }
         let mut h = Hero {
             ui: &mut child,
             rect: field.shrink2(vec2(18.0, 14.0)),
@@ -194,7 +209,9 @@ impl Editor {
             time: now - start,
             dt: ctx.input(|i| i.stable_dt).min(0.1),
         };
-        (self.plugin.hero)(&mut h);
+        if !self.moving {
+            (self.plugin.hero)(&mut h);
+        }
 
         for (i, r) in &self.layout.macros {
             control(ui, *r, &self.shared, *i, &th, &mut self.ctl, true);
@@ -207,8 +224,48 @@ impl Editor {
             }
         }
         self.footer(ui, &th);
-        // Meters and visualisers move whenever audio does.
-        ctx.request_repaint_after(std::time::Duration::from_millis(16));
+        self.after(&ctx);
+    }
+
+    /// Requests from control menus, finished recordings, and when to draw next.
+    fn after(&mut self, ctx: &egui::Context) {
+        if let Some(s) = self.ctl.show.take() {
+            self.panel.open(s);
+            self.set_moving(true);
+        }
+        if let Some(i) = self.ctl.record.take() {
+            self.shared.record_move(i, self.panel.beats());
+            self.panel.open(Source::Loop);
+            self.set_moving(true);
+        }
+        if let Some(i) = self.shared.finish_recording() {
+            self.say(format!("{} now repeats that move", self.def().params[i].name));
+        }
+        // Meters and visualisers move whenever audio does. While nothing plays and nobody points at
+        // the window, four pictures a second are enough to notice a change from elsewhere.
+        let (blocks, now) = (self.shared.blocks.load(Relaxed), now_ms());
+        if blocks != self.seen.0 {
+            self.seen = (blocks, now);
+        }
+        let used = ctx.input(|i| i.pointer.has_pointer());
+        let ms = match (now.saturating_sub(self.seen.1) < 1500, used) {
+            (_, true) => 16,
+            (true, false) => 33,
+            _ => 250,
+        };
+        ctx.request_repaint_after(std::time::Duration::from_millis(ms));
+    }
+    /// Open the Movement panel at `s`.
+    pub fn show_mover(&mut self, s: Source) {
+        self.panel.open(s);
+        self.set_moving(true);
+    }
+    pub fn set_moving(&mut self, on: bool) {
+        self.moving = on;
+        self.shared.watching.store(on, Relaxed);
+        if !on {
+            self.ctl.assign = None;
+        }
     }
 
     fn keys(&mut self, ctx: &egui::Context) {
@@ -274,6 +331,14 @@ impl Editor {
         if button(ui, r_undo, "Undo", "Undo", th, false, self.shared.can_undo()).clicked() {
             self.undo(false);
         }
+        let r = place(82.0);
+        // Lit while open; a dot says that something is moving.
+        if button(ui, r, "Movement", "Movement", th, self.moving, true).clicked() {
+            self.set_moving(!self.moving);
+        }
+        if !self.moving && !self.shared.movement().is_idle() {
+            ui.painter().circle_filled(pos2(r.right() - 6.0, r.top() + 6.0), 2.5, th.text);
+        }
         let is_b = self.shared.with_history(|h| h.is_b);
         let r = place(40.0);
         if button(ui, r, "Compare sounds A and B", if is_b { "B" } else { "A" }, th, is_b, true).clicked() {
@@ -324,20 +389,20 @@ impl Editor {
         let next = Rect::from_min_size(pos2(r.right() - w, r.top()), vec2(w, h));
         let mid = Rect::from_min_max(pos2(prev.right() + 4.0, r.top()), pos2(next.left() - 4.0, r.bottom()));
         let def = self.def();
-        let user = || paths::user_presets(def.slug);
+        let all = def.library();
         let current = self.shared.with_history(|h| h.preset.clone());
         let step = |d: i32| {
-            let n = def.presets.len() as i32;
-            let at = current.as_ref().and_then(|c| def.presets.iter().position(|p| p.name == c));
+            let n = all.len() as i32;
+            let at = current.as_ref().and_then(|c| all.iter().position(|p| p.name == *c));
             (n > 0).then(|| at.map_or(if d > 0 { 0 } else { n - 1 }, |a| (a as i32 + d).rem_euclid(n)) as usize)
         };
         for (r, id, d) in [(prev, "Previous preset", -1), (next, "Next preset", 1)] {
-            let clicked = button(ui, r, id, "", th, false, !def.presets.is_empty()).clicked();
+            let clicked = button(ui, r, id, "", th, false, !all.is_empty()).clicked();
             let (c, s) = (r.center(), d as f32);
             let chevron = vec![c + vec2(-2.0 * s, -4.5), c + vec2(2.5 * s, 0.0), c + vec2(-2.0 * s, 4.5)];
             ui.painter().add(egui::Shape::line(chevron, Stroke::new(1.8, th.text)));
             if clicked && let Some(k) = step(d) {
-                self.load_factory(k);
+                self.load_factory(&all[k]);
             }
         }
         let resp = ui.interact(mid, Id::unique("presets"), Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand);
@@ -345,27 +410,62 @@ impl Editor {
         fit_text(ui, mid.center(), current.as_deref().unwrap_or("Choose a preset"), regular(13.0), th.text, mid.width() - 12.0);
         resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Presets"));
         Popup::menu(&resp).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
-            ui.set_width(330.0);
-            egui::ScrollArea::vertical().max_height(330.0).show(ui, |ui| {
-                for (k, p) in def.presets.iter().enumerate() {
-                    let r = ui.selectable_label(current.as_deref() == Some(p.name), RichText::new(p.name).font(bold(13.0)));
-                    ui.label(RichText::new(p.desc).font(regular(11.5)).color(th.muted));
-                    if r.clicked() {
-                        self.load_factory(k);
-                        ui.close();
+            ui.set_width(520.0);
+            ui.add(egui::TextEdit::singleline(&mut self.browse.1).hint_text("Search sounds, uses or moods").desired_width(f32::INFINITY));
+            ui.add_space(4.0);
+            let mut groups: Vec<&str> = vec![];
+            for e in all {
+                if groups.last() != Some(&e.group.as_str()) {
+                    groups.push(&e.group);
+                }
+            }
+            let words: Vec<String> = self.browse.1.to_lowercase().split_whitespace().map(str::to_string).collect();
+            let fits = |text: String| words.iter().all(|w| text.contains(w.as_str()));
+            ui.horizontal_top(|ui| {
+                ui.vertical(|ui| {
+                    ui.set_width(130.0);
+                    ui.set_min_height(320.0);
+                    let mut pick = |ui: &mut Ui, g: Option<&str>, name: &str| {
+                        if ui.selectable_label(self.browse.0.as_deref() == g, RichText::new(name).font(bold(12.5))).clicked() {
+                            self.browse.0 = g.map(str::to_string);
+                        }
+                    };
+                    pick(ui, None, "All");
+                    groups.iter().for_each(|g| pick(ui, Some(g), g));
+                    pick(ui, Some("Yours"), "Yours");
+                });
+                let group = self.browse.0.clone();
+                egui::ScrollArea::vertical().max_height(320.0).auto_shrink([false, true]).show(ui, |ui| {
+                    ui.set_width(ui.available_width() - 6.0);
+                    let mut last = "";
+                    for e in all.iter().filter(|e| group.as_ref().is_none_or(|g| *g == e.group)) {
+                        if !fits(format!("{} {} {} {}", e.name, e.group, e.desc, e.tags.join(" ")).to_lowercase()) {
+                            continue;
+                        }
+                        if group.is_none() && last != e.group {
+                            last = &e.group;
+                            ui.add_space(4.0);
+                            ui.label(RichText::new(last).font(bold(12.0)).color(th.muted));
+                        }
+                        let r = ui.selectable_label(current.as_deref() == Some(&e.name), RichText::new(&e.name).font(bold(13.0)));
+                        ui.label(RichText::new(&e.desc).font(regular(11.5)).color(th.muted));
+                        // The list stays open, to try one after another.
+                        if r.clicked() {
+                            self.load_factory(e);
+                        }
                     }
-                }
-                let mine = user();
-                if !mine.is_empty() {
-                    ui.separator();
-                    ui.label(RichText::new("Yours").font(bold(12.0)).color(th.muted));
-                }
-                for (name, path) in mine {
-                    if ui.selectable_label(current.as_deref() == Some(&name), RichText::new(&name).font(regular(13.0))).clicked() {
-                        self.load_user(&name, &path);
-                        ui.close();
+                    if group.as_deref().is_none_or(|g| g == "Yours") {
+                        let mine = paths::user_presets(def.slug);
+                        if mine.is_empty() && group.is_some() {
+                            ui.label(RichText::new("Sounds you save appear here.").font(regular(12.5)).color(th.muted));
+                        }
+                        for (name, path) in mine.into_iter().filter(|(n, _)| fits(n.to_lowercase())) {
+                            if ui.selectable_label(current.as_deref() == Some(&name), RichText::new(&name).font(regular(13.0))).clicked() {
+                                self.load_user(&name, &path);
+                            }
+                        }
                     }
-                }
+                });
             });
             ui.separator();
             ui.horizontal(|ui| {
@@ -386,19 +486,18 @@ impl Editor {
             });
         });
     }
-    fn load_factory(&mut self, k: usize) {
-        let p = &self.def().presets[k];
-        self.shared.apply_snapshot(p.name, &self.def().preset_snapshot(p), Some(p.name));
+    fn load_factory(&mut self, p: &Entry) {
+        self.shared.apply_sound(&p.name, &p.sound, Some(&p.name));
         self.say(format!("{}: {}", p.name, p.desc));
     }
     fn load_user(&mut self, name: &str, path: &std::path::Path) {
         let read = std::fs::read_to_string(path)
             .map_err(|e| e.to_string())
             .and_then(|t| ct_core::serde_json::from_str(&t).map_err(|e| e.to_string()))
-            .and_then(|v| self.def().load(&v));
+            .and_then(|v| self.def().load_sound(&v));
         match read {
             Ok(s) => {
-                self.shared.apply_snapshot(name, &s, Some(name));
+                self.shared.apply_sound(name, &s, Some(name));
                 self.say(format!("Loaded {name}"));
             }
             Err(e) => self.say(format!("Could not load {name}: {e}")),
@@ -426,5 +525,11 @@ impl Editor {
         let g = p.layout_job(job);
         p.galley(pos2(x, y - g.size().y / 2.0), g, th.muted);
         p.text(pos2(WIDTH - PAD, y), Align2::RIGHT_CENTER, "Common Tone", regular(11.5), th.muted);
+    }
+}
+
+impl Drop for Editor {
+    fn drop(&mut self) {
+        self.shared.watching.store(false, Relaxed);
     }
 }

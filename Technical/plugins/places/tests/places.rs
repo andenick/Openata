@@ -102,8 +102,7 @@ fn morph_goes_through_the_middle() {
     let v: Vec<(f32, f32)> = [0.0, 0.25, 0.5, 0.75, 1.0].map(read).to_vec();
     println!("wooden room to cathedral, RT60 and energy: {v:.2?}");
     assert!(v.windows(2).all(|w| w[1].0 > w[0].0 * 1.05));
-    // Rates of decay average, so halfway is 2 * a * b / (a + b).
-    let mid = 2.0 * v[0].0 * v[4].0 / (v[0].0 + v[4].0);
+    let mid = (v[0].0 * v[4].0).sqrt();
     assert!((v[2].0 / mid - 1.0).abs() < 0.2, "{} {mid}", v[2].0);
 }
 
@@ -182,22 +181,42 @@ fn cut_off_and_reverse_stop_dead() {
 
 #[test]
 fn a_new_place_arrives_quickly() {
-    let mut g = rig(SR, &[("place_a", 0.0)]);
     let x = measure::white_noise(48_000, 0.3, 8);
+    let mut g = rig(SR, &[("place_a", 0.0)]);
     g.mono(&x);
-    g.set(&[("place_a", 3.0)]);
-    // set() may restart the smoothers but not the audio: time until the tail has the new length.
-    let mut g2 = rig(SR, &[("place_a", 0.0)]);
-    g2.mono(&x);
-    let i = g2.shared.index_of("place_a").expect("parameter");
-    g2.shared.store_plain(i, 3.0);
-    let at = g2.shared.viz.get(3);
+    let i = g.shared.index_of("place_a").expect("parameter");
+    g.shared.store_plain(i, 3.0);
     let mut ms = 0;
-    g2.mono(&vec![0.0; 480]);
-    while g2.shared.viz.get(3) > 0.5 && ms < 3000 {
-        g2.mono(&vec![0.0; 480]);
+    g.mono(&vec![0.0; 480]);
+    while g.shared.viz.get(3) > 0.5 && ms < 3000 {
+        g.mono(&vec![0.0; 480]);
         ms += 10;
     }
-    println!("cathedral rendered in {ms} ms while playing ({at})");
+    println!("cathedral rendered in {ms} ms while playing");
     assert!(ms > 0 && ms < 700);
+}
+
+/// Morphing without a pause: no allocation, and no block that takes far longer than the others.
+/// Each block's time is the shortest of five identical runs, which removes other programs' share.
+#[test]
+fn rendering_while_playing_is_steady() {
+    let mut times = vec![f32::MAX; 750];
+    for _ in 0..5 {
+        let mut g = rig(SR, &[("place_a", 3.0), ("place_b", 6.0)]);
+        let (mut l, mut r) = music(SR, 2.0, 5);
+        g.mono(&[0.0; 4800]);
+        let i = g.shared.index_of("morph").expect("parameter");
+        let mut out = Vec::with_capacity(64);
+        let before = allocations();
+        for (k, (l, r)) in l.chunks_mut(128).zip(r.chunks_mut(128)).enumerate() {
+            g.shared.store_plain(i, (k as f32 * 0.02).sin().abs());
+            let t = std::time::Instant::now();
+            g.engine.process(l, r, None, &[], g.transport, &mut out);
+            times[k] = times[k].min(t.elapsed().as_secs_f32() * 1e3);
+        }
+        assert_eq!(allocations() - before, 0);
+    }
+    let load = times.iter().sum::<f32>() / 20.0;
+    times.sort_by(f32::total_cmp);
+    println!("no allocation; {load:.1} % load while morphing; blocks of 2.67 ms take {:.2} ms (median), {:.2} (longest)", times[375], times[749]);
 }

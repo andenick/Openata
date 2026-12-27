@@ -51,8 +51,10 @@ test('spread turns the right side ahead, 100 % is half a turn', () => {
   near(Math.abs(at(l) - at(r)), 50, 1.5); const [a, b] = make({ motion: 0, spread: 0 }).process([x, x], 96000); a.forEach((v, i) => assert.ok(v === b[i]))
 })
 test('Follow moves the centre with the level: three octaves at full level', () => { const x = M.sine(2000, 24000), d = make({ env: 100, centre: 500 }); near(d.process([x, x], 24000)[3][23999] - Math.log2(500), 3, 0.1); near(make({ env: -50, centre: 2000 }).process([x, x], 24000)[3][23999] - Math.log2(2000), -1.5, 0.05) })
+/** Largest step in the output when `change` happens. Tried a quarter period of 200 Hz apart, because the all-passes move the crest. Counts the very first sample too. */
+const jump = (fresh, change, ...ins) => Math.max(...[0, 60].map(late => { const d = fresh(), n = ins[0].length, cut = n / 2 + late, a = d.process(ins.map(c => c.subarray(0, cut)), cut)[0]; change(d); return M.maxStep(M.concat(a, d.process(ins.map(c => c.subarray(cut)), n - cut)[0]), cut) }))
 test('changing Motion, Notches or a knob does not click', () => {
-  const x = M.sine(200, 24000, { amp: 0.4 }); for (const [k, v] of [['motion', 0], ['notches', 11], ['notches', 1], ['centre', 4000], ['feedback', 85], ['dry_wet', 0], ['spread', 100], ['sweep', 3], ['level', -20]]) { const d = make({ notches: 5, feedback: 30 }); d.process([x, x], 24000); d.set(k, v); const s = M.maxStep(d.process([x, x], 24000)[0]); assert.ok(s < 0.045, `${k}: ${s}`) }
+  const x = M.sine(200, 24000, { amp: 0.4 }); for (const [k, v] of [['motion', 0], ['notches', 11], ['notches', 1], ['centre', 4000], ['feedback', 85], ['dry_wet', 0], ['spread', 100], ['sweep', 3], ['level', -20]]) { const s = jump(() => make({ notches: 5, feedback: 30 }), d => d.set(k, v), x, x); assert.ok(s < 0.045, `${k}: ${s}`) }
 })
 test('every extreme stays finite and bounded', () => { const r = M.extremes(p => compile(code, { params: p }), { limit: 24, seconds: 0.1, corners: 10 }); assert.deepEqual(r.fail, []); console.log(`# worst peak ${r.worst.toFixed(1)}`) })
 test('the tail ends, no DC appears, sides do not leak', () => {

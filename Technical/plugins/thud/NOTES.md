@@ -8,6 +8,8 @@ Sine oscillator with double-precision phase. Pitch falls along a normalised expo
 
 A retrigger restarts the oscillator at phase zero; the sound that was interrupted fades out over about 3 ms.
 
+Pressure on a held pad repeats the hit on the song's grid (Roll) or moves pitch, drive or damping; finger position moves decay, click or pitch. Bend works per note and per channel.
+
 ## Measured
 
 | What | Target | Got |
@@ -20,7 +22,7 @@ A retrigger restarts the oscillator at phase zero; the sound that was interrupte
 
 ## Limits
 
-Monophonic by design. MPE bend per note is ignored; channel bend works. No sample layer.
+Monophonic by design. No sample layer. A roll starts with the next step of the song's grid, up to one step after the pad is pressed.
 
 ## Borrowed code
 

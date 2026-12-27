@@ -40,6 +40,7 @@ test('smooth makes a straight line of the set length', () => {
 })
 test('length closes the volume, swing delays every second step', () => {
   const y = lane({ hold: 40, s2: 100 }, 16)[0]; near(y[6000 + 2200], 1, 0.001); near(y[6000 + 2900], 0, 0.001)
+  const v = lane({ swing: 67, hold: 50, s2: 100 }, 16)[0]; near(v[8040 + 1700], 1, 0.001, 'the short step still sounds'); near(v[8040 + 2700], 0, 0.001, 'and closes half way through its own length')
   const z = lane({ pattern: 1, swing: 67 }, 16)[0]; for (const k of [0, 3]) { const pair = z.subarray(k * 12000, (k + 1) * 12000); let e = 0; while (e < 12000 && (e < 200 || pair[e] > 0.55)) e++; near(e / 12000, 0.67, 0.012, 'the first step of the pair lasts 67 %') }
 })
 test('the filter closes to Low Point on a step at 0, with -3 dB there at resonance 0', () => {
@@ -59,6 +60,7 @@ test('shift moves the pattern, and the filter lane can run late', () => {
 })
 test('it locks to Live after free running, starts at step 1 where playback starts, and runs on without the ramp', () => {
   const d = make(), n = 96000; d.process([ones(31000), ones(31000), S(31000)], 31000); const y = d.process([ones(n), ones(n), ramp(n)], n); middles(y[0]).forEach((v, k) => near(v, DRAWN[k], 1e-6)); assert.equal(y[3][n - 1], 1)
+  d.process([ones(30000), ones(30000), ramp(30000)], 30000); d.process([ones(9000), ones(9000), ones(9000, 0.25)], 9000); middles(d.process([ones(n), ones(n), ramp(n)], n)[0]).forEach((v, k) => near(v, DRAWN[k], 1e-6, `after a stop, step ${k + 1}`))
   const free = make({ tempo: 90 }).process([ones(n), ones(n), S(n)], n); middles(free[0], 8000).forEach((v, k) => near(v, DRAWN[k], 1e-3)); assert.equal(free[3][n - 1], 0)
   const t = make({ clock: 1 }).process([ones(n), ones(n), ramp(n, { from: 0.4 })], n)[0]; middles(t).forEach((v, k) => near(v, DRAWN[k], 1e-3))
 })
@@ -66,9 +68,11 @@ test('odd pattern lengths run on over long times', () => {
   // The wrap of the clock is a multiple of every pattern length at every rate.
   for (const perBeat of [8, 6, 4, 3, 2, 1]) for (let n = 2; n <= 16; n++) assert.equal(720720 * perBeat % n, 0); assert.match(code, /720720/)
 })
+/** Largest step in the output when `change` happens at a crest of a 150 Hz tone, where a jump shows most. Counts the very first sample too. */
+const jump = (d, change, ...ins) => { const n = ins[0].length, cut = n / 2 + 80, a = d.process(ins.map(c => c.subarray(0, cut)), cut)[0]; change(); return M.maxStep(M.concat(a, d.process(ins.map(c => c.subarray(cut)), n - cut)[0]), cut) }
 test('hard steps do not click, nor do jumps of the knobs', () => {
   const x = M.sine(150, 48000, { amp: 0.5 }), y = make({ pattern: 1 }).process([x, x, ramp(48000)], 48000)[0]; assert.ok(M.maxStep(y) < 0.02, `${M.maxStep(y)}`)
-  for (const [k, v] of [['pattern', 7], ['filter', 100], ['sides', 100], ['s1', 0], ['shift', 3], ['cutoff', 3000]]) { const d = make({ depth: 50, filter: 30 }); d.process([x, x, ramp(48000)], 48000); d.set(k, v); const s = M.maxStep(d.process([x, x, ramp(48000)], 48000)[0]); assert.ok(s < 0.03, `${k} ${s}`) }
+  for (const [k, v] of [['pattern', 7], ['filter', 100], ['sides', 100], ['s1', 0], ['shift', 3], ['cutoff', 3000], ['level', -20], ['dry_wet', 0]]) { const d = make({ depth: 50, filter: 30 }), s = jump(d, () => d.set(k, v), x, x, ramp(48000)); assert.ok(s < 0.03, `${k} ${s}`) }
 })
 test('the same steps at 44.1, 48 and 96 kHz', () => { const at = sr => middles(lane({ glide: 60, hold: 80 }, 16, sr)[0], sr / 8, 0.31), ref = at(48000); for (const sr of [44100, 96000]) at(sr).forEach((v, i) => near(v, ref[i], 0.003, `${sr}`)) })
 test('every extreme stays finite and bounded, with the ramp still or moving', () => {

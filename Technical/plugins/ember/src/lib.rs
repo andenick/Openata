@@ -499,6 +499,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Dying battery", desc: "Spluttering fuzz for synth leads and guitar", values: &[("character", 4.0), ("drive", 20.0), ("bias", 0.6), ("tone", -0.35)] },
             Preset { name: "Metal bowl", desc: "Wavefolding that turns plain sines and pads into ringing tones", values: &[("character", 5.0), ("drive", 22.0), ("bias", 0.35), ("tone", -0.3)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "input_peak", unit: "dBFS", desc: "Peak level going into the curve, before Drive." },
             MeterSpec { slot: 1, id: "level_match", unit: "dB", desc: "Gain applied after the curve to keep loudness equal." },

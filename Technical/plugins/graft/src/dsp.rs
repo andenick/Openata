@@ -102,11 +102,18 @@ pub struct Graft {
     fed: bool,
     /// Slow mean powers of voice, tune and raw result, and the gain that follows from them.
     energy: [f32; 3],
+    /// Mean power of every voice band, of its envelope, and the correction between them: a fast
+    /// attack with a slower release reads high, and more so where a band flutters.
+    truth: [f32; MOST],
+    read: [f32; MOST],
+    fix: [f32; MOST],
     awake: f32,
     trim: f32,
     level: f32,
     sources: [OnePoleSmoother; 4],
     first: bool,
+    /// Formant shift in bands, Morph and Contrast, eased so that loading a preset does not click.
+    ease: [f32; 3],
 }
 
 fn db(x: f32) -> f32 {
@@ -137,15 +144,20 @@ impl Graft {
             frozen: false,
             fed: false,
             energy: [1e-9; 3],
+            truth: [0.0; MOST],
+            read: [0.0; MOST],
+            fix: [1.0; MOST],
             awake: 0.0,
             trim: 0.6,
             level: 0.6,
             sources: std::array::from_fn(|_| OnePoleSmoother::new(0.0)),
             first: true,
+            ease: [0.0; 3],
         }
     }
     fn arrange(&mut self, n: usize) {
         self.n = n;
+        (self.truth, self.read, self.fix) = ([0.0; MOST], [0.0; MOST], [1.0; MOST]);
         for k in 0..n {
             self.bank[k].iter_mut().for_each(|b| b.set(k, n));
         }
@@ -173,6 +185,7 @@ impl Processor for Graft {
         (self.voice, self.tune) = (Follower::new(), Follower::new());
         self.bank.iter_mut().flatten().for_each(Band::reset);
         (self.energy, self.awake, self.trim, self.level) = ([1e-9; 3], 0.0, 0.6, 0.6);
+        (self.truth, self.read, self.fix) = ([0.0; MOST], [0.0; MOST], [1.0; MOST]);
         for (k, o) in self.synth.osc.iter_mut().flatten().enumerate() {
             o.reset();
             o.set_phase((k as f32 * 0.381_966).fract());
@@ -217,7 +230,12 @@ impl Processor for Graft {
         let steady: [f32; MOST] = std::array::from_fn(|k| time_coef(12.0f32.max(700.0 / centre(k as f32, n)), sr / STEP as f32) as f32);
         let quick: [f32; MOST] = std::array::from_fn(|k| time_coef(1.5f32.max(250.0 / centre(k as f32, n)), sr / STEP as f32) as f32);
         let shift = c.get(FORMANT) / 12.0 * (n - 1) as f32 / (HI / LO).log2();
-        let (morph, contrast, noise) = (c.get(MORPH), c.get(CONTRAST), c.get(NOISE));
+        let noise = c.get(NOISE);
+        let aim = [shift, c.get(MORPH), c.get(CONTRAST)];
+        if self.first {
+            self.ease = aim;
+        }
+        let easing = time_coef(15.0, sr / STEP as f32) as f32;
         let freeze = c.on(FREEZE);
         let mut mix = c.ramp(MIX);
         let slow = 1.0 / (0.8 * sr);
@@ -317,7 +335,20 @@ impl Processor for Graft {
                 continue;
             }
             self.count = 0;
+            for (e, a) in self.ease.iter_mut().zip(aim) {
+                *e += easing * (a - *e);
+            }
+            let [shift, morph, contrast] = self.ease;
+            let voice_now: [f32; MOST] = std::array::from_fn(|k| self.voice.now[k] / STEP as f32);
             self.voice.settle(n, &attack, &release);
+            if !freeze {
+                let c = STEP as f32 * slow * self.awake;
+                for k in 0..n {
+                    self.truth[k] += c * (voice_now[k] - self.truth[k]);
+                    self.read[k] += c * (self.voice.level[k].powi(2) - self.read[k]);
+                    self.fix[k] = ((self.truth[k] + 1e-9) / (self.read[k] + 1e-9)).sqrt().clamp(0.2, 1.5);
+                }
+            }
             self.tune.settle(n, &quick, &steady);
             let [v, t, y] = self.energy;
             self.trim = if y > 1e-8 { ((v.max(1e-9) / t.max(1e-9)).powf(morph) * t.max(1e-9) / y).sqrt().clamp(0.1, 2.0) } else { self.trim };
@@ -335,11 +366,11 @@ impl Processor for Graft {
                 }
                 let at = k as f32 - shift;
                 let j = at.floor();
-                let get = |j: f32| if j < 0.0 || j > (n - 1) as f32 { FLOOR } else { db(self.voice.level[j as usize]) };
+                let get = |j: f32| if j < 0.0 || j > (n - 1) as f32 { 0.0 } else { self.voice.level[j as usize] * self.fix[j as usize] };
                 let (a, b) = (get(j), get(j + 1.0));
                 // Between bands go by level, not dB, so an edge does not eat its neighbour.
                 let t = at - j;
-                shape[k] = db((1.0 - t) * 10f32.powf(a / 20.0) + t * 10f32.powf(b / 20.0));
+                shape[k] = db((1.0 - t) * a + t * b);
             }
             let sharp = if all > 1e-9 { smoothstep((high / all - 0.2) / 0.4) } else { 0.0 };
             self.sharp += (sharp - self.sharp) * 0.06;
@@ -350,7 +381,7 @@ impl Processor for Graft {
                 shape = self.held;
             }
             self.frozen = freeze;
-            if contrast > 0.0 {
+            if contrast > 1e-4 {
                 // Push every band away from the average of its surroundings, about an octave each way.
                 let reach = ((n as f32 / 7.0) as usize).max(1);
                 let flat = shape;
@@ -365,9 +396,9 @@ impl Processor for Graft {
                 // Below -95 dB there is no voice, only its last traces: close quickly.
                 let want = shape[k] - 8.0 * (-95.0 - shape[k]).max(0.0);
                 let lift = (morph * (want - own)).min(LIFT);
-                let to = if own <= FLOOR + 1.0 && morph > 0.0 { 0.0 } else { 10f32.powf(lift / 20.0) };
+                let to = if own <= FLOOR + 1.0 && morph > 1e-4 { 0.0 } else { 10f32.powf(lift / 20.0) };
                 self.slope[k] = (to - self.gain[k]) / STEP as f32;
-                c.viz.set_curve(0, k, if freeze { self.held[k] } else { db(self.voice.level[k]) });
+                c.viz.set_curve(0, k, if freeze { self.held[k] } else { db(self.voice.level[k] * self.fix[k]) });
                 c.viz.set_curve(1, k, own);
                 c.viz.set_curve(2, k, own + lift);
             }

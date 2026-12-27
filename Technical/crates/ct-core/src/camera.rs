@@ -25,9 +25,9 @@ pub const CHANNELS: &[(&str, &str, &str)] = &[
     ("left_tilt", "Left hand tilt", "0.5 upright, towards 0 or 1 when leaning"),
     ("left_near", "Left hand near", "0 far from the camera, 1 close"),
     ("spread", "Hands apart", "Distance between both hands"),
-    ("motion", "Movement in view", "How much of the picture is changing"),
-    ("motion_side", "Movement side", "Where the change happens, 0 your left, 1 your right"),
-    ("motion_height", "Movement height", "Where the change happens, 0 bottom, 1 top"),
+    ("motion", "Motion", "How much of the picture is changing"),
+    ("motion_side", "Motion side", "Where the change happens, 0 your left, 1 your right"),
+    ("motion_height", "Motion height", "Where the change happens, 0 bottom, 1 top"),
     ("light", "Light", "Brightness of the picture"),
     ("warmth", "Warmth", "0 blue light, 1 red light"),
 ];

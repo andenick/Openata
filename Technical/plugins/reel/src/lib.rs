@@ -464,6 +464,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Tame the esses", desc: "Slow, over-biased tape that softens harsh vocals and cymbals", values: &[("speed", 2.0), ("bias", 0.55), ("drive", 6.0), ("wow", 1.0), ("flutter", 1.0), ("hiss", -90.0)] },
             Preset { name: "Two machines", desc: "Half dry, half drifting: slow tape flanging on guitars and synths", values: &[("speed", 0.0), ("mix", 0.5), ("wow", 5.0), ("wow_rate", 0.3), ("flutter", 1.0), ("hiss", -90.0), ("bump", 0.0), ("drive", 0.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "pitch_error", unit: "ct", desc: "Speed error at this moment in cents. Positive is sharp." },
             MeterSpec { slot: 1, id: "dropout", unit: "dB", desc: "Level lost to worn tape right now. 0 is none." },

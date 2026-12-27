@@ -1,0 +1,108 @@
+// One key of a divide-down string machine: a saw at 16', 8' and 4' from one phase, a filter, a phaser and a three-phase ensemble.
+// The real machine has one ensemble for all keys. Everything behind the oscillator is linear and moves the same way in every
+// voice, so a sum of voices with their own ensembles is the same sound as one ensemble on the sum.
+// Sources: band-limited steps, Valimaki, Pekonen, Nam, "Perceptually informed synthesis of bandlimited classical waveforms using
+// integrated polynomial interpolation", JASA 2012. Ensemble of three delay lines a third of a turn apart with a slow and a fast
+// swing: common description of 1970s string machines, our own numbers. Halfband: Valenzuela and Constantinides, 1983.
+
+// What a cubic B-spline step differs from a hard step, u samples from the edge.
+residue(u) {
+	a = abs(u);
+	b = 2 - a;
+	r = a < 1 ? 0.5 + a * (a * a * (1 / 3 - a / 8) - 2 / 3) : a < 2 ? b * b * b * b / 24 : 0;
+	return u < 0 ? r : -r;
+}
+// Three saws an octave apart. p is the phase of the lowest, d the phase step of the highest. All their edges lie on quarters
+// of p, so one step correction serves all three: its height is the sum of the saws that jump there.
+registers(p, d, low, mid, high) {
+	q = 4 * p;
+	m = floor(q + 0.5);
+	jump = high + (m % 2 == 0 ? mid : 0) + (m % 4 == 0 ? low : 0);
+	return low * (2 * p - 1) + mid * (2 * fract(2 * p) - 1) + high * (2 * fract(q) - 1) - 2 * jump * residue((q - m) / d);
+}
+allpass(x, a) {
+	History x1(0);
+	History y1(0);
+	y1 = a * (x - y1) + x1;
+	x1 = x;
+	return y1;
+}
+// Two samples at twice the rate become one, 75 dB down above 28 kHz at 48 kHz.
+half(older, newer) {
+	p = allpass(allpass(allpass(newer, 0.066691629671), 0.441964767273), 0.795088603512);
+	q = allpass(allpass(allpass(older, 0.235677024895), 0.634402037785), 0.932599892113);
+	return 0.5 * (p + q);
+}
+// First-order allpass that turns the phase by 90 degrees where g = tan(pi f / samplerate).
+turn(x, g) {
+	History s(0);
+	v = (x - s) * g / (1 + g);
+	y = v + s;
+	s = y + v;
+	return 2 * y - x;
+}
+// A fixed number from -1 to 1 for each note of the octave.
+quirk(n) {
+	return 2 * fract(abs(sin(n * 12.9898 + 4.1) * 43758.5453)) - 1;
+}
+// @params
+Delay line(samplerate * 0.03);
+History p(0);
+History env(0);
+History key(60);
+History loud(0);
+History back(0);
+History error(0);
+History pace(0);
+
+struck = change(strike) != 0;
+key = struck ? pitch : key;
+loud = struck ? 1 - touch * 0.01 * (1 - velocity / 127) : loud;
+goal = velocity > 0 ? loud : 0;
+env = env + (goal - env) * (1 - exp(-1000 / (samplerate * (goal > env ? attack / 3 : fall / 6.907755))));
+
+// Twelve top oscillators, each with its own error and slow drift; dividers make the octaves, so those agree exactly.
+// The drift counts from the start of the device, not of the note, so that it is the same in every voice.
+degree = key % 12;
+error = struck ? 0.14 * quirk(degree) : error;
+pace = struck ? (0.11 + 0.05 * quirk(degree + 20)) / samplerate : pace;
+worn = smooth(age, 50) * 0.01;
+hz = mtof(key + smooth(bend, 5) + worn * (error + 0.06 * sin(twopi * fract(elapsed * pace) + degree)));
+
+// Registers, faded out where they would leave the audible range.
+r = smooth(stops, 30) * 0.02;
+low = clamp(1.5 - r, 0, 1);
+mid = 0.65 + 0.35 * (1 - abs(r - 1));
+high = clamp(r - 0.4, 0, 1) * clamp((14000 - 2 * hz) / 4000, 0, 1);
+d = hz / samplerate;
+p1 = fract(p + 0.25 * d);
+p = fract(p1 + 0.25 * d);
+x = half(registers(p1, d, low, mid, high), registers(p, d, low, mid, high));
+
+// Filter, then the delay lines' own loss of treble.
+dark, b1, h1 = svf(x, smooth(tone, 20), 0.75);
+x = lowpass(dark, 15000 - 10000 * worn) * env;
+
+// Phaser: four allpass stages, 0.16 Hz.
+sweep = tan(pi * 750 * exp2(1.5 * sin(twopi * phasor(0.16))) / samplerate);
+amount = smooth(phaser, 30) * 0.01;
+back = turn(turn(turn(turn(x + 0.45 * amount * back, sweep), sweep), sweep), sweep);
+x = (x + amount * back) / (1 + 0.4 * amount);
+
+// Ensemble. Each line swings slowly and shimmers fast, a third of a turn after the one before.
+line.write(x);
+swing = smooth(depth, 50) * 0.01;
+slow = twopi * phasor(speed);
+fast = twopi * phasor(7.7 * sqrt(speed));
+// sin(x +- 120 degrees) = -sin(x) / 2 +- cos(x) sqrt(3) / 2.
+main = 2.6 * sin(slow) + 0.2 * sin(fast);
+quad = 0.8660254 * (2.6 * cos(slow) + 0.2 * cos(fast));
+t1 = line.read(mstosamps(9 + swing * main), interp="spline");
+t2 = line.read(mstosamps(9 + swing * (quad - 0.5 * main)), interp="spline");
+t3 = line.read(mstosamps(9 - swing * (quad + 0.5 * main)), interp="spline");
+side = smooth(spread, 30) * 0.01 * 0.7 * (t1 - t3);
+sum = 0.6 * (t1 + t2 + t3);
+gain = 0.052 * (1 + 0.2 * abs(r - 1)) * dbtoa(smooth(level, 20));
+out1 = nodc(sum + side) * gain;
+out2 = nodc(sum - side) * gain;
+out3 = env;

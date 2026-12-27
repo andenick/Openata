@@ -7,7 +7,7 @@
 //! untouched control shows no arc, so one look tells what has been changed.
 
 use crate::theme::{Theme, bold, mono, regular};
-use ct_core::{Range, Shared, now_ms};
+use ct_core::{Range, Shared, Source, now_ms};
 use egui::{Align2, Color32, CursorIcon, Id, Key, Pos2, Rect, Response, Sense, Shape, Stroke, StrokeKind, Ui, Vec2, pos2, vec2};
 use std::f32::consts::PI;
 use std::sync::atomic::Ordering::Relaxed;
@@ -22,6 +22,19 @@ pub struct ControlMem {
     /// Parameter under the pointer, for the help line.
     pub hover: Option<usize>,
     drag_acc: f32,
+    /// While set, dragging a control sets how far this mover turns it.
+    pub assign: Option<Source>,
+    /// The plugin plays notes, so movers driven by touch make sense.
+    pub(crate) played: bool,
+    /// Requests from a control's menu: open this mover, record this knob.
+    pub(crate) show: Option<Source>,
+    pub(crate) record: Option<usize>,
+}
+
+impl ControlMem {
+    pub fn new(played: bool) -> Self {
+        Self { played, ..Default::default() }
+    }
 }
 
 pub fn arc(c: Pos2, r: f32, a0: f32, a1: f32, stroke: Stroke) -> Shape {
@@ -52,6 +65,23 @@ pub fn drive(ui: &Ui, resp: &Response, sh: &Shared, i: usize, mem: &mut ControlM
     let spec = &sh.specs[i];
     if resp.hovered() || resp.dragged() || resp.has_focus() {
         mem.hover = Some(i);
+    }
+    context_menu(resp, sh, i, mem);
+    if let Some(s) = mem.assign {
+        if resp.drag_started() {
+            sh.checkpoint("Movement");
+            mem.drag_acc = sh.movement().depth(s, i);
+        }
+        if resp.dragged() {
+            let fine = ui.input(|x| x.modifiers.shift || x.modifiers.command);
+            let d = resp.drag_delta();
+            mem.drag_acc = (mem.drag_acc + (d.x * 0.35 - d.y) / DRAG_PX * if fine { 0.12 } else { 1.0 }).clamp(-1.0, 1.0);
+            let mut m = sh.movement();
+            // Close to nothing means nothing, so a route can be dragged away.
+            m.connect(s, i, if mem.drag_acc.abs() < 0.01 { 0.0 } else { mem.drag_acc });
+            sh.set_movement(m);
+        }
+        return;
     }
     if resp.drag_started() {
         sh.checkpoint(spec.name);
@@ -126,6 +156,13 @@ pub fn drive(ui: &Ui, resp: &Response, sh: &Shared, i: usize, mem: &mut ControlM
     });
 }
 
+fn context_menu(resp: &Response, sh: &Shared, i: usize, mem: &mut ControlMem) {
+    let played = mem.played;
+    egui::Popup::context_menu(resp)
+        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+        .show(|ui| crate::movement::menu(ui, sh, i, played, mem));
+}
+
 /// The number under a control. Click it to type.
 fn value_text(ui: &mut Ui, rect: Rect, sh: &Shared, i: usize, th: &Theme, mem: &mut ControlMem, size: f32, active: bool) {
     let spec = &sh.specs[i];
@@ -158,7 +195,11 @@ fn value_text(ui: &mut Ui, rect: Rect, sh: &Shared, i: usize, th: &Theme, mem: &
         mem.typing = Some((i, spec.format(sh.plain(i)), true));
     }
     let col = if active || r.hovered() { th.text } else { th.muted };
-    let text = spec.format(sh.plain(i));
+    let text = match mem.assign.map(|s| sh.movement().depth(s, i)) {
+        Some(d) if d != 0.0 => format!("{:+.0} %", d * 100.0),
+        Some(_) => "–".into(),
+        None => spec.format(sh.plain(i)),
+    };
     fit_text(ui, rect.center(), &text, mono(size), col, rect.width());
 }
 
@@ -250,6 +291,20 @@ pub fn control(ui: &mut Ui, cell: Rect, sh: &Shared, i: usize, th: &Theme, mem: 
             drive(ui, &resp, sh, i, mem);
             let active = resp.hovered() || resp.dragged();
             knob_face(ui, c, rad, sh.norm(i), spec.to_norm(spec.default), spec.steps(), big, active, th);
+            let base = START + SWEEP * sh.norm(i);
+            if let Some(d) = mem.assign.map(|s| sh.movement().depth(s, i)) {
+                // The range this mover covers.
+                let col = if th.dark { th.field } else { th.text };
+                let both = mem.assign.is_some_and(|s| s.is_bipolar());
+                let to = |d: f32| (base + SWEEP * d).clamp(START, START + SWEEP);
+                if d != 0.0 {
+                    ui.painter().add(arc(c, rad + 5.0, if both { to(-d) } else { base }, to(d), Stroke::new(3.0, col)));
+                } else {
+                    ui.painter().circle_stroke(c, rad + 5.0, Stroke::new(1.0, th.line));
+                }
+            } else if (sh.live(i) - sh.norm(i)).abs() > 1e-4 {
+                crate::movement::ring(ui, c, rad + 5.0, base, START + SWEEP * sh.live(i), th);
+            }
             if resp.has_focus() && !resp.dragged() {
                 ui.painter().circle_stroke(c, rad + 4.5, Stroke::new(1.5, th.text));
             }
@@ -271,11 +326,17 @@ fn focus_ring(ui: &Ui, resp: &Response, r: Rect, rad: f32, th: &Theme) {
 }
 
 pub fn toggle_input(ui: &Ui, resp: &Response, sh: &Shared, i: usize, mem: &mut ControlMem) {
+    context_menu(resp, sh, i, mem);
     if resp.hovered() || resp.has_focus() {
         mem.hover = Some(i);
     }
     let key = resp.has_focus() && ui.input(|x| x.key_pressed(Key::Space) || x.key_pressed(Key::Enter));
     if resp.clicked() || key {
+        if let Some(s) = mem.assign {
+            let d = if sh.movement().depth(s, i) != 0.0 { 0.0 } else { 1.0 };
+            sh.edit_movement("Movement", |m| _ = m.connect(s, i, d));
+            return;
+        }
         sh.checkpoint(sh.specs[i].name);
         sh.edit_plain(i, 1.0 - sh.plain(i));
     }

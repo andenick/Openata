@@ -109,14 +109,14 @@ c = 1 - exp(-twopi * 700 / samplerate);
 rest = curve(centre, kind);
 wetL = (bend(k * tilt(inL, bass, treble, c) + centre, kind) - rest) / k;
 wetR = (bend(k * tilt(inR, bass, treble, c) + centre, kind) - rest) / k;
-// Only what the curve added passes the DC blocker, so quiet drive stays close to the input.
-addL = nodc(untilt(wetL, bass, treble, c) - xL);
-addR = nodc(untilt(wetR, bass, treble, c) - xR);
+// All of the driven sound passes the DC blocker. Clean bass must not slip past it: the loudness match would lift it by the whole Drive.
+bentL = nodc(untilt(wetL, bass, treble, c));
+bentR = nodc(untilt(wetR, bass, treble, c));
 
 dark, light = arms(-6 * smooth(tone * 0.01, 30));
 ct = 1 - exp(-twopi * 1000 / samplerate);
-hotL = tilt(xL + addL, dark, light, ct);
-hotR = tilt(xR + addR, dark, light, ct);
+hotL = tilt(bentL, dark, light, ct);
+hotR = tilt(bentR, dark, light, ct);
 
 // Loudness match: slow (0.3 s) for the level, fast (25 ms) for Punch. Input and output use the same times, so the ratio is right from the first hit.
 before = heard(xL) + heard(xR);

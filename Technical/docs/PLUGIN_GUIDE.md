@@ -43,6 +43,28 @@ The battery writes `Outputs/screenshots/<slug>_dark.png` (defaults) and `<slug>_
 - Instruments: handle velocity, sustain pedal (CC 64), pitch bend (`Bend` with and without key), pressure and timbre where they make sense, voice stealing without clicks, and `AllOff`. Default level: one note at velocity 0.8 peaks between -18 and -9 dBFS, and a four-note chord does not clip.
 - CPU budget in the battery's printout (optimised test build): under 5 % of a core for simple effects, 15 % for heavy ones and for eight-voice instruments. Explain anything above that in NOTES.
 
+### Touch: pressure, slide and bend (instruments)
+
+The main player uses Ableton Push, whose pads sense pressure continuously. Every instrument must be **played**, not only triggered. Use `ct_core::{Touch, Finger}`: feed `Touch::note` every event, keep one `Finger` per voice, call `start` when the voice starts and `follow` once per chunk. That covers Push in polyphonic and MPE mode, channel aftertouch and hosts with per-note expression.
+
+- Bend applies per voice, always, in semitones.
+- Every instrument has a group named exactly `Touch` with these four parameters, in this order, with these ids:
+  - `press_to` "Press to": `P::choice`, three to five destinations **chosen for this instrument** (a bowed string: bow force, vibrato, swell; a drum: roll, pitch, damp; a filter synth: brightness, vibrato, swell, detune). First is the best one and the default.
+  - `press` "Press depth": `P::lin(-1, 1)` in percent, default around 0.5, so pressure does something good out of the box.
+  - `slide_to` "Slide to" and `slide` "Slide depth": the same for finger position, default depth around 0.4.
+- A "Swell" destination makes notes start quiet and lets pressure bring them in. At least one preset must be playable by pressure alone.
+- Drums: "Roll" repeats the hit while the pad is held, in time with the song (1/16 by default), with pressure as velocity.
+- Pressure must be continuous in sound: no zipper, no jump at the first pressure message, no change of the release after the finger leaves.
+- Test it: two held notes, pressure on one, measure that only that one changes and by how much; the largest sample step during a pressure sweep; pitch in cents after a per-note bend.
+
+### Movement
+
+LFOs, steps, recorded moves, camera and touch can already turn any knob of any plugin (`ct_core::movement`). Do not add a general-purpose LFO of your own. Do add modulation that is part of the instrument's own character or needs to differ per voice (vibrato, pulse width drift, envelope to filter). Because knobs can now move all the time, every continuous parameter must be cheap and silent to move: no allocation, no table rebuild above 5 % of a block, no clicks.
+
+### Speed
+
+The player performs live at 64 to 128 samples per block. The **worst** block matters more than the average: spread FFT hops, table rebuilds and coefficient work over time instead of doing it all in one block. Do nothing for silent voices. No `sin`, `exp` or `powf` per sample per voice where a recurrence, a table or `ct_dsp::util` fast version does it.
+
 ### Honesty and licences
 
 - Write code from papers, textbooks and the research notes in `Inputs/research` (04_dsp.md has methods, coefficients and test recipes). You may port MIT, BSD, Apache, Zlib or public-domain code if you put a notice in the file and an entry in NOTES. **Never open or copy GPL, LGPL, AGPL or unlicensed code**, not even to look something up.
@@ -66,7 +88,9 @@ The upper field (`hero`) is 768 by 236 points in the family colour, drawn in dar
 
 ## Presets
 
-Eight or more. Each has a use ("Snare up front", "Vocal in a dense mix"), a `desc` an agent can match against a request, and only the values that differ from default. Cover the range: subtle, typical, extreme. The first one is used for the light screenshot. All must stay under +4 dBFS from the battery's -6 dBFS material and be audibly different from each other.
+Two places. In code (`presets: &[...]`): six to eight essentials. In `presets.json` next to `Cargo.toml`: the grouped collection, written later by sound designers, read by `bank: include_str!("../presets.json")` (put the line before `meters:`; the file may start as `{"presets": []}`).
+
+Six or more in code. Each has a use ("Snare up front", "Vocal in a dense mix"), a `desc` an agent can match against a request, and only the values that differ from default. Cover the range: subtle, typical, extreme. The first one is used for the light screenshot. All must stay under +4 dBFS from the battery's -6 dBFS material and be audibly different from each other.
 
 ## For agents
 

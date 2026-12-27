@@ -190,6 +190,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Wide shimmer", desc: "Each side opens on its own; half mixed in under a pad", values: &[("threshold", -24.0), ("contrast", 0.9), ("attack", 60.0), ("release", 1800.0), ("smooth", 0.0), ("link", 0.0), ("resolution", 3.0), ("scramble", 0.25), ("scramble_reach", 0.5), ("scramble_every", 17.0), ("mix", 0.6), ("output", 4.0)] },
             Preset { name: "Kaleidoscope", desc: "Everything is in the wrong place, new on every sixteenth", values: &[("threshold", -40.0), ("scramble", 1.0), ("scramble_reach", 3.0), ("scramble_every", 5.0), ("resolution", 0.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "open", unit: "", desc: "Share of frequencies between Low and High that pass, 0 to 1." },
             MeterSpec { slot: 1, id: "loudest", unit: "dBFS", desc: "Level the threshold counts from; 0 when it is Fixed." },

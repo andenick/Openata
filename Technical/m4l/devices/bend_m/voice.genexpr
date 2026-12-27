@@ -1,0 +1,97 @@
+// Two phase distortion lines, their product, and one envelope. Everything up to the mix runs at twice the sample rate.
+// Phase distortion: a cosine read with a phase that runs fast in one part of the period and slowly in the rest. Principle from
+// M. Ishibashi, "Electronic Musical Instrument", US patent 4,658,691 (1987, expired), and V. Lazzarini, J. Timoney,
+// "New Perspectives on Distortion Synthesis for Virtual Analog Oscillators", Computer Music Journal 34(1), 2010.
+// Against aliasing no fast part is shorter than four samples, no pulse shorter than twelve, and the ringing stays below a third of the sample rate.
+// Halfband: Valenzuela and Constantinides, 1983.
+
+// One line at phase p with a phase step of d. shape 0 saw, 1 square, 2 pulse, 3 to 5 a ringing cosine under a window that
+// falls to zero at the end of each period: a ramp, a triangle, a flat half with a ramp. m is the bend, top the highest harmonic.
+line(p, d, shape, m, top) {
+	k = min(max(0.5 * (1 - m), 4 * d), 0.5);
+	h = 2 * p;
+	up = p < k ? 0.5 * p / k : 0.5 + 0.5 * (p - k) / (1 - k);
+	hold = 0.5 * (floor(h) + min(0.5 * fract(h) / k, 1));
+	n = min(max(k, max(6 * d, 0.04)), 0.5);
+	once = min(0.5 * p / n, 1);
+	ring_at = p * min(1 + m * (top - 1), max(1 / (6 * d), 1));
+	c = cos(twopi * (shape == 0 ? up : shape == 1 ? hold : shape == 2 ? once : ring_at));
+	window = shape == 3 ? 1 - p : shape == 4 ? 1 - abs(h - 1) : min(2 - h, 1);
+	// Each shape without its offset, and scaled to about the same loudness.
+	plain = shape == 1 ? -0.8 * c : shape == 2 ? 1 - 2 * n - c : -c;
+	return shape < 3 ? plain : 1.25 * (window * (1 - c) - (shape == 5 ? 0.75 : 0.5));
+}
+allpass(x, a) {
+	History x1(0);
+	History y1(0);
+	y1 = a * (x - y1) + x1;
+	x1 = x;
+	return y1;
+}
+// Two samples at twice the rate become one, 75 dB down above 28 kHz at 48 kHz.
+half(older, newer) {
+	p = allpass(allpass(allpass(newer, 0.066691629671), 0.441964767273), 0.795088603512);
+	q = allpass(allpass(allpass(older, 0.235677024895), 0.634402037785), 0.932599892113);
+	return 0.5 * (p + q);
+}
+// @params
+History pa(0);
+History pb(0);
+History key(60);
+History hard(0);
+History env(0);
+History rising(0);
+History fresh(0);
+History soft(0);
+
+dt = 1000 / samplerate;
+struck = change(strike) != 0;
+down = velocity > 0;
+key = struck ? pitch : key;
+hard = struck ? 1 - touch * 0.01 * (1 - velocity / 127) : hard;
+
+// A silent voice starts both lines at phase 0, so that equal notes sound equal. A ringing one goes on without a click.
+start = struck && env < 0.0001;
+rising = struck ? 1 : env >= 1 || !down ? 0 : rising;
+held = sustain * 0.01;
+env = rising ? min(env + dt / attack, 1) : down ? env + (held - env) * (1 - exp(-3 * dt / decay)) : env * exp(-6.907755 * dt / fall);
+fresh = struck ? 1 : fresh * exp(-3 * dt / decay);
+soft = start ? 0 : soft + (fresh - soft) * (1 - exp(-dt / 0.5));
+m = clamp(smooth(warp, 20) * 0.01 + smooth(sweep, 20) * 0.01 * hard * soft, 0, 1);
+
+wheel = smooth(bend, 5);
+ha = min(mtof(key + wheel), samplerate * 0.2);
+hb = min(mtof(key + wheel + interval + smooth(detune, 20) * 0.01), samplerate * 0.2);
+da = 0.5 * ha / samplerate;
+db = 0.5 * hb / samplerate;
+a1 = start ? 0 : fract(pa + da);
+b1 = start ? 0 : fract(pb + db);
+a2 = fract(a1 + da);
+b2 = fract(b1 + db);
+pa = a2;
+pb = b2;
+top = smooth(peak, 20);
+u1 = line(a1, da, shape_a, m, top);
+u2 = line(a2, da, shape_a, m, top);
+v1 = line(b1, db, shape_b, m, top);
+v2 = line(b2, db, shape_b, m, top);
+
+// Equal power between the lines, and from the lines to their product.
+turn = smooth(balance, 20) * 0.01 * halfpi;
+wet = smooth(ring, 20) * 0.01 * halfpi;
+both = cos(wet);
+times = sin(wet);
+wide = smooth(spread, 20) * 0.01;
+ga = cos(turn) * both;
+gb = sin(turn) * both;
+la = ga * (1 + wide);
+ra = ga * (1 - wide);
+lb = gb * (1 - wide);
+rb = gb * (1 + wide);
+// The envelope comes before the halfband, so that a silent voice has nothing left in its memory.
+gain = 0.115 * env * hard * dbtoa(smooth(level, 20));
+left = half(gain * (la * u1 + lb * v1 + times * u1 * v1), gain * (la * u2 + lb * v2 + times * u2 * v2));
+right = half(gain * (ra * u1 + rb * v1 + times * u1 * v1), gain * (ra * u2 + rb * v2 + times * u2 * v2));
+out1 = nodc(left);
+out2 = nodc(right);
+out3 = env;

@@ -79,6 +79,7 @@ struct Places {
     pre_next: f32,
     pre_fade: f32,
     tilt: [TiltEq; 2],
+    tone: f32,
     low: [Svf; 2],
     dry_env: f32,
     wet_env: f32,
@@ -104,6 +105,7 @@ impl Places {
             pre_next: 0.0,
             pre_fade: 1.0,
             tilt: [TiltEq::new(), TiltEq::new()],
+            tone: f32::NAN,
             low: [Svf::new(), Svf::new()],
             dry_env: 0.0,
             wet_env: 0.0,
@@ -159,6 +161,7 @@ impl Processor for Places {
         self.building = false;
         self.pre.iter_mut().for_each(|d| d.prepare(sr, 260.0));
         self.tilt.iter_mut().for_each(|t| t.prepare(sr));
+        self.tone = f32::NAN;
         self.low.iter_mut().for_each(|f| f.prepare(sr));
         self.reset();
     }
@@ -207,11 +210,10 @@ impl Processor for Places {
             (self.pre_next, self.pre_fade) = (pre, 0.0);
         }
         let fade = 1.0 / (0.02 * self.sr);
-        self.tilt.iter_mut().for_each(|t| t.set(900.0, 9.0 * c.get(TONE)));
         self.low.iter_mut().for_each(|f| f.set(SvfMode::Highpass, c.get(LOWCUT), 0.707, 0.0));
         let goal = self.duck_goal(c.get(DUCK), c.n);
         let glide = (goal - self.duck) / c.n as f32;
-        let (mut mix, mut width) = (c.ramp(MIX), c.ramp(WIDTH));
+        let (mut mix, mut width, mut tone) = (c.ramp(MIX), c.ramp(WIDTH), c.ramp(TONE));
         let slow = time_coef(6.0, self.sr) as f32;
         for (l, r) in l.iter_mut().zip(r) {
             self.pre[0].push(*l);
@@ -231,6 +233,12 @@ impl Processor for Places {
             let y = self.conv.tick([0.8 * x[0] + 0.3 * x[1], 0.8 * x[1] + 0.3 * x[0]]);
             let (m, s) = (0.5 * (y[0] + y[1]), 0.5 * (y[0] - y[1]) * width.tick());
             let w = [m + s, m - s];
+            // The tilt has to glide sample by sample, but only while the knob moves.
+            let t = tone.tick();
+            if t != self.tone {
+                self.tone = t;
+                self.tilt.iter_mut().for_each(|f| f.set(900.0, 9.0 * t));
+            }
             let w = [0, 1].map(|k| self.low[k].tick(self.tilt[k].tick(w[k])));
             self.duck += glide;
             let p = 0.5 * (*l * *l + *r * *r);
@@ -274,14 +282,15 @@ pub static PLUGIN: Plugin = Plugin {
         presets: &[
             Preset { name: "Vocal hall", desc: "Clear concert hall behind a lead voice", values: &[("place_a", 2.0), ("pre_delay", 28.0), ("low_cut", 180.0), ("mix", 0.24), ("duck", 4.0)] },
             Preset { name: "Drums in a wooden room", desc: "Short, dry closeness that glues a kit", values: &[("place_a", 0.0), ("size", 1.15), ("decay", 0.85), ("mix", 0.3), ("low_cut", 60.0)] },
-            Preset { name: "Gated plate snare", desc: "Big plate cut off after a quarter second", values: &[("place_a", 4.0), ("cut_off", 260.0), ("decay", 2.0), ("mix", 0.45), ("low_cut", 150.0), ("tone", 0.15)] },
+            Preset { name: "Gated plate snare", desc: "Big plate cut off after a quarter second", values: &[("place_a", 4.0), ("place_b", 0.0), ("cut_off", 260.0), ("decay", 2.0), ("mix", 0.45), ("low_cut", 150.0), ("tone", 0.15)] },
             Preset { name: "Surf spring", desc: "Drip and boing for guitar and dub stabs", values: &[("place_a", 6.0), ("mix", 0.35), ("low_cut", 120.0), ("size", 0.9)] },
             Preset { name: "Hall of steel", desc: "Halfway between hall and plate, for synths and strings", values: &[("place_a", 2.0), ("place_b", 4.0), ("morph", 0.5), ("decay", 1.3), ("mix", 0.32)] },
-            Preset { name: "Tuned glass", desc: "Any percussion becomes a struck glass instrument", values: &[("place_a", 7.0), ("place_b", 5.0), ("morph", 0.2), ("mix", 0.4), ("low_cut", 200.0)] },
+            Preset { name: "Tuned glass", desc: "Any percussion becomes a struck glass instrument", values: &[("place_a", 7.0), ("place_b", 5.0), ("morph", 0.2), ("mix", 0.32), ("low_cut", 200.0)] },
             Preset { name: "Rain in a cathedral", desc: "Scattered echoes inside a huge, soft space", values: &[("place_a", 8.0), ("place_b", 3.0), ("morph", 0.45), ("mix", 0.45), ("low_cut", 200.0), ("size", 1.3)] },
             Preset { name: "Inhale", desc: "Reversed swell that stops just after each hit", values: &[("place_a", 4.0), ("reverse", 1.0), ("cut_off", 700.0), ("decay", 0.6), ("mix", 0.5), ("low_cut", 150.0)] },
             Preset { name: "Slow bloom pad", desc: "Notes rise a second later and melt into a cathedral", values: &[("place_a", 9.0), ("place_b", 3.0), ("morph", 0.4), ("mix", 0.6), ("tone", -0.2), ("low_cut", 150.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: slot::DUCK, id: "duck", unit: "dB", desc: "How far the reverb is pulled down right now. 0 means it is fully up." },
             MeterSpec { slot: slot::WET, id: "reverb_level", unit: "dB", desc: "RMS level of the reverb before Duck and Mix." },

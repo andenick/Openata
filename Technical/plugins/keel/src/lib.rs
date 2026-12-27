@@ -142,6 +142,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Mono check", desc: "Hear what a phone speaker will play", values: &[("listen", 1.0)] },
             Preset { name: "Headroom", desc: "Pull a hot track down by 12 dB", values: &[("gain", -12.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[MeterSpec { slot: 0, id: "correlation", unit: "", desc: "Stereo correlation, -1 to 1. Below 0 cancels in mono." }],
         sidechain: false,
         new: || Box::new(Keel::default()),

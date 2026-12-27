@@ -60,6 +60,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Bus clean-up", desc: "Mono lows and a little less ring on a drum and bass bus", values: &[("mono_below", 140.0), ("tighten", 0.2)] },
             Preset { name: "Huge and slow", desc: "Heavy sub and harmonics for half-time and dub", values: &[("sub", 0.6), ("sub_below", 45.0), ("harmonics", 0.35), ("mono_below", 150.0), ("output", -3.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             meter!(slot::FIT, "fit", "dB", "Low-end level of kick and bass together against the two apart: +3 adds fully, 0 unrelated, negative cancels. 0 without a sidechain."),
             meter!(slot::BEST_DELAY, "best_delay", "ms", "Delay at which this track and the sidechain add up best."),

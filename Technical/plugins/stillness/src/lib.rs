@@ -56,6 +56,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Just soften", desc: "Takes the edge off a stiff part without an audible tail", values: &[("blur", 0.35), ("low", 60.0), ("drift", 0.1), ("tilt", 0.0), ("mix", 0.6)] },
             Preset { name: "Whispered double", desc: "The part as tuned breath in the background", values: &[("blur", 0.5), ("smear", 0.45), ("low", 500.0), ("tilt", 1.0), ("spread", 1.0), ("mix", 0.35)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             meter!(slot::FROZEN, "frozen", "", "1 while a sound is held by Freeze. 0 with Freeze on means it is still waiting for sound."),
             meter!(slot::SECONDS, "frozen_for", "s", "How long the present freeze has lasted."),

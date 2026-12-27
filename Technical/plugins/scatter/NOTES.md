@@ -43,7 +43,7 @@ At 48 kHz, 120 bpm.
 | Pitch of climbing repeats, 7 semitones each | 1 cent | 0.00 cents |
 | Reverse against a true reversal; Jump against its source | -80 dBFS | -151; -144 dBFS |
 | Energy above 6 kHz at cuts on a 220 Hz sine | -38 dB | -49 dB or lower, Sweep -41 dB; -49 dB while painting steps at random |
-| Load (test build) | 5 % | 3 to 4 %, up to 7 % seen while other builds ran |
+| Load (test build, processor time) | 5 % | 0.7 % |
 
 ## Limits
 

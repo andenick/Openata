@@ -2,7 +2,7 @@ from builder import Choice, Device, Float, Group, Toggle
 
 DEVICE = Device(
     name="Thud M", type="instrument", family="Drum",
-    summary="A kick that stretches into a sliding 808 bass, tuned in Hz. Every hit is identical and Drive keeps its peak, which Live's drum synths leave to you.",
+    summary="A kick that stretches into a sliding 808 bass. Tuned in Hz, every hit identical, and Drive keeps the peak. Live's kick synths play single hits; this one also slides between notes.",
     params=[
         Float("tune", "Tune", "Where the pitch comes to rest: the note of the kick. 41 to 55 Hz suits most club systems. Keys can move it, see Keys.", 25, 130, 49, "Hz", curve=2),
         Float("decay", "Decay", "How long the sound rings after Hold, until it is 60 dB down. Past 1 second it becomes an 808 bass.", 40, 4000, 450, "ms", curve=3),
@@ -18,11 +18,11 @@ DEVICE = Device(
         Float("touch", "Velocity", "How much playing softer lowers the level, the punch and the click. At 0 every hit is equally hard.", 0, 100, 50, "%"),
         Float("glide", "Glide", "Time for the pitch to reach the next note when Slide is on.", 5, 500, 90, "ms", curve=2),
         Toggle("bind", "Slide", "For 808 lines. When on, a new key that overlaps or touches the last note bends the ringing sound to its pitch over the Glide time. The same key always hits again."),
-        Toggle("gate", "Stop on Release", "When on, letting go of the key ends the sound within 40 ms. Leave it off for drum pads.", short="Gate"),
+        Toggle("damp", "Stop on Release", "When on, letting go of the key ends the sound within 40 ms. Leave it off for drum pads.", short="Gate"),
         Choice("keys", "Keys", "Which keys play the Tune pitch. Any C keeps every key within one octave above Tune, C1 and C3 play the whole keyboard in tune from there, Fixed plays Tune on every key.", ("Fixed", "Any C", "C1", "C3"), 1),
     ],
-    groups=[Group("Kick", ["tune", "punch", "hold", "decay", "sweep", "curve"]), Group("Click", ["click", "snap"]), Group("Out", ["drive", "level", "tone"]), Group("Play", ["glide", "touch", "bind", "gate", "keys"])],
+    groups=[Group("Kick", ["tune", "punch", "hold", "decay", "sweep", "curve"]), Group("Click", ["click", "snap"]), Group("Out", ["drive", "level", "tone"]), Group("Play", ["glide", "touch", "bind", "damp", "keys"])],
     macros=["tune", "decay", "punch", "sweep", "click", "drive", "tone", "bind"],
-    banks=[("Shape", ["hold", "curve", "snap", "touch", "level", "keys", "glide", "gate"])],
+    banks=[("Shape", ["hold", "curve", "snap", "touch", "level", "keys", "glide", "damp"])],
     dsp="voice.genexpr", hero="hero.js", hero_size=216, voices=1,
 )

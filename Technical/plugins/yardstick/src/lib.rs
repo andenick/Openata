@@ -63,6 +63,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Compare width", desc: "Hear only the side signal of both", values: &[("channel", 2.0)] },
             Preset { name: "Live sidechain", desc: "Reference track routed to the sidechain, heard live and level matched", values: &[("listen", 2.0), ("capture_from", 1.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             meter!(slot::WORST_DB, "worst_db", "dB", "Largest difference between mix and reference after smoothing, 40 Hz to 16 kHz. Positive: the mix has more."),
             meter!(slot::WORST_HZ, "worst_hz", "Hz", "Where that largest difference is."),

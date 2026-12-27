@@ -9,3 +9,6 @@ description = "The battery every Common Tone plugin must pass, plus helpers for 
 [dependencies]
 ct-core.workspace = true
 ct-ui.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

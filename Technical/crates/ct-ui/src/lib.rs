@@ -3,6 +3,7 @@
 pub mod controls;
 pub mod editor;
 pub mod hero;
+mod movement;
 pub mod raster;
 pub mod theme;
 

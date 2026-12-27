@@ -28,7 +28,7 @@ test('mix 0 and drive 0 are the input, untouched, 7 samples late as reported', (
 test('loudness by ITU-R BS.1770 stays the same, whatever the curve, drive and material', () => {
   const n = 60000, set = { drums: drums(n), noise: M.noise(n, { amp: 0.4 }), bass: M.sine(60, n, { amp: 0.6 }) }; let worst = 0
   for (const [name, x] of Object.entries(set)) for (let character = 0; character < 5; character++) for (const drive of name === 'drums' ? [12, 36] : [36]) {
-    const d = lufs(run({ character, drive, bias: 30, punch: 35 }, x), 24000) - lufs(x, 24000); worst = Math.max(worst, Math.abs(d)); near(d, 0, 2, `${name}, ${CURVES[character]}, drive ${drive}`)
+    const d = lufs(run({ character, drive, bias: 30, punch: 35 }, x), 24000) - lufs(x, 24000); worst = Math.max(worst, Math.abs(d)); near(d, 0, 1.4, `${name}, ${CURVES[character]}, drive ${drive}`)
   }
   console.log(`# largest loudness change ${worst.toFixed(2)} dB`)
 })
@@ -42,6 +42,13 @@ test('each curve makes the harmonics that its formula predicts', () => {
     const focus = c === 1 ? -40 : 0                        // takes back the treble lean that belongs to Tape
     const y = run({ character: c, bias, drive, focus }, M.sine(100, n, { amp })), rel = (z, h) => M.tone(z, 100 * h, { from: 48000 }).amp / M.tone(z, 100, { from: 48000 }).amp
     for (const h of [2, 3, 4, 5]) near(rel(y, h), rel(ideal, h), 0.002, `${CURVES[c]}, bias ${bias}, harmonic ${h}`)
+  }
+})
+test('low notes get the full curve at any drive, with no clean bass slipping past', () => {
+  for (const hz of [40, 60, 200]) for (const drive of [12, 24, 36]) {
+    const n = 96000, x = M.sine(hz, n, { amp: 0.5 }), y = run({ character: 3, drive }, x), ideal = M.sine(hz, n, { amp: (10 ** (drive / 20) - 1) * 0.5 }).map(f[3])
+    const part = (z, h) => M.db(M.tone(z, hz * h, { from: 48000 }).amp / M.tone(z, hz, { from: 48000 }).amp)
+    for (const h of [3, 5]) near(part(y, h), part(ideal, h), 0.3, `${hz} Hz, drive ${drive}, harmonic ${h}, dB`)
   }
 })
 test('bias makes even harmonics, and without it only Tube has them', () => {
@@ -72,10 +79,12 @@ test('aliasing: at least 20 dB below the bare curve, for a 5 kHz tone', () => {
     const x = M.sine(hz, n, { amp: 0.5 }), k = 10 ** (drive / 20) - 1, ours = worst(run({ character: c, drive }, x)), bare = worst(x.map(v => f[c](k * v))); console.log(`# ${CURVES[c]}, drive ${drive}: worst alias ${ours.toFixed(1)} dB, bare curve ${bare.toFixed(1)} dB`); assert.ok(ours < bare - 20)
   }
 })
+/** Largest step in the output when `change` happens at a crest of a 150 Hz tone, where a jump shows most. Counts the very first sample too. */
+const jump = (d, change, ...ins) => { const n = ins[0].length, cut = n / 2 + 80, a = d.process(ins.map(c => c.subarray(0, cut)), cut)[0]; change(); return M.maxStep(M.concat(a, d.process(ins.map(c => c.subarray(cut)), n - cut)[0]), cut) }
 test('changing the curve or any control does not click', () => {
   const x = M.sine(150, 48000, { amp: 0.4 }), calm = Math.max(...CURVES.map((_, character) => M.maxStep(run({ character, drive: 10 }, x), 24000)))
-  for (const [a, b] of [[0, 3], [3, 4], [4, 1], [1, 2]]) { const d = make({ character: a, drive: 10 }); d.process([x, x], 48000); d.set('character', b); assert.ok(M.maxStep(d.process([x, x], 48000)[0]) < calm * 1.3, `${CURVES[a]} to ${CURVES[b]}`) }
-  const d = make({ drive: 10 }); d.process([x, x], 48000); for (const [k, v] of [['bias', 90], ['focus', 80], ['tone', -80], ['punch', 90], ['level', -10], ['dry_wet', 40]]) { d.set(k, v); assert.ok(M.maxStep(d.process([x, x], 48000)[0]) < calm * (k === 'tone' ? 2 : 1.4), k) }
+  for (const [a, b] of [[0, 3], [3, 4], [4, 1], [1, 2]]) { const d = make({ character: a, drive: 10 }), s = jump(d, () => d.set('character', b), x, x); assert.ok(s < calm * 1.3, `${CURVES[a]} to ${CURVES[b]}: ${s}`) }
+  for (const [k, v] of [['drive', 30], ['bias', 90], ['focus', 80], ['tone', -80], ['punch', 90], ['level', -10], ['dry_wet', 40]]) { const d = make({ drive: 10 }), s = jump(d, () => d.set(k, v), x, x), after = Math.max(calm, M.maxStep(run({ drive: 10, [k]: v }, x), 24000)); assert.ok(s < after * (k === 'tone' ? 2 : 1.4), `${k}: ${s / after}`) }
 })
 test('no DC, even fully biased', () => { const x = M.sine(100, 192000, { amp: 0.6 }); for (const character of [0, 2, 3, 4]) near(M.mean(run({ bias: 100, drive: 30, character }, x), 96000), 0, 0.002, CURVES[character]) })
 test('left and right do not leak', () => { const x = M.noise(24000, { amp: 0.4 }); assert.equal(M.peak(make({ drive: 24 }).process([x, S(24000)], 24000)[1]), 0) })

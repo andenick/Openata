@@ -35,7 +35,7 @@ At 48 kHz.
 | Pitch halfway through a linear brake from 1 kHz | 500 Hz | 500 Hz |
 | Energy above 6 kHz at a jump, 220 Hz sine | -50 dB | -54 dB at an auto stop, -64 dB or lower elsewhere, also while switching every control |
 | Low bypass at 200 Hz: 50 Hz kept, 2 kHz slowed | 0.3 dB | -0.03 and -0.01 dB |
-| Load (test build) | 5 % | about 1 % (up to 7 % seen while other builds ran) |
+| Load (test build) | 5 % | 0.8 % processor time |
 
 ## Limits
 

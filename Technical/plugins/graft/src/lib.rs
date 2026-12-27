@@ -12,7 +12,7 @@ pub(crate) const CHORD_NOTES: [&[i32]; 8] = [&[0], &[0, 12], &[0, 7, 12], &[0, 4
 
 params! {
     BANDS = P::int("bands", "Bands", 6, 40, 24).desc("How finely the voice is copied. 8 to 12 sounds like an old robot, 24 and up keeps words clear.");
-    FORMANT = P::lin("formant", "Formant", -12.0, 12.0, 0.0).unit(Unit::Semi).desc("Moves the copied spectrum up or down without changing notes. Left is a giant, right is a child.");
+    FORMANT = P::lin("formant", "Formant", -12.0, 12.0, 0.0).unit(Unit::Semi).smooth(80.0).desc("Moves the copied spectrum up or down without changing notes. Left is a giant, right is a child.");
     ATTACK = P::log("attack", "Attack", 0.5, 200.0, 3.0).unit(Unit::Ms).desc("How fast the sound opens. Short keeps consonants crisp, long turns speech into swells.");
     RELEASE = P::log("release", "Release", 5.0, 4000.0, 45.0).unit(Unit::Ms).desc("How long every band rings on. Short is dry and clear, above 300 ms the words smear into a pad.");
     CARRIER = P::choice("carrier", "Carrier", &["Sidechain", "Follow", "Chord", "Noise", "Itself"], 0).desc("The sound that gets shaped. Sidechain is another track. Follow is a synth that sings the notes it hears. Chord is a synth drone. Noise whispers.");
@@ -48,6 +48,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Cloud of words", desc: "Long release turns talking into a slow pad", values: &[("carrier", 2.0), ("chord", 7.0), ("root", 5.0), ("octave", 2.0), ("attack", 60.0), ("release", 1800.0), ("bands", 32.0), ("detune", 0.8), ("noise", 0.25)] },
             Preset { name: "Smaller me", desc: "The voice shapes itself with raised formants, notes untouched", values: &[("carrier", 4.0), ("formant", 4.0), ("bands", 36.0), ("release", 30.0), ("noise", 0.0), ("contrast", 0.0), ("morph", 1.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "followed_note", unit: "MIDI note", desc: "Note the built-in synth plays in Follow." },
             MeterSpec { slot: 1, id: "carrier_in_use", unit: "0..4", desc: "Carrier in use: 0 sidechain, 1 follow, 2 chord, 3 noise, 4 itself. 1 with Carrier at Sidechain means nothing has arrived there." },

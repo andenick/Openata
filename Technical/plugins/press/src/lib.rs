@@ -114,6 +114,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Only upwards", desc: "Quiet parts rise and peaks stay untouched, good for pads, ambience and piano", values: &[("depth", 0.7), ("up", 0.8), ("down", 0.0), ("time", 2.5), ("high_tame", 0.4)] },
             Preset { name: "Parallel sheen", desc: "A crushed copy tucked under the original for detail and air", values: &[("depth", 0.9), ("up", 0.9), ("down", 0.9), ("high_tame", 0.25), ("high_level", 2.0), ("mix", 0.3)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "low_gain", unit: "dB", desc: "Gain of the low band now. Positive is lifted, negative is held down." },
             MeterSpec { slot: 1, id: "mid_gain", unit: "dB", desc: "Gain of the middle band now." },

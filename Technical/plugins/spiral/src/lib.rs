@@ -255,6 +255,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Bubbling bass", desc: "Fast low swing on eighth notes above an untouched low end", values: &[("motion", 2.0), ("beat", 9.0), ("depth", 0.45), ("stages", 1.0), ("centre", 500.0), ("feedback", 0.6), ("spread", 0.0), ("keep_below", 130.0)] },
             Preset { name: "Just a breath", desc: "Barely noticeable movement for vocals and mix buses", values: &[("motion", 2.0), ("rate", 0.09), ("depth", 0.35), ("stages", 1.0), ("centre", 1500.0), ("feedback", -0.2), ("spread", 0.4), ("mix", 0.2)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 4, id: "notch", unit: "Hz", desc: "Frequency of the first notch on the left when climbing, or the corner all stages share when swinging." },
             MeterSpec { slot: 1, id: "lift", unit: "octaves", desc: "How far the envelope follower moves the notches right now." },

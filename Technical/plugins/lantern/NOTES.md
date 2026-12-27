@@ -24,13 +24,13 @@ A shimmer reverb: the tail is raised in pitch and sent round again, so light cli
 |---|---|---|
 | Tuning of all seven intervals from 440 Hz | 2 cents | under 0.01 cent |
 | Original pitch left in the raised sound | -40 dB | below -109 dB |
-| Octaves 2 and 3 against octave 1 at Climb 60 % | falling | -19, -32 dB |
-| Same at Climb 100 % | slower | -10, -11 dB |
+| Octaves 2 and 3 against octave 1 at Climb 60 % | falling | -20, -34 dB |
+| Same at Climb 100 % | slower | -14, -13 dB |
 | Echo density of the plain tail at 20, 30, 60 ms (1 = noise) | 0.8 at 60 ms | 0.78, 0.96, 1.03 |
 | Spread of spectral bins, Motion 0 | under 8 dB (noise 5.6) | 5.97 dB |
 | RT60 against Decay at 0.5, 1, 2 kHz, 44.1 to 96 kHz | 8 % | within 2.4 % |
-| Reverb against a steady chord, over all settings tried | -9 to +4 dB | -3.1 to +2.5 dB |
-| Everything at full, five interval pairs | under 3 dBFS, dies | -2.0 dBFS, under -53 dBFS after 12 s |
+| Reverb against a steady chord, over all settings tried | -9 to +4 dB | -2.9 to +2.4 dB |
+| Everything at full, three interval settings | under 3 dBFS, dies | -3.1 dBFS, under -53 dBFS after 12 s |
 | First 60 ms of a note with 800 ms swell | -18 dB | -43 dB (-7 without) |
 | Notes every 250 ms through a 2 s swell | -9 dB | 0.0 dB |
 | Hold, 2 s to 8 s | 1 dB | -0.3 dB |

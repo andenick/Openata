@@ -1,6 +1,6 @@
 use crate::dsp::{HI, LO, MOST};
 use crate::*;
-use ct_ui::{Align2, Hero, Rect, pos2, vec2};
+use ct_ui::{Align2, Hero, Rect, pos2};
 
 /// Two spectra come in from above and below, band by band, and are woven into the one between.
 pub fn hero(h: &mut Hero) {
@@ -18,7 +18,7 @@ pub fn hero(h: &mut Hero) {
     let (top, bottom) = (field.top() + lane, field.bottom() - lane);
     let mid = field.center().y;
     let half = 30.0;
-    let size = |db: f32| ((db + 78.0) / 72.0).clamp(0.0, 1.0);
+    let size = |db: f32| ((db + 68.0) / 58.0).clamp(0.0, 1.0);
     let read = |h: &Hero, c: usize, k: usize| size(h.sh.viz.curve(c, k).min(0.0) + if h.sh.viz.curve(c, k) == 0.0 { -120.0 } else { 0.0 });
 
     for k in 0..n {
@@ -81,5 +81,7 @@ pub fn hero(h: &mut Hero) {
         h.title(pos2(left, y), Align2::LEFT_CENTER, title);
         h.note(pos2(left, y + 17.0), Align2::LEFT_CENTER, note);
     }
-    let _ = vec2(0.0, 0.0);
+    if choice == 0 && !fed {
+        h.note(pos2(left, bottom + 42.0), Align2::LEFT_CENTER, "No sidechain yet");
+    }
 }

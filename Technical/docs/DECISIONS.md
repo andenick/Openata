@@ -43,6 +43,19 @@ Every choice that a reasonable person might have made differently, with the reas
 | Agents try settings offline on recorded audio, level-matched, before changing the live sound | An agent cannot hear; numbers for each candidate replace guessing, and louder is not mistaken for better | The recording is up to the last few seconds only |
 | Every agent change is one undo step and is shown on the knobs for four seconds | The musician stays in charge | |
 
+## Movement, touch and camera
+
+| Decision | Why | Cost or alternative |
+|---|---|---|
+| Automation is built into the shared engine: three LFOs, a step row, a recorded knob move, loudness, touch and camera, with sixteen routes | Every plugin gets the same tools at once, learned once | Movement settings are not host parameters, because Live hides devices with more than 64. They are saved in the session, in presets and in undo |
+| A mover adds to the knob; the knob and the host's automation stay where they are | Live's automation and ours can work together, and switching movement off restores the sound exactly | The host does not show the moving value; the ring on the knob does |
+| Recording a move works by watching the parameter, not the mouse | It also records Push encoders and host automation | One recorded move at a time per plugin |
+| The camera runs in its own program and passes numbers through a small shared file | A plugin asking for the camera inside Live would need Live's own camera permission and could take Live down with it. No picture leaves that program | A second program to start |
+| Written from scratch, with Google's published hand models. The two closest public projects were not used: LOWK Hand Chords allows no commercial use, jweb-hands-landmarker is GPL | This suite is free to use for anything | More work |
+| Every instrument has the same Touch group: Press to, Press depth, Slide to, Slide depth | The main player uses Push pads. The same four knobs are in the same place everywhere | Four of the 64 parameters |
+| "Like the OP-X" was read both ways: as the OB-style analogue synth (Vesper) and as a pocket synth with a sequencer (Satchel) | The name fits SonicProjects' OP-X and teenage engineering's OP series | Neither claims to imitate the product |
+| Large preset collections live in `presets.json` beside each plugin, in groups, and are built into the plugin | Sound designers can work without touching code | A new collection needs a new build |
+
 ## Testing
 
 | Decision | Why | Cost or alternative |

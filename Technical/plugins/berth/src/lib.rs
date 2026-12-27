@@ -191,6 +191,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Vocoder shadow", desc: "Carves the sidechain's exact shape out of the sound, as an effect", values: &[("depth", 24.0), ("precision", 1.0), ("attack", 1.0), ("release", 40.0), ("threshold", -40.0)] },
             Preset { name: "Sides make way", desc: "Only the sides step back, so the centre stays solid", values: &[("depth", 8.0), ("mid_side", 1.0), ("low", 300.0), ("release", 250.0)] },
         ],
+        bank: include_str!("../presets.json"),
         meters: &[
             MeterSpec { slot: 0, id: "cut", unit: "dB", desc: "Largest reduction at any frequency right now." },
             MeterSpec { slot: 1, id: "cut_at", unit: "Hz", desc: "Frequency of that reduction, 0 if there is none." },

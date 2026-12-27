@@ -31,7 +31,7 @@ function draw(w, h) {
   label("Thud M", 12, 24, 18);
   label(P.tune.toFixed(1) + " Hz", w - 12, 24, 18, 1);
   label(noteName(P.tune), w - 12, 38, 10, 1, 0.85);
-  var marks = [10, 50, 100, 250, 500, 1000, 2000], end = 0;
+  var marks = [10, 50, 100, 250, 500, 1000, 2000], end = 20;
   for (i = 0; i < marks.length; i++) {
     ms = x(marks[i]);
     if (marks[i] > total * 0.92 || ms < end + 22) continue;
