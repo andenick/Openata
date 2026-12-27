@@ -148,3 +148,25 @@ fn spectral_survives_torture() {
     }
     torture("freeze", 6.0, || { let mut f = SpectralFreeze::new(1); f.set_frozen(true); f.set_drift(1.0); f }, |s, x| s.tick(x));
 }
+
+#[test]
+fn phase_vocoder_keeps_chords_balanced() {
+    let sr = 48000.0;
+    let notes = [220.0, 277.18, 329.63, 440.0, 1046.5, 3520.0];
+    let x: Vec<f32> = (0..96000)
+        .map(|i| notes.iter().map(|f| 0.1 * (std::f64::consts::TAU * f * i as f64 / sr as f64).sin() as f32).sum())
+        .collect();
+    let mut p = PhaseVocoder::<1>::new();
+    p.prepare(sr, 4096);
+    p.set_ratio(1.334_84);
+    let y: Vec<f32> = x.iter().map(|&v| p.tick(v)).collect();
+    let y = &y[96000 - 65536..];
+    let mut worst = 0.0f64;
+    for f in notes {
+        let want = f as f32 * 1.334_84;
+        worst = worst.max(db(goertzel(y, want, sr) as f64 / 0.1).abs());
+        assert!(cents(partial_hz(y, want, 0.3, sr), want).abs() < 1.0);
+    }
+    show("phase vocoder partial level error in a chord", worst, "< 1 dB");
+    assert!(worst < 1.0);
+}

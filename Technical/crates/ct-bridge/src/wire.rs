@@ -112,6 +112,15 @@ impl Line {
         }
         let mut buf = [0u8; 16 * 1024];
         while self.unread.len() <= max_line {
+            #[cfg(windows)]
+            match waiting(&self.stream) {
+                Ok(0) => break,
+                Ok(_) => {}
+                Err(_) => {
+                    self.closed = true;
+                    break;
+                }
+            }
             match self.stream.read(&mut buf) {
                 Ok(0) => {
                     self.closed = true;
@@ -141,5 +150,29 @@ impl Line {
             None if self.unread.len() <= max_line => Ok(None),
             _ => Err(io::Error::new(ErrorKind::InvalidData, "line too long")),
         }
+    }
+}
+
+/// Bytes ready to be read. An empty pipe in non-blocking mode answers "no data", which
+/// `interprocess` 2.4 cannot tell from the end of the stream, so ask before reading.
+#[cfg(windows)]
+fn waiting(s: &Stream) -> io::Result<u32> {
+    use std::os::windows::io::{AsHandle, AsRawHandle};
+    let Stream::NamedPipe(s) = s;
+    let mut n = 0;
+    let none = std::ptr::null_mut();
+    // SAFETY: the handle is open for as long as `s` is borrowed, and only `n` is written to.
+    let ok = unsafe { windows_sys::Win32::System::Pipes::PeekNamedPipe(s.inner().as_handle().as_raw_handle(), none, 0, none.cast(), &mut n, none.cast()) };
+    if ok == 0 { Err(io::Error::last_os_error()) } else { Ok(n) }
+}
+
+/// `interprocess` hands unflushed pipes to a thread of its own that never ends. Inside a plugin
+/// that thread would outlive the library and crash the host. Nothing worth waiting for is ever
+/// left in a pipe we close.
+#[cfg(windows)]
+impl Drop for Line {
+    fn drop(&mut self) {
+        let Stream::NamedPipe(s) = &self.stream;
+        s.inner().assume_flushed();
     }
 }

@@ -106,13 +106,13 @@
 						100
 					],
 					"border": 0,
-					"filename": "ct-pocket-display-714e64ca.js",
+					"filename": "ct-pocket-display-49e298b8.js",
 					"ignoreclick": 1,
 					"parameter_enable": 0,
 					"varname": "display",
 					"embed": 0,
 					"textfile": {
-						"filename": "ct-pocket-display-714e64ca.js",
+						"filename": "ct-pocket-display-49e298b8.js",
 						"flags": 0,
 						"embed": 0,
 						"autowatch": 1
@@ -296,6 +296,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -328,6 +329,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -360,6 +362,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -392,6 +395,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -424,6 +428,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -456,6 +461,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -489,6 +495,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -522,6 +529,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -555,6 +563,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -639,9 +648,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					]
 				}
@@ -758,9 +767,9 @@
 						1.0
 					],
 					"hltcolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"tricolor": [
@@ -873,7 +882,7 @@
 						0.101961,
 						1.0
 					],
-					"appearance": 2,
+					"appearance": 3,
 					"activebgcolor": [
 						0.956863,
 						0.968627,
@@ -881,9 +890,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					]
 				}
@@ -998,9 +1007,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					]
 				}
@@ -1115,9 +1124,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					]
 				}
@@ -1232,9 +1241,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -1350,9 +1359,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -1460,7 +1469,7 @@
 						0.101961,
 						1.0
 					],
-					"appearance": 2,
+					"appearance": 3,
 					"activebgcolor": [
 						0.956863,
 						0.968627,
@@ -1468,9 +1477,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -1586,9 +1595,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -1708,9 +1717,9 @@
 						1.0
 					],
 					"activebgoncolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"textoncolor": [

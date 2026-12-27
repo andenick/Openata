@@ -37,3 +37,8 @@ pub mod util;
 
 /// Complex sample type used by the spectral modules (re-exported from `realfft`).
 pub use realfft::num_complex::Complex;
+
+/// Compiles and runs the examples of the cheat-sheet.
+#[cfg(doctest)]
+#[doc = include_str!("../API.md")]
+struct ApiExamples;

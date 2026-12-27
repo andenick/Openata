@@ -60,6 +60,7 @@ export class Patch {
       case 'pack': { const v = [...args]; n.in = (a, i) => { a.forEach((x, k) => { v[i + k] = x }); if (i === 0) out(0, ...v) }; break }
       case 'unpack': n.in = a => { for (let i = args.length - 1; i >= 0; i--) if (i in a) out(i, a[i]) }; break
       case 'sel': n.in = ([v]) => v === args[0] ? out(0, 'bang') : out(1, v); break
+      case 'route': n.in = a => a[0] === args[0] ? out(0, ...a.slice(1)) : out(1, ...a); break
       case 'counter': { let c = args[0] - 1; n.in = () => { c = c >= args[1] ? args[0] : c + 1; out(0, c) }; break }
       case '>': n.in = ([v]) => out(0, +(v > args[0])); break
       case '/': n.in = ([v]) => out(0, v / args[0]); break
@@ -72,14 +73,14 @@ export class Patch {
         const file = this.files[args[0]] ?? fail(`file ${args[0]} is not frozen in the device`)
         n.voices = Array.from({ length: args[1] }, (_, i) => new Patch({ doc: JSON.parse(file), files: {} }, { sr: this.sr, seed: i + 1, clock, load: false, voice: i + 1 }))
         let target = null, turn = 0; const say = (v, port, a) => { const e = v.find('in').find(x => x.box.text === `in ${port}`); v.emit(e, 0, a) }
-        n.in = (a, i) => {
+        n.in = a => {
           if (a[0] === 'target') target = a[1]
           else if (a[0] === 'midinote') {
             const [, pitch, vel] = a; let v
             if (vel > 0) { v = n.voices.find(x => !x.active) ?? n.voices[turn++ % n.voices.length]; v.held = pitch } else { v = n.voices.find(x => x.held === pitch); if (!v) return; v.held = null }
             say(v, 1, [pitch, vel])
-          } else if (target === 0) for (const v of n.voices) say(v, i + 1, a)
-          else fail('poly~ got a parameter before "target 0", so only one voice would hear it')
+          } else if (target === 0) for (const v of n.voices) say(v, 1, a)
+          else fail('poly~ got a parameter without "target 0", so only one voice would hear it')
         }
         this.poly = n; break
       }

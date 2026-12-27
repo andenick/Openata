@@ -226,3 +226,20 @@ fn lfo_rate_shapes_and_sync() {
     l.sync_to_beats(1.125, 11);
     assert!((l.peek(0.0) + 0.5).abs() < 1e-6);
 }
+
+#[test]
+fn poly_blep_is_the_cheap_option() {
+    let (sr, f) = (48000.0, 1013.1);
+    let mut p = Phasor::new();
+    p.prepare(sr);
+    p.set_freq(f);
+    let x: Vec<f32> = (0..N)
+        .map(|_| {
+            let t = p.tick();
+            2.0 * t - 1.0 - poly_blep(t, f / sr)
+        })
+        .collect();
+    let a = alias_floor_db(&x, f, sr, 20000.0);
+    show("two-point polyBLEP saw alias, 1013 Hz", a as f64, "about -40 dB");
+    assert!((-45.0..-37.0).contains(&a));
+}

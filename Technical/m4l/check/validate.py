@@ -8,7 +8,6 @@ from builder import container, theme
 
 HERE = Path(__file__).parent
 ROOT_KEYS = "fileversion appversion classnamespace rect openrect openinpresentation boxes lines parameters project latency minimum_live_version".split()
-MIDI_PARSE = ["", "", "", "int", "int", "", "int", ""]
 # object: (inlets, outlets). None means "depends on the arguments", see ports().
 PORTS = {
     "comment": (1, 0), "panel": (1, 0), "live.comment": (1, 0), "live.dial": (1, 2), "live.numbox": (1, 2), "live.menu": (1, 3), "live.tab": (1, 3), "live.text": (1, 2), "message": (2, 1),
@@ -20,7 +19,7 @@ PORTS = {
 
 def ports(name, args):
     n = len(args)
-    return {"t": (1, n), "pipe": (n, n - 1), "pack": (n, 1), "unpack": (1, n), "sel": (2 if n == 1 else 1, n + 1)}.get(name) or PORTS.get(name)
+    return {"t": (1, n), "pipe": (max(n, 2), max(n - 1, 1)), "pack": (n, 1), "unpack": (1, n), "sel": (n + 1, n + 1), "route": (n + 1, n + 1)}.get(name) or PORTS.get(name)
 
 
 def walk(patcher, where, bad, seen, files):
@@ -56,7 +55,7 @@ def walk(patcher, where, bad, seen, files):
         elif name == "poly~":
             if args[0] not in files:
                 bad.append(f"{where}: {args[0]} is not inside the device")
-            want = (2, 2)
+            want = (1, 2)
         if want is None:
             bad.append(f"{where}: unknown object '{name}'. Add its ports to check/validate.py after checking them in a real device")
         elif want != have:

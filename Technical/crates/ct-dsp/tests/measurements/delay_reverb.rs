@@ -101,6 +101,10 @@ fn fdn_rt60_is_accurate() {
             f.set_decay(d);
             f.set_size(0.6);
         });
+        // Scooped: mids shortest.
+        let scoop = Decay { low_s: 3.0, mid_s: 1.0, high_s: 2.0, low_hz: 200.0, high_hz: 5000.0 };
+        let ir2 = fdn_ir::<16>(sr, 5.0, |f| f.set_decay(scoop));
+        assert!((rt60_band(&ir2, sr, 1000.0) - 1.0).abs() < 0.15, "{}", rt60_band(&ir2, sr, 1000.0));
         for (band, want) in [(40.0, 3.0), (900.0, 2.0), (16000.0, 0.8)] {
             let got = rt60_band(&ir, sr, band);
             show(&format!("FDN16 RT60 at {band} Hz, {sr}, set {want} s"), got as f64, "±12 %");
@@ -208,4 +212,28 @@ fn delays_and_reverbs_survive_torture() {
     // Unprepared types must not panic.
     let _ = (Fdn8::new().tick(1.0, 1.0), Plate::new().tick(1.0, 1.0), EarlyReflections::new().tick(1.0));
     let _ = (ModDelay::new(1).tick(1.0), MultiTap::new().tick(1.0), Diffuser::new().tick(1.0));
+}
+
+#[test]
+fn reverb_parameters_can_move_while_sounding() {
+    let sr = 48000.0;
+    let mut r = ct_dsp::util::Rng::new(1);
+    let mut f = Fdn8::new();
+    f.prepare(sr, 80.0);
+    let mut m = MultiTap::new();
+    m.prepare(sr, 200.0);
+    for i in 0..480_000 {
+        if i % 512 == 0 {
+            f.set_size(r.uniform());
+            f.set_decay(Decay { low_s: 20.0 * r.uniform(), mid_s: 20.0 * r.uniform(), high_s: 20.0 * r.uniform(), low_hz: 200.0, high_hz: 5000.0 });
+            m.set_taps(&[Tap { time_ms: 200.0 * r.uniform(), gain: 1.0, pan: r.bipolar() }][..(i / 512) % 2]);
+        }
+        let x = 0.3 * r.bipolar();
+        let (y, z) = (f.tick(x, x), m.tick(x));
+        assert!(y.0.abs() < 20.0 && z.0.abs() < 1.0, "{y:?} {z:?}");
+    }
+    // A finished tail is exactly silent, so nothing burns CPU on denormals.
+    f.set_decay(Decay::flat(0.2));
+    let last = (0..480_000).map(|_| f.tick(0.0, 0.0).0).last().unwrap();
+    assert_eq!(last, 0.0);
 }

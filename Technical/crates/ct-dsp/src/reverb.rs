@@ -17,29 +17,33 @@ fn next_prime(n: usize) -> usize {
     }
 }
 
-/// First-order shelf `H(s) = (1 + √a·s)/(1 + s/√a)`: 1 at DC, `a` at high frequencies.
-/// Its dB curve scales almost linearly with the dB gain, which keeps decay consistent between
+/// First-order shelf with gain `low` at DC and `high` at high frequencies:
+/// `H(s) = low·(1 + √a·s)/(1 + s/√a)`, `a = high/low`.
+/// Its dB curve scales almost linearly with the dB gains, which keeps decay consistent between
 /// delay lines of different length.
 #[derive(Clone, Copy, Debug, Default)]
 struct Shelf {
     pole: f64,
+    low: f64,
     high: f64,
     s: f64,
 }
 
 impl Shelf {
-    fn set(&mut self, freq: f32, gain_db: f64, sr: f32) {
-        let a = (gain_db / 20.0 * LN_10).exp();
-        let g = (PI * (freq as f64 / sr as f64).clamp(1e-5, 0.49)).tan() * a.sqrt();
+    fn set(&mut self, freq: f32, low_db: f64, high_db: f64, sr: f32) {
+        let lin = |db: f64| (db / 20.0 * LN_10).exp();
+        let g = (PI * (freq as f64 / sr as f64).clamp(1e-5, 0.49)).tan();
+        let g = g * lin(0.5 * (high_db - low_db));
         self.pole = g / (1.0 + g);
-        self.high = a;
+        self.low = lin(low_db);
+        self.high = lin(high_db);
     }
     #[inline]
     fn tick(&mut self, x: f64) -> f64 {
         let v = (x - self.s) * self.pole;
         let lp = v + self.s;
         self.s = flush(lp + v);
-        lp + self.high * (x - lp)
+        self.low * lp + self.high * (x - lp)
     }
 }
 
@@ -66,7 +70,6 @@ pub struct Fdn<const N: usize> {
     len: [f32; N],
     goal: [f32; N],
     slew: f32,
-    loss: [f64; N],
     low: [Shelf; N],
     high: [Shelf; N],
     lfo: [Lfo; N],
@@ -114,7 +117,6 @@ impl<const N: usize> Fdn<N> {
             len: [1.0; N],
             goal: [1.0; N],
             slew: 1.0,
-            loss: [0.0; N],
             low: [Shelf::default(); N],
             high: [Shelf::default(); N],
             lfo: std::array::from_fn(|i| Lfo::new(i as u64)),
@@ -164,12 +166,18 @@ impl<const N: usize> Fdn<N> {
     pub fn set_decay(&mut self, decay: Decay) {
         self.decay = decay;
         for i in 0..N {
-            // dB lost per pass for a given RT60.
+            // dB lost per pass for a given RT60. Neighbouring bands are kept within 24 dB, so that
+            // the filters stay calm when settings jump.
             let db = |t: f32| -60.0 * self.goal[i] as f64 / (t.max(0.05) as f64 * self.sr as f64);
-            let (lo, mid, hi) = (db(decay.low_s), db(decay.mid_s), db(decay.high_s));
-            self.loss[i] = (lo / 20.0 * LN_10).exp();
-            self.low[i].set(decay.low_hz, mid - lo, self.sr);
-            self.high[i].set(decay.high_hz, hi - mid, self.sr);
+            let mid = db(decay.mid_s);
+            let lo = db(decay.low_s).clamp(mid - 24.0, mid + 24.0);
+            let hi = db(decay.high_s).clamp(mid - 24.0, mid + 24.0);
+            // Share the loss so that neither filter amplifies, except when lows and highs both
+            // outlast the mids, which two shelves cannot do otherwise.
+            let part = mid.max(hi);
+            let rest = mid - part;
+            self.low[i].set(decay.low_hz, lo - rest, part, self.sr);
+            self.high[i].set(decay.high_hz, rest, hi - part, self.sr);
         }
     }
     /// Chooses the mixing matrix.
@@ -207,7 +215,7 @@ impl<const N: usize> Fdn<N> {
             v[i] = if self.freeze {
                 y
             } else {
-                let y = self.low[i].tick(y * self.loss[i]);
+                let y = self.low[i].tick(y);
                 self.high[i].tick(y)
             };
         }

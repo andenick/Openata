@@ -1,0 +1,124 @@
+"""Builder, container and validator tests. Run: python3 -m unittest discover -s tests"""
+import copy
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from builder import Device, Float, Group, Toggle, container, load, slugs, theme  # noqa: E402
+from builder.device import DEVICES  # noqa: E402
+from check import validate  # noqa: E402
+
+FIX = HERE / "fixtures"
+
+
+class Container(unittest.TestCase):
+    def test_bytes_follow_the_documented_layout(self):
+        b = container.pack(b"aaaa", "X", {"a": 1})
+        self.assertEqual(b[:32], b"ampf\4\0\0\0aaaameta\4\0\0\0\0\0\0\0ptch" + (len(b) - 32).to_bytes(4, "little"))
+        self.assertTrue(b.endswith(b"\n\0"))
+        b = container.pack(b"natt", "X", {"a": 1}, [("f.js", b"TEXT", b"hello")])
+        self.assertEqual(b[20:24] + b[32:48], b"\7\0\0\0mx@c" + (16).to_bytes(4, "big") + bytes(4) + b[44:48])
+        u = container.unpack(b)
+        self.assertEqual([(f["name"], f["type"], f["flag"]) for f in u["files"]], [("X.amxd", b"JSON", 0x11), ("f.js", b"TEXT", 0)])
+        self.assertEqual(u["files"][1]["data"], b"hello")
+
+    def test_broken_files_are_refused(self):
+        b = container.pack(b"aaaa", "X", {"a": 1}, [("f.js", b"TEXT", b"hello")])
+        for broken in (b[:-3], b"RIFF" + b[4:], b[:28] + b"\xff\xff\0\0" + b[32:]):
+            self.assertRaises((ValueError, KeyError), container.unpack, broken)
+
+
+class Identity(unittest.TestCase):
+    def test_colours_come_from_the_plugins_theme(self):
+        self.assertEqual(len(theme.FAMILIES), 10)
+        for h in [*theme.FAMILIES.values(), theme.INK, theme.PAPER, theme.GROUND, theme.LINE, theme.MUTED]:
+            self.assertRegex(h, r"^#[0-9A-F]{6}$")
+
+    def test_text_is_readable_on_every_field(self):
+        for f in theme.FAMILIES:
+            self.assertGreaterEqual(theme.contrast(theme.INK, theme.field(f)["field"]), 6)
+        self.assertGreaterEqual(theme.contrast(theme.MUTED, theme.GROUND), 4.5)
+
+
+def small(**k):
+    base = dict(name="Tiny", type="audio_effect", family="Tone", summary="A test.", params=[Float("cut", "Cut", "Where the filter turns.", 20, 2000, 100, "Hz")], groups=[Group("One", ["cut"])], macros=["cut"], dsp="d.genexpr")
+    d = Device(**{**base, **k})
+    d.folder = Path(tempfile.mkdtemp())
+    (d.folder / "d.genexpr").write_text("out1 = lowpass(in1, cut);\nout2 = lowpass(in2, cut);\n")
+    return d
+
+
+class Definitions(unittest.TestCase):
+    def test_mistakes_are_named(self):
+        hint = "A long enough hint."
+        for change, words in [
+            (dict(params=[Float("cut", "Cut", "short", 0, 1, 0)]), "full sentence"), (dict(params=[Float("cut", "Cut", hint, 0, 1, 5)]), "outside"), (dict(params=[Float("Cut", "Cut", hint, 0, 1, 0)], groups=[Group("G", ["Cut"])], macros=["Cut"]), "lower_case"),
+            (dict(groups=[]), "groups must place"), (dict(macros=[]), "macros"), (dict(family="Blue"), "family"), (dict(params=[Float("cut", "Cut", hint, 0, 1, 0, short="Much too long")]), "9 characters"), (dict(tempo=True, dsp=""), "tempo"),
+        ]:
+            self.assertRaisesRegex(ValueError, words, small, **change)
+        self.assertRaisesRegex(ValueError, "not used", lambda: small(params=[Float("cut", "Cut", hint, 0, 1, 0), Toggle("idle", "Idle", hint)], groups=[Group("G", ["cut", "idle"])], macros=["cut", "idle"]).build())
+
+    def test_only_used_library_functions_are_copied(self):
+        code = small().genexpr()
+        self.assertIn("lowpass(x, hz) {", code)
+        self.assertNotIn("svf(", code)
+        self.assertIn("Param cut(100, min=20, max=2000);", code)
+
+    def test_names_carry_units_and_hints_carry_ranges(self):
+        p = small().params[0]
+        self.assertEqual((p.long, p.info), ("Cut Hz", "Where the filter turns. Range 20 to 2000 Hz, default 100 Hz."))
+
+
+class Validator(unittest.TestCase):
+    """Every kind of damage must be found, or the validator proves nothing."""
+
+    def damage(self, change, words, slug="ebb", folder=DEVICES, code=None):
+        d = load(slug, folder)
+        u = container.unpack(d.build()[1])
+        doc = copy.deepcopy(u["doc"])
+        change(doc["patcher"])
+        bad, _ = validate(container.pack(u["kind"], d.name, doc, [(f["name"], f["type"], f["data"] if code is None else code) for f in u["files"][1:]]), d.type, d.name)
+        self.assertTrue(any(re.search(words, b) for b in bad), f"{words} not in {bad}")
+
+    def test_damage(self):
+        box = lambda p, v: next(b["box"] for b in p["boxes"] if b["box"].get("varname") == v)
+        val = lambda p, v: box(p, v)["saved_attribute_attributes"]["valueof"]
+        gen = lambda p: next(b["box"] for b in box(p, "dsp")["patcher"]["boxes"] if b["box"]["maxclass"] == "codebox")
+        for change, words in [
+            (lambda p: p["lines"][0]["patchline"]["source"].__setitem__(0, "obj-999"), "missing box"), (lambda p: p["lines"][0]["patchline"]["destination"].__setitem__(1, 9), "out of range"),
+            (lambda p: p["boxes"][3]["box"].__setitem__("id", "obj-1"), "used twice"), (lambda p: val(p, "drive").__setitem__("parameter_longname", "Wobble %"), "used twice"),
+            (lambda p: p["parameters"]["parameterbanks"]["0"]["parameters"].__setitem__(0, "Nothing"), "not a parameter"), (lambda p: box(p, "drive").__setitem__("presentation_rect", [10, 150, 46, 48]), "leaves"),
+            (lambda p: box(p, "drive").__setitem__("presentation_rect", box(p, "low_cut")["presentation_rect"]), "overlaps"), (lambda p: box(p, "drive").pop("annotation"), "no info text"),
+            (lambda p: gen(p).__setitem__("code", gen(p)["code"] + "\nout1 = nope(1);"), "unknown function"), (lambda p: gen(p).__setitem__("code", gen(p)["code"].replace("out4 =", "out5 =")), "code uses"),
+            (lambda p: p["project"].__setitem__("amxdtype", 0), "amxdtype"), (lambda p: p.pop("parameters"), "root key"), (lambda p: p["boxes"][1]["box"].__setitem__("text", "node.script x"), "unknown object"),
+            (lambda p: val(p, "sync")["parameter_enum"].pop(), "items but maximum"), (lambda p: box(p, "display").__setitem__("filename", "gone.js"), "not inside"),
+            (lambda p: p.__setitem__("description", "/Users/nick/x"), "absolute path"), (lambda p: box(p, "dsp").__setitem__("numoutlets", 2), "inlets and outlets"),
+        ]:
+            with self.subTest(words):
+                self.damage(change, words)
+        self.damage(lambda p: None, "Function statements", code=b"inlets = 1; outlets = 0; function (")
+        self.damage(lambda p: None, "Math.random", code=b"inlets = 1; outlets = 0; var a = Math.random();")
+        self.damage(lambda p: None, "newer than the js engine", "late", FIX, b"inlets = 1; outlets = 2; const a = 1;")
+
+
+class Paths(unittest.TestCase):
+    def test_every_device_type_builds_validates_and_runs(self):
+        """Fixtures cover the instrument, the MIDI effect and the js engine, which no reference device uses."""
+        with tempfile.TemporaryDirectory() as tmp:
+            r = subprocess.run([sys.executable, HERE.parent / "build.py", "--from", FIX, "--out", tmp], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            names = [e["slug"] for e in json.loads((Path(tmp) / "index.json").read_text())["devices"]]
+            self.assertEqual(names, slugs(FIX))
+            r = subprocess.run(["node", "--test", FIX / "fixtures.test.mjs"], env=dict(os.environ, CT_M4L_OUT=tmp), capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout[-3000:])
+
+
+if __name__ == "__main__":
+    unittest.main()

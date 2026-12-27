@@ -170,3 +170,15 @@ fn pitch_and_grain_survive_torture() {
     }
     let _ = GrainEngine::new(1).tick(1.0, 1.0);
 }
+
+#[test]
+fn zero_shift_is_flat() {
+    for sr in RATES {
+        let mut s = FreqShifter::new();
+        s.prepare(sr);
+        let ir: Vec<f32> = impulse(sr as usize * 2).iter().map(|&x| s.tick(x).0).collect();
+        for f in [20.0, 100.0, 1000.0, 10000.0, 20000.0] {
+            assert!(db(response(&ir, f, sr).norm()).abs() < 0.05);
+        }
+    }
+}

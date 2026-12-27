@@ -319,27 +319,31 @@ class Patch:
         d, parse = self.d, self.midi_in()
         voice = self.freeze("voice", ".maxpat", json.dumps(self.voice(), indent="\t", ensure_ascii=False), b"JSON")
         note = self.add("prepend midinote", 20, 475)
-        self.dsp = self.add(f"poly~ {voice} {d.voices} @steal 1", 20, 540, 2, 2, ["signal"] * 2)
+        self.dsp = self.add(f"poly~ {voice} {d.voices} @steal 1", 20, 540, 1, 2, ["signal"] * 2)
         out = self.add("plugout~", 20, 640, 2, 2, ["signal"] * 2)
         self.chain(parse, note, self.dsp)
         self.line(self.dsp, 0, out, 0)
         self.line(self.dsp, 1, out, 1)
-        self.line(self.device, 0, self.add("target 0", 300, 475, 2, 1, maxclass="message"))      # parameters go to every voice
-        self.line(self.boxes[-1]["box"]["id"], 0, self.dsp)
         if d.in_dsp("bend"):
-            expr, pre = self.add("expr ($f1 - 64.) / 32.", 200, 475), self.add("prepend bend", 200, 505)
+            expr = self.add("expr ($f1 - 64.) / 32.", 200, 475)
             self.line(parse, 5, expr)
-            self.chain(expr, pre)
-            self.line(pre, 0, self.dsp, 1)
+            self.line(expr, 0, self.param_in("bend", 200, 505))
+
+    def param_in(self, name, x, y):
+        """A box that turns a number into a gen~ Param message. For an instrument it addresses every voice, each time, so load order cannot matter."""
+        box = self.add(f"target 0, param {name} $1", x, y, 2, 1, maxclass="message") if self.d.type == "instrument" else self.add(f"prepend {name}", x, y)
+        self.line(box, 0, self.dsp)
+        return box
 
     def voice(self):
-        """The poly~ voice: in 1 is a pitch/velocity list, in 2 carries parameter messages."""
+        """The poly~ voice. in 1 gets a pitch/velocity list from midinote, or \"param <name> <value>\"."""
         outer, d = (self.boxes, self.lines), self.d
         self.boxes, self.lines = [], []
-        note, params = self.add("in 1", 20, 20, 0, 1), self.add("in 2", 420, 20, 0, 1)
+        note = self.add("route param", 20, 40, 2, 2)
+        self.line(self.add("in 1", 20, 10, 0, 1), 0, note)
         split, dsp = self.add("unpack 0 0", 20, 60, 1, 2, ["int", "int"]), self.gen(20, 300, d.genexpr(), d.slug)
-        self.chain(note, split)
-        self.line(params, 0, dsp)
+        self.line(note, 1, split)
+        self.line(note, 0, dsp)
         for port, name in ((1, "velocity"), (0, "pitch")):
             pre = self.add(f"prepend {name}", 20 + 130 * port, 180)
             self.line(split, port, pre)
@@ -383,10 +387,9 @@ class Patch:
         """Live's tempo as Param tempo. The same chain appears in Ableton's own devices."""
         path, lp = self.add("path live_set", 420, 40, 2, 1, maxclass="message"), self.add("live.path", 420, 70, 1, 3)
         t, prop = self.add("t b l", 420, 100, 1, 2, ["bang", ""]), self.add("property tempo", 420, 130, 2, 1, maxclass="message")
-        obs, pre = self.add("live.observer", 420, 160, 2, 2, saved_object_attributes={"_persistence": 0}), self.add("prepend tempo", 420, 190)
-        self.chain(self.device, path, lp, t, prop, obs, pre)
+        obs = self.add("live.observer", 420, 160, 2, 2, saved_object_attributes={"_persistence": 0})
+        self.chain(self.device, path, lp, t, prop, obs, self.param_in("tempo", 420, 190))
         self.line(t, 1, obs, 1)
-        self.line(pre, 0, self.dsp, 1 if self.d.type == "instrument" else 0)
 
     # ------------------------------------------------------------------ controls
     def present(self):
@@ -418,9 +421,7 @@ class Patch:
                 for target in filter(None, (self.logic, self.hero)):
                     self.line(pre, 0, target)
             if to_dsp:
-                pre = self.add(f"prepend {p.id}", x, y + 45)
-                self.line(ctl, 0, pre)
-                self.line(pre, 0, self.dsp, 1 if d.type == "instrument" else 0)
+                self.line(ctl, 0, self.param_in(p.id, x, y + 45))
             if not (to_dsp or self.logic):
                 raise ValueError(f"{d.name}: parameter {p.id} is not used by {d.dsp or d.script}")
         if paged:
@@ -467,7 +468,7 @@ class Patch:
         else:
             cls, outs, types = "live.dial", 2, ["", "float"]
             look |= {"activedialcolor": ink, "activefgdialcolor": theme.rgba(theme.LINE), "activeneedlecolor": ink}
-        return self.add(None, x, y, 1, outs, types, maxclass=cls, w=rect[2], h=rect[3], varname=p.id, parameter_enable=1, annotation=p.info, annotation_name=p.name, fontname=FONT, fontsize=10.0,
+        return self.add(look.pop("text", None), x, y, 1, outs, types, maxclass=cls, w=rect[2], h=rect[3], varname=p.id, parameter_enable=1, annotation=p.info, annotation_name=p.name, fontname=FONT, fontsize=10.0,
                         presentation=1, presentation_rect=list(rect), saved_attribute_attributes={"valueof": dict(sorted(v.items()))}, **look, **({"hidden": 1} if page else {}))
 
     # ------------------------------------------------------------------ the document

@@ -8,7 +8,7 @@ One plugin is one crate in `Technical/plugins/<slug>/` with three files you writ
 | `tests/<slug>.rs` | `ct_test::standard(&PLUGIN)` plus tests that **measure** what the plugin claims |
 | `NOTES.md` | Method, sources, measured numbers, known limits (template at the end) |
 
-`Technical/plugins/keel` is the reference. Read it first, then `ct-core/src/{param,engine,def}.rs`, `ct-ui/src/hero.rs` and `ct-dsp/API.md`. The host wrapper, window, presets, undo, A/B, agent access and file formats are done for you: a plugin contains only what makes it itself.
+`Technical/plugins/keel` (effect) and `Technical/plugins/thud` (instrument, with draggable handles and NOTES.md) are the references. Read the one nearest to yours first, then `ct-core/src/{param,engine,def}.rs`, `ct-ui/src/hero.rs` and `ct-dsp/API.md`. The host wrapper, window, presets, undo, A/B, agent access and file formats are done for you: a plugin contains only what makes it itself.
 
 ## Running
 
@@ -98,6 +98,10 @@ A test that only checks "something came out" is not worth its line. Total test t
 ## Borrowed code
 <File, upstream, commit, licence. Or "None.">
 ```
+
+## Sharing the machine
+
+Several builders work here at once, on four cores. All share `target/`, so expect to wait for a lock now and then; do not change `CARGO_TARGET_DIR`. Build only your own crates (`ct.sh ct-<slug>`), never `--workspace`. Keep any single command under two minutes. If a *shared* crate fails to compile, someone is mid-edit: wait half a minute and try again.
 
 ## Do not touch
 

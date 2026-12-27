@@ -388,6 +388,66 @@ dependencies = [
 ]
 
 [[package]]
+name = "ct-anvil"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-backline"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-balm"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-bend"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-berth"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-breadth"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
 name = "ct-bridge"
 version = "0.1.0"
 dependencies = [
@@ -402,11 +462,81 @@ dependencies = [
 ]
 
 [[package]]
+name = "ct-ceiling"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-chorale"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-clearing"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-cloudbank"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-compass"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-contour"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
 name = "ct-core"
 version = "0.1.0"
 dependencies = [
  "crossbeam-queue",
  "serde_json",
+]
+
+[[package]]
+name = "ct-drawbar"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
 ]
 
 [[package]]
@@ -417,10 +547,190 @@ dependencies = [
 ]
 
 [[package]]
+name = "ct-ember"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-footing"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-graft"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-hearth"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-hollow"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-hush"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
 name = "ct-keel"
 version = "0.1.0"
 dependencies = [
  "ct-core",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-keepsake"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-lantern"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-latch"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-loom"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-mist"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-mosaic"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-nettle"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-orbit"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-orchard"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-partials"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-pixel"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-places"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
  "ct-test",
  "ct-ui",
 ]
@@ -438,10 +748,201 @@ dependencies = [
 ]
 
 [[package]]
+name = "ct-plumb"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-press"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-pump"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-reed"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-reel"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
 name = "ct-registry"
 version = "0.1.0"
 dependencies = [
  "ct-keel",
+ "ct-thud",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-ride"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-rosin"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-rudiment"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-scatter"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-sextet"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-shear"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-sieve"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-skew"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-slowtime"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-sluice"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-snap"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-spiral"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-squeeze"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-stillness"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
  "ct-ui",
 ]
 
@@ -456,10 +957,90 @@ dependencies = [
 ]
 
 [[package]]
+name = "ct-sway"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-sympathy"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
 name = "ct-test"
 version = "0.1.0"
 dependencies = [
  "ct-core",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-tether"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-thud"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-tide"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-tine"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-tracer"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-twin"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
  "ct-ui",
 ]
 
@@ -471,6 +1052,56 @@ dependencies = [
  "egui",
  "png",
  "realfft",
+]
+
+[[package]]
+name = "ct-vesper"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-vowel"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-weather"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-whirl"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
+]
+
+[[package]]
+name = "ct-yardstick"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-dsp",
+ "ct-test",
+ "ct-ui",
 ]
 
 [[package]]

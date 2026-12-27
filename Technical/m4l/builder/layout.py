@@ -8,7 +8,7 @@ from math import ceil
 
 HEIGHT, M = 169, 6
 COL, DIAL = 50, (46, 48)
-ROW_Y = (24, 73)               # tops of the two dial rows
+ROW_Y = (24, 77)               # tops of the two dial rows
 SMALL_Y, SMALL_H = 142, 16     # the bottom row; its labels sit 14 px above
 TOOL_ROWS, TOOL_ROW_H = 5, 16
 
@@ -70,12 +70,11 @@ def tool(d):
     w, h = d.canvas
     m, paged = 4, any(isinstance(g, Page) for g in d.groups)
     pages = [g.params for g in d.groups] if paged else [[i for g in d.groups for i in g.params]]
-    fits = (h - 2 * m) // TOOL_ROW_H
     rows = max(len(p) for p in pages)
-    top = h - m - rows * TOOL_ROW_H + 1
+    top = h - m - rows * TOOL_ROW_H + 1 if d.hero else m + (19 if paged else 0)
     tab = (m, top - 19, w - 2 * m, 16) if paged else None
     room = (tab[1] if tab else top) - m - 3
-    if rows > fits or (d.hero and room < 24):
+    if top + rows * TOOL_ROW_H > h + 1 or (d.hero and room < 24):
         raise ValueError(f"{d.name}: {rows} rows do not fit in {w} x {h}; use Page groups of at most {TOOL_ROWS}")
     labels, controls = [], {}
     split = m + round((w - 2 * m) * 0.46)

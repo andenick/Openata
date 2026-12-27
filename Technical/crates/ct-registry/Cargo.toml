@@ -10,3 +10,4 @@ description = "Every Common Tone plugin in one list"
 [dependencies]
 ct-ui.workspace = true
 ct-keel = { path = "../../plugins/keel" }
+ct-thud = { path = "../../plugins/thud" }

@@ -1,0 +1,85 @@
+use ct_test::*;
+use ct_thud::PLUGIN;
+
+#[global_allocator]
+static A: CountingAlloc = CountingAlloc;
+const SR: f32 = 48_000.0;
+
+#[test]
+fn standard() {
+    ct_test::standard(&PLUGIN);
+}
+
+/// Frequency from the time between rising zero crossings.
+fn pitch(x: &[f32]) -> f32 {
+    let z: Vec<f32> = (1..x.len()).filter(|&i| x[i - 1] < 0.0 && x[i] >= 0.0).map(|i| i as f32 - x[i] / (x[i] - x[i - 1])).collect();
+    (z.len() - 1) as f32 * SR / (z[z.len() - 1] - z[0])
+}
+fn plain(rig: &mut Rig) {
+    rig.set(&[("click", 0.0), ("drive", 0.0), ("tone", 18_000.0), ("decay", 4000.0), ("hold", 400.0)]);
+}
+
+#[test]
+fn rests_in_tune_and_follows_keys() {
+    for (key, want) in [(36, 49.0), (48, 98.0), (43, 49.0 * 2f32.powf(7.0 / 12.0))] {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        plain(&mut rig);
+        let y = rig.note(key, 0.8, 0.1, 1.5).0;
+        let cents = 1200.0 * (pitch(&y[24_000..]) / want).log2();
+        println!("key {key}: {cents:+.2} cents");
+        assert!(cents.abs() < 2.0);
+    }
+}
+
+#[test]
+fn decay_is_sixty_db() {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    plain(&mut rig);
+    rig.set(&[("decay", 1000.0), ("hold", 0.0)]);
+    let y = rig.note(36, 1.0, 0.1, 1.6).0;
+    let at = |ms: usize| db(peak(&y[ms * 48..(ms + 21) * 48]));
+    let fell = at(200) - at(700);
+    println!("fell {fell:.2} dB in 500 ms, want 30");
+    assert!((fell - 30.0).abs() < 1.0);
+}
+
+#[test]
+fn drive_adds_harmonics_not_level() {
+    let level = |d: f32| {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        plain(&mut rig);
+        rig.set(&[("drive", d)]);
+        db(peak(&rig.note(36, 1.0, 0.1, 0.4).0))
+    };
+    let change = level(30.0) - level(0.0);
+    println!("peak moves {change:+.2} dB over 30 dB of drive");
+    assert!(change.abs() < 1.5);
+}
+
+/// Hitting again while the first hit rings must not jump.
+#[test]
+fn retrigger_does_not_click() {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    plain(&mut rig);
+    rig.set(&[("punch", 0.0)]);
+    let z = vec![0.0; 24_000];
+    let once = rig.run(&z, &z, None, &[on(0, 36, 1.0)]).0;
+    rig.engine.reset();
+    let twice = rig.run(&z, &z, None, &[on(0, 36, 1.0), on(9_300, 36, 1.0)]).0;
+    let step = |x: &[f32]| x[2000..].windows(2).fold(0.0f32, |a, w| a.max((w[1] - w[0]).abs()));
+    let ratio = step(&twice) / step(&once);
+    println!("largest step {ratio:.1} times the steady tone");
+    assert!(ratio < 6.0);
+}
+
+#[test]
+fn overlapping_notes_glide() {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    plain(&mut rig);
+    rig.set(&[("punch", 0.0), ("glide", 200.0), ("tune", 60.0)]);
+    let z = vec![0.0; 72_000];
+    let y = rig.run(&z, &z, None, &[on(0, 36, 1.0), on(24_000, 48, 1.0)]).0;
+    let (mid, end) = (pitch(&y[26_000..30_000]), pitch(&y[60_000..]));
+    assert!(mid > 64.0 && mid < 115.0, "halfway at {mid:.1} Hz");
+    assert!((end - 120.0).abs() < 0.5, "arrives at {end:.1} Hz");
+}

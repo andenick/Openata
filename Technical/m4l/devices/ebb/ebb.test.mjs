@@ -56,7 +56,7 @@ test('feedback above 100 grows to a steady level and stays there', () => {
 })
 test('the tail dies away at normal settings', () => { const n = 48000 * 12, y = make({ feedback: 45, time: 380 }).process([M.impulse(n), S(n)], n)[0]; const t = M.tail(y); assert.ok(t > 1 && t < 5, `${t} s`); assert.ok(M.peak(y, n - 4800) < 1e-6) })
 test('moving Delay Time glides instead of clicking', () => {
-  const d = make({ time: 100 }), x = M.sine(200, 24000, { amp: 0.5 }); d.process([x, x], 24000); d.set('time', 400); const y = d.process([x, x], 24000)[0]
+  const d = make({ time: 100 }), x = M.sine(200, 24000, { amp: 0.5 }); d.process([x, x], 24000); d.set('time', 402.5); const y = d.process([x, x], 24000)[0]
   assert.ok(M.maxStep(y) < 0.06, `largest step ${M.maxStep(y)}`)
 })
 test('every extreme stays finite and bounded', () => { const r = M.extremes(p => compile(code, { params: p }), { limit: 30 }); assert.deepEqual(r.fail, []); assert.ok(r.worst < 20, `worst ${r.worst}`) })

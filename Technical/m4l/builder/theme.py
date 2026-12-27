@@ -1,8 +1,24 @@
-"""The visual identity, with the same hex values as Technical/crates/ct-ui/src/theme.rs (a test compares them)."""
-INK, PAPER = "#121C1A", "#F4F7F5"
-GROUND, RAISED, LINE, MUTED = "#DFE4E2", "#F4F7F5", "#B2BCB8", "#4A5753"      # the light theme
-FAMILIES = dict(Dynamics="#FF7A5C", Tone="#F7BC3D", Colour="#F093B8", Space="#7DB4F0", Motion="#5CCBAA", Pitch="#BFA8F2",
-                Utility="#B4C2BC", Synth="#D3DE4A", Drum="#FF9E45", Midi="#86D6E6")
+"""The visual identity. Colours are read from Technical/crates/ct-ui/src/theme.rs, so plugins and devices cannot drift apart."""
+import re
+from pathlib import Path
+
+_RS = (Path(__file__).resolve().parents[2] / "crates/ct-ui/src/theme.rs").read_text(encoding="utf-8")
+_HEX = r"\(0x(\w\w), 0x(\w\w), 0x(\w\w)\)"
+
+
+def _find(pattern, n=1):
+    found = re.findall(pattern, _RS, re.S)
+    if len(found) < n:
+        raise ValueError(f"theme.rs changed shape: {pattern} not found")
+    return found
+
+
+INK, PAPER = ("#" + "".join(_find(rf"pub const {n}: Color32 = Color32::from_rgb{_HEX}")[0]) for n in ("INK", "PAPER"))
+FAMILIES = {name: "#" + "".join(h) for name, *h in _find(rf"Family::(\w+) => {_HEX}", 10)}
+_light = _find(r"\} else \{\s*(\(c\(.*?)\};")[0]                     # ground, PAPER, white, line, INK, muted
+GROUND, LINE, MUTED = ("#" + "".join(h) for h in re.findall("c" + _HEX, _light))
+RAISED = PAPER
+_HI, _LO = float(_find(r"field_hi: mix\(field, Color32::WHITE, ([\d.]+)\)")[0]), float(_find(r"field_lo: mix\(field, INK, ([\d.]+)\)")[0])
 
 
 def rgb(h):
@@ -19,7 +35,7 @@ def mix(a, b, t):
 
 def field(family):
     f = FAMILIES[family]
-    return dict(field=f, hi=mix(f, "#FFFFFF", 0.32), lo=mix(f, INK, 0.16))
+    return dict(field=f, hi=mix(f, "#FFFFFF", _HI), lo=mix(f, INK, _LO))
 
 
 def contrast(a, b):

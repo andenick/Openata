@@ -3,9 +3,11 @@
 use ct_ui::Plugin;
 
 pub use ct_keel as keel;
+pub use ct_thud as thud;
 
 static ALL: &[&Plugin] = &[
     &ct_keel::PLUGIN,
+    &ct_thud::PLUGIN,
 ];
 
 pub fn all() -> &'static [&'static Plugin] {

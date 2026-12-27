@@ -1,0 +1,125 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      audio_units:
+        description: Build every Audio Unit instead of one
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CARGO_TERM_COLOR: always
+  CLAP_VALIDATOR: 0.4.1
+  PLUGINVAL: v1.0.4
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: test-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: test-${{ hashFiles('Cargo.lock') }}-
+      - run: sudo apt-get update && sudo apt-get install -y libx11-dev libx11-xcb-dev libxcb1-dev libxcursor-dev libgl1-mesa-dev
+      - run: python3 Technical/scripts/sync_registry.py --check
+      - run: cargo test --workspace --locked --no-fail-fast
+
+  bundle:
+    name: Bundle (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, os: ubuntu-22.04, args: "" }
+          - { name: macOS, os: macos-latest, args: "--target aarch64-apple-darwin --target x86_64-apple-darwin" }
+          - { name: Windows, os: windows-latest, args: "" }
+    defaults:
+      run:
+        shell: bash
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: bundle-${{ matrix.name }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: bundle-${{ matrix.name }}-${{ hashFiles('Cargo.lock') }}-
+      - uses: actions/cache@v6
+        id: tools
+        with:
+          path: tools
+          key: tools-${{ matrix.name }}-${{ env.CLAP_VALIDATOR }}-${{ env.PLUGINVAL }}
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libx11-xcb-dev libxcb1-dev libxcursor-dev libgl1-mesa-dev xvfb imagemagick libfreetype6 libasound2 libcurl4 libwebkit2gtk-4.0-37
+      - if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: python3 Technical/scripts/bundle.py ${{ matrix.args }} || python Technical/scripts/bundle.py ${{ matrix.args }}
+      - name: Get validators
+        if: steps.tools.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p tools
+          cargo install --locked --git https://github.com/free-audio/clap-validator --tag "$CLAP_VALIDATOR" --root tools/cargo
+          cp tools/cargo/bin/clap-validator* tools/
+          curl -fsSL -o tools/pluginval.zip "https://github.com/Tracktion/pluginval/releases/download/$PLUGINVAL/pluginval_${{ matrix.name }}.zip"
+          cd tools && unzip -q pluginval.zip && rm -r pluginval.zip cargo
+      - name: Validate (Linux)
+        if: runner.os == 'Linux'
+        run: Technical/scripts/validate.sh "$PWD/tools"
+      - name: Validate CLAP
+        if: runner.os != 'Linux'
+        run: tools/clap-validator* validate --only-failed Outputs/plugins/CommonTone.clap
+      - name: Validate VST3 (macOS)
+        if: runner.os == 'macOS'
+        run: tools/pluginval.app/Contents/MacOS/pluginval --strictness-level 8 --validate Outputs/plugins/CommonTone.vst3
+      - name: Validate VST3 (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process tools/pluginval.exe -ArgumentList '--strictness-level','8','--validate',"$PWD/Outputs/plugins/CommonTone.vst3" -Wait -PassThru -NoNewWindow
+          exit $p.ExitCode
+      - name: Audio Units
+        if: runner.os == 'macOS'
+        run: |
+          python3 Technical/scripts/bundle.py --au ${{ matrix.args }} ${{ inputs.audio_units && ' ' || '--only keel' }}
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R Outputs/plugins/*.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          cargo run -q --release -p ct-suite --example list > list.json
+          python3 Technical/scripts/auval.py list.json Outputs/plugins
+      - name: Max for Live devices
+        if: runner.os == 'Linux'
+        run: python3 Technical/m4l/build.py && git diff --exit-code -- Outputs/max_for_live
+      - name: Pack
+        run: |
+          cp LICENSE-MIT LICENSE-APACHE NOTICE.md Outputs/plugins/
+          cd Outputs/plugins && if command -v zip >/dev/null; then zip -qry "../CommonTone-${{ matrix.name }}.zip" .; else 7z a -tzip "../CommonTone-${{ matrix.name }}.zip" . >/dev/null; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: CommonTone-${{ matrix.name }}
+          path: Outputs/CommonTone-${{ matrix.name }}.zip
+      - if: failure() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v7
+        with:
+          name: validation-logs
+          path: target/validate/*.log

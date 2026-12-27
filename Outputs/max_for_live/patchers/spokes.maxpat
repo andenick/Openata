@@ -106,13 +106,13 @@
 						100
 					],
 					"border": 0,
-					"filename": "ct-spokes-display-3ad4cacd.js",
+					"filename": "ct-spokes-display-5abfdc46.js",
 					"ignoreclick": 1,
 					"parameter_enable": 0,
 					"varname": "display",
 					"embed": 0,
 					"textfile": {
-						"filename": "ct-spokes-display-3ad4cacd.js",
+						"filename": "ct-spokes-display-5abfdc46.js",
 						"flags": 0,
 						"embed": 0,
 						"autowatch": 1
@@ -296,6 +296,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -328,6 +329,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -360,6 +362,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -392,6 +395,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -424,6 +428,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -456,6 +461,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -489,6 +495,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -522,6 +529,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -555,6 +563,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -588,6 +597,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -621,6 +631,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -654,6 +665,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -687,6 +699,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -720,6 +733,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -753,6 +767,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -786,6 +801,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -819,6 +835,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -852,6 +869,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -885,6 +903,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -918,6 +937,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -951,6 +971,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -984,6 +1005,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -1017,6 +1039,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -1050,6 +1073,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -1083,6 +1107,7 @@
 						1.0
 					],
 					"textjustification": 0,
+					"fontface": 0,
 					"presentation": 1,
 					"presentation_rect": [
 						4,
@@ -1168,9 +1193,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					]
 				}
@@ -1286,9 +1311,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					]
 				}
@@ -1404,9 +1429,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					]
 				}
@@ -1521,9 +1546,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					]
 				}
@@ -1638,9 +1663,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					]
 				}
@@ -1756,9 +1781,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -1875,9 +1900,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -1994,9 +2019,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -2112,9 +2137,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -2230,9 +2255,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -2349,9 +2374,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -2468,9 +2493,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -2587,9 +2612,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -2705,9 +2730,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -2823,9 +2848,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -2942,9 +2967,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -3061,9 +3086,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -3180,9 +3205,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -3298,9 +3323,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -3416,9 +3441,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -3541,9 +3566,9 @@
 						1.0
 					],
 					"hltcolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"tricolor": [
@@ -3665,9 +3690,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -3783,9 +3808,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -3901,9 +3926,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -4019,9 +4044,9 @@
 						1.0
 					],
 					"activeslidercolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"hidden": 1
@@ -4144,9 +4169,9 @@
 						1.0
 					],
 					"activebgoncolor": [
-						0.52549,
-						0.839216,
-						0.901961,
+						0.478431,
+						0.827451,
+						0.980392,
 						1.0
 					],
 					"textoncolor": [

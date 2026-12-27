@@ -23,21 +23,26 @@ def patcher_bytes(doc):
 
 
 def _wrap(kind, meta, payload):
-    return b"ampf" + _le(4) + kind + b"meta" + _le(4) + _le(meta) + b"ptch" + _le(len(payload)) + payload
+    return b"ampf" + _le(4) + kind + (b"" if meta is None else b"meta" + _le(4) + _le(meta)) + b"ptch" + _le(len(payload)) + payload
 
 
 def pack(kind, name, doc, files=()):
     """files: [(file name, 4-byte type, bytes)]. Without files the device is unfrozen, plain JSON."""
     if not files:
         return _wrap(kind, 0, patcher_bytes(doc))
+    return frozen(kind, [(name + ".amxd", b"JSON", patcher_bytes(doc), 0x11, FIXED_TIME), *[(*f, 0, FIXED_TIME) for f in files]])
+
+
+def frozen(kind, files, meta=7):
+    """files: [(name, 4-byte type, bytes, flag, time)], the device itself first."""
     body = entries = b""
-    for fname, cc, data, flag in [(name + ".amxd", b"JSON", patcher_bytes(doc), 0x11), *[(*f, 0) for f in files]]:
+    for fname, cc, data, flag, time in files:
         n = fname.encode() + b"\0"
         n += b"\0" * (-len(n) % 4)
         entries += _sub(b"dire", _sub(b"type", cc) + _sub(b"fnam", n) + _sub(b"sz32", _be(len(data))) + _sub(b"of32", _be(16 + len(body)))
-                        + _sub(b"vers", _be(0)) + _sub(b"flag", _be(flag)) + _sub(b"mdat", _be(FIXED_TIME)))
+                        + _sub(b"vers", _be(0)) + _sub(b"flag", _be(flag)) + _sub(b"mdat", _be(time)))
         body += data
-    return _wrap(kind, 7, b"mx@c" + _be(16, 0, 16 + len(body)) + body + _sub(b"dlst", entries))
+    return _wrap(kind, meta, b"mx@c" + _be(16, 0, 16 + len(body)) + body + _sub(b"dlst", entries))
 
 
 def _chunks(data, order, inclusive):
