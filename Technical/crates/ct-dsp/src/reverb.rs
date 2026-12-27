@@ -216,12 +216,12 @@ impl<const N: usize> Fdn<N> {
                 *d + self.slew * gap
             };
             let y = if self.freeze {
-                self.lines[i].read(self.goal[i] as usize - 1) as f64
+                self.lines[i].read((self.goal[i] as usize).saturating_sub(1)) as f64
             } else if self.depth > 0.0 {
                 let m = self.depth * self.lfo[i].tick();
                 self.lines[i].read_cubic((*d + m - 1.0).max(1.0)) as f64
             } else if *d == self.goal[i] {
-                self.lines[i].read(*d as usize - 1) as f64
+                self.lines[i].read((*d as usize).saturating_sub(1)) as f64
             } else {
                 self.lines[i].read_cubic(*d - 1.0) as f64
             };
@@ -324,7 +324,7 @@ fn allpass(line: &mut DelayLine, n: f32, x: f32, g: f32, interpolate: bool) -> f
     let d = if interpolate {
         line.read_cubic(n - 1.0)
     } else {
-        line.read(n as usize - 1)
+        line.read((n as usize).saturating_sub(1))
     };
     let v = x + g * d;
     line.push(v);
@@ -470,7 +470,11 @@ impl Plate {
         }
         let g2 = (self.decay + 0.15).clamp(0.25, 0.5);
         let len = |v: f32| (v * k).round();
-        let ends = [0, 1].map(|i| self.tank[i].d2.read(len(PLATE_TANK[i][3]) as usize - 1));
+        let ends = [0, 1].map(|i| {
+            self.tank[i]
+                .d2
+                .read((len(PLATE_TANK[i][3]) as usize).saturating_sub(1))
+        });
         for i in 0..2 {
             let n = PLATE_TANK[i];
             let t = &mut self.tank[i];
@@ -478,7 +482,7 @@ impl Plate {
             let mut v = x + self.decay * ends[1 - i];
             let modulated = n[0] * k + self.excursion * self.lfo[i].tick();
             v = allpass(&mut t.ap1, modulated, v, -0.7, self.excursion > 0.0);
-            let d = t.d1.read(len(n[1]) as usize - 1);
+            let d = t.d1.read((len(n[1]) as usize).saturating_sub(1));
             t.d1.push(v);
             t.lp = flush32(t.lp + self.damping * (d - t.lp));
             let v = allpass(&mut t.ap2, len(n[2]), t.lp * self.decay, g2, false);

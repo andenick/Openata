@@ -184,7 +184,7 @@ impl ModalShape {
         let table = |t: &[f32], step: f32| {
             t.get(i)
                 .copied()
-                .unwrap_or(t[t.len() - 1] + step * (i + 1 - t.len()) as f32)
+                .unwrap_or_else(|| t[t.len() - 1] + step * (i + 1 - t.len()) as f32)
         };
         match self {
             Self::Harmonic => (i + 1) as f32,

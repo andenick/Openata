@@ -558,6 +558,15 @@ fn odd_prepare_arguments_are_accepted() {
 
 #[test]
 fn small_helpers() {
+    for shape in [
+        ModalShape::Harmonic,
+        ModalShape::OddHarmonic,
+        ModalShape::Bar,
+        ModalShape::Membrane,
+        ModalShape::Bell,
+    ] {
+        assert!((0..64).all(|i| shape.ratio(i + 1) > shape.ratio(i)));
+    }
     assert_eq!(
         (
             lerp(2.0, 4.0, 0.25),
