@@ -1,0 +1,10 @@
+[package]
+name = "ct-dsp"
+description = "Shared, allocation-free DSP building blocks for the Common Tone plugin suite"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+realfft = { workspace = true }

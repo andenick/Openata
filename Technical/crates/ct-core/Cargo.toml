@@ -1,0 +1,11 @@
+[package]
+name = "ct-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Parameters, processor contract, engine, telemetry and presets shared by every Common Tone plugin"
+
+[dependencies]
+serde_json.workspace = true
+crossbeam-queue = "0.3"

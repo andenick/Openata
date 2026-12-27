@@ -1,0 +1,19 @@
+[package]
+name = "ct-suite"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "The CLAP, VST3 and Audio Unit library"
+
+[lib]
+name = "common_tone"
+crate-type = ["cdylib"]
+
+[dependencies]
+ct-plugin.workspace = true
+ct-registry.workspace = true
+ct-ui.workspace = true
+
+[dev-dependencies]
+ct-core.workspace = true

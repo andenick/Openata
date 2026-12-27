@@ -1,0 +1,67 @@
+// Echo path: input -> saturation -> delay line -> low cut -> high cut -> feedback (straight or crossed).
+// Ducking follows the input and turns down only what you hear, not what circulates.
+
+// Beats for each Sync item. Index 0 is Free.
+beats(i) {
+	a = i < 2 ? 0.125 : i < 3 ? 1 / 6 : i < 4 ? 0.25 : i < 5 ? 0.375 : i < 6 ? 1 / 3 : 0.5;
+	b = i < 8 ? 0.75 : i < 9 ? 2 / 3 : i < 10 ? 1 : i < 11 ? 1.5 : i < 12 ? 2 : 4;
+	return i < 7 ? a : b;
+}
+// Saturation with unity gain for quiet signals. The bias adds even harmonics.
+warm(x, g, b) {
+	t = tanh(b);
+	return (soften(g * x + b) - t) / (g * (1 - t * t));
+}
+// @params
+Delay left(samplerate * 4.2);
+Delay right(samplerate * 4.2);
+History backL(0);
+History backR(0);
+
+ms = sync > 0 ? beats(sync) * 60000 / max(tempo, 20) : time;
+span = smooth(mstosamps(clamp(ms, 1, 4000)), 120);
+fb = smooth(feedback * 0.01, 30);
+cross = smooth(bounce * 0.01, 30);
+lo = smooth(low_cut, 30);
+hi = smooth(high_cut, 30);
+dr = smooth(drive * 0.01, 30);
+wob = smooth(wobble * 0.01, 60);
+
+// Saturate what goes into the line.
+g = 0.6 + 5.4 * dr * dr;
+bias = 0.25 * dr;
+inL = mix(in1, (in1 + in2) * 0.5, cross);
+inR = in2 * (1 - cross);
+left.write(warm(inL + fb * mix(backL, backR, cross), g, bias));
+right.write(warm(inR + fb * mix(backR, backL, cross), g, bias));
+
+// Drift: a slow turn, a faster flutter, and a random walk, a quarter turn apart on the two sides.
+slow = twopi * phasor(0.57);
+fast = twopi * phasor(6.1);
+walk = lowpass(noise(), 1.5) * 60;
+deep = mstosamps(wob);
+modL = deep * (2.2 * sin(slow) + 0.1 * sin(fast) + walk);
+modR = deep * (2.2 * cos(slow) + 0.1 * cos(fast) + walk);
+wetL = left.read(max(span + modL, 4), interp="spline");
+wetR = right.read(max(span + modR, 4), interp="spline");
+backL = lowpass(highpass(wetL, lo), hi);
+backR = lowpass(highpass(wetR, lo), hi);
+
+// Make-up keeps a -12 dB sine at about the same level whatever the drive.
+makeup = 0.25 * g / tanh(0.25 * g);
+
+// Ducking: none below -45 dB of input, full above -15 dB.
+key = atodb(follow(max(abs(in1), abs(in2)), 3, recover));
+down = smooth(duck * clamp((key + 45) / 30, 0, 1), 4);
+gain = dbtoa(-down) * makeup;
+
+// Mix: the input stays at unity up to 50, the echoes reach unity at 50.
+m = smooth(dry_wet * 0.01, 30);
+dry = min(1, 2 - 2 * m);
+wet = min(1, 2 * m) * gain;
+out = dbtoa(smooth(level, 30));
+out1 = (in1 * dry + backL * wet) * out;
+out2 = (in2 * dry + backR * wet) * out;
+// Meters for the display: ducking in dB, echo level.
+out3 = down;
+out4 = follow(max(abs(backL), abs(backR)) * gain, 1, 200);

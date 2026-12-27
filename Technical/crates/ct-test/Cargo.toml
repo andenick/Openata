@@ -1,0 +1,11 @@
+[package]
+name = "ct-test"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "The battery every Common Tone plugin must pass, plus helpers for plugin-specific measurements"
+
+[dependencies]
+ct-core.workspace = true
+ct-ui.workspace = true

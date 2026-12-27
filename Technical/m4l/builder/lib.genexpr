@@ -1,0 +1,72 @@
+// Shared GenExpr helpers. The builder copies in only the ones a device names. Each call has its own state.
+// Ours, MIT OR Apache-2.0. Times in ms, frequencies in Hz.
+
+// One-pole glide. Put every continuous Param through this, or a knob turn will zip.
+smooth(x, ms) {
+	History y(0);
+	History live(0);
+	a = 1 - exp(-1000 / (max(ms, 0.01) * samplerate));
+	y = live ? y + a * (x - y) : x;
+	live = 1;
+	return y;
+}
+// First-order low-pass, exact pole, safe up to Nyquist.
+lowpass(x, hz) {
+	History y(0);
+	y = y + (1 - exp(-twopi * clamp(hz, 0, samplerate * 0.49) / samplerate)) * (x - y);
+	return y;
+}
+// First-order high-pass: the input minus its low-pass.
+highpass(x, hz) {
+	History y(0);
+	y = y + (1 - exp(-twopi * clamp(hz, 0, samplerate * 0.49) / samplerate)) * (x - y);
+	return x - y;
+}
+// Trapezoidal state-variable filter. Returns low, band, high. q from 0.5 up. Safe under fast modulation.
+svf(x, hz, q) {
+	History s1(0);
+	History s2(0);
+	g = tan(pi * clamp(hz, 5, samplerate * 0.45) / samplerate);
+	k = 1 / max(q, 0.1);
+	d = 1 / (1 + g * (g + k));
+	hp = (x - (g + k) * s1 - s2) * d;
+	bp = g * hp + s1;
+	lp = g * bp + s2;
+	s1 = g * hp + bp;
+	s2 = g * bp + lp;
+	return lp, bp, hp;
+}
+// Peak follower with separate attack and release.
+follow(x, attack, release) {
+	History y(0);
+	v = abs(x);
+	t = v > y ? attack : release;
+	y = v + (y - v) * exp(-1000 / (max(t, 0.01) * samplerate));
+	return y;
+}
+// Removes DC, about 5 Hz.
+nodc(x) {
+	History x1(0);
+	History y1(0);
+	y1 = x - x1 + (1 - twopi * 5 / samplerate) * y1;
+	x1 = x;
+	return y1;
+}
+// Equal-power dry/wet, mix 0..1.
+blend(dry, wet, amount) {
+	a = clamp(amount, 0, 1) * halfpi;
+	return dry * cos(a) + wet * sin(a);
+}
+// tanh with little aliasing. Quiet signals pass untouched; only the bent part is band-limited (first-order antiderivative).
+soften(x) {
+	History x1(0);
+	History r1(0);
+	a = abs(x);
+	r = a - ln2 + log(1 + exp(-2 * a)) - 0.5 * x * x;
+	d = x - x1;
+	m = 0.5 * (x + x1);
+	y = abs(d) > 0.0001 ? (r - r1) / d : tanh(m) - m;
+	x1 = x;
+	r1 = r;
+	return x + y;
+}

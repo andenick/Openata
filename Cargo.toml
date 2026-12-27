@@ -1,0 +1,39 @@
+[workspace]
+resolver = "3"
+members = ["Technical/crates/*", "Technical/plugins/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+ct-core = { path = "Technical/crates/ct-core" }
+ct-dsp = { path = "Technical/crates/ct-dsp" }
+ct-ui = { path = "Technical/crates/ct-ui" }
+ct-plugin = { path = "Technical/crates/ct-plugin" }
+ct-registry = { path = "Technical/crates/ct-registry" }
+ct-test = { path = "Technical/crates/ct-test" }
+ct-analysis = { path = "Technical/crates/ct-analysis" }
+ct-bridge = { path = "Technical/crates/ct-bridge" }
+egui = { version = "0.37.0", default-features = false, features = ["bytemuck"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+realfft = "3"
+png = "0.18"
+
+# DSP in debug builds is unusably slow, so dev builds are optimised too.
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = "symbols"
+panic = "unwind"
+

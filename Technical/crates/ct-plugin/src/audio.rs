@@ -1,0 +1,276 @@
+//! The host's audio thread, translated for `ct_core::Engine`.
+
+use crate::main_thread::{Host, Main, apply_param, send_edits};
+use clack_extensions::{params::PluginAudioProcessorParams, tail::*};
+use clack_plugin::{
+    events::{Pckn, event_types::*, spaces::CoreEventSpace},
+    prelude::*,
+};
+use ct_core::{Engine, Note, Timed, Transport, engine::MAX_NOTES_PER_BLOCK};
+use std::sync::atomic::Ordering::Relaxed;
+
+/// Dense automation is applied at most this often, so a block is never cut into slivers.
+const MIN_SEGMENT: u32 = 16;
+
+pub struct Audio<'a> {
+    host: HostAudioProcessorHandle<'a>,
+    shared: &'a Host<'a>,
+    engine: Engine,
+    l: Vec<f32>,
+    r: Vec<f32>,
+    side: [Vec<f32>; 2],
+    notes: Vec<Timed>,
+    out: Vec<Timed>,
+    sr: f64,
+    /// Samples since the latency last differed from what the host knows, once it does.
+    latency_wait: Option<u32>,
+    silent: u64,
+}
+
+impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
+    fn activate(
+        host: HostAudioProcessorHandle<'a>,
+        _main: &Main<'a>,
+        shared: &'a Host<'a>,
+        cfg: PluginAudioConfiguration,
+    ) -> Result<Self, PluginError> {
+        let mut engine = Engine::new(&shared.plugin.def, shared.state.clone());
+        engine.prepare(cfg.sample_rate as f32);
+        shared.latency.store(engine.latency() as u32, Relaxed);
+        shared.tail.store((engine.tail() as f64 * cfg.sample_rate).min(i32::MAX as f64) as u32, Relaxed);
+        shared.active.store(true, Relaxed);
+        let n = cfg.max_frames_count as usize;
+        let buf = || vec![0.0; n];
+        Ok(Self {
+            host,
+            shared,
+            engine,
+            l: buf(),
+            r: buf(),
+            side: [buf(), buf()],
+            notes: Vec::with_capacity(MAX_NOTES_PER_BLOCK),
+            out: Vec::with_capacity(MAX_NOTES_PER_BLOCK),
+            sr: cfg.sample_rate,
+            latency_wait: None,
+            silent: 0,
+        })
+    }
+    fn deactivate(self, _main: &Main<'a>) {
+        self.shared.active.store(false, Relaxed);
+    }
+    fn reset(&mut self) {
+        self.engine.reset();
+    }
+
+    fn process(&mut self, process: Process, mut audio: clack_plugin::prelude::Audio, events: Events) -> Result<ProcessStatus, PluginError> {
+        let n = (audio.frames_count() as usize).min(self.l.len());
+        if n == 0 {
+            // Live sends parameter changes in empty blocks.
+            PluginAudioProcessorParams::flush(self, events.input, events.output);
+            return Ok(ProcessStatus::Continue);
+        }
+        let _fast = ct_core::engine::FlushDenormals::new();
+        let mut transport = Transport::default();
+        if let Some(t) = process.transport {
+            read_transport(t, &mut transport);
+        }
+        let is_effect = self.engine.def.kind != ct_core::Kind::Instrument;
+        read_port(&audio, if is_effect { 0 } else { usize::MAX }, &mut self.l[..n], &mut self.r[..n]);
+        let side = self.engine.def.sidechain && {
+            let [a, b] = &mut self.side;
+            read_port(&audio, is_effect as usize, &mut a[..n], &mut b[..n])
+        };
+        let heard = |x: &[f32]| x.iter().any(|v| v.abs() > 1e-6);
+        let input_active = heard(&self.l[..n]) || heard(&self.r[..n]) || !events.input.is_empty();
+
+        self.out.clear();
+        let (mut from, mut idx, count) = (0u32, 0u32, events.input.len());
+        while from < n as u32 {
+            // Everything due at `from`, then up to the next parameter change.
+            self.notes.clear();
+            let mut to = n as u32;
+            while idx < count {
+                let Some(e) = events.input.get(idx) else { break };
+                let at = e.header().time().min(n as u32 - 1);
+                let is_param = matches!(e.as_core_event(), Some(CoreEventSpace::ParamValue(_)));
+                if is_param && at >= from + MIN_SEGMENT {
+                    to = at;
+                    break;
+                }
+                if !apply_param(&self.shared.state, e)
+                    && let Some(note) = read_note(e)
+                    && self.notes.len() < self.notes.capacity()
+                {
+                    self.notes.push(Timed { at: at.saturating_sub(from), note });
+                }
+                idx += 1;
+            }
+            let (a, b) = (from as usize, to as usize);
+            let sc = side.then(|| (&self.side[0][a..b], &self.side[1][a..b]));
+            let start = self.out.len();
+            self.engine.process(&mut self.l[a..b], &mut self.r[a..b], sc, &self.notes, transport, &mut self.out);
+            self.out[start..].iter_mut().for_each(|t| t.at += from);
+            transport.beat += (to - from) as f64 * transport.bpm / 60.0 / self.sr;
+            from = to;
+        }
+
+        write_port(&mut audio, &self.l[..n], &self.r[..n]);
+        for t in &self.out {
+            write_note(events.output, t);
+        }
+        send_edits(&self.shared.state, events.output);
+        self.watch_latency(n as u32);
+
+        if input_active || heard(&self.l[..n]) || heard(&self.r[..n]) || !self.out.is_empty() {
+            self.silent = 0;
+        } else {
+            self.silent += n as u64;
+        }
+        let tail = self.shared.tail.load(Relaxed) as u64 + self.shared.latency.load(Relaxed) as u64;
+        // Plugins that send notes must keep running to hear the transport.
+        let may_sleep = self.engine.def.kind != ct_core::Kind::Midi && self.silent > tail.max(self.sr as u64);
+        Ok(if may_sleep { ProcessStatus::Sleep } else { ProcessStatus::Continue })
+    }
+}
+
+impl Audio<'_> {
+    /// Ask for a restart once a changed latency has been still for a third of a second, so
+    /// turning a lookahead knob does not interrupt the sound on every step.
+    fn watch_latency(&mut self, n: u32) {
+        if self.engine.latency() as u32 == self.shared.latency.load(Relaxed) {
+            self.latency_wait = None;
+            return;
+        }
+        let limit = (self.sr * 0.33) as u32;
+        let w = self.latency_wait.unwrap_or(0);
+        if w < limit && w + n >= limit {
+            self.host.request_restart();
+        }
+        self.latency_wait = Some(w.saturating_add(n));
+    }
+}
+
+impl PluginAudioProcessorParams for Audio<'_> {
+    fn flush(&mut self, input: &InputEvents, output: &mut OutputEvents) {
+        for e in input {
+            apply_param(&self.shared.state, e);
+        }
+        send_edits(&self.shared.state, output);
+    }
+}
+impl PluginTailImpl for Audio<'_> {
+    fn get(&self) -> TailLength {
+        TailLength::Finite(self.shared.tail.load(Relaxed))
+    }
+}
+
+/// Copies a port into two channels. Mono becomes both, a missing port becomes silence.
+fn read_port(audio: &clack_plugin::prelude::Audio, port: usize, l: &mut [f32], r: &mut [f32]) -> bool {
+    if let Some(ch) = audio.input_port(port).and_then(|p| p.channels().ok()).and_then(|c| c.into_f32())
+        && let Some(a) = ch.channel(0)
+    {
+        let b = ch.channel(1).unwrap_or(a);
+        let n = l.len();
+        l.copy_from_slice(&a[..n]);
+        r.copy_from_slice(&b[..n]);
+        return true;
+    }
+    l.fill(0.0);
+    r.fill(0.0);
+    false
+}
+fn write_port(audio: &mut clack_plugin::prelude::Audio, l: &[f32], r: &[f32]) {
+    for port in 0..audio.output_port_count() {
+        let Some(mut p) = audio.output_port(port) else { continue };
+        let Some(mut ch) = p.channels().ok().and_then(|c| c.into_f32()) else { continue };
+        let channels = ch.channel_count();
+        for c in 0..channels {
+            let Some(out) = ch.channel_mut(c) else { continue };
+            match (port, c, channels) {
+                (0, 0, 1) => out.iter_mut().zip(l.iter().zip(r)).for_each(|(o, (a, b))| *o = 0.5 * (a + b)),
+                (0, 0, _) => out[..l.len()].copy_from_slice(l),
+                (0, 1, _) => out[..r.len()].copy_from_slice(r),
+                _ => out.fill(0.0),
+            }
+        }
+    }
+}
+
+fn read_transport(t: &TransportEvent, out: &mut Transport) {
+    use clack_plugin::events::event_types::TransportFlags as F;
+    if t.flags.contains(F::HAS_TEMPO) {
+        out.bpm = t.tempo;
+    }
+    out.playing = t.flags.contains(F::IS_PLAYING);
+    if t.flags.contains(F::HAS_BEATS_TIMELINE) {
+        out.beat = t.song_pos_beats.to_float();
+    } else if t.flags.contains(F::HAS_SECONDS_TIMELINE) {
+        out.beat = t.song_pos_seconds.to_float() * out.bpm / 60.0;
+    }
+    if t.flags.contains(F::HAS_TIME_SIGNATURE) && t.time_signature_denominator > 0 {
+        out.beats_per_bar = (t.time_signature_numerator as f64 * 4.0 / t.time_signature_denominator as f64).max(0.25);
+    }
+}
+
+fn read_note(e: &UnknownEvent) -> Option<Note> {
+    let key = |p: Pckn| u8::try_from(p.raw_key()).ok().filter(|k| *k < 128);
+    let ch = |p: Pckn| u8::try_from(p.raw_channel()).unwrap_or(0).min(15);
+    Some(match e.as_core_event()? {
+        CoreEventSpace::NoteOn(n) => Note::On { key: key(n.pckn())?, vel: n.velocity().clamp(0.0, 1.0) as f32, ch: ch(n.pckn()) },
+        CoreEventSpace::NoteOff(n) => match key(n.pckn()) {
+            Some(k) => Note::Off { key: k, vel: n.velocity().clamp(0.0, 1.0) as f32, ch: ch(n.pckn()) },
+            None => Note::AllOff,
+        },
+        CoreEventSpace::NoteChoke(n) => match key(n.pckn()) {
+            Some(k) => Note::Off { key: k, vel: 1.0, ch: ch(n.pckn()) },
+            None => Note::AllOff,
+        },
+        CoreEventSpace::NoteExpression(x) => {
+            let (key, ch, v) = (key(x.pckn()), ch(x.pckn()), x.value() as f32);
+            match x.expression_type()? {
+                NoteExpressionType::Tuning => Note::Bend { semis: v, ch, key },
+                NoteExpressionType::Pressure => Note::Pressure { v: v.clamp(0.0, 1.0), ch, key },
+                NoteExpressionType::Brightness => Note::Timbre { v: v.clamp(0.0, 1.0), ch, key },
+                _ => return None,
+            }
+        }
+        CoreEventSpace::Midi(m) => {
+            let [s, a, b] = m.data();
+            let (ch, a, b) = (s & 15, a & 127, b & 127);
+            let u = |x: u8| x as f32 / 127.0;
+            match s & 0xf0 {
+                0x90 if b > 0 => Note::On { key: a, vel: u(b), ch },
+                0x80 | 0x90 => Note::Off { key: a, vel: u(b), ch },
+                0xa0 => Note::Pressure { v: u(b), ch, key: Some(a) },
+                0xb0 if a == 120 || a == 123 => Note::AllOff,
+                0xb0 if a == 74 => Note::Timbre { v: u(b), ch, key: None },
+                0xb0 => Note::Cc { cc: a, v: u(b), ch },
+                0xd0 => Note::Pressure { v: u(a), ch, key: None },
+                0xe0 => {
+                    let x = (((b as i32) << 7 | a as i32) - 8192) as f32 / 8192.0;
+                    // MPE's defaults: two semitones on the master channel, 48 on note channels.
+                    Note::Bend { semis: x * if ch == 0 { 2.0 } else { 48.0 }, ch, key: None }
+                }
+                _ => return None,
+            }
+        }
+        _ => return None,
+    })
+}
+
+fn write_note(out: &mut OutputEvents, t: &Timed) {
+    let p = |key: u8, ch: u8| Pckn::new(0u16, ch as u16, key as u16, clack_plugin::events::Match::All);
+    let midi = |s: u8, a: u8, v: f32| MidiEvent::new(t.at, 0, [s, a, (v * 127.0).round().clamp(0.0, 127.0) as u8]);
+    let _ = match t.note {
+        Note::On { key, vel, ch } => out.try_push(NoteOnEvent::new(t.at, p(key, ch), vel as f64)),
+        Note::Off { key, vel, ch } => out.try_push(NoteOffEvent::new(t.at, p(key, ch), vel as f64)),
+        Note::Cc { cc, v, ch } => out.try_push(midi(0xb0 | ch, cc, v)),
+        Note::Timbre { v, ch, .. } => out.try_push(midi(0xb0 | ch, 74, v)),
+        Note::Pressure { v, ch, .. } => out.try_push(MidiEvent::new(t.at, 0, [0xd0 | ch, (v * 127.0) as u8 & 127, 0])),
+        Note::Bend { semis, ch, .. } => {
+            let x = ((semis / if ch == 0 { 2.0 } else { 48.0 } + 1.0) * 8192.0).clamp(0.0, 16383.0) as u16;
+            out.try_push(MidiEvent::new(t.at, 0, [0xe0 | ch, (x & 127) as u8, (x >> 7) as u8]))
+        }
+        Note::AllOff => out.try_push(midi(0xb0, 123, 0.0)),
+    };
+}

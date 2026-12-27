@@ -1,0 +1,433 @@
+//! One call, [`standard`], checks what must be true of every plugin. Plugin-specific behaviour is
+//! measured with [`Rig`].
+//!
+//! ```ignore
+//! #[global_allocator]
+//! static A: ct_test::CountingAlloc = ct_test::CountingAlloc;
+//! #[test]
+//! fn standard() { ct_test::standard(&ct_keel::PLUGIN); }
+//! ```
+
+use ct_core::{Engine, Kind, Note, PluginDef, Shared, Timed, Transport};
+use ct_ui::{Headless, Plugin};
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::cell::Cell;
+use std::path::PathBuf;
+use std::sync::{Arc, atomic::Ordering::Relaxed};
+use std::time::Instant;
+
+thread_local! { static ALLOCS: Cell<usize> = const { Cell::new(0) }; }
+/// Counts allocations per thread so tests can prove the audio path makes none.
+pub struct CountingAlloc;
+unsafe impl GlobalAlloc for CountingAlloc {
+    unsafe fn alloc(&self, l: Layout) -> *mut u8 {
+        let _ = ALLOCS.try_with(|a| a.set(a.get() + 1));
+        unsafe { System.alloc(l) }
+    }
+    unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
+        let _ = ALLOCS.try_with(|a| a.set(a.get() + 1));
+        unsafe { System.dealloc(p, l) }
+    }
+    unsafe fn realloc(&self, p: *mut u8, l: Layout, n: usize) -> *mut u8 {
+        let _ = ALLOCS.try_with(|a| a.set(a.get() + 1));
+        unsafe { System.realloc(p, l, n) }
+    }
+}
+pub fn allocations() -> usize {
+    ALLOCS.with(|a| a.get())
+}
+
+pub struct Rng(pub u64);
+impl Rng {
+    pub fn next_f32(&mut self) -> f32 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        (self.0 >> 40) as f32 / (1u64 << 24) as f32
+    }
+    pub fn bipolar(&mut self) -> f32 {
+        self.next_f32() * 2.0 - 1.0
+    }
+}
+
+/// An engine with a simple way to push audio and notes through it.
+pub struct Rig {
+    pub engine: Engine,
+    pub shared: Arc<Shared>,
+    pub sr: f32,
+    pub transport: Transport,
+    pub block: usize,
+    pub midi: Vec<Timed>,
+}
+impl Rig {
+    pub fn new(def: &'static PluginDef, sr: f32) -> Self {
+        let shared = Arc::new(Shared::new(def.params));
+        let mut engine = Engine::new(def, shared.clone());
+        engine.prepare(sr);
+        Self { engine, shared, sr, transport: Transport { playing: true, ..Default::default() }, block: 256, midi: Vec::with_capacity(65536) }
+    }
+    /// Set parameters by id in plain units, without gliding.
+    pub fn set(&mut self, values: &[(&str, f32)]) -> &mut Self {
+        for (id, v) in values {
+            let i = self.shared.index_of(id).unwrap_or_else(|| panic!("no parameter '{id}'"));
+            self.shared.store_plain(i, *v);
+        }
+        self.shared.snap.store(true, Relaxed);
+        self
+    }
+    pub fn preset(&mut self, name: &str) -> &mut Self {
+        let def = self.engine.def;
+        let p = def.presets.iter().find(|p| p.name == name).unwrap_or_else(|| panic!("no preset '{name}'"));
+        for (i, v) in def.preset_snapshot(p).into_iter().enumerate() {
+            self.shared.store_norm(i, v);
+        }
+        self.shared.snap.store(true, Relaxed);
+        self
+    }
+    /// Process a whole signal; `notes` carry absolute sample positions and must be sorted.
+    /// MIDI output is collected in `self.midi` with absolute positions.
+    pub fn run(&mut self, l: &[f32], r: &[f32], side: Option<(&[f32], &[f32])>, notes: &[Timed]) -> (Vec<f32>, Vec<f32>) {
+        let (mut l, mut r) = (l.to_vec(), r.to_vec());
+        let mut out = Vec::with_capacity(8192);
+        let mut pos = 0;
+        self.midi.clear();
+        while pos < l.len() {
+            let n = self.block.min(l.len() - pos);
+            let ev: Vec<Timed> = notes
+                .iter()
+                .filter(|t| (t.at as usize) >= pos && (t.at as usize) < pos + n)
+                .map(|t| Timed { at: t.at - pos as u32, note: t.note })
+                .collect();
+            out.clear();
+            let sc = side.map(|(a, b)| (&a[pos..pos + n], &b[pos..pos + n]));
+            self.engine.process(&mut l[pos..pos + n], &mut r[pos..pos + n], sc, &ev, self.transport, &mut out);
+            self.midi.extend(out.iter().map(|t| Timed { at: t.at + pos as u32, note: t.note }));
+            self.transport.beat += n as f64 * self.transport.bpm / 60.0 / self.sr as f64;
+            pos += n;
+        }
+        (l, r)
+    }
+    /// Mono in, left out.
+    pub fn mono(&mut self, x: &[f32]) -> Vec<f32> {
+        self.run(x, x, None, &[]).0
+    }
+    /// Play one note: `hold` seconds down, `total` seconds rendered.
+    pub fn note(&mut self, key: u8, vel: f32, hold: f32, total: f32) -> (Vec<f32>, Vec<f32>) {
+        let n = (total * self.sr) as usize;
+        let z = vec![0.0; n];
+        let off = ((hold * self.sr) as u32).min(n as u32 - 1);
+        self.run(&z, &z, None, &[on(0, key, vel), Timed { at: off, note: Note::Off { key, vel: 0.5, ch: 0 } }])
+    }
+}
+pub fn on(at: u32, key: u8, vel: f32) -> Timed {
+    Timed { at, note: Note::On { key, vel, ch: 0 } }
+}
+pub fn off(at: u32, key: u8) -> Timed {
+    Timed { at, note: Note::Off { key, vel: 0.5, ch: 0 } }
+}
+
+pub fn peak(x: &[f32]) -> f32 {
+    x.iter().fold(0.0, |a, b| a.max(b.abs()))
+}
+pub fn rms(x: &[f32]) -> f32 {
+    (x.iter().map(|v| (*v as f64).powi(2)).sum::<f64>() / x.len().max(1) as f64).sqrt() as f32
+}
+pub fn db(x: f32) -> f32 {
+    20.0 * x.max(1e-10).log10()
+}
+pub fn sine(freq: f32, amp: f32, sr: f32, secs: f32) -> Vec<f32> {
+    (0..(sr * secs) as usize).map(|i| amp * (std::f64::consts::TAU * freq as f64 * i as f64 / sr as f64).sin() as f32).collect()
+}
+/// A bar of something like music: a chord with a pluck, noise hits and a low pulse. Peak -6 dBFS.
+pub fn music(sr: f32, secs: f32, seed: u64) -> (Vec<f32>, Vec<f32>) {
+    let mut rng = Rng(seed | 1);
+    let n = (sr * secs) as usize;
+    let beat = 0.5 * sr;
+    let (mut l, mut r) = (vec![0.0; n], vec![0.0; n]);
+    let mut lp = 0.0;
+    for i in 0..n {
+        let t = i as f32 / sr;
+        let ph = (i as f32 % beat) / sr;
+        let kick = (std::f32::consts::TAU * (50.0 * ph + 9.0 * (1.0 - (-ph * 30.0).exp()))).sin() * (-ph * 9.0).exp();
+        let hat = rng.bipolar() * (-(((i as f32 + beat / 2.0) % beat) / sr) * 60.0).exp();
+        let env = (-((i as f32 % (beat * 2.0)) / sr) * 2.0).exp();
+        let chord = |d: f32| [220.0, 277.18, 329.63, 440.0f32].iter().map(|f| (std::f32::consts::TAU * f * d * t).sin()).sum::<f32>() * 0.25 * env;
+        lp += (rng.bipolar() - lp) * 0.05;
+        l[i] = 0.45 * kick + 0.12 * hat + 0.4 * chord(1.0) + 0.05 * lp;
+        r[i] = 0.45 * kick + 0.10 * hat + 0.4 * chord(1.003) + 0.05 * lp;
+    }
+    let p = peak(&l).max(peak(&r)).max(1e-9);
+    for x in l.iter_mut().chain(r.iter_mut()) {
+        *x *= 0.5 / p;
+    }
+    (l, r)
+}
+/// A two-chord phrase as notes, for instruments and MIDI plugins.
+pub fn phrase(sr: f32, secs: f32) -> Vec<Timed> {
+    let mut v = vec![];
+    let mut t = 0.0;
+    let mut k = 0;
+    while t + 0.5 < secs {
+        for key in [[48, 60, 64, 67], [45, 57, 60, 64]][k % 2] {
+            v.push(on((t * sr) as u32, key, 0.55 + 0.1 * (key % 4) as f32));
+            v.push(off(((t + 0.42) * sr) as u32, key));
+        }
+        t += 0.5;
+        k += 1;
+    }
+    v.sort_by_key(|t| t.at);
+    v
+}
+
+fn finite(x: &(Vec<f32>, Vec<f32>)) -> bool {
+    x.0.iter().chain(&x.1).all(|v| v.is_finite())
+}
+fn feed(rig: &mut Rig, secs: f32, seed: u64) -> (Vec<f32>, Vec<f32>) {
+    let sr = rig.sr;
+    match rig.engine.def.kind {
+        Kind::Effect => {
+            let (l, r) = music(sr, secs, seed);
+            let side = rig.engine.def.sidechain.then(|| music(sr, secs, seed + 7));
+            rig.run(&l, &r, side.as_ref().map(|(a, b)| (a.as_slice(), b.as_slice())), &[])
+        }
+        _ => {
+            let z = vec![0.0; (sr * secs) as usize];
+            rig.run(&z, &z, None, &phrase(sr, secs))
+        }
+    }
+}
+
+/// Where screenshots go: `Outputs/screenshots/<slug>.png` in the repository.
+pub fn screenshot_dir() -> PathBuf {
+    std::env::var_os("CT_SCREENSHOTS")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../Outputs/screenshots"))
+}
+/// Render the editor after a second of sound, in the given preset.
+pub fn screenshot(p: &'static Plugin, preset: Option<&str>, dark: bool, file: &str) -> PathBuf {
+    let mut rig = Rig::new(&p.def, 48_000.0);
+    if let Some(n) = preset {
+        rig.preset(n);
+        rig.shared.with_history(|h| h.preset = Some(n.to_string()));
+    }
+    feed(&mut rig, 1.95, 3);
+    let mut h = Headless::new(p, rig.shared.clone(), dark, 2.0);
+    for _ in 0..6 {
+        h.frame(vec![]);
+    }
+    let path = screenshot_dir().join(file);
+    h.save(&path).expect("screenshot written");
+    path
+}
+
+pub fn standard(p: &'static Plugin) {
+    let mut bad = vec![];
+    metadata(p, &mut bad);
+    sound(p, &mut bad);
+    interface(p, &mut bad);
+    assert!(bad.is_empty(), "{} fails the standard battery:\n - {}", p.def.slug, bad.join("\n - "));
+}
+
+fn metadata(p: &'static Plugin, bad: &mut Vec<String>) {
+    let d = &p.def;
+    let mut need = |ok: bool, m: String| {
+        if !ok {
+            bad.push(m)
+        }
+    };
+    need(d.slug.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit()), "slug must be lowercase letters and digits".into());
+    need(!d.tagline.is_empty() && d.tagline.len() <= 60, format!("tagline must be 1..=60 characters, is {}", d.tagline.len()));
+    need(d.guide.len() >= 120, "guide should explain purpose, approach and pitfalls (120+ characters)".into());
+    need((1..=64).contains(&d.params.len()), format!("{} parameters; Live hides devices with more than 64", d.params.len()));
+    need(d.presets.len() >= 5, format!("only {} presets, want 5 or more", d.presets.len()));
+    let mut seen = std::collections::HashSet::new();
+    for s in d.params {
+        need(seen.insert(s.id), format!("duplicate parameter id {}", s.id));
+        need(s.id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_'), format!("{}: ids are snake_case", s.id));
+        need(s.desc.len() >= 20, format!("{}: description too short to help anyone", s.id));
+        need(s.name.len() <= 16, format!("{}: name '{}' is too long for a knob", s.id, s.name));
+        need(s.default >= s.min() && s.default <= s.max(), format!("{}: default out of range", s.id));
+    }
+    for (i, s) in d.params.iter().enumerate().skip(8) {
+        let hidden = p.hero_params.iter().any(|r| r.contains(&i));
+        need(hidden || !s.group.is_empty(), format!("{}: needs a group (it is not one of the eight macros)", s.id));
+    }
+    let mut names = std::collections::HashSet::new();
+    for pr in d.presets {
+        need(names.insert(pr.name), format!("duplicate preset {}", pr.name));
+        need(pr.desc.len() >= 10, format!("preset {}: say what it is for", pr.name));
+        for (id, v) in pr.values {
+            match d.params.iter().find(|s| s.id == *id) {
+                None => need(false, format!("preset {}: unknown parameter {id}", pr.name)),
+                Some(s) => need(*v >= s.min() - 1e-4 && *v <= s.max() + 1e-4, format!("preset {}: {id} = {v} is out of range", pr.name)),
+            }
+        }
+    }
+}
+
+fn sound(p: &'static Plugin, bad: &mut Vec<String>) {
+    let d = &p.def;
+    // Every preset, at a sensible level, without faults.
+    let mut loudest = (0.0f32, "");
+    for pr in d.presets {
+        let mut rig = Rig::new(d, 48_000.0);
+        rig.preset(pr.name);
+        let out = feed(&mut rig, 2.0, 11);
+        let pk = peak(&out.0).max(peak(&out.1));
+        if pk > loudest.0 {
+            loudest = (pk, pr.name);
+        }
+        if rig.shared.viz.faults.load(Relaxed) > 0 || !finite(&out) {
+            bad.push(format!("preset {}: produced NaN or infinity", pr.name));
+        }
+        if pk > 1.6 {
+            bad.push(format!("preset {}: peaks at {:+.1} dBFS from a -6 dBFS source", pr.name, db(pk)));
+        }
+        if d.kind == Kind::Midi {
+            if rig.midi.is_empty() {
+                bad.push(format!("preset {}: sent no notes", pr.name));
+            }
+            let mut held = [0i32; 128];
+            for t in &rig.midi {
+                match t.note {
+                    Note::On { key, .. } => held[key as usize] += 1,
+                    Note::Off { key, .. } => held[key as usize] -= 1,
+                    _ => {}
+                }
+            }
+            if held.iter().any(|h| *h < 0) {
+                bad.push(format!("preset {}: note-off without note-on", pr.name));
+            }
+        } else if rms(&out.0).max(rms(&out.1)) < 1e-4 {
+            bad.push(format!("preset {}: silent", pr.name));
+        }
+    }
+    // Sample rates.
+    for sr in [44_100.0, 96_000.0, 192_000.0] {
+        let mut rig = Rig::new(d, sr);
+        let out = feed(&mut rig, 0.5, 5);
+        if rig.shared.viz.faults.load(Relaxed) > 0 || !finite(&out) {
+            bad.push(format!("unstable at {sr} Hz"));
+        }
+    }
+    // Random settings changing under it, odd block sizes, corners of every range.
+    let mut rng = Rng(0x9E37_79B9);
+    let mut rig = Rig::new(d, 48_000.0);
+    let mut worst = 0.0f32;
+    for round in 0..60 {
+        for i in 0..d.params.len() {
+            let u = rng.next_f32();
+            let v = if u < 0.2 { 0.0 } else if u > 0.8 { 1.0 } else { rng.next_f32() };
+            if round % 3 != 2 || rng.next_f32() < 0.3 {
+                rig.shared.store_norm(i, v);
+            }
+        }
+        rig.block = 1 + (rng.next_f32() * 700.0) as usize;
+        let out = feed(&mut rig, 0.12, round + 1);
+        worst = worst.max(peak(&out.0)).max(peak(&out.1));
+    }
+    if rig.shared.viz.faults.load(Relaxed) > 0 {
+        bad.push(format!("random settings caused {} NaN faults", rig.shared.viz.faults.load(Relaxed)));
+    }
+    if worst > 32.0 && !d.params.iter().any(|s| s.max() >= 30.0 && s.unit == ct_core::Unit::Db) {
+        bad.push(format!("random settings reached {:+.0} dBFS; something runs away", db(worst)));
+    }
+    // Bad input must not poison state.
+    if d.kind == Kind::Effect {
+        let mut rig = Rig::new(d, 48_000.0);
+        let nasty: Vec<f32> = (0..4800).map(|i| [f32::NAN, f32::INFINITY, 1e-40, 0.0, -1.0][i % 5]).collect();
+        rig.mono(&nasty);
+        let after = feed(&mut rig, 0.5, 2);
+        if !finite(&after) || peak(&after.0) > 8.0 {
+            bad.push("does not recover from NaN input".into());
+        }
+    }
+    // Silence in, near-silence out, eventually.
+    {
+        let mut rig = Rig::new(d, 48_000.0);
+        feed(&mut rig, 0.5, 2);
+        rig.engine.reset();
+        let z = vec![0.0; 48_000];
+        let out = rig.run(&z, &z, None, &[]);
+        if peak(&out.0) > 1e-3 {
+            bad.push(format!("reset leaves sound behind ({:.0} dBFS)", db(peak(&out.0))));
+        }
+    }
+    // Same input, same output.
+    {
+        let render = || feed(&mut Rig::new(d, 48_000.0), 0.4, 9);
+        if render() != render() {
+            bad.push("two fresh instances disagree; seed random generators with constants".into());
+        }
+    }
+    // No allocation on the audio path, and a CPU budget.
+    {
+        let mut rig = Rig::new(d, 48_000.0);
+        let (sl, sr_) = music(48_000.0, 3.0, 1);
+        let notes = phrase(48_000.0, 3.0);
+        let mut out = Vec::with_capacity(8192);
+        let (mut l, mut r) = (sl.clone(), sr_.clone());
+        let probe = allocations();
+        drop(std::hint::black_box(vec![1u8; 64]));
+        let counting = allocations() != probe;
+        let mut ev: Vec<Timed> = Vec::with_capacity(1024);
+        let before = allocations();
+        let t0 = Instant::now();
+        let mut k = 0;
+        for b in 0..l.len() / 256 {
+            let a = b * 256;
+            ev.clear();
+            while k < notes.len() && (notes[k].at as usize) < a + 256 {
+                ev.push(Timed { at: notes[k].at - a as u32, note: notes[k].note });
+                k += 1;
+            }
+            out.clear();
+            let ev: &[Timed] = if d.kind == Kind::Effect { &[] } else { &ev };
+            rig.engine.process(&mut l[a..a + 256], &mut r[a..a + 256], None, ev, rig.transport, &mut out);
+        }
+        let load = t0.elapsed().as_secs_f32() / 3.0;
+        let n = allocations() - before;
+        if !counting {
+            bad.push("install ct_test::CountingAlloc as the global allocator in this test file".into());
+        } else if n > 0 {
+            bad.push(format!("{n} allocations while processing"));
+        }
+        let lat = rig.engine.latency();
+        println!("{:<12} load {:>5.1} % of one core at 48 kHz, latency {lat} samples, loudest preset {:+.1} dBFS ({})", d.slug, load * 100.0, db(loudest.0), loudest.1);
+        // Generous: test machines are shared and builds may be unoptimised.
+        if load > 0.6 {
+            bad.push(format!("uses {:.0} % of a core", load * 100.0));
+        }
+    }
+}
+
+fn interface(p: &'static Plugin, bad: &mut Vec<String>) {
+    let d = &p.def;
+    screenshot(p, None, true, &format!("{}_dark.png", d.slug));
+    screenshot(p, d.presets.first().map(|p| p.name), false, &format!("{}_light.png", d.slug));
+    let size = ct_ui::preferred_size(p);
+    if size.y > 900.0 {
+        bad.push(format!("window is {} points tall; laptops show about 900", size.y));
+    }
+    // Dragging the first macro must change it, tell the host, and undo cleanly.
+    let shared = Arc::new(Shared::new(d.params));
+    let mut h = Headless::new(p, shared.clone(), true, 1.0);
+    h.frame(vec![]);
+    let l = ct_ui::editor::layout(p);
+    if let Some((i, r)) = l.macros.iter().find(|(i, _)| d.params[*i].steps().is_none()) {
+        let c = ct_ui::pos2(r.center().x, r.top() + 34.0);
+        let before = shared.norm(*i);
+        let dy = if before > 0.5 { 60.0 } else { -60.0 };
+        h.drag(c, c + ct_ui::vec2(0.0, dy), Default::default());
+        if (shared.norm(*i) - before).abs() < 0.05 {
+            bad.push(format!("dragging {} did nothing", d.params[*i].id));
+        }
+        if shared.edits.is_empty() {
+            bad.push("the host was not told about a knob move".into());
+        }
+        shared.undo();
+        if (shared.norm(*i) - before).abs() > 1e-4 {
+            bad.push("undo did not restore the knob".into());
+        }
+    }
+}

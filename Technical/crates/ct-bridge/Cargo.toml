@@ -1,0 +1,21 @@
+[package]
+name = "ct-bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Lets agents on this computer reach running Common Tone plugins: the server inside each plugin and its client"
+
+[dependencies]
+ct-core.workspace = true
+ct-analysis.workspace = true
+serde_json.workspace = true
+interprocess = "2.4"
+getrandom = "0.3"
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", features = ["process", "fs"] }
+
+[target.'cfg(windows)'.dependencies]
+widestring = "1"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Threading"] }

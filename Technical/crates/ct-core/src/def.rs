@@ -1,0 +1,124 @@
+use crate::{ParamSpec, Processor, Shared};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Effect,
+    Instrument,
+    /// Receives notes and sends notes. Audio passes through.
+    Midi,
+}
+
+/// Family decides the colour field and where a plugin is listed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum Family {
+    Dynamics,
+    Tone,
+    Colour,
+    Space,
+    Motion,
+    Pitch,
+    Utility,
+    Synth,
+    Drum,
+    Midi,
+}
+impl Family {
+    pub const ALL: [Family; 10] = [
+        Self::Dynamics,
+        Self::Tone,
+        Self::Colour,
+        Self::Space,
+        Self::Motion,
+        Self::Pitch,
+        Self::Utility,
+        Self::Synth,
+        Self::Drum,
+        Self::Midi,
+    ];
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Dynamics => "Dynamics",
+            Self::Tone => "Tone",
+            Self::Colour => "Colour",
+            Self::Space => "Space",
+            Self::Motion => "Motion",
+            Self::Pitch => "Pitch & Spectrum",
+            Self::Utility => "Utility",
+            Self::Synth => "Synth",
+            Self::Drum => "Drum",
+            Self::Midi => "MIDI",
+        }
+    }
+}
+
+/// Values not listed keep their defaults, so a preset only states what makes it special.
+#[derive(Clone, Copy, Debug)]
+pub struct Preset {
+    pub name: &'static str,
+    /// What it is for, in one phrase. Agents search this.
+    pub desc: &'static str,
+    /// `(parameter id, plain value)`.
+    pub values: &'static [(&'static str, f32)],
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct MeterSpec {
+    /// Index into `Viz::set`.
+    pub slot: usize,
+    pub id: &'static str,
+    pub unit: &'static str,
+    pub desc: &'static str,
+}
+
+pub struct PluginDef {
+    /// Lowercase, no spaces. Used for file names and as the agent-facing name.
+    pub slug: &'static str,
+    pub name: &'static str,
+    pub kind: Kind,
+    pub family: Family,
+    /// Under 60 characters.
+    pub tagline: &'static str,
+    /// A paragraph for people and agents: what it is for, how to approach it, what to watch for.
+    pub guide: &'static str,
+    /// The first eight are the macros: big knobs in the GUI and Push's eight encoders.
+    /// Keep to 64 or fewer, or Live opens the device with no parameters visible.
+    pub params: &'static [ParamSpec],
+    pub presets: &'static [Preset],
+    pub meters: &'static [MeterSpec],
+    pub sidechain: bool,
+    pub new: fn() -> Box<dyn Processor>,
+}
+
+impl PluginDef {
+    pub fn clap_id(&self) -> String {
+        format!("org.common-tone.{}", self.slug)
+    }
+    /// Full normalised snapshot for a preset.
+    pub fn preset_snapshot(&self, p: &Preset) -> Vec<f32> {
+        let mut v: Vec<f32> = self.params.iter().map(|s| s.to_norm(s.default)).collect();
+        for (id, plain) in p.values {
+            if let Some(i) = self.params.iter().position(|s| s.id == *id) {
+                v[i] = self.params[i].to_norm(*plain);
+            }
+        }
+        v
+    }
+    pub fn save(&self, shared: &Shared) -> serde_json::Value {
+        let params: serde_json::Map<_, _> =
+            self.params.iter().enumerate().map(|(i, s)| (s.id.to_string(), shared.plain(i).into())).collect();
+        serde_json::json!({ "format": 1, "plugin": self.slug, "params": params })
+    }
+    /// Reads what [`Self::save`] wrote. Unknown parameters are ignored and missing ones take their
+    /// default, so sessions survive upgrades in both directions.
+    pub fn load(&self, v: &serde_json::Value) -> Result<Vec<f32>, String> {
+        if v["plugin"] != self.slug {
+            return Err(format!("this preset is for {}, not {}", v["plugin"], self.slug));
+        }
+        let p = v["params"].as_object().ok_or("preset has no params object")?;
+        Ok(self
+            .params
+            .iter()
+            .map(|s| s.to_norm(p.get(s.id).and_then(|x| x.as_f64()).map_or(s.default, |x| x as f32)))
+            .collect())
+    }
+}

@@ -1,0 +1,509 @@
+"""Declarative device definitions, and their translation to patcher JSON and .amxd bytes."""
+import hashlib
+import importlib.util
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from . import container, layout, theme
+
+HERE = Path(__file__).parent
+ROOT = HERE.parent
+DEVICES = ROOT / "devices"
+FONT = "Ableton Sans Medium"
+# unit: (parameter_unitstyle, word used in the parameter's long name, spoken name)
+UNITS = {"ms": (2, "ms"), "Hz": (3, "Hz"), "dB": (4, "dB"), "%": (5, "%"), "pan": (6, "Pan"), "st": (7, "st"), "note": (8, "Note")}
+IMPLICIT = {"tempo": (120, 20, 999), "pitch": (60, 0, 127), "velocity": (0, 0, 127), "strike": (0, 0, 1e9), "bend": (0, -2, 2)}
+CANVAS_TOOL = (152, 147)
+
+
+@dataclass
+class Param:
+    """One Live parameter. `id` is the name in GenExpr and in P.<id>; `name` is what people and agents read."""
+    id: str
+    name: str
+    hint: str
+    default: float
+    lo: float = 0
+    hi: float = 1
+    unit: str = ""
+    curve: float = 1          # exponent: 3 suits frequency, 2 suits time
+    short: str = ""           # at most 9 characters, readable on its own, because Push and the Live API show it
+    items: tuple = ()
+    kind: str = "float"       # float, int, choice, toggle
+    small: bool = False       # number box instead of a dial
+    hidden: bool = False      # not stored, not automatable (page selectors)
+
+    @property
+    def long(self):
+        word = UNITS[self.unit][1] if self.unit in UNITS else self.unit
+        return self.name if not word or self.name.lower().endswith(word.lower()) else f"{self.name} {word}"
+
+    @property
+    def info(self):
+        if self.items:
+            return f"{self.hint} Choices: {', '.join(self.items)}. Default {self.items[int(self.default)]}."
+        u = f" {self.unit}" if self.unit and self.unit != "pan" else ""
+        return f"{self.hint} Range {self.lo:g} to {self.hi:g}{u}, default {self.default:g}{u}."
+
+
+def Float(id, name, hint, lo, hi, default, unit="", **k):
+    return Param(id, name, hint, default, lo, hi, unit, **k)
+
+
+def Int(id, name, hint, lo, hi, default, unit="", **k):
+    return Param(id, name, hint, default, lo, hi, unit, kind="int", **k)
+
+
+def Choice(id, name, hint, items, default=0, **k):
+    return Param(id, name, hint, default, 0, len(items) - 1, items=tuple(items), kind="choice", **k)
+
+
+def Toggle(id, name, hint, default=0, **k):
+    return Param(id, name, hint, default, 0, 1, items=("Off", "On"), kind="toggle", **k)
+
+
+@dataclass
+class Group:
+    title: str
+    params: list
+
+
+class Page(Group):
+    """A group shown one at a time, chosen with tabs. MIDI tools only."""
+
+
+@dataclass
+class Device:
+    name: str
+    type: str                                 # audio_effect, instrument, midi_effect, midi_generator, midi_transformation
+    family: str                               # a key of theme.FAMILIES
+    summary: str                              # one sentence, shown by agents and in the catalogue
+    params: list
+    groups: list
+    macros: list                              # exactly 8 parameter ids (fewer if there are fewer): Push bank 1
+    banks: list = field(default_factory=list)  # further [(name, [ids])]; made from the groups when empty
+    dsp: str = ""                             # GenExpr file. For an instrument this is one voice.
+    script: str = ""                          # JavaScript file: run() for tools, onNote() for MIDI effects
+    hero: str = ""                            # v8ui file: draw(w, h)
+    hero_size: int = 168                      # width in an effect, height in a tool
+    meters: dict = field(default_factory=dict)  # {name: gen~ outlet number from 3}, sent to the hero 30 times a second
+    tempo: bool = False                       # adds Param tempo (BPM) to the DSP
+    beat: bool = False                        # adds plugphasor~ as the DSP's in3: a ramp from 0 to 1 every beat
+    clock: str = ""                           # MIDI effects: a note value such as "16n" that calls tick(beats)
+    voices: int = 8
+    latency: int = 0                          # samples reported to Live
+    engine: str = "v8"                        # "js" for Live 12.0 and 12.1; see DEVICE_GUIDE.md
+    canvas: tuple = None                      # tools: width, height
+    folder: Path = None
+
+    # ------------------------------------------------------------------ checks that need no Max
+    def __post_init__(self):
+        self.by_id = {p.id: p for p in self.params}
+        self.tool = self.type in ("midi_generator", "midi_transformation")
+        self.canvas = self.canvas or CANVAS_TOOL
+        bad = []
+        if self.type not in container.KINDS:
+            bad.append(f"unknown type {self.type}")
+        if self.family not in theme.FAMILIES:
+            bad.append(f"unknown family {self.family}")
+        if len(self.by_id) != len(self.params) or len({p.long for p in self.params}) != len(self.params):
+            bad.append("parameter ids and names must be unique")
+        for p in self.params:
+            p.short = p.short or p.name
+            if not re.fullmatch(r"[a-z][a-z0-9_]*", p.id) or p.id in IMPLICIT:
+                bad.append(f"{p.id}: ids are lower_case and must not be {', '.join(IMPLICIT)}")
+            if len(p.short) > 9 and not (self.tool or p.items):
+                bad.append(f"{p.id}: short name '{p.short}' is longer than 9 characters")
+            if len(p.hint) < 15 or not p.hint.endswith("."):
+                bad.append(f"{p.id}: the hint must be a full sentence")
+            if not p.lo <= p.default <= p.hi or p.lo >= p.hi:
+                bad.append(f"{p.id}: default {p.default} is outside {p.lo} to {p.hi}")
+            if p.kind == "int" and p.hi - p.lo > 255:
+                bad.append(f"{p.id}: Live's integer parameters hold at most 256 steps")
+        placed = [i for g in self.groups for i in g.params]
+        if sorted(placed) != sorted(self.by_id):
+            bad.append(f"groups must place every parameter once; difference: {sorted(set(placed) ^ set(self.by_id)) or 'repeats'}")
+        if len(self.macros) != min(8, len(self.params)) or set(self.macros) - set(self.by_id):
+            bad.append("macros must name 8 parameters (or all of them if there are fewer)")
+        if self.meters and (self.type != "audio_effect" or not self.hero or min(self.meters.values()) < 3):
+            bad.append("meters need an audio effect with a hero, and gen~ outlets from 3 up")
+        if (self.tempo or self.beat) and not self.dsp or self.beat and self.type != "audio_effect":
+            bad.append("tempo needs a dsp file; beat needs an audio effect")
+        if bad:
+            raise ValueError(f"{self.name}: " + "; ".join(bad))
+
+    @property
+    def slug(self):
+        return self.folder.name
+
+    @property
+    def minimum_live(self):
+        return "12.2" if self.engine == "v8" and (self.script or self.hero or any(isinstance(g, Page) for g in self.groups)) else "12.0"
+
+    def read(self, name):
+        return (self.folder / name).read_text(encoding="utf-8").strip() + "\n"
+
+    def all_banks(self):
+        rest = self.banks or [(g.title, g.params) for g in self.groups if set(g.params) - set(self.macros)]
+        out = [("Main", self.macros)]
+        for title, ids in rest:
+            for i in range(0, len(ids), 8):
+                out.append((title if len(ids) <= 8 else f"{title} {i // 8 + 1}", ids[i:i + 8]))
+        if len(out) > 8:
+            raise ValueError(f"{self.name}: {len(out)} Push banks, but only 8 are shown")
+        return out
+
+    # ------------------------------------------------------------------ sources
+    def genexpr(self):
+        """The full GenExpr: used library functions, the device's functions, generated Params, the rest."""
+        src = self.read(self.dsp)
+        bare = re.sub(r"//[^\n]*|/\*.*?\*/", "", src, flags=re.S)
+        lib = dict((m[1], m[0]) for m in re.finditer(r"^(\w+)\([^)]*\) \{\n.*?^\}\n", (HERE / "lib.genexpr").read_text(), re.S | re.M))
+        used = [lib[n] for n in lib if re.search(rf"\b{n}\s*\(", bare) and not re.search(rf"^{n}\s*\([^)]*\)\s*\{{", bare, re.M)]
+        params = [f"Param {p.id}({p.default!r}, min={p.lo!r}, max={p.hi!r});" for p in self.params if self.in_dsp(p.id)]
+        params += [f"Param {n}({d}, min={lo}, max={hi:.0f});" for n, (d, lo, hi) in IMPLICIT.items() if self.implicit(n)]
+        head = f"// {self.name}, Common Tone. MIT OR Apache-2.0. Source: Technical/m4l/devices/{self.slug}/{self.dsp}\n"
+        block = "\n".join(params) + "\n"
+        if "// @params" not in src and re.search(r"^\w+\s*\([^)]*\)\s*\{", bare, re.M):
+            raise ValueError(f"{self.name}: {self.dsp} defines functions, so mark where Params go with a line '// @params'")
+        body = src.replace("// @params\n", block, 1) if "// @params" in src else block + src
+        return head + "".join(used) + body
+
+    def in_dsp(self, name):
+        return bool(self.dsp) and bool(re.search(rf"\b{name}\b", re.sub(r"//[^\n]*|/\*.*?\*/", "", self.read(self.dsp), flags=re.S)))
+
+    def implicit(self, n):
+        return self.in_dsp(n) and (self.tempo if n == "tempo" else self.type == "instrument")
+
+    def javascript(self, kind):
+        """kind: script, hero, pager. Returns the complete source of one JavaScript object."""
+        head = f"// {self.name}, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.\n"
+        if kind == "pager":
+            pages = [[f"{x}{i}" for i in g.params for x in ("", "label_")] for g in self.groups]
+            return head + ("inlets = 1; outlets = 0;\nvar PAGES = " + json.dumps(pages) + ";\n"
+                           "function page(n) {\n  for (var i = 0; i < PAGES.length; i++) for (var j = 0; j < PAGES[i].length; j++) {\n"
+                           "    var o = this.patcher.getnamed(PAGES[i][j]); if (o) o.hidden = i === n ? 0 : 1;\n  }\n}\n")
+        head += "var P = " + json.dumps({p.id: p.default for p in self.params}) + ";\n"
+        head += 'function param(id, value) { P[id] = value; if (typeof changed === "function") changed(id, value); }\n'
+        if kind == "hero":
+            f = theme.field(self.family)
+            head += "var T = " + json.dumps({k: [round(c / 255, 4) for c in theme.rgb(v)] for k, v in dict(f, ink=theme.INK, paper=theme.PAPER).items()}) + ";\n"
+            head += "var NAME = " + json.dumps(self.name) + ";\n"
+            return head + (HERE / "hero_prelude.js").read_text() + self.read(self.hero)
+        if self.tool:
+            head += f"var GENERATOR = {'true' if self.type == 'midi_generator' else 'false'};\n"
+        return head + (HERE / ("tool_prelude.js" if self.tool else "midi_prelude.js")).read_text() + self.read(self.script)
+
+    # ------------------------------------------------------------------ outputs
+    def build(self):
+        """Return (patcher document, .amxd bytes). Deterministic: the same sources give the same bytes."""
+        patch = Patch(self)
+        return patch.doc, container.pack(container.KINDS[self.type], self.name, patch.doc, patch.files)
+
+
+class Patch:
+    """Collects boxes and lines. Positions matter: Max sends to several targets from right to left."""
+
+    def __init__(self, d):
+        self.d, self.boxes, self.lines, self.files = d, [], [], []
+        self.wire()
+        self.present()
+        self.doc = self.root()
+
+    def add(self, text, x, y, ins=1, outs=1, types=None, maxclass="newobj", id=None, w=None, h=22, **extra):
+        id = id or f"obj-{len(self.boxes) + 1}"
+        b = {"id": id, "maxclass": maxclass, "numinlets": ins, "numoutlets": outs}
+        if outs:
+            b["outlettype"] = types or [""] * outs
+        b["patching_rect"] = [x, y, w or max(40, 7 * len(text or "") + 12), h]
+        if text is not None:
+            b["text"] = text
+        self.boxes.append({"box": {**b, **extra}})
+        return id
+
+    def line(self, a, ao, b, bi=0):
+        self.lines.append({"patchline": {"source": [a, ao], "destination": [b, bi]}})
+
+    def chain(self, *ids):
+        for a, b in zip(ids, ids[1:]):
+            self.line(a, 0, b, 0)
+
+    def freeze(self, name, suffix, text, cc=b"TEXT"):
+        """Add a file to the device. The hash in its name defeats Max's cache of older builds."""
+        name = f"ct-{self.d.slug}-{name}-{hashlib.sha256(text.encode()).hexdigest()[:8]}{suffix}"
+        self.files.append((name, cc, text.encode()))
+        return name
+
+    # ------------------------------------------------------------------ objects with code
+    def script(self, kind, x, y, outs):
+        code = self.d.javascript(kind)
+        if self.d.engine == "v8":
+            return self.add(None, x, y, 1, outs, maxclass="v8.codebox", w=420, h=120, code=code, filename="none", fontface=0, fontname="<Monospaced>", fontsize=11,
+                            saved_object_attributes={"parameter_enable": 0}, varname=kind)
+        name = self.freeze(kind, ".js", code)
+        return self.add(f"js {name}", x, y, 1, outs, saved_object_attributes={"filename": name, "parameter_enable": 0}, varname=kind)
+
+    def gen(self, x, y, code, title):
+        bare = re.sub(r"//[^\n]*", "", code)
+        nin, nout = (max([int(n) for n in re.findall(rf"\b{k}(\d+)\b", bare)] or [1]) for k in ("in", "out"))
+        boxes, lines = [], []
+
+        def b(id, x, y, w, h, ins, outs, **k):
+            boxes.append({"box": {"id": id, "numinlets": ins, "numoutlets": outs, **({"outlettype": [""] * outs} if outs else {}), "patching_rect": [x, y, w, h], **k}})
+        for i in range(nin):
+            b(f"in-{i + 1}", 20 + 120 * i, 20, 34, 22, 0, 1, maxclass="newobj", text=f"in {i + 1}")
+            lines.append({"patchline": {"source": [f"in-{i + 1}", 0], "destination": ["code", i]}})
+        b("code", 20, 60, 760, 480, nin, nout, maxclass="codebox", code=code, fontface=0, fontname="<Monospaced>", fontsize=12)
+        for i in range(nout):
+            b(f"out-{i + 1}", 20 + 120 * i, 560, 38, 22, 1, 0, maxclass="newobj", text=f"out {i + 1}")
+            lines.append({"patchline": {"source": ["code", i], "destination": [f"out-{i + 1}", 0]}})
+        sub = {"fileversion": 1, "appversion": APP, "classnamespace": "dsp.gen", "rect": [80, 100, 820, 640], "boxes": boxes, "lines": lines}
+        return self.add(f"gen~ @title {title}", x, y, nin, nout, ["signal"] * nout, patcher=sub, varname="dsp")
+
+    # ------------------------------------------------------------------ signal and message wiring
+    def wire(self):
+        d = self.d
+        self.add(f"{d.name}, Common Tone. {d.summary} MIT OR Apache-2.0.", 20, 10, 1, 0, maxclass="comment", w=700, h=20)
+        self.device = self.add("live.thisdevice", 20, 40, 1, 3, ["bang", "int", "int"])
+        self.add("live.banks", 160, 40)
+        self.hero = self.logic = self.dsp = None
+        if d.hero:
+            name = self.freeze("display", ".js", d.javascript("hero"))
+            self.hero = self.add(None, 1000, 700, 1, 0, maxclass="v8ui" if d.engine == "v8" else "jsui", w=200, h=100, border=0, filename=name, ignoreclick=1, parameter_enable=0, varname="display",
+                                 **({"embed": 0, "textfile": {"filename": name, "flags": 0, "embed": 0, "autowatch": 1}} if d.engine == "v8" else {}))
+        getattr(self, d.type if not d.tool else "midi_tool")()
+        if d.tempo:
+            self.tempo()
+        for n, port in d.meters.items():
+            snap, pre = self.add("snapshot~ 33", 700, 560 + 30 * port, 2, 1, ["float"]), self.add(f"prepend meter {n}", 820, 560 + 30 * port)
+            self.line(self.dsp, port - 1, snap)
+            self.chain(snap, pre, self.hero)
+
+    def audio_effect(self):
+        d = self.d
+        plug, out = self.add("plugin~", 20, 420, 2, 2, ["signal"] * 2), self.add("plugout~", 20, 640, 2, 2, ["signal"] * 2)
+        self.dsp = self.gen(20, 520, d.genexpr(), d.slug)
+        for i in (0, 1):
+            self.line(plug, i, self.dsp, i)
+            self.line(self.dsp, i, out, i)
+        if d.beat:
+            self.line(self.add("plugphasor~", 200, 420, 1, 1, ["signal"]), 0, self.dsp, 2)
+
+    def midi_in(self):
+        parse = self.add("midiparse", 20, 440, 1, 8, ["", "", "", "int", "int", "", "int", ""], w=160)
+        self.line(self.add("midiin", 20, 400, 1, 1, ["int"]), 0, parse)
+        return parse
+
+    def midi_effect(self):
+        d, parse = self.d, self.midi_in()
+        fmt = self.add("midiformat", 20, 680, 7, 2, ["int", ""], w=160)
+        self.line(fmt, 0, self.add("midiout", 20, 720, 1, 0))
+        for i in range(1, 7):
+            self.line(parse, i, fmt, i)
+        self.logic = self.script("script", 20, 510, 2)
+        pre, pipe, pack = self.add("prepend note", 20, 475), self.add("pipe 0 0 0.", 20, 640, 3, 2), self.add("pack 0 0", 140, 640, 2, 1)
+        self.chain(parse, pre, self.logic, pipe, pack, fmt)
+        self.line(pipe, 1, pack, 1)
+        if self.hero:
+            self.line(self.logic, 1, self.hero)
+        if d.clock:
+            metro, clock = self.add(f"metro {d.clock} @quantize {d.clock} @active 1", 480, 400, 2, 1, ["bang"]), self.add("transport", 480, 440, 2, 9, ["int", "int", "float", "float", "float", "", "int", "float", ""], w=160)
+            beats, tick = self.add("/ 480.", 560, 475, 2, 1, ["float"]), self.add("prepend tick", 640, 475)
+            self.line(metro, 0, clock)
+            self.line(clock, 7, beats)
+            self.chain(beats, tick, self.logic)
+
+    def instrument(self):
+        d, parse = self.d, self.midi_in()
+        voice = self.freeze("voice", ".maxpat", json.dumps(self.voice(), indent="\t", ensure_ascii=False), b"JSON")
+        note = self.add("prepend midinote", 20, 475)
+        self.dsp = self.add(f"poly~ {voice} {d.voices} @steal 1", 20, 540, 2, 2, ["signal"] * 2)
+        out = self.add("plugout~", 20, 640, 2, 2, ["signal"] * 2)
+        self.chain(parse, note, self.dsp)
+        self.line(self.dsp, 0, out, 0)
+        self.line(self.dsp, 1, out, 1)
+        self.line(self.device, 0, self.add("target 0", 300, 475, 2, 1, maxclass="message"))      # parameters go to every voice
+        self.line(self.boxes[-1]["box"]["id"], 0, self.dsp)
+        if d.in_dsp("bend"):
+            expr, pre = self.add("expr ($f1 - 64.) / 32.", 200, 475), self.add("prepend bend", 200, 505)
+            self.line(parse, 5, expr)
+            self.chain(expr, pre)
+            self.line(pre, 0, self.dsp, 1)
+
+    def voice(self):
+        """The poly~ voice: in 1 is a pitch/velocity list, in 2 carries parameter messages."""
+        outer, d = (self.boxes, self.lines), self.d
+        self.boxes, self.lines = [], []
+        note, params = self.add("in 1", 20, 20, 0, 1), self.add("in 2", 420, 20, 0, 1)
+        split, dsp = self.add("unpack 0 0", 20, 60, 1, 2, ["int", "int"]), self.gen(20, 300, d.genexpr(), d.slug)
+        self.chain(note, split)
+        self.line(params, 0, dsp)
+        for port, name in ((1, "velocity"), (0, "pitch")):
+            pre = self.add(f"prepend {name}", 20 + 130 * port, 180)
+            self.line(split, port, pre)
+            self.line(pre, 0, dsp)
+        # strike counts note-ons, so a stolen or repeated note still triggers; busy frees the voice when out3 falls silent
+        on = self.add("sel 0", 300, 100, 2, 2, ["bang", ""])
+        trig = self.add("t b b", 300, 130, 1, 2, ["bang", "bang"])
+        self.line(split, 1, on)
+        self.line(on, 1, trig)
+        busy, one = self.add("thispoly~", 420, 360, 1, 3, ["int"] * 3), self.add("1", 420, 160, 2, 1, maxclass="message")
+        self.line(trig, 1, one)
+        self.line(one, 0, busy)
+        if d.in_dsp("strike"):
+            count, pre = self.add("counter 1 100000000", 300, 160, 5, 4, ["int", "", "", "int"]), self.add("prepend strike", 300, 200)
+            self.line(trig, 0, count)
+            self.chain(count, pre, dsp)
+        for i in (1, 2):
+            self.line(dsp, i - 1, self.add(f"out~ {i}", 20 + 80 * i, 420, 1, 0))
+        snap, level, change = self.add("snapshot~ 20", 300, 330, 2, 1, ["float"]), self.add("> 0.00001", 300, 360, 2, 1, ["int"]), self.add("change", 300, 390, 1, 3, ["", "int", "int"])
+        self.line(dsp, 2, snap)
+        self.chain(snap, level, change, busy)
+        doc = {"patcher": {"fileversion": 1, "appversion": APP, "classnamespace": "box", "rect": [80, 80, 700, 500], "boxes": self.boxes, "lines": self.lines}}
+        self.boxes, self.lines = outer
+        return doc
+
+    def midi_tool(self):
+        """live.miditool.in -> script -> live.miditool.out, all in one synchronous call chain."""
+        self.source, sink = self.add("live.miditool.in", 20, 440, 1, 2), self.add("live.miditool.out", 20, 680, 1, 0)
+        self.logic = self.script("script", 20, 510, 2)
+        for port, word in ((1, "context"), (0, "notes")):          # context arrives first, because outlets fire right to left
+            msg = self.add(f"{word} $2", 20 + 110 * port, 475, 2, 1, maxclass="message")
+            self.line(self.source, port, msg)
+            self.line(msg, 0, self.logic)
+        self.line(self.logic, 0, sink)
+        if self.hero:
+            self.line(self.logic, 1, self.hero)
+        self.again = self.add("qlim 20", 240, 440, 2, 1)
+        self.line(self.again, 0, self.source)
+
+    def tempo(self):
+        """Live's tempo as Param tempo. The same chain appears in Ableton's own devices."""
+        path, lp = self.add("path live_set", 420, 40, 2, 1, maxclass="message"), self.add("live.path", 420, 70, 1, 3)
+        t, prop = self.add("t b l", 420, 100, 1, 2, ["bang", ""]), self.add("property tempo", 420, 130, 2, 1, maxclass="message")
+        obs, pre = self.add("live.observer", 420, 160, 2, 2, saved_object_attributes={"_persistence": 0}), self.add("prepend tempo", 420, 190)
+        self.chain(self.device, path, lp, t, prop, obs, pre)
+        self.line(t, 1, obs, 1)
+        self.line(pre, 0, self.dsp, 1 if self.d.type == "instrument" else 0)
+
+    # ------------------------------------------------------------------ controls
+    def present(self):
+        d, plan = self.d, layout.plan(self.d)
+        self.width, self.height = plan["size"]
+        paged = plan["tab"] is not None
+        for r, colour in [((0, 0, self.width, self.height), theme.GROUND)] + [(c, theme.RAISED) for c in plan["cards"]]:
+            self.add(None, 1400, 40, 1, 0, maxclass="panel", w=80, h=60, angle=270.0, background=1, bgcolor=theme.rgba(colour), ignoreclick=1, mode=0, presentation=1, presentation_rect=list(r), proportion=0.5,
+                     rounded=0 if colour == theme.GROUND else 6)
+        for text, r, size, page, owner in plan["labels"]:
+            self.add(text, 1400, 140, 1, 0, maxclass="live.comment", w=80, h=18, fontname=FONT, fontsize=size, textcolor=theme.rgba(theme.INK if size > 10 else theme.MUTED), textjustification=0, fontface=int(size > 10),
+                     presentation=1, presentation_rect=list(r), **({"varname": f"label_{owner}"} if owner else {}), **({"hidden": 1} if page else {}))
+        if self.hero:
+            next(b["box"] for b in self.boxes if b["box"]["id"] == self.hero).update(presentation=1, presentation_rect=list(plan["hero"]))
+        for n, p in enumerate(d.params):
+            x, y = 20 + 130 * (n % 9), 200 + 90 * (n // 9)
+            rect, page = plan["controls"][p.id]
+            ctl = self.control(p, x, y, rect, page)
+            to_dsp, to_hero = d.in_dsp(p.id), bool(self.hero)
+            if self.logic or to_hero:
+                pre = self.add(f"prepend param {p.id}", x, y + 65)
+                if d.tool:
+                    t = self.add("t b f", x, y + 45, 1, 2, ["bang", "float"])
+                    self.line(ctl, 0, t)
+                    self.line(t, 1, pre)
+                    self.line(t, 0, self.again)
+                else:
+                    self.line(ctl, 0, pre)
+                for target in filter(None, (self.logic, self.hero)):
+                    self.line(pre, 0, target)
+            if to_dsp:
+                pre = self.add(f"prepend {p.id}", x, y + 45)
+                self.line(ctl, 0, pre)
+                self.line(pre, 0, self.dsp, 1 if d.type == "instrument" else 0)
+            if not (to_dsp or self.logic):
+                raise ValueError(f"{d.name}: parameter {p.id} is not used by {d.dsp or d.script}")
+        if paged:
+            p = Param("page", "Page", "Chooses which controls are shown. It does not change the result.", 0, 0, len(d.groups) - 1, items=tuple(g.title for g in d.groups), kind="tab", hidden=True, short="Page")
+            tab, pre = self.control(p, 1000, 440, plan["tab"], 0), self.add("prepend page", 1000, 480)
+            pager = self.script("pager", 1000, 520, 0)
+            self.chain(tab, pre, pager)
+            if self.hero:
+                self.line(pre, 0, self.hero)
+        if d.script:                                       # the author's rule for unused controls, checked on the source text
+            src = d.read(d.script)
+            for p in d.params:
+                if not d.in_dsp(p.id) and not re.search(rf"\b{p.id}\b", src) and not re.search(rf"P\[.*{re.escape(re.sub(r'_?[a-z0-9]$', '', p.id))}", src):
+                    raise ValueError(f"{d.name}: parameter {p.id} is not used by {d.script}")
+
+    def control(self, p, x, y, rect, page):
+        field, ink, paper = theme.field(self.d.family), theme.rgba(theme.INK), theme.rgba(theme.PAPER)
+        v = {"parameter_longname": p.long, "parameter_shortname": p.short, "parameter_info": p.info, "parameter_annotation_name": p.name, "parameter_initial": [p.default], "parameter_initial_enable": 1, "parameter_linknames": 0}
+        look = {"textcolor": ink, "bordercolor": theme.rgba(theme.LINE), "focusbordercolor": ink}
+        if p.items:
+            v |= {"parameter_type": 2, "parameter_enum": list(p.items), "parameter_mmax": len(p.items) - 1, "parameter_modmode": 0}
+        else:
+            style = UNITS.get(p.unit, (9 if p.unit else 1 if p.kind == "float" else 0,))[0]
+            v |= {"parameter_type": int(p.kind == "int"), "parameter_unitstyle": style, "parameter_mmin": float(p.lo), "parameter_mmax": float(p.hi), "parameter_modmode": 4 if p.kind == "int" else 3}
+            if style == 9:
+                v["parameter_units"] = p.unit
+            if p.curve != 1:
+                v["parameter_exponent"] = float(p.curve)
+        if p.hidden:
+            v["parameter_invisible"] = 2
+        if p.kind == "tab":
+            cls, outs, types = "live.tab", 3, ["", "", "float"]
+            look |= {"activebgcolor": paper, "activebgoncolor": theme.rgba(field["field"]), "textoncolor": ink, "num_lines_patching": 1, "num_lines_presentation": 1}
+            v["parameter_unitstyle"] = 0
+        elif p.kind == "toggle":
+            cls, outs, types = "live.text", 2, ["", ""]
+            look |= {"mode": 1, "text": "Off" if self.d.tool else p.short, "texton": "On" if self.d.tool else p.short, "activebgcolor": paper, "activebgoncolor": theme.rgba(field["field"]), "activetextcolor": ink, "activetextoncolor": ink}
+        elif p.kind == "choice":
+            cls, outs, types = "live.menu", 3, ["", "", "float"]
+            look |= {"activebgcolor": paper, "hltcolor": theme.rgba(field["field"]), "tricolor": ink}
+        elif p.small or self.d.tool:
+            cls, outs, types = "live.numbox", 2, ["", "float"]
+            look |= {"appearance": 3 if p.lo < 0 < p.hi else 2, "activebgcolor": paper, "activeslidercolor": theme.rgba(field["field"])}
+        else:
+            cls, outs, types = "live.dial", 2, ["", "float"]
+            look |= {"activedialcolor": ink, "activefgdialcolor": theme.rgba(theme.LINE), "activeneedlecolor": ink}
+        return self.add(None, x, y, 1, outs, types, maxclass=cls, w=rect[2], h=rect[3], varname=p.id, parameter_enable=1, annotation=p.info, annotation_name=p.name, fontname=FONT, fontsize=10.0,
+                        presentation=1, presentation_rect=list(rect), saved_attribute_attributes={"valueof": dict(sorted(v.items()))}, **look, **({"hidden": 1} if page else {}))
+
+    # ------------------------------------------------------------------ the document
+    def root(self):
+        d, ids = self.d, {b["box"].get("varname"): b["box"]["id"] for b in self.boxes}
+        params = {ids[p.id]: [p.long, p.short, 0] for p in d.params}
+        toggles = [p.long for p in d.params if p.kind == "toggle"][:7]
+        fill = lambda names: (names + ["-"] * 8)[:8]
+        params["parameterbanks"] = {str(i): {"index": i, "name": name, "parameters": fill([d.by_id[x].long for x in ids_]), "buttons": fill(["-"] + toggles if i == 0 else [])}
+                                    for i, (name, ids_) in enumerate(d.all_banks())}
+        params["inherited_shortname"] = 1
+        w, h = self.width, self.height
+        return {"patcher": {
+            "fileversion": 1, "appversion": APP, "classnamespace": "box", "rect": [100, 100, 1500, 800], "openrect": [0, 0, w, h], "openrectmode": 0, "bglocked": 0, "openinpresentation": 1,
+            "default_fontsize": 10, "default_fontface": 0, "default_fontname": FONT, "gridonopen": 1, "gridsize": [8, 8], "gridsnaponopen": 1, "boxanimatetime": 500, "devicewidth": 0 if d.tool else w, "integercoordinates": 1,
+            "description": d.summary, "digest": d.summary, "tags": f"Common Tone {d.family}",
+            "boxes": self.boxes, "lines": self.lines, "parameters": params, "dependency_cache": [], "latency": d.latency, "is_mpe": 0, "external_mpe_tuning_enabled": 0,
+            "minimum_live_version": d.minimum_live, "minimum_max_version": "9" if d.minimum_live == "12.2" else "8.6", "platform_compatibility": 0,
+            "project": {"version": 1, "creationdate": container.FIXED_TIME, "modificationdate": container.FIXED_TIME, "viewrect": [0, 0, 300, 500], "autoorganize": 1, "hideprojectwindow": 1,
+                        "showdependencies": 1, "autolocalize": 0, "contents": {"patchers": {}}, "layout": {}, "searchpath": {}, "detailsvisible": 0,
+                        "amxdtype": int.from_bytes(container.KINDS[d.type], "big"), "readonly": 0, "devpathtype": 0, "devpath": ".", "sortmode": 0, "viewmode": 0, "includepackages": 0},
+            "autosave": 0}}
+
+
+APP = {"major": 9, "minor": 1, "revision": 5, "architecture": "x64", "modernui": 1}
+
+
+def slugs(folder=DEVICES):
+    return sorted(p.parent.name for p in Path(folder).glob("*/device.py"))
+
+
+def load(slug, folder=DEVICES):
+    """Import devices/<slug>/device.py and return its DEVICE."""
+    path = Path(folder) / slug / "device.py"
+    spec = importlib.util.spec_from_file_location(f"ct_device_{slug.replace('-', '_')}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.DEVICE.folder = path.parent
+    return module.DEVICE

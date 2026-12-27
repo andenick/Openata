@@ -1,0 +1,430 @@
+//! The window: header, colour field, eight macros, grouped detail controls, help line.
+
+use crate::Plugin;
+use crate::controls::{ControlMem, button, control, fit_text};
+use crate::hero::{Hero, HeroMem};
+use crate::theme::{self, Theme, bold, regular};
+use ct_core::{PluginDef, Shared, access, now_ms, paths};
+use egui::{Align2, Id, Popup, Rect, RichText, Sense, Stroke, Ui, Vec2, pos2, vec2};
+use std::sync::{Arc, atomic::Ordering::Relaxed};
+
+const PAD: f32 = 16.0;
+const CELL: f32 = 76.0;
+const CELL_H: f32 = 84.0;
+const MACRO_H: f32 = 108.0;
+const HEAD: f32 = 46.0;
+const HERO: f32 = 236.0;
+const FOOT: f32 = 30.0;
+const GROUP_GAP: f32 = 12.0;
+const GROUP_HEAD: f32 = 20.0;
+/// Eight macro cells plus padding.
+pub const WIDTH: f32 = 2.0 * PAD + 8.0 * 92.0;
+
+pub struct Group {
+    pub name: &'static str,
+    pub rect: Rect,
+    pub cells: Vec<(usize, Rect)>,
+}
+pub struct Layout {
+    pub size: Vec2,
+    pub hero: Rect,
+    pub macros: Vec<(usize, Rect)>,
+    pub groups: Vec<Group>,
+}
+
+/// Parameters hidden from the control grid because the hero draws them (step sequencer lanes).
+fn in_hero(p: &Plugin, i: usize) -> bool {
+    p.hero_params.iter().any(|r| r.contains(&i))
+}
+
+pub fn layout(p: &Plugin) -> Layout {
+    let def = &p.def;
+    let hero = Rect::from_min_size(pos2(0.0, HEAD), vec2(WIDTH, HERO));
+    let visible: Vec<usize> = (0..def.params.len()).filter(|&i| !in_hero(p, i)).collect();
+    let m = visible.len().min(8);
+    let y = hero.bottom() + 10.0;
+    let cw = ((WIDTH - 2.0 * PAD) / m.max(1) as f32).min(124.0);
+    let x0 = (WIDTH - cw * m as f32) / 2.0;
+    let macros = visible[..m]
+        .iter()
+        .enumerate()
+        .map(|(k, &i)| (i, Rect::from_min_size(pos2(x0 + k as f32 * cw, y), vec2(cw, MACRO_H))))
+        .collect();
+    let mut bottom = y + MACRO_H;
+
+    let mut names: Vec<&'static str> = vec![];
+    for &i in &visible[m..] {
+        if !names.contains(&def.params[i].group) {
+            names.push(def.params[i].group);
+        }
+    }
+    let inner = WIDTH - 2.0 * PAD;
+    let max_cols = ((inner - 8.0) / CELL).floor() as usize;
+    let mut groups: Vec<Group> = vec![];
+    let (mut x, mut gy, mut row_h) = (PAD, bottom + 10.0, 0.0f32);
+    for name in names {
+        let ids: Vec<usize> = visible[m..].iter().copied().filter(|&i| def.params[i].group == name).collect();
+        let cols = ids.len().min(max_cols);
+        let rows = ids.len().div_ceil(cols);
+        let (w, h) = (cols as f32 * CELL + 8.0, rows as f32 * CELL_H + GROUP_HEAD + 6.0);
+        if x > PAD && x + w > PAD + inner + 0.5 {
+            x = PAD;
+            gy += row_h + GROUP_GAP;
+            row_h = 0.0;
+        }
+        let rect = Rect::from_min_size(pos2(x, gy), vec2(w, h));
+        let cells = ids
+            .iter()
+            .enumerate()
+            .map(|(k, &i)| {
+                let c = pos2(x + 4.0 + (k % cols) as f32 * CELL, gy + GROUP_HEAD + (k / cols) as f32 * CELL_H);
+                (i, Rect::from_min_size(c, vec2(CELL, CELL_H)))
+            })
+            .collect();
+        groups.push(Group { name, rect, cells });
+        x += w + GROUP_GAP;
+        row_h = row_h.max(h);
+        bottom = gy + row_h;
+    }
+    Layout { size: vec2(WIDTH, (bottom + 8.0 + FOOT).ceil()), hero, macros, groups }
+}
+
+pub fn preferred_size(p: &Plugin) -> Vec2 {
+    layout(p).size
+}
+
+/// Appearance choices, kept per user rather than per session.
+#[derive(Clone, Copy, PartialEq)]
+pub struct Prefs {
+    pub dark: bool,
+    pub zoom: f32,
+}
+impl Default for Prefs {
+    fn default() -> Self {
+        Self { dark: true, zoom: 1.0 }
+    }
+}
+impl Prefs {
+    fn path() -> std::path::PathBuf {
+        paths::home().join("interface.json")
+    }
+    pub fn load() -> Self {
+        let d = Self::default();
+        let Some(v) = std::fs::read_to_string(Self::path()).ok().and_then(|t| ct_core::serde_json::from_str::<ct_core::serde_json::Value>(&t).ok())
+        else {
+            return d;
+        };
+        Self { dark: v["dark"].as_bool().unwrap_or(d.dark), zoom: v["zoom"].as_f64().map_or(d.zoom, |z| (z as f32).clamp(0.75, 2.0)) }
+    }
+    fn save(&self) {
+        let _ = std::fs::create_dir_all(paths::home());
+        let _ = std::fs::write(Self::path(), ct_core::serde_json::json!({"dark": self.dark, "zoom": self.zoom}).to_string());
+    }
+}
+
+pub struct Editor {
+    pub plugin: &'static Plugin,
+    pub shared: Arc<Shared>,
+    pub prefs: Prefs,
+    layout: Layout,
+    hero: HeroMem,
+    ctl: ControlMem,
+    save_name: String,
+    message: Option<(u64, String)>,
+    styled: Option<Prefs>,
+    start: Option<f64>,
+    /// Set when the user picks another size; the host window takes it from here.
+    pub resize_to: Option<Vec2>,
+}
+
+impl Editor {
+    pub fn new(plugin: &'static Plugin, shared: Arc<Shared>, prefs: Prefs) -> Self {
+        Self {
+            layout: layout(plugin),
+            plugin,
+            shared,
+            prefs,
+            hero: HeroMem::default(),
+            ctl: ControlMem::default(),
+            save_name: String::new(),
+            message: None,
+            styled: None,
+            start: None,
+            resize_to: None,
+        }
+    }
+    pub fn size(&self) -> Vec2 {
+        self.layout.size
+    }
+    fn def(&self) -> &'static PluginDef {
+        &self.plugin.def
+    }
+    fn say(&mut self, s: impl Into<String>) {
+        self.message = Some((now_ms(), s.into()));
+    }
+
+    /// Call once per frame with the root `Ui`.
+    pub fn show(&mut self, ui: &mut Ui) {
+        let ctx = ui.ctx().clone();
+        let th = Theme::new(self.def().family, self.prefs.dark);
+        if self.styled != Some(self.prefs) {
+            theme::apply_style(&ctx, &th);
+            self.styled = Some(self.prefs);
+        }
+        let now = ctx.input(|i| i.time);
+        let start = *self.start.get_or_insert(now);
+        self.ctl.hover = None;
+        let full = Rect::from_min_size(pos2(0.0, 0.0), self.layout.size);
+        ui.painter().rect_filled(full.expand(4000.0), 0.0, th.ground);
+        self.keys(&ctx);
+        self.header(ui, &th);
+
+        let field = self.layout.hero;
+        ui.painter().rect_filled(field, 0.0, th.field);
+        let mut child = ui.new_child(egui::UiBuilder::new().max_rect(field).id_salt("hero"));
+        child.set_clip_rect(field);
+        let mut h = Hero {
+            ui: &mut child,
+            rect: field.shrink2(vec2(18.0, 14.0)),
+            sh: &self.shared,
+            def: &self.plugin.def,
+            th,
+            mem: &mut self.hero,
+            ctl: &mut self.ctl,
+            time: now - start,
+            dt: ctx.input(|i| i.stable_dt).min(0.1),
+        };
+        (self.plugin.hero)(&mut h);
+
+        for (i, r) in &self.layout.macros {
+            control(ui, *r, &self.shared, *i, &th, &mut self.ctl, true);
+        }
+        for g in &self.layout.groups {
+            ui.painter().hline(g.rect.x_range(), g.rect.top(), Stroke::new(1.0, th.line));
+            ui.painter().text(g.rect.left_top() + vec2(2.0, 5.0), Align2::LEFT_TOP, g.name, bold(11.5), th.muted);
+            for (i, r) in &g.cells {
+                control(ui, *r, &self.shared, *i, &th, &mut self.ctl, false);
+            }
+        }
+        self.footer(ui, &th);
+        // Meters and visualisers move whenever audio does.
+        ctx.request_repaint_after(std::time::Duration::from_millis(16));
+    }
+
+    fn keys(&mut self, ctx: &egui::Context) {
+        if ctx.egui_wants_keyboard_input() {
+            return;
+        }
+        let (z, sh) = ctx.input(|i| (i.modifiers.command && i.key_pressed(egui::Key::Z), i.modifiers.shift));
+        if z {
+            self.undo(sh);
+        }
+    }
+    fn undo(&mut self, redo: bool) {
+        let what = if redo { self.shared.redo() } else { self.shared.undo() };
+        if let Some(w) = what {
+            self.say(format!("{} {w}", if redo { "Redid" } else { "Undid" }));
+        }
+    }
+
+    fn header(&mut self, ui: &mut Ui, th: &Theme) {
+        let y = HEAD / 2.0;
+        let name_x = PAD;
+        let g = ui.painter().layout_no_wrap(self.def().name.to_string(), bold(20.0), th.text);
+        let w = g.size().x;
+        ui.painter().galley(pos2(name_x, y - g.size().y / 2.0), g, th.text);
+        let left = name_x + w + 12.0;
+        let btn = |x: f32, w: f32| Rect::from_center_size(pos2(x + w / 2.0, y), vec2(w, 26.0));
+
+        // Right-hand cluster, laid out from the right edge.
+        let mut x = WIDTH - PAD;
+        let mut place = |w: f32| {
+            x -= w;
+            let r = btn(x, w);
+            x -= 6.0;
+            r
+        };
+        let r = place(48.0);
+        let size = button(ui, r, "Interface size and theme", &format!("{:.0}%", self.prefs.zoom * 100.0), th, false, true);
+        Popup::menu(&size).show(|ui| {
+            ui.set_min_width(120.0);
+            for z in [0.75, 1.0, 1.25, 1.5, 2.0] {
+                if ui.selectable_label(self.prefs.zoom == z, format!("{:.0} %", z * 100.0)).clicked() {
+                    self.prefs.zoom = z;
+                    self.prefs.save();
+                    self.resize_to = Some(self.layout.size * z);
+                    ui.close();
+                }
+            }
+            ui.separator();
+            for (dark, n) in [(false, "Light"), (true, "Dark")] {
+                if ui.selectable_label(self.prefs.dark == dark, n).clicked() {
+                    self.prefs.dark = dark;
+                    self.prefs.save();
+                    ui.close();
+                }
+            }
+        });
+        let r = place(58.0);
+        self.agent_button(ui, r, th);
+        let (r_redo, r_undo) = (place(46.0), place(46.0));
+        if button(ui, r_redo, "Redo", "Redo", th, false, self.shared.can_redo()).clicked() {
+            self.undo(true);
+        }
+        if button(ui, r_undo, "Undo", "Undo", th, false, self.shared.can_undo()).clicked() {
+            self.undo(false);
+        }
+        let is_b = self.shared.with_history(|h| h.is_b);
+        let r = place(40.0);
+        if button(ui, r, "Compare sounds A and B", if is_b { "B" } else { "A" }, th, is_b, true).clicked() {
+            self.shared.toggle_ab();
+            self.say(if is_b { "Now hearing A" } else { "Now hearing B" });
+        }
+        self.presets(ui, th, Rect::from_min_max(pos2(left, y - 13.0), pos2(x, y + 13.0)));
+    }
+
+    fn agent_button(&mut self, ui: &mut Ui, r: Rect, th: &Theme) {
+        let a = &self.shared.agent;
+        let level = a.access.load(Relaxed);
+        let last = a.last.lock().map(|l| l.clone()).unwrap_or(None);
+        let recent = last.as_ref().is_some_and(|(t, _)| now_ms().saturating_sub(*t) < 4000);
+        let resp = button(ui, r, "Agent access", "Agent", th, level != access::OFF && recent, true);
+        // A dot shows the level at a glance: hollow for read only, solid for control.
+        let c = pos2(r.right() - 7.0, r.top() + 7.0);
+        match level {
+            access::READ => drop(ui.painter().circle_stroke(c, 2.5, Stroke::new(1.5, th.text))),
+            access::CONTROL => drop(ui.painter().circle_filled(c, 3.0, th.text)),
+            _ => {}
+        }
+        Popup::menu(&resp).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+            ui.set_width(270.0);
+            ui.label(RichText::new("AI agents on this computer").font(bold(13.0)));
+            for (k, name, what) in [
+                (access::OFF, "Off", "Agents cannot see this device."),
+                (access::READ, "Read", "Agents can see settings and measure the sound."),
+                (access::CONTROL, "Control", "Agents can also change settings. Every change can be undone."),
+            ] {
+                if ui.radio(level == k, RichText::new(name).font(bold(12.5))).clicked() {
+                    self.shared.agent.access.store(k, Relaxed);
+                    self.shared.agent.note(format!("access set to {name}"));
+                }
+                ui.label(RichText::new(what).font(regular(11.5)).color(th.muted));
+            }
+            if let Some((_, what)) = &last {
+                ui.separator();
+                ui.label(RichText::new(format!("Latest: {what}")).font(regular(12.0)));
+            }
+        });
+    }
+
+    fn presets(&mut self, ui: &mut Ui, th: &Theme, r: Rect) {
+        let r = Rect::from_min_max(r.min, pos2(r.right().min(r.left() + 270.0), r.bottom()));
+        let (w, h) = (24.0, r.height());
+        let prev = Rect::from_min_size(r.min, vec2(w, h));
+        let next = Rect::from_min_size(pos2(r.right() - w, r.top()), vec2(w, h));
+        let mid = Rect::from_min_max(pos2(prev.right() + 4.0, r.top()), pos2(next.left() - 4.0, r.bottom()));
+        let def = self.def();
+        let user = || paths::user_presets(def.slug);
+        let current = self.shared.with_history(|h| h.preset.clone());
+        let step = |d: i32| {
+            let n = def.presets.len() as i32;
+            let at = current.as_ref().and_then(|c| def.presets.iter().position(|p| p.name == c));
+            (n > 0).then(|| at.map_or(if d > 0 { 0 } else { n - 1 }, |a| (a as i32 + d).rem_euclid(n)) as usize)
+        };
+        for (r, id, d) in [(prev, "Previous preset", -1), (next, "Next preset", 1)] {
+            let clicked = button(ui, r, id, "", th, false, !def.presets.is_empty()).clicked();
+            let (c, s) = (r.center(), d as f32);
+            let chevron = vec![c + vec2(-2.0 * s, -4.5), c + vec2(2.5 * s, 0.0), c + vec2(-2.0 * s, 4.5)];
+            ui.painter().add(egui::Shape::line(chevron, Stroke::new(1.8, th.text)));
+            if clicked && let Some(k) = step(d) {
+                self.load_factory(k);
+            }
+        }
+        let resp = ui.interact(mid, Id::unique("presets"), Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand);
+        ui.painter().rect(mid, 4.0, if resp.hovered() { th.raised_hover } else { th.raised }, Stroke::new(1.0, th.line), egui::StrokeKind::Inside);
+        fit_text(ui, mid.center(), current.as_deref().unwrap_or("Choose a preset"), regular(13.0), th.text, mid.width() - 12.0);
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Presets"));
+        Popup::menu(&resp).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+            ui.set_width(330.0);
+            egui::ScrollArea::vertical().max_height(330.0).show(ui, |ui| {
+                for (k, p) in def.presets.iter().enumerate() {
+                    let r = ui.selectable_label(current.as_deref() == Some(p.name), RichText::new(p.name).font(bold(13.0)));
+                    ui.label(RichText::new(p.desc).font(regular(11.5)).color(th.muted));
+                    if r.clicked() {
+                        self.load_factory(k);
+                        ui.close();
+                    }
+                }
+                let mine = user();
+                if !mine.is_empty() {
+                    ui.separator();
+                    ui.label(RichText::new("Yours").font(bold(12.0)).color(th.muted));
+                }
+                for (name, path) in mine {
+                    if ui.selectable_label(current.as_deref() == Some(&name), RichText::new(&name).font(regular(13.0))).clicked() {
+                        self.load_user(&name, &path);
+                        ui.close();
+                    }
+                }
+            });
+            ui.separator();
+            ui.horizontal(|ui| {
+                ui.add(egui::TextEdit::singleline(&mut self.save_name).hint_text("Name this sound").desired_width(210.0));
+                if ui.button("Save preset").clicked() {
+                    let name = self.save_name.clone();
+                    match paths::save_user_preset(def.slug, &name, &def.save(&self.shared)) {
+                        Ok(p) => {
+                            let saved = p.file_stem().map(|s| s.to_string_lossy().into_owned());
+                            self.shared.with_history(|h| h.preset = saved.clone());
+                            self.say(format!("Saved {}", saved.unwrap_or_default()));
+                            self.save_name.clear();
+                            ui.close();
+                        }
+                        Err(e) => self.say(format!("Not saved: {e}")),
+                    }
+                }
+            });
+        });
+    }
+    fn load_factory(&mut self, k: usize) {
+        let p = &self.def().presets[k];
+        self.shared.apply_snapshot(p.name, &self.def().preset_snapshot(p), Some(p.name));
+        self.say(format!("{}: {}", p.name, p.desc));
+    }
+    fn load_user(&mut self, name: &str, path: &std::path::Path) {
+        let read = std::fs::read_to_string(path)
+            .map_err(|e| e.to_string())
+            .and_then(|t| ct_core::serde_json::from_str(&t).map_err(|e| e.to_string()))
+            .and_then(|v| self.def().load(&v));
+        match read {
+            Ok(s) => {
+                self.shared.apply_snapshot(name, &s, Some(name));
+                self.say(format!("Loaded {name}"));
+            }
+            Err(e) => self.say(format!("Could not load {name}: {e}")),
+        }
+    }
+
+    /// One line that explains whatever is under the pointer.
+    fn footer(&mut self, ui: &mut Ui, th: &Theme) {
+        let y = self.layout.size.y - FOOT / 2.0;
+        let def = self.def();
+        let recent = self.message.as_ref().filter(|(t, _)| now_ms().saturating_sub(*t) < 3500).map(|(_, m)| m.clone());
+        let (head, text) = match (self.ctl.hover, recent) {
+            (Some(i), _) => (def.params[i].name.to_string(), def.params[i].desc.to_string()),
+            (None, Some(m)) => (String::new(), m),
+            _ => (String::new(), def.tagline.to_string()),
+        };
+        let p = ui.painter();
+        let mut x = PAD;
+        if !head.is_empty() {
+            x = p.text(pos2(x, y), Align2::LEFT_CENTER, head, bold(12.5), th.text).right() + 8.0;
+        }
+        let mut job = egui::text::LayoutJob::simple(text, regular(12.5), th.muted, WIDTH - x - PAD - 108.0);
+        job.wrap.max_rows = 1;
+        job.wrap.overflow_character = Some('…');
+        let g = p.layout_job(job);
+        p.galley(pos2(x, y - g.size().y / 2.0), g, th.muted);
+        p.text(pos2(WIDTH - PAD, y), Align2::RIGHT_CENTER, "Common Tone", regular(11.5), th.muted);
+    }
+}

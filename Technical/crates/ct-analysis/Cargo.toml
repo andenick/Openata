@@ -1,0 +1,15 @@
+[package]
+name = "ct-analysis"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Measures audio and states the difference between two recordings in plain language"
+
+[dependencies]
+ct-dsp.workspace = true
+realfft.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
