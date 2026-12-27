@@ -277,12 +277,12 @@ fn one_pole_comb_tilt_formant_responses() {
 
         let mut b = FormantBank::new();
         b.prepare(sr);
-        for i in 0..VOWELS.len() {
+        for (i, vowel) in VOWELS.iter().enumerate() {
             b.set(i as f32, 1.0, 1.0);
             // The first formant of each vowel is a local maximum near its table value.
-            let f = VOWELS[i].freq[0];
+            let f = vowel.freq[0];
             let m = |k: f32| b.magnitude_at(f * k);
-            assert!(m(1.0) > m(0.75) && m(1.0) > m(1.3), "{}", VOWELS[i].name);
+            assert!(m(1.0) > m(0.75) && m(1.0) > m(1.3), "{}", vowel.name);
         }
         let c = b.clone();
         assert!(response_error(sr, |f| c.magnitude_at(f), |x| b.tick(x)) < 0.05);

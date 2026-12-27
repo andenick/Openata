@@ -100,7 +100,7 @@ impl KarplusString {
     }
     fn update(&mut self) {
         let sr = self.sr as f64;
-        let f = (self.freq as f64).clamp(5.0, sr * 0.2);
+        let f = crate::util::limit64(self.freq as f64, 5.0, sr * 0.2);
         let w = TAU * f / sr;
         // Loop gain needed at the fundamental.
         let rho = 10f64.powf(-3.0 / (f * self.t60 as f64));
@@ -112,7 +112,11 @@ impl KarplusString {
         self.a = a;
         self.g = (rho / mag).min(0.999_999);
         let loss_delay = (a * w.sin()).atan2(1.0 - a * w.cos()) / w;
-        let total = (1.0 / (f / sr) - loss_delay).clamp(2.6, self.line.max_delay() as f64 - 3.0);
+        let total = crate::util::limit64(
+            1.0 / (f / sr) - loss_delay,
+            2.6,
+            self.line.max_delay() as f64 - 3.0,
+        );
         self.whole = (total - 0.5) as usize;
         self.delay = total as f32;
         self.frac
@@ -352,7 +356,7 @@ impl BowedString {
     }
     /// Sets the pitch.
     pub fn set_freq(&mut self, hz: f32) {
-        self.freq = hz.clamp(10.0, self.sr * 0.1);
+        self.freq = crate::util::limit(hz, 10.0, self.sr * 0.1);
         let w = std::f32::consts::TAU * self.freq / self.sr;
         let delay = (Self::POLE * w.sin()).atan2(1.0 - Self::POLE * w.cos()) / w;
         let total = self.sr / self.freq - delay;
@@ -453,7 +457,7 @@ impl ReedTube {
     }
     /// Sets the pitch.
     pub fn set_freq(&mut self, hz: f32) {
-        self.freq = hz.clamp(10.0, self.sr * 0.1);
+        self.freq = crate::util::limit(hz, 10.0, self.sr * 0.1);
         // Half a period per trip (the end inverts), minus half a sample for the averaging filter.
         self.len = (0.5 * self.sr / self.freq - 0.5).max(2.0);
     }

@@ -179,8 +179,8 @@ impl<const N: usize> Fdn<N> {
             // the filters stay calm when settings jump.
             let db = |t: f32| -60.0 * self.goal[i] as f64 / (t.max(0.05) as f64 * self.sr as f64);
             let mid = db(decay.mid_s);
-            let lo = db(decay.low_s).clamp(mid - 24.0, mid + 24.0);
-            let hi = db(decay.high_s).clamp(mid - 24.0, mid + 24.0);
+            let lo = crate::util::limit64(db(decay.low_s), mid - 24.0, mid + 24.0);
+            let hi = crate::util::limit64(db(decay.high_s), mid - 24.0, mid + 24.0);
             // Share the loss so that neither filter amplifies, except when lows and highs both
             // outlast the mids, which two shelves cannot do otherwise.
             let part = mid.max(hi);

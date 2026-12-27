@@ -139,7 +139,7 @@ impl GrainEngine {
         let lo = 3.0 + closing.max(0.0);
         let hi = (room + closing.min(0.0)).max(lo);
         let want = (p.position_s.max(0.0) + p.spray_s.max(0.0) * self.rng.uniform()) * self.sr;
-        let back = want.clamp(lo.min(hi), hi);
+        let back = crate::util::limit(want, lo.min(hi), hi);
 
         let shape = p.shape.clamp(0.0, 0.98);
         let overlap = size / self.sr * p.density_hz.clamp(0.1, 1000.0);

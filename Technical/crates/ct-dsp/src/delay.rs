@@ -71,7 +71,7 @@ impl DelayLine {
     /// Reads with linear interpolation: cheap, dulls highs (-3 dB at sr/4 for a half-sample delay).
     #[inline]
     pub fn read_linear(&self, delay: f32) -> f32 {
-        let d = delay.clamp(0.0, self.max as f32);
+        let d = crate::util::limit(delay, 0.0, self.max as f32);
         let i = d as usize;
         let t = d - i as f32;
         let a = self.at(i);
@@ -81,7 +81,7 @@ impl DelayLine {
     /// missing future sample is replaced by the newest one.
     #[inline]
     pub fn read_cubic(&self, delay: f32) -> f32 {
-        let d = delay.clamp(0.0, self.max as f32);
+        let d = crate::util::limit(delay, 0.0, self.max as f32);
         let i = d as usize;
         let t = d - i as f32;
         let newer = if i == 0 { self.at(0) } else { self.at(i - 1) };

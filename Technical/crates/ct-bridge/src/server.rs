@@ -121,12 +121,12 @@ fn run() {
             e.tick();
             e.shared.agent.listening.store(e.access() != access::OFF, Relaxed);
         }
-        while let Some(line) = port.accept() {
-            // Over the limit, the newcomer is dropped and sees a closed connection.
-            if clients.len() < MAX_CLIENTS {
-                clients.push(Client { line, name: None, since: Instant::now(), jobs: vec![] });
-                last_traffic = Some(Instant::now());
-            }
+        // Over the limit, newcomers wait in the system's queue.
+        while clients.len() < MAX_CLIENTS
+            && let Some(line) = port.accept()
+        {
+            clients.push(Client { line, name: None, since: Instant::now(), jobs: vec![] });
+            last_traffic = Some(Instant::now());
         }
         let mut busy = false;
         clients.retain_mut(|c| {
@@ -165,7 +165,7 @@ struct Client {
     jobs: Vec<(Value, Later, bool)>,
 }
 
-/// Why a connection ends, after telling the client if that helps.
+/// The connection has to end.
 struct Close;
 
 impl Client {

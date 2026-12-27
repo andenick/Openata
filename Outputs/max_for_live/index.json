@@ -1,5 +1,5 @@
 {
- "note": "Built from Technical/m4l. opened_in_live is set by hand after LIVE_TEST_CHECKLIST.md.",
+ "note": "Built from Technical/m4l. opened_in_live comes from device.py, where a person sets it after LIVE_TEST_CHECKLIST.md.",
  "devices": [
   {
    "slug": "ebb",
@@ -362,14 +362,14 @@
     },
     {
      "id": "hits_a",
-     "name": "A Hits notes",
+     "name": "A Hits",
      "short": "Hits",
-     "hint": "Notes on lane A's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32 notes, default 4 notes.",
+     "hint": "Notes on lane A's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32, default 4.",
      "kind": "int",
      "min": 0,
      "max": 32,
      "default": 4,
-     "unit": "notes"
+     "unit": ""
     },
     {
      "id": "turn_a",
@@ -384,8 +384,8 @@
     },
     {
      "id": "pitch_a",
-     "name": "A Pitch Note",
-     "short": "Pitch",
+     "name": "A Note",
+     "short": "Note",
      "hint": "The note lane A plays. C1 is the first pad of a Drum Rack. Range 0 to 127 note, default 36 note.",
      "kind": "int",
      "min": 0,
@@ -417,14 +417,14 @@
     },
     {
      "id": "hits_b",
-     "name": "B Hits notes",
+     "name": "B Hits",
      "short": "Hits",
-     "hint": "Notes on lane B's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32 notes, default 2 notes.",
+     "hint": "Notes on lane B's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32, default 2.",
      "kind": "int",
      "min": 0,
      "max": 32,
      "default": 2,
-     "unit": "notes"
+     "unit": ""
     },
     {
      "id": "turn_b",
@@ -439,8 +439,8 @@
     },
     {
      "id": "pitch_b",
-     "name": "B Pitch Note",
-     "short": "Pitch",
+     "name": "B Note",
+     "short": "Note",
      "hint": "The note lane B plays. C1 is the first pad of a Drum Rack. Range 0 to 127 note, default 38 note.",
      "kind": "int",
      "min": 0,
@@ -472,14 +472,14 @@
     },
     {
      "id": "hits_c",
-     "name": "C Hits notes",
+     "name": "C Hits",
      "short": "Hits",
-     "hint": "Notes on lane C's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32 notes, default 7 notes.",
+     "hint": "Notes on lane C's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32, default 7.",
      "kind": "int",
      "min": 0,
      "max": 32,
      "default": 7,
-     "unit": "notes"
+     "unit": ""
     },
     {
      "id": "turn_c",
@@ -494,8 +494,8 @@
     },
     {
      "id": "pitch_c",
-     "name": "C Pitch Note",
-     "short": "Pitch",
+     "name": "C Note",
+     "short": "Note",
      "hint": "The note lane C plays. C1 is the first pad of a Drum Rack. Range 0 to 127 note, default 42 note.",
      "kind": "int",
      "min": 0,
@@ -527,14 +527,14 @@
     },
     {
      "id": "hits_d",
-     "name": "D Hits notes",
+     "name": "D Hits",
      "short": "Hits",
-     "hint": "Notes on lane D's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32 notes, default 5 notes.",
+     "hint": "Notes on lane D's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32, default 5.",
      "kind": "int",
      "min": 0,
      "max": 32,
      "default": 5,
-     "unit": "notes"
+     "unit": ""
     },
     {
      "id": "turn_d",
@@ -549,8 +549,8 @@
     },
     {
      "id": "pitch_d",
-     "name": "D Pitch Note",
-     "short": "Pitch",
+     "name": "D Note",
+     "short": "Note",
      "hint": "The note lane D plays. C1 is the first pad of a Drum Rack. Range 0 to 127 note, default 46 note.",
      "kind": "int",
      "min": 0,
@@ -638,10 +638,10 @@
     {
      "name": "Main",
      "parameters": [
-      "A Hits notes",
-      "B Hits notes",
-      "C Hits notes",
-      "D Hits notes",
+      "A Hits",
+      "B Hits",
+      "C Hits",
+      "D Hits",
       "A Turn steps",
       "B Turn steps",
       "C Turn steps",
@@ -652,9 +652,9 @@
      "name": "A",
      "parameters": [
       "A Steps",
-      "A Hits notes",
+      "A Hits",
       "A Turn steps",
-      "A Pitch Note",
+      "A Note",
       "A Velocity"
      ]
     },
@@ -662,9 +662,9 @@
      "name": "B",
      "parameters": [
       "B Steps",
-      "B Hits notes",
+      "B Hits",
       "B Turn steps",
-      "B Pitch Note",
+      "B Note",
       "B Velocity"
      ]
     },
@@ -672,9 +672,9 @@
      "name": "C",
      "parameters": [
       "C Steps",
-      "C Hits notes",
+      "C Hits",
       "C Turn steps",
-      "C Pitch Note",
+      "C Note",
       "C Velocity"
      ]
     },
@@ -682,9 +682,9 @@
      "name": "D",
      "parameters": [
       "D Steps",
-      "D Hits notes",
+      "D Hits",
       "D Turn steps",
-      "D Pitch Note",
+      "D Note",
       "D Velocity"
      ]
     },

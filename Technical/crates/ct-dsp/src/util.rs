@@ -33,6 +33,17 @@ pub fn semitones_to_ratio(semitones: f32) -> f32 {
     (semitones / 12.0).exp2()
 }
 
+/// Clamp for computed bounds: unlike [`f32::clamp`] it never panics. NaN and crossed bounds give one
+/// of the bounds.
+pub(crate) fn limit(x: f32, lo: f32, hi: f32) -> f32 {
+    x.max(lo).min(hi)
+}
+
+/// `f64` version of [`limit`].
+pub(crate) fn limit64(x: f64, lo: f64, hi: f64) -> f64 {
+    x.max(lo).min(hi)
+}
+
 /// Linear interpolation from `a` (t = 0) to `b` (t = 1).
 #[inline]
 pub fn lerp(a: f32, b: f32, t: f32) -> f32 {

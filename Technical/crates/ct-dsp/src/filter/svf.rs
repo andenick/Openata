@@ -289,8 +289,8 @@ impl Comb {
         self.damp = damping.clamp(0.0, 1.0) as f64 * 0.95;
         // The one-pole damper adds damp/(1-damp) samples at low frequencies.
         let extra = (self.damp / (1.0 - self.damp)) as f32;
-        let period = self.sr / freq.clamp(1.0, self.sr * 0.4);
-        self.delay = (period - extra).clamp(2.0, self.line.max_delay() as f32);
+        let period = self.sr / crate::util::limit(freq, 1.0, self.sr * 0.4);
+        self.delay = crate::util::limit(period - extra, 2.0, self.line.max_delay() as f32);
         self.fb = feedback.clamp(-0.999, 0.999);
         self.ff = feedforward.clamp(-0.999, 0.999);
     }

@@ -385,7 +385,7 @@
 						80,
 						18
 					],
-					"text": "Pitch",
+					"text": "Note",
 					"fontname": "Ableton Sans Medium",
 					"fontsize": 10,
 					"textcolor": [
@@ -553,7 +553,7 @@
 						80,
 						18
 					],
-					"text": "Pitch",
+					"text": "Note",
 					"fontname": "Ableton Sans Medium",
 					"fontsize": 10,
 					"textcolor": [
@@ -723,7 +723,7 @@
 						80,
 						18
 					],
-					"text": "Pitch",
+					"text": "Note",
 					"fontname": "Ableton Sans Medium",
 					"fontsize": 10,
 					"textcolor": [
@@ -893,7 +893,7 @@
 						80,
 						18
 					],
-					"text": "Pitch",
+					"text": "Note",
 					"fontname": "Ableton Sans Medium",
 					"fontsize": 10,
 					"textcolor": [
@@ -1255,7 +1255,7 @@
 					],
 					"varname": "hits_a",
 					"parameter_enable": 1,
-					"annotation": "Notes on lane A's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32 notes, default 4 notes.",
+					"annotation": "Notes on lane A's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32, default 4.",
 					"annotation_name": "A Hits",
 					"fontname": "Ableton Sans Medium",
 					"fontsize": 10.0,
@@ -1269,20 +1269,19 @@
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_annotation_name": "A Hits",
-							"parameter_info": "Notes on lane A's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32 notes, default 4 notes.",
+							"parameter_info": "Notes on lane A's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32, default 4.",
 							"parameter_initial": [
 								4
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 0,
-							"parameter_longname": "A Hits notes",
+							"parameter_longname": "A Hits",
 							"parameter_mmax": 32.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 4,
 							"parameter_shortname": "Hits",
 							"parameter_type": 1,
-							"parameter_units": "notes",
-							"parameter_unitstyle": 9
+							"parameter_unitstyle": 0
 						}
 					},
 					"textcolor": [
@@ -1492,7 +1491,7 @@
 					"varname": "pitch_a",
 					"parameter_enable": 1,
 					"annotation": "The note lane A plays. C1 is the first pad of a Drum Rack. Range 0 to 127 note, default 36 note.",
-					"annotation_name": "A Pitch",
+					"annotation_name": "A Note",
 					"fontname": "Ableton Sans Medium",
 					"fontsize": 10.0,
 					"presentation": 1,
@@ -1504,18 +1503,18 @@
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_annotation_name": "A Pitch",
+							"parameter_annotation_name": "A Note",
 							"parameter_info": "The note lane A plays. C1 is the first pad of a Drum Rack. Range 0 to 127 note, default 36 note.",
 							"parameter_initial": [
 								36
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 0,
-							"parameter_longname": "A Pitch Note",
+							"parameter_longname": "A Note",
 							"parameter_mmax": 127.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 4,
-							"parameter_shortname": "Pitch",
+							"parameter_shortname": "Note",
 							"parameter_type": 1,
 							"parameter_unitstyle": 8
 						}
@@ -1844,7 +1843,7 @@
 					],
 					"varname": "hits_b",
 					"parameter_enable": 1,
-					"annotation": "Notes on lane B's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32 notes, default 2 notes.",
+					"annotation": "Notes on lane B's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32, default 2.",
 					"annotation_name": "B Hits",
 					"fontname": "Ableton Sans Medium",
 					"fontsize": 10.0,
@@ -1858,20 +1857,19 @@
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_annotation_name": "B Hits",
-							"parameter_info": "Notes on lane B's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32 notes, default 2 notes.",
+							"parameter_info": "Notes on lane B's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32, default 2.",
 							"parameter_initial": [
 								2
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 0,
-							"parameter_longname": "B Hits notes",
+							"parameter_longname": "B Hits",
 							"parameter_mmax": 32.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 4,
 							"parameter_shortname": "Hits",
 							"parameter_type": 1,
-							"parameter_units": "notes",
-							"parameter_unitstyle": 9
+							"parameter_unitstyle": 0
 						}
 					},
 					"textcolor": [
@@ -2083,7 +2081,7 @@
 					"varname": "pitch_b",
 					"parameter_enable": 1,
 					"annotation": "The note lane B plays. C1 is the first pad of a Drum Rack. Range 0 to 127 note, default 38 note.",
-					"annotation_name": "B Pitch",
+					"annotation_name": "B Note",
 					"fontname": "Ableton Sans Medium",
 					"fontsize": 10.0,
 					"presentation": 1,
@@ -2095,18 +2093,18 @@
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_annotation_name": "B Pitch",
+							"parameter_annotation_name": "B Note",
 							"parameter_info": "The note lane B plays. C1 is the first pad of a Drum Rack. Range 0 to 127 note, default 38 note.",
 							"parameter_initial": [
 								38
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 0,
-							"parameter_longname": "B Pitch Note",
+							"parameter_longname": "B Note",
 							"parameter_mmax": 127.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 4,
-							"parameter_shortname": "Pitch",
+							"parameter_shortname": "Note",
 							"parameter_type": 1,
 							"parameter_unitstyle": 8
 						}
@@ -2437,7 +2435,7 @@
 					],
 					"varname": "hits_c",
 					"parameter_enable": 1,
-					"annotation": "Notes on lane C's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32 notes, default 7 notes.",
+					"annotation": "Notes on lane C's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32, default 7.",
 					"annotation_name": "C Hits",
 					"fontname": "Ableton Sans Medium",
 					"fontsize": 10.0,
@@ -2451,20 +2449,19 @@
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_annotation_name": "C Hits",
-							"parameter_info": "Notes on lane C's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32 notes, default 7 notes.",
+							"parameter_info": "Notes on lane C's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32, default 7.",
 							"parameter_initial": [
 								7
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 0,
-							"parameter_longname": "C Hits notes",
+							"parameter_longname": "C Hits",
 							"parameter_mmax": 32.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 4,
 							"parameter_shortname": "Hits",
 							"parameter_type": 1,
-							"parameter_units": "notes",
-							"parameter_unitstyle": 9
+							"parameter_unitstyle": 0
 						}
 					},
 					"textcolor": [
@@ -2676,7 +2673,7 @@
 					"varname": "pitch_c",
 					"parameter_enable": 1,
 					"annotation": "The note lane C plays. C1 is the first pad of a Drum Rack. Range 0 to 127 note, default 42 note.",
-					"annotation_name": "C Pitch",
+					"annotation_name": "C Note",
 					"fontname": "Ableton Sans Medium",
 					"fontsize": 10.0,
 					"presentation": 1,
@@ -2688,18 +2685,18 @@
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_annotation_name": "C Pitch",
+							"parameter_annotation_name": "C Note",
 							"parameter_info": "The note lane C plays. C1 is the first pad of a Drum Rack. Range 0 to 127 note, default 42 note.",
 							"parameter_initial": [
 								42
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 0,
-							"parameter_longname": "C Pitch Note",
+							"parameter_longname": "C Note",
 							"parameter_mmax": 127.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 4,
-							"parameter_shortname": "Pitch",
+							"parameter_shortname": "Note",
 							"parameter_type": 1,
 							"parameter_unitstyle": 8
 						}
@@ -3030,7 +3027,7 @@
 					],
 					"varname": "hits_d",
 					"parameter_enable": 1,
-					"annotation": "Notes on lane D's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32 notes, default 5 notes.",
+					"annotation": "Notes on lane D's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32, default 5.",
 					"annotation_name": "D Hits",
 					"fontname": "Ableton Sans Medium",
 					"fontsize": 10.0,
@@ -3044,20 +3041,19 @@
 					"saved_attribute_attributes": {
 						"valueof": {
 							"parameter_annotation_name": "D Hits",
-							"parameter_info": "Notes on lane D's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32 notes, default 5 notes.",
+							"parameter_info": "Notes on lane D's wheel, spread as evenly as the steps allow. 0 turns the lane off. Range 0 to 32, default 5.",
 							"parameter_initial": [
 								5
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 0,
-							"parameter_longname": "D Hits notes",
+							"parameter_longname": "D Hits",
 							"parameter_mmax": 32.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 4,
 							"parameter_shortname": "Hits",
 							"parameter_type": 1,
-							"parameter_units": "notes",
-							"parameter_unitstyle": 9
+							"parameter_unitstyle": 0
 						}
 					},
 					"textcolor": [
@@ -3269,7 +3265,7 @@
 					"varname": "pitch_d",
 					"parameter_enable": 1,
 					"annotation": "The note lane D plays. C1 is the first pad of a Drum Rack. Range 0 to 127 note, default 46 note.",
-					"annotation_name": "D Pitch",
+					"annotation_name": "D Note",
 					"fontname": "Ableton Sans Medium",
 					"fontsize": 10.0,
 					"presentation": 1,
@@ -3281,18 +3277,18 @@
 					],
 					"saved_attribute_attributes": {
 						"valueof": {
-							"parameter_annotation_name": "D Pitch",
+							"parameter_annotation_name": "D Note",
 							"parameter_info": "The note lane D plays. C1 is the first pad of a Drum Rack. Range 0 to 127 note, default 46 note.",
 							"parameter_initial": [
 								46
 							],
 							"parameter_initial_enable": 1,
 							"parameter_linknames": 0,
-							"parameter_longname": "D Pitch Note",
+							"parameter_longname": "D Note",
 							"parameter_mmax": 127.0,
 							"parameter_mmin": 0.0,
 							"parameter_modmode": 4,
-							"parameter_shortname": "Pitch",
+							"parameter_shortname": "Note",
 							"parameter_type": 1,
 							"parameter_unitstyle": 8
 						}
@@ -5855,7 +5851,7 @@
 				0
 			],
 			"obj-40": [
-				"A Hits notes",
+				"A Hits",
 				"Hits",
 				0
 			],
@@ -5865,8 +5861,8 @@
 				0
 			],
 			"obj-46": [
-				"A Pitch Note",
-				"Pitch",
+				"A Note",
+				"Note",
 				0
 			],
 			"obj-49": [
@@ -5880,7 +5876,7 @@
 				0
 			],
 			"obj-55": [
-				"B Hits notes",
+				"B Hits",
 				"Hits",
 				0
 			],
@@ -5890,8 +5886,8 @@
 				0
 			],
 			"obj-61": [
-				"B Pitch Note",
-				"Pitch",
+				"B Note",
+				"Note",
 				0
 			],
 			"obj-64": [
@@ -5905,7 +5901,7 @@
 				0
 			],
 			"obj-70": [
-				"C Hits notes",
+				"C Hits",
 				"Hits",
 				0
 			],
@@ -5915,8 +5911,8 @@
 				0
 			],
 			"obj-76": [
-				"C Pitch Note",
-				"Pitch",
+				"C Note",
+				"Note",
 				0
 			],
 			"obj-79": [
@@ -5930,7 +5926,7 @@
 				0
 			],
 			"obj-85": [
-				"D Hits notes",
+				"D Hits",
 				"Hits",
 				0
 			],
@@ -5940,8 +5936,8 @@
 				0
 			],
 			"obj-91": [
-				"D Pitch Note",
-				"Pitch",
+				"D Note",
+				"Note",
 				0
 			],
 			"obj-94": [
@@ -5979,10 +5975,10 @@
 					"index": 0,
 					"name": "Main",
 					"parameters": [
-						"A Hits notes",
-						"B Hits notes",
-						"C Hits notes",
-						"D Hits notes",
+						"A Hits",
+						"B Hits",
+						"C Hits",
+						"D Hits",
 						"A Turn steps",
 						"B Turn steps",
 						"C Turn steps",
@@ -6004,9 +6000,9 @@
 					"name": "A",
 					"parameters": [
 						"A Steps",
-						"A Hits notes",
+						"A Hits",
 						"A Turn steps",
-						"A Pitch Note",
+						"A Note",
 						"A Velocity",
 						"-",
 						"-",
@@ -6028,9 +6024,9 @@
 					"name": "B",
 					"parameters": [
 						"B Steps",
-						"B Hits notes",
+						"B Hits",
 						"B Turn steps",
-						"B Pitch Note",
+						"B Note",
 						"B Velocity",
 						"-",
 						"-",
@@ -6052,9 +6048,9 @@
 					"name": "C",
 					"parameters": [
 						"C Steps",
-						"C Hits notes",
+						"C Hits",
 						"C Turn steps",
-						"C Pitch Note",
+						"C Note",
 						"C Velocity",
 						"-",
 						"-",
@@ -6076,9 +6072,9 @@
 					"name": "D",
 					"parameters": [
 						"D Steps",
-						"D Hits notes",
+						"D Hits",
 						"D Turn steps",
-						"D Pitch Note",
+						"D Note",
 						"D Velocity",
 						"-",
 						"-",

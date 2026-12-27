@@ -560,8 +560,8 @@ impl Limiter {
         let c = self.ceiling;
         // The clamp only catches the last bit of f32 rounding.
         (
-            (delayed.0 * self.gain).clamp(-c, c),
-            (delayed.1 * self.gain).clamp(-c, c),
+            crate::util::limit(delayed.0 * self.gain, -c, c),
+            crate::util::limit(delayed.1 * self.gain, -c, c),
         )
     }
 }

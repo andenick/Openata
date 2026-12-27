@@ -7,7 +7,7 @@ use crate::place::{self, Endpoint};
 use interprocess::local_socket::{
     GenericFilePath, Listener, ListenerNonblockingMode, ListenerOptions, Name, Stream, ToFsName, prelude::*,
 };
-use std::io::{self, ErrorKind, Read, Write};
+use std::io::{self, ErrorKind, Read};
 use std::path::{Path, PathBuf};
 
 pub const MAX_LINE: usize = 1 << 20;
@@ -98,10 +98,7 @@ impl Line {
     /// Moves what can move. An error means the other side is gone or misbehaving.
     pub fn pump(&mut self, max_line: usize) -> io::Result<()> {
         while !self.unsent.is_empty() {
-            // A Windows pipe without room for everything may take nothing at all and says "zero
-            // bytes", so offer what fits its 512-byte buffer.
-            let some = if cfg!(windows) { self.unsent.len().min(512) } else { self.unsent.len() };
-            match self.stream.write(&self.unsent[..some]) {
+            match write(&mut self.stream, &self.unsent) {
                 Ok(0) => break,
                 Ok(n) => drop(self.unsent.drain(..n)),
                 Err(e) if e.kind() == ErrorKind::WouldBlock => break,
@@ -153,6 +150,27 @@ impl Line {
             _ => Err(io::Error::new(ErrorKind::InvalidData, "line too long")),
         }
     }
+}
+
+/// A plain write to a socket whose other end has gone raises SIGPIPE, which would end the DAW.
+#[cfg(unix)]
+fn write(s: &mut Stream, data: &[u8]) -> io::Result<usize> {
+    use std::os::fd::AsFd;
+    let Stream::UdSocket(s) = s;
+    #[cfg(target_vendor = "apple")]
+    let flags = {
+        rustix::net::sockopt::set_socket_nosigpipe(s.as_fd(), true)?;
+        rustix::net::SendFlags::empty()
+    };
+    #[cfg(not(target_vendor = "apple"))]
+    let flags = rustix::net::SendFlags::NOSIGNAL;
+    Ok(rustix::net::send(s.as_fd(), data, flags)?)
+}
+/// A pipe without room for everything may take nothing at all and says "zero bytes", so offer what
+/// fits its 512-byte buffer.
+#[cfg(windows)]
+fn write(s: &mut Stream, data: &[u8]) -> io::Result<usize> {
+    io::Write::write(s, &data[..data.len().min(512)])
 }
 
 /// Bytes ready to be read. An empty pipe in non-blocking mode answers "no data", which

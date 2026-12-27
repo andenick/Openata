@@ -1,5 +1,6 @@
 //! Measurement tests. Run with `--nocapture` to see the measured numbers.
 
+mod contract;
 mod delay_reverb;
 mod dynamics;
 mod filter;

@@ -6,9 +6,9 @@ LANES = [("a", "A", 16, 4, 0, 36, 110), ("b", "B", 16, 2, 4, 38, 105), ("c", "C"
 def lane(k, name, steps, hits, turn, pitch, vel):
     return [
         Int(f"steps_{k}", f"{name} Steps", f"Length of lane {name}'s wheel. Lanes of different length drift against each other.", 1, 32, steps, "steps", short="Steps"),
-        Int(f"hits_{k}", f"{name} Hits", f"Notes on lane {name}'s wheel, spread as evenly as the steps allow. 0 turns the lane off.", 0, 32, hits, "notes", short="Hits"),
+        Int(f"hits_{k}", f"{name} Hits", f"Notes on lane {name}'s wheel, spread as evenly as the steps allow. 0 turns the lane off.", 0, 32, hits, short="Hits"),
         Int(f"turn_{k}", f"{name} Turn", f"Moves lane {name}'s pattern later by this many steps.", 0, 31, turn, "steps", short="Turn"),
-        Int(f"pitch_{k}", f"{name} Pitch", f"The note lane {name} plays. C1 is the first pad of a Drum Rack.", 0, 127, pitch, "note", short="Pitch"),
+        Int(f"pitch_{k}", f"{name} Note", f"The note lane {name} plays. C1 is the first pad of a Drum Rack.", 0, 127, pitch, "note", short="Note"),
         Int(f"vel_{k}", f"{name} Velocity", f"Velocity of lane {name} before Accent and Vary.", 1, 127, vel, short="Velocity"),
     ]
 

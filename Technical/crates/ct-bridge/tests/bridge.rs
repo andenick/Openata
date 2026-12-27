@@ -415,6 +415,18 @@ fn too_many_writes_are_slowed_down() {
 }
 
 #[test]
+fn a_stale_token_is_refused() {
+    let _w = World::new(Some(access::CONTROL));
+    let _h = Host::new();
+    let file = place::discover().pop().unwrap().file;
+    let mut v: Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+    v["token"] = "0".repeat(64).into();
+    std::fs::write(&file, v.to_string()).unwrap();
+    let e = client::Connection::open(&place::discover().pop().unwrap(), "Test").err().unwrap();
+    assert_eq!(e.code, "denied");
+}
+
+#[test]
 fn many_instances_share_one_thread_and_leave_nothing_behind() {
     let w = World::new(Some(access::READ));
     for round in 0..30 {
@@ -517,6 +529,24 @@ mod hostile {
         let mut line = String::new();
         r.read_line(&mut line).unwrap();
         assert!(line.contains("\"instances\"") && !line.contains(&token));
+    }
+
+    /// Rust programs ignore SIGPIPE, hosts written in C++ may not.
+    #[test]
+    fn hanging_up_early_does_not_kill_the_host() {
+        let _w = World::new(Some(access::READ));
+        let h = Host::new();
+        // SAFETY: restores the system's default for one signal, and back.
+        let old = unsafe { libc::signal(libc::SIGPIPE, libc::SIG_DFL) };
+        let get = json!({ "id": 2, "method": "get", "params": { "instance": h.id() } }).to_string();
+        for _ in 0..20 {
+            let (mut s, r, token) = dial();
+            let all = [hello(&token), get.clone(), get.clone(), String::new()].join("\n");
+            s.write_all(all.as_bytes()).unwrap();
+            drop((s, r));
+        }
+        assert!(h.ask("get", json!({})).is_ok());
+        unsafe { libc::signal(libc::SIGPIPE, old) };
     }
 
     #[test]

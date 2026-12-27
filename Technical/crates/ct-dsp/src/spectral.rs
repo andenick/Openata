@@ -695,7 +695,7 @@ impl SpectrumAnalyzer {
     /// once per pixel column with the edges of that column.
     pub fn level_between(&self, lo_hz: f32, hi_hz: f32) -> f32 {
         let last = self.level.len() - 1;
-        let bin = |hz: f32| (hz * self.n as f32 / self.sr).clamp(0.0, last as f32);
+        let bin = |hz: f32| crate::util::limit(hz * self.n as f32 / self.sr, 0.0, last as f32);
         let (a, b) = (bin(lo_hz.min(hi_hz)), bin(hi_hz.max(lo_hz)));
         let at = |x: f32| {
             let i = x as usize;

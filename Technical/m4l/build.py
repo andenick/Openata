@@ -42,7 +42,7 @@ def one(slug, out, folder):
         for path, content in ((out / file, data), (out / "patchers" / f"{slug}.maxpat", (json.dumps(doc, indent="\t", ensure_ascii=False) + "\n").encode())):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content)
-    entry = dict(slug=slug, name=d.name, type=d.type, family=d.family, summary=d.summary, file=str(file), minimum_live=d.minimum_live, opened_in_live=False,
+    entry = dict(slug=slug, name=d.name, type=d.type, family=d.family, summary=d.summary, file=str(file), minimum_live=d.minimum_live, opened_in_live=d.opened_in_live or False,
                  parameters=[dict(id=p.id, name=p.long, short=p.short, hint=p.info, kind=p.kind, min=p.lo, max=p.hi, default=p.default, unit=p.unit, **({"items": list(p.items)} if p.items else {})) for p in d.params],
                  push_banks=[dict(name=n, parameters=[d.by_id[i].long for i in ids]) for n, ids in d.all_banks()])
     return entry, [f"{slug}: {b}" for b in bad], [f"{slug}: {w}" for w in warn]
@@ -81,7 +81,7 @@ def main():
     old = json.loads(index.read_text())["devices"] if index.exists() and a.devices else []
     entries = sorted([e for e in old if e["slug"] not in names] + good, key=lambda e: e["slug"])
     out.mkdir(parents=True, exist_ok=True)
-    index.write_text(json.dumps(dict(note="Built from Technical/m4l. opened_in_live is set by hand after LIVE_TEST_CHECKLIST.md.", devices=entries), indent=1, ensure_ascii=False) + "\n")
+    index.write_text(json.dumps(dict(note="Built from Technical/m4l. opened_in_live comes from device.py, where a person sets it after LIVE_TEST_CHECKLIST.md.", devices=entries), indent=1, ensure_ascii=False) + "\n")
     env = dict(os.environ, CT_M4L_OUT=str(out))
     if good:
         r = subprocess.run(["node", HERE / "preview" / "render.mjs", out / "previews", *[e["slug"] for e in good]], env=env, capture_output=True, text=True)

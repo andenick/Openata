@@ -15,7 +15,7 @@ pub use svf::{Comb, OnePole, Svf, SvfMode, SvfOut};
 /// Keeps a frequency inside the range where the filters are well behaved.
 #[inline]
 pub(crate) fn clamp_freq(freq: f32, sample_rate: f64) -> f64 {
-    (freq as f64).clamp(1.0, 0.49 * sample_rate)
+    crate::util::limit64(freq as f64, 1.0, 0.49 * sample_rate)
 }
 
 /// Pre-warped integrator gain `tan(π f / sr)`.

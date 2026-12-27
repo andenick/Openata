@@ -455,6 +455,7 @@ dependencies = [
  "ct-core",
  "getrandom 0.3.4",
  "interprocess",
+ "libc",
  "rustix 1.1.7",
  "serde_json",
  "widestring",

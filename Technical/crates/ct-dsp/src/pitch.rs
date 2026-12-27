@@ -306,7 +306,7 @@ impl GrainShifter {
         } else if self.head > self.window + Self::MIN && drift > 0.0 {
             self.splice(false);
         }
-        self.head = self.head.clamp(1.0, self.line.max_delay() as f32 - 3.0);
+        self.head = crate::util::limit(self.head, 1.0, self.line.max_delay() as f32 - 3.0);
         let new = self.line.read_cubic(self.head);
         if self.mix >= 1.0 {
             return new;

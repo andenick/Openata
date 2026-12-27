@@ -96,6 +96,7 @@ class Device:
     latency: int = 0                          # samples reported to Live
     engine: str = "v8"                        # "js" for Live 12.0 and 12.1; see DEVICE_GUIDE.md
     canvas: tuple = None                      # tools: width, height
+    opened_in_live: str = ""                  # set only after LIVE_TEST_CHECKLIST.md, e.g. "Live 12.3.2, 2027-01-10"
     folder: Path = None
 
     # ------------------------------------------------------------------ checks that need no Max

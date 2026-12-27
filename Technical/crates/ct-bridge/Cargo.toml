@@ -16,8 +16,11 @@ getrandom = "0.3"
 [dev-dependencies]
 serde_json.workspace = true
 
+[target.'cfg(unix)'.dev-dependencies]
+libc = "0.2"
+
 [target.'cfg(unix)'.dependencies]
-rustix = { version = "1", features = ["process", "fs"] }
+rustix = { version = "1", features = ["process", "fs", "net"] }
 
 [target.'cfg(windows)'.dependencies]
 widestring = "1"

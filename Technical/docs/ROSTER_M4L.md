@@ -2,6 +2,8 @@
 
 "N n" is row n of section 7 in `Inputs/research/03_instruments_and_midi.md`, "E n" row n of section 5 in `02_effects.md`, "I n" row n of section 6 in `03`. Devices marked **Push** must work on Push 3 standalone: no externals, no files, gen~ and JavaScript only, all controls as banked parameters. MIDI Tools run in Live 12's clip view and not on Push standalone (01).
 
+Devices ending in `_m` are smaller relatives of a plugin and carry its name with an M ("Clearing M").
+
 ## MIDI Tools (Live 12 clip view)
 
 | Slug | Kind | Brief | One line |
@@ -39,9 +41,9 @@
 
 | Slug | Brief | One line |
 |---|---|---|
-| ebb | done | Ducker |
+| ebb | done (E18) | Character delay with ducking |
 | clearing_m | E12 | Reverb with ducking and freeze |
-| orchard_m | E18 | Character delay |
+| pump_m | E11 | One-knob ducker on the beat or from the track itself |
 | ember_m | E16 | Saturator, level matched |
 | cloud_m | E14 | Granular freeze |
 | keepsake_m | E6 | Lo-fi |
