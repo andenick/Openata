@@ -14,7 +14,8 @@ fn knee(s: usize, d: f32) -> f32 {
         0 | 3 | 1 => 0.5 * (1.0 - d),
         2 => 1.0 - d,
         4 => 1.0 - 0.5 * d,
-        _ => 1.0 / (1.0 + d * TOP),
+        // Halfway up the first tooth, clear of the title.
+        _ => 0.5 / (1.0 + d * TOP),
     }
 }
 fn unknee(s: usize, x: f32) -> f32 {
@@ -22,7 +23,7 @@ fn unknee(s: usize, x: f32) -> f32 {
         0 | 3 | 1 => 1.0 - 2.0 * x,
         2 => 1.0 - x,
         4 => 2.0 - 2.0 * x,
-        _ => (1.0 / x.max(0.02) - 1.0) / TOP,
+        _ => (0.5 / x.max(0.02) - 1.0) / TOP,
     };
     // Undo the curve of the knob.
     1.0 - (1.0 - d.clamp(0.0, 1.0)).sqrt()
@@ -65,8 +66,10 @@ pub fn hero(h: &mut Hero) {
         h.block(q, 3.0, lo);
         // A plain sine reads straight through.
         h.segment(q.left_bottom(), q.right_top(), 1.0, 0.5);
-        curve(h, q, k.shape[i], rest[i], 1.5, 0.6);
-        curve(h, q, k.shape[i], now[i], 3.0, 1.0);
+        // Teeth stand close together, so they are drawn finer.
+        let comb = k.shape[i] >= 5;
+        curve(h, q, k.shape[i], rest[i], if comb { 1.0 } else { 1.5 }, if comb { 0.45 } else { 0.6 });
+        curve(h, q, k.shape[i], now[i], if comb { 2.0 } else { 3.0 }, 1.0);
         h.title(pos2(q.left(), r.top() - 2.0), Align2::LEFT_TOP, format!("{name}  {}", NAMES[k.shape[i]]));
         if i == 0 {
             knob = Some(q);

@@ -206,3 +206,16 @@ fn only_the_sounding_key_presses() {
     println!("pressure on the covered key changes the sound by {other:.0} dB, on the sounding key by {own:+.0} dB");
     assert!(other < -100.0 && own > -10.0);
 }
+
+/// With Press to on Swell the finger is the volume.
+#[test]
+fn swell_is_played_by_pressure() {
+    let set = [("press_to", 3.0), ("press", 1.0), ("accent", 0.0), ("sustain", 1.0), ("env", 0.0), ("drive", 0.0)];
+    let level = |v: f32| {
+        let y = play(&set, 0.8, &[on(0, 36, 0.8), press(100, 36, v)]).0;
+        db(rms(&y[19_200..]))
+    };
+    let (none, half, full) = (level(0.0), level(0.5), level(1.0));
+    println!("no pressure {none:.0} dB, half {half:.1} dB, full {full:.1} dB");
+    assert!(none < -90.0 && full - half > 4.0 && full > -26.0);
+}

@@ -63,12 +63,12 @@ pub fn partial(src: usize, k: usize, f0: f32, p: f32) -> Option<(f32, f32, f32)>
             let body = 0.6 + 0.8 * bump(f, 420.0, 0.45) + (0.5 + p) * bump(f, 2600.0, 0.6);
             // Bowing at the bridge starves the lowest partial and feeds the high ones.
             let thin = 1.0 - 0.6 * (p - 0.5).max(0.0) * 2.0 / n;
-            (n, n.powf(-(1.5 - 0.8 * p)) * body * thin, 15.0)
+            (n, n.powf(-(1.2 - 0.6 * p)) * body * thin, 15.0)
         }
         1 => (n, n.powf(-0.7) * vowel(f, p), 17.0),
         2 => {
             let r = table(&GLASS)?;
-            let slope = 2.0 - 1.6 * p;
+            let slope = 1.8 - 1.45 * p;
             (r, (-slope * k as f32).exp() * if k > 3 { 1.6 } else { 1.0 }, 3.0 + 1.5 * k as f32)
         }
         3 => {

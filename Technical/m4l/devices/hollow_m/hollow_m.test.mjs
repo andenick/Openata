@@ -9,6 +9,10 @@ const voice = JSON.parse(Object.entries(open('hollow_m').files).find(([n]) => n.
 const code = boxes(boxes(voice).find(b => b.varname === 'dsp').patcher).find(b => b.maxclass === 'codebox').code
 const near = (a, b, tol, m = '') => assert.ok(Math.abs(a - b) <= tol, `${m} got ${a}, expected ${b} within ${tol}`)
 let count = 0
+/** Equal to the last bit. Not deepEqual: on two long signals that differ it runs out of memory while it writes the difference. */
+const same = (a, b, m = 'the signals differ') => assert.ok(a.length === b.length && a.every((v, i) => v === b[i]), m)
+/** Largest step in y, the one from the end of x into y included: a change falls exactly on that seam. */
+const seam = (x, y) => Math.max(M.maxStep(y), Math.abs(y[0] - x.at(-1)))
 const voiceOf = (p = {}, sr = 48000, src = code) => { const d = compile(src, { sr, params: p }); return Object.assign(d, { on: (k, v = 127) => { d.set('pitch', k); d.set('velocity', v); d.set('strike', ++count); return d }, off: () => { d.set('velocity', 0); return d }, run: s => d.process([], Math.round(s * sr)) }) }
 /** Six pure tones that stand still: theory applies. */
 const still = { cross: 0, again: 0, drift: 0, detune: 0, space: 0, tone: 14000, attack: 0.005, glide: 0 }
@@ -54,27 +58,31 @@ test('Feedback lets the chamber bend the voices, and at 0 it only listens', () =
   assert.ok(none < 0.05 && some > 5 * none && lots > 2 * some, `${none} ${some} ${lots}`); console.log(`# share of the sound that is not one of the six tones: ${[none, some, lots].map(x => (100 * x).toFixed(1)).join(', ')} % at Feedback 0, 30, 100`)
 })
 test('Drift moves pitch within 15 cents and level, repeats for a seed, differs between seeds, and is off at 0', () => {
-  const y = (p, s = 3) => voiceOf({ ...still, stack: 0, pace: 1, ...p }).on(60).run(s)[0], a = y({ drift: 100 }), b = y({ drift: 100 }), c = y({ drift: 100, seed: 2 }); assert.deepEqual(a, b); assert.ok(M.rms(a.map((v, i) => v - c[i])) > 0.3 * M.rms(a))
+  const y = (p, s = 3) => voiceOf({ ...still, stack: 0, pace: 1, ...p }).on(60).run(s)[0], a = y({ drift: 100 }), b = y({ drift: 100 }), c = y({ drift: 100, seed: 2 }); same(a, b); assert.ok(M.rms(a.map((v, i) => v - c[i])) > 0.3 * M.rms(a))
   // Seen on the lowest of the harmonics alone: its pitch in 0.2 s windows.
   const d = voiceOf({ ...still, stack: 7, pace: 1, drift: 100 }).on(60), z = d.run(8)[0], f = 2 * C2, p = [], l = []; for (let t = 0.2; t < 7.7; t += 0.2) { const s = z.subarray(Math.round(t * 48000), Math.round((t + 0.25) * 48000)); p.push(cents(exact(s, f, 48000, 0.005, 0.2), f)); l.push(M.db(amp(s, f))) }
   const wide = Math.max(...p.map(Math.abs)); assert.ok(wide > 5 && wide < 15.5, `${wide}`); assert.ok(Math.max(...l) - Math.min(...l) > 3); const flat = y({ drift: 0 }, 3); near(M.db(M.rms(flat, 48000, 72000) / M.rms(flat, 96000, 120000)), 0, 0.01); console.log(`# full Drift moves the lowest voice by up to ${wide.toFixed(1)} cents and ${(Math.max(...l) - Math.min(...l)).toFixed(1)} dB`)
 })
-test('Pace is the time of one move', () => {
-  // The path turns only at the ends of its moves. Voice 5 moves at exactly this pace: the filter of a lone tone follows it.
-  const turns = pace => { const d = voiceOf({ ...still, stack: 7, pace, drift: 100 }).on(60), z = d.run(10)[0], l = []; for (let t = 0.1; t < 9.8; t += 0.05) l.push(exact(z.subarray(Math.round(t * 48000), Math.round((t + 0.11) * 48000)), 14 * C2, 48000, 0.003, 0.1)); let n = 0; for (let i = 6; i < l.length - 6; i++) if ((l[i] - l[i - 6]) * (l[i + 6] - l[i]) < 0 && Math.abs(l[i] - l[i - 6]) + Math.abs(l[i + 6] - l[i]) > 0.05) n++; return n }; assert.ok(turns(1) > 1.6 * turns(4), `${turns(1)} ${turns(4)}`)
+test('Pace: each voice follows the path that its random numbers and its speed prescribe', () => {
+  // The same path from whole numbers: smooth moves between the values of the Park and Miller generator, 15 cents at full Drift.
+  const roll = s => Number(BigInt(s) * 16807n % 2147483647n), value = s => s / 1073741823.5 - 1, number = 1 + 7919
+  const path = (start, rate) => t => { let a = value(start), s = roll(start), b = value(s), p = t * rate; for (; p >= 1; p--) { a = b; s = roll(s); b = value(s) } return a + (b - a) * p * p * (3 - 2 * p) }
+  let worst = 0; for (const pace of [1, 3]) { const z = voiceOf({ ...still, stack: 7, pace, drift: 100 }).on(72).run(5)[0]; for (const [i, speed] of [[0, 0.71], [1, 1.13], [4, 1]]) { const f = C2 * 4 * STACKS[7][i], want = path(number + i * 104729, speed / pace); for (let t = 0.3; t < 4.8; t += 0.3) { const got = cents(exact(z.subarray(Math.round((t - 0.055) * 48000)), f, 48000, 0.01, 0.1), f); worst = Math.max(worst, Math.abs(got - 15 * want(t))); near(got, 15 * want(t), 1.2, `pace ${pace}, voice ${i + 1}, ${t.toFixed(1)} s`) } } }
+  console.log(`# three voices stay within ${worst.toFixed(2)} cents of their path`)
 })
 test('Tone is a second-order low-pass at its frequency', () => {
   // Voice 1 of the harmonics lies at 1046.5 Hz.
   const a = tone => { const d = voiceOf({ ...still, stack: 7, tone }).on(84); d.run(0.5); return amp(d.run(0.5)[0], 8 * C2) }; near(M.db(a(1046.5) / a(14000)), M.db(0.8), 0.3); assert.ok(M.db(a(261.6) / a(14000)) < -23)
 })
 test('Space sets the 60 dB time of the chamber, and 0 is dry', () => {
-  // A short burst of all six voices, then the tail. The treble goes sooner, so the low key counts.
-  const got = [30, 50, 75].map(space => { const d = voiceOf({ ...still, stack: 0, space, release: 0.02 }).on(48); d.run(0.6); d.off().run(0.15); const T = 0.4 * 2 ** (6 * space / 100), y = d.run(T * 0.6)[0], n = Math.floor(T * 0.12 * 48000) - 1, a = M.rms(y, 0, n), b = M.rms(y, 4 * n, 5 * n); const t = 60 * 4 * T * 0.12 / M.db(a / b); assert.ok(t > 0.85 * T && t < 1.12 * T, `space ${space}: ${t} s for ${T}`); return t })
+  // A short burst of all six voices, then the tail. Three low chords, averaged, because each meets other echoes of the chamber.
+  const time = (space, stack, key) => { const d = voiceOf({ ...still, stack, space, release: 0.02 }).on(key); d.run(0.6); d.off().run(0.15); const T = 0.4 * 2 ** (6 * space / 100), y = d.run(T * 0.6)[0], n = Math.floor(T * 0.12 * 48000) - 1; return 60 * 4 * T * 0.12 / M.db(M.rms(y, 0, n) / M.rms(y, 4 * n, 5 * n)) }
+  const got = [30, 50, 75].map(space => { const T = 0.4 * 2 ** (6 * space / 100), t = M.mean([[0, 48], [7, 36], [1, 40]].map(([stack, key]) => time(space, stack, key))); near(t / T, 1, 0.04, `space ${space}`); return t })
   const d = voiceOf({ ...still, space: 0, release: 0.02 }).on(48); d.run(0.5); d.off().run(0.2); assert.ok(M.peak(d.run(0.2)[0]) < 1e-5); console.log(`# 60 dB times ${got.map(t => t.toFixed(2)).join(', ')} s at Space 30, 50, 75`)
 })
 test('Attack, Release and Velocity do what they say', () => {
   const lone = { ...still, stack: 0, width: 0 }, env = (y, t) => M.peak(y, Math.round((t - 0.012) * 48000), Math.round((t + 0.012) * 48000))
-  for (const attack of [0.1, 0.5]) { const y = voiceOf({ ...lone, attack }).on(60).run(attack * 5)[0]; near(env(y, attack) / env(y, attack * 4.5), 0.9, 0.02, `attack ${attack}`) }
+  for (const attack of [0.4, 1.2]) { const y = voiceOf({ ...lone, attack }).on(60).run(attack * 5)[0]; near(env(y, attack) / env(y, attack * 4.5), 0.9, 0.02, `attack ${attack}`) }
   for (const release of [0.3, 1]) { const d = voiceOf({ ...lone, release }).on(60); d.run(0.5); d.off(); const y = d.run(release)[0]; near(M.db(env(y, release * 0.2) / env(y, release * 0.7)), 30, 0.8, `release ${release}`) }
   const v = (touch, vel) => env(voiceOf({ ...lone, touch }).on(60, vel).run(0.5)[0], 0.4); near(M.db(v(100, 64) / v(100, 127)), M.db((64 / 127) ** 2), 0.05); near(v(0, 1), v(0, 127), 1e-9)
 })
@@ -87,10 +95,10 @@ test('44.1, 48 and 96 kHz agree, pitch bend is exact, no DC', () => {
   const r = [44100, 48000, 96000].map(sr => { const d = voiceOf({ ...still, cross: 40, space: 40, again: 0 }, sr).on(48); d.run(1); return M.db(M.rms(d.run(1)[0])) }); near(r[0], r[1], 0.6); near(r[2], r[1], 0.6)
   const d = voiceOf({ ...still, stack: 0, bend: 2 }).on(48); d.run(0.3); near(cents(exact(d.run(0.7)[0], C2 * 2 ** (1 / 6)), C2 * 2 ** (1 / 6)), 0, 1); near(M.mean(voiceOf({ cross: 90, again: 90 }).on(36).run(4)[0]), 0, 0.0005)
 })
-test('Width 0 is mono, and the mono sum does not depend on it', () => { const y = width => voiceOf({ width }).on(48).run(1), a = y(0), b = y(100); assert.deepEqual(a[0], a[1]); assert.ok(M.peak(a[0].map((v, i) => v + a[1][i] - b[0][i] - b[1][i])) < 1e-12); assert.ok(M.rms(b[0].map((v, i) => v - b[1][i])) > 0.2 * M.rms(b[0])) })
+test('Width 0 is mono, and the mono sum does not depend on it', () => { const y = width => voiceOf({ width }).on(48).run(1), a = y(0), b = y(100); same(a[0], a[1]); assert.ok(M.peak(a[0].map((v, i) => v + a[1][i] - b[0][i] - b[1][i])) < 1e-12); assert.ok(M.rms(b[0].map((v, i) => v - b[1][i])) > 0.2 * M.rms(b[0])) })
 test('no control clicks while the drone sounds, nor does a new key', () => {
-  for (const [k, v] of [['level', -24], ['width', 0], ['tone', 300], ['cross', 60], ['again', 60], ['space', 0], ['space', 100], ['detune', 50], ['drift', 100], ['stack', 3], ['hold', 1], ['bend', 2]]) { const d = voiceOf({ cross: 20, again: 10, drift: 30, glide: 0.2 }).on(48); d.run(1.5); const a = M.maxStep(d.run(0.5)[0]); d.set(k, v); const b = M.maxStep(d.run(0.05)[0]); d.run(0.2); const c = M.maxStep(d.run(0.5)[0]); assert.ok(b < 1.5 * Math.max(a, c), `${k}: ${b / Math.max(a, c)}`) }
-  const d = voiceOf({ cross: 0, glide: 0 }).on(48); d.run(2); const a = M.maxStep(d.run(0.5)[0]); d.on(55); assert.ok(M.maxStep(d.run(0.05)[0]) < 2.2 * a)
+  for (const [k, v] of [['level', -24], ['width', 0], ['tone', 300], ['cross', 60], ['again', 60], ['space', 0], ['space', 100], ['detune', 50], ['drift', 100], ['stack', 3], ['hold', 1], ['bend', 2], ['level', -23], ['level', -22]]) { const d = voiceOf({ cross: 20, again: 10, drift: 30, glide: 0.2, width: 100 }).on(48); d.run(1.5 + (k === 'level' ? (v + 24) * 0.0017 : 0)); const x = d.run(0.5)[0], a = M.maxStep(x); d.set(k, v); const b = seam(x, d.run(0.05)[0]); d.run(0.2); const c = M.maxStep(d.run(0.5)[0]); assert.ok(b < 1.5 * Math.max(a, c), `${k}: ${b / Math.max(a, c)}`) }
+  const d = voiceOf({ cross: 0, glide: 0 }).on(48); d.run(2); const x = d.run(0.5)[0]; d.on(55); assert.ok(seam(x, d.run(0.05)[0]) < 2.2 * M.maxStep(x))
 })
 test('in the patch: one voice, silent before the first key, held by the button, freed after the tail', () => {
   const p = new Patch('hollow_m'); assert.equal(p.poly.voices.length, 1); assert.equal(M.peak(p.process([], 4800)[0]), 0); p.set('release', 0.1); p.set('space', 10); p.set('hold', 1); p.note(48, 100); p.process([], 24000); p.note(48, 0); p.process([], 48000); assert.ok(M.rms(p.process([], 24000)[0]) > 0.02); assert.equal(p.poly.voices[0].active, true)

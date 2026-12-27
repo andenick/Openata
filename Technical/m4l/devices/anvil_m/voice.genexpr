@@ -4,8 +4,7 @@
 // the undercut marimba bar, the bell and the membrane; mallet contact); S. K. Park and K. W. Miller, "Random number generators:
 // good ones are hard to find", CACM 31(10), 1988 (the noise). For every object, Position uses the mode shapes of a string.
 // Cost, counted from the code: about 350 simple operations and memory accesses a sample for each voice, only a few of them
-// exponentials or sines. One partial gets
-// its coefficients worked out every 4 samples, and all of them when a note starts.
+// exponentials or sines. One partial gets its coefficients worked out every 4 samples, and all of them when a note starts.
 
 // One partial: a point that turns and shrinks. Its speed may change at any time without a click.
 partial(x, c, s) {

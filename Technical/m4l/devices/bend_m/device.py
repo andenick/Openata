@@ -4,7 +4,7 @@ SHAPES = ("Saw", "Square", "Pulse", "Reso Saw", "Reso Tri", "Reso Wide")
 
 DEVICE = Device(
     name="Bend M", type="instrument", family="Synth",
-    summary="A phase distortion synth in the manner of the 1980s: two lines bend a sine into saws, pulses and resonant sweeps without any filter. Live has FM and wavetables, but no phase distortion.",
+    summary="A phase distortion synth in the manner of the 1980s: two lines bend a sine into saws, pulses and resonant sweeps without any filter. Live's Wavetable can warp one wave; this adds the resonant shapes and two lines that ring together.",
     params=[
         Choice("shape_a", "Shape A", "What line A turns into as Bend rises. Saw, Square and Pulse start from a sine. The Reso shapes ring like a filter sweep, up to Peak.", SHAPES, 0),
         Choice("shape_b", "Shape B", "What line B turns into as Bend rises. The same choices as Shape A.", SHAPES, 3),

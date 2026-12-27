@@ -17,12 +17,12 @@ export class Push {
 }
 
 export class Stage {
-  /** push: a Push, or null. track: the track that holds the device. inRack: the device sits in a chain. lateTask: ms added to every Task.
+  /** push: a Push, or null. track: the track that holds the device, selected: the one that is selected in Live. inRack: the device sits in a chain. lateTask: ms added to every Task.
    *  saved: values of the controls and restore: the script's stored value, as in a Set that is opened again. */
-  constructor(slug, { tempo = 120, tick = 1 / 16, set = {}, push = null, track = 11, inRack = false, live = true, lateTask = () => 0, clock, patch = {}, restore, saved = {} } = {}) {
+  constructor(slug, { tempo = 120, tick = 1 / 16, set = {}, push = null, track = 11, selected = track, inRack = false, live = true, lateTask = () => 0, clock, patch = {}, restore, saved = {} } = {}) {
     const p = this.p = new Patch(slug, { tempo, load: false, ...(clock ? { clock } : {}), ...patch }), g = this.g = p.find('v8.codebox').find(n => n.box.varname === 'script').script.g
     Object.assign(this, { tempo, tick, push, stored: null, stores: 0 })
-    const song = this.song = { tempo, root_note: 0, scale_intervals: [0, 2, 4, 5, 7, 9, 11], ...set }, view = this.view = { selected_track: ['id', track] }, device = this.device = { is_active: 1 }, stage = this
+    const song = this.song = { tempo, root_note: 0, scale_intervals: [0, 2, 4, 5, 7, 9, 11], ...set }, view = this.view = { selected_track: ['id', selected] }, device = this.device = { is_active: 1 }, stage = this
     const watchers = this.watchers = []
     Object.defineProperty(g.max, 'time', { get: () => p.clock.now })
     g.LiveAPI = class {

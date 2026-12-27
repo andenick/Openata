@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 pub struct BandChange {
     pub low_hz: f64,
     pub high_hz: f64,
+    /// `None` if the band is inaudible in both recordings.
     pub db: Option<f64>,
     /// After removing the overall loudness difference, so gain does not look like tone.
     pub matched_db: Option<f64>,
@@ -49,8 +50,10 @@ pub fn compare(before: &Report, after: &Report) -> Difference {
             .bands
             .iter()
             .zip(&after.bands)
-            .map(|(b, a)| {
-                let db = a.db.zip(b.db).map(|(a, b)| round(a - b));
+            .enumerate()
+            .map(|(k, (b, a))| {
+                let heard = before.audible(k) || after.audible(k);
+                let db = a.db.zip(b.db).filter(|_| heard).map(|(a, b)| round(a - b));
                 BandChange { low_hz: b.low_hz, high_hz: b.high_hz, db, matched_db: matched(db) }
             })
             .collect(),
@@ -83,7 +86,7 @@ fn observe(before: &Report, after: &Report, d: &Difference) -> Vec<String> {
     if let Some(l) = d.loudness_lu.filter(|l| l.abs() >= 0.2) {
         out.push(format!("{:.1} LU {} overall.", l.abs(), if l > 0.0 { "louder" } else { "quieter" }));
     }
-    out.extend(tone(before, after, d));
+    out.extend(tone(d));
     if let Some(c) = d.crest_db.filter(|c| c.abs() >= 0.5) {
         out.push(format!("Peaks stand {:.1} dB {} above the average level.", c.abs(), if c > 0.0 { "further" } else { "less" }));
     }
@@ -122,15 +125,11 @@ fn observe(before: &Report, after: &Report, d: &Difference) -> Vec<String> {
 }
 
 /// Neighbouring bands that moved the same way become one statement.
-fn tone(before: &Report, after: &Report, d: &Difference) -> Vec<String> {
-    // A band 60 dB under the total is not something anyone hears change.
-    let floor = |r: &Report| r.rms_dbfs.unwrap_or(0.0) - 60.0;
-    let (fb, fa) = (floor(before), floor(after));
+fn tone(d: &Difference) -> Vec<String> {
     let mut runs: Vec<(f64, f64, f64, f64)> = vec![];
     let mut open = false;
-    for (c, (b, a)) in d.bands.iter().zip(before.bands.iter().zip(&after.bands)) {
-        let heard = b.db.is_some_and(|x| x > fb) || a.db.is_some_and(|x| x > fa);
-        let Some(m) = c.matched_db.filter(|m| heard && m.abs() >= 1.0) else {
+    for c in &d.bands {
+        let Some(m) = c.matched_db.filter(|m| m.abs() >= 1.0) else {
             open = false;
             continue;
         };

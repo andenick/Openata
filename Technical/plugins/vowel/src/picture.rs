@@ -57,11 +57,11 @@ fn head(h: &mut Hero, area: &[f32; N], nose: f32, now: (f32, f32)) {
 
     // Upper head and neck: the part that never moves.
     let (top, back) = (h.rect.top(), r.right() + 30.0);
-    let outer: Vec<Pos2> = roof.iter().map(|p| if p.y > r.top() + BEND { pos2(back, p.y) } else { pos2((r.right() + (p.x - r.right()) * 0.8).max(p.x) + 30.0 * ((p.x - r.left()) / r.width()).powi(2), top) }).collect();
+    let outer: Vec<Pos2> = roof.iter().map(|p| if p.y > r.top() + BEND { pos2(back, p.y) } else { pos2(p.x + 30.0 * ((p.x - r.left()) / r.width()).powi(2), top) }).collect();
     strip(h, &roof, &outer, skin);
     let at = |x: f32, y: f32| pos2(r.left() + x, r.top() + y);
-    let face = [at(0.0, 0.0), at(-5.0, -4.0), at(-5.0, -10.0), at(0.0, -16.0), at(-15.0, -20.0), at(-19.0, -26.0), at(-1.0, -50.0), at(0.0, -62.0), at(30.0, -62.0), at(30.0, 0.0)];
-    fan(h, at(8.0, -20.0), &face, skin);
+    let face = [at(3.0, 1.0), at(0.0, 1.0), at(-6.0, -4.0), at(-5.0, -10.0), at(-1.0, -17.0), at(-13.0, -20.0), at(-19.0, -26.0), at(-15.0, -33.0), at(-3.0, -50.0), at(0.0, -62.0), at(3.0, -62.0)];
+    fan(h, at(3.0, -22.0), &face, skin);
     // Airway, then the nose behind the roof, as wide as the soft palate lets it be.
     strip(h, &roof, &tongue, air);
     let width = (nose.sqrt() * 13.0).max(1.0);
@@ -71,15 +71,15 @@ fn head(h: &mut Hero, area: &[f32; N], nose: f32, now: (f32, f32)) {
 
     // Tongue and jaw: one solid mass, seen from a point low in the jaw.
     let lip = tongue[n];
-    let core = pos2(r.right() - 84.0, r.bottom() - 6.0);
+    let core = pos2(r.right() - 84.0, r.bottom());
     let drop = lip.y - r.top();
-    let chin = [lip + vec2(-5.0, 4.0), lip + vec2(-4.0, 11.0), lip + vec2(5.0, 17.0), pos2(r.left() + 1.0, r.top() + 48.0 + drop * 0.8), pos2(r.left() + 12.0, r.top() + 72.0 + drop * 0.7), pos2(r.right() - 88.0, r.bottom())];
+    let chin = [lip + vec2(-5.0, 4.0), lip + vec2(-4.0, 11.0), lip + vec2(5.0, 17.0), pos2(r.left() - 1.0, r.top() + 58.0 + drop * 0.8), pos2(r.left() + 3.0, r.top() + 74.0 + drop * 0.7), pos2(r.left() + 14.0, r.top() + 86.0 + drop * 0.6), pos2(r.right() - 118.0, r.top() + 116.0 + drop * 0.3), pos2(r.right() - 104.0, r.top() + 128.0 + drop * 0.2), pos2(r.right() - 100.0, r.bottom())];
     let jaw: Vec<Pos2> = tongue.iter().copied().chain(chin).collect();
     fan(h, core, &jaw, ink);
     h.line(tongue, 1.0);
 
     // The vowel chart sits on the tongue, where phoneticians drew it.
-    let chart = Rect::from_min_max(pos2(r.left() + 58.0, r.top() + 58.0), pos2(r.right() - 66.0, r.top() + 104.0));
+    let chart = Rect::from_min_max(pos2(r.left() + 58.0, r.top() + 50.0), pos2(r.right() - 66.0, r.top() + 91.0));
     let to_front = |x: f32| (chart.right() - x) / chart.width();
     let to_open = |y: f32| (y - chart.top()) / chart.height();
     for (name, p, a) in [("ee", chart.left_top(), Align2::RIGHT_CENTER), ("oo", chart.right_top(), Align2::LEFT_CENTER), ("a", chart.left_bottom(), Align2::RIGHT_CENTER), ("ah", chart.right_bottom(), Align2::LEFT_CENTER)] {
@@ -119,14 +119,15 @@ fn fan(h: &mut Hero, core: Pos2, outline: &[Pos2], colour: ct_ui::Color32) {
 fn curve(h: &mut Hero, area: &[f32; N], length: f32, live: bool, now: (f32, f32)) {
     let r = Rect::from_min_max(pos2(h.rect.left() + 300.0, h.rect.top()), pos2(h.rect.right(), h.rect.bottom() - 18.0));
     let x = |hz: f32| r.left() + (hz / 120.0).ln() / (6000.0f32 / 120.0).ln() * r.width();
-    let y = |db: f32| (r.bottom() - (db + 22.0) / 62.0 * r.height()).clamp(r.top(), r.bottom());
+    let y = |db: f32| (r.bottom() - (db + 36.0) / 76.0 * r.height()).clamp(r.top(), r.bottom());
     let gain = |hz: f32| 20.0 * response(area, length, hz).max(1e-4).log10();
     for (hz, name) in [(200.0, "200"), (500.0, "500"), (1000.0, "1k"), (2000.0, "2k"), (5000.0, "5k")] {
         h.segment(pos2(x(hz), r.bottom()), pos2(x(hz), r.bottom() + 4.0), 1.0, 0.6);
         h.note(pos2(x(hz), h.rect.bottom() + 2.0), Align2::CENTER_BOTTOM, name);
     }
+    h.note(pos2(r.left(), h.rect.bottom() + 2.0), Align2::LEFT_BOTTOM, "Hz");
     h.segment(pos2(r.left(), r.bottom()), pos2(r.right(), r.bottom()), 1.0, 0.5);
-    let n = 200;
+    let n = 340;
     let pts: Vec<Pos2> = (0..=n)
         .map(|k| {
             let hz = 120.0 * 50f32.powf(k as f32 / n as f32);
@@ -138,10 +139,14 @@ fn curve(h: &mut Hero, area: &[f32; N], length: f32, live: bool, now: (f32, f32)
     // The harmonics of the sounding note, each as strong as the throat lets it be.
     if live {
         let f0 = h.slot(0).max(20.0);
-        let mut k = 1.0;
-        while k * f0 < 6000.0 && k < 60.0 {
-            let top = y(gain(k * f0));
-            h.segment(pos2(x(k * f0), r.bottom()), pos2(x(k * f0), top), 2.5, 0.85);
+        let (mut k, mut last) = ((120.0 / f0).ceil().max(1.0), 0.0);
+        while k * f0 < 6000.0 {
+            let at = x(k * f0);
+            // Where they crowd, draw as many as can be told apart.
+            if at - last > 5.0 {
+                h.segment(pos2(at, r.bottom()), pos2(at, y(gain(k * f0))), 2.0, 0.8);
+                last = at;
+            }
             k += 1.0;
         }
     }

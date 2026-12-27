@@ -9,6 +9,10 @@ const voice = JSON.parse(Object.entries(open('weather_m').files).find(([n]) => n
 const code = boxes(boxes(voice).find(b => b.varname === 'dsp').patcher).find(b => b.maxclass === 'codebox').code
 const near = (a, b, tol, m = '') => assert.ok(Math.abs(a - b) <= tol, `${m} got ${a}, expected ${b} within ${tol}`)
 let count = 0
+/** Equal to the last bit. Not deepEqual: on two long signals that differ it runs out of memory while it writes the difference. */
+const same = (a, b, m = 'the signals differ') => assert.ok(a.length === b.length && a.every((v, i) => v === b[i]), m)
+/** Largest step in y, the one from the end of x into y included: a change falls exactly on that seam. */
+const seam = (x, y) => Math.max(M.maxStep(y), Math.abs(y[0] - x.at(-1)))
 const voiceOf = (p = {}, sr = 48000) => { const d = compile(code, { sr, params: p }); return Object.assign(d, { on: (k, v = 127) => { d.set('pitch', k); d.set('velocity', v); d.set('strike', ++count); return d }, off: () => { d.set('velocity', 0); return d }, run: s => d.process([], Math.round(s * sr)) }) }
 const C3 = 440 * 2 ** (-9 / 12), calm = { wind: 0, rain: 100, splash: 0, tone: 16000, width: 0 }, air = { wind: 100, rain: 0, tone: 16000, gusts: 0, attack: 0.005 }
 /** The generator of Park and Miller in whole numbers, and the drops it must give: times in s, octaves above the key, force, place. */
@@ -74,18 +78,18 @@ test('Attack is for the wind only, Release fades both, Velocity scales by its hi
   const v = (touch, vel) => at(voiceOf({ ...lone, touch }).on(60, vel).run(0.2)[0], 0.05); near(M.db(v(100, 64) / v(100, 127)), M.db(64 / 127), 0.05); near(v(0, 1), v(0, 127), 1e-9)
 })
 test('the same key and seed give the same weather, other seeds and keys another', () => {
-  const y = (p, k = 60) => voiceOf(p).on(k).run(1.5)[0], a = y({}); assert.deepEqual(a, y({})); assert.ok(M.rms(a.map((v, i) => v - y2[i])) > 0.3 * M.rms(a)); const c = drops({ density: 9, seconds: 2, key: 62 }), b = drops({ density: 9, seconds: 2 }); assert.notEqual(b[1].t, c[1].t)
+  const y = (p, k = 60) => voiceOf(p).on(k).run(1.5)[0], a = y({}); same(a, y({})); assert.ok(M.rms(a.map((v, i) => v - y2[i])) > 0.3 * M.rms(a)); const c = drops({ density: 9, seconds: 2, key: 62 }), b = drops({ density: 9, seconds: 2 }); assert.notEqual(b[1].t, c[1].t)
   const d = voiceOf({ release: 0.1 }).on(60), one = d.run(0.5)[0]; d.off().run(2.0004); const two = d.on(60).run(0.5)[0]; assert.ok(M.rms(one.map((v, i) => v - two[i])) < 0.02 * M.rms(one), 'also the second time')
 })
 const y2 = voiceOf({ seed: 2 }).on(60).run(1.5)[0]
 test('44.1, 48 and 96 kHz agree, no DC, Width 0 is mono, pitch bend reaches the wind', () => {
   const r = [44100, 48000, 96000].map(sr => M.db(M.rms(voiceOf({ wind: 0 }, sr).on(60).run(3)[0]))); near(r[0], r[1], 0.3); near(r[2], r[1], 0.3); const w = [44100, 96000].map(sr => M.db(M.rms(voiceOf({ ...air, focus: 50 }, sr).on(60).run(4)[0]))); near(w[0], w[1], 1.5)
-  near(M.mean(voiceOf({ density: 400, ring: 3, wind: 0, rain: 100 }).on(84).run(3)[0]), 0, 0.0003); const [a, b] = voiceOf({ width: 0 }).on(60).run(0.5); assert.deepEqual(a, b); const [c, d] = voiceOf({ width: 100 }).on(60).run(1); assert.ok(M.rms(c.map((v, i) => v - d[i])) > 0.2 * M.rms(c))
+  near(M.mean(voiceOf({ density: 400, ring: 3, wind: 0, rain: 100 }).on(84).run(3)[0]), 0, 0.0003); const [a, b] = voiceOf({ width: 0 }).on(60).run(0.5); same(a, b); const [c, d] = voiceOf({ width: 100 }).on(60).run(1); assert.ok(M.rms(c.map((v, i) => v - d[i])) > 0.2 * M.rms(c))
   const x = voiceOf({ ...air, focus: 100, bend: 2 }).on(60).run(3)[0].subarray(24000), f = C3 * 2 ** (1 / 6); assert.ok(share(x, f * 0.95, f * 1.05) > 0.55)
 })
 test('a drop on a ringing one, a control and a new key do not click', () => {
   const p = { ...calm, scatter: 0, ring: 2000, density: 20 }, first = voiceOf({ ...p, density: 0.3 }).on(60).run(0.1)[0], y = voiceOf(p).on(60).run(4)[0]; assert.ok(M.maxStep(y) / M.peak(y) < 1.3 * M.maxStep(first) / M.peak(first), `${M.maxStep(y) / M.peak(y) / M.maxStep(first) * M.peak(first)}`)
-  for (const [k, v] of [['level', -24], ['rain', 0], ['wind', 100], ['tone', 200], ['focus', 0], ['ring', 50], ['width', 100], ['bend', 2]]) for (const at of [0.3, 0.301, 0.302]) { const d = voiceOf({ ...calm, density: 0.3, ring: 3000, seed: alone(1) }).on(60); d.run(at); const a = M.maxStep(d.run(0.05)[0]); d.set(k, v); const b = M.maxStep(d.run(0.03)[0]); d.run(0.2); const c = M.maxStep(d.run(0.1)[0]); assert.ok(b < 1.4 * Math.max(a, c), `${k}: ${b / Math.max(a, c)}`) }
+  for (const [k, v] of [['level', -24], ['rain', 0], ['wind', 100], ['tone', 200], ['focus', 0], ['ring', 50], ['width', 100], ['bend', 2]]) for (const at of [0.3, 0.301, 0.302]) { const d = voiceOf({ ...calm, density: 0.3, ring: 3000, seed: alone(1) }).on(60); d.run(at); const x = d.run(0.05)[0], a = M.maxStep(x); d.set(k, v); const b = seam(x, d.run(0.03)[0]); d.run(0.2); const c = M.maxStep(d.run(0.1)[0]); assert.ok(b < 1.4 * Math.max(a, c), `${k}: ${b / Math.max(a, c)}`) }
 })
 test('in the patch: six voices, each with its own rain, that free themselves', () => {
   const p = new Patch('weather_m'); assert.equal(p.poly.voices.length, 6); assert.equal(M.peak(p.process([], 960)[0]), 0); p.set('release', 0.1); const chord = [48, 55, 60, 64, 67, 72]; for (const k of chord) p.note(k, 100); const y = p.process([], 48000)[0]; assert.ok(M.peak(y) < 1); assert.equal(p.poly.voices.filter(v => v.active).length, 6)

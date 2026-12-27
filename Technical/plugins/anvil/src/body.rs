@@ -112,14 +112,18 @@ impl Bank {
         let g = 1.0 / (0.35 + sum).sqrt();
         self.into.iter_mut().for_each(|a| *a *= g);
     }
-    /// Velocity at the contact point, which is what a bow feels.
+    /// Velocity the bow feels. It listens mostly to the lowest mode: when it follows all of them, a
+    /// dense body such as a bell pulls the note up to 14 cents off.
     #[inline]
     pub fn velocity(&self) -> f32 {
         let mut v = 0.0;
-        for i in 0..self.count.min(16) {
+        for i in 1..self.count.min(16) {
             v += self.re[i] * self.into[i];
         }
-        v
+        self.re[0] + 0.2 * v
+    }
+    pub fn first(&self) -> f32 {
+        self.into[0]
     }
     /// Strength with which a unit force moves the contact point.
     pub fn mobility(&self) -> f32 {

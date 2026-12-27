@@ -101,7 +101,6 @@ fn headless(a: Args) -> Result<(), String> {
 }
 
 fn window(source: Option<Source>) -> Result<(), String> {
-    let source = source.filter(|s| !matches!(s, Source::Camera(_)));
     let viewport = egui::ViewportBuilder::default().with_title("Common Tone Camera").with_app_id("common-tone-camera").with_inner_size(ui::SIZE).with_min_inner_size(ui::SIZE);
     let options = eframe::NativeOptions { viewport, renderer: eframe::Renderer::Glow, ..Default::default() };
     eframe::run_native("common-tone-camera", options, Box::new(move |cc| Ok(Box::new(ui::App::new(&cc.egui_ctx, Settings::path(), source)))))

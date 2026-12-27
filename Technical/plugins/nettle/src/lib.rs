@@ -237,7 +237,7 @@ impl Processor for Nettle {
         let wobble = to(pto, 2, press.abs()) * 0.6;
         let push = 10f32.powf((c.get(DRIVE) + 20.0 * growl).clamp(0.0, 42.0) / 20.0);
         // Match a note of ordinary level before and after the overdrive.
-        let trim = 0.5 / fast_tanh(0.5 * push);
+        let trim = 0.24 / fast_tanh(0.13 * push);
         let bias = 0.12f32;
         let skew = fast_tanh(bias);
         let sr = self.sr * OS as f32;
@@ -340,13 +340,13 @@ pub static PLUGIN: Plugin = Plugin {
         params: PARAMS,
         presets: &[
             Preset { name: "Rubber line", desc: "Classic squelching saw bass; overlap notes to slide, hit hard to accent", values: &[("cutoff", 240.0), ("resonance", 0.74), ("env", 34.0), ("decay", 380.0), ("accent", 0.75), ("slide_time", 65.0), ("drive", 10.0)] },
-            Preset { name: "Hollow square", desc: "Woody square bass with a soft nose, for house and dub", values: &[("wave", 1.0), ("cutoff", 310.0), ("resonance", 0.4), ("env", 22.0), ("decay", 260.0), ("accent", 0.4), ("drive", 4.0), ("sustain", 0.75)] },
-            Preset { name: "Warehouse", desc: "Overdriven, screaming acid lead for hard techno", values: &[("cutoff", 420.0), ("resonance", 0.88), ("env", 40.0), ("decay", 620.0), ("accent", 0.9), ("drive", 28.0), ("slide_time", 90.0), ("press_to", 1.0), ("press", 0.7)] },
-            Preset { name: "Round weight", desc: "Plain deep bass with an octave below; sits under a busy mix", values: &[("cutoff", 190.0), ("resonance", 0.12), ("env", 14.0), ("decay", 300.0), ("sub", 0.7), ("wave", 0.35), ("accent", 0.25), ("drive", 6.0), ("sustain", 0.9), ("release", 60.0)] },
+            Preset { name: "Hollow square", desc: "Woody square bass with a soft nose, for house and dub", values: &[("level", -7.0), ("wave", 1.0), ("cutoff", 310.0), ("resonance", 0.4), ("env", 22.0), ("decay", 260.0), ("accent", 0.4), ("drive", 4.0), ("sustain", 0.75)] },
+            Preset { name: "Warehouse", desc: "Overdriven, screaming acid lead for hard techno", values: &[("level", -2.5), ("cutoff", 420.0), ("resonance", 0.88), ("env", 40.0), ("decay", 620.0), ("accent", 0.9), ("drive", 28.0), ("slide_time", 90.0), ("press_to", 1.0), ("press", 0.7)] },
+            Preset { name: "Round weight", desc: "Plain deep bass with an octave below; sits under a busy mix", values: &[("level", -8.5), ("cutoff", 190.0), ("resonance", 0.12), ("env", 14.0), ("decay", 300.0), ("sub", 0.7), ("wave", 0.35), ("accent", 0.25), ("drive", 6.0), ("sustain", 0.9), ("release", 60.0)] },
             Preset { name: "Dry pluck", desc: "Short, clicking pluck for fast sixteenths", values: &[("cutoff", 130.0), ("resonance", 0.5), ("env", 46.0), ("decay", 120.0), ("sustain", 0.0), ("release", 60.0), ("accent", 0.7), ("drive", 7.0)] },
             Preset { name: "Slow yowl", desc: "Long filter falls and lazy slides, for half-time lines", values: &[("cutoff", 170.0), ("resonance", 0.8), ("env", 44.0), ("decay", 1900.0), ("slide_time", 240.0), ("wave", 0.5), ("sustain", 0.9), ("release", 180.0), ("drive", 14.0)] },
-            Preset { name: "Breathing pad", desc: "A whisper until you press: pressure plays the volume, slide sharpens it", values: &[("cutoff", 600.0), ("resonance", 0.55), ("env", 8.0), ("decay", 900.0), ("press_to", 3.0), ("press", 0.93), ("slide", 0.6), ("sustain", 1.0), ("release", 260.0), ("slide_time", 160.0), ("wave", 0.6), ("sub", 0.4), ("drive", 12.0)] },
-            Preset { name: "Whistle tip", desc: "Filter on the edge of singing, for bleeps and high riffs", values: &[("cutoff", 900.0), ("resonance", 1.0), ("env", 18.0), ("decay", 500.0), ("key_follow", 1.0), ("wave", 1.0), ("drive", 3.0), ("accent", 0.5)] },
+            Preset { name: "Breathing pad", desc: "A whisper until you press: pressure plays the volume, slide sharpens it", values: &[("cutoff", 600.0), ("resonance", 0.55), ("env", 8.0), ("decay", 900.0), ("level", -1.0), ("press_to", 3.0), ("press", 0.93), ("slide", 0.6), ("sustain", 1.0), ("release", 260.0), ("slide_time", 160.0), ("wave", 0.6), ("sub", 0.4), ("drive", 12.0)] },
+            Preset { name: "Whistle tip", desc: "Filter on the edge of singing, for bleeps and high riffs", values: &[("level", -8.0), ("cutoff", 900.0), ("resonance", 1.0), ("env", 18.0), ("decay", 500.0), ("key_follow", 1.0), ("wave", 1.0), ("drive", 3.0), ("accent", 0.5)] },
         ],
         bank: include_str!("../presets.json"),
         meters: &[

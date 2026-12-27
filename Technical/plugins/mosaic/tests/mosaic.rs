@@ -1,0 +1,178 @@
+use ct_core::{Note, Timed};
+use ct_dsp::measure::{alias_floor_db, cents, partial_hz, spectrum};
+use ct_mosaic::PLUGIN;
+use ct_mosaic::engines::NAMES;
+use ct_test::*;
+
+#[global_allocator]
+static A: CountingAlloc = CountingAlloc;
+const SR: f32 = 48_000.0;
+
+#[test]
+fn standard() {
+    ct_test::standard(&PLUGIN);
+}
+
+fn hz(key: u8) -> f32 {
+    440.0 * 2f32.powf((key as f32 - 69.0) / 12.0)
+}
+/// One engine without anything that moves by itself.
+fn still(engine: usize, extra: &[(&str, f32)]) -> Rig {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    rig.set(&[("engine", engine as f32), ("drift", 0.0), ("scatter", 0.0), ("snap", 0.0), ("width", 0.0), ("space", 0.0), ("sub", 0.0), ("colour", 0.0)]);
+    rig.set(&[("sustain", 1.0), ("attack", 1.0), ("velocity", 0.0), ("decay", 3000.0), ("structure", 0.4), ("brightness", 0.4), ("texture", 0.0)]);
+    rig.set(extra);
+    rig
+}
+fn press(at: u32, key: u8, v: f32) -> Timed {
+    Timed { at, note: Note::Pressure { v, ch: 0, key: Some(key) } }
+}
+fn step(x: &[f32]) -> f32 {
+    x.windows(2).fold(0.0f32, |a, w| a.max((w[1] - w[0]).abs()))
+}
+/// Centre of the spectrum in Hz.
+fn centroid(x: &[f32]) -> f32 {
+    let s = spectrum(x);
+    let (a, b) = s.iter().enumerate().fold((0.0, 0.0), |(a, b), (i, m)| (a + i as f64 * m * m, b + m * m));
+    (a / b * SR as f64 / x.len() as f64) as f32
+}
+
+/// The engines have the same loudness, and none of their knobs makes one jump out.
+#[test]
+fn engines_are_level() {
+    let mut means = vec![];
+    for (e, name) in NAMES.iter().enumerate() {
+        let (mut sum, mut lo, mut hi, mut n) = (0.0, f32::MAX, f32::MIN, 0.0);
+        for s in [0.1, 0.5, 0.9] {
+            for (b, x) in [(0.15, 0.1), (0.5, 0.1), (0.9, 0.1), (0.5, 0.8)] {
+                let y = still(e, &[("structure", s), ("brightness", b), ("texture", x)]).note(55, 0.8, 0.8, 0.8).0;
+                let v = db(rms(&y[2_400..]));
+                (sum, lo, hi, n) = (sum + v, lo.min(v), hi.max(v), n + 1.0);
+            }
+        }
+        println!(" load {name:9} level {:6.1} dB, from {lo:.1} to {hi:.1}", sum / n);
+        means.push((sum / n, hi - lo));
+    }
+    let (lo, hi) = means.iter().fold((f32::MAX, f32::MIN), |a, m| (a.0.min(m.0), a.1.max(m.0)));
+    let range = means.iter().fold(0.0f32, |a, m| a.max(m.1));
+    println!(" load engines differ by {:.1} dB on average; within one engine at most {range:.1} dB", hi - lo);
+    assert!(hi - lo < 3.0 && range < 14.0);
+}
+
+/// Every engine plays the key, over five octaves.
+#[test]
+fn engines_are_in_tune() {
+    let mut worst = (0.0f32, "");
+    for (e, name) in NAMES.iter().enumerate() {
+        // Pair: 0.18 semitones apart would be judged as detuned, so take the fifth. Air is noise
+        // through a resonance and Dust a rain of grains; both are measured by their peak below.
+        if e == 9 || e == 10 {
+            continue;
+        }
+        // Swarm and Chord beat on purpose: close them up.
+        let s = [0.5, 0.0, 0.0, 0.0, 0.4, 0.25, 0.0, 0.5, 0.0, 0.0, 0.0, 0.5][e];
+        for key in [36, 60, 96] {
+            let y = still(e, &[("structure", s), ("decay", 8000.0)]).note(key, 0.8, 1.6, 1.6).0;
+            let off = cents(partial_hz(&y[9_600..75_000], hz(key), 1.0, SR), hz(key)).abs();
+            println!(" load {name} at key {key}: {off:.2} cents");
+            if off > worst.0 {
+                worst = (off, name);
+            }
+        }
+    }
+    println!(" load worst tuning {:.2} cents ({})", worst.0, worst.1);
+    assert!(worst.0 < 3.0);
+}
+
+/// Bright settings on a high key stay free of audible aliasing.
+#[test]
+fn alias_floors() {
+    for e in [0, 2, 3, 5, 6, 11] {
+        let s = [0.667, 0.0, 0.3, 0.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3][e];
+        let y = still(e, &[("structure", s), ("brightness", 0.8)]).note(84, 0.8, 1.0, 1.0).0;
+        let floor = alias_floor_db(&y[12_000..44_768], hz(84), SR, 20_000.0);
+        println!(" load {} at 1047 Hz, brightness 80 %: alias floor {floor:.0} dB", NAMES[e]);
+        assert!(floor < -45.0, "{}", NAMES[e]);
+    }
+}
+
+/// Brightness must brighten, in every engine and at every structure.
+#[test]
+fn brightness_brightens() {
+    let mut least = (f32::MAX, "");
+    for (e, name) in NAMES.iter().enumerate() {
+        for s in [0.1, 0.5, 0.9] {
+            let c = [0.1, 0.45, 0.8].map(|b| centroid(&still(e, &[("structure", s), ("brightness", b)]).note(55, 0.8, 1.0, 1.0).0[2_400..35_168]));
+            let r = (c[1] / c[0]).min(c[2] / c[1]);
+            if s == 0.5 {
+                println!(" load {name}: centre of the spectrum {:.0}, {:.0}, {:.0} Hz", c[0], c[1], c[2]);
+            }
+            if r < least.0 {
+                least = (r, name);
+            }
+        }
+    }
+    println!(" load least gain in brightness per step: {:.2} times ({})", least.0, least.1);
+    assert!(least.0 > 1.03);
+}
+
+/// Changing the engine while a chord sounds must not click, and the chord goes on.
+#[test]
+fn engines_change_without_clicks() {
+    let z = vec![0.0; 9_600];
+    let held = (0..12).map(|e| step(&still(e, &[]).run(&z, &z, None, &[on(0, 45, 0.8)]).0)).fold(0.0, f32::max);
+    let mut rig = still(0, &[]);
+    let mut y = rig.run(&z, &z, None, &[on(0, 45, 0.8)]).0;
+    let mut quietest = 0.0f32;
+    for e in 1..12 {
+        rig.shared.store_plain(rig.shared.index_of("engine").unwrap(), e as f32);
+        let part = rig.run(&z, &z, None, &[]).0;
+        quietest = quietest.min(db(rms(&part[2_400..])));
+        y.extend(part);
+    }
+    let r = step(&y) / held;
+    println!(" load going through all engines under one held note: largest step {r:.2} times the largest in a still sound, quietest engine {quietest:.0} dBFS");
+    assert!(r < 1.4 && quietest > -45.0);
+}
+
+/// Pressing one of two notes changes that note alone.
+#[test]
+fn pressure_is_per_note() {
+    let z = vec![0.0; 72_000];
+    let run = |keys: &[u8], who: bool| {
+        let ev: Vec<Timed> = keys.iter().map(|k| on(0, *k, 0.8)).chain(who.then(|| press(12_000, keys[0], 1.0))).collect();
+        still(2, &[]).run(&z, &z, None, &ev).0
+    };
+    let sum: Vec<f32> = run(&[48], true).iter().zip(run(&[55], false)).map(|(a, b)| a + b).collect();
+    let both = run(&[48, 55], true);
+    let diff: Vec<f32> = both.iter().zip(&sum).map(|(a, b)| a - b).collect();
+    let leak = db(rms(&diff[24_000..]) / rms(&both[24_000..]));
+    println!(" load pressing one of two notes changes the other by {leak:.0} dB");
+    assert!(leak < -80.0);
+}
+
+/// The default patch as it is played.
+#[test]
+fn level_and_dynamics() {
+    let z = vec![0.0; 72_000];
+    let play = |keys: &[u8], vel: f32, p: f32| {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        let ev: Vec<Timed> = keys.iter().map(|k| on(0, *k, vel)).chain(keys.iter().map(|k| press(9_600, *k, p))).collect();
+        rig.run(&z, &z, None, &ev).0
+    };
+    let (one, four) = (db(peak(&play(&[60], 0.8, 0.0))), db(peak(&play(&[48, 60, 64, 67], 1.0, 1.0))));
+    let bright = |vel, p| centroid(&play(&[55], vel, p)[19_200..51_968]);
+    let (soft, hard, pressed) = (bright(0.25, 0.0), bright(1.0, 0.0), bright(0.25, 1.0));
+    println!(" load one note peaks at {one:.1} dBFS, four hard pressed ones at {four:.1}; centre of the spectrum: soft {soft:.0} Hz, hard {hard:.0} Hz, soft but pressed {pressed:.0} Hz");
+    assert!((-18.0..-9.0).contains(&one) && four < 0.0);
+    assert!(hard > soft * 1.2 && pressed > soft * 1.2);
+}
+
+/// Not a test: more views, into the folder named by CT_SCREENSHOTS.
+#[test]
+#[ignore = "draws pictures"]
+fn views() {
+    for p in PLUGIN.def.presets {
+        screenshot(&PLUGIN, Some(p.name), true, &format!("mosaic_{}.png", p.name.replace(' ', "_")));
+    }
+}

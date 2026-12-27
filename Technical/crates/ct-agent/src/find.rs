@@ -29,37 +29,44 @@ fn words(query: &str) -> Vec<String> {
     if useful.is_empty() { all } else { useful }
 }
 
-/// How well a plugin fits a query: each word counts once, where it matters most.
-fn score(d: &PluginDef, words: &[String]) -> u32 {
-    let has = |text: &str, w: &str| {
-        let stem = if w.len() > 5 { &w[..w.char_indices().nth(5).map_or(w.len(), |c| c.0)] } else { w };
-        text.to_lowercase().split(|c: char| !c.is_alphanumeric()).any(|t| t.starts_with(stem))
-    };
-    words
-        .iter()
-        .map(|w| {
-            if has(d.slug, w) || has(d.name, w) {
-                12
-            } else if has(d.tagline, w) || has(d.family.name(), w) || has(view::kind(d.kind), w) {
-                6
-            } else if d.presets.iter().any(|p| has(p.name, w) || has(p.desc, w)) {
-                3
-            } else if has(d.guide, w) {
-                2
-            } else {
-                d.params.iter().any(|p| has(p.name, w) || has(p.desc, w)) as u32
-            }
-        })
-        .sum()
+/// How well a plugin fits one word, by the place where it says it.
+fn fit(d: &PluginDef, w: &str) -> f32 {
+    // "compression" should find "compressor".
+    let stem: String = if w.chars().count() > 5 { w.chars().take(5).collect() } else { w.into() };
+    let has = |text: &str| text.to_lowercase().split(|c: char| !c.is_alphanumeric()).any(|t| t.starts_with(&stem));
+    if has(d.slug) || has(d.name) {
+        12.0
+    } else if has(d.tagline) || has(d.family.name()) || has(view::kind(d.kind)) {
+        6.0
+    } else if d.presets.iter().any(|p| has(p.name) || has(p.desc)) {
+        3.0
+    } else if has(d.guide) {
+        2.0
+    } else {
+        d.params.iter().any(|p| has(p.name) || has(p.desc)) as u32 as f32
+    }
+}
+
+/// The plugins that fit, best first. A word that few plugins mention counts for more, and hits far
+/// behind the best are left out. No words: everything.
+fn ranked(words: &[String]) -> Vec<&'static PluginDef> {
+    let mut all: Vec<(f32, &PluginDef)> = ct_registry::all().iter().map(|p| (0.0, &p.def)).collect();
+    for w in words {
+        let fits: Vec<f32> = all.iter().map(|(_, d)| fit(d, w)).collect();
+        let mentions = fits.iter().filter(|f| **f > 0.0).count().max(1);
+        let rarity = (1.0 + all.len() as f32 / mentions as f32).ln();
+        all.iter_mut().zip(fits).for_each(|(a, f)| a.0 += f * rarity);
+    }
+    if !words.is_empty() {
+        all.sort_by(|a, b| b.0.total_cmp(&a.0));
+        let best = all.first().map_or(0.0, |a| a.0);
+        all.retain(|a| a.0 > 0.0 && a.0 >= 0.2 * best);
+    }
+    all.into_iter().map(|a| a.1).collect()
 }
 
 pub fn catalogue(query: &str, detailed: bool, from: usize) -> Value {
-    let words = words(query);
-    let mut hits: Vec<(u32, &PluginDef)> = ct_registry::all().iter().map(|p| (score(&p.def, &words), &p.def)).collect();
-    if !query.trim().is_empty() {
-        hits.retain(|h| h.0 > 0);
-        hits.sort_by_key(|h| std::cmp::Reverse(h.0));
-    }
+    let hits = ranked(&words(query));
     let show = |d: &PluginDef| {
         let mut v = view::catalogue_entry(d);
         if detailed {
@@ -68,7 +75,7 @@ pub fn catalogue(query: &str, detailed: bool, from: usize) -> Value {
         }
         v
     };
-    let mut v = page("plugins", hits.iter().map(|h| show(h.1)).collect(), from);
+    let mut v = page("plugins", hits.iter().map(|d| show(d)).collect(), from);
     if hits.is_empty() {
         v["why"] = "Nothing matches. Try other words, or no query to see everything.".into();
     }
@@ -83,7 +90,8 @@ pub fn running(client: &str, query: &str, detailed: bool, from: usize) -> Value 
         let hay = [text("instance"), text("name"), text("track"), text("host")].join(" ");
         words.is_empty() || words.iter().any(|w| hay.contains(w.as_str()))
     };
-    let useful = |i: &Value| ct_registry::find(i["plugin"].as_str().unwrap_or("")).is_some_and(|p| score(&p.def, &words) > 1);
+    let suited = ranked(&words);
+    let useful = |i: &Value| suited.iter().any(|d| i["plugin"] == d.slug);
     // "bass" means the bass track, and only without one a plugin that is good for bass.
     let by_name = all.iter().any(named);
     let open = all.len();
@@ -133,9 +141,11 @@ mod tests {
     }
     #[test]
     fn finds_by_purpose() {
-        let first = |q: &str| catalogue(q, false, 0)["plugins"][0]["plugin"].clone();
-        assert_eq!(first("stereo width"), "keel");
-        assert_eq!(first("make the kick drum sound"), "thud");
+        let top = |q: &str| -> Vec<Value> { catalogue(q, false, 0)["plugins"].as_array().unwrap().iter().take(3).map(|p| p["plugin"].clone()).collect() };
+        for (q, p) in [("stereo width", "keel"), ("make the kick drum sound", "thud"), ("compression", "squeeze"), ("low-end mono", "keel")] {
+            assert!(top(q).contains(&json!(p)), "{q}: {:?}", top(q));
+        }
+        assert_eq!(catalogue("", false, 0)["total"], ct_registry::all().len());
         assert_eq!(catalogue("zzqx", false, 0)["total"], 0);
     }
     #[test]

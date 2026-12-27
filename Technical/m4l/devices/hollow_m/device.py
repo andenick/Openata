@@ -2,7 +2,7 @@ from builder import Choice, Device, Float, Group, Int, Toggle
 
 DEVICE = Device(
     name="Hollow M", type="instrument", family="Synth",
-    summary="Six voices that bend each other and an echo chamber that bends them back: hold one key for a drone that never quite repeats. Live has no instrument made for drones, and this one needs only one voice.",
+    summary="Six voices that bend each other and an echo chamber that bends them back: hold one key for a drone that never quite repeats. We know of no instrument in Live made for drones.",
     params=[
         Choice("stack", "Stack", "The pitches of the six voices over the key you play, in pure tuning. The voices slide to a new stack over the Glide time.", ("Unison", "Octaves", "Fifths", "Minor", "Major", "Suspended", "Seventh", "Harmonics"), 2),
         Float("cross", "Cross", "How much each voice bends the next one around the ring. 0 gives six pure tones, more gives reeds and metal, the last third turns rough and unstable.", 0, 100, 50, "%"),

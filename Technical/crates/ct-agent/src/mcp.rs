@@ -6,7 +6,7 @@ use rmcp::model::{
     CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, Implementation, InitializeResult, ListToolsResult, PaginatedRequestParams, Resource,
     ServerCapabilities, ToolAnnotations,
 };
-use rmcp::service::{RequestContext, RoleServer, ServiceExt};
+use rmcp::service::{RequestContext, RoleServer, ServerInitializeError, ServiceExt};
 use rmcp::{ErrorData, ServerHandler};
 use serde_json::Value;
 use std::path::PathBuf;
@@ -86,8 +86,12 @@ impl ServerHandler for Server {
 pub fn serve(out_dir: PathBuf) -> Result<(), Box<dyn std::error::Error>> {
     let rt = tokio::runtime::Builder::new_current_thread().enable_all().build()?;
     let end = rt.block_on(async {
-        Server { out_dir }.serve(rmcp::transport::stdio()).await?.waiting().await?;
-        Ok(())
+        match (Server { out_dir }).serve(rmcp::transport::stdio()).await {
+            Ok(running) => running.waiting().await.map(drop).map_err(Into::into),
+            // The client left before it said anything, as when it only checks that the program starts.
+            Err(ServerInitializeError::ConnectionClosed(_)) => Ok(()),
+            Err(e) => Err(e.into()),
+        }
     });
     // `rmcp` gives answers in progress 5 s after the client hangs up. Longer work is abandoned.
     rt.shutdown_background();

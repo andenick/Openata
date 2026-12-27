@@ -319,15 +319,22 @@ fn big_level_jumps_are_refused_with_the_numbers() {
 fn a_change_that_turns_out_too_loud_is_put_back() {
     let _w = World::new(Some(access::CONTROL));
     let h = Host::new();
-    h.set("gain", json!("5 dB")).unwrap();
-    // Stands in for a resonance that only the live signal excites.
-    let burst = h.shared.clone();
-    wait("the safety net", || {
-        burst.viz.peak[2].set(4.0);
-        burst.plain(GAIN).abs() < 1e-3
-    });
-    let t = h.ask("get", json!({})).unwrap()["transactions"].clone();
-    assert_eq!((&t[0]["reason"], &t[1]["reverted_for_level"]), (&json!("too loud, put back"), &json!(true)));
+    let before = h.shared.snapshot();
+    for change in ["set", "preset"] {
+        match change {
+            "set" => h.set("gain", json!("5 dB")),
+            _ => h.ask("preset", json!({ "action": "load", "name": "Dull" })),
+        }
+        .unwrap();
+        // Stands in for a resonance that only the live signal excites.
+        let burst = h.shared.clone();
+        wait("the safety net", || {
+            burst.viz.peak[2].set(4.0);
+            burst.snapshot().iter().zip(&before).all(|(a, b)| (a - b).abs() < 1e-4)
+        });
+        let t = h.ask("get", json!({})).unwrap()["transactions"].clone();
+        assert_eq!((&t[0]["reason"], &t[1]["reverted_for_level"]), (&json!("too loud, put back"), &json!(true)), "{change}");
+    }
 }
 
 #[test]

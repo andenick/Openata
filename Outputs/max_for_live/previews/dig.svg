@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="628" height="189" viewBox="0 0 628 189" font-family="'Ableton Sans Medium', Inter, Arial, sans-serif" font-weight="500">
+<g transform="translate(0 0)"><rect x="0" y="0" width="628" height="169" rx="0" fill="rgba(223,228,226,1)"/>
+<rect x="188" y="6" width="104" height="157" rx="6" fill="rgba(244,247,245,1)"/>
+<rect x="298" y="6" width="104" height="157" rx="6" fill="rgba(244,247,245,1)"/>
+<rect x="408" y="6" width="104" height="157" rx="6" fill="rgba(244,247,245,1)"/>
+<rect x="518" y="6" width="104" height="157" rx="6" fill="rgba(244,247,245,1)"/>
+<g transform="translate(6 6)"><path d="M4 0h168a4 4 0 0 1 4 4v149a4 4 0 0 1 -4 4h-168a4 4 0 0 1 -4 -4v-149a4 4 0 0 1 4 -4Z" fill="rgb(122,212,250)" fill-opacity="1"/>
+<text x="12" y="24" font-size="18" fill="rgb(18,28,26)" fill-opacity="1">Roll</text>
+<text x="12" y="39" font-size="11" fill="rgb(18,28,26)" fill-opacity="1">press for repeats</text>
+<path d="M31.15 135L31.15 135L33.96 132.93L36.77 130.85L39.59 128.78L42.4 126.7L45.21 124.63L48.03 122.55L50.84 120.47L53.65 118.4L56.46 116.33L59.28 114.25L62.09 112.17L64.9 110.1L67.71 108.03L70.53 105.95L73.34 103.88L76.15 101.8L78.96 99.72L81.78 97.65L84.59 95.58L87.4 93.5L90.21 91.43L93.03 89.35L95.84 87.28L98.65 85.2L101.46 83.13L104.28 81.05L107.09 78.97L109.9 76.9L112.71 74.82L115.53 72.75L118.34 70.68L121.15 68.6L123.97 66.53L126.78 64.45L129.59 62.38L132.4 60.3L135.22 58.22L138.03 56.15L140.84 54.07L143.65 52L164 52L164 135Z" fill="rgb(18,28,26)" fill-opacity="0.16"/>
+<path d="M12 135L31.15 135L31.15 135L33.96 132.93L36.77 130.85L39.59 128.78L42.4 126.7L45.21 124.63L48.03 122.55L50.84 120.47L53.65 118.4L56.46 116.33L59.28 114.25L62.09 112.17L64.9 110.1L67.71 108.03L70.53 105.95L73.34 103.88L76.15 101.8L78.96 99.72L81.78 97.65L84.59 95.58L87.4 93.5L90.21 91.43L93.03 89.35L95.84 87.28L98.65 85.2L101.46 83.13L104.28 81.05L107.09 78.97L109.9 76.9L112.71 74.82L115.53 72.75L118.34 70.68L121.15 68.6L123.97 66.53L126.78 64.45L129.59 62.38L132.4 60.3L135.22 58.22L138.03 56.15L140.84 54.07L143.65 52L164 52" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="2" stroke-linejoin="round"/>
+<path d="M12 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M19 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M26 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M33 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M40 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M47 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M54 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M61 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M68 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M75 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M82 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M89 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M96 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M103 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M110 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M117 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M124 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M131 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M138 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M145 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M152 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M159 68.1h4v1h-4Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<text x="12" y="64.6" font-size="11" fill="rgb(18,28,26)" fill-opacity="1">x 2</text>
+<text x="16.29" y="149" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">rest</text>
+<text x="136.15" y="149" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">full</text></g>
+<text x="195" y="19.96" font-weight="700" font-size="11" text-anchor="start" fill="rgba(18,28,26,1)">Play</text>
+<text x="193" y="137.6" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Mode</text>
+<text x="305" y="19.96" font-weight="700" font-size="11" text-anchor="start" fill="rgba(18,28,26,1)">Roll</text>
+<text x="303" y="137.6" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Rate</text>
+<text x="415" y="19.96" font-weight="700" font-size="11" text-anchor="start" fill="rgba(18,28,26,1)">Hand</text>
+<text x="525" y="19.96" font-weight="700" font-size="11" text-anchor="start" fill="rgba(18,28,26,1)">Send</text>
+<text x="523" y="137.6" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Send</text>
+<text x="523" y="94.6" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Follow</text>
+<rect x="192.5" y="142.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="196" y="153.6" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">Roll</text><path d="M228 148h6l-3 4z" fill="rgba(18,28,26,1)"/>
+<rect x="302.5" y="142.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="306" y="153.6" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">1/16</text><path d="M338 148h6l-3 4z" fill="rgba(18,28,26,1)"/>
+<text x="215" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Hard</text><path d="M208.28,56.72A9.5 9.5 0 1 1 221.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M208.28,56.72A9.5 9.5 0 1 1 223.78,46.36" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M215 50L223.78 46.36" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="215" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">80 %</text>
+<text x="265" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Soft Vel</text><path d="M258.28,56.72A9.5 9.5 0 1 1 271.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M258.28,56.72A9.5 9.5 0 0 1 255.56,48.94" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M265 50L255.56 48.94" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="265" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">25</text>
+<text x="325" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Gate</text><path d="M318.28,56.72A9.5 9.5 0 1 1 331.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M318.28,56.72A9.5 9.5 0 0 1 326.18,40.57" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M325 50L326.18 40.57" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="325" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">55 %</text>
+<text x="435" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Softest</text><path d="M428.28,56.72A9.5 9.5 0 1 1 441.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M428.28,56.72A9.5 9.5 0 0 1 425.62,51.49" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M435 50L425.62 51.49" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="435" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">16</text>
+<text x="485" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Hardest</text><path d="M478.28,56.72A9.5 9.5 0 1 1 491.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M478.28,56.72A9.5 9.5 0 1 1 494.44,51.06" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M485 50L494.44 51.06" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="485" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">110</text>
+<rect x="522.5" y="142.5" width="95" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="526" y="153.6" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">Mod Wheel</text><path d="M608 148h6l-3 4z" fill="rgba(18,28,26,1)"/>
+<text x="435" y="87" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Curve</text><path d="M428.28,109.72A9.5 9.5 0 1 1 441.72,109.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M435 103L435.00 93.50" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="435" y="124" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">0 %</text>
+<text x="485" y="87" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Smooth</text><path d="M478.28,109.72A9.5 9.5 0 1 1 491.72,109.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M478.28,109.72A9.5 9.5 0 0 1 476.17,99.50" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M485 103L476.17 99.50" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="485" y="124" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">15.0 ms</text>
+<text x="375" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Swing</text><path d="M368.28,56.72A9.5 9.5 0 1 1 381.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M375 50L368.28 56.72" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="375" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">50 %</text>
+<text x="545" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">CC</text><path d="M538.28,56.72A9.5 9.5 0 1 1 551.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M538.28,56.72A9.5 9.5 0 0 1 536.08,53.26" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M545 50L536.08 53.26" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="545" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">11</text>
+<rect x="522.5" y="99.5" width="95" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="526" y="110.6" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">Hardest</text><path d="M608 105h6l-3 4z" fill="rgba(18,28,26,1)"/>
+<rect x="412.5" y="142.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="435" y="153.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Learn</text>
+<rect x="352.5" y="142.5" width="45" height="15" rx="0" fill="rgba(122,211,250,1)" stroke="rgba(178,188,184,1)"/><text x="375" y="153.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Double</text>
+<rect x="242.5" y="142.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="265" y="153.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Let Go</text>
+<rect x="572.5" y="46.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="595" y="57.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Keep</text></g>
+<text x="0" y="183" font-size="9" fill="#4A5753">Dig: layout preview, not a Max screenshot. Fonts and knobs are approximate.</text>
+</svg>

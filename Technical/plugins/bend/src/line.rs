@@ -116,8 +116,8 @@ struct Voice {
     /// Sweep envelope: rising or falling, and where it is.
     rising: bool,
     bend: f32,
-    /// Distortion of both lines, resonance, gains of A, B and ring at the end of the last segment.
-    was: Option<[f32; 6]>,
+    /// Distortion of both lines, resonance of A, gains of A, B and ring, resonance of B at the end of the last segment.
+    was: Option<[f32; 7]>,
     loud: f32,
     shape: [usize; 2],
     swap: f32,
@@ -240,8 +240,8 @@ impl Bank for Core {
             s.bend *= (-4.6 * ms / k.time).exp();
         }
         let hit = (s.vel - 0.8) * k.velocity;
-        let base = k.dist + 0.35 * hit + 0.9 * press(0) + slide(2);
-        let open = base + k.sweep * s.bend * (1.5 * hit).exp2();
+        let base = k.dist + 0.8 * hit + 0.9 * press(0) + slide(2);
+        let open = base + k.sweep * s.bend * (3.0 * hit).exp2();
         let blend = (k.blend + slide(0)).clamp(0.0, 1.0);
         let res = (k.res + press(1) + slide(1)).clamp(0.0, 1.0);
         let ring = (k.ring + press(4)).clamp(0.0, 1.0);
@@ -251,9 +251,10 @@ impl Bank for Core {
         // Never faster than FASTEST: the shapes get rounder towards the top of the keyboard.
         let most = |line: usize| {
             let h = hz[line];
-            match k_shape(s.shape[line]) {
-                0 => 1.0 - h / FASTEST,
-                1 => 1.0 - h / FASTEST,
+            match s.shape[line] {
+                // Double reads its fast half twice.
+                3 => 1.0 - 2.0 * h / FASTEST,
+                0..5 => 1.0 - h / FASTEST,
                 _ => ((FASTEST / h - 1.0) / TOP).min(1.0 - h / FASTEST),
             }
             .clamp(0.0, 0.985)
@@ -263,10 +264,12 @@ impl Bank for Core {
             let d = d.clamp(0.0, 1.0);
             d * (2.0 - d)
         };
-        let now = [ear(open).min(most(0)), ear(open + k.offset).min(most(1)), res, 1.0 - blend, blend, ring];
-        // A whistle above the limit is faded instead of folded.
+        let d = [ear(open).min(most(0)), ear(open + k.offset).min(most(1))];
+        // The whistle fades before it climbs out of hearing.
+        let sing = |i: usize| if s.shape[i] < 5 { res * ((15_000.0 - hz[i] * (1.0 + d[i] * TOP)) / 6_000.0).clamp(0.0, 1.0) } else { res };
+        let now = [d[0], d[1], sing(0), 1.0 - blend, blend, ring, sing(1)];
         let was = s.was.replace(now).unwrap_or(now);
-        self.seen[v] = [now[0], now[1], now[2]];
+        self.seen[v] = [d[0], d[1], res];
 
         let e = {
             let [a, d, sus, r] = k.env;
@@ -292,7 +295,7 @@ impl Bank for Core {
             if now[quiet] == 0.0 && was[quiet] == 0.0 && now[5] == 0.0 && was[5] == 0.0 {
                 continue;
             }
-            let (d, r) = ([was[i], now[i]], [was[2], now[2]]);
+            let (d, r) = ([was[i], now[i]], [was[[2, 6][i]], now[[2, 6][i]]]);
             match s.shape[i] {
                 0 => fill::<0>(y, start, inc, d, r),
                 1 => fill::<1>(y, start, inc, d, r),
@@ -319,13 +322,5 @@ impl Bank for Core {
             br[j] += (pa * far + pb * near + both * 0.5) * g;
         }
         s.env.is_active()
-    }
-}
-/// What limits a shape: 0 one knee, 1 rests, 2 a comb.
-fn k_shape(s: usize) -> usize {
-    match s {
-        0 | 3 => 0,
-        1 | 2 | 4 => 1,
-        _ => 2,
     }
 }

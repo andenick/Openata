@@ -29,12 +29,12 @@ test('Chance keeps its share, repeats with the same Seed and place, and changes 
   near(notes(a).length / 1024, 0.3, 0.05); assert.equal(text(a), text(go(3))); assert.notEqual(text(a), text(go(4))); assert.equal(notes(go(3, 0)).length, 0); assert.equal(notes(go(3, 100)).length, 1024)
 })
 test('Write while Live plays: notes land on the nearest step, keep their length, are heard once, and come back next round', () => {
-  const s = make({ write: 1 }), first = notes(play(s, 0, 4, [[0.95, on(36, 90)], [1.2, off(36)], [2.3, on(38, 70)], [2.8, off(38)]]), { over: true }); assert.equal(first.length, 2, 'the starter pattern made way'); near(first[0].t, 475, 0.01)
+  const s = make({ write: 1 }), first = notes(play(s, 0, 4, [[0.95, on(36, 90)], [1.2, off(36)], [2.3, on(38, 70)], [2.8, off(38)]]), { over: true }); assert.deepEqual(first.map(n => Math.round(n.t)), [0, 0, 250, 475, 1150], 'the starter pattern made way at the first note')
   const again = notes(play(s, 4, 8)); assert.deepEqual(again.map(n => [Math.round(n.t), n.pitch, n.velocity]), [[500, 36, 90], [1125, 38, 70]]); near(again[1].end - again[1].t, 250, 0.01); assert.equal(notes(play(make(), 0, 0.3, [[0.1, on(50)], [0.2, off(50)]])).filter(n => n.pitch === 50).length, 1)
   s.set('write', 0); play(s, 8, 10, [[8.5, on(40)], [9, off(40)]]); assert.equal(notes(play(s, 12, 16)).length, 2, 'Write is off')
 })
 test('a loop in the arrangement plays what was just written there', () => {
-  const s = make({ write: 1 }), a = notes(play(s, 0, 1, [[0.5, on(36)], [0.6, off(36)]])), b = notes(play(s, 0, 1)); assert.equal(a.length, 1); assert.equal(b.length, 1); near(b[0].t, 250, 0.01)
+  const s = make({ write: 1 }), a = notes(play(s, 0, 1, [[0.5, on(36)], [0.6, off(36)]])), b = notes(play(s, 0, 1)); assert.ok(a.filter(x => x.pitch === 36).length === 2, 'the starter kick at 0, and your own'); assert.equal(b.length, 1); near(b[0].t, 250, 0.01)
 })
 test('pressure is recorded over the step and played back, in the form it came in, for all three forms', () => {
   for (const [name, c, press, status] of [['poly', 0, v => poly(36, v), 0xA0], ['channel', 0, v => touch(v), 0xD0], ['mpe', 5, v => touch(v, 5), null]]) {
@@ -50,6 +50,16 @@ test('Send As changes the form; voices at the same time do not disturb each othe
   s.set('send', 4); m = play(s, 0, 4); const v = values(m, 0xB0, 1); assert.equal(Math.max(...v), 120); assert.equal(v.at(-1), 0); assert.ok(v.slice(0, -1).every((x, i) => !i || x >= v[i - 1]), 'the strongest leads'); assert.equal(notes(m)[0].c, 0)
   s.set('send', 1); m = play(s, 0, 4); assert.equal(Math.max(...values(m, 0xA0, 36)), 120); assert.equal(Math.max(...values(m, 0xA0, 37)), 30)
 })
+test('a note that sounds while the song jumps, back or forward, keeps its length', () => {
+  for (const [from, to] of [[32, 0.25], [0, 32.25]]) { const s = step(empty({ steps: 64 }), 0, 0, { l: 16 }), z = s.p.clock.now; s.run(from, from + 0.5); s.run(to, to + 3).wait(1500); const n = notes(s.out(z)); assert.equal(n.length, 1); near(n[0].end - n[0].t, 500, 35, `${from} to ${to}`) }
+})
+test('changing Kind or Rate ends what sounds at once', () => {
+  for (const id of ['kind', 'rate']) { const s = step(empty({ steps: 64 }), 0, 0, { l: 64 }), z = s.p.clock.now; s.run(0, 4, [[1, () => s.set(id, 1)]]).wait(1500); const n = notes(s.out(z)).filter(x => x.pitch === 36); near(n[0].end, 500, 35, id) }
+})
+test('in MPE the pattern keeps off the channels that your fingers hold, and off its own', () => {
+  const s = empty({ send: 3, steps: 8 }); for (let i = 0; i < 8; i++) step(s, 0, i, { l: 2 }); for (let c = 1; c <= 13; c++) s.send(on(60 + c, 90, c)); const n = notes(play(s, 0, 4), { hanging: true }).filter(x => x.pitch === 36); assert.equal(n.length, 16); assert.ok(n.every(x => x.c > 13), n.map(x => x.c).join())
+  for (let c = 1; c <= 13; c++) s.send(off(60 + c, c)); step(s, 1, 0, { l: 64 }); const m = notes(play(s, 0, 4)), long = m.find(x => x.pitch === 37); assert.ok(m.filter(x => x.pitch === 36 && x.t < long.end).every(x => x.c !== long.c))
+})
 test('Write while Live stands still fills step after step, with pressure and chords, and Step shows the next one', () => {
   const s = make({ write: 1, steps: 4 }); s.send(on(36, 80), poly(36, 60)).wait(200); s.send(poly(36, 100)).wait(200); s.send(on(38, 90)).wait(100); s.send(off(36), off(38)).wait(400); assert.equal(s.p.params.step.value, 2)
   s.send(on(42, 70)).wait(50); s.send(off(42)).wait(400); assert.equal(s.p.params.step.value, 3); s.wait(300); assert.equal(s.p.params.vel.value, 0, 'an empty step shows velocity 0'); s.set('write', 0); const n = notes(play(s, 0, 1)); assert.deepEqual(grid(n), ['0:36', '0:38', '1:42']); assert.ok(s.g.lanes[0][0].k[0] === 60 && s.g.lanes[0][0].k[7] === 100)
@@ -61,7 +71,7 @@ test('the dials follow Step, change it, fill it and empty it; Step 0 changes the
   const s = make(); s.set('step', 7).wait(300); assert.equal(s.p.params.vel.value, 88); s.set('vel', 50).set('chance', 40).set('ratchet', 2).set('length', 2.5); assert.deepEqual((({ v, c, r, l }) => [v, c, r, l])(s.g.lanes[0][6]), [50, 40, 2, 10]); s.set('step', 1).wait(300)
   assert.deepEqual(['vel', 'chance', 'ratchet', 'length'].map(k => s.p.params[k].value), [112, 100, 1, 1]); assert.equal(s.g.lanes[0][0].v, 112, 'choosing a step changes nothing')
   s.set('step', 3).wait(300); assert.equal(s.p.params.vel.value, 0); s.set('chance', 70).set('vel', 60); assert.equal(s.g.lanes[0][2].c, 70); s.set('vel', 0); assert.equal(s.g.lanes[0][2], undefined)
-  s.set('step', 0).wait(300); s.set('vel', 30).set('vel', 0); assert.deepEqual(s.g.lanes[0].filter(Boolean).map(x => x.v), [1, 1, 1]); s.set('lane', 7).wait(300); assert.equal(s.p.params.note.value, 42); s.set('note', 46); assert.ok(notes(play(s, 0, 4)).some(x => x.pitch === 46))
+  s.set('step', 0).wait(300); s.set('vel', 30).set('vel', 0); assert.equal(s.g.lanes[0].filter(Boolean).map(x => x.v).join(), '1,1,1'); s.set('lane', 7).wait(300); assert.equal(s.p.params.note.value, 42); s.set('note', 46); assert.ok(notes(play(s, 0, 4)).some(x => x.pitch === 46))
 })
 test('Clear Lane empties one lane, turning it off brings it back, but never over new steps', () => {
   const s = make({ lane: 3 }), of = p => notes(play(s, 0, 4)).filter(n => n.pitch === p).length, before = of(38); s.set('clear', 1); assert.equal(of(38), 0); assert.equal(of(36), 3); s.set('clear', 0); assert.equal(of(38), before); s.set('clear', 1).set('step', 2).wait(300); s.set('vel', 99).set('clear', 0); assert.equal(s.g.lanes[2].filter(Boolean).length, 1)
@@ -73,12 +83,12 @@ test('Melody: one lane in the key of the Set, follows a change of scale, and the
 })
 test('the pattern is stored with the Set and comes back exactly, with nothing written just by opening it', () => {
   const s = make({ write: 1 }); play(s, 0, 4, [[0, on(36, 77)], [0.1, poly(36, 90)], [0.5, off(36)], [1.02, on(61, 100, 3)], [1.1, touch(50, 3)], [1.7, off(61, 3)]]); s.set('step', 1).wait(300); s.set('ratchet', 5).set('chance', 33).wait(500); assert.ok(s.stored); assert.ok(s.stored.every(t => typeof t === 'string' && t.length < 1100))
-  const saved = Object.fromEntries(Object.entries(s.p.params).map(([k, v]) => [k, v.value])), t = make({}, { restore: s.stored, saved }); assert.equal(t.stores, 0); assert.deepEqual(t.g.getvalueof(), s.stored); s.set('write', 0); t.set('write', 0); assert.equal(text(play(t, 8, 40)), text(play(s, 8, 40)))
-  const full = make(); for (let l = 0; l < 9; l++) for (let i = 0; i < 64; i++) step(full, l, i, { v: 127 - i, c: i, r: i % 8 + 1, l: 64 - i, p: 127 - i, k: [0, 127, 5, 99, 64, 63, 1, i] }); full.g.touched = true; const v = full.g.getvalueof(), r = make({}, { restore: v }); assert.deepEqual(r.g.getvalueof(), v); assert.ok(v.every(x => x.length <= 1601)); assert.equal(r.g.lanes[8][63].k[7], 63)
+  const saved = Object.fromEntries(Object.entries(s.p.params).map(([k, v]) => [k, v.value])), t = make({}, { restore: s.stored, saved }); assert.equal(t.stores, 0); assert.equal(text(t.g.getvalueof()), text(s.stored)); s.set('write', 0); t.set('write', 0); const heard = q => text(play(q, 8, 40).map(m => [Math.round(m[0] * 100), m[1] & 240, ...m.slice(2)])); assert.equal(heard(t), heard(s))
+  const full = make(); for (let l = 0; l < 9; l++) for (let i = 0; i < 64; i++) step(full, l, i, { v: 127 - i, c: i, r: i % 8 + 1, l: 64 - i, p: 127 - i, k: [0, 127, 5, 99, 64, 63, 1, i] }); full.g.touched = true; const v = full.g.getvalueof(), r = make({}, { restore: v }); assert.equal(text(r.g.getvalueof()), text(v)); assert.ok(v.every(x => x.length <= 1601)); assert.equal(r.g.lanes[8][63].k[7], 63)
   const box = boxes(open('gridwork').doc.patcher).find(b => b.varname === 'script'); assert.equal(box.saved_object_attributes.parameter_enable, 1); assert.deepEqual(box.saved_attribute_attributes.valueof, { parameter_invisible: 1, parameter_longname: 'Pattern', parameter_shortname: 'Pattern', parameter_type: 3 })
 })
 test('a damaged or foreign stored value is refused, and the pattern stays', () => {
-  const s = make(), good = JSON.stringify(s.g.getvalueof()); for (const bad of [[], ['x'], ['gridwork1'], ['gridwork1', 'NA', 'L'], ['gridwork1', 'NA' + 'Ak'.repeat(8), 'L=??', ...Array(8).fill('L')], ['gridwork1', 'NA' + 'Ak'.repeat(8), ...Array(8).fill('L'), 'X'], ['gridwork1', 'NA' + 'Ak'.repeat(8), 'L' + '.'.repeat(70) + '=B', ...Array(8).fill('L')], [0]]) { s.g.setvalueof(...bad); assert.equal(JSON.stringify(s.g.getvalueof()), good) }
+  const s = make(), good = JSON.stringify(s.g.getvalueof()); for (const bad of [[], ['x'], ['gridwork1'], ['gridwork1', 'NA', 'L'], ['gridwork1', 'NA' + 'Ak'.repeat(8), 'L=??', ...Array(8).fill('L')], ['gridwork1', 'NA' + 'Ak'.repeat(8), ...Array(8).fill('L'), 'X'], ['gridwork1', 'NA' + 'Ak'.repeat(8), 'L' + '.'.repeat(70) + '=B', ...Array(8).fill('L')], ['gridwork1', 'NA' + 'Ak'.repeat(8), 'L=AFBlAAAk', ...Array(8).fill('L')], [0]]) { s.g.setvalueof(...bad); assert.equal(JSON.stringify(s.g.getvalueof()), good) }
   assert.ok(notes(play(s, 0, 4)).length > 10)
 })
 test('grid takeover is off by default and never asks for the pads', () => {
@@ -88,17 +98,18 @@ const taken = (o = {}, set = {}) => { const clock = new Patch('gridwork', { load
 test('Grid Pads takes the pads, paints them after Live has, and gives them back when turned off, on another track, switched off or deleted', () => {
   for (const type of ['Push', 'Push2', 'Push3']) assert.deepEqual(taken({ surface: { type } }).push.log, ['grab'], type); assert.deepEqual(taken({ surface: { type: 'APC40' } }).push.log, [])
   const { s, push } = taken(); assert.equal(push.colour(0, 0), 126, 'step 1 is on'); assert.equal(push.colour(4, 0), 123); assert.equal(push.colour(1, 0), 0); assert.equal(push.colour(4, 2), 0, 'beyond the loop')
-  const last = () => push.log.at(-1); s.set('grid', 0).wait(20); assert.equal(last(), 'release'); assert.equal(push.owner, null); s.set('grid', 1).wait(1000); assert.equal(last(), 'grab'); s.select(12); s.wait(20); assert.equal(last(), 'release'); s.wait(3000); assert.equal(push.owner, null); s.select(11); s.wait(1000); assert.equal(last(), 'grab'); assert.equal(push.colour(0, 0), 126, 'painted again')
+  const last = () => push.log.at(-1); s.set('grid', 0).wait(20); assert.equal(last(), 'release'); assert.ok(push.owner === null); s.set('grid', 1).wait(1000); assert.equal(last(), 'grab'); s.select(12); s.wait(20); assert.equal(last(), 'release'); s.wait(3000); assert.ok(push.owner === null); s.select(11); s.wait(1000); assert.equal(last(), 'grab'); assert.equal(push.colour(0, 0), 126, 'painted again')
   s.live('is_active', 0, s.device); s.wait(20); assert.equal(last(), 'release'); s.live('is_active', 1, s.device); s.wait(1000); s.g.notifydeleted(); assert.equal(last(), 'release'); assert.equal(push.log.filter(x => x === 'grab').length, push.log.filter(x => x === 'release').length)
-  s.wait(5000); assert.equal(push.owner, null, 'and nothing grabs again after deletion'); assert.deepEqual(s.errors(), [])
+  s.wait(5000); assert.ok(push.owner === null, 'and nothing grabs again after deletion'); assert.deepEqual(s.errors(), [])
 })
 test('two devices on two tracks hand the pads over; inside a Rack the track still counts; a Set saved with Grid Pads on takes them again', () => {
-  const clock = new Patch('gridwork', { load: false }).clock, push = new Push(clock), a = make({ grid: 1 }, { clock, push, track: 11 }), b = make({ grid: 1 }, { clock, push, track: 12 }); a.wait(1000); a.select(11); b.select(11); a.wait(1000); assert.equal(push.owner, a); a.select(12); b.select(12); a.wait(1000); assert.equal(push.owner, b)
+  const clock = new Patch('gridwork', { load: false }).clock, push = new Push(clock), a = make({ grid: 1 }, { clock, push, track: 11 }), b = make({ grid: 1 }, { clock, push, track: 12, selected: 11 }); a.wait(1000); assert.ok(push.owner === a, 'the selected track'); a.select(12); b.select(12); a.wait(1000); assert.ok(push.owner === b, 'handed over')
   assert.deepEqual(taken({ inRack: true }).push.log, ['grab']); const c = taken({ saved: { grid: 1 } }, {}); assert.deepEqual(c.push.log, ['grab']); const none = make({ grid: 1 }); none.wait(1000); assert.match(none.p.hero.paint(), /no Push found/)
 })
 test('on the pads: a press fills a step at its loudness, a second one empties it, holding it lets the dials change it', () => {
   const { s, push } = taken({}, { steps: 64 }), tap = (x, y, v = 90, ms = 60) => { push.pad(x, y, v); s.wait(ms); push.pad(x, y, 0); s.wait(300) }
-  tap(2, 1); assert.equal(s.g.lanes[0][10].v, 104 === s.g.lanes[0][10]?.v ? 104 : s.g.lanes[0][10]?.v); tap(3, 7, 45); assert.equal(s.g.lanes[0][59].v, 45); assert.equal(push.colour(3, 7), 126); assert.equal(s.p.params.step.value, 60); assert.equal(s.p.params.vel.value, 45)
+  const was = text(s.g.lanes); s.g.pad(['value', 'bang']); s.g.pad(['value', 64]); assert.equal(text(s.g.lanes), was);
+  tap(1, 1); assert.equal(s.g.lanes[0][9].v, 90); tap(3, 7, 45); assert.equal(s.g.lanes[0][59].v, 45); assert.equal(push.colour(3, 7), 126); assert.equal(s.p.params.step.value, 60); assert.equal(s.p.params.vel.value, 45)
   tap(3, 7); assert.equal(s.g.lanes[0][59], undefined); assert.equal(push.colour(3, 7), 0); push.pad(0, 0, 80); s.wait(300); assert.equal(push.colour(0, 0), 127); s.set('ratchet', 4); push.pad(0, 0, 0); s.wait(100); assert.equal(s.g.lanes[0][0].r, 4, 'edited, so not emptied'); assert.equal(push.colour(0, 0), 125)
   push.pad(0, 0, 80); s.wait(900); push.pad(0, 0, 0); assert.ok(s.g.lanes[0][0], 'a long look is not a tap'); push.pad(1, 0, 70); push.pad(2, 0, 71); s.wait(300); s.set('chance', 20); assert.equal(s.g.lanes[0][1].c, 20); assert.equal(s.g.lanes[0][2].c, 20); s.set('grid', 0).wait(50); s.set('chance', 90); assert.equal(s.g.lanes[0][1].c, 20, 'released pads hold nothing')
 })
@@ -114,13 +125,13 @@ test('storm: playing, writing, controls, starts, stops, jumps and late Tasks lea
   for (let seed = 1; seed <= 40; seed++) {
     const r = rng(seed * 104729), pick = a => a[Math.floor(r() * a.length)], s = make({ write: 1 }, { tempo: pick([40, 120, 240]), lateTask: () => r() * 15 }), z = s.p.clock.now, down = new Map(), ids = Object.keys(s.p.params), all = []
     const act = () => { const q = r(), c = pick([0, 0, 3, 8]), k = 20 + Math.floor(r() * 12)                                     // the player's notes are kept apart from the pattern's by pitch below
-      if (q < 0.3) { if (!down.has(c * 128 + k)) { down.set(c * 128 + k, 1); s.send(on(k, 1 + Math.floor(r() * 126), c)) } } else if (q < 0.5 && down.size) { const d = pick([...down.keys()]); down.delete(d); s.send(off(d % 128, d >> 7)) }
+      if (q < 0.3) { if (!down.has(c * 128 + k)) { down.set(c * 128 + k, 1); s.send(on(k, 1 + Math.floor(r() * 126), c)) } } else if (q < 0.5 && down.size) { const d = pick([...down.keys()]); down.delete(d); s.send(poly(d % 128, 0, d >> 7), touch(0, d >> 7), off(d % 128, d >> 7)) }
       else if (q < 0.8 && down.size) { const d = pick([...down.keys()]); s.send(r() < 0.5 ? poly(d % 128, Math.floor(r() * 128), d >> 7) : touch(Math.floor(r() * 128), d >> 7)) } else { const id = pick(ids), v = s.p.params[id].spec; if (id !== 'write') s.set(id, (v.parameter_mmin ?? 0) + r() * ((v.parameter_mmax ?? 127) - (v.parameter_mmin ?? 0))) } }
     for (let i = 0; i < 8; i++) if (r() < 0.7) { const a = Math.floor(r() * 64) / 4, len = r() * 5; s.run(a, a + len, Array.from({ length: 16 }, () => [a + r() * len, act])) } else for (let j = 0; j < 8; j++) s.wait(r() * 200) && act()
     for (const d of down.keys()) s.send(poly(d % 128, 0, d >> 7), touch(0, d >> 7), off(d % 128, d >> 7)); s.wait(9000)
     const open_ = new Map(), last = {}; for (const [t, st, a, b] of s.out(z)) { const k = st & 240, key = (st & 15) * 128 + a; if (k === 0x90 && b) open_.set(key, (open_.get(key) ?? 0) + 1); else if (k === 0x90 || k === 0x80) open_.delete(key); else if (k === 0xD0) last[st] = a; else if (k === 0xA0) last[st * 128 + a] = b; else if (k === 0xB0) last[st * 128 + a] = b }
     assert.equal(open_.size, 0, `seed ${seed}`); assert.ok(Object.values(last).every(v => v === 0), `seed ${seed} ${JSON.stringify(last)}`); assert.deepEqual(s.errors(), []); assert.equal(s.g.recs.length, 0)
-    const kept = s.g.getvalueof(), again = make({}, { restore: kept }); assert.deepEqual(again.g.getvalueof(), kept)
+    const kept = s.g.getvalueof(), again = make({}, { restore: kept }); assert.equal(text(again.g.getvalueof()), text(kept))
   }
 })
 test('a full pattern plays, and the display draws every state', () => {

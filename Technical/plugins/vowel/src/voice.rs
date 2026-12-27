@@ -133,7 +133,7 @@ impl Voice {
             }
         };
         let singers = std::array::from_fn(&mut singer);
-        let shown = Shape { area: areas(0.2, 0.5, 0.4), nose: 0.0, length: L0, hz: 220.0, tension: 0.4, voice: 0.0, breath: 0.0, hiss: 0.0, hiss_at: 24 };
+        let shown = Shape { area: areas(0.2, 0.5, 0.4), nose: 0.0, length: L0, hz: 220.0, tension: 0.4, voice: 0.0, breath: 0.0, hiss: 0.0, hiss_at: 24, edge: 1.0 };
         Self { singers, env: Adsr::new(), finger: Finger::default(), key: 60, vel: 0.8, age: 0.0, syl: None, level: 0.0, gain: 0.0, shown, mouth: (0.2, 0.5), rng, env_now: 0.0, even: 0.0, even_goal: 0.0 }
     }
     pub fn prepare(&mut self, sr: f32) {
@@ -248,9 +248,9 @@ impl Voice {
         }
 
         // --- Folds. ---
-        let tension = (c.get(TENSION) + 0.38 * sing - 0.35 * dynamics * soft).clamp(0.0, 1.0);
+        let tension = (c.get(TENSION) + 0.45 * sing - 0.35 * dynamics * soft).clamp(0.0, 1.0);
         let swell = if c.choice(PRESS_TO) == 3 { let p = press.abs().min(1.0); 0.03 + 0.97 * p * (2.0 - p) } else { 1.0 };
-        let loud = (1.0 - 0.75 * dynamics * soft) * (1.0 + 0.5 * sing.max(-1.0)) * swell;
+        let loud = (1.0 - 0.75 * dynamics * soft) * (1.0 + 0.3 * sing) * swell;
         let breath = (c.get(BREATH) + to(PRESS_TO, 2, press)).clamp(0.0, 1.0);
         for _ in 0..c.n {
             self.env_now = self.env.tick();
@@ -259,7 +259,7 @@ impl Voice {
         let push = 1.0 + 0.25 * self.vel * (-self.age * 7.0).exp();
         let e = self.env_now * push * loud;
         let even = self.even;
-        let base = Shape { area, nose, length, hz, tension, voice: 0.175 * e * even * voiced, breath: 0.0, hiss: 0.09 * hiss * e * even, hiss_at };
+        let base = Shape { area, nose, length, hz, tension, voice: 0.175 * e * even * voiced, breath: 0.0, hiss: 0.09 * hiss * e * even, hiss_at, edge: (1.0 - 0.9 * dynamics * soft + 2.8 * sing).max(0.0) };
 
         // --- One pass per singer. ---
         let grow = ((self.age - c.get(VIB_DELAY) * 1e-3) / 0.45).clamp(0.0, 1.0);

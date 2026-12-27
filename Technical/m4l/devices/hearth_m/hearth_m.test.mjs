@@ -27,7 +27,7 @@ function alias(x, f0, { sr = 48000, from = 0, n = 16384, low = 30, top = 20000 }
 const plain = { stops: 50, tone: 14000, attack: 2, depth: 0, phaser: 0, age: 0, spread: 0, touch: 0 }
 
 test('one note at velocity 100 peaks between -18 and -9 dBFS on every register, and an eight-note chord stays below full scale', () => {
-  const got = []; for (const k of [36, 60, 84]) for (const register of [0, 45, 100]) { const p = new Patch('hearth_m'); p.set('stops', register); p.note(k, 100); const a = M.db(Math.max(...p.process([], 48000).map(y => M.peak(y)))); got.push(a.toFixed(1)); if (register === 45) assert.ok(a > -18 && a < -9, `key ${k}: ${a}`); else assert.ok(a > -18.6 && a < -9, `key ${k}, register ${register}: ${a}`) }
+  const got = []; for (const k of [36, 60, 84]) for (const register of [0, 45, 100]) { const p = new Patch('hearth_m'); p.set('stops', register); p.note(k, 100); const a = M.db(Math.max(...p.process([], 48000).map(y => M.peak(y)))); got.push(a.toFixed(1)); if (register === 45) assert.ok(a > -18 && a < -9, `key ${k}: ${a}`); else assert.ok(a > -18 && a < -9, `key ${k}, register ${register}: ${a}`) }
   const p = new Patch('hearth_m'); for (const k of [36, 48, 55, 60, 64, 67, 72, 76]) p.note(k, 127); const a = M.db(Math.max(...p.process([], 96000).map(y => M.peak(y)))); assert.ok(a < 0, `${a}`); console.log(`# single notes ${got.join(', ')} dBFS, eight keys at full velocity ${a.toFixed(1)} dBFS`)
 })
 test('Register mixes 16, 8 and 4 foot saws with the partials of theory', () => {
@@ -35,7 +35,7 @@ test('Register mixes 16, 8 and 4 foot saws with the partials of theory', () => {
   const f = hz(57) / 2, dry = swap('dark, b1, h1 = svf(x, smooth(tone, 20), 0.75);', 'dark = x + 0 * tone;'), dry2 = swap('lowpass(dark, 15000 - 10000 * worn)', 'dark', dry); let worst = 0
   for (const register of [0, 25, 50, 80, 100]) {
     const r = register / 50, g = [Math.min(1, Math.max(0, 1.5 - r)), 0.65 + 0.35 * (1 - Math.abs(r - 1)), Math.min(1, Math.max(0, r - 0.4))], y = voiceOf({ ...plain, stops: register }, 48000, dry2).on(57).run(1)[0]
-    for (let n = 1; n * f < 8000; n++) { const want = g[0] * 2 / Math.PI / n + (n % 2 ? 0 : g[1] * 4 / Math.PI / n) + (n % 4 ? 0 : g[2] * 8 / Math.PI / n); if (want < 0.002) continue; const e = M.db(M.tone(y, n * f, { from: 24000 }).amp / (0.0936 * (1 + 0.2 * Math.abs(r - 1))) / want); worst = Math.max(worst, Math.abs(e)); near(e, 0, 0.7, `register ${register}, partial ${n}`) }
+    for (let n = 1; n * f < 8000; n++) { const want = g[0] * 2 / Math.PI / n + (n % 2 ? 0 : g[1] * 4 / Math.PI / n) + (n % 4 ? 0 : g[2] * 8 / Math.PI / n); if (want < 0.002) continue; const e = M.db(M.tone(y, n * f, { from: 24000 }).amp / (0.0936 * (1 + 0.25 * Math.abs(r - 1))) / want); worst = Math.max(worst, Math.abs(e)); near(e, 0, 0.7, `register ${register}, partial ${n}`) }
   }
   console.log(`# partials to 8 kHz within ${worst.toFixed(2)} dB of theory`)
 })
@@ -95,6 +95,8 @@ test('in the patch: eight voices, release frees them, a ninth note steals withou
 test('no DC, sample rates agree, nothing clicks: not a stolen voice, not a control', () => {
   near(M.mean(voiceOf({}).on(45).run(2.1)[0], 4800, 4800 + 96000), 0, 0.0005); const r = [44100, 48000, 96000].map(sr => M.db(M.rms(voiceOf({ depth: 0 }, sr).on(48).run(1)[0]))); near(r[0], r[1], 0.15); near(r[2], r[1], 0.15)
   const base = { tone: 900, attack: 50 }; for (const [k, v] of [['level', -24], ['stops', 100], ['tone', 5000], ['depth', 0], ['phaser', 100], ['spread', 0], ['age', 100]]) { let worst = 0; for (const at of [0.503, 0.5047, 0.5063, 0.5079]) { const d = voiceOf(base).on(48); d.run(at); const y = d.run(0.2)[0], a = M.maxStep(y); d.set(k, v); const b = M.maxStep(M.concat(y.subarray(-1), d.run(0.05)[0])); d.run(0.1); const c = M.maxStep(d.run(0.2)[0]); worst = Math.max(worst, b / Math.max(a, c)) } assert.ok(worst < 1.5, `${k}: ${worst}`) }
+  // The saws' own edges hide a jump of the registers, so their gain is looked at by itself.
+  const g = voiceOf({ stops: 0 }, 48000, swap('out2 = nodc(sum - side) * gain;', 'out2 = high;')).on(48); g.run(0.3); const from = g.run(0.01)[1].at(-1); g.set('stops', 100); const move = g.run(0.5)[1]; near(from, 0, 1e-6); near(move.at(-1), 1, 1e-3); assert.ok(M.maxStep(move) < 0.01 && move[0] < 0.01, `register jump ${move[0]}`)
   const d = voiceOf(base).on(48); d.run(0.503); const a = M.maxStep(d.run(0.2)[0]), b = M.maxStep(d.on(55).run(0.2)[0]); assert.ok(b < 2 * a, `steal ${b / a}`)
 })
 test('every extreme stays finite and bounded', () => {
@@ -102,5 +104,8 @@ test('every extreme stays finite and bounded', () => {
 })
 test('the display follows the controls and draws at every extreme', () => {
   const p = new Patch('hearth_m'); assert.match(p.hero.paint(), /Hearth M/); for (const [k, v] of [['stops', 100], ['depth', 10], ['speed', 2]]) { const b = p.hero.paint(); p.set(k, v); assert.notEqual(p.hero.paint(), b, k) }
+  // The bold line swings as often in its four seconds as Rate says.
+  const swings = speed => { const q = new Patch('hearth_m'); q.set('speed', speed); q.set('depth', 100); const line = [...q.hero.paint().matchAll(/<path[^>]*>/g)].map(m => m[0]).find(s => s.includes('stroke-width="2.6"')), y = [...line.matchAll(/[ML ]\s*-?[\d.]+[ ,](-?[\d.]+)/g)].map(m => +m[1]), mid = (Math.max(...y) + Math.min(...y)) / 2; let n = 0; for (let i = 1; i < y.length; i++) if (y[i - 1] < mid !== y[i] < mid) n++; return n / 2 }
+  for (const speed of [0.5, 1, 2]) near(swings(speed), 4 * speed, 0.6, `Rate ${speed}`)
   for (const v of [0, 1]) { for (const [id, q] of Object.entries(p.params)) p.set(id, v ? q.spec.parameter_mmax : q.spec.parameter_mmin ?? 0); assert.doesNotThrow(() => p.hero.paint()) }
 })

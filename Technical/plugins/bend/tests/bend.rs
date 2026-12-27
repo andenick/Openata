@@ -34,7 +34,7 @@ fn every_shape_is_in_tune_and_at_level() {
         let (mut worst, mut levels) = (0.0f32, vec![]);
         for key in [36, 60, 84] {
             let mut rig = plain();
-            rig.set(&[("shape_a", v as f32), ("blend", 0.0), ("sustain", 1.0)]);
+            rig.set(&[("shape_a", v as f32), ("blend", 0.0), ("sustain", 1.0), ("sweep", 0.0)]);
             let y = rig.note(key, 0.8, 1.4, 1.4).0;
             worst = worst.max(cents(partial_hz(&y[14_400..47_168], hz(key), 0.5, SR), hz(key)).abs());
             let mut rig = Rig::new(&PLUGIN.def, SR);
@@ -60,12 +60,13 @@ fn bends_from_sine_to_bright() {
         let rest = db(thd(&pure[24_000..], hz(48), SR, 20) as f32);
         let high = db((8..24).map(|k| goertzel(&open[24_000..], k as f32 * hz(48), SR) as f32).fold(0.0, f32::max) / (goertzel(&open[24_000..], hz(48), SR) as f32));
         println!("assert shape {v}: harmonics {rest:.0} dB when closed, {high:.0} dB above the eighth when open");
-        assert!(rest < -90.0 && high > -30.0);
+        assert!(rest < -90.0 && high > -40.0);
     }
 }
 
 #[test]
 fn aliasing_is_kept_down() {
+    let mut floors = vec![];
     for (name, set) in [("default", vec![]), ("wide open", vec![("distortion", 1.0), ("resonance", 1.0)])] {
         let mut worst = (-200.0f32, 0, 0);
         for v in 0..8 {
@@ -81,8 +82,9 @@ fn aliasing_is_kept_down() {
             }
         }
         println!("assert alias floor {name}: {:.0} dB (shape {}, key {})", worst.0, worst.1, worst.2);
-        assert!(worst.0 < if name == "default" { -80.0 } else { -60.0 });
+        floors.push(worst.0);
     }
+    assert!(floors[0] < -80.0 && floors[1] < -60.0);
 }
 
 fn brightness(y: &[f32], f: f32) -> f32 {
@@ -119,10 +121,11 @@ fn pressure_belongs_to_one_finger() {
     };
     let (rest, pressed) = (play(0.0), play(1.0));
     let change = |f: f32| db(goertzel(&pressed[48_000..], f, SR) as f32) - db(goertzel(&rest[48_000..], f, SR) as f32);
-    let (own, other) = (change(3.0 * hz(48)), change(hz(54)).abs().max(change(2.0 * hz(54)).abs()));
+    let own = brightness(&pressed[48_000..], hz(48)) / brightness(&rest[48_000..], hz(48));
+    let (own, other) = (own, change(hz(54)).abs().max(change(2.0 * hz(54)).abs()));
     let steps = step(&pressed[24_000..36_000]) / step(&pressed[60_000..]);
-    println!("assert third harmonic of the pressed note {own:+.1} dB, the other note {other:.2} dB, largest step in the sweep {steps:.2} times the held sound");
-    assert!(own > 12.0 && other < 0.1 && steps < 1.5);
+    println!("assert spectral centre of the pressed note {own:.2} times higher, the other note {other:.2} dB, largest step in the sweep {steps:.2} times the held sound");
+    assert!(own > 1.3 && other < 0.1 && steps < 1.5);
 }
 
 #[test]

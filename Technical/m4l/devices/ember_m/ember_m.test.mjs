@@ -28,7 +28,7 @@ test('mix 0 and drive 0 are the input, untouched, 7 samples late as reported', (
 test('loudness by ITU-R BS.1770 stays the same, whatever the curve, drive and material', () => {
   const n = 60000, set = { drums: drums(n), noise: M.noise(n, { amp: 0.4 }), bass: M.sine(60, n, { amp: 0.6 }) }; let worst = 0
   for (const [name, x] of Object.entries(set)) for (let character = 0; character < 5; character++) for (const drive of name === 'drums' ? [12, 36] : [36]) {
-    const d = lufs(run({ character, drive, bias: 30, punch: 35 }, x), 24000) - lufs(x, 24000); worst = Math.max(worst, Math.abs(d)); near(d, 0, 1.4, `${name}, ${CURVES[character]}, drive ${drive}`)
+    const d = lufs(run({ character, drive, bias: 30, punch: 35 }, x), 24000) - lufs(x, 24000); worst = Math.max(worst, Math.abs(d)); near(d, 0, 1, `${name}, ${CURVES[character]}, drive ${drive}`)
   }
   console.log(`# largest loudness change ${worst.toFixed(2)} dB`)
 })

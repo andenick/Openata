@@ -50,10 +50,18 @@ pub fn hero(h: &mut Hero) {
         // Saw minus a copy of itself nearly half a turn later.
         let a = std::f32::consts::TAU * n * 0.47;
         let src = ((1.0 - square * a.cos()).powi(2) + (square * a.sin()).powi(2)).sqrt() / n;
-        let top = y(gain(hz, now, now_k) + 20.0 * src.max(1e-5).log10() + if sounding { 20.0 * amp.max(1e-4).log10() } else { 0.0 });
+        let level = 20.0 * src.max(1e-5).log10() + if sounding { 20.0 * amp.max(1e-4).log10() } else { 0.0 };
+        let (x, heavy) = (h.x_freq(hz), if n < 24.0 { 2.0 } else { 1.0 });
+        if !sounding {
+            // What a hit will let through.
+            let top = y(gain(hz, hit, k) + level);
+            if top < floor - 1.0 {
+                h.segment(pos2(x, floor), pos2(x, top), heavy, 0.22);
+            }
+        }
+        let top = y(gain(hz, now, now_k) + level);
         if top < floor - 1.0 && hz > 20.0 {
-            let x = h.x_freq(hz);
-            h.segment(pos2(x, floor), pos2(x, top), if n < 24.0 { 2.0 } else { 1.0 }, if sounding { 0.75 } else { 0.4 });
+            h.segment(pos2(x, floor), pos2(x, top), heavy, 0.8);
         }
         n += 1.0;
     }
@@ -85,8 +93,8 @@ pub fn hero(h: &mut Hero) {
             h.segment(pos2(x, ruler), pos2((x + 6.0).min(x2), ruler), 1.5, 0.9);
             x += 10.0;
         }
-        if x2 < full.right() - 54.0 {
-            h.note(pos2(x2 + 6.0, ruler), Align2::LEFT_CENTER, "accent");
+        if x2 > x1 + 60.0 {
+            h.note(pos2(x2, ruler + 5.0), Align2::RIGHT_TOP, "accent");
         }
     }
     if x0 > full.left() + 90.0 {

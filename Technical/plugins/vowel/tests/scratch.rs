@@ -9,7 +9,7 @@ fn renders(){
         for key in [41u8,53,65,77,84]{
             let mut rig=Rig::new(&PLUGIN.def,48000.0);
             rig.set(&[("room",0.0)]);rig.set(s);
-            if n!="def"{rig.set(&[("singers",1.0),("looseness",0.0),("vibrato",0.0),("breath",0.0),("size",17.5),("size_follow",0.0)]);}
+            if n!="def"{rig.set(&[("singers",1.0),("looseness",0.0),("vibrato",0.0),("breath",0.0),("size",17.5)]);}
             let y=rig.note(key,0.8,1.5,2.0).0;dump(&format!("{n}{key}"),&y);
             println!("{n}{key} peak {:.1} rms {:.1}",db(peak(&y)),db(rms(&y[24000..60000])));
         }

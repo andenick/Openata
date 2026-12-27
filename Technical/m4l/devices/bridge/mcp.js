@@ -57,13 +57,13 @@ function announcement(dir, file) {
 function talk(end, client, call) {
   return new Promise((ok, no) => {
     const s = net.connect(end.address); let buf = '', stage = 'connect', timer
-    const stop = e => { clearTimeout(timer); s.destroy(); no(e) }, wait = (ms, e) => { clearTimeout(timer); timer = setTimeout(() => stop(e), ms) }
+    const stop = e => { clearTimeout(timer); s.destroy(); no(Object.assign(e, { stage })) }, wait = (ms, e) => { clearTimeout(timer); timer = setTimeout(() => stop(e), ms) }
     const send = v => s.write(JSON.stringify(v) + '\n')
     wait(CONNECT_MS, fail('connection', 'Bridge did not answer. Live may be busy; try again.'))
     s.setEncoding('utf8')
     s.on('connect', () => { stage = 'hello'; send({ id: 1, method: 'hello', params: { token: end.token, protocol: PROTOCOL, client, server_version: VERSION } }) })
-    s.on('error', () => stop(fail(stage === 'connect' ? 'dead' : 'connection', 'The connection to Bridge broke. Read before you try a change again.')))
-    s.on('close', () => stop(fail(stage === 'call' ? 'connection' : 'dead', stage === 'call' ? 'Bridge was switched off during the call. The change may or may not have been made.' : 'Bridge refused the connection.')))
+    s.on('error', () => stop(fail('connection', 'The connection to Bridge broke. Read before you try a change again.')))
+    s.on('close', () => stop(fail('connection', stage === 'call' ? 'Bridge was switched off during the call. The change may or may not have been made.' : 'Bridge refused the connection.')))
     s.on('data', d => {
       buf += d
       if (buf.length > 16 << 20) return stop(fail('connection', 'Bridge sent too much.'))
@@ -80,10 +80,12 @@ function talk(end, client, call) {
 async function ask(client, call) {
   const dir = folder(); let files = []
   try { files = fs.readdirSync(dir).sort() } catch { /* no Bridge has ever run here */ }
+  let last = null
   for (const e of files.map(f => announcement(dir, f)).filter(Boolean)) {
-    try { return await talk(e, client, call) } catch (x) { if (x.code !== 'dead') throw x }
+    // Nothing has been asked before the "call" stage, so trying the next one is safe. A dead address says nothing worth passing on.
+    try { return await talk(e, client, call) } catch (x) { if (x.stage === 'call') throw x; if (x.stage === 'hello') last = x }
   }
-  throw fail('no_bridge', NONE)
+  throw last || fail('no_bridge', NONE)
 }
 
 // ---------------------------------------------------------------- MCP

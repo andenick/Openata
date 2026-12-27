@@ -111,42 +111,62 @@ fn main() {
         }
         let n = (BEATS * 60.0 / k.bpm * SR) as usize;
         let silent = || (vec![0.0; n], vec![0.0; n]);
-        let (mut done, mut sum, mut lates) = (HashMap::new(), silent(), vec![]);
-        let kit = k.clone();
-        println!("{} ({} bpm)", k.name, k.bpm);
-        for (i, t) in kit.tracks.iter().enumerate() {
-            let input = match t.part.as_str() {
-                "audio" => music(SR, n as f32 / SR + 0.1, 11 + i as u64),
-                "return" | "master" => sum.clone(),
-                _ => silent(),
-            };
-            let input = (input.0[..n].to_vec(), input.1[..n].to_vec());
-            let (x, late) = play(&kit, t, input, &done, &mut bad);
-            lates.push(late);
-            let a = analyse(&x.0, &x.1, SR);
-            let lufs = a.integrated_lufs.unwrap_or(-120.0);
-            if lufs < -55.0 {
-                bad.push(format!("{}: {} is silent ({lufs:.0} LUFS)", k.name, t.track));
+        let (mut lates, mut report, mut wrong) = (vec![], String::new(), vec![]);
+        let (mut lufs, mut pk) = (0.0, 0.0);
+        // Balanced a second and third time with everything lower, if a fader would have to go
+        // above 0 dB or the whole would clip.
+        let mut trim = 0.0f32;
+        for _ in 0..if set { 3 } else { 1 } {
+            (lates, report, wrong) = (vec![], format!("{} ({} bpm)\n", k.name, k.bpm), vec![]);
+            let (mut done, mut sum) = (HashMap::new(), silent());
+            for i in 0..k.tracks.len() {
+                let t = k.tracks[i].clone();
+                let input = match t.part.as_str() {
+                    "audio" => music(SR, n as f32 / SR + 0.1, 11 + i as u64),
+                    "return" | "master" => sum.clone(),
+                    _ => silent(),
+                };
+                let input = (input.0[..n].to_vec(), input.1[..n].to_vec());
+                let (x, late) = play(k, &t, input, &done, &mut wrong);
+                lates.push(late);
+                let lufs = analyse(&x.0, &x.1, SR).integrated_lufs.unwrap_or(-120.0);
+                if lufs < -55.0 {
+                    wrong.push(format!("{}: {} is silent ({lufs:.0} LUFS)", k.name, t.track));
+                }
+                if k.group == "Play it live" && late > LIVE_LATENCY {
+                    wrong.push(format!("{}: {} is {late} samples late", k.name, t.track));
+                }
+                if set && k.tracks.len() == 1 {
+                    // A finishing chain sets its own loudness.
+                    k.tracks[i].level = 0.0;
+                } else if set && t.part != "master" {
+                    k.tracks[i].level = ((target(&t.part) - lufs) as f32 - trim).clamp(-40.0, 12.0).round() + 0.0;
+                }
+                let level = k.tracks[i].level;
+                let _ = writeln!(report, "  {:<13}{:<8}{:>7.1} LUFS{:>7.1} dBFS{:>6.0} dB fader{:>7} samples late", t.track, t.part, lufs, db(peak(&x.0).max(peak(&x.1))), level, late);
+                if t.part == "master" {
+                    sum = silent();
+                }
+                mix(&mut sum, &x, level);
+                done.insert(t.track.clone(), x);
             }
-            if k.group == "Play it live" && late > LIVE_LATENCY {
-                bad.push(format!("{}: {} is {late} samples late", k.name, t.track));
+            lufs = analyse(&sum.0, &sum.1, SR).integrated_lufs.unwrap_or(-120.0);
+            pk = db(peak(&sum.0).max(peak(&sum.1)));
+            let _ = writeln!(report, "  {:<21}{lufs:>7.1} LUFS{pk:>7.1} dBFS", "together");
+            let highest = k.tracks.iter().fold(-99.0f32, |m, t| m.max(t.level));
+            let more = highest.max(if pk > -1.0 { pk + 1.0 } else { 0.0 }).ceil();
+            if more <= 0.0 {
+                break;
             }
-            if set && t.part != "master" {
-                k.tracks[i].level = ((target(&t.part) - lufs) as f32).clamp(-30.0, 12.0).round();
-            }
-            let level = k.tracks[i].level;
-            println!("  {:<13}{:<8}{:>7.1} LUFS{:>7.1} dBFS{:>6.0} dB fader{:>7} samples late", t.track, t.part, lufs, db(peak(&x.0).max(peak(&x.1))), level, late);
-            if t.part == "master" {
-                sum = silent();
-            }
-            mix(&mut sum, &x, level);
-            done.insert(t.track.clone(), x);
+            trim += more;
         }
-        let (a, pk) = (analyse(&sum.0, &sum.1, SR), db(peak(&sum.0).max(peak(&sum.1))));
-        let lufs = a.integrated_lufs.unwrap_or(-120.0);
-        println!("  {:<21}{:>7.1} LUFS{:>7.1} dBFS\n", "together", lufs, pk);
+        println!("{report}");
+        bad.append(&mut wrong);
         if pk > 0.0 {
             bad.push(format!("{}: the whole kit peaks at {pk:+.1} dBFS", k.name));
+        }
+        if k.tracks.iter().any(|t| t.level > 0.0) {
+            bad.push(format!("{}: a fader is above 0 dB", k.name));
         }
         table.insert(k.name.clone(), (lates, format!("Together {lufs:.1} LUFS, peak {pk:.1} dBFS with test parts.")));
     }
@@ -191,7 +211,7 @@ fn page(kits: &[Kit], table: &HashMap<String, (Vec<usize>, String)>) -> String {
         "# Kits\n\n<!-- Written by Technical/crates/ct-kits/examples/kits.rs from kits.json. Do not edit. -->\n\n\
          A kit is a set of presets, across several plugins, meant to be used together. Make one track per row, load the plugins from left to right, choose the named preset in each, and set the fader. \
          Returns take sends from the other tracks; Master goes on the main track.\n\n\
-         Faders and loudness come from playing simple test parts through each kit, not from listening. Kits marked \"not measured yet\" use instruments that are still being finished; their faders are all at 0 dB.\n",
+         Faders and loudness come from playing simple test parts through each kit, not from listening. Kits marked \"not measured yet\" use instruments that are still being finished, so they have no fader positions yet.\n",
     );
     for g in GROUPS {
         let _ = writeln!(s, "\n## {g}");
@@ -211,7 +231,7 @@ fn page(kits: &[Kit], table: &HashMap<String, (Vec<usize>, String)>) -> String {
                     })
                     .collect();
                 let late = m.map_or("".into(), |m| format!("{:.1} ms", m.0[i] as f32 / SR * 1000.0));
-                let _ = writeln!(s, "| {} | {} | {:+.0} dB | {late} | {} |", t.track, chain.join(" → "), t.level, t.play);
+                let _ = writeln!(s, "| {} | {} | {} | {late} | {} |", t.track, chain.join(" → "), if m.is_some() { format!("{:+.0} dB", t.level) } else { String::new() }, t.play);
             }
         }
     }

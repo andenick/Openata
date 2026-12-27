@@ -2,7 +2,7 @@ from builder import Device, Float, Group, Int
 
 DEVICE = Device(
     name="Weather M", type="instrument", family="Synth",
-    summary="Wind and rain that you play like a synth: Focus takes them from open weather to a tuned pad with chiming drops. Everything is synthesised, so it needs no samples on Push, and Live has no such instrument.",
+    summary="Wind and rain that you play like a synth: Focus takes them from open weather to a tuned pad with chiming drops. All of it is synthesised, so Push needs no samples. We know of no such instrument in Live.",
     params=[
         Float("wind", "Wind", "Level of the wind, which whistles at the key you play.", 0, 100, 55, "%"),
         Float("rain", "Rain", "Level of the drops. Every key starts with one drop at its own pitch.", 0, 100, 70, "%"),

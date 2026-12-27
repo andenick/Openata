@@ -74,6 +74,8 @@ pub struct Voice {
     t60: f32,
     /// Peak of the last render, to know when the voice has died away.
     pub loud: f32,
+    /// The same, smoothed over 10 ms.
+    ringing: f32,
 }
 
 impl Voice {
@@ -105,6 +107,7 @@ impl Voice {
             into0: 1.0,
             t60: 1.0,
             loud: 0.0,
+            ringing: 0.0,
         }
     }
     pub fn prepare(&mut self, sr: f32) {
@@ -121,7 +124,7 @@ impl Voice {
         self.comb.reset();
         (self.left, self.rub, self.bow, self.scrape, self.noise, self.noise_low) = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
         (self.last, self.shelf, self.glare, self.loud) = (0.0, [0.0; 2], 0.0, 0.0);
-        (self.held, self.cut) = (false, false);
+        (self.held, self.cut, self.ringing) = (false, false, 0.0);
     }
     pub fn start(&mut self, c: &Common, p: &Play, key: u8, vel: f32, fresh: bool) {
         if fresh {
@@ -132,7 +135,7 @@ impl Voice {
         (self.held, self.cut) = (true, false);
         self.tune(c, p);
         // Felt compresses under a hard blow, so force shortens the contact: loud is also bright.
-        let hard = (c.hardness + 0.55 * c.velocity * (vel - 0.7)).clamp(0.0, 1.0);
+        let hard = (c.hardness + 0.75 * c.velocity * (vel - 0.7)).clamp(0.0, 1.0);
         // Mallets for high notes are smaller.
         let ms = 7.0 * (-4.2 * hard).exp() * (self.hz / 130.81).powf(-0.6);
         self.contact = (ms * 0.001 * c.sr).min(0.7 * c.sr / self.hz).max(3.0);
@@ -199,7 +202,14 @@ impl Voice {
         let noise_gain = 1.6 / (ring * self.into0).sqrt() * self.vel;
         let noise_string = 0.9 * (period / ring).sqrt().min(0.7) * self.vel;
         let noise_k = 1.0 - (-std::f32::consts::TAU * (500.0 * 28f32.powf(hard)).min(0.4 * sr) / sr).exp();
-        let bow_speed = 0.55 * (0.35 + 0.65 * self.vel);
+        // Bodies without harmonic partials answer a bow with one tone only, so they are bowed faster.
+        let bow_speed = 0.55 * (0.35 + 0.65 * self.vel) * (1.0 + 1.5 * sin_turns(0.5 * (c.shape + p.shape).clamp(0.0, 1.0)));
+        // A bow that grips harder than this per radian of the note drags the pitch down.
+        // It also slips off a body that already swings much faster than the bow, which keeps long
+        // decays from piling up energy in modes the bow barely feels.
+        let excess = (self.ringing / (4.0 * bow_speed * self.bow.max(0.02))).powi(4);
+        let slips = 1.0 / (1.0 + excess);
+        let grip = std::f32::consts::TAU / period * (0.2 + 0.28 * hard) * slips;
         let strike = c.strike * self.touch * self.vel * self.vel.sqrt();
         let to_string = 0.33 * (period * self.contact).sqrt();
         let comb = (period * (0.02 + 0.96 * c.position)).max(1.0);
@@ -230,11 +240,11 @@ impl Voice {
                 // Stick and slip: friction is strongest just before the bow loses its grip.
                 let speed = bow_speed * self.bow * self.rub * (1.0 + 0.12 * self.rng.bipolar());
                 let v = if s > 0.0 { (1.0 - s) * self.bank.velocity() + s * self.last } else { self.bank.velocity() };
-                let slip = (speed - v) / (0.3 * speed + 0.03);
-                let f = (speed - v) / (1.0 + slip * slip) * (0.004 + 0.03 * self.bow * (0.3 + hard));
-                force += f / self.into0;
+                let slip = (speed - v) / (0.55 * speed + 0.02);
+                let f = (speed - v) / (1.0 + slip * slip) * grip;
+                force += f / self.bank.first().max(0.08);
                 // One pass of the string answers a full period, so its share is larger but stays below one.
-                pluck += (speed - v) / (1.0 + slip * slip) * 0.3 * self.bow.min(1.0);
+                pluck += (speed - v) / (1.0 + slip * slip) * 0.3 * self.bow.min(1.0) * slips;
             }
             let mut string = 0.0;
             if s > 0.0 {
@@ -257,6 +267,7 @@ impl Voice {
             *r += b * g;
         }
         self.loud = loud;
+        self.ringing += (loud - self.ringing) * (n as f32 / (0.01 * sr)).min(1.0);
         true
     }
     /// Amplitude of each mode right now, for the picture.

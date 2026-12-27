@@ -9,7 +9,7 @@ pub const HARMONICS: usize = LANES / 2;
 
 /// Width of a resonance against its frequency.
 pub fn width(focus: f32) -> f32 {
-    1.1 * 0.0032f32.powf(focus.clamp(0.0, 1.0))
+    1.1 * 0.0032f32.powf(focus.clamp(0.0, 1.0).powf(1.4))
 }
 /// Share of harmonic `k` (from 0) in the wind. `bright` 0..=1, with gusts already in it.
 pub fn share(k: usize, bright: f32) -> f32 {
@@ -66,7 +66,7 @@ impl Wind {
         let n = l.len();
         // Noise in a very narrow band swells and fades at random. Near a whistle most of that is
         // evened out, using the size of the rotating state as the level.
-        let steady = 0.88 * ((air.focus - 0.35) / 0.5).clamp(0.0, 1.0);
+        let steady = 0.88 * ((air.focus - 0.45) / 0.45).clamp(0.0, 1.0);
         let total: f32 = (0..HARMONICS).map(|k| share(k, air.bright).powi(2)).sum::<f32>().sqrt();
         for (i, v) in self.lane.iter_mut().enumerate() {
             let k = i / 2;
@@ -82,7 +82,7 @@ impl Wind {
             v.gain = norm * air.level * share(k, air.bright) / total * fade / (1.0 - steady + steady * (size + 0.05));
         }
         let cross = 0.5 * (1.0 - air.spread);
-        let hiss = air.level * 0.5 * air.bright * air.bright * (1.0 - air.focus).powi(2);
+        let hiss = air.level * 0.9 * air.bright * air.bright * (1.0 - air.focus).powi(2);
         let dh = (hiss - self.hiss_gain) / n as f32;
         let hp = 1.0 - (-std::f32::consts::TAU * (air.hz * 4.0).clamp(1_500.0, 6_000.0) / sr).exp();
         let dn = 1.0 / n as f32;

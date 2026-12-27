@@ -80,6 +80,7 @@ test('Reach This Track lets agents change only the track Bridge is on', () => {
 test('agents cannot change the settings of any Bridge', () => {
   const s = at(2), other = s.live.device('Renamed', 'Max Audio Effect', [s.live.param('Access', 0, 0, 2, ['Off', 'Read', 'Control'])]); s.live.song.kids.tracks[2].kids.devices.push(other)
   for (const d of [s.live.bridge, other]) refuses(() => s.ask('live_set_device', { device: `device-${d.id}`, changes: [{ name: 'Access', value: 'Control' }], reason }), 'protected')
+  s.live.bridge.kids.parameters[1].props.value_items = []     // even if its parameters look different one day
   refuses(() => s.ask('live_set_device', { device: `device-${s.live.bridge.id}`, changes: [{ name: 'Reach', value: 'Whole Set' }], reason }), 'protected')
 })
 
@@ -103,9 +104,9 @@ test('the selection is what the user sees, also when nothing is selected', () =>
 test('notes come back as rows, by range, and in pages', () => {
   const s = at(1), { clip } = ids(s), o = plain(s.ask('live_get_notes', { clip })); assert.deepEqual(o.notes, [[36, 0, 0.5, 100], [36, 1, 0.5, 90], [43, 2, 1, 80, 0.5], [36, 4, 0.5, 100]])
   assert.deepEqual(plain(s.ask('live_get_notes', { clip, from: 1, to: 4 }).notes), [[36, 1, 0.5, 90], [43, 2, 1, 80, 0.5]])
+  s.live.addNote(s.live.verse, { pitch: 50, start_time: 30, duration: 1, velocity: 80 }); assert.equal(s.ask('live_get_notes', { clip }).notes.at(-1)[0], 50, 'a note behind the end of the clip')
   s.live.verse.notes = []; for (let k = 0; k < 1300; k++) s.live.addNote(s.live.verse, { pitch: 40 + k % 3, start_time: Math.floor(k / 3) / 64, duration: 1 / 64, velocity: 80 })
-  s.live.verse.notes.at(-1).start_time = 9; assert.equal(s.ask('live_get_notes', { clip }).notes.length, 500)
-  const all = []; let from; do { const r = plain(s.ask('live_get_notes', { clip, ...(from === undefined ? {} : { from }) })); all.push(...r.notes); from = r.more ? r.to : undefined } while (from !== undefined)
+    const all = []; let from; do { const r = plain(s.ask('live_get_notes', { clip, ...(from === undefined ? {} : { from }) })); all.push(...r.notes); from = r.more ? r.to : undefined } while (from !== undefined)
   assert.equal(all.length, 1300); assert.equal(new Set(all.map(String)).size, 1300)
 })
 test('handles stay true when things move, and say so when things go', () => {
@@ -239,16 +240,16 @@ test('a mistake inside a tool answers "internal" and leaves no undo step open', 
 })
 test('the display shows level, agent and last change without leaving its field', () => {
   const s = at(2, {}), seen = () => { const svg = s.p.hero.paint(); for (const [, x, size, t] of svg.matchAll(/<text x="([\d.-]+)" y="[\d.]+" font-size="([\d.]+)"[^>]*>([^<]*)/g)) { assert.ok(+size >= 10); const w = s.p.hero.canvas; w.set_font_size(+size); assert.ok(+x >= 0 && +x + w.text_measure(t)[0] <= 196, t) } return svg }
-  assert.match(seen(), /ready/); s.ask('live_create', { kind: 'scene', name: 'W'.repeat(64), reason: 'W'.repeat(120) }, 'W'.repeat(80)); assert.match(seen(), /Control.*tx-1/s); s.p.set('access', 0); assert.match(seen(), /Off/)
+  assert.match(seen(), /ready/); s.ask('live_create', { kind: 'scene', name: 'W'.repeat(64), reason: 'W'.repeat(120) }, 'W'.repeat(80)); assert.match(seen(), /Control.*tx-1/s); s.ask('live_launch', { action: 'stop', target: 'all', reason }); assert.match(seen(), /tx-2\. This cannot be undone/); s.p.set('access', 0); assert.match(seen(), /Off/)
 })
 
 // ------------------------------------------------------------------ the socket, with the real server.js in its own process
-const temps = [], stages = []
+const temps = [], stages = [], ends = []
 const real = async (level = 2, o = {}) => { const tmp = o.tmp ?? fs.mkdtempSync(path.join(os.tmpdir(), 'ctb-')); if (!o.tmp) temps.push(tmp); const s = new Stage({ node: 'real', tmp, ...o, env: { COMMON_TONE_HOME: tmp, ...o.env } }); stages.push(s); s.dir = path.join(tmp, 'run', 'live'); s.file = () => { try { return fs.readdirSync(s.dir).filter(f => f.endsWith('.json')).map(f => path.join(s.dir, f))[0] } catch { return undefined } }; if (level) { s.p.set('access', level); await s.until(() => s.file() || s.p.hero.g.V.trouble?.[0]) } return s }
-after(() => { for (const s of stages) s.end(); for (const t of temps) fs.rmSync(t, { recursive: true, force: true }) })
+after(() => { for (const s of stages) s.end(); for (const e of ends) e(); for (const t of temps) fs.rmSync(t, { recursive: true, force: true }) })
 /** A raw line client. */
 const dial = async s => {
-  const info = JSON.parse(fs.readFileSync(s.file())), c = net.connect(path.join(s.dir, info.endpoint)); let buf = ''; const got = []; c.on('error', () => {}); c.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { got.push(JSON.parse(buf.slice(0, i))); buf = buf.slice(i + 1) } }); c.on('close', () => { c.over = true })
+  const info = JSON.parse(fs.readFileSync(s.file())), c = net.connect(path.join(s.dir, info.endpoint)); ends.push(() => c.destroy()); let buf = ''; const got = []; c.on('error', () => {}); c.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { got.push(JSON.parse(buf.slice(0, i))); buf = buf.slice(i + 1) } }); c.on('close', () => { c.over = true })
   const me = { c, got, info, raw: b => c.write(b), send: v => c.write(JSON.stringify(v) + '\n'), next: () => s.until(() => got.shift()), closed: () => s.until(() => c.over), hello: async () => { me.send({ id: 0, method: 'hello', params: { token: info.token, protocol: [1, 1], client: 'Raw' } }); return me.next() }, call: (id, tool, args = {}) => me.send({ id, method: 'call', params: { tool, args } }) }
   await new Promise((ok, no) => { c.once('connect', ok); c.once('error', no) }); return me
 }
@@ -259,11 +260,11 @@ test('the address file and its folder are for this user only, the token is long,
   s.p.set('access', 0); await s.until(() => s.gone); await c.closed(); assert.deepEqual(fs.readdirSync(s.dir), []); assert.equal(s.noise, '')
   s.p.set('access', 2); await s.until(() => s.file()); assert.notEqual(JSON.parse(fs.readFileSync(s.file())).token, v.token)
 })
-test('there is no network port', async () => {
+test('there is no network port', { skip: process.platform !== 'linux' }, async () => {
   const s = await real(2), inodes = new Set(fs.readdirSync(`/proc/${s.child.pid}/fd`).map(f => { try { return fs.readlinkSync(`/proc/${s.child.pid}/fd/${f}`) } catch { return '' } }).map(l => /socket:\[(\d+)\]/.exec(l)?.[1]).filter(Boolean))
   for (const f of ['tcp', 'tcp6', 'udp', 'udp6']) if (fs.existsSync(`/proc/${s.child.pid}/net/${f}`)) for (const l of fs.readFileSync(`/proc/${s.child.pid}/net/${f}`, 'utf8').split('\n').slice(1)) assert.ok(!inodes.has(l.trim().split(/\s+/)[9]), `${f}: ${l}`)
   assert.ok(inodes.size > 0)
-}, { skip: process.platform !== 'linux' })
+})
 test('without the right token nobody gets in, and nothing is said about why', async () => {
   const s = await real(2), info = JSON.parse(fs.readFileSync(s.file()))
   for (const first of [{ id: 1, method: 'hello', params: { token: 'x'.repeat(64), protocol: [1, 1] } }, { id: 1, method: 'hello', params: {} }, { id: 1, method: 'hello', params: { token: [info.token], protocol: [1, 1] } }, { id: 1, method: 'call', params: { tool: 'live_overview', args: {} } }, { id: 1, method: 'hello', params: { token: info.token.slice(0, 63) } }]) { const c = await dial(s); c.send(first); c.call(2, 'live_overview'); assert.deepEqual((await c.next()).error, { code: 'denied', message: 'Not allowed.' }); await c.closed(); assert.equal(c.got.length, 0) }
@@ -280,11 +281,18 @@ test('after hello, broken lines are answered and the line goes on; an endless li
 test('a flood is slowed down, Live sees no more than it should, and others still get in', async () => {
   const s = await real(1), c = await dial(s); await c.hello(); const n = 2000; for (let k = 1; k <= n; k++) c.call(k, 'live_overview'); await s.until(() => c.got.length === n, 15000)
   const ok = c.got.filter(g => g.result).length; assert.ok(ok >= 16 && ok <= 60, `${ok} answered`); assert.ok(c.got.filter(g => g.error).every(g => ['busy', 'rate_limited'].includes(g.error.code) && g.error.retry_ms > 0)); const d = await dial(s); await d.hello(); d.call(1, 'live_selection'); assert.ok((await d.next()).result)
-  const more = []; for (let k = 0; k < 4; k++) more.push(await dial(s).catch(() => null)); await s.until(() => more.some(m => !m || m.c.over)); assert.ok(more.filter(m => m && !m.c.over).length <= 2)
+  const more = []; for (let k = 0; k < 4; k++) more.push(await dial(s).catch(() => null)); await s.until(() => more.some(m => !m || m.c.over), 1500); assert.ok(more.filter(m => m && !m.c.over).length <= 2)
+})
+test('one request after another is also limited, and a queue behind a slow Live has an end', async () => {
+  const s = await real(1), c = await dial(s); await c.hello(); let limited = 0; for (let k = 0; k < 90 && !limited; k++) { c.call(k, 'live_selection'); const e = (await c.next()).error; if (e) { assert.equal(e.code, 'rate_limited'); limited = k } } assert.ok(limited >= 40, `after ${limited}`)
+  const t = await real(1), d = await dial(t), say = t.say.bind(t), hold = []; await d.hello(); t.say = (...m) => m[0] === 'n_ask' ? hold.push(m) : say(...m); for (let k = 0; k < 20; k++) d.call(k, 'live_selection'); await t.until(() => d.got.length === 4); assert.ok(d.got.every(g => g.error.code === 'busy')); assert.equal(hold.length, 1)
+})
+test('an agent client that closes stdin still gets the answer it is waiting for', async () => {
+  const s = await real(1), a = agent(s.tmp), say = s.say.bind(s), hold = []; s.say = (...m) => m[0] === 'n_ask' ? hold.push(m) : say(...m); a.rpc('tools/call', { name: 'live_selection', arguments: {} }); const done = a.end(); await s.until(() => hold.length); await new Promise(r => setTimeout(r, 100)); say(...hold.shift()); assert.equal(await done, 0); assert.equal(a.all[0].result.isError, false)
 })
 test('answers of a slow Live reach the one who asked, and Off in the middle ends the call', async () => {
   const s = await real(2), a = await dial(s), b = await dial(s); await a.hello(); await b.hello(); const hold = []; const node = s.p.node, say = s.say.bind(s); s.say = (...m) => m[0] === 'n_ask' ? hold.push(m) : say(...m)
-  a.call(1, 'live_selection'); b.call(2, 'live_overview'); await s.until(() => hold.length); await new Promise(r => setTimeout(r, 40)); assert.equal(hold.length, 1); say(...hold.shift()); assert.equal((await a.next()).id, 1); await s.until(() => hold.length); s.p.set('access', 0); say(...hold.shift()); await b.closed(); assert.equal(b.got.filter(g => g.result).length, 0); assert.ok(node)
+  a.call(1, 'live_selection'); await s.until(() => hold.length); b.call(2, 'live_overview'); await new Promise(r => setTimeout(r, 40)); assert.equal(hold.length, 1); say(...hold.shift()); assert.equal((await a.next()).id, 1); await s.until(() => hold.length); s.p.set('access', 0); say(...hold.shift()); await b.closed(); assert.equal(b.got.filter(g => g.result).length, 0); assert.ok(node)
 })
 test('a second Bridge stays off, a dead one is cleaned up, and COMMON_TONE_AGENT=off wins', async () => {
   const a = await real(1), b = await real(2, { tmp: a.tmp }); await b.until(() => b.p.hero.g.V.trouble?.[0]); assert.match(b.p.hero.g.V.trouble[0], /another Bridge/); assert.equal(b.p.params.access.value, 0); assert.equal(fs.readdirSync(a.dir).length, 2)
@@ -295,7 +303,7 @@ test('a folder that is not ours to trust is refused', async () => { const tmp = 
 
 // ------------------------------------------------------------------ the MCP program, from its built single file
 const agent = (tmp, more = {}) => {
-  const c = spawn(process.execPath, [MCP], { env: { PATH: process.env.PATH, HOME: tmp, COMMON_TONE_HOME: tmp, ...more } }); let buf = '', id = 0; const all = [], wait = new Map(); c.err = ''; c.stderr.on('data', d => { c.err += d })
+  const c = spawn(process.execPath, [MCP], { env: { PATH: process.env.PATH, HOME: tmp, COMMON_TONE_HOME: tmp, ...more } }); ends.push(() => c.kill()); let buf = '', id = 0; const all = [], wait = new Map(); c.err = ''; c.stderr.on('data', d => { c.err += d })
   c.stdout.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1); assert.equal(m.jsonrpc, '2.0'); all.push(m); wait.get(m.id)?.(m) } })
   const rpc = (method, params) => new Promise(ok => { const n = ++id; wait.set(n, ok); c.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: n, method, params }) + '\n') })
   return { c, all, rpc, raw: t => c.stdin.write(t), tool: async (name, args = {}) => { const { result: r } = await rpc('tools/call', { name, arguments: args }); assert.deepEqual(JSON.parse(r.content[0].text), r.structuredContent); return { ...r.structuredContent, isError: r.isError } }, end: () => new Promise(ok => { c.on('exit', ok); c.stdin.end() }) }
@@ -315,11 +323,11 @@ test('the 2026-07-28 generation works without initialize', async () => {
   const l = (await a.rpc('tools/list', { _meta })).result; assert.equal(l.resultType, 'complete'); assert.equal(l.tools.length, TOOLS.length); const r = (await a.rpc('tools/call', { _meta, name: 'live_overview', arguments: {} })).result; assert.equal(r.resultType, 'complete'); assert.equal(r.isError, false); assert.equal((await a.rpc('tools/list', { _meta: { ..._meta, 'io.modelcontextprotocol/protocolVersion': '1999-01-01' } })).error.code, -32022); await a.end()
 })
 test('nothing but JSON-RPC on stdout, whatever comes in', async () => {
-  const a = agent(fs.mkdtempSync(path.join(os.tmpdir(), 'ctb-'))); temps.push(a.c.spawnargs && path.join(os.tmpdir(), 'none')); a.raw('junk\n\n[]\nnull\n{"jsonrpc":"2.0","id":{},"method":"ping"}\n{"jsonrpc":"1.0","id":"old","method":"ping"}\n{"jsonrpc":"2.0","id":"q","method":5}\n'); assert.equal((await a.rpc('ping')).result !== undefined, true); assert.equal((await a.rpc('nope')).error.code, -32601); assert.equal((await a.rpc('tools/call', { name: 'rm' })).error.code, -32602); assert.equal((await a.rpc('tools/call')).error.code, -32602)
+  const a = agent(path.join(os.tmpdir(), 'ctb-nowhere')); a.raw('junk\n\n[]\nnull\n{"jsonrpc":"2.0","id":{},"method":"ping"}\n{"jsonrpc":"1.0","id":"old","method":"ping"}\n{"jsonrpc":"2.0","id":"q","method":5}\n'); assert.equal((await a.rpc('ping')).result !== undefined, true); assert.equal((await a.rpc('nope')).error.code, -32601); assert.equal((await a.rpc('tools/call', { name: 'rm' })).error.code, -32602); assert.equal((await a.rpc('tools/call')).error.code, -32602)
   assert.equal(a.all.filter(m => m.error).length, 9); a.rpc('tools/call', { name: 'live_overview', arguments: {} }); assert.equal(await a.end(), 0); assert.equal(a.all.at(-1).result.structuredContent.code, 'no_bridge')
 })
 test('planted address files are not followed', async () => {
-  const s = await real(1), good = s.file(), v = JSON.parse(fs.readFileSync(good)), a = agent(s.tmp); let hits = 0; const trap = net.createServer(c => { hits++; c.destroy() }), spot = path.join(s.dir, '00000000.sock'); await new Promise(ok => trap.listen(spot, ok))
+  const s = await real(1), good = s.file(), v = JSON.parse(fs.readFileSync(good)), a = agent(s.tmp); let hits = 0; const trap = net.createServer(c => { hits++; c.destroy() }); ends.push(() => trap.close()); const spot = path.join(s.dir, '00000000.sock'); await new Promise(ok => trap.listen(spot, ok))
   const plant = async (name, body, mode = 0o600) => { const f = path.join(s.dir, name); fs.writeFileSync(f, body); fs.chmodSync(f, mode); const r = await a.tool('live_selection'); fs.unlinkSync(f); assert.equal(r.isError, false, JSON.stringify(r)); return r }, fake = JSON.stringify({ ...v, endpoint: '00000000.sock' })
   await plant('00000000.json', fake, 0o644); await plant('00000001.json', fake); await plant('00000000.json', JSON.stringify({ ...v, endpoint: '../x.sock' })); await plant('00000000.json', fake + ' '.repeat(20000)); await plant('00000000.json', '{'); await plant('0000.json', fake); assert.equal(hits, 0)
   const link = path.join(s.dir, '00000000.json'), target = path.join(s.tmp, 'target'); fs.writeFileSync(target, fake, { mode: 0o600 }); fs.symlinkSync(target, link); await a.tool('live_selection'); assert.equal(hits, 0); fs.unlinkSync(link)

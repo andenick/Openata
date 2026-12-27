@@ -102,7 +102,7 @@ t2 = line.read(mstosamps(9 + swing * (quad - 0.5 * main)), interp="spline");
 t3 = line.read(mstosamps(9 - swing * (quad + 0.5 * main)), interp="spline");
 side = smooth(spread, 30) * 0.01 * 0.7 * (t1 - t3);
 sum = 0.6 * (t1 + t2 + t3);
-gain = 0.052 * (1 + 0.2 * abs(r - 1)) * dbtoa(smooth(level, 20));
+gain = 0.052 * (1 + 0.25 * abs(r - 1)) * dbtoa(smooth(level, 20));
 out1 = nodc(sum + side) * gain;
 out2 = nodc(sum - side) * gain;
 out3 = env;

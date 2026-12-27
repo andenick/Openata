@@ -9,6 +9,10 @@ const voice = JSON.parse(Object.entries(open('anvil_m').files).find(([n]) => n.e
 const code = boxes(boxes(voice).find(b => b.varname === 'dsp').patcher).find(b => b.maxclass === 'codebox').code
 const near = (a, b, tol, m = '') => assert.ok(Math.abs(a - b) <= tol, `${m} got ${a}, expected ${b} within ${tol}`)
 let count = 0
+/** Equal to the last bit. Not deepEqual: on two long signals that differ it runs out of memory while it writes the difference. */
+const same = (a, b, m = 'the signals differ') => assert.ok(a.length === b.length && a.every((v, i) => v === b[i]), m)
+/** Largest step in y, the one from the end of x into y included: a change falls exactly on that seam. */
+const seam = (x, y) => Math.max(M.maxStep(y), Math.abs(y[0] - x.at(-1)))
 const voiceOf = (p = {}, sr = 48000) => { const d = compile(code, { sr, params: p }); return Object.assign(d, { on: (k, v = 127) => { d.set('pitch', k); d.set('velocity', v); d.set('strike', ++count); return d }, off: () => { d.set('velocity', 0); return d }, run: s => d.process([], Math.round(s * sr)) }) }
 /** One clean hit, both sides added up: every partial at its full level. */
 const hit = (p, { key = 60, vel = 127, s = 1, sr = 48000 } = {}) => { const [l, r] = voiceOf({ grit: 0, ...p }, sr).on(key, vel).run(s); return l.map((v, i) => (v + r[i]) / 2) }
@@ -39,7 +43,7 @@ test('Shape: the partials of all five objects sit where the theory of each puts 
 })
 test('Between two objects each partial lies at the geometric mean, and moving Shape bends a ringing note there without a click', () => {
   const y = hit({ ...ring, shape: 62.5 }); for (const k of [2, 3, 5]) { const f = C3 * Math.sqrt(THEORY.Bar[1](k) * THEORY.Bell[1](k)); near(cents(exact(y, f), f), 0, 3, `partial ${k}`) }
-  const d = voiceOf({ ...ring, grit: 0, shape: 50, width: 0 }).on(60); const calm = M.maxStep(d.run(0.5)[0], 2000); d.set('shape', 0); const move = d.run(0.3)[0]; assert.ok(M.maxStep(move) < 1.2 * calm, `${M.maxStep(move) / calm}`)
+  const d = voiceOf({ ...ring, grit: 0, shape: 50, width: 0 }).on(60); const old = d.run(0.5)[0], calm = M.maxStep(old, 2000); d.set('shape', 0); const move = seam(old, d.run(0.3)[0]); assert.ok(move < 1.2 * calm, `${move / calm}`)
   const after = d.run(1)[0]; near(cents(exact(after, 2 * C3 * Math.sqrt(1.0008 / 1.0002)), 2 * C3 * Math.sqrt(1.0008 / 1.0002)), 0, 3)
 })
 test('Decay is the 60 dB time at C3 and goes with the square root of the pitch; Material sets it for the overtones', () => {
@@ -83,15 +87,16 @@ test('nothing folds back: the top keys hold no partial below their own pitch', (
   for (const shape of [0, 50, 75]) { const y = hit({ ...ring, shape }, { key: 108, s: 0.2 }), own = amp(y, 16 * C3, 0.05, 0.1); for (let f = 100; f < 3950; f += 20) { const a = M.db(amp(y, f, 0.05, 0.1) / own); assert.ok(a < -55, `shape ${shape} at ${f}: ${a}`) } }
 })
 test('Width moves only the overtones and never changes the mono sum', () => {
-  const s = (width, i) => voiceOf({ width }).on(60).run(0.5)[i], sum = w => { const [l, r] = voiceOf({ width: w }).on(60).run(0.5); return l.map((v, i) => v + r[i]) }, a = sum(0), b = sum(100); assert.ok(M.peak(a.map((v, i) => v - b[i])) < 1e-12); assert.deepEqual(s(0, 0), s(0, 1)); const y = voiceOf({ width: 100, grit: 0 }).on(60).run(0.5); near(M.db(amp(y[0], C3) / amp(y[1], C3)), 0, 0.05); assert.ok(M.peak(y[0].map((v, i) => v - y[1][i])) > 0.02)
+  const s = (width, i) => voiceOf({ width }).on(60).run(0.5)[i], sum = w => { const [l, r] = voiceOf({ width: w }).on(60).run(0.5); return l.map((v, i) => v + r[i]) }, a = sum(0), b = sum(100); assert.ok(M.peak(a.map((v, i) => v - b[i])) < 1e-12); same(s(0, 0), s(0, 1)); const y = voiceOf({ width: 100, grit: 0 }).on(60).run(0.5); near(M.db(amp(y[0], C3) / amp(y[1], C3)), 0, 0.05); assert.ok(M.peak(y[0].map((v, i) => v - y[1][i])) > 0.02)
 })
 test('equal hits are equal, and Noise adds to the attack only', () => {
   const a = hit({ grit: 100 }), c = hit({ grit: 0 }), v = voiceOf({ grit: 100, decay: 0.3, width: 0 }), one = v.on(60).run(1.5)[0], two = v.on(60).run(1.5)[0]; assert.ok(M.peak(one.map((x, i) => x - two[i])) < 1e-6); const hiss = y => { const d = y.map((v, i) => i < 3 ? 0 : v - 3 * y[i - 1] + 3 * y[i - 2] - y[i - 3]); return [M.rms(d, 0, 1000), M.rms(d, 12000, 20000)] }; const [a0, a1] = hiss(a), [c0, c1] = hiss(c); assert.ok(a0 > 1.5 * c0, `${a0 / c0}`); assert.ok(a1 < 3 * c1 + 1e-5)
 })
 test('a repeated or stolen note does not click, and neither does any control', () => {
-  const p = { decay: 8, hard: 20, grit: 0 }; const d = voiceOf(p).on(60); const calm = M.maxStep(d.run(0.5)[0]); // Two hits may add up, and a higher note is steeper by its pitch.
-  for (const k of [60, 67, 48]) { const step = M.maxStep(d.on(k).run(0.1)[0]) / calm / Math.max(1, 2 ** ((k - 60) / 12)); assert.ok(step < 2.3, `key ${k}: ${step}`) }
-  for (const [k, v] of [['level', -24], ['width', 100], ['shape', 0], ['decay', 0.05], ['material', 0], ['tune', -12], ['place', 2], ['rub', 100], ['release', 0.03], ['slack', 12], ['bend', 2]]) { for (const at of k === 'level' || k === 'width' ? [0.5, 0.501, 0.502, 0.503] : [0.5]) { const e = voiceOf({ ...p, width: 0 }).on(60); e.run(at); const a = M.maxStep(e.run(0.1)[0]); e.set(k, v); const b = M.maxStep(e.run(0.03)[0]); assert.ok(b < 1.35 * a, `${k}: ${b / a}`) } }
+  const p = { decay: 8, hard: 20, grit: 0 }; const d = voiceOf(p).on(60); let old = d.run(0.5)[0]; const calm = M.maxStep(old)
+  // Two hits may add up, and a higher note is steeper by its pitch.
+  for (const k of [60, 67, 48]) { const y = d.on(k).run(0.1)[0], step = seam(old, y) / calm / Math.max(1, 2 ** ((k - 60) / 12)); old = y; assert.ok(step < 2.3, `key ${k}: ${step}`) }
+  for (const [k, v] of [['level', -24], ['width', 100], ['shape', 0], ['decay', 0.05], ['material', 0], ['tune', -12], ['place', 2], ['rub', 100], ['release', 0.03], ['slack', 12], ['bend', 2]]) { for (const at of k === 'level' || k === 'width' ? [0.5, 0.501, 0.502, 0.503] : [0.5]) { const e = voiceOf({ ...p, width: 0, ...(k === 'width' ? { shape: 0, material: 100, touch: 0, hard: 30 } : {}) }).on(60); e.run(at); const x = e.run(0.1)[0], a = M.maxStep(x); e.set(k, v); const b = seam(x, e.run(0.03)[0]); assert.ok(b < 1.35 * a, `${k}: ${b / a}`) } }
 })
 test('in the patch: eight notes sound together, controls reach every voice, and voices free themselves', () => {
   const p = new Patch('anvil_m'); assert.equal(p.poly.voices.length, 8); assert.equal(M.peak(p.process([], 960)[0]), 0); p.set('release', 0.2)

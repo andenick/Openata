@@ -10,9 +10,10 @@ pub const MODES: usize = 4;
 /// The reed carries solder at its tip, which pulls the overtones together.
 const RATIO: [[f32; MODES]; 2] = [[1.0, 1.000_15, 6.267, 17.55], [1.0, 1.0001, 5.4, 14.2]];
 /// Swing of each mode for the same blow.
-const SWING: [[f32; MODES]; 2] = [[1.0, 0.28, 0.17, 0.05], [1.0, 0.1, 0.09, 0.02]];
-/// Ring time of each mode relative to Decay, at C2.
-const RING: [[f32; MODES]; 2] = [[0.62, 1.0, 0.16, 0.05], [0.45, 0.55, 0.08, 0.03]];
+const SWING: [[f32; MODES]; 2] = [[1.0, 0.28, 0.17, 0.05], [1.15, 0.12, 0.08, 0.015]];
+/// Ring time of each mode relative to Decay, at C2. The first two together reach -60 dB at 1 for the
+/// tine and at 0.5 for the reed.
+const RING: [[f32; MODES]; 2] = [[0.72, 1.27, 0.16, 0.05], [0.44, 0.75, 0.08, 0.03]];
 
 /// Largest swing in millimetres for a full blow on key `hz`. Short tines move less.
 pub fn swing_mm(hz: f32) -> f32 {
@@ -40,10 +41,10 @@ pub fn pickup(reed: f32, y: f32, v: f32, distance: f32, offset: f32) -> f32 {
     }
     if reed > 0.0 {
         let c = |y: f32| {
-            let u = 1.0 - (y + offset) / (1.3 * w);
-            1.0 / (u * u + 0.09).sqrt()
+            let u = 1.0 - (y + offset) / (0.9 * w);
+            1.0 / (u * u + 0.04).sqrt()
         };
-        out += reed * 0.75 * (c(y) - c(0.0)) * (0.35 + 0.65 * w);
+        out += reed * 0.4 * (c(y) - c(0.0)) * (0.35 + 0.65 * w);
     }
     out
 }
@@ -174,7 +175,7 @@ impl Voice {
         for i in 0..MODES {
             self.ratio[i] = RATIO[c.kind][i];
             let hz = (self.hz * self.ratio[i]).min(0.45 * c.sr);
-            let mut t60 = c.t60 * scale * RING[c.kind][i] / RING[c.kind][1];
+            let mut t60 = c.t60 * scale * RING[c.kind][i];
             if i < 2 {
                 t60 /= 1.0 - 0.95 * p.feed;
             }

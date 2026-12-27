@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="438" height="189" viewBox="0 0 438 189" font-family="'Ableton Sans Medium', Inter, Arial, sans-serif" font-weight="500">
+<g transform="translate(0 0)"><rect x="0" y="0" width="438" height="169" rx="0" fill="rgba(223,228,226,1)"/>
+<rect x="208" y="6" width="104" height="157" rx="6" fill="rgba(244,247,245,1)"/>
+<rect x="318" y="6" width="54" height="157" rx="6" fill="rgba(244,247,245,1)"/>
+<rect x="378" y="6" width="54" height="157" rx="6" fill="rgba(244,247,245,1)"/>
+<g transform="translate(6 6)"><path d="M4 0h188a4 4 0 0 1 4 4v149a4 4 0 0 1 -4 4h-188a4 4 0 0 1 -4 -4v-149a4 4 0 0 1 4 -4Z" fill="rgb(255,105,28)" fill-opacity="1"/>
+<text x="12" y="24" font-size="18" fill="rgb(18,28,26)" fill-opacity="1">Pump M</text>
+<text x="156.1" y="24" font-size="18" fill="rgb(18,28,26)" fill-opacity="1">1/4</text>
+<path d="M12 133L12 66.41L13.34 64.48L14.69 62.53L16.03 60.55L17.38 58.55L18.72 56.53L20.06 54.49L21.41 52.42L22.75 50.33L24.09 48.22L25.44 46.08L26.78 43.93L28.13 41.75L29.47 40L30.81 40L32.16 40L33.5 40L34.84 40L36.19 40L37.53 40L38.88 40L40.22 40L41.56 40L42.91 40L44.25 40L45.59 40L46.94 40L48.28 40L49.63 40L50.97 40L52.31 40L53.66 40L55 109.75L56.34 109.43L57.69 108.89L59.03 108.23L60.38 107.46L61.72 106.61L63.06 105.69L64.41 104.7L65.75 103.65L67.09 102.54L68.44 101.38L69.78 100.18L71.13 98.92L72.47 97.63L73.81 96.29L75.16 94.91L76.5 93.49L77.84 92.03L79.19 90.54L80.53 89.01L81.88 87.45L83.22 85.86L84.56 84.24L85.91 82.58L87.25 80.9L88.59 79.18L89.94 77.44L91.28 75.67L92.63 73.87L93.97 72.04L95.31 70.19L96.66 68.31L98 66.41L99.34 64.48L100.69 62.53L102.03 60.55L103.38 58.55L104.72 56.53L106.06 54.49L107.41 52.42L108.75 50.33L110.09 48.22L111.44 46.08L112.78 43.93L114.13 41.75L115.47 40L116.81 40L118.16 40L119.5 40L120.84 40L122.19 40L123.53 40L124.88 40L126.22 40L127.56 40L128.91 40L130.25 40L131.59 40L132.94 40L134.28 40L135.63 40L136.97 40L138.31 40L139.66 40L141 109.75L142.34 109.43L143.69 108.89L145.03 108.23L146.38 107.46L147.72 106.61L149.06 105.69L150.41 104.7L151.75 103.65L153.09 102.54L154.44 101.38L155.78 100.18L157.13 98.92L158.47 97.63L159.81 96.29L161.16 94.91L162.5 93.49L163.84 92.03L165.19 90.54L166.53 89.01L167.88 87.45L169.22 85.86L170.56 84.24L171.91 82.58L173.25 80.9L174.59 79.18L175.94 77.44L177.28 75.67L178.63 73.87L179.97 72.04L181.31 70.19L182.66 68.31L184 66.41L184 133Z" fill="rgb(18,28,26)" fill-opacity="0.88"/>
+<path d="M55 36h2v70.96h-2Z" fill="rgb(18,28,26)" fill-opacity="0.7"/>
+<path d="M59 36h2v48h-2Z" fill="rgb(18,28,26)" fill-opacity="0.65"/>
+<path d="M63 36h2v32.91h-2Z" fill="rgb(18,28,26)" fill-opacity="0.6"/>
+<path d="M67 36h2v22.99h-2Z" fill="rgb(18,28,26)" fill-opacity="0.55"/>
+<path d="M71 36h2v16.48h-2Z" fill="rgb(18,28,26)" fill-opacity="0.5"/>
+<path d="M75 36h2v12.2h-2Z" fill="rgb(18,28,26)" fill-opacity="0.45"/>
+<path d="M79 36h2v9.39h-2Z" fill="rgb(18,28,26)" fill-opacity="0.4"/>
+<path d="M83 36h2v7.54h-2Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M141 36h2v70.96h-2Z" fill="rgb(18,28,26)" fill-opacity="0.7"/>
+<path d="M145 36h2v48h-2Z" fill="rgb(18,28,26)" fill-opacity="0.65"/>
+<path d="M149 36h2v32.91h-2Z" fill="rgb(18,28,26)" fill-opacity="0.6"/>
+<path d="M153 36h2v22.99h-2Z" fill="rgb(18,28,26)" fill-opacity="0.55"/>
+<path d="M157 36h2v16.48h-2Z" fill="rgb(18,28,26)" fill-opacity="0.5"/>
+<path d="M161 36h2v12.2h-2Z" fill="rgb(18,28,26)" fill-opacity="0.45"/>
+<path d="M165 36h2v9.39h-2Z" fill="rgb(18,28,26)" fill-opacity="0.4"/>
+<path d="M169 36h2v7.54h-2Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M12 136h172v1h-172Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<text x="12" y="151" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.85">at Live's tempo</text>
+<text x="131.1" y="151" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.85">down 75 %</text></g>
+<text x="215" y="19.96" font-weight="700" font-size="11" text-anchor="start" fill="rgba(18,28,26,1)">Duck</text>
+<text x="213" y="137.6" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Rate</text>
+<text x="263" y="137.6" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Trigger</text>
+<text x="325" y="19.96" font-weight="700" font-size="11" text-anchor="start" fill="rgba(18,28,26,1)">Bands</text>
+<text x="385" y="19.96" font-weight="700" font-size="11" text-anchor="start" fill="rgba(18,28,26,1)">Levels</text>
+<text x="235" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Amount</text><path d="M228.28,56.72A9.5 9.5 0 1 1 241.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M228.28,56.72A9.5 9.5 0 1 1 243.78,46.36" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M235 50L243.78 46.36" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="235" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">75 %</text>
+<text x="235" y="87" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Length</text><path d="M228.28,109.72A9.5 9.5 0 1 1 241.72,109.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M228.28,109.72A9.5 9.5 0 1 1 242.25,96.86" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M235 103L242.25 96.86" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="235" y="124" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">70 %</text>
+<text x="285" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Curve</text><path d="M278.28,56.72A9.5 9.5 0 1 1 291.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M285.00,40.50A9.5 9.5 0 0 1 290.28,42.10" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M285 50L290.28 42.10" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="285" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">25 %</text>
+<text x="285" y="87" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Offset</text><path d="M278.28,109.72A9.5 9.5 0 1 1 291.72,109.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M285 103L285.00 93.50" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="285" y="124" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">0 %</text>
+<rect x="212.5" y="142.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="216" y="153.6" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">1/4</text><path d="M248 148h6l-3 4z" fill="rgba(18,28,26,1)"/>
+<rect x="262.5" y="142.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="266" y="153.6" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">Beat</text><path d="M298 148h6l-3 4z" fill="rgba(18,28,26,1)"/>
+<text x="345" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">High Duck</text><path d="M338.28,56.72A9.5 9.5 0 1 1 351.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M338.28,56.72A9.5 9.5 0 1 1 351.72,56.72" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M345 50L351.72 56.72" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="345" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">100 %</text>
+<text x="345" y="87" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Low Split</text><path d="M338.28,109.72A9.5 9.5 0 1 1 351.72,109.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M338.28,109.72A9.5 9.5 0 0 1 341.29,94.25" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M345 103L341.29 94.25" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="345" y="124" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">180 Hz</text>
+<text x="405" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Sense</text><path d="M398.28,56.72A9.5 9.5 0 1 1 411.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M398.28,56.72A9.5 9.5 0 0 1 405.00,40.50" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M405 50L405.00 40.50" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="405" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">-30.0 dB</text>
+<text x="405" y="87" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Output</text><path d="M398.28,109.72A9.5 9.5 0 1 1 411.72,109.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M405 103L411.72 96.28" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="405" y="124" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">0.0 dB</text></g>
+<text x="0" y="183" font-size="9" fill="#4A5753">Pump M: layout preview, not a Max screenshot. Fonts and knobs are approximate.</text>
+</svg>

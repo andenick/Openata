@@ -71,6 +71,10 @@ impl Report {
     pub fn is_silent(&self) -> bool {
         self.rms_dbfs.is_none()
     }
+    /// Whether anyone could hear a change in this band: within 60 dB of the total.
+    pub fn audible(&self, band: usize) -> bool {
+        self.bands[band].db.zip(self.rms_dbfs).is_some_and(|(b, all)| b > all - 60.0)
+    }
     /// Facts about this recording alone that usually matter.
     pub fn warnings(&self) -> Vec<String> {
         let mut w = vec![];

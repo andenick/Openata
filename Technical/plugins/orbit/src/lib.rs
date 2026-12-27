@@ -14,9 +14,9 @@ use terrain::{DETAIL, LEVELS, Terrain, terrains};
 
 params! {
     TERRAIN = P::choice("terrain", "Terrain", terrain::NAMES, 0).desc("The landscape. Hills are round and vocal, Dunes and Terraces reedy, Ripples and Peaks bell-like, Ridges, Canyon and Moor rough.");
-    SIZE = P::skew("size", "Orbit size", 0.01, 0.5, 0.17, 0.2).unit(Unit::Percent).desc("How far the orbit reaches, as a share of the landscape. A small one is nearly a sine, a large one crosses more hills and sounds brighter.");
+    SIZE = P::skew("size", "Orbit size", 0.01, 0.5, 0.17, 0.24).unit(Unit::Percent).desc("How far the orbit reaches, as a share of the landscape. A small one is nearly a sine, a large one crosses more hills and sounds brighter.");
     LOOPS = P::pct("loops", "Loops", 0.22).desc("Folds the orbit into petals. Each petal crosses the land again in the same note, which adds a hollow or nasal ring.");
-    ERODE = P::pct("erosion", "Erosion", 0.12).desc("Wears the landscape down. This is the tone control: all the way up leaves a soft, almost pure note.");
+    ERODE = P::pct("erosion", "Erosion", 0.3).desc("Wears the landscape down. This is the tone control: all the way up leaves a soft, almost pure note.");
     EAST = P::pct("east", "West to east", 0.36).desc("Where the orbit is centred. The same as dragging its centre sideways. Every place has its own colour.");
     NORTH = P::pct("north", "South to north", 0.42).desc("Where the orbit is centred. The same as dragging its centre up and down.");
     TRAVEL = P::pct("travel", "Travel", 0.28).desc("How far every note drifts over the land and back while it is held, so that its colour keeps changing.");
@@ -30,16 +30,16 @@ params! {
     DECAY = P::skew("decay", "Decay", 20.0, 8000.0, 900.0, 1500.0).unit(Unit::Ms).group("Envelope").desc("How long a held note takes to settle to its sustain level. Fall settles in under half that time.");
     SUSTAIN = P::pct("sustain", "Sustain", 0.62).group("Envelope").desc("Level of a held note after the decay. Zero makes plucks.");
     FALL = P::lin("fall", "Fall", -2.0, 2.0, 0.75).group("Envelope").desc("Notes start on a wider orbit and fall inwards, a bright attack that mellows. Negative values start small and climb.");
-    PRESS_TO = P::choice("press_to", "Press to", &["Size", "Loops", "Vibrato", "Swell", "North"], 0).group("Touch").desc("What pushing harder on a held pad does. Size throws that note's orbit wider, which makes it brighter.");
+    PRESS_TO = P::choice("press_to", "Press to", &["Size", "Loops", "Vibrato", "Swell", "North"], 0).group("Touch").desc("What pushing harder on a held pad does. Size throws that note's orbit wider, and sharpens the land under it, which makes it brighter.");
     PRESS = P::bipolar("press", "Press depth", 0.55).group("Touch").desc("How strongly pressure acts. Negative values turn it around.");
     SLIDE_TO = P::choice("slide_to", "Slide to", &["East", "Loops", "Erosion", "Size"], 0).group("Touch").desc("What moving the finger up the pad does, on controllers that send it (MPE). East moves the note over the land.");
     SLIDE = P::bipolar("slide", "Slide depth", 0.45).group("Touch").desc("How strongly the finger's position acts.");
-    VEL = P::pct("velocity", "Velocity", 0.6).group("Touch").desc("How much playing harder makes notes louder and their orbits wider.");
+    VEL = P::pct("velocity", "Velocity", 0.6).group("Touch").desc("How much playing harder makes notes louder, their orbits wider and the land sharper.");
     VMODE = P::choice("voices", "Voices", &["Poly", "Mono", "Legato"], 0).group("Voice").desc("Poly plays eight notes. Mono plays one and restarts it. Legato slides between overlapping notes without a new attack.");
     GLIDE = P::skew("glide", "Glide", 0.0, 2000.0, 150.0, 0.0).unit(Unit::Ms).group("Voice").desc("Time to slide from the last note to the next.");
     SPACE = P::pct("space", "Space", 0.24).group("Voice").desc("A built-in plate reverb. Turn it off if you use one of your own.");
     LEVEL = P::db("level", "Level", -36.0, 12.0, 0.0).group("Voice").desc("Output level, to match this sound to the rest of the song.");
-    BODY = P::pct("body", "Body", 0.35).group("Tone").desc("Mixes in a pure tone at the played note. It keeps wild orbits in tune to the ear and gives bass weight.");
+    BODY = P::pct("body", "Body", 0.2).group("Tone").desc("Mixes in a pure tone at the played note. It keeps wild orbits in tune to the ear and gives bass weight.");
     WIDTH = P::pct("width", "Width", 0.4).group("Tone").desc("Gives each ear its own orbit, a little apart and a few cents off. Zero is mono.");
 }
 
@@ -85,17 +85,39 @@ impl Path {
             loops: mix(self.loops, to.loops),
         }
     }
-    /// Mean and deviation of the heights along the path, from 24 places.
-    fn survey(&self, land: &Terrain, petals: i32, level: f32) -> (f32, f32) {
-        let (mut s, mut q) = (0.0, 0.0);
+    /// Mean and deviation of the heights along the path, and the cosine and sine parts of the
+    /// played note in them, from 24 places.
+    pub fn survey(&self, land: &Terrain, petals: i32, level: f32) -> Survey {
+        let (mut sum, mut sq, mut c, mut s) = (0.0, 0.0, 0.0, 0.0);
         for k in 0..24 {
-            let p = self.at(k as f32 / 24.0, petals);
+            let t = k as f32 / 24.0;
+            let p = self.at(t, petals);
             let z = land.at(p[0], p[1], level);
-            s += z;
-            q += z * z;
+            sum += z;
+            sq += z * z;
+            c += z * sin_turns(t + 0.25);
+            s += z * sin_turns(t);
         }
-        let mean = s / 24.0;
-        (mean, (q / 24.0 - mean * mean).max(0.0).sqrt())
+        let mean = sum / 24.0;
+        let dev = (sq / 24.0 - mean * mean).max(0.0).sqrt().max(0.004);
+        Survey { mean, dev, note: [c / 12.0 / dev, s / 12.0 / dev] }
+    }
+}
+pub struct Survey {
+    pub mean: f32,
+    pub dev: f32,
+    note: [f32; 2],
+}
+impl Survey {
+    /// The pure tone to add for `body`, in step with the land's own so that the two never cancel,
+    /// and the gain that keeps the loudness of the sum at 1.
+    pub fn body(&self, body: f32) -> ([f32; 2], f32) {
+        let own = (self.note[0].powi(2) + self.note[1].powi(2)).sqrt();
+        let k = 1.6 * body / (own + 0.05);
+        // Where the land has no such tone at all, fall back to a plain sine.
+        let tone = [self.note[0] * k, (self.note[1] + if own < 0.05 { 0.05 - own } else { 0.0 }) * k];
+        let cross = tone[0] * self.note[0] + tone[1] * self.note[1];
+        (tone, (1.0 + 0.5 * (tone[0].powi(2) + tone[1].powi(2)) + cross).max(0.1).sqrt().recip())
     }
 }
 
@@ -103,8 +125,9 @@ impl Path {
 /// band. `turns` is how fast the point moves compared with a plain circle.
 pub fn wear(erosion: f32, size: f32, loops: f32, petals: i32, hz: f32, sr: f32) -> f32 {
     let speed = std::f32::consts::TAU * size * (1.0 + loops * (petals - 1) as f32) / (1.0 + loops);
-    let finest = 0.34 * sr / (hz * speed).max(1e-3);
-    (DETAIL / finest).log2().max(erosion * (LEVELS - 1) as f32).min((LEVELS - 1) as f32)
+    let finest = 0.24 * sr / (hz * speed).max(1e-3);
+    // Two copies are blended; the margin keeps the sharper one safe too.
+    ((DETAIL / finest).log2() + 0.95).max(erosion * (LEVELS - 1) as f32).min((LEVELS - 1) as f32)
 }
 
 #[derive(Clone, Copy, Default)]
@@ -113,17 +136,19 @@ struct Side {
     path: Path,
     mean: f32,
     gain: f32,
+    tone: [f32; 2],
 }
 struct Voice {
     side: [Side; 2],
     amp: Adsr,
     wear: f32,
-    body: f32,
     fall: f32,
     vel: f32,
     trip: f32,
     spin: f32,
     vib: f32,
+    /// Orbit as it is now: east, north and the size in octaves, following the knobs smoothly.
+    now: [f32; 3],
     level: f32,
     fresh: bool,
 }
@@ -155,12 +180,12 @@ impl Orbit {
                 side: [Side::default(); 2],
                 amp: Adsr::new(),
                 wear: 0.0,
-                body: 0.0,
                 fall: 0.0,
                 vel: 0.0,
                 trip: 0.0,
                 spin: 0.0,
                 vib: 0.0,
+                now: [0.0; 3],
                 level: 0.0,
                 fresh: true,
             }),
@@ -244,7 +269,7 @@ impl Processor for Orbit {
 
         let to = |i: usize, k: usize, v: f32| if c.choice(i) == k { v } else { 0.0 };
         let ease = |ms: f32| 1.0 - (-1000.0 * secs / ms).exp();
-        let (settle, fall) = (ease(8.0), (-6.9 * 1000.0 * secs / (0.4 * c.get(DECAY))).exp());
+        let (settle, even_out, fall) = (ease(8.0), ease(2.0), (-6.9 * 1000.0 * secs / (0.4 * c.get(DECAY))).exp());
         let release = if self.pool.choke { 12.0 } else { c.get(RELEASE) };
         // A new number of petals would tear the path, so the loops close first and open again.
         let same = self.petals == c.int(PETALS);
@@ -275,13 +300,19 @@ impl Processor for Orbit {
             v.trip = (v.trip + 1000.0 * secs / c.get(TRAVEL_S)).fract();
             v.spin = (v.spin + c.get(SPIN) * secs).rem_euclid(1.0);
             let hard = c.get(VEL) * (v.vel - 0.8);
-            let grow = c.get(FALL) * v.fall + 1.9 * hard + 2.4 * (to(PRESS_TO, 0, press) + to(SLIDE_TO, 3, slide));
+            let grow = c.get(FALL) * v.fall + 1.9 * hard + 3.2 * (to(PRESS_TO, 0, press) + to(SLIDE_TO, 3, slide));
             // Higher notes take smaller orbits, as higher strings are thinner.
-            let size = (c.get(SIZE) * (grow - (pitch - 60.0) / 12.0 * 0.22).exp2()).clamp(0.004, 0.75);
+            let size = (c.get(SIZE) * (grow - (pitch - 60.0) / 12.0 * 0.3).exp2()).clamp(0.004, 0.75);
             let loops = (c.get(LOOPS) + to(PRESS_TO, 1, press) + to(SLIDE_TO, 1, slide)).clamp(0.0, 1.0) * fold;
-            let erosion = (c.get(ERODE) - to(SLIDE_TO, 2, slide)).clamp(0.0, 1.0);
+            // Playing harder also uncovers the finer detail of the land.
+            let wide = to(PRESS_TO, 0, press) + to(SLIDE_TO, 3, slide);
+            let erosion = (c.get(ERODE) - to(SLIDE_TO, 2, slide) - 0.45 * wide - 0.5 * hard).clamp(0.0, 1.0);
             let away = trip(v.trip, c.get(TRAVEL));
             let centre = [c.get(EAST) + away[0] + to(SLIDE_TO, 0, slide), c.get(NORTH) + away[1] + to(PRESS_TO, 4, press)];
+            let want = [centre[0], centre[1], size.log2()];
+            let pace = if v.fresh { 1.0 } else { settle };
+            v.now = std::array::from_fn(|k| v.now[k] + (want[k] - v.now[k]) * pace);
+            let (centre, size) = ([v.now[0], v.now[1]], v.now[2].exp2());
             let angle = c.get(ANGLE) / 360.0 + v.spin;
             let wear = wear(erosion, size, loops, petals, hz, sr);
 
@@ -297,17 +328,17 @@ impl Processor for Orbit {
 
             let first = std::mem::replace(&mut v.fresh, false);
             if first {
-                (v.wear, v.body, v.level) = (wear, body, level);
+                (v.wear, v.level) = (wear, level);
             }
-            let (wear0, body0, level0) = (v.wear, v.body, v.level);
-            (v.wear, v.body, v.level) = (wear, body, level);
+            let (wear0, level0) = (v.wear, v.level);
+            (v.wear, v.level) = (wear, level);
             // The envelope once, shared by both sides.
             let (fade0, fade1) = self.pool.fade[i];
             let step = 1.0 / n as f32;
             let mut amp = [0.0f32; 32];
             for (j, a) in amp[..n].iter_mut().enumerate() {
                 let t = (j + 1) as f32 * step;
-                *a = v.amp.tick() * (level0 + (level - level0) * t) * (fade0 + (fade1 - fade0) * t) * 0.17;
+                *a = v.amp.tick() * (level0 + (level - level0) * t) * (fade0 + (fade1 - fade0) * t) * 0.13;
             }
             // Without width both ears hear the same orbit, so one is enough.
             let sides = if width < 1e-3 && !first && v.side[0].phase == v.side[1].phase { 1 } else { 2 };
@@ -317,15 +348,20 @@ impl Processor for Orbit {
                 path.centre[0] += lean * width * 0.035;
                 path.centre[1] -= lean * width * 0.02;
                 // Even out the level and take away the mean height, or every hill would thump.
-                let (mean, dev) = path.survey(land, petals, wear);
-                let gain = 1.0 / dev.max(0.02);
+                let look = path.survey(land, petals, wear);
+                let (tone, even) = look.body(body);
+                let (mean, gain) = (look.mean, even / look.dev);
+                let tone = tone.map(|t| t * even);
                 if first {
-                    (s.path, s.mean, s.gain) = (path, mean, gain);
+                    (s.path, s.mean, s.gain, s.tone) = (path, mean, gain, tone);
                 }
                 let from = *s;
                 s.path = path;
-                s.mean += (mean - s.mean) * settle.max(0.35);
-                s.gain += (gain - s.gain) * settle;
+                s.mean += (mean - s.mean) * even_out;
+                s.gain += (gain - s.gain) * even_out;
+                for k in 0..2 {
+                    s.tone[k] += (tone[k] - s.tone[k]) * even_out;
+                }
                 let inc = hz as f64 * (1.0 + lean as f64 * width as f64 * 0.0026) / sr as f64;
                 let q = (petals - 1) as f64;
                 let (mut a, mut b) = (unit(s.phase), unit(s.phase * q));
@@ -342,8 +378,8 @@ impl Processor for Orbit {
                         z = was + (z - was) * (swap.0 + (swap.1 - swap.0) * t);
                     }
                     let z = (z - from.mean - (s.mean - from.mean) * t) * (from.gain + (s.gain - from.gain) * t);
-                    let b1 = body0 + (body - body0) * t;
-                    *o = (z + 1.6 * b1 * a[1]) * (1.0 - 0.38 * b1) * amp;
+                    let tone = [0, 1].map(|k| (from.tone[k] + (s.tone[k] - from.tone[k]) * t) * a[k]);
+                    *o = (z + tone[0] + tone[1]) * amp;
                     a = turn(a, da);
                     b = turn(b, db);
                 }
@@ -401,7 +437,7 @@ pub static PLUGIN: Plugin = Plugin {
         guide: "Use Orbit for tones that are neither analogue nor sampled: vocal pads, glassy keys, growling basses that change with touch. A point circles over a drawn landscape once per cycle of the note, and the height below it is the wave. Pick a Terrain, then set Orbit size: 5 % is nearly a sine, 20 % is full, above 35 % is bright and complex. Loops folds the orbit into petals and adds ring. Erosion is the tone control: raise it when a sound is harsh. West to east and South to north choose the place; there is no rule, so try a few. Travel and Spin keep a held note alive. For bass raise Body and keep Orbit size under 15 %. For plucks set Sustain to 0 and Fall to 1.5. Pressure throws the held note's orbit wider and brighter. Eight voices.",
         params: PARAMS,
         presets: &[
-            Preset { name: "Valley choir", desc: "Slow vocal pad that drifts over soft hills", values: &[("terrain", 0.0), ("size", 0.26), ("loops", 0.35), ("erosion", 0.05), ("east", 0.7), ("north", 0.35), ("travel", 0.5), ("travel_time", 14_000.0), ("release", 2400.0), ("attack", 700.0), ("sustain", 0.9), ("fall", -0.6), ("spin", 0.05), ("width", 0.8), ("space", 0.42)] },
+            Preset { name: "Valley choir", desc: "Slow vocal pad that drifts over soft hills", values: &[("terrain", 0.0), ("size", 0.26), ("loops", 0.35), ("erosion", 0.05), ("east", 0.55), ("north", 0.35), ("travel", 0.5), ("travel_time", 14_000.0), ("release", 2400.0), ("attack", 700.0), ("sustain", 0.9), ("fall", -0.6), ("spin", 0.05), ("width", 0.8), ("space", 0.42)] },
             Preset { name: "Glass marbles", desc: "Clear struck keys with a ringing edge that fades first", values: &[("terrain", 5.0), ("size", 0.13), ("loops", 0.55), ("petals", 5.0), ("erosion", 0.1), ("east", 0.3), ("north", 0.62), ("travel", 0.06), ("release", 1300.0), ("attack", 1.0), ("decay", 2600.0), ("sustain", 0.0), ("fall", 1.3), ("body", 0.5), ("spin", 0.0), ("space", 0.34)] },
             Preset { name: "Rope bass", desc: "Deep mono bass; pressing widens the swing until it growls", values: &[("terrain", 1.0), ("size", 0.12), ("loops", 0.1), ("stretch", 0.25), ("erosion", 0.2), ("east", 0.2), ("north", 0.5), ("travel", 0.05), ("body", 0.75), ("voices", 2.0), ("glide", 60.0), ("attack", 1.5), ("decay", 700.0), ("sustain", 0.75), ("fall", 1.2), ("release", 110.0), ("press", 0.8), ("width", 0.15), ("space", 0.0), ("level", 3.0)] },
             Preset { name: "Breath over dunes", desc: "Played by pressure alone: lean in to swell, slide for colour", values: &[("terrain", 1.0), ("size", 0.2), ("loops", 0.25), ("erosion", 0.25), ("east", 0.55), ("north", 0.2), ("travel", 0.2), ("press_to", 3.0), ("press", 1.0), ("slide_to", 1.0), ("slide", 0.6), ("attack", 25.0), ("sustain", 1.0), ("fall", 0.0), ("release", 900.0), ("width", 0.6), ("space", 0.38)] },

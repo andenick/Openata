@@ -207,10 +207,11 @@ impl Yin {
         while m <= 16 {
             let guess = period * m as f32;
             let g = guess.round() as usize;
-            if g + 2 >= self.max_lag {
+            let slack = 1 + (0.01 * first) as usize;
+            // `vertex` reads one place beyond the search.
+            if g + 2 >= self.max_lag || g + slack + 1 >= self.diff.len() {
                 break;
             }
-            let slack = 1 + (0.01 * first) as usize;
             let c = (g - slack..=g + slack)
                 .min_by(|&a, &b| self.diff[a].total_cmp(&self.diff[b]))
                 .unwrap_or(g);

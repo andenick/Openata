@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="892" height="189" viewBox="0 0 892 189" font-family="'Ableton Sans Medium', Inter, Arial, sans-serif" font-weight="500">
+<g transform="translate(0 0)"><rect x="0" y="0" width="892" height="169" rx="0" fill="rgba(223,228,226,1)"/>
+<rect x="292" y="6" width="104" height="157" rx="6" fill="rgba(244,247,245,1)"/>
+<rect x="402" y="6" width="154" height="157" rx="6" fill="rgba(244,247,245,1)"/>
+<rect x="562" y="6" width="104" height="157" rx="6" fill="rgba(244,247,245,1)"/>
+<rect x="672" y="6" width="104" height="157" rx="6" fill="rgba(244,247,245,1)"/>
+<rect x="782" y="6" width="104" height="157" rx="6" fill="rgba(244,247,245,1)"/>
+<g transform="translate(6 6)"><path d="M4 0h272a4 4 0 0 1 4 4v149a4 4 0 0 1 -4 4h-272a4 4 0 0 1 -4 -4v-149a4 4 0 0 1 4 -4Z" fill="rgb(122,212,250)" fill-opacity="1"/>
+<text x="12" y="24" font-size="18" fill="rgb(18,28,26)" fill-opacity="1">Lane 1</text>
+<text x="235.55" y="24" font-size="11" fill="rgb(18,28,26)" fill-opacity="1">step 1</text>
+<path d="M12 34h1v87h-1Z" fill="rgb(18,28,26)" fill-opacity="0.45"/>
+<path d="M76 34h1v87h-1Z" fill="rgb(18,28,26)" fill-opacity="0.18"/>
+<path d="M140 34h1v87h-1Z" fill="rgb(18,28,26)" fill-opacity="0.18"/>
+<path d="M204 34h1v87h-1Z" fill="rgb(18,28,26)" fill-opacity="0.18"/>
+<path d="M12 110.13h256v10.88h-256Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
+<path d="M13 113.07h14v6.93h-14Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M35.5 118h1v1.5h-1Z" fill="rgb(18,28,26)" fill-opacity="0.5"/>
+<path d="M51.5 118h1v1.5h-1Z" fill="rgb(18,28,26)" fill-opacity="0.5"/>
+<path d="M67.5 118h1v1.5h-1Z" fill="rgb(18,28,26)" fill-opacity="0.5"/>
+<path d="M83.5 118h1v1.5h-1Z" fill="rgb(18,28,26)" fill-opacity="0.5"/>
+<path d="M99.5 118h1v1.5h-1Z" fill="rgb(18,28,26)" fill-opacity="0.5"/>
+<path d="M109 114.64h14v5.36h-14Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M131.5 118h1v1.5h-1Z" fill="rgb(18,28,26)" fill-opacity="0.5"/>
+<path d="M147.5 118h1v1.5h-1Z" fill="rgb(18,28,26)" fill-opacity="0.5"/>
+<path d="M163.5 118h1v1.5h-1Z" fill="rgb(18,28,26)" fill-opacity="0.5"/>
+<path d="M173 113.7h14v6.3h-14Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M195.5 118h1v1.5h-1Z" fill="rgb(18,28,26)" fill-opacity="0.5"/>
+<path d="M211.5 118h1v1.5h-1Z" fill="rgb(18,28,26)" fill-opacity="0.5"/>
+<path d="M227.5 118h1v1.5h-1Z" fill="rgb(18,28,26)" fill-opacity="0.5"/>
+<path d="M243.5 118h1v1.5h-1Z" fill="rgb(18,28,26)" fill-opacity="0.5"/>
+<path d="M259.5 118h1v1.5h-1Z" fill="rgb(18,28,26)" fill-opacity="0.5"/>
+<path d="M77 91.32h14v6.93h-14Z" fill="rgb(18,28,26)" fill-opacity="0.72"/>
+<path d="M205 91.32h14v6.93h-14Z" fill="rgb(18,28,26)" fill-opacity="0.72"/>
+<path d="M253.5 95.92h13v1.83h-13Z" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="1" stroke-linejoin="round"/>
+<path d="M13 49.71h14v5.04h-14Z" fill="rgb(18,28,26)" fill-opacity="0.72"/>
+<path d="M45 51.28h14v3.46h-14Z" fill="rgb(18,28,26)" fill-opacity="0.72"/>
+<path d="M77 49.08h14v5.67h-14Z" fill="rgb(18,28,26)" fill-opacity="0.72"/>
+<path d="M109 50.97h14v3.78h-14Z" fill="rgb(18,28,26)" fill-opacity="0.72"/>
+<path d="M141 49.71h14v5.04h-14Z" fill="rgb(18,28,26)" fill-opacity="0.72"/>
+<path d="M173 51.28h14v3.46h-14Z" fill="rgb(18,28,26)" fill-opacity="0.72"/>
+<path d="M205 49.08h14v5.67h-14Z" fill="rgb(18,28,26)" fill-opacity="0.72"/>
+<path d="M237.5 50.84h3v3.41h-3Z" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="1" stroke-linejoin="round"/>
+<path d="M242.5 50.84h3v3.41h-3Z" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="1" stroke-linejoin="round"/>
+<path d="M247.5 50.84h3v3.41h-3Z" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="1" stroke-linejoin="round"/>
+<path d="M12 110.13h16v10.88h-16Z" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M12 147h256v1h-256Z" fill="rgb(18,28,26)" fill-opacity="0.5"/>
+<text x="12" y="143" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">no pressure on this step</text></g>
+<text x="299" y="19.96" font-weight="700" font-size="11" text-anchor="start" fill="rgba(18,28,26,1)">Write</text>
+<text x="297" y="94.6" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Kind</text>
+<text x="409" y="19.96" font-weight="700" font-size="11" text-anchor="start" fill="rgba(18,28,26,1)">Step</text>
+<text x="569" y="19.96" font-weight="700" font-size="11" text-anchor="start" fill="rgba(18,28,26,1)">Loop</text>
+<text x="567" y="137.6" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Rate</text>
+<text x="679" y="19.96" font-weight="700" font-size="11" text-anchor="start" fill="rgba(18,28,26,1)">Press</text>
+<text x="677" y="137.6" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Send As</text>
+<text x="789" y="19.96" font-weight="700" font-size="11" text-anchor="start" fill="rgba(18,28,26,1)">Pads</text>
+<text x="787" y="94.6" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">View</text>
+<rect x="296.5" y="142.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="319" y="153.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Write</text>
+<rect x="786.5" y="142.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="809" y="153.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Grid</text>
+<rect x="296.5" y="99.5" width="95" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="300" y="110.6" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">Drum Lanes</text><path d="M382 105h6l-3 4z" fill="rgba(18,28,26,1)"/>
+<text x="319" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Lane</text><path d="M312.28,56.72A9.5 9.5 0 1 1 325.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M319 50L312.28 56.72" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="319" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">1</text>
+<text x="369" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Step</text><path d="M362.28,56.72A9.5 9.5 0 1 1 375.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M362.28,56.72A9.5 9.5 0 0 1 361.81,56.21" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M369 50L361.81 56.21" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="369" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">1</text>
+<text x="429" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Velocity</text><path d="M422.28,56.72A9.5 9.5 0 1 1 435.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M422.28,56.72A9.5 9.5 0 1 1 438.25,52.15" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M429 50L438.25 52.15" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="429" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">112</text>
+<text x="479" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Chance</text><path d="M472.28,56.72A9.5 9.5 0 1 1 485.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M472.28,56.72A9.5 9.5 0 1 1 485.72,56.72" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M479 50L485.72 56.72" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="479" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">100 %</text>
+<text x="529" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Ratchet</text><path d="M522.28,56.72A9.5 9.5 0 1 1 535.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M529 50L522.28 56.72" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="529" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">1</text>
+<text x="429" y="87" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Length</text><path d="M422.28,109.72A9.5 9.5 0 1 1 435.72,109.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M422.28,109.72A9.5 9.5 0 0 1 419.78,100.71" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M429 103L419.78 100.71" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="429" y="124" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">1.00</text>
+<text x="479" y="87" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Note</text><path d="M472.28,109.72A9.5 9.5 0 1 1 485.72,109.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M472.28,109.72A9.5 9.5 0 0 1 470.90,98.03" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M479 103L470.90 98.03" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="479" y="124" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">C1</text>
+<text x="589" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Loop</text><path d="M582.28,56.72A9.5 9.5 0 1 1 595.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M582.28,56.72A9.5 9.5 0 0 1 580.03,46.86" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M589 50L580.03 46.86" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="589" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">16 steps</text>
+<rect x="566.5" y="142.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="570" y="153.6" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">1/16</text><path d="M602 148h6l-3 4z" fill="rgba(18,28,26,1)"/>
+<text x="639" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Swing</text><path d="M632.28,56.72A9.5 9.5 0 1 1 645.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M639 50L632.28 56.72" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="639" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">50 %</text>
+<text x="699" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Pressure</text><path d="M692.28,56.72A9.5 9.5 0 1 1 705.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M692.28,56.72A9.5 9.5 0 0 1 699.00,40.50" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M699 50L699.00 40.50" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="699" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">100 %</text>
+<rect x="676.5" y="142.5" width="95" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="680" y="153.6" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">As Played</text><path d="M762 148h6l-3 4z" fill="rgba(18,28,26,1)"/>
+<rect x="616.5" y="142.5" width="45" height="15" rx="0" fill="rgba(122,211,250,1)" stroke="rgba(178,188,184,1)"/><text x="639" y="153.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">In Key</text>
+<text x="589" y="87" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Seed</text><path d="M582.28,109.72A9.5 9.5 0 1 1 595.72,109.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M582.28,109.72A9.5 9.5 0 0 1 582.04,109.46" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M589 103L582.04 109.46" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="589" y="124" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">1</text>
+<rect x="786.5" y="99.5" width="95" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="790" y="110.6" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">One Lane</text><path d="M872 105h6l-3 4z" fill="rgba(18,28,26,1)"/>
+<text x="809" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Page</text><path d="M802.28,56.72A9.5 9.5 0 1 1 815.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M809 50L802.28 56.72" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="809" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">1</text>
+<rect x="406.5" y="142.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="429" y="153.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Clear</text></g>
+<text x="0" y="183" font-size="9" fill="#4A5753">Gridwork: layout preview, not a Max screenshot. Fonts and knobs are approximate.</text>
+</svg>

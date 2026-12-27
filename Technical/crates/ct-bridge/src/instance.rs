@@ -394,6 +394,17 @@ impl Entry {
         Ok(Some(s.journal.add(client, reason, moves).id.clone()))
     }
 
+    /// Like [`Self::write`], and [`Self::tick`] takes it back if the output gets far too loud.
+    fn write_watched(&self, s: &mut State, client: &str, reason: &str, to: &[(usize, f32)], preset: Option<&str>) -> Result<Option<String>, Error> {
+        let peak = &self.shared.viz.peak;
+        let limit = (peak[2].get().max(peak[3].get()) * 1.41).max(1.0);
+        let tx = self.write(s, client, reason, to, preset)?;
+        if let (Some(tx), true) = (&tx, self.def.kind != Kind::Midi) {
+            s.watch = Some(Watch { tx: tx.clone(), until: Instant::now() + WATCH_FOR, limit });
+        }
+        Ok(tx)
+    }
+
     /// Answers once the audio thread has run two more blocks, which is when the change is heard.
     fn landing(self: &Arc<Self>, tx: Option<String>, mut answer: Value, op: Option<String>) -> Outcome {
         let e = self.clone();
@@ -452,13 +463,8 @@ impl Entry {
         self.check_level(&target, go)?;
         let reason = clean(p["reason"].as_str().unwrap_or(""), 120);
         let to: Vec<_> = changes.iter().map(|c| (c.index, c.norm)).collect();
-        let peak = &self.shared.viz.peak;
-        let limit = (peak[2].get().max(peak[3].get()) * 1.41).max(1.0);
         let tx = self.with(|s| {
-            let tx = self.write(s, client, &reason, &to, None)?;
-            if let (Some(tx), true) = (&tx, self.def.kind != Kind::Midi) {
-                s.watch = Some(Watch { tx: tx.clone(), until: Instant::now() + WATCH_FOR, limit });
-            }
+            let tx = self.write_watched(s, client, &reason, &to, None)?;
             if let Some(id) = &op {
                 let result = json!({ "status": "pending", "transaction": tx });
                 s.ops.push_back(Op { id: id.clone(), request, at: Instant::now(), result });
@@ -531,7 +537,7 @@ impl Entry {
                 let (name, snap) = change::load_preset(self.def, name)?;
                 let to: Vec<_> = snap.into_iter().enumerate().collect();
                 let shown = clean(&name, 128);
-                let tx = self.with(|s| self.write(s, client, &format!("load preset {shown}"), &to, Some(&name)))?;
+                let tx = self.with(|s| self.write_watched(s, client, &format!("load preset {shown}"), &to, Some(&name)))?;
                 Ok(self.landing(tx, json!({ "preset": shown }), None))
             }
             Some("save") => {
@@ -626,8 +632,11 @@ impl Entry {
         let effect = self.def.kind == Kind::Effect;
         // The output is late by the plugin's latency: compare the same moment of the music.
         let lat = offline::latency(self.def, &self.shared.snapshot(), r.output.sr).min(r.output.len() / 2);
-        let (mut input, output) = (r.input, r.output.skip(lat));
+        let (mut input, mut output) = (r.input, r.output.skip(lat));
         input.truncate(output.len());
+        // Both began and ended in the middle of the music.
+        input.fade(true, true);
+        output.fade(true, true);
         let out = ct_analysis::analyse_while(&output.l, &output.r, output.sr, go).ok_or_else(stopped)?;
         let inp = if effect { Some(ct_analysis::analyse_while(&input.l, &input.r, input.sr, go).ok_or_else(stopped)?) } else { None };
         if r.cut_short {
@@ -715,7 +724,8 @@ impl Entry {
             // One render per turn, so other clients are not kept waiting for all of them.
             if let Some((_, norms)) = todo.get(done.len()) {
                 let Some(r) = offline::render(e.def, norms, &m.audio, &m.notes, m.bpm, go) else { return stopped() };
-                let a = r.audio.skip(m.settle);
+                let mut a = r.audio.skip(m.settle);
+                a.fade(m.settle > 0, true);
                 let Some(report) = ct_analysis::analyse_while(&a.l, &a.r, a.sr, go) else { return stopped() };
                 done.push(Tried { report, notes: r.notes, meters: r.meters });
                 return None;
@@ -837,8 +847,7 @@ fn different_input(a: &Report, b: &Report) -> Option<String> {
     if let Some(l) = d.loudness_lu.filter(|l| l.abs() > 1.0) {
         return Some(format!("the input was {:.1} LU {}", l.abs(), if l > 0.0 { "louder" } else { "quieter" }));
     }
-    let heard = |r: &Report, k: usize| r.bands[k].db.is_some_and(|x| x > r.rms_dbfs.unwrap_or(0.0) - 40.0);
-    let moved = (0..d.bands.len()).any(|k| (heard(a, k) || heard(b, k)) && d.bands[k].db.is_none_or(|x| x.abs() > 3.0));
+    let moved = (0..d.bands.len()).any(|k| (a.audible(k) || b.audible(k)) && d.bands[k].db.is_none_or(|x| x.abs() > 3.0));
     moved.then(|| "the input had a different tonal balance".into())
 }
 

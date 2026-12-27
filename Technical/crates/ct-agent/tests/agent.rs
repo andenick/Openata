@@ -251,7 +251,7 @@ fn everything_offline_works_without_a_daw() {
     let home = new_home("offline");
     let mut m = Mcp::start(&home, true);
     let v = m.call("ct_find", json!({ "scope": "catalogue", "query": "stereo width" })).unwrap();
-    assert_eq!(v["plugins"][0]["plugin"], "keel");
+    assert!(v["plugins"].as_array().unwrap().iter().any(|p| p["plugin"] == "keel"), "{v}");
 
     let r = m.request("tools/call", json!({ "name": "ct_render", "arguments": { "plugin": "keel", "source": "pink", "seconds": 2, "changes": [{ "id": "gain", "value": "-6 dB" }] } })).unwrap();
     let v = &r["structuredContent"];
@@ -340,6 +340,8 @@ fn the_command_line_does_the_same() {
     assert_eq!(serde_json::from_str::<Value>(&out).unwrap()["error"]["code"], "unknown_param");
     let (code, out, _) = run(&["describe", "keel"]);
     assert!(code == 0 && out.contains("mono_below"), "{out}");
+    let (code, out, err) = run(&["mcp"]);
+    assert!(code == 0 && out.is_empty() && err.is_empty(), "a closed stdin is not an error: {err}");
     let (code, _, err) = run(&["get", "keel-000000"]);
     assert!(code == 1 && err.contains("No running plugin"), "{err}");
 

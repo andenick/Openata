@@ -38,7 +38,7 @@ fn corners_are_pure() {
     };
     let (tri2, tri3) = (harmonic(0.0, 0.0, 2.0), harmonic(0.0, 0.0, 3.0));
     let (saw2, sq2) = (harmonic(0.0, 1.0, 2.0), harmonic(1.0, 0.0, 2.0));
-    println!("load triangle corner: 2nd {tri2:.0} dB, 3rd {tri3:.2} dB (theory -19.08); saw corner: 2nd {saw2:.2} dB (theory -6.02); square corner: 2nd {sq2:.0} dB");
+    println!(" load triangle corner: 2nd {tri2:.0} dB, 3rd {tri3:.2} dB (theory -19.08); saw corner: 2nd {saw2:.2} dB (theory -6.02); square corner: 2nd {sq2:.0} dB");
     assert!(tri2 < -70.0 && (tri3 + 19.08).abs() < 0.2 && (saw2 + 6.02).abs() < 0.2 && sq2 < -70.0);
 }
 
@@ -55,7 +55,7 @@ fn the_map_is_level() {
             })
             .collect();
         let spread = level.iter().fold(f32::MIN, |a, b| a.max(*b)) - level.iter().fold(f32::MAX, |a, b| a.min(*b));
-        println!("load set {set}: {spread:.1} dB between the loudest and the quietest of nine places");
+        println!(" load set {set}: {spread:.1} dB between the loudest and the quietest of nine places");
         worst = worst.max(spread);
     }
     assert!(worst < 7.0);
@@ -70,7 +70,7 @@ fn in_tune_with_bends() {
         let y = rig.run(&z, &z, None, &[on(0, key, 0.8), bend]).0;
         let up = hz(key) * 2f32.powf(7.0 / 12.0);
         let (a, b) = (cents(partial_hz(&y[8_000..47_000], hz(key), 1.0, SR), hz(key)), cents(partial_hz(&y[56_000..95_000], up, 1.0, SR), up));
-        println!("load key {key}: {a:+.3} cents, bent a fifth {b:+.3} cents");
+        println!(" load key {key}: {a:+.3} cents, bent a fifth {b:+.3} cents");
         assert!(a.abs() < 0.5 && b.abs() < 0.5);
     }
 }
@@ -79,7 +79,7 @@ fn in_tune_with_bends() {
 fn saw_corner_is_clean_high_up() {
     let y = still(0.0, 1.0).note(95, 0.8, 1.0, 1.0).0;
     let floor = alias_floor_db(&y[12_000..44_768], hz(95), SR, 20_000.0);
-    println!("load alias floor of a saw at {:.0} Hz: {floor:.0} dB", hz(95));
+    println!(" load alias floor of a saw at {:.0} Hz: {floor:.0} dB", hz(95));
     assert!(floor < -80.0);
 }
 
@@ -99,7 +99,7 @@ fn pressure_steers_one_note() {
     };
     let own = part(true, 48, 2.0) - part(true, 48, 1.0);
     let other = part(true, 55, 1.0) - part(false, 55, 1.0);
-    println!("load pressed note: 2nd harmonic rises to {own:.1} dB (saw has -6.0); the other note moves {other:+.3} dB");
+    println!(" load pressed note: 2nd harmonic rises to {own:.1} dB (saw has -6.0); the other note moves {other:+.3} dB");
     assert!((own + 6.0).abs() < 0.5 && other.abs() < 0.05);
 }
 
@@ -119,7 +119,7 @@ fn pressure_sweep_has_no_steps() {
     };
     for to in 0..4 {
         let r = sweep(to as f32);
-        println!("load largest step while pressing (destination {to}): {r:.2} times the held sound");
+        println!(" load largest step while pressing (destination {to}): {r:.2} times the held sound");
         assert!(r < 1.3);
     }
 }
@@ -140,7 +140,7 @@ fn walk_follows_the_song() {
         worst = worst.max((level(at) - level(at + 24_000)).abs());
         moved = moved.max((level(at) - level(48_000)).abs());
     }
-    println!("load second harmonic moves {moved:.1} dB within a beat and returns within {worst:.2} dB a beat later");
+    println!(" load second harmonic moves {moved:.1} dB within a beat and returns within {worst:.2} dB a beat later");
     assert!(worst < 0.3 && moved > 6.0);
 }
 
@@ -152,7 +152,7 @@ fn stealing_does_not_click() {
     let ev: Vec<Timed> = (0..12).map(|k| on(k * 5_000, 76 - 3 * k as u8, 0.8)).collect();
     let y = rig.run(&z, &z, None, &ev).0;
     let (before, during) = (step(&y[36_500..40_000]), step(&y[40_000..60_000]));
-    println!("load largest step while stealing: {:.2} times the eight notes before", during / before);
+    println!(" load largest step while stealing: {:.2} times the eight notes before", during / before);
     assert!(during < before * 1.6);
 }
 
@@ -177,7 +177,7 @@ fn level_and_dynamics() {
     let (one, four) = (db(peak(&play(&[60], 0.8, 0.0))), db(peak(&play(&[48, 60, 64, 67], 1.0, 1.0))));
     let bright = |vel, p| centroid(&play(&[55], vel, p)[19_200..51_968]);
     let (soft, hard, pressed) = (bright(0.25, 0.0), bright(1.0, 0.0), bright(0.25, 1.0));
-    println!("load one note peaks at {one:.1} dBFS, four hard pressed ones at {four:.1}; centre of the spectrum: soft {soft:.0} Hz, hard {hard:.0} Hz, soft but pressed {pressed:.0} Hz");
+    println!(" load one note peaks at {one:.1} dBFS, four hard pressed ones at {four:.1}; centre of the spectrum: soft {soft:.0} Hz, hard {hard:.0} Hz, soft but pressed {pressed:.0} Hz");
     assert!((-18.0..-9.0).contains(&one) && four < 0.0);
     assert!(hard > soft * 1.15 && pressed > soft * 1.25);
 }

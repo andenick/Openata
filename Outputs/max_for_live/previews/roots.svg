@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="189" viewBox="0 0 560 189" font-family="'Ableton Sans Medium', Inter, Arial, sans-serif" font-weight="500">
+<g transform="translate(0 0)"><rect x="0" y="0" width="560" height="169" rx="0" fill="rgba(223,228,226,1)"/>
+<rect x="180" y="6" width="104" height="157" rx="6" fill="rgba(244,247,245,1)"/>
+<rect x="290" y="6" width="154" height="157" rx="6" fill="rgba(244,247,245,1)"/>
+<rect x="450" y="6" width="104" height="157" rx="6" fill="rgba(244,247,245,1)"/>
+<g transform="translate(6 6)"><path d="M4 0h160a4 4 0 0 1 4 4v149a4 4 0 0 1 -4 4h-160a4 4 0 0 1 -4 -4v-149a4 4 0 0 1 4 -4Z" fill="rgb(122,212,250)" fill-opacity="1"/>
+<text x="12" y="24" font-size="18" fill="rgb(18,28,26)" fill-opacity="1">Root C</text>
+<text x="156" y="24" font-size="12" fill="rgb(18,28,26)" fill-opacity="1"></text>
+<path d="M8 75.5h152v1h-152Z" fill="rgb(18,28,26)" fill-opacity="0.5"/>
+<path d="M120.67 52L120.67 70L18 84L18 104" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.45" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M131.67 52L131.67 70L18 84L18 104" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.45" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M150 52L150 70L18 84L18 104" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.45" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M116.17 52a4.5 4.5 0 1 1 9 0a4.5 4.5 0 1 1 -9 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M127.17 52a4.5 4.5 0 1 1 9 0a4.5 4.5 0 1 1 -9 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M145.5 52a4.5 4.5 0 1 1 9 0a4.5 4.5 0 1 1 -9 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M12 104a6 6 0 1 1 12 0a6 6 0 1 1 -12 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<text x="14.26" y="124" font-size="11" fill="rgb(18,28,26)" fill-opacity="1">C</text></g>
+<text x="187" y="19.96" font-weight="700" font-size="11" text-anchor="start" fill="rgba(18,28,26,1)">Hold</text>
+<text x="185" y="137.6" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Latch</text>
+<text x="235" y="137.6" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Play</text>
+<text x="297" y="19.96" font-weight="700" font-size="11" text-anchor="start" fill="rgba(18,28,26,1)">Bass</text>
+<text x="295" y="137.6" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Bass</text>
+<text x="395" y="137.6" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Wait</text>
+<text x="457" y="19.96" font-weight="700" font-size="11" text-anchor="start" fill="rgba(18,28,26,1)">Drone</text>
+<text x="455" y="137.6" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Drone</text>
+<text x="505" y="137.6" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Key</text>
+<rect x="184.5" y="142.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="188" y="153.6" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">Off</text><path d="M220 148h6l-3 4z" fill="rgba(18,28,26,1)"/>
+<rect x="294.5" y="142.5" width="95" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="298" y="153.6" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">Root</text><path d="M380 148h6l-3 4z" fill="rgba(18,28,26,1)"/>
+<text x="317" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Bass Low</text><path d="M310.28,56.72A9.5 9.5 0 1 1 323.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M310.28,56.72A9.5 9.5 0 0 1 310.28,43.28" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M317 50L310.28 43.28" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="317" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">E0</text>
+<text x="367" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Bass Vol</text><path d="M360.28,56.72A9.5 9.5 0 1 1 373.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M360.28,56.72A9.5 9.5 0 0 1 372.92,42.57" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M367 50L372.92 42.57" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="367" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">100 %</text>
+<rect x="294.5" y="99.5" width="95" height="15" rx="0" fill="rgba(122,211,250,1)" stroke="rgba(178,188,184,1)"/><text x="342" y="110.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Restrike</text>
+<rect x="454.5" y="142.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="458" y="153.6" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">Off</text><path d="M490 148h6l-3 4z" fill="rgba(18,28,26,1)"/>
+<rect x="504.5" y="142.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="508" y="153.6" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">Live</text><path d="M540 148h6l-3 4z" fill="rgba(18,28,26,1)"/>
+<text x="477" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">DroneLow</text><path d="M470.28,56.72A9.5 9.5 0 1 1 483.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M470.28,56.72A9.5 9.5 0 0 1 470.28,43.28" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M477 50L470.28 43.28" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="477" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">C1</text>
+<text x="527" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">DroneVol</text><path d="M520.28,56.72A9.5 9.5 0 1 1 533.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M520.28,56.72A9.5 9.5 0 0 1 529.02,40.72" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M527 50L529.02 40.72" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="527" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">55 %</text>
+<text x="477" y="87" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Linger</text><path d="M470.28,109.72A9.5 9.5 0 1 1 483.72,109.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M470.28,109.72A9.5 9.5 0 0 1 470.95,95.67" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M477 103L470.95 95.67" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="477" y="124" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">1.00 s</text>
+<rect x="234.5" y="142.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="238" y="153.6" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">All</text><path d="M270 148h6l-3 4z" fill="rgba(18,28,26,1)"/>
+<rect x="184.5" y="46.5" width="95" height="15" rx="0" fill="rgba(122,211,250,1)" stroke="rgba(178,188,184,1)"/><text x="232" y="57.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Live Stop</text>
+<rect x="394.5" y="142.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><rect x="395" y="143" width="14.666666666666666" height="14" fill="rgba(122,211,250,1)"/><text x="417" y="153.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">20.0 ms</text></g>
+<text x="0" y="183" font-size="9" fill="#4A5753">Roots: layout preview, not a Max screenshot. Fonts and knobs are approximate.</text>
+</svg>

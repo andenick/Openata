@@ -102,11 +102,13 @@ function edit(id, value) {
   if (hit) dirty();
 }
 function knobs() {
-  if (!ready || !P.step) return;
-  var x = lanes[lane()][P.step - 1];
-  if (P.kind) { if (x) set("note", x.p); } else set("note", notes[P.lane - 1]);
+  if (!ready) return;
+  var x = P.step ? lanes[lane()][P.step - 1] : null;
+  if (!P.kind) set("note", notes[P.lane - 1]); else if (x) set("note", x.p);
+  if (!P.step) return picture();
   set("vel", x ? x.v : 0);
   if (x) { set("chance", x.c); set("ratchet", x.r); if (Math.round(P.length * 4) !== x.l) set("length", x.l / 4); }
+  picture();
 }
 function set(id, value) { if (P[id] !== value) { last[id] = value; turn(id, value); } }
 function choose(slot) { set("step", slot + 1); knobber.cancel(); knobber.schedule(200); }
@@ -177,7 +179,7 @@ function finish(r) {
 function curve(k, t) { t = limit(t * POINTS - 0.5, 0, POINTS - 1); var i = Math.min(POINTS - 2, Math.floor(t)); return k[i] + (k[i + 1] - k[i]) * (t - i); }
 
 // ---- playing. Each tick hands the next 1/16 beat to Max's scheduler with exact delays.
-var voices = [], sent = {}, ends = {}, channelTurn = 0, shown = -1;
+var voices = [], sent = {}, sentAt = {}, ends = {}, channelTurn = 0, shown = -1;
 var bpm = 120, songRoot = 0, songScale = [0, 2, 4, 5, 7, 9, 11], running = false, until = null, here = 0, hereAt = 0, slotNow = -1;
 var dog = new Task(stopped, this);
 function beatNow() { return here + limit((now() - hereAt) / ms(1), 0, 0.25); }
@@ -228,7 +230,7 @@ function quiet(v, delay) {
   put(128 | v.c, v.pitch, 64, delay); voices.splice(voices.indexOf(v), 1);
   if (v.as === 1) say(160, v.pitch, 0, delay); if (v.as === 3) say(208 | v.c, 0, 0, delay);
 }
-function silence() { while (voices.length) quiet(voices[0], running ? ms(CLOCK) : 0); settle(); }      // while running, the pipe may still hold pressure
+function silence() { while (voices.length) quiet(voices[0], 0); settle(); }
 function worth(v, beat) { return limit(Math.round(curve(v.k, v.c0 + (v.c1 - v.c0) * (beat - v.at) / v.len) * P.press / 100), 0, 127); }
 // The pressure of everything that sounds, 32 values to the beat. Forms that belong to the whole track carry the strongest voice.
 function flow(from, to) {
@@ -249,7 +251,7 @@ function settle() { for (var i = 0; i < voices.length; i++) if (voices[i].k && (
 function say(status, number, value, delay) {
   var key = status * 128 + number, old = sent[key] || 0;
   if (old === value) return;
-  sent[key] = value;
+  sent[key] = value; delay = Math.max(delay, (sentAt[key] || 0) - now()); sentAt[key] = now() + delay;       // never overtake a value that still waits in the pipe
   if ((status & 240) === 208) put(status, value, 0, delay); else put(status, number, value, delay);
 }
 function freeChannel() {                                                             // an MPE channel that neither you nor a voice is using
@@ -342,11 +344,11 @@ function paint() {
 // Max calls this when the device is deleted. Live also frees the pads of a deleted device by itself.
 function notifydeleted() { letGo(); silence(); }
 
-// ---- the display: one text per lane, a letter per step. Capital letters are velocity, "." is empty.
+// ---- the display: one text per lane, five letters per step: velocity, pressure, ratchet, chance, length. "." is empty.
 function picture() {
   var rows = [], i, j, s, x, k = [];
   for (i = P.kind ? 8 : 0; i < (P.kind ? 9 : 8); i++) {
-    for (s = "L", j = 0; j < P.steps; j++) { x = lanes[i][j]; s += x ? String.fromCharCode(65 + Math.floor(x.v / 5)) + (x.k ? "k" : "-") + (x.r) + (x.c < 100 ? "?" : "-") : "...."; }
+    for (s = "L", j = 0; j < P.steps; j++) { x = lanes[i][j]; s += x ? String.fromCharCode(65 + Math.floor(x.v / 5)) + (x.k ? "k" : "-") + x.r + (x.c < 100 ? "?" : "-") + String.fromCharCode(65 + Math.ceil(x.l / 4)) : "....."; }
     rows.push(s);
   }
   show("rows", rows);

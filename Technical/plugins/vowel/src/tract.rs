@@ -168,6 +168,8 @@ pub struct Shape {
     pub breath: f32,
     pub hiss: f32,
     pub hiss_at: usize,
+    /// Treble above 2 kHz, 1 adds 6 dB.
+    pub edge: f32,
 }
 
 #[derive(Clone)]
@@ -183,7 +185,7 @@ pub struct Tract {
     lip_a: f32,
     nostril: f32,
     out_gain: f32,
-    gains: [f32; 3],
+    gains: [f32; 4],
     osc: WavetableOsc,
     table: Arc<Wavetable>,
     phase: f32,
@@ -212,7 +214,7 @@ impl Tract {
             lip_a: 0.5,
             nostril: 0.0,
             out_gain: 1.0,
-            gains: [0.0; 3],
+            gains: [0.0; 4],
             osc,
             table: pulses(),
             phase: 0.0,
@@ -229,7 +231,7 @@ impl Tract {
     pub fn reset(&mut self, phase: f32) {
         (self.f, self.b, self.nf, self.nb) = ([0.0; N], [0.0; N], [0.0; NOSE], [0.0; NOSE]);
         (self.lip, self.nostril, self.noise, self.nose_rings, self.dc, self.dull) = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-        (self.hist, self.gains, self.fresh) = ([0.0; 4], [0.0; 3], true);
+        (self.hist, self.gains, self.fresh) = ([0.0; 4], [0.0; 4], true);
         self.phase = phase;
         self.osc.set_phase(phase);
     }
@@ -252,8 +254,8 @@ impl Tract {
             dk[i] = (goal[i] - self.k[i]) * steps;
         }
         let (d_lip, d_gain, d_nose) = ((lip_a - self.lip_a) * steps, (gain - self.out_gain) * steps, (s.nose - self.nose) * steps);
-        let want = [s.voice, s.breath, s.hiss];
-        let dg: [f32; 3] = std::array::from_fn(|i| (want[i] - self.gains[i]) * steps);
+        let want = [s.voice, s.breath, s.hiss, s.edge];
+        let dg: [f32; 4] = std::array::from_fn(|i| (want[i] - self.gains[i]) * steps);
         self.osc.set_position(s.tension);
         self.osc.set_freq(s.hz * 48_000.0 / rate);
         let inc = (s.hz / rate).min(0.4);
@@ -268,7 +270,7 @@ impl Tract {
                 }
                 self.lip_a += d_lip;
                 self.out_gain += d_gain;
-                for i in 0..3 {
+                for i in 0..4 {
                     self.gains[i] += dg[i];
                 }
                 self.phase += inc;
@@ -299,9 +301,9 @@ impl Tract {
                     y += self.breathe(f0[VELUM - 1], bn[VELUM], up, down, a[0]);
                 }
                 self.dc += 0.0012 * (y - self.dc);
-                // A close microphone: treble above 2 kHz comes up by 6 dB.
+                // A close microphone lifts the treble, and effort lifts it further.
                 self.dull += 0.2 * (y - self.dull);
-                y += y - self.dull;
+                y += (y - self.dull) * self.gains[3];
                 let h = self.hist;
                 self.hist = [h[1], h[2], h[3], flush32(y - self.dc)];
             }

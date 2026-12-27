@@ -150,6 +150,18 @@ fn a_cut_is_described_where_it_is() {
     near(d.bands[3].db, -6.0, 0.05);
 }
 
+/// Numbers about sound nobody hears would only mislead.
+#[test]
+fn inaudible_bands_have_no_difference() {
+    let with_hiss = |g: f32| -> Vec<f32> { sine(70.0, 0.5, 2.0, SR).iter().zip(noise(96_000, 4)).map(|(s, n)| s + g * n).collect() };
+    let (a, b) = (with_hiss(2e-4), with_hiss(4e-4));
+    let d = compare(&analyse(&a, &a, SR), &analyse(&b, &b, SR));
+    assert!(d.bands[8].db.is_none() && d.bands[1].db.is_some());
+    assert_eq!(d.observations.len(), 1, "{:?}", d.observations);
+    let c = with_hiss(3e-2);
+    assert!(compare(&analyse(&a, &a, SR), &analyse(&c, &c, SR)).bands[8].db.is_some_and(|x| x > 20.0));
+}
+
 #[test]
 fn stops_when_asked() {
     let x = noise(48_000, 2);

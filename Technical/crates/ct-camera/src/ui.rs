@@ -6,7 +6,7 @@ use crate::engine::{Engine, HandState, View};
 use crate::hand::{BONES, Hand};
 use crate::output::{CC, midi_ports};
 use crate::settings::{Leave, Settings};
-use crate::shape::{Learn, scale};
+use crate::shape::Learn;
 use crate::{COUNT, PER_HAND, SCENE};
 use ct_core::Family;
 use ct_core::camera::CHANNELS;
@@ -48,9 +48,17 @@ pub struct App {
 }
 
 impl App {
-    pub fn new(ctx: &egui::Context, path: PathBuf, fixed: Option<Source>) -> Self {
+    /// `source` comes from the command line. A camera named there becomes the chosen one.
+    pub fn new(ctx: &egui::Context, path: PathBuf, source: Option<Source>) -> Self {
         theme::install(ctx);
-        let settings = Settings::load(&path);
+        let mut settings = Settings::load(&path);
+        let fixed = match source {
+            Some(Source::Camera(name)) => {
+                settings.camera = name;
+                None
+            }
+            other => other,
+        };
         let theme = Theme::new(Family::Motion, settings.dark);
         theme::apply_style(ctx, &theme);
         ctx.all_styles_mut(|s| {
@@ -362,8 +370,8 @@ impl App {
 
     fn channels(&mut self, ui: &mut Ui, r: Rect, v: &View) {
         let th = self.theme;
-        if !self.settings.midi {
-            self.solo = None;
+        if !self.settings.midi && self.solo.take().is_some() {
+            self.engine.only(None);
         }
         let groups = [("Right hand", 0..PER_HAND, v.right.is_some()), ("Left hand", PER_HAND..2 * PER_HAND, v.left.is_some()), ("Both hands and the room", 2 * PER_HAND..COUNT, v.frame.is_some())];
         let foot = 40.0;
@@ -435,8 +443,6 @@ impl App {
                 self.solo = (!on).then_some(i);
                 self.engine.only(self.solo);
             }
-        } else if self.solo.is_none() {
-            self.engine.only(None);
         }
         let ranged = self.settings.ranges.contains_key(id);
         let q = place(46.0);
@@ -475,7 +481,6 @@ impl App {
         }
         let text = if v.frame.is_some() { format!("{value:.2}") } else { "-".into() };
         p.text(num.right_center(), Align2::RIGHT_CENTER, text, mono(12.0), if away { th.muted } else { th.text });
-        debug_assert!(scale(0.0, [0.0, 1.0]) == 0.0);
     }
 }
 

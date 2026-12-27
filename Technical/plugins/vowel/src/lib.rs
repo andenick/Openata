@@ -224,7 +224,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Nonsense syllables", desc: "Da na ya la: a different consonant on every note", values: &[("consonant", 10.0), ("singers", 2.0), ("tongue", 0.35), ("mouth", 0.8), ("tension", 0.55), ("breath", 0.15), ("attack", 8.0), ("release", 120.0), ("consonant_time", 90.0), ("room", 0.15)] },
             Preset { name: "Robot monk", desc: "Machine-straight bass drone; slide for overtone vowels", values: &[("singers", 1.0), ("size", 20.0), ("tension", 0.85), ("breath", 0.0), ("vibrato", 0.0), ("looseness", 0.0), ("tongue", 0.0), ("mouth", 0.2), ("ring", 0.9), ("slide", 1.0), ("room", 0.35)] },
             Preset { name: "Whisper", desc: "Almost only air, shaped by the vowel; pads and transitions", values: &[("breath", 1.0), ("tension", 0.1), ("singers", 4.0), ("tongue", 0.6), ("mouth", 0.5), ("attack", 200.0), ("release", 900.0), ("room", 0.55)] },
-            Preset { name: "Talking lead", desc: "Pressed solo voice that says wah when you push", values: &[("singers", 1.0), ("play", 1.0), ("glide", 50.0), ("tongue", 0.0), ("mouth", 0.05), ("tension", 0.75), ("breath", 0.0), ("press", 1.0), ("slide", 1.0), ("consonant", 4.0), ("consonant_time", 140.0), ("room", 0.12), ("vibrato", 15.0)] },
+            Preset { name: "Talking lead", desc: "Pressed solo voice that says wah when you push", values: &[("singers", 1.0), ("play", 1.0), ("glide", 50.0), ("tongue", 0.0), ("mouth", 0.05), ("tension", 0.75), ("breath", 0.0), ("press", 1.0), ("slide", 1.0), ("consonant", 4.0), ("consonant_time", 140.0), ("room", 0.12), ("vibrato", 15.0), ("level", 6.0)] },
         ],
         bank: include_str!("../presets.json"),
         meters: &[

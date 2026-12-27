@@ -42,7 +42,7 @@
   {"name": "Kick makes room", "group": "Moving",
    "desc": "The sidechain kick pushes this track down and lets it rise again before the next beat",
    "tags": ["duck", "sidechain", "pump", "bass"],
-   "values": {"mono_below": 100, "output": 2},
+   "values": {"mono_below": 100, "output": 3},
    "movement": {"follow": {"attack": 3, "release": 140}, "routes": [{"from": "follow", "to": "output", "depth": -0.4}]}},
   {"name": "Sub on the off-beats", "group": "Moving",
    "desc": "The added sub swells between the beats and leaves the beat itself to the kick",
@@ -67,12 +67,12 @@
   {"name": "Raise the floor", "group": "Camera",
    "desc": "Right hand height brings in a sub, up to very heavy, and trims the level for it",
    "tags": ["camera", "sub", "build", "drop"],
-   "values": {"sub": 0.0, "sub_below": 50, "mono_below": 120},
+   "values": {"sub": 0, "sub_below": 50, "mono_below": 120},
    "movement": {"routes": [{"from": "camera_right_height", "to": "sub", "depth": 0.7}, {"from": "camera_right_height", "to": "output", "depth": -0.1}]}},
   {"name": "Earthquake", "group": "Extreme",
    "desc": "Full sub under everything and strong overtones. For drops and film, not for whole songs",
    "tags": ["sub", "heavy", "cinematic"],
-   "values": {"sub": 1.0, "sub_below": 60, "harmonics": 0.7, "mono_below": 180, "output": -6}},
+   "values": {"sub": 1.0, "sub_below": 60, "harmonics": 0.7, "mono_below": 180, "output": -1.5}},
   {"name": "Seasick lows", "group": "Extreme",
    "desc": "The whole track slides later and earlier, so that its pitch sways twice a bar",
    "tags": ["wobble", "tape", "detune", "odd"],
@@ -81,5 +81,5 @@
   {"name": "Next door", "group": "Extreme",
    "desc": "Only what is under 110 Hz with overtones and sub: the party through the wall",
    "tags": ["muffled", "lofi", "transition"],
-   "values": {"listen": "Low end", "low_band": 110, "harmonics": 0.5, "sub": 0.3, "output": 0}}
+   "values": {"listen": "Low end", "low_band": 110, "harmonics": 0.5, "sub": 0.3, "output": 4}}
 ]}

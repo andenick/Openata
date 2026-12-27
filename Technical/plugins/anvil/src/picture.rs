@@ -50,6 +50,10 @@ pub fn hero(h: &mut Hero) {
         let down = [pos2(w[0].0, w[0].1 + w[0].2), pos2(w[1].0, w[1].1 + w[1].2)];
         h.fill(&down, w[0].1.min(w[1].1), ink);
     }
+    for sign in [-1.0, 1.0] {
+        let edge = body.iter().map(|b| pos2(b.0, b.1 + sign * b.2)).collect();
+        h.line(edge, 1.5);
+    }
     if rim > 0.5 {
         for u in [0.0, 1.0] {
             h.segment(pos2(x(u), mid - 0.3 * rim), pos2(x(u), mid + rim), 4.0, 1.0);

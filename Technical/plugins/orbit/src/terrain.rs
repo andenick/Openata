@@ -50,7 +50,7 @@ fn wrap(d: f32) -> f32 {
 impl Terrain {
     fn build(kind: usize) -> Self {
         let seed = 0x6F72_6269 + kind as u64 * 7;
-        let (soft, rough) = (Waves::new(seed, 1, 2, 0.6), Waves::new(seed + 1, 3, 14, 1.5));
+        let (soft, rough) = (if kind == 0 { Waves::new(seed, 1, 4, 0.75) } else { Waves::new(seed, 1, 2, 0.6) }, Waves::new(seed + 1, 3, 14, 1.5));
         let mut rng = Rng::new(seed + 2);
         let peaks: Vec<[f32; 4]> = (0..15).map(|_| [rng.uniform(), rng.uniform(), rng.range(0.035, 0.085), rng.range(0.5, 1.0) * if rng.uniform() < 0.25 { -0.8 } else { 1.0 }]).collect();
         let height = |x: f32, y: f32| -> f32 {

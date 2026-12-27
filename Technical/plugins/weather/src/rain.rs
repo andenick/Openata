@@ -49,8 +49,9 @@ pub struct Drop {
     pub voice: u8,
     /// Which note of that voice it fell for. Bends of later notes leave it alone.
     pub serial: u32,
-    /// Pitch without bend.
+    /// Pitch without bend, and the bend of its note.
     pub hz: f32,
+    pub bend: f32,
     /// Loudness now and at the start, 1 being a full one.
     pub level: f32,
     pub peak: f32,
@@ -121,6 +122,7 @@ impl Rain {
             voice: f.voice as u8,
             serial: f.serial,
             hz: f.hz,
+            bend: 1.0,
             level: f.force,
             peak: f.force,
             pan: f.pan,
@@ -135,15 +137,16 @@ impl Rain {
             right: sin_turns(a),
         };
     }
-    /// `bend` gives each drop its pitch ratio.
-    pub fn render(&mut self, sr: f32, bend: impl Fn(&Drop) -> f32, l: &mut [f32], r: &mut [f32]) {
+    /// `bend` gives the pitch ratio of a voice, if it still plays the note a drop fell for.
+    pub fn render(&mut self, sr: f32, bend: impl Fn(u8, u32) -> Option<f32>, l: &mut [f32], r: &mut [f32]) {
         let n = l.len();
         let dt = n as f32 / sr;
         for d in self.drops.iter_mut().filter(|d| d.on) {
             // The rise slows down as it goes, so a long ring settles near its note.
             d.rise += d.rise_by * dt;
             let up = SURFACE[0].rise * d.rise / (SURFACE[0].rise + d.rise);
-            let hz = d.hz * bend(d) * (up / 12.0).exp2();
+            d.bend = bend(d.voice, d.serial).unwrap_or(d.bend);
+            let hz = d.hz * d.bend * (up / 12.0).exp2();
             let mut size = d.noise.abs();
             let mut run = 0;
             for (k, m) in d.mode.iter_mut().enumerate() {

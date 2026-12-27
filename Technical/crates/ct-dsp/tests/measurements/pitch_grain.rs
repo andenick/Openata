@@ -297,3 +297,21 @@ fn zero_shift_is_flat() {
         }
     }
 }
+
+/// Long periods widen the search around each multiple, which once read past the end.
+#[test]
+fn yin_stays_inside_its_buffers_at_every_pitch() {
+    for sr in [44_100.0f32, 48_000.0, 96_000.0, 192_000.0] {
+        for low in [27.0f32, 60.0, 100.0] {
+            let mut y = Yin::new();
+            y.prepare(sr, low, 1000.0);
+            let mut p = 0.0f32;
+            let n = y.latency() * 24;
+            for i in 0..n {
+                let hz = low * 0.9 * 6.0f32.powf(i as f32 / n as f32);
+                p = (p + hz / sr).fract();
+                y.push((p * std::f32::consts::TAU).sin() * 0.5);
+            }
+        }
+    }
+}

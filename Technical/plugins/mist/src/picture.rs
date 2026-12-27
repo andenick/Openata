@@ -24,6 +24,8 @@ pub fn hero(h: &mut Hero) {
     let pale = Color32::from_rgb(mix(field.r(), ink.r()), mix(field.g(), ink.g()), mix(field.b(), ink.b()));
     for k in 0..DRAWN {
         let mut line: Vec<(Pos2, f32)> = Vec::with_capacity(steps + 1);
+        let at = |k: usize| partial(source, k, f0, 0.5).map_or(f0, |p| y(f0 * p.0));
+        let gap = if k == 0 { 20.0 } else { (at(k - 1) - at(k)).abs().max(2.0) };
         for s in 0..=steps {
             let p = s as f32 / steps as f32;
             let Some((ratio, a, _)) = partial(source, k, f0, p) else { break };
@@ -34,7 +36,8 @@ pub fn hero(h: &mut Hero) {
             // Tone takes the top away here as it does in the sound.
             let cut = 1.0 / (1.0 + (hz / tone).powi(4)).sqrt();
             let db = 20.0 * (a * cut / top).max(1e-6).log10();
-            line.push((pos2(x(p), y(hz)), ((db + 56.0) / 56.0).clamp(0.0, 1.0).powf(1.5) * 7.0));
+            // Lines never touch, however close the partials are.
+            line.push((pos2(x(p), y(hz)), (((db + 56.0) / 56.0).clamp(0.0, 1.0).powf(1.5) * 7.0).min(0.55 * gap)));
         }
         for w in line.windows(2) {
             let t = 0.5 * (w[0].1 + w[1].1);
@@ -47,7 +50,7 @@ pub fn hero(h: &mut Hero) {
     let shape = h.p(SHAPE);
     let alive = h.slot(1).max(0.0);
     // Many lenses overlap, so each gets paler as they multiply.
-    let alpha = 0.12 + 0.45 / (1.0 + alive / 14.0);
+    let alpha = 0.16 + 0.55 / (1.0 + alive / 25.0);
     let mut shown = false;
     for k in 0..GRAINS {
         let v = |c: usize| h.sh.viz.curve(c, k);

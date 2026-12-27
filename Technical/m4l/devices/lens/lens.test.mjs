@@ -120,8 +120,8 @@ test('Freeze holds parameters and notes, also when the camera is gone, and lets 
 })
 test('two Lenses share the port; when the first is removed the second takes over', () => {
   const bus = { names: new Map(), ports: {} }, a = new Stage(set().s, { bus, camera: false }), b = new Stage(set().s, { bus, camera: false }); b.p.clock.advance(0)
-  for (let i = 0; i < 10; i++) { a.osc('right_height', 0.5); a.wait(33); b.wait(33) } near(b.p.hero.g.V.seen[0], 0.5); near(a.p.hero.g.V.seen[0], 0.5); assert.equal(bus.ports[9010], a.p)
-  a.remove(); b.wait(5000); assert.equal(bus.ports[9010], b.p); b.cam({ right_height: 0.8 }, 99); near(b.p.hero.g.V.seen[0], 0.8)
+  for (let i = 0; i < 10; i++) { a.osc('right_height', 0.5); a.wait(33); b.wait(33) } near(b.p.hero.g.V.seen[0], 0.5); near(a.p.hero.g.V.seen[0], 0.5); assert.ok(bus.ports[9010] === a.p)
+  a.remove(); b.wait(5000); assert.ok(bus.ports[9010] === b.p); b.cam({ right_height: 0.8 }, 99); near(b.p.hero.g.V.seen[0], 0.8)
 })
 test('strange messages do nothing: unknown channels, text, NaN, values out of range', () => {
   const st = new Stage(set().s); const u = st.p.udp, say = (...a) => st.p.emit(u, 0, a); st.cam({ right_side: 0.4 }, 99); say('/ct/tail', 1); say('/other', 1); say('/ct/right_side'); say('/ct/right_side', 'x'); say('/ct/right_side', NaN); say('/ct/left_side', 7); say('/ct/left_open', -3); say('/ct/light', Infinity); st.wait(60); const v = st.p.hero.g.V.seen; assert.deepEqual([v[1], v[7], v[8], v[16]], [0.4, 1, 0, 1]); assert.deepEqual(st.p.errors(), [])

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="454" height="189" viewBox="0 0 454 189" font-family="'Ableton Sans Medium', Inter, Arial, sans-serif" font-weight="500">
+<g transform="translate(0 0)"><rect x="0" y="0" width="454" height="169" rx="0" fill="rgba(223,228,226,1)"/>
+<rect x="224" y="6" width="54" height="157" rx="6" fill="rgba(244,247,245,1)"/>
+<rect x="284" y="6" width="104" height="157" rx="6" fill="rgba(244,247,245,1)"/>
+<rect x="394" y="6" width="54" height="157" rx="6" fill="rgba(244,247,245,1)"/>
+<g transform="translate(6 6)"><path d="M4 0h204a4 4 0 0 1 4 4v149a4 4 0 0 1 -4 4h-204a4 4 0 0 1 -4 -4v-149a4 4 0 0 1 4 -4Z" fill="rgb(219,128,140)" fill-opacity="1"/>
+<text x="12" y="24" font-size="18" fill="rgb(18,28,26)" fill-opacity="1">Ember M</text>
+<text x="156.98" y="24" font-size="18" fill="rgb(18,28,26)" fill-opacity="1">Tape</text>
+<path d="M12 81.5h79v1h-79Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M51.5 42h1v79h-1Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M12 115.72L12.82 115.63L13.65 115.54L14.47 115.44L15.29 115.33L16.11 115.22L16.94 115.1L17.76 114.97L18.58 114.83L19.41 114.68L20.23 114.52L21.05 114.35L21.88 114.16L22.7 113.96L23.52 113.75L24.34 113.52L25.17 113.27L25.99 113L26.81 112.7L27.64 112.38L28.46 112.04L29.28 111.66L30.1 111.25L30.93 110.8L31.75 110.3L32.57 109.77L33.4 109.17L34.22 108.53L35.04 107.82L35.86 107.03L36.69 106.18L37.51 105.23L38.33 104.2L39.16 103.07L39.98 101.83L40.8 100.48L41.63 99.01L42.45 97.42L43.27 95.71L44.09 93.88L44.92 91.94L45.74 89.9L46.56 87.76L47.39 85.56L48.21 83.31L49.03 81.05L49.85 78.78L50.68 76.55L51.5 74.37L52.32 72.27L53.15 70.27L53.97 68.37L54.79 66.59L55.61 64.93L56.44 63.39L57.26 61.97L58.08 60.66L58.91 59.47L59.73 58.37L60.55 57.38L61.38 56.47L62.2 55.64L63.02 54.89L63.84 54.21L64.67 53.58L65.49 53.01L66.31 52.49L67.14 52.02L67.96 51.58L68.78 51.19L69.6 50.82L70.43 50.49L71.25 50.18L72.07 49.89L72.9 49.63L73.72 49.39L74.54 49.16L75.36 48.96L76.19 48.76L77.01 48.58L77.83 48.42L78.66 48.26L79.48 48.12L80.3 47.98L81.13 47.85L81.95 47.74L82.77 47.62L83.59 47.52L84.42 47.42L85.24 47.33L86.06 47.24L86.89 47.16L87.71 47.08L88.53 47.01L89.35 46.94L90.18 46.88L91 46.81" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.5" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M38.29 104.25L38.71 103.7L39.12 103.12L39.53 102.52L39.94 101.88L40.36 101.22L40.77 100.54L41.18 99.82L41.6 99.07L42.01 98.29L42.42 97.48L42.83 96.64L43.25 95.77L43.66 94.87L44.07 93.94L44.48 92.98L44.9 91.99L45.31 90.98L45.72 89.94L46.14 88.88L46.55 87.8L46.96 86.71L47.37 85.6L47.79 84.47L48.2 83.34L48.61 82.2L49.02 81.07L49.44 79.93L49.85 78.8L50.26 77.67L50.67 76.56L51.09 75.46L51.5 74.37L51.91 73.31L52.33 72.27L52.74 71.25L53.15 70.26L53.56 69.29L53.98 68.35L54.39 67.45L54.8 66.57L55.21 65.72L55.63 64.9L56.04 64.12L56.45 63.36L56.86 62.63L57.28 61.94L57.69 61.27L58.1 60.63L58.52 60.02L58.93 59.44L59.34 58.88L59.75 58.34L60.17 57.83L60.58 57.35L60.99 56.88L61.4 56.44L61.82 56.02L62.23 55.61L62.64 55.23L63.06 54.86L63.47 54.51L63.88 54.18L64.29 53.86L64.71 53.55" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="5" stroke-linejoin="round"/>
+<path d="M109 122h7.11v2h-7.11Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M109 42h7.11v79h-7.11Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<text x="109.46" y="135" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.85">1</text>
+<path d="M119.11 122h7.11v2h-7.11Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M119.11 70.84h7.11v50.16h-7.11Z" fill="rgb(18,28,26)" fill-opacity="0.62"/>
+<path d="M129.22 122h7.11v2h-7.11Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M129.22 71.81h7.11v49.19h-7.11Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<text x="129.68" y="135" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.85">3</text>
+<path d="M139.33 122h7.11v2h-7.11Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M139.33 89.12h7.11v31.88h-7.11Z" fill="rgb(18,28,26)" fill-opacity="0.62"/>
+<path d="M149.44 122h7.11v2h-7.11Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M149.44 97.83h7.11v23.17h-7.11Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<text x="149.9" y="135" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.85">5</text>
+<path d="M159.56 122h7.11v2h-7.11Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M159.56 108.49h7.11v12.51h-7.11Z" fill="rgb(18,28,26)" fill-opacity="0.62"/>
+<path d="M169.67 122h7.11v2h-7.11Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<text x="170.12" y="135" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.85">7</text>
+<path d="M179.78 122h7.11v2h-7.11Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M189.89 122h7.11v2h-7.11Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<text x="190.34" y="135" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.85">9</text>
+<text x="151" y="151" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.85">harmonics</text>
+<text x="12" y="151" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.85">match +0.0 dB</text></g>
+<text x="231" y="19.96" font-weight="700" font-size="11" text-anchor="start" fill="rgba(18,28,26,1)">Drive</text>
+<text x="229" y="137.6" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Curve</text>
+<text x="291" y="19.96" font-weight="700" font-size="11" text-anchor="start" fill="rgba(18,28,26,1)">Shape</text>
+<text x="401" y="19.96" font-weight="700" font-size="11" text-anchor="start" fill="rgba(18,28,26,1)">Out</text>
+<text x="251" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Drive</text><path d="M244.28,56.72A9.5 9.5 0 1 1 257.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M244.28,56.72A9.5 9.5 0 0 1 246.25,41.77" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M251 50L246.25 41.77" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="251" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">14.0 dB</text>
+<rect x="228.5" y="142.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="232" y="153.6" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">Tape</text><path d="M264 148h6l-3 4z" fill="rgba(18,28,26,1)"/>
+<text x="251" y="87" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Bias</text><path d="M244.28,109.72A9.5 9.5 0 1 1 257.72,109.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M244.28,109.72A9.5 9.5 0 0 1 241.62,101.51" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M251 103L241.62 101.51" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="251" y="124" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">20 %</text>
+<text x="311" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Focus</text><path d="M304.28,56.72A9.5 9.5 0 1 1 317.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M311 50L311.00 40.50" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="311" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">0 %</text>
+<text x="361" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Tone</text><path d="M354.28,56.72A9.5 9.5 0 1 1 367.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M361 50L361.00 40.50" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="361" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">0 %</text>
+<text x="311" y="87" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Punch</text><path d="M304.28,109.72A9.5 9.5 0 1 1 317.72,109.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M304.28,109.72A9.5 9.5 0 0 1 304.83,95.78" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M311 103L304.83 95.78" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="311" y="124" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">35 %</text>
+<text x="421" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Output</text><path d="M414.28,56.72A9.5 9.5 0 1 1 427.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M421 50L427.72 43.28" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="421" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">0.0 dB</text>
+<text x="421" y="87" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Mix</text><path d="M414.28,109.72A9.5 9.5 0 1 1 427.72,109.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M414.28,109.72A9.5 9.5 0 1 1 427.72,109.72" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M421 103L427.72 109.72" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="421" y="124" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">100 %</text></g>
+<text x="0" y="183" font-size="9" fill="#4A5753">Ember M: layout preview, not a Max screenshot. Fonts and knobs are approximate.</text>
+</svg>

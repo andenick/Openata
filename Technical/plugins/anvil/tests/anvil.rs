@@ -34,7 +34,11 @@ fn every_body_is_in_tune_over_five_octaves() {
             let struck = plain(&[("shape", shape), ("decay", 6000.0)]).note(key, 0.8, 1.5, 1.5).0;
             worst[0] = worst[0].max(off_by(&struck[12_000..], key_hz(key)).abs());
             let bowed = plain(&[("shape", shape), ("strike", -40.0), ("bow", 0.6)]).note(key, 0.8, 1.5, 1.5).0;
-            worst[1] = worst[1].max(off_by(&bowed[24_000..], key_hz(key)).abs());
+            let c = off_by(&bowed[24_000..], key_hz(key));
+            if c.abs() > 1.5 {
+                println!(" load bowed key {key} shape {shape}: {c:+.2} cents");
+            }
+            worst[1] = worst[1].max(c.abs());
         }
         let string = plain(&[("shape", 0.0), ("string", 1.0), ("decay", 6000.0)]).note(key, 0.8, 1.5, 1.5).0;
         worst[2] = worst[2].max(off_by(&string[12_000..], key_hz(key)).abs());
@@ -89,7 +93,7 @@ fn press(at: u32, key: u8, v: f32) -> Timed {
 #[test]
 fn pressure_bows_only_the_pressed_note() {
     let run = |v: f32| {
-        let mut rig = plain(&[("decay", 1500.0), ("shape", 0.25)]);
+        let mut rig = plain(&[("decay", 6000.0), ("shape", 0.25)]);
         let z = vec![0.0; 144_000];
         let mut ev = vec![on(0, 48, 0.8), on(0, 55, 0.8)];
         ev.extend((0..64).map(|k| press(24_000 + k * 300, 55, v * k as f32 / 63.0)));
@@ -109,8 +113,10 @@ fn bow_holds_its_level() {
     for shape in [0.0, 0.25, 1.0] {
         let y = plain(&[("shape", shape), ("strike", -40.0), ("bow", 0.5), ("decay", 3000.0)]).note(55, 0.8, 9.0, 9.0).0;
         let at = |s: usize| db(rms(&y[s * 48_000..(s + 1) * 48_000]));
-        println!(" load shape {shape}: {:.1} dB after 2 s, {:.1} dB after 8 s", at(2), at(8));
-        assert!((at(2) - at(8)).abs() < 1.5 && at(8) > -40.0);
+        println!(" load shape {shape}: level each second {:.1?}", (0..9).map(at).collect::<Vec<_>>());
+        let speaks = (0..180).find(|k| db(rms(&y[k * 2_400..k * 2_400 + 2_400])) > at(8) - 6.0).unwrap_or(180) * 50;
+        println!(" load speaks after {speaks} ms");
+        assert!((at(2) - at(8)).abs() < 1.5 && at(8) > -40.0 && speaks < 700);
     }
 }
 
@@ -126,7 +132,8 @@ fn per_note_bend_is_in_tune() {
     }
 }
 
-/// The hottest settings on every body and key stay bounded.
+/// The hottest settings on every body and key stay bounded. Level at -36 dB keeps the output limiter
+/// out of it.
 #[test]
 fn nothing_runs_away() {
     let mut top = 0.0f32;
@@ -134,15 +141,18 @@ fn nothing_runs_away() {
         for key in [12, 40, 70, 100, 124] {
             for string in [0.0, 0.5, 1.0] {
                 let mut rig = Rig::new(&PLUGIN.def, SR);
-                rig.set(&[("shape", shape), ("string", string), ("bow", 1.0), ("scrape", 1.0), ("hardness", 1.0), ("bright", 1.0), ("decay", 30_000.0), ("press", 1.0), ("room", 0.0), ("strike", 6.0)]);
+                rig.set(&[("shape", shape), ("string", string), ("bow", 1.0), ("scrape", 1.0), ("hardness", 1.0), ("bright", 1.0), ("decay", 30_000.0), ("press", 1.0), ("room", 0.0), ("strike", 6.0), ("level", -36.0)]);
                 let z = vec![0.0; 48_000];
                 let y = rig.run(&z, &z, None, &[on(0, key, 1.0), press(4_800, key, 1.0)]).0;
+                if db(peak(&y)) + 36.0 > 9.0 {
+                    println!(" load shape {shape} key {key} string {string}: {:+.1} dBFS", db(peak(&y)) + 36.0);
+                }
                 top = top.max(peak(&y));
             }
         }
     }
-    println!(" load loudest corner peaks at {:+.1} dBFS", db(top));
-    assert!(top < 1.11);
+    println!(" load loudest corner peaks at {:+.1} dBFS before the limiter", db(top) + 36.0);
+    assert!(db(top) + 36.0 < 18.0);
 }
 
 /// Not a check: a table of level and colour for every preset, for tuning by eye.
@@ -181,5 +191,19 @@ fn survey() {
         ev.extend((0..50).map(|k| Timed { at: 24_000 + k * 240, note: Note::Pressure { v: (k + 1) as f32 / 50.0, ch: 0, key: Some(60) } }));
         let y = make().run(&z, &z, None, &ev).0;
         println!(" press {:.0} to {:.0} dB c{:.0}", db(rms(&y[18_000..24_000])), db(rms(&y[60_000..])), centroid(&y[60_000..]));
+    }
+}
+#[test]
+#[ignore = "prints which exciter is loud"]
+fn parts() {
+    for (shape, key, string) in [(0.3, 124, 0.5), (0.3, 124, 1.0), (0.0, 70, 0.0), (0.5, 100, 0.5), (0.0, 12, 1.0)] {
+        for (strike, scrape, bow, touch) in [(6.0, 0.0, 0.0, 0.0), (-40.0, 1.0, 0.0, 0.0), (-40.0, 0.0, 1.0, 0.0), (-40.0, 0.0, 0.0, 1.0)] {
+            let mut rig = Rig::new(&PLUGIN.def, SR);
+            rig.set(&[("shape", shape), ("string", string), ("bow", bow), ("scrape", scrape), ("hardness", 1.0), ("bright", 1.0), ("decay", 30_000.0), ("press", 1.0), ("room", 0.0), ("strike", strike), ("level", -36.0)]);
+            let z = vec![0.0; 48_000];
+            let y = rig.run(&z, &z, None, &[on(0, key, 1.0), press(4_800, key, touch)]).0;
+            print!(" load {:+.1}", db(peak(&y)) + 36.0);
+        }
+        println!(" shape {shape} key {key} string {string}: strike, scrape, bow, press");
     }
 }

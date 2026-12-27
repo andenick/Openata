@@ -33,8 +33,24 @@ impl Audio {
         self
     }
     pub fn truncate(&mut self, samples: usize) {
-        self.l.truncate(samples);
-        self.r.truncate(samples);
+        if samples < self.len() {
+            self.l.truncate(samples);
+            self.r.truncate(samples);
+            self.fade(false, true);
+        }
+    }
+    /// 10 ms at either end. Sound cut off in mid-note has a click there, which in a quiet treble
+    /// measures up to 30 dB louder than the sound itself.
+    pub fn fade(&mut self, start: bool, end: bool) {
+        let n = ((0.01 * self.sr) as usize).min(self.len() / 2);
+        let last = self.len().saturating_sub(1);
+        for i in 0..n {
+            let g = 0.5 - 0.5 * (std::f32::consts::PI * i as f32 / n as f32).cos();
+            for x in [&mut self.l, &mut self.r] {
+                x[i] *= if start { g } else { 1.0 };
+                x[last - i] *= if end { g } else { 1.0 };
+            }
+        }
     }
     pub fn report(&self) -> ct_analysis::Report {
         ct_analysis::analyse(&self.l, &self.r, self.sr)
@@ -206,6 +222,10 @@ pub fn source(name: &str, secs: f32, sr: f32, bpm: f32) -> Option<Audio> {
         Audio { l, r, sr }
     };
     let sine = |phase: f32| (TAU * phase.fract()).sin();
+    let faded = |mut a: Audio| {
+        a.fade(false, true);
+        a
+    };
     let mut a = match name {
         "impulse" => {
             let mut a = Audio::silence(secs, sr);
@@ -214,13 +234,13 @@ pub fn source(name: &str, secs: f32, sr: f32, bpm: f32) -> Option<Audio> {
             }
             return Some(a);
         }
-        "sine_1k" => return Some(make(&mut |t, _| [0.25 * sine(1000.0 * t); 2])),
+        "sine_1k" => return Some(faded(make(&mut |t, _| [0.25 * sine(1000.0 * t); 2]))),
         "sweep" => {
             let k = 1000f32.ln();
-            return Some(make(&mut |t, _| {
+            return Some(faded(make(&mut |t, _| {
                 let x = t / secs;
                 [0.5 * (TAU as f64 * 20.0 * secs as f64 / k as f64 * ((k * x) as f64).exp_m1()).sin() as f32; 2]
-            }));
+            })));
         }
         "pink" => {
             // Paul Kellet's filter, one state per channel.
@@ -279,7 +299,7 @@ pub fn source(name: &str, secs: f32, sr: f32, bpm: f32) -> Option<Audio> {
     };
     let g = 0.5 / a.peak().max(1e-9);
     a.l.iter_mut().chain(&mut a.r).for_each(|x| *x *= g);
-    Some(a)
+    Some(faded(a))
 }
 
 /// Which input suits a plugin when nobody chose one.
@@ -289,5 +309,37 @@ pub fn default_source(def: &PluginDef) -> &'static str {
         (Kind::Effect, Family::Tone) => "pink",
         (Kind::Effect, _) => "chord",
         _ => "notes",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A bass line has almost no treble. Starting to record in mid-note must not add any.
+    #[test]
+    fn where_a_recording_starts_does_not_change_its_tone() {
+        let line = source("bass_loop", 8.0, 48_000.0, 120.0).unwrap();
+        let treble = |start: usize, fade: bool| {
+            let mut a = line.clone().skip(start);
+            a.truncate(4 * 48_000);
+            a.fade(fade, false);
+            a.report().bands[7].db.unwrap()
+        };
+        let whole = treble(0, false);
+        assert!(treble(6000, false) > whole + 20.0, "the problem");
+        for start in [6000, 7000, 9000, 11_900] {
+            assert!((treble(start, true) - whole).abs() < 1.0, "from sample {start}: {} dB, not {whole}", treble(start, true));
+        }
+    }
+
+    #[test]
+    fn notes_read_as_written() {
+        let n = parse_notes("C3@0:1 F#1@0.5:0.25:127, Bb-1@1:1", 60.0, 1000.0).unwrap();
+        let on: Vec<(u32, u8)> = n.iter().filter_map(|t| if let Note::On { key, .. } = t.note { Some((t.at, key)) } else { None }).collect();
+        assert_eq!(on, [(0, 60), (500, 42), (1000, 22)]);
+        for bad in ["", "C3", "C3@0", "C3@-1:1", "C3@0:0", "C3@0:1:0", "H3@0:1", "C9@0:1", "C3@0:1:2:3", "C3@NaN:1", "G#8@0:1"] {
+            assert_eq!(parse_notes(bad, 120.0, 48_000.0).err().map(|e| e.code), Some("bad_notes".into()), "{bad}");
+        }
     }
 }

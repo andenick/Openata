@@ -10,7 +10,7 @@ function draw(w, h) {
   } else { bar(a, y, 14, 4, 0.35); bar(b - 14, y, 14, 4, 0.35); }
   label("Live", 12, y + 32, 11); label(s[2] ? fit(s[2], 120, 11) : "Agent", w - 12, y + 32, 11, 1);
   if (trouble) lines(trouble, w);
-  else if (level && V.last) { label(fit(V.last[1], w - 24, 11), 12, 117, 11); label(fit(V.last[2], w - 24, 10), 12, 132, 10); label(V.last[0] + (V.last[3] ? ". Undo takes it back." : ". Cannot be undone, only stopped."), 12, 147, 10); }
+  else if (level && V.last) { label(fit(V.last[1], w - 24, 11), 12, 117, 11); label(fit(V.last[2], w - 24, 10), 12, 132, 10); label(V.last[0] + (V.last[3] ? ". Undo takes it back." : ". This cannot be undone."), 12, 147, 10); }
   else lines(level === 0 ? "Turn Access to Read to let an agent look at this Set." : level === 1 ? "Agents can look, not change anything." : "Agents can change this Set. Undo works as always.", w);
 }
 function cable(a, b, y, sag, alpha) { var p = [], i, t; for (i = 0; i <= 16; i++) { t = i / 8 - 1; p.push([a + (t + 1) / 2 * (b - a), y + sag * (1 - t * t)]); } path(p, 1.5, alpha); }

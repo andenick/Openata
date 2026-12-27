@@ -64,6 +64,16 @@ fn landmarks_agree_with_google() {
             "{name:<20} {side} (Google: {label}, sure {:.2})  mean error {:.1} % of the palm, worst {:.1} %  open {:.2} pinch {:.2} tilt {:.2} near {:.2}",
             h.right, 100.0 * mean, 100.0 * errors.iter().cloned().fold(0.0, f32::max), v[2].unwrap(), v[3].unwrap(), v[4].unwrap(), v[5].unwrap()
         );
+        // Following the same picture must stay on the hand and settle.
+        let first = h.centre();
+        let mut at = vec![];
+        for _ in 0..12 {
+            t.step(&n, &f).unwrap();
+            at.push(t.right().or(t.left()).expect("lost while following").centre());
+        }
+        let far = |a: [f32; 2], b: [f32; 2]| (a[0] - b[0]).hypot(a[1] - b[1]) / palm;
+        println!("{:20} followed 12 times: {:.1} % of the palm away, last step {:.2} %", "", 100.0 * far(first, at[11]), 100.0 * far(at[10], at[11]));
+        assert!(far(first, at[11]) < 0.15 && far(at[10], at[11]) < 0.02);
         assert_eq!(side, label, "{name}");
         assert!(mean < 0.12, "{name}: {mean}");
     }

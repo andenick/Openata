@@ -17,6 +17,8 @@ pub struct Job {
     pub bpm: f32,
     /// Where the input came from, in words.
     pub from: String,
+    /// The length was chosen, not given by a file, so the end needs a fade.
+    pub cut: bool,
 }
 
 /// A preset, or the defaults, with changes on top.
@@ -50,6 +52,7 @@ pub fn prepare(a: Ask) -> Result<Job, Error> {
     if !(20.0..=999.0).contains(&a.bpm) {
         return Err(Error::new("out_of_range", "bpm must be 20 to 999."));
     }
+    let cut = a.audio.is_none();
     let sr = a.audio.as_ref().map_or(a.sample_rate, |(_, x)| x.sr);
     let plays = def.kind != Kind::Effect;
     if plays && (a.audio.is_some() || a.source.is_some_and(|s| s != "notes")) {
@@ -87,13 +90,14 @@ pub fn prepare(a: Ask) -> Result<Job, Error> {
             })?
         }
     };
-    Ok(Job { def, norms, input, notes, bpm: a.bpm, from: from.join(" and ") })
+    Ok(Job { def, norms, input, notes, bpm: a.bpm, from: from.join(" and "), cut })
 }
 
 impl Job {
     /// The rendered sound, or `None` for a plugin that sends notes, and everything measured.
     pub fn run(&self, detailed: bool) -> (Option<Audio>, Value) {
-        let done = offline::render(self.def, &self.norms, &self.input, &self.notes, self.bpm, &|| true).expect("nothing asks to stop");
+        let mut done = offline::render(self.def, &self.norms, &self.input, &self.notes, self.bpm, &|| true).expect("nothing asks to stop");
+        done.audio.fade(false, self.cut);
         let mut v = json!({ "plugin": self.def.slug, "heard_on": self.from, "seconds": view::tidy(done.audio.len() as f32 / done.audio.sr),
             "settings": self.changed() });
         if let Some(m) = view::rendered_meters(self.def, &done.meters) {

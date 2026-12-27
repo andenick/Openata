@@ -12,10 +12,10 @@ A free, open-source suite of effects, instruments and MIDI tools for Ableton Liv
 | Effects | All 40 built, with their own tests. A performance review is under way |
 | Instruments | Thud finished. 28 being built, some may not compile |
 | Presets | Essentials in every finished plugin; larger grouped collections are drafts being measured |
-| Kits: presets of several plugins that belong together | First 28 written, being measured |
+| Kits: presets of several plugins that belong together | 28 written, see [KITS.md](Technical/docs/KITS.md). 10 balanced; 18 wait for instruments |
 | Common Tone Camera: hands as controllers | Being built. Never tried with a real camera |
-| Max for Live | Being built and simulated outside Max |
-| Agent access | Being built |
+| Max for Live | 41 devices built and tested in our own simulator, never opened in Max. 4 more being built |
+| Agent access | Server, `common-tone` program and guide work in tests; not connected to the plugins yet |
 | macOS, Windows, Audio Units | Build workflow written, never run |
 
 ## Where things are
