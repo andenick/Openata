@@ -214,7 +214,7 @@ Paths from `Technical/`. All lines read again on 28 December, the last time at 0
 | 7 | A finger picture in every instrument window: one dot per finger, how hard, where, how far. And the last 20 messages behind it | M |
 | 8 | The help line. If pressure comes, but never anything on channels 2 to 16: **"Left-right and up-down do not arrive. Right-click this device's title bar and choose Enable MPE Mode."** | S |
 | 9 | Wheel in the thirteen, new words (italics above) in every engine | S each |
-| 10 | Max: same words, same order as here; first eight knobs of the light devices as in `tools.json` (Synth Lite starts with Cutoff, Synth with Wave) | S |
+| 10 | Match the Max gesture names and menu order to this table. The Lite instruments now follow the first eight knobs in `tools.json` where the controls correspond. Check the effects next | S |
 | 11 | The strip: one function per voice and 32 samples, before the voices are added ([synth_chords.md](briefs/synth_chords.md), section 2) | M |
 | 12 | "In key" chords bent along the scale | S |
 

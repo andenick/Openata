@@ -4,7 +4,7 @@ A free, open-source suite of effects, instruments and MIDI tools for Ableton Liv
 
 **Status: early and unfinished. Nothing here has been opened in Ableton Live, Max or on a Push yet, and nobody has listened to the sounds.**
 
-The files still carry the working name "Common Tone". Next, the 70 plugins become fewer, bigger tools with plain names such as Synth, Drive and Reverb: see [REBUILD.md](Technical/docs/REBUILD.md). Sets saved with today's version will not open in that one.
+The files still carry the working name "Common Tone". Next, the 70 plugins become 54 tools with plain names such as Synth, Drive and Reverb: see [REBUILD.md](Technical/docs/REBUILD.md). Sets saved with today's version will not open in that one.
 
 | Part | State |
 |---|---|
@@ -16,9 +16,15 @@ The files still carry the working name "Common Tone". Next, the 70 plugins becom
 | Kits: presets of several plugins that belong together | 28, see [KITS.md](Technical/docs/KITS.md) |
 | Installers and Common Tone Loader, a window that checks the setup and puts sounds into Live's library | Built. Installing and removing works on Linux. The Windows setup ran only under Wine, the macOS package never ran. See [INSTALL.md](Technical/docs/INSTALL.md) and [LOADER.md](Technical/docs/LOADER.md) |
 | Common Tone Camera: hands as controllers | Built. Follows two hands in photographs and drawn test pictures. Never tried with a real camera |
-| Max for Live | 47 devices, tested in our own simulator, among them a drum kit and an electric piano for Push on its own |
+| Max for Live | [48 devices](Technical/docs/ROSTER_M4L.md), including 10 Lite instruments. [Synth Lite](Outputs/max_for_live/Instruments/Synth%20Lite.amxd) has 24 voices and per-note expression. [Checks in Live and on Push](Technical/m4l/LIVE_TEST_CHECKLIST.md) are pending |
 | Agent access | The `common-tone` program sets controls and loads presets in running plugins, tested on Linux: [AGENTS_GUIDE.md](Technical/docs/AGENTS_GUIDE.md) |
 | macOS, Windows, Audio Units on GitHub's computers | Workflow written, never run |
+
+## Openata Studio
+
+Open [Openata Studio.html](Outputs/Openata%20Studio.html) in a desktop browser for a searchable preset catalogue and rhythm library. Shape velocity on one pitch or a whole MIDI performance, check a grid for Live 13, and save a copy for any host that imports Standard MIDI Files. The editor runs offline. Only opening a source link requires the web.
+
+See [what to build next](Technical/docs/STUDIO_PLAN.md) and [the per-plugin backlog](Technical/docs/MIGRATION_BACKLOG.md). Regenerate the offline page with `python3 Technical/tools/studio/build.py`.
 
 ## Where things are
 

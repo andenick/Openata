@@ -2,7 +2,7 @@
 
 Written on 28 December 2026, revised after two critics (section 13), revised again after the owner's answers and a design round with three designers, and a third time after two more critics, a composer and an engineer ([DESIGN_ROUND.md](DESIGN_ROUND.md)). The machine-readable half is [tools.json](tools.json): every old plugin, every Max device, its new place, and the host controls of every tool in their final order. Where the two disagree, `tools.json` counts.
 
-Marks: **[counted]** by script or grep, **[read]** in the code but not run, **[measured]** rendered or timed by a team here, **[estimate]** worked out, **[unknown]** nobody has tried it. Nothing in this plan has been built, and nobody has listened to anything.
+Marks: **[counted]** by script or grep, **[read]** in the code but not run, **[measured]** rendered or timed by a team here, **[estimate]** worked out, **[unknown]** nobody has tried it. The 54 native tools are planned. The [Max roster](ROSTER_M4L.md) includes the ten Lite instruments from section 6.2. Listening and hardware checks are still pending.
 
 "Report 1" to "report 5" are the studies behind the first plan: machinery, instruments, tone and dynamics, space and motion, Max devices and names. They are in [evidence/rebuild](evidence/rebuild/README.md), with the two critics' reports and the script that checks `tools.json`. "Report 30" to "report 36" are the studies behind the design round, in `Inputs/research`.
 
@@ -14,6 +14,10 @@ Marks: **[counted]** by script or grep, **[read]** in the code but not run, **[m
 | [briefs/fm_synth.md](briefs/fm_synth.md), [briefs/fm_bass_drums.md](briefs/fm_bass_drums.md) | The two FM tools |
 | [briefs/synth_chords.md](briefs/synth_chords.md) | Voices, chords, load |
 | [briefs/multi_effect.md](briefs/multi_effect.md) | **Multi FX** and the chain Racks |
+
+## Development checkpoint
+
+The recovered work from `unfinished-work` at `0396214` includes Synth Lite and shared expression changes. All 48 Max devices now build. The [implementation sequence](STUDIO_PLAN.md) connects the [native backlog](MIGRATION_BACKLOG.md), [first session in Live](LIVE_DAY.md) and [playback faults](KNOWN_FAULTS.md). Run those checks before migrating the native tools.
 
 ## 1. The plan in short
 
@@ -337,7 +341,7 @@ The tools are no longer merged so far, so the light devices need not be merged e
 
 | New name (each "Openata …") | From |
 |---|---|
-| Synth Lite | `synth_lite`, new: 16 voices, chords, every finger bends its own note |
+| Synth Lite | `synth_lite`, new: 24 voices, chords, every finger bends its own note |
 | Bass Synth Lite; Phase Synth Lite | Nettle M; Bend M |
 | Drone Synth Lite; Wind & Rain Lite | Hollow M; Weather M |
 | Electric Piano Lite; String Machine Lite; Bells & Mallets Lite | Tine M; Hearth M; Anvil M |
@@ -346,7 +350,7 @@ The tools are no longer merged so far, so the light devices need not be merged e
 | Delay Lite; Frequency Shifter Lite; Phaser Lite; Volume Shaper Lite | Ebb; Skew M; Spiral M; Steps M |
 | Reverb Lite; Ducker Lite; Transient Shaper Lite; Resonator Lite; Granular FX Lite | Clearing M; Pump M; Snap M; Sympathy M; Cloud M |
 
-- Where a Lite device has a control of the full tool, it stands on the same knob of page 1. That is a change of order in the field `macros`, not of sound. Synth Lite follows the first plan today (Cutoff on knob 1) and needs Wave there.
+- Where a Lite device has a control of the full tool, it stands on the same knob of page 1. The ten instrument banks now follow this rule. Synth Lite starts with Wave 1. The builder tests check their first eight knobs against `tools.json` and verify that each parameter appears exactly once across the banks.
 - Nine Lite instruments already use the shared finger module of the Max team (`m4l/builder/play.py`). Its names and chord list are the pattern for the plugins.
 - A set moved from the computer to the Push loses its plugins. One help page says so: "Before you unplug: freeze these tracks".
 
@@ -602,7 +606,7 @@ The probe for them exists since 28 December: `Technical/checks/live-probe`, five
 | 2 | Shall FM Synth be a tool of its own? | Yes, if its knobs differ; two are fine; "think a little bit more openly" | **FM Synth** for chords and **FM Bass & Drums** for one hard sound: five of eight knobs differ. The same rule applied to all gave 54 tools |
 | 3 | May Groovebox be called Step Synth? | "Whatever you think is more appropriate" | Step Synth |
 | 4 | One hour with Live and the Push? | Yes, on 29 December | Wave 0 |
-| 5 | Shall Synth Lite wait until it can play chords? | "A synth should definitely have chords" | Built: 16 voices, 17 chords and the last held one. All other synths follow |
+| 5 | Shall Synth Lite wait until it can play chords? | "A synth should definitely have chords" | Synth Lite now has 24 voices, 17 chord shapes and Last Held |
 | 6 | "Openata Drive Lite" or "Drive Lite (Openata)"? | Decided after the test on the Push | Open until then |
 
 **New points to look at. Nothing waits for them; without an answer the plan stands.**

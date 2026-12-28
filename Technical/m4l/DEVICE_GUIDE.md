@@ -11,7 +11,7 @@ python3 build.py ebb             only one
 python3 build.py ebb --test      also run its tests, the shared tests and the builder tests
 ```
 
-Used with Python 3.13 and Node 22, no packages. Chrome or Chromium is optional; it makes `previews/all.png`. `--out DIR` builds and tests in a folder of its own. A device that does not build is reported and does not keep the others from being tested.
+Used with Python 3.13 and Node 22, no packages. Chrome or Chromium can make the optional `previews/all.png`. Use `--no-png` for repeatable builds across different browsers and fonts. It still writes every SVG. `--out DIR` builds and tests in a folder of its own. A device that does not build is reported and does not keep the others from being tested.
 
 A device is a folder:
 
@@ -33,7 +33,7 @@ Copy the closest reference device and change it:
 | An audio effect | `devices/ebb` |
 | A MIDI Generator | `devices/spokes` |
 | A MIDI Transformation | `devices/pocket` |
-| An instrument | `devices/tine_m` with voices and fingers, or the small test fixture `tests/fixtures/fingers`, which uses all of it. Without fingers: `devices/bend_m`, `tests/fixtures/reed` |
+| An instrument | `devices/tine_m` with voices and fingers, or the small test fixture `tests/fixtures/fingers`, which uses all of it. For a minimal instrument without fingers, see `tests/fixtures/reed` |
 | A MIDI effect | `devices/onekey`, with a clock `devices/patternarp`, or the test fixture `tests/fixtures/mirror` |
 
 ## The definition
@@ -209,7 +209,7 @@ The builder declares `bend` and the goals. Smooth them in the voice: `smooth(ben
 |---|---|
 | `menus` | Sources that get a menu (Off, Pitch, the goals) and a depth. The others stay as you set them. All but `lift` by default |
 | `curves` | Sources that also get a curve: x to the power of 4^(curve/100). `press` and `slide` by default |
-| `chord` | Adds Chord (18 chords and Last Held), Spread and Strum. Every added note follows the finger of its key and ends with it. Live keeps the last held chord in the Set |
+| `chord` | Adds Chord (Off, 17 chord shapes and Last Held), Spread and Strum. Every added note follows the finger of its key and ends with it. Live keeps the last held chord in the Set |
 | `mode` | `"poly"`, `"mono"`, `"legato"`, or a tuple for a menu. Mono strikes at each new key, Legato only when no other key is down. Letting go moves the pitch back without a new strike |
 | `priority` | One voice: `"last"`, `"low"` or `"high"` |
 | `pitch`, `raw` | Another name for `bend`; and sources that go to the voice as they are, `{"push": "press"}`, when the voice itself decides what they do (Tine) |
@@ -224,7 +224,7 @@ Rules that are built in:
 - **Several notes on one channel**, as some chord layouts send them, all follow what comes on that channel. Two fingers on one pitch are two notes.
 - **Bend range** is 48 semitones for a finger and 2 for the strip, until an MPE setting (RPN 6) or a range (RPN 0) says otherwise.
 - **Order**: what a finger says before its note counts from the first sample; what follows counts at once.
-- **Strum**: let go early and the rest is not played. With the pedal down it is.
+- **Strum** cancels pending notes on early release unless the sustain pedal is down. All notes count slide from the original landing point. Under sustain, the remaining notes keep the bend and slide at release even when a new finger takes over the channel.
 - Switching the device off, deleting it, and "all notes off" end every note and forget every finger and pedal.
 - A preset does not touch Chord, Spread and Strum.
 
@@ -326,7 +326,7 @@ Compare again with `python3 -I check/compare.py <folder of real devices>`. Real 
 | Instruments: parameters reach all voices through `target 0, param x $1` | Medium. If it fails, dials act on one voice only |
 | MIDI effects trust the middle outlet of `live.thisdevice` to say 1 when the device is on. Max's reference says so, and Ableton's own devices use it like that | **High: if it says 0 while the device is on, all MIDI effects are silent.** First line of the checklist |
 | Instruments: silent voices are stopped with `mute 1` to `thispoly~`. Max documents it; that a stopped voice still takes new parameter values is assumed, so controls wake it first | Medium. A voice might not wake up |
-| Instruments: signals shared by all voices enter through `in~ 2` and higher (Hearth M) | Low to medium. Documented, in no real device we have |
+| Instruments: signals shared by all voices enter through `in~ 2` and higher (String Machine Lite and Synth Lite) | Low to medium. Documented, in no real device we have |
 | Instruments with `play`: one voice is reached with `target n`, then the message. Documented for `poly~`; the script alone sends there | Medium. If it fails, gestures reach the wrong note |
 | Instruments with `play`: Live sends MPE to a device whose patch says `is_mpe`: 1. A public lab saw it with Push 3, through `midiin`, in Note mode; in Session mode the pads send none | Low. If not, everything comes on channel 1 and only pressure per key stays apart |
 | Instruments with `play`: notes run in the MIDI thread (`immediate`). Whether `v8.codebox` obeys is not confirmed | Medium. Timing may be less exact; the notes are the same |

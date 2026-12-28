@@ -17,6 +17,10 @@ First written on 28 December 2026 from research reports 08 to 22 for the famous 
 
 Marks on facts from outside: [read] the source itself was opened, [snippet] only a search result was seen, [memory] not checked. "08 §4.2" means report 08 in `Inputs/research`, section 4.2; those sections hold the links. Real product names appear here for study only (rule in section 9.4). **In brackets behind a tool stands the plugin of today**: Synth (vesper).
 
+## Current work
+
+Use [the development plan](STUDIO_PLAN.md) for the recovered Max build, Live 13 constraints, cross-host MIDI editor and next tests. The team assignments and dates below describe the earlier plans.
+
 ## 1. The aim, in six sentences
 
 1. A musician who misses a famous instrument should find ours under a plain name, playable from Push pads, and know honestly how near it comes.
@@ -472,7 +476,7 @@ Every wave ends with `ct-evaluate` over what it touched, each result compared wi
 | Ask Ableton to list our instruments as touch-ready (MPE) | planned, owner | Until then players switch it on by hand or load a Rack |
 | Preset names in the host's own menu | reserve | One report says Live shows only "Default" (14 §3.4) |
 
-**Push 3 without a computer** runs our Max devices only. The owner plays both ways. Drum Kit Lite, Electric Piano Lite and Synth Lite (16 voices, chords) are built and never opened in Max. From the catalogue work come the hand for Strummer (wave 9) and, if the tool is liked, Press FX Lite.
+**Push 3 without a computer** runs our Max devices only. The owner plays both ways. Drum Kit Lite, Electric Piano Lite and Synth Lite (24 voices, chords) are built and never opened in Max. From the catalogue work come the hand for Strummer (wave 9) and, if the tool is liked, Press FX Lite.
 
 **Wording.** Say "for Live 12; the Live 13 beta is untested". Live 13 is expected in early 2027 [snippet, 15].
 

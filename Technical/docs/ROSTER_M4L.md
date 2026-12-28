@@ -1,12 +1,12 @@
 # Max for Live roster
 
-47 devices: 8 transformations and 7 generators for Live's clip view, 11 MIDI effects, 11 audio effects, 9 instruments and Bridge.
+The 48 devices include 8 transformations and 7 generators for Live's clip view, 11 MIDI effects, 11 audio effects, 10 instruments and Bridge.
 
 **All of them build, pass the validator and pass their tests in our own simulator. None has been opened in Max, in Live or on a Push.** What a person must check is in `../m4l/LIVE_TEST_CHECKLIST.md`, riskiest first.
 
 "N n" is row n of section 7 in `Inputs/research/03_instruments_and_midi.md`, "E n" row n of section 5 in `02_effects.md`, "I n" row n of section 6 in `03`. Devices marked **Push** use only gen~, JavaScript and objects that come with Max, and have all controls in the parameter banks, so they are meant to work on Push 3 standalone. That is a design goal, not a result. MIDI Tools run in Live 12's clip view and not on Push standalone (01).
 
-Devices ending in `_m` are smaller relatives of a plugin and carry its name with an M ("Clearing M"). Three MIDI effects have a name that differs from the slug: patternarp is Rungs, echoes is Ripple, strum is Rake.
+All instruments use their Lite names. The source folders retain their original slugs. Most audio effects still use the working names ending in M, such as Clearing M. Three MIDI effects have a name that differs from the slug: patternarp is Rungs, echoes is Ripple, strum is Rake.
 
 ## MIDI Tools (Live 12 clip view)
 
@@ -66,15 +66,18 @@ Lens needs a computer: the camera program does not run on Push standalone. Wheth
 
 | Slug | Name | Kind | Brief | One line |
 |---|---|---|---|---|
-| hearth_m | Hearth M | instrument | I1 | String machine with a three-phase ensemble |
-| nettle_m | Nettle M | instrument | I2 | Acid bass |
+| synth_lite | Synth Lite | instrument | new | Analogue synth with 24 voices, 17 chord shapes, Last Held and per-note expression |
+| hearth_m | String Machine Lite | instrument | I1 | String machine with a three-phase ensemble |
+| nettle_m | Bass Synth Lite | instrument | I2 | Acid bass |
 | tine_m | Electric Piano Lite | instrument | I19 | Electric piano: struck tine or reed with a movable pickup, pressure and slide per note |
 | rudiment_m | Drum Kit Lite | instrument | new | Drum kit of eleven drums, or one drum for a pad of a Drum Rack |
-| thud_m | Thud M | instrument | new | Kick and 808 |
-| anvil_m | Anvil M | instrument | I4 | Struck strings and bars |
-| hollow_m | Hollow M | instrument | I6 | Drone |
-| bend_m | Bend M | instrument | I13 | Phase distortion |
-| weather_m | Weather M | instrument | I8 | Weather textures |
+| thud_m | Kick Lite | instrument | new | Kick and sliding bass |
+| anvil_m | Bells & Mallets Lite | instrument | I4 | Struck strings and bars |
+| hollow_m | Drone Synth Lite | instrument | I6 | Drone |
+| bend_m | Phase Synth Lite | instrument | I13 | Phase distortion |
+| weather_m | Wind & Rain Lite | instrument | I8 | Weather textures |
+
+The first Push bank follows [the rebuild plan](REBUILD.md#62-the-light-devices-21-one-for-each-we-have) wherever a control has a counterpart. Drum Kit Lite starts with Kit because it lacks the full tool’s pad editor. String Machine Lite combines the three registers on one knob. The [device index](../../Outputs/max_for_live/index.json) lists every bank.
 
 ## Utility
 

@@ -58,7 +58,7 @@ The faults found while 850 presets were being written are fixed, and tests in th
 | Windows of our plugins | Files dragged from the desktop or from Live are refused. The window library (`baseview`) delivers them on all three systems, but `egui-baseview` 0.9.0 throws them away in `EguiWindow::on_event` and answers "no", and its constructor is private, so our shell cannot step in between. Needs about 25 lines inside that crate: fill `hovered_files` and `dropped_files` and answer `AcceptDrop(Copy)`. The probe (`checks/live-probe/src/drop.rs`) goes around it on Windows only, with 120 lines of system calls. Sampler will need this (read) |
 | Copies in step | Graft, Lantern, Places, Cloudbank, Ceiling, Chorale and Twin do uneven work besides their Fourier transforms, so eight copies in one set can still have busy blocks together: 14 to 72 % of a block of 64 (measured) |
 | Touch | The same key held on two MIDI channels: the later channel's pressure and slide win for both notes (read) |
-| Max for Live devices | Light colours only: they do not follow Live's dark theme (builder/theme.py) |
+| Max for Live devices | Theme changes pass the simulator tests. Check `max.getcolor("live_surface_bg")` in Live. The controls keep their saved light colours if it returns no usable colour |
 
 ## Uneven or surprising
 

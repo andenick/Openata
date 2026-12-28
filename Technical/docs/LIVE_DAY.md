@@ -102,7 +102,7 @@ These are the plugins as they open, without a factory sound. A verdict on one so
 | 9 | First `common-tone-loader install all`: our sounds as Racks with MPE on. P: `R hand vesper --beats 16`; H plays one long note: still, bend, press, slide. P: `R hand-all` (6 minutes) | Every instrument bends | |
 | 10 | Four Max devices on a track, rename one | Which name does Push show? | |
 
-**Push on its own.** It plays Max devices, not plugins. Before step 13, H sends a Set with Ebb, Bend M and Rungs to Push. Then, without the cable: does each load and sound the same; hold eight notes on Hearth M, Bend M and Weather M and read the processor load, playing and silent; One Key, Deja and Rungs with a scale set; are Spokes and Pocket there at all? The first four devices to look at are in part 2 of `Technical/m4l/LIVE_TEST_CHECKLIST.md`: they could lose data.
+**Push on its own.** It plays Max devices, not plugins. Before step 13, H sends a Set with Ebb, Phase Synth Lite and Rungs to Push. Then, without the cable: does each load and sound the same; hold eight notes on String Machine Lite, Phase Synth Lite and Wind & Rain Lite and read the processor load, playing and silent; One Key, Deja and Rungs with a scale set; are Spokes and Pocket there at all? The first four devices to look at are in part 2 of `Technical/m4l/LIVE_TEST_CHECKLIST.md`: they could lose data.
 
 ## Results
 
