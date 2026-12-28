@@ -3,13 +3,10 @@
 // Digital Model of the Roland TR-808 Bass Drum Circuit", DAFx-14), not their circuit equations. The clipper is tanh with
 // first-order antiderivative antialiasing (Parker, Zavalishin, Le Bivic, "Reducing the Aliasing of Nonlinear Waveshaping
 // Using Continuous-Time Convolution", DAFx-16). Tanh is odd and every hit ends, so no DC blocker is needed to bend the bass.
+//
+// The finger on the sounding key: bend in semitones, glow (rings longer or shorter), push_in (Drive), air (Tone), shake (trembles: vibrato and tremolo).
+// With Slide on, a key that is let go while others are down hands the note back: then pitch changes without a strike, and the note glides there.
 
-// Pitch above rest at t from 0 to 1 of the sweep: 1 falling to exactly 0.
-fall(t, c) {
-	k = 0.05 + 9 * c;
-	rest = exp(-k);
-	return (exp(-k * min(t, 1)) - rest) / (1 - rest);
-}
 // tanh, averaged over the step from the last sample to this one: (F(x) - F(x1)) / (x - x1) with F = log(cosh).
 logcosh(x) {
 	a = abs(x);
@@ -18,6 +15,29 @@ logcosh(x) {
 clipper(x, fx, x1, f1) {
 	d = x - x1;
 	return abs(d) > 0.00001 ? (fx - f1) / d : tanh(0.5 * (x + x1));
+}
+// Glide with a shared coefficient. Starts at its target.
+ease(x, a) {
+	History y(0);
+	History live(0);
+	y = live ? y + a * (x - y) : x;
+	live = 1;
+	return y;
+}
+// The same for a finger, but a note that strikes takes it at once. One that slides goes on gliding.
+finger(x, a, jump) {
+	History y(0);
+	y = jump || abs(x - y) < 0.000001 ? x : y + a * (x - y);
+	return y;
+}
+// All peaks stay below -1 dBFS. Below that nothing changes, to the last bit. The gain follows the highest peak of the last 30 ms and lets go slowly.
+ceiling(x) {
+	History top(0);
+	History rest(0);
+	a = abs(x);
+	rest = a >= top ? 0 : rest + 1;
+	top = a >= top ? a : rest > 0.03 * samplerate ? top * (1 - 5 / samplerate) : top;
+	return x * (top > 0.89 ? 0.89 / top : 1);
 }
 // Two samples at twice the rate become one: a pair of allpass chains, 6 coefficients, 75 dB down above 22 kHz at 48 kHz
 // (Valenzuela and Constantinides, "Digital Signal Processing Schemes for Efficient Interpolation and Decimation", 1983).
@@ -33,66 +53,188 @@ half(older, newer) {
 	q = allpass(allpass(allpass(older, 0.235677024895), 0.634402037785), 0.932599892113);
 	return 0.5 * (p + q);
 }
+// First-order low-pass. a is 1 - exp(-2 pi hz / samplerate).
+onepole(x, a) {
+	History y(0);
+	y = y + a * (x - y);
+	return y;
+}
 // Semitones above Tune for a key. Fixed, Any C, C1, C3.
 offset(key, how) {
 	return how == 1 ? key % 12 : how == 2 ? key - 36 : how == 3 ? key - 60 : 0;
 }
 // @params
+// How hard the last blow was: logic.js says it again, because a key that goes down and up within one signal vector leaves a velocity of 0 here.
+Param knock(0, min=0, max=127);
+History brief(0);
 History ms(1000000000);
 History phase(0);
 History goal(0);
 History now(0);
+History alone(0);
 History heard(0);
 History gated(0);
 History last(0);
 History ghost(0);
 History open(1);
+History was(0);
+History spare(0);
+History wobble(0);
 History s1(0);
 History f1(0);
+History v1(0);
+History v2(0);
+// Coefficients: of the glides, and of what depends on controls alone.
+History count(0);
+History k4(0);
+History k10(0);
+History k20(0);
+History k_damp(0);
+History k_ghost(0);
+History k_glide(0);
+History snap_was(0);
+History warp(0);
+History semis_was(0);
+History ratio(1);
+History force_was(-1);
+History g(0.001);
+History even(1);
+History corner_was(0);
+History k_tone(0);
+History loud_was(1000);
+History volume(0);
 
 dt = 1000 / samplerate;
+if (k20 == 0) {
+	k4 = 1 - exp(-1000 / (4 * samplerate));
+	k10 = 1 - exp(-1000 / (10 * samplerate));
+	k20 = 1 - exp(-1000 / (20 * samplerate));
+	k_damp = exp(-dt / 6);
+	k_ghost = exp(-dt);
+}
 // A strike while the last key is still down can slide. The same key always hits again.
 struck = change(strike) != 0;
 wish = offset(pitch, keys);
 legato = bind && gated && wish != goal;
 hit = struck && !legato;
-gated = velocity > 0;
-goal = struck ? wish : goal;
-now = hit ? goal : now + (goal - now) * (1 - exp(-3 * dt / glide));
+// Such a note counts as held for 10 ms.
+brief = struck ? (velocity == 0) * 0.01 * samplerate : max(brief - 1, 0);
+gated = velocity > 0 || brief > 0;
+blow = velocity > 0 ? velocity : knock;
+if (struck || count == 0) {
+	k_glide = 1 - exp(-3 * dt / glide);
+}
+count = count >= 31 ? 0 : count + 1;
+// With Slide on, a pitch that comes without a strike counts after 2 ms, so that one that is only a moment ahead of its strike does no harm.
+alone = struck || wish == goal ? 0 : alone + dt;
+goal = struck || (bind && gated && alone > 2) ? wish : goal;
+now = hit ? goal : now + (goal - now) * k_glide;
+gone = ms;
 ms = hit ? 0 : ms + dt;
-heard = hit ? 1 - touch * 0.01 * (1 - velocity / 127) : heard;
-open = hit ? 1 : damp && velocity == 0 ? open * exp(-dt / 6) : open;
+heard = hit ? 1 - touch * 0.01 * (1 - blow / 127) : heard;
+open = hit ? 1 : damp && gated == 0 ? open * k_damp : open;
 
-// Body.
-semis = punch * (0.5 + 0.5 * heard) * fall(max(ms - 0.5 * dt, 0) / sweep, curve * 0.01) + now + smooth(bend, 5);
-hz = min(smooth(tune, 20) * exp2(semis / 12), 10000);
+// Pitch above rest at t from 0 to 1 of the sweep: 1 falling to exactly 0.
+t = max(ms - 0.5 * dt, 0) / sweep;
+drop = 0;
+if (t < 1) {
+	k = 0.05 + 9 * (curve * 0.01);
+	rest = exp(-k);
+	drop = (exp(-k * t) - rest) / (1 - rest);
+}
+wobble = fract(wobble + 5.5 / samplerate);
+shaken = finger(shake, k10, hit);
+vibrato = 0;
+tremble = 1;
+if (shaken != 0) {
+	vibrato = 0.6 * shaken * sin(twopi * wobble);
+	tremble = 1 - 0.45 * abs(shaken) * (1 - cos(twopi * wobble));
+}
+semis = punch * (0.5 + 0.5 * heard) * drop + now + finger(bend, k4, hit) + vibrato;
+if (semis != semis_was) {
+	ratio = exp2(semis / 12);
+	semis_was = semis;
+}
+hz = min(ease(tune, k20) * ratio, 10000);
 phase = hit ? 0 : fract(phase + hz / samplerate);
-env = (ms < hold ? 1 : exp(-6.907755 * (ms - hold) / decay)) * open;
+// How far the sound has fallen, 6.907755 for 60 dB. The finger makes that go slower or faster, and a turn of Hold or Decay never makes it jump: spare is what
+// the plain formula would be wrong by, and 0 for a note that is left alone.
+ringing = finger(glow, k10, hit);
+if (ringing != 0 && ms > hold) {
+	spare = spare + 6.907755 * dt / decay * (exp2(-3 * ringing) - 1);
+}
+due = 6.907755 * max(ms - hold, 0) / decay;
+spare = hit ? 0 : spare + was - 6.907755 * max(gone - hold, 0) / decay;
+was = due;
+env = exp(-max(due + spare, 0)) * open;
 body = sin(twopi * phase) * env * min(ms / 0.3, 1);
 
-// Click: a short tone and a noise that is the same for every hit, so that layers add up the same way each time.
-len = 1.2 + 1500 / snap;
-tick = exp(-ms / len) * (ms < 60) * open;
-grain = ms < 60 ? 2 * fract(43758.5453 * (1 + sin(12.9898 * (ms / dt + 1)))) - 1 : 0;
-low, band, high = svf(grain, snap, 1);
-x = heard * (body + click * 0.01 * heard * tick * 0.7 * (0.6 * sin(twopi * snap * ms * 0.001) + band));
+// Click: a short tone and a noise that is the same for every hit, so that layers add up the same way each time. It ends after 60 ms, its filter after 80.
+tick = 0;
+band = 0;
+if (ms < 80) {
+	if (snap != snap_was) {
+		warp = tan(pi * clamp(snap, 5, samplerate * 0.45) / samplerate);
+		snap_was = snap;
+	}
+	tick = exp(-ms / (1.2 + 1500 / snap)) * (ms < 60) * open;
+	grain = ms < 60 ? 2 * fract(43758.5453 * (1 + sin(12.9898 * (ms / dt + 1)))) - 1 : 0;
+	high = (grain - (warp + 1) * v1 - v2) * (1 / (1 + warp * (warp + 1)));
+	band = warp * high + v1;
+	low = warp * band + v2;
+	v1 = warp * high + band;
+	v2 = warp * band + low;
+} else {
+	v1 = 0;
+	v2 = 0;
+}
+x = body;
+if (ms < 80) {
+	x = body + click * 0.01 * heard * tick * 0.7 * (0.6 * sin(twopi * snap * ms * 0.001) + band);
+}
+x = heard * x;
 
 // A hit that cuts off a ringing one leaves its last value, which fades within 3 ms. Without that it would click.
-ghost = (hit ? ghost + last : ghost) * exp(-dt);
+ghost = (hit ? ghost + last : ghost) * k_ghost;
 last = x;
-g = max(dbtoa(smooth(drive, 20)) - 1, 0.001);
+own = ease(drive, k20);
+force = clamp(own + 24 * finger(push_in, k10, hit), 0, 48);
+if (force != force_was) {
+	// The clipper remembers its last input in units of g, so that goes along. From Drive 0 one sample can triple g, which clicked.
+	s1 = s1 / g;
+	g = max(dbtoa(force) - 1, 0.001);
+	s1 = s1 * g;
+	f1 = logcosh(s1);
+	even = 1 / tanh(g);
+	force_was = force;
+}
 // The clipper runs at twice the rate, on the line between this sample and the last.
 s = (x + ghost) * g;
 f = logcosh(s);
 m = 0.5 * (s + s1);
 fm = logcosh(m);
+// Clipping a hit that dies away also lifts its tail. Of that a finger on Drive keeps only a part, or it would be a volume control. The hit itself stays.
+part = even;
+if (force != own) {
+	bare = max(dbtoa(own) - 1, 0.001);
+	size = max(env * heard, 0.001);
+	part = even * pow(tanh(size * bare) * tanh(g) / (tanh(bare) * tanh(size * g)), 0.6);
+}
 // Scaled before the halfband, whose memory would otherwise jump when Drive is turned.
-n = 1 / tanh(g);
-y = half(n * clipper(m, fm, s1, f1), n * clipper(s, f, m, fm));
+y = half(part * clipper(m, fm, s1, f1), part * clipper(s, f, m, fm));
 s1 = s;
 f1 = f;
-corner = smooth(tone, 20);
-y = lowpass(lowpass(y, corner), corner);
-out1 = y * 0.28 * dbtoa(smooth(level, 20));
+corner = ease(tone, k20) * exp2(4 * finger(air, k10, hit));
+if (corner != corner_was) {
+	k_tone = 1 - exp(-twopi * clamp(corner, 0, samplerate * 0.49) / samplerate);
+	corner_was = corner;
+}
+loud = ease(level, k20);
+if (loud != loud_was) {
+	volume = dbtoa(loud);
+	loud_was = loud;
+}
+y = onepole(onepole(y, k_tone), k_tone);
+out1 = ceiling(y * 0.28 * volume * tremble);
 out2 = out1;
 out3 = max(env, tick) * heard;

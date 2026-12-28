@@ -1,0 +1,13 @@
+// All notes together, and a ceiling: below -1 dBFS they pass unchanged, to the last bit. The gain follows the highest peak of the last 30 ms
+// and then lets go slowly, so that however many keys are held, nothing leaves above it.
+History top(0);
+History rest(0);
+
+l = clamp(fixnan(in1), -64, 64);
+r = clamp(fixnan(in2), -64, 64);
+high = max(abs(l), abs(r));
+rest = high >= top ? 0 : rest + 1;
+top = high >= top ? high : rest > 0.03 * samplerate ? top * (1 - 5 / samplerate) : top;
+g = top > 0.89 ? 0.89 / top : 1;
+out1 = l * g;
+out2 = r * g;

@@ -149,6 +149,12 @@ test('pedal, repeated keys and more notes than voices: nothing hangs, the bass s
   const s = ready(); s.cc(64, 127); for (const k of TEN) s.down(k).up(k); s.cc(123, 0); s.run(2); assert.equal(s.playing, 0, 'all notes off')
   const o = ready(); o.down(60); o.run(0.1); o.power(0); o.run(2); assert.equal(o.playing, 0, 'switched off'); o.power(1); o.down(62); o.run(0.1); assert.equal(o.playing, 1)
 })
+test('one key plays a chord, a strum follows, and the finger on the key moves every note of it and no other', () => {
+  const d = ready({ chord: 4 }), told = () => d.poly.voices.filter(v => v.dsp.told.velocity).map(v => [v.dsp.told.pitch, v.dsp.told.push ?? 0]).sort((a, b) => a[0] - b[0])
+  d.down(48, 90, 1); d.down(60, 90, 2); d.press(127, 2); assert.deepEqual(told(), [[48, 0], [52, 0], [55, 0], [60, 1], [64, 1], [67, 1]]); d.up(60, 2); d.up(48, 1); assert.deepEqual(told(), [])
+  d.set('strum', 100); d.down(48); d.run(0.05); assert.equal(told().length, 1); d.run(0.2); assert.equal(told().length, 3); d.up(48); d.run(1); assert.equal(d.playing, 0)
+  d.set('songs', 2); assert.equal(d.params.chord.value, 4, 'a preset leaves the chord to the player')
+})
 test('bad input: broken bytes, notes at the ends of the keyboard, NaN and floods of notes leave a clean, silent instrument', () => {
   const d = ready(); for (const b of [NaN, undefined, -5, 300, 'x', 0xf8, 0xfe, 60, 60, 0xf0, 1, 2, 0xf7, 3, 0xc0, 5, 0x90]) d.send(b); d.run(0.1); assert.equal(d.playing, 0); assert.deepEqual(d.errors(), [])
   for (const k of [0, 1, 126, 127]) { d.down(k, 127); const y = d.run(0.1); assert.ok(M.finite(...y) && top(y) < 0.98, `key ${k}`); d.up(k) }
@@ -204,7 +210,7 @@ test('a saved Set opens as it was: stored menus do not call their preset again, 
 })
 test('same sound at 44.1, 48 and 96 kHz; every control is heard; Velocity at 0 makes all blows alike', () => {
   for (const type of [0, 1]) { const l = [44100, 48000, 96000].map(sr => { const d = new Rig('tine_m', { sr }); d.set('type', type); d.run(0.7); d.down(48, 110); return M.db(M.rms(d.run(0.5)[0])) }); near(l[0], l[1], 0.3); near(l[2], l[1], 0.3) }
-  const base = { chorus: 30, tremolo: 60, slide_to: 1 }, y = p => { const d = ready({ ...base, ...p }); d.press(90); d.cc(74, 90); d.down(52, 90); const a = d.run(0.35); d.up(52); const b = d.run(0.15); return M.concat(a[0], b[0], a[1], b[1]) }, ref = y({}), quiet = []
+  const base = { chorus: 30, tremolo: 60, slide_to: 1, chord: 4 }, y = p => { const d = ready({ ...base, ...p }); d.press(90); d.cc(74, 90); d.down(52, 90); const a = d.run(0.35); d.up(52); const b = d.run(0.15); return M.concat(a[0], b[0], a[1], b[1]) }, ref = y({}), quiet = []
   for (const [id, c] of Object.entries(new Rig().params)) { if (menus.includes(id)) continue; const v = c.spec, hi = v.parameter_enum ? v.parameter_enum.length - 1 : v.parameter_mmax, lo = v.parameter_mmin ?? 0, now = base[id] ?? c.value, other = Math.abs(hi - now) > Math.abs(now - lo) ? hi : lo, z = y({ [id]: other }), dB = M.db(M.peak(z.map((x, i) => x - ref[i])) / M.peak(ref)); if (dB < -30) quiet.push(`${id} ${dB.toFixed(0)}`) }
   assert.deepEqual(quiet, []); const a = key({ ...plain, touch: 0 }).on(60, 10).run(0.1), b = key({ ...plain, touch: 0 }).on(60, 127).run(0.1); assert.deepEqual(a, b)
 })

@@ -11,7 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from builder import Device, Float, Group, Toggle, container, load, slugs, theme  # noqa: E402
+from builder import Device, Float, Group, Play, Toggle, container, load, slugs, theme  # noqa: E402
 from builder.device import DEVICES  # noqa: E402
 from check import validate  # noqa: E402
 
@@ -76,6 +76,46 @@ class Definitions(unittest.TestCase):
         self.assertEqual((p.long, p.info), ("Cut Hz", "Where the filter turns. Range 20 to 2000 Hz, default 100 Hz."))
 
 
+class Playing(unittest.TestCase):
+    """What Play and the fields around it refuse, and what reaches the voice."""
+
+    def tiny(self, play, voice="out1 = sin(twopi * phasor(mtof(pitch + bend))) * (velocity > 0) * (1 + glow);\nout2 = out1;\nout3 = velocity;\n", **k):
+        d = small(type="instrument", dsp="d.genexpr", play=play, **{"params": [Float("cut", "Cut", "Where the filter turns.", 20, 2000, 100, "Hz"), *play.params()], "groups": [Group("One", ["cut"]), *play.groups()], "macros": [p.id for p in play.params()][:7] + ["cut"], **k})
+        (d.folder / "d.genexpr").write_text(voice + "out3 = out3 + cut * 0;\n")
+        return d
+
+    def test_mistakes_are_named(self):
+        for change, words in [(dict(press=("glow", 50)), "no goal 'glow'"), (dict(menus=("thumb",)), "unknown source 'thumb'"), (dict(goals={"a": "Much too long"}), "6 characters"), (dict(shared=("a",)), "in shared"), (dict(mode="solo"), "unknown mode"), (dict(priority="first"), "unknown priority"), (dict(raw={"push": "thumb"}), "unknown source")]:
+            self.assertRaisesRegex(ValueError, words, Play, **change)
+        glow = Play(goals={"glow": "Glow"}, press=("glow", 50))
+        self.assertRaisesRegex(ValueError, "missing: press_to", self.tiny, glow, params=[Float("cut", "Cut", "Where the filter turns.", 20, 2000, 100, "Hz")], groups=[Group("One", ["cut"])], macros=["cut"])
+        self.assertRaisesRegex(ValueError, "no GenExpr file reads", lambda: self.tiny(Play(goals={"gleam": "Glow"})).build())
+        self.assertRaisesRegex(ValueError, "need play", small, bus="b.genexpr")
+
+    def test_the_voice_gets_what_play_sends(self):
+        d = self.tiny(Play(goals={"glow": "Glow"}, press=("glow", 50), chord=True))
+        code = d.genexpr()
+        self.assertIn("Param glow(0, min=-1, max=1);", code)
+        self.assertIn("Param bend(0, min=-96, max=96);", code)
+        doc = d.build()[0]["patcher"]
+        self.assertEqual(doc["is_mpe"], 1)
+        script = next(b["box"] for b in doc["boxes"] if b["box"].get("varname") == "script")
+        self.assertEqual(script["saved_object_attributes"]["parameter_enable"], 1)        # Live keeps the last held chord
+        self.assertIn('"to":[2,0,1,1,0,0]', script["code"])
+
+
+class Colours(unittest.TestCase):
+    def test_every_colour_of_every_control_follows_the_theme(self):
+        """A control whose colour stays light in a dark Live would be missed by eye until somebody opens it there."""
+        for slug, folder in (("spokes", DEVICES), ("tine_m", DEVICES), ("bridge", DEVICES), ("fingers", FIX)):
+            boxes = [b["box"] for b in load(slug, folder).build()[0]["patcher"]["boxes"]]
+            for b in boxes:
+                if b.get("presentation") and b["maxclass"] not in ("v8ui", "jsui"):
+                    kept = {k for k in b if k.endswith("color")} - set(theme.follows(b)) - ({"bgcolor"} if b["maxclass"] == "panel" else set())
+                    self.assertFalse(kept, f"{slug}: {b['maxclass']} keeps {kept}")
+                    self.assertLessEqual(set(theme.follows(b).values()), set(theme.ROLES))
+
+
 class Validator(unittest.TestCase):
     """Every kind of damage must be found, or the validator proves nothing."""
 
@@ -120,7 +160,7 @@ class Paths(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             names = [e["slug"] for e in json.loads((Path(tmp) / "index.json").read_text())["devices"]]
             self.assertEqual(names, slugs(FIX))
-            r = subprocess.run(["node", "--test", FIX / "fixtures.test.mjs"], env=dict(os.environ, CT_M4L_OUT=tmp), capture_output=True, text=True)
+            r = subprocess.run(["node", "--test", FIX / "fixtures.test.mjs", FIX / "voices.test.mjs", HERE.parent / "js_harness" / "theme.test.mjs"], env={**os.environ, "CT_M4L_OUT": tmp, "CT_SLUGS": json.dumps([dict(slug=n) for n in names])}, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout[-3000:])
 
 

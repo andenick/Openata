@@ -1,0 +1,176 @@
+// Behind all notes, once: chorus, echo, a small room, output level and a limiter. in1 and in2 are the sum of the notes, left and right.
+// After three seconds of silence almost all of it stops.
+// Chorus: two moving copies, one runs ahead while the other falls behind. Echo: two lines that feed each other, so what is left comes back right.
+// Room: two allpasses into four delay lines that feed each other through a Householder matrix (Jot, 1991), about 1.4 s to 60 dB down.
+// Limiter: turns everything down while the peak is too high; what is too quick for it is rounded off.
+// Straight up to 0.7, then bent so that it never passes 0.98.
+ceiling(x) {
+	a = abs(x);
+	over = a - 0.7;
+	return a < 0.7 ? x : sign(x) * (0.7 + 0.28 * over / (over + 0.28));
+}
+// @params
+Delay ahead(samplerate * 0.03);
+Delay behind(samplerate * 0.03);
+Delay first(samplerate * 2);
+Delay other(samplerate * 2);
+Delay ap1(samplerate * 0.02);
+Delay ap2(samplerate * 0.02);
+Delay l1(samplerate * 0.08);
+Delay l2(samplerate * 0.08);
+Delay l3(samplerate * 0.08);
+Delay l4(samplerate * 0.08);
+History quiet(1000000000), count(0), fresh(1), slow(0);
+History ta(400), dta(0), tb(400), dtb(0), te(9600), dte(0);
+History wet(0), dwet(0), back(0), dback(0), hall(0), dhall(0), vol(1), dvol(0), feed(0), turned(0);
+History dcl(0), dcr(0), xl(0), xr(0), h1(0), h2(0), b1(0), b2(0), f1(0), f2(0), f3(0), f4(0);
+History tall(0), shown(0), kdc(0.999), kup(0.02), kfall(0.9999), kecho(0.3), kbass(0.02), kroom(0.4);
+
+l = fixnan(in1);
+r = fixnan(in2);
+// The echo has pauses of up to two seconds.
+quiet = abs(l) + abs(r) + abs(h1) + abs(h2) > 0.000002 ? 0 : quiet + 1;
+awake = quiet < 3 * samplerate;
+if (awake) {
+	count = count - 1;
+	if (count <= 0) {
+		block = 32;
+		count = block;
+		// Every control glides: 15 ms, in straight lines between control steps.
+		ease = fresh ? 1 : 1 - exp(-block / (0.015 * samplerate));
+		per = ease / block;
+		dwet = (chorus * 0.007 - wet) * per;
+		dback = (echo * 0.01 - back) * per;
+		dhall = (room * 0.01 - hall) * per;
+		dvol = (dbtoa(level) - vol) * per;
+		// Two slow waves, 0.55 and 0.85 Hz. The first moves the sides against each other, the second moves both, so it never sounds like a siren.
+		slow = fract(slow + 0.05 * block / samplerate);
+		x = sin(twopi * 11 * slow);
+		y = sin(twopi * 17 * slow);
+		dta = (mstosamps(7.5 + 1.7 * x + 0.8 * y) - ta) / block;
+		dtb = (mstosamps(7.5 - 1.7 * x + 0.8 * y) - tb) / block;
+		// Note values: 1/16, 1/8T, 1/8, 1/8 dotted, 1/4, 1/4 dotted. What is longer than the memory is halved, if need be twice.
+		x = echo_time < 3 ? (echo_time == 0 ? 0.25 : echo_time == 1 ? 0.333333333333 : 0.5) : echo_time == 3 ? 0.75 : echo_time == 4 ? 1 : 1.5;
+		x = x * 60 / tempo;
+		x = x > 1.9 ? (x > 3.8 ? 0.25 : 0.5) * x : x;
+		dte = (min(x, 1.9) * samplerate - te) * (fresh ? 1 : 1 - exp(-block / (0.05 * samplerate))) / block;
+		feed = 0.2 + 0.0055 * echo;
+		kdc = 1 - twopi * 6 / samplerate;
+		kup = 1 - exp(-1 / (0.0012 * samplerate));
+		kfall = exp(-1 / (0.12 * samplerate));
+		kecho = 1 - exp(-twopi * 3800 / samplerate);
+		kbass = 1 - exp(-twopi * 180 / samplerate);
+		kroom = 1 - exp(-twopi * 4200 / samplerate);
+		shown = shown * exp(-block / (0.12 * samplerate));
+		if (fresh) {
+			fresh = 0;
+			ta = ta + dta * block;
+			tb = tb + dtb * block;
+			te = te + dte * block;
+			dta = 0;
+			dtb = 0;
+			dte = 0;
+		}
+	}
+	wet = wet + dwet;
+	back = back + dback;
+	hall = hall + dhall;
+	vol = vol + dvol;
+	ta = ta + dta;
+	tb = tb + dtb;
+	te = te + dte;
+	dcl = l - xl + kdc * dcl;
+	xl = l;
+	l = dcl;
+	dcr = r - xr + kdc * dcr;
+	xr = r;
+	r = dcr;
+}
+ahead.write(l);
+behind.write(r);
+cl = ahead.read(ta, interp="linear");
+cr = behind.read(tb, interp="linear");
+ea = first.read(te, interp="linear");
+eb = other.read(te, interp="linear");
+a = ap1.read(floor(0.0051 * samplerate), interp="none");
+b = ap2.read(floor(0.0127 * samplerate), interp="none");
+g1 = l1.read(floor(0.0373 * samplerate), interp="none");
+g2 = l2.read(floor(0.0439 * samplerate), interp="none");
+g3 = l3.read(floor(0.0533 * samplerate), interp="none");
+g4 = l4.read(floor(0.0617 * samplerate), interp="none");
+m = 0;
+n = 0;
+w1 = 0;
+w2 = 0;
+w3 = 0;
+w4 = 0;
+v1 = 0;
+v2 = 0;
+if (awake) {
+	x = 1 - 0.43 * wet;
+	l = l * x + cl * wet;
+	r = r * x + cr * wet;
+	// Echo: every round loses treble and bass.
+	h1 = h1 + kecho * (ea - h1);
+	h2 = h2 + kecho * (eb - h2);
+	b1 = b1 + kbass * (h1 - b1);
+	b2 = b2 + kbass * (h2 - b2);
+	x = h1 - b1;
+	y = h2 - b2;
+	v1 = l * back + feed * y;
+	v2 = r * back + feed * x;
+	l = l + x;
+	r = r + y;
+	m = 0.5 * (l + r) + 0.6 * a;
+	x = a - 0.6 * m;
+	n = x + 0.6 * b;
+	x = b - 0.6 * n;
+	f1 = f1 + kroom * (g1 - f1);
+	f2 = f2 + kroom * (g2 - f2);
+	f3 = f3 + kroom * (g3 - f3);
+	f4 = f4 + kroom * (g4 - f4);
+	y = 0.5 * (f1 + f2 + f3 + f4);
+	w1 = 0.832 * (f1 - y) + x;
+	w2 = 0.805 * (f2 - y) + x;
+	w3 = 0.769 * (f3 - y) - x;
+	w4 = 0.738 * (f4 - y) + x;
+	x = (1 - 0.25 * hall) * vol;
+	y = 0.6 * hall * vol;
+	l = l * x + (f1 + f3) * y;
+	r = r * x + (f2 - f4) * y;
+	// Limiter. It starts at 0.7.
+	x = max(abs(l), abs(r));
+	tall = x > tall ? tall + (x - tall) * kup : tall * kfall;
+	x = tall > 0.7 ? 0.7 / tall : 1;
+	l = ceiling(l * x);
+	r = ceiling(r * x);
+	turned = 1 - x;
+	shown = max(shown, abs(l));
+} else {
+	count = 0;
+	fresh = 1;
+	shown = 0;
+	turned = 0;
+	tall = 0;
+	h1 = 0;
+	h2 = 0;
+	f1 = 0;
+	f2 = 0;
+	f3 = 0;
+	f4 = 0;
+	l = 0;
+	r = 0;
+}
+first.write(v1);
+other.write(v2);
+ap1.write(m);
+ap2.write(n);
+l1.write(w1);
+l2.write(w2);
+l3.write(w3);
+l4.write(w4);
+out1 = l;
+out2 = r;
+// For the display, looked at 30 times a second: how loud, and how far the limiter turns down.
+out3 = shown;
+out4 = turned;

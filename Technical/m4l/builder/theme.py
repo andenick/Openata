@@ -1,4 +1,7 @@
-"""The visual identity. Colours are read from Technical/crates/ct-ui/src/theme.rs, so plugins and devices cannot drift apart."""
+"""The visual identity. Colours are read from Technical/crates/ct-ui/src/theme.rs, so plugins and devices cannot drift apart.
+
+A device is saved in light colours. theme.js, a part of every display, then follows the theme that is chosen in Live. One of Ableton's
+own devices sends colours to its controls in the same way (messages such as "textcolor 0.1 0.1 0.1 1."); DEVICE_GUIDE.md has the sources."""
 import re
 from pathlib import Path
 
@@ -36,6 +39,29 @@ def mix(a, b, t):
 def field(family):
     f = FAMILIES[family]
     return dict(field=f, hi=mix(f, "#FFFFFF", _HI), lo=mix(f, INK, _LO))
+
+
+# What follows Live's theme: {object: {attribute: colour of theme.js}}. For a panel and a label it depends on what they were given, see follows().
+# The display is not in the list: ink on the family colour reads the same in every theme.
+_FRAME = {"textcolor": "text", "bordercolor": "line", "focusbordercolor": "text"}
+FOLLOW = {
+    "panel": {"bgfillcolor": "card"}, "live.comment": {"textcolor": "text"},
+    "live.dial": {**_FRAME, "activedialcolor": "text", "activefgdialcolor": "line", "activeneedlecolor": "text"},
+    "live.numbox": {**_FRAME, "activebgcolor": "card", "activeslidercolor": "glow"}, "live.menu": {**_FRAME, "activebgcolor": "card", "hltcolor": "glow", "tricolor": "text"},
+    "live.text": {**_FRAME, "activebgcolor": "card", "activetextcolor": "text", "activebgoncolor": "glow", "activetextoncolor": "text"},
+    "live.tab": {**_FRAME, "activebgcolor": "card", "activebgoncolor": "glow", "textoncolor": "text"},
+}
+ROLES = ("ground", "card", "line", "text", "muted", "glow")
+
+
+def follows(box):
+    """{attribute: role} for one box of the presentation."""
+    roles = dict(FOLLOW.get(box["maxclass"], {}))
+    if box["maxclass"] == "panel" and box["bgcolor"] == rgba(GROUND):
+        roles["bgfillcolor"] = "ground"
+    if box["maxclass"] == "live.comment" and box["textcolor"] == rgba(MUTED):
+        roles["textcolor"] = "muted"
+    return roles
 
 
 def contrast(a, b):

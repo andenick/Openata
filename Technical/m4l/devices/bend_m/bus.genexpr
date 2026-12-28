@@ -1,0 +1,9 @@
+// All notes together. A ceiling: untouched up to 0.7 of full scale (-3.1 dBFS), then bent so that nothing passes 0.98, however many keys and however hard.
+ceiling(x) {
+	a = abs(x);
+	over = a - 0.7;
+	return a < 0.7 ? x : sign(x) * (0.7 + 0.28 * over / (over + 0.28));
+}
+// @params
+out1 = ceiling(fixnan(in1));
+out2 = ceiling(fixnan(in2));

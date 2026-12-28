@@ -1,5 +1,4 @@
-// The whole built device for the tests. The shared simulator (js_harness/patch.mjs) does not know two things this device needs: a message for
-// one voice of poly~ ("target 3"), and a gen~ behind poly~. Both are added here, and a fast way to run one voice and the bus by themselves.
+// The whole built device for the tests, with what each gen~ was told, the sound of the keys before the bus, and a fast way to run one voice alone.
 import { Patch } from '../../js_harness/patch.mjs'
 import { compile, parse } from '../../genexpr/genexpr.mjs'
 import { open, boxes } from '../../js_harness/amxd.mjs'
@@ -7,13 +6,8 @@ import { open, boxes } from '../../js_harness/amxd.mjs'
 export class Rig extends Patch {
   constructor(device = 'tine_m', options = {}) {
     super(device, { ...options, load: false })
-    const n = this.poly, all = n.in; let target = 0
-    n.in = a => {
-      if (a[0] === 'target') { target = a[1]; if (!(target >= 0 && target <= n.voices.length)) throw new Error(`poly~ has no voice ${target}`); if (!target) all(a) }
-      else if (!target) all(a)
-      else { const v = n.voices[target - 1]; v.emit(v.find('in').find(x => x.box.text === 'in 1'), 0, a) }
-    }
-    this.bus = this.find('gen~').find(x => x.box.varname === 'bus')
+    const n = this.poly
+    this.bus = this.behind
     this.looks = 0
     // What each gen~ was last told, for the tests: dsp.told.
     for (const { dsp } of [this.bus, ...n.voices]) { const { set } = dsp; dsp.told = {}; dsp.set = (k, v) => { dsp.told[k] = v; return set(k, v) } }

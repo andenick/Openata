@@ -1,0 +1,2 @@
+// A slow pulse, once for all voices.
+out1 = shake * 0.5 * sin(twopi * phasor(tempo / 60));

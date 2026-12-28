@@ -1,0 +1,4888 @@
+[
+ {
+  "id": "maqsum",
+  "name": "Maqsum",
+  "other_names": [
+   "maqsoum",
+   "maqsuum",
+   "maksum"
+  ],
+  "people_or_place": "Egypt, then the whole Arab East",
+  "countries": [
+   "Egypt",
+   "Lebanon",
+   "Syria"
+  ],
+  "family": "iqa'",
+  "what_it_is": "The most used 4/4 rhythm of Egyptian and Levantine song and of stage belly dance. It is the root of a family: change one stroke and it becomes baladi, saidi or dabke.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 8,
+  "beat_is": 2,
+  "tempo": [
+   70,
+   100,
+   130
+  ],
+  "feel": "Straight eighths, but good players stretch and lean; the grid is only the skeleton.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "darbuka (tabla)",
+    "line": "ox.xo.x.",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "[memory] filled form, as widely taught",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "darbuka (tabla)",
+      "line": "o.x.xgx.o.xgx.xg",
+      "strokes": {
+       "o": "dum",
+       "x": "tak",
+       "g": "ka"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "MaqamWorld: Iqa' Maqsum",
+    "url": "https://www.maqamworld.com/en/iqaa/maqsum.php",
+    "gives": "most used iqa', its place in the repertoire",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "University of Alberta wiki: Percussion pieces",
+    "url": "https://www.artsrn.ualberta.ca/fwa_mediawiki/index.php/Percussion_pieces",
+    "gives": "strokes DT.TD.T.",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Maqsum Rhythm: Dum Tak Pattern & Practice",
+    "url": "https://rythm.organology.net/rhythms/maqsum",
+    "gives": "same strokes",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Wikipedia: Maqsoum",
+    "url": "https://en.wikipedia.org/wiki/Maqsoum",
+    "gives": "same strokes in sixteenths",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Play Darbuka: Maksum",
+    "url": "https://playdarbuka.com/rhythms/maksum/",
+    "gives": "same strokes",
+    "how": "snippet"
+   },
+   {
+    "n": 6,
+    "title": "MaqamWorld: Iqa' Fallahi",
+    "url": "https://www.maqamworld.com/en/iqaa/fallahi.php",
+    "gives": "fallahi: like maqsum, about twice as fast, in 2/4",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Fallahi, the farmers' rhythm of Egypt, has the same strokes in a fast 2/4: set the tempo to about double. The line is the skeleton. Players fill the rests with light ka and tak strokes and change them all the time. Tempo [estimate]."
+ },
+ {
+  "id": "baladi",
+  "name": "Baladi",
+  "other_names": [
+   "beledi",
+   "masmudi saghir",
+   "masmudi sughayyar"
+  ],
+  "people_or_place": "Egypt, town quarters with roots in the country",
+  "countries": [
+   "Egypt"
+  ],
+  "family": "iqa'",
+  "what_it_is": "Maqsum with two dums at the start. Baladi means 'of the country'; it carries urban folk song and the long baladi solos of dancers.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 8,
+  "beat_is": 2,
+  "tempo": [
+   60,
+   90,
+   120
+  ],
+  "feel": "Straight and heavy, it sits back; the two dums carry the weight.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "darbuka (tabla)",
+    "line": "oo.xo.x.",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "one bar in sixteenths, first half filled, from source 4",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "darbuka (tabla)",
+      "line": "o.o.xgx.o...x...",
+      "strokes": {
+       "o": "dum",
+       "x": "tak",
+       "g": "ka"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "[memory] filled form, as widely taught",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "darbuka (tabla)",
+      "line": "o.o.xgx.o.xgx.xg",
+      "strokes": {
+       "o": "dum",
+       "x": "tak",
+       "g": "ka"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "University of Alberta wiki: Percussion pieces",
+    "url": "https://www.artsrn.ualberta.ca/fwa_mediawiki/index.php/Percussion_pieces",
+    "gives": "masmudi saghir DD.TD.T.",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "University of Alberta: Middle Eastern and North African Music Ensemble, Fall 2016",
+    "url": "https://www.artsrn.ualberta.ca/ccewiki/index.php/MENAME_Fall_2016_schedule",
+    "gives": "says that masmudi saghir and baladi are the same",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Language Log: Towards a grammar of rhythm",
+    "url": "https://languagelog.ldc.upenn.edu/nll/?p=52603",
+    "gives": "starts with two dums, otherwise like maqsum",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Masmudi Saghir Rhythm: Dum Tak Pattern & Practice",
+    "url": "https://rythm.organology.net/rhythms/masmudi-saghir",
+    "gives": "D - D - T k T - D - - - T - - -",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Middle Eastern Rhythms FAQ (a drummer's site)",
+    "url": "http://www.khafif.com/rhy/",
+    "gives": "D-D-__T-D-__T-__",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The line is the skeleton. Players fill the rests with light ka and tak strokes and change them all the time. Tempo [estimate]."
+ },
+ {
+  "id": "saidi",
+  "name": "Saidi",
+  "other_names": [
+   "sa'idi",
+   "sayyidi",
+   "saiidi"
+  ],
+  "people_or_place": "Upper Egypt, the Said",
+  "countries": [
+   "Egypt"
+  ],
+  "family": "iqa'",
+  "what_it_is": "Rhythm of Upper Egypt, played for the stick dance tahtib and its stage forms. The two dums stand in the middle of the bar.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 8,
+  "beat_is": 2,
+  "tempo": [
+   80,
+   105,
+   130
+  ],
+  "feel": "Straight, strong and earthy; the pair of dums in the middle pushes.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "darbuka (tabla)",
+    "line": "ox.oo.x.",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "[memory] filled form, as widely taught",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "darbuka (tabla)",
+      "line": "o.x.xgo.o.xgx.xg",
+      "strokes": {
+       "o": "dum",
+       "x": "tak",
+       "g": "ka"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "University of Alberta wiki: Percussion pieces",
+    "url": "https://www.artsrn.ualberta.ca/fwa_mediawiki/index.php/Percussion_pieces",
+    "gives": "strokes DT.DD.T.",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "University of Alberta: Middle Eastern and North African Music Ensemble, Winter 2018",
+    "url": "https://www.artsrn.ualberta.ca/ccewiki/index.php/MENAME_Winter_2018_schedule",
+    "gives": "same strokes, letters D, T and o",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Saidi Rhythm: Dum Tak Pattern & Practice",
+    "url": "https://rythm.organology.net/rhythms/saidi",
+    "gives": "same strokes",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Middle Eastern Rhythms FAQ (a drummer's site)",
+    "url": "http://www.khafif.com/rhy/",
+    "gives": "made from maqsum by doubling the middle dum",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Play Darbuka: Saidi",
+    "url": "https://playdarbuka.com/rhythms/saidi/",
+    "gives": "same strokes",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The line is the skeleton. Players fill the rests with light ka and tak strokes and change them all the time. Tempo [estimate]."
+ },
+ {
+  "id": "nawari",
+  "name": "Nawari",
+  "other_names": [
+   "katakufti",
+   "dabke rhythm"
+  ],
+  "people_or_place": "Lebanon, Syria, Palestine, Jordan; katakufti in Egypt",
+  "countries": [
+   "Lebanon",
+   "Syria",
+   "Palestine",
+   "Jordan",
+   "Egypt"
+  ],
+  "family": "iqa', dance rhythm",
+  "what_it_is": "Maqsum with its first two strokes swapped, so the bar begins with a high tak. A common drive for the line dance dabke.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 8,
+  "beat_is": 2,
+  "tempo": [
+   90,
+   110,
+   135
+  ],
+  "feel": "Straight; the dum on the second eighth makes the bar limp forward.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "darbuka (tabla)",
+    "line": "xo.xo.x.",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Play Darbuka: Dabke",
+    "url": "https://playdarbuka.com/rhythms/dabke/",
+    "gives": "nawari and dabke as T D . T D . T .",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Rhythm library with dum and tak patterns",
+    "url": "https://rythm.organology.net/rhythms",
+    "gives": "katakufti T D - T D - T -",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The two sources use different names for the same strokes. Dabke is a dance with many rhythms, not one pattern. The line is the skeleton. Players fill the rests with light ka and tak strokes and change them all the time. Tempo [estimate]."
+ },
+ {
+  "id": "malfuf",
+  "name": "Malfuf",
+  "other_names": [
+   "laff",
+   "malfoof"
+  ],
+  "people_or_place": "Egypt and the Levant",
+  "countries": [
+   "Egypt",
+   "Lebanon",
+   "Syria",
+   "Iraq"
+  ],
+  "family": "iqa', 3+3+2 family",
+  "what_it_is": "Fast 2/4 in 3+3+2 for entrances of dancers, line dances and pop. The name means 'wrapped' or 'rolled'.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   3,
+   3,
+   2
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   90,
+   120,
+   150
+  ],
+  "feel": "Straight and rolling; three uneven steps over two even beats.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "darbuka (tabla)",
+    "line": "o..x..x.",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "light fills, from source 2",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "darbuka (tabla)",
+      "line": "o.gx.gx.",
+      "strokes": {
+       "o": "dum",
+       "x": "tak",
+       "g": "ka"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "MaqamWorld: Iqa' Malfuf",
+    "url": "https://www.maqamworld.com/en/iqaa/malfuf.php",
+    "gives": "2/4, also called laff, moves into karachi and fox",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Middle Eastern Rhythms FAQ (a drummer's site)",
+    "url": "http://www.khafif.com/rhy/",
+    "gives": "D--T--T-, 3+3+2, with fills",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Rhythm library with dum and tak patterns",
+    "url": "https://rythm.organology.net/rhythms",
+    "gives": "D - - T - - T -",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Middle Eastern and Mediterranean Dance Rhythm Diagrams and Descriptions",
+    "url": "https://babayagamusic.com/Music/oriental-dance-rhythm-diagrams-and-descriptions.htm",
+    "gives": "3+3+2, used for entrances",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Play Darbuka: Malfuf",
+    "url": "https://playdarbuka.com/rhythms/malfuf/",
+    "gives": "same shape",
+    "how": "snippet"
+   },
+   {
+    "n": 6,
+    "title": "Carnegie Hall Musical Explorers: teacher guide 2023-2024 (Iraqi folk)",
+    "url": "https://www.carnegiehall.org/-/media/CarnegieHall/Files/PDFs/Education/Educators/Musical-Explorers/New-York-City/ME-NYC-Teacher-Guide-2023-2024.pdf",
+    "gives": "spoken as dum tak tak in an Iraqi folk lesson",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The grouping counts grid steps, because it cuts across the two beats. Tempo [estimate]."
+ },
+ {
+  "id": "ayyub",
+  "name": "Ayyub",
+  "other_names": [
+   "ayoub",
+   "ayyoub",
+   "zar rhythm"
+  ],
+  "people_or_place": "Egypt, Sudan and the wider region",
+  "countries": [
+   "Egypt",
+   "Sudan"
+  ],
+  "family": "iqa'",
+  "what_it_is": "Short 2/4 cell. Slow and heavy it belongs to the zar healing ceremony and to Sufi zikr; faster it is used by dancers.",
+  "sacred": false,
+  "care": "The pattern is taught openly and used in shows. In a zar or a zikr it serves healing or prayer. Do not label a beat 'zar' or 'trance ritual' for effect, and do not mix it with recordings of ceremonies.",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   55,
+   100,
+   150
+  ],
+  "feel": "Straight; slow versions sway like a walking camel, and the speed often rises over minutes.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "darbuka (tabla)",
+    "line": "o..go.x.",
+    "strokes": {
+     "o": "dum",
+     "x": "tak",
+     "g": "ka"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "plain form, from source 3",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "darbuka (tabla)",
+      "line": "o...o.x.",
+      "strokes": {
+       "o": "dum",
+       "x": "tak"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Wikipedia: Dumbek rhythms",
+    "url": "https://en.wikipedia.org/wiki/Dumbek_rhythms",
+    "gives": "D--kD-T- in 2/4",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Middle Eastern Rhythms FAQ (a drummer's site)",
+    "url": "http://www.khafif.com/rhy/",
+    "gives": "D--kD-T-, slow for the zar trance",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Rhythm library with dum and tak patterns",
+    "url": "https://rythm.organology.net/rhythms",
+    "gives": "plain form D - D T, used in zikr",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Middle Eastern and Mediterranean Dance Rhythm Diagrams and Descriptions",
+    "url": "https://babayagamusic.com/Music/oriental-dance-rhythm-diagrams-and-descriptions.htm",
+    "gives": "slow for the zar",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The line is the skeleton. Players fill the rests with light ka and tak strokes and change them all the time. Tempo [estimate]."
+ },
+ {
+  "id": "karachi",
+  "name": "Karachi",
+  "other_names": [
+   "karatshi",
+   "karatchi"
+  ],
+  "people_or_place": "Egypt and North Africa; the name points to Pakistan",
+  "countries": [
+   "Egypt",
+   "Tunisia",
+   "Algeria"
+  ],
+  "family": "iqa'",
+  "what_it_is": "Fast 2/4 that starts with a high stroke and ends on the dum: ayyub with high and low swapped. Common in pop and film music.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   90,
+   115,
+   140
+  ],
+  "feel": "Straight and light; the only low stroke comes late, on the second beat and a half.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "darbuka (tabla)",
+    "line": "x..gx.o.",
+    "strokes": {
+     "o": "dum",
+     "x": "tak",
+     "g": "ka"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "plain form, from source 2",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "darbuka (tabla)",
+      "line": "x...x.o.",
+      "strokes": {
+       "o": "dum",
+       "x": "tak"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Middle Eastern Rhythms FAQ (a drummer's site)",
+    "url": "http://www.khafif.com/rhy/",
+    "gives": "T--kT-D-, ayyub with dums and teks swapped",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Rhythm library with dum and tak patterns",
+    "url": "https://rythm.organology.net/rhythms",
+    "gives": "plain form T - T D",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "MaqamWorld: Iqa' Karachi",
+    "url": "https://www.maqamworld.com/en/iqaa/karachi.php",
+    "gives": "lists the iqa' and its relaxed character",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Written sources disagree about its origin; one practitioner is quoted as saying that it is not Egyptian. The line is the skeleton. Players fill the rests with light ka and tak strokes and change them all the time. Tempo [estimate]."
+ },
+ {
+  "id": "wahda",
+  "name": "Wahda",
+  "other_names": [
+   "wahda saghira"
+  ],
+  "people_or_place": "Egypt and the Levant",
+  "countries": [
+   "Egypt",
+   "Lebanon",
+   "Syria"
+  ],
+  "family": "iqa'",
+  "what_it_is": "Slow 4/4 with a single dum; the name means 'one'. It leaves room for long sung phrases and is loved in tarab songs.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   4
+  ],
+  "grid": 8,
+  "beat_is": 2,
+  "tempo": [
+   50,
+   75,
+   100
+  ],
+  "feel": "Straight, slow and open; it breathes with the singer.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "darbuka (tabla)",
+    "line": "o..x..x.",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "MaqamWorld: Iqa' Wahda",
+    "url": "https://www.maqamworld.com/en/iqaa/wahda.php",
+    "gives": "one dum, tarab repertoire",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "University of Alberta wiki: Percussion pieces",
+    "url": "https://www.artsrn.ualberta.ca/fwa_mediawiki/index.php/Percussion_pieces",
+    "gives": "one dum, D..t..t.",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Rhythm library with dum and tak patterns",
+    "url": "https://rythm.organology.net/rhythms",
+    "gives": "D - - T - - T -",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Same strokes as malfuf, but slow and in four beats: the tempo and the fills make the difference. The line is the skeleton. Players fill the rests with light ka and tak strokes and change them all the time. Tempo [estimate]."
+ },
+ {
+  "id": "wahda-w-nuss",
+  "name": "Wahda w-nuss",
+  "other_names": [
+   "wahda wa nisf",
+   "wahda kabira (on one teaching site)"
+  ],
+  "people_or_place": "Egypt",
+  "countries": [
+   "Egypt"
+  ],
+  "family": "iqa'",
+  "what_it_is": "Slow maqsum with a delayed first tak, 'one and a half'. Used in long songs and slow improvised dance.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   50,
+   65,
+   90
+  ],
+  "feel": "Straight sixteenths at slow speed; the late tak must not be rushed.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "darbuka (tabla)",
+    "line": "o..x..x.o...x...",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "MaqamWorld: Iqa' Wahda w-Nuss",
+    "url": "https://www.maqamworld.com/en/iqaa/wahda_w_nuss.php",
+    "gives": "syncopated maqsum, first tak half an eighth late",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Wahda Kabira Rhythm: Dum Tak Pattern & Practice",
+    "url": "https://rythm.organology.net/rhythms/wahda-kabira",
+    "gives": "D - - T - - T - D - - - T - - -, there called wahda kabira",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The strokes agree, the names do not: one chart uses 'wahda wa nisf' for the maqsum itself. The line is the skeleton. Players fill the rests with light ka and tak strokes and change them all the time. Tempo [estimate]."
+ },
+ {
+  "id": "masmudi-kabir",
+  "name": "Masmudi kabir",
+  "other_names": [
+   "masmudi",
+   "big masmudi"
+  ],
+  "people_or_place": "Egypt and the Levant; the name recalls the Masmuda Berbers",
+  "countries": [
+   "Egypt",
+   "Lebanon",
+   "Syria"
+  ],
+  "family": "iqa'",
+  "what_it_is": "Eight-beat cycle with two dums at the start, used in muwashshahat, older songs and dance pieces.",
+  "sacred": false,
+  "care": "",
+  "beats": 8,
+  "grouping": [
+   4,
+   4
+  ],
+  "grid": 16,
+  "beat_is": 2,
+  "tempo": [
+   80,
+   110,
+   140
+  ],
+  "feel": "Straight and stately; the empty third beat is the point.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "darbuka (tabla)",
+    "line": "o.o...x.o...x.x.",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "one more tak on beat 3, from source 3",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "darbuka (tabla)",
+      "line": "o.o.x.x.o...x.x.",
+      "strokes": {
+       "o": "dum",
+       "x": "tak"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Middle Eastern Rhythms FAQ (a drummer's site)",
+    "url": "http://www.khafif.com/rhy/",
+    "gives": "D D - T D - T T in 8/4",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "University of Alberta: Durub chart, rev. 2009",
+    "url": "https://sites.ualberta.ca/~michaelf/Theory/Durub%20chart%20rev%202009.pdf",
+    "gives": "dum dum tek, dum tek tek in 8 beats",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "University of Alberta wiki: Percussion pieces",
+    "url": "https://www.artsrn.ualberta.ca/fwa_mediawiki/index.php/Percussion_pieces",
+    "gives": "DDTTD.TT, with one more tak",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "MaqamWorld: Iqa' Masmudi Kabir",
+    "url": "https://www.maqamworld.com/en/iqaa/masmudi_kabir.php",
+    "gives": "8/4 iqa'",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Masmudi Kabir Rhythm: Dum Tak Pattern & Practice",
+    "url": "https://rythm.organology.net/rhythms/masmudi-kabir",
+    "gives": "practice page for the same cycle",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Forms with three dums at the start also exist [memory]. The line is the skeleton. Players fill the rests with light ka and tak strokes and change them all the time. Tempo [estimate]."
+ },
+ {
+  "id": "ciftetelli",
+  "name": "Çiftetelli",
+  "other_names": [
+   "chiftetelli",
+   "tsifteteli",
+   "shiftatalli"
+  ],
+  "people_or_place": "Turkey, Greece and stage belly dance",
+  "countries": [
+   "Turkey",
+   "Greece",
+   "Egypt"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Slow eight-beat dance rhythm for solo dance and instrumental improvisation over a repeated bass.",
+  "sacred": false,
+  "care": "",
+  "beats": 8,
+  "grouping": [
+   4,
+   4
+  ],
+  "grid": 16,
+  "beat_is": 2,
+  "tempo": [
+   90,
+   120,
+   150
+  ],
+  "feel": "Straight, slow and sinuous; the three late dums answer the off-beat taks.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "darbuka (tabla)",
+    "line": "o.xx.xx.o.o.x...",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Chiftetelli Rhythm: Dum Tak Pattern & Practice",
+    "url": "https://rythm.organology.net/rhythms/chiftetelli",
+    "gives": "D - T T - T T - D - D - T - - -",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Middle Eastern Rhythms FAQ (a drummer's site)",
+    "url": "http://www.khafif.com/rhy/",
+    "gives": "8/4, Egyptians play it simpler and may call it wahda kabira",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The second source confirms length and use, not each stroke. The Greek tsifteteli of popular music is often a 4/4 [snippet]. Tempo [estimate] counts quarter notes of the 8/4."
+ },
+ {
+  "id": "zaffa",
+  "name": "Zaffa",
+  "other_names": [
+   "zaffah",
+   "wedding march"
+  ],
+  "people_or_place": "Egypt and the Levant",
+  "countries": [
+   "Egypt",
+   "Lebanon",
+   "Jordan"
+  ],
+  "family": "procession rhythm",
+  "what_it_is": "Rhythm of the wedding procession, with frame drums, tabla and mizmar walking in front of the couple.",
+  "sacred": false,
+  "care": "Family celebration music. Name it as a wedding procession, not as a generic 'oriental march'.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   55,
+   70,
+   90
+  ],
+  "feel": "Straight, walking pace, festive and heavy.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "darbuka or frame drums",
+    "line": "o.xgx.x.o.x.x...",
+    "strokes": {
+     "o": "dum",
+     "x": "tak",
+     "g": "ka"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Zaffa Rhythm: Dum Tak Pattern & Practice",
+    "url": "https://rythm.organology.net/rhythms/zaffa",
+    "gives": "D - T k T - T - D - T - T - - -",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Middle Eastern Rhythms List",
+    "url": "http://www.khafif.com/rhy/rhylist.html",
+    "gives": "names it as a wedding march",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The line is the skeleton. Players fill the rests with light ka and tak strokes and change them all the time. Tempo [estimate]."
+ },
+ {
+  "id": "hacha",
+  "name": "Hacha'",
+  "other_names": [
+   "hacha'a",
+   "haja'"
+  ],
+  "people_or_place": "Iraq",
+  "countries": [
+   "Iraq"
+  ],
+  "family": "iqa', dance rhythm",
+  "what_it_is": "Fast Iraqi rhythm of the hacha' dance, in which long hair is thrown from side to side. Hand drums play loud rolls above it.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 8,
+  "beat_is": 2,
+  "tempo": [
+   100,
+   130,
+   160
+  ],
+  "feel": "Straight and driving; fast rolls lie on top of the skeleton.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "khashaba or darbuka",
+    "line": "o.xxx.xx",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Hacha Rhythm: Dum Tak Pattern & Practice",
+    "url": "https://rythm.organology.net/rhythms/hacha",
+    "gives": "D - T T T - T T in 4/4",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "MaqamWorld: Iqa' Hacha'a",
+    "url": "http://ftp.maqamworld.com/de/iqaa/hachaa.php",
+    "gives": "lists the iqa' by this name; strokes not seen",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "A longer form 'hacha tawil' in 6/4 is given by source 1 as D-TTT-TTT-TT (12 eighths). The rolls that make the sound are not in the line. The instrument name khashaba is [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "khaleeji",
+  "name": "Khaleeji",
+  "other_names": [
+   "khaliji",
+   "khaleegy",
+   "saudi"
+  ],
+  "people_or_place": "Gulf coast and Saudi Arabia",
+  "countries": [
+   "Saudi Arabia",
+   "Kuwait",
+   "Bahrain",
+   "United Arab Emirates",
+   "Qatar"
+  ],
+  "family": "3+3+2 family, dance rhythm",
+  "what_it_is": "The best known Gulf rhythm outside the Gulf: 3+3+2 with two low strokes, for women's and social dance and modern pop.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   3,
+   3,
+   2
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   70,
+   85,
+   110
+  ],
+  "feel": "Between straight and swung in many recordings; slower and heavier than malfuf.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "tabl and frame drums, reduced to one drum",
+    "line": "o..o..x.",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "set against karachi, as source 3 mentions",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "first drum",
+      "line": "o..o..x.",
+      "strokes": {
+       "o": "dum",
+       "x": "tak"
+      },
+      "accents": ""
+     },
+     {
+      "role": "rim",
+      "instrument": "second drum: karachi",
+      "line": "x..gx.o.",
+      "strokes": {
+       "o": "dum",
+       "x": "tak",
+       "g": "ka"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "University of Alberta: Durub chart, rev. 2009",
+    "url": "https://sites.ualberta.ca/~michaelf/Theory/Durub%20chart%20rev%202009.pdf",
+    "gives": "khaligi with the strokes dum dum tek",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Play Darbuka: rhythm library",
+    "url": "https://playdarbuka.com/rhythms/",
+    "gives": "D . . D . . T . in 2/4",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Middle Eastern Rhythms FAQ (a drummer's site)",
+    "url": "http://www.khafif.com/rhy/",
+    "gives": "slower than malfuf, dums on both early strokes, sometimes set against karachi",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Middle Eastern and Mediterranean Dance Rhythm Diagrams and Descriptions",
+    "url": "https://babayagamusic.com/Music/oriental-dance-rhythm-diagrams-and-descriptions.htm",
+    "gives": "strong 3+3+2 beat with many variations",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "In the Gulf several drums and claps interlock; one line is a tourist's version of it. No written ensemble part was found. Tempo [estimate]."
+ },
+ {
+  "id": "samai-thaqil",
+  "name": "Sama'i thaqil",
+  "other_names": [
+   "samai thaqil",
+   "sama'i"
+  ],
+  "people_or_place": "Ottoman and Arab art music",
+  "countries": [
+   "Syria",
+   "Egypt",
+   "Lebanon",
+   "Turkey",
+   "Tunisia"
+  ],
+  "family": "iqa'",
+  "what_it_is": "Ten-beat cycle of the instrumental form sama'i and of many muwashshahat. In the sama'i it carries the first three sections and the refrain.",
+  "sacred": false,
+  "care": "",
+  "beats": 10,
+  "grouping": [
+   3,
+   2,
+   2,
+   3
+  ],
+  "grid": 10,
+  "beat_is": 1,
+  "tempo": [
+   80,
+   115,
+   150
+  ],
+  "feel": "Straight eighths with calm weight; the beat may breathe at the ends of phrases.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "riqq or darbuka",
+    "line": "o..x.oox..",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "embellished, from source 4, two steps per beat",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "riqq or darbuka",
+      "line": "o.ggxgs.ggo.o.s.ggxg",
+      "strokes": {
+       "o": "dum",
+       "x": "tak",
+       "s": "slap",
+       "g": "ka"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "University of Alberta: Durub chart, rev. 2009",
+    "url": "https://sites.ualberta.ca/~michaelf/Theory/Durub%20chart%20rev%202009.pdf",
+    "gives": "dum tek dum dum tek in 10 beats",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "University of Alberta: Middle Eastern and North African Music Ensemble, Fall 2016",
+    "url": "https://www.artsrn.ualberta.ca/ccewiki/index.php/MENAME_Fall_2016_schedule",
+    "gives": "D o o T o D D T o o",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "MaqamWorld: Iqa' Sama'i Thaqil",
+    "url": "https://www.maqamworld.com/en/iqaa/samai_thaqil.php",
+    "gives": "10/8 iqa' of the sama'i form",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Middle Eastern Rhythms FAQ (a drummer's site)",
+    "url": "http://www.khafif.com/rhy/",
+    "gives": "modern form and an embellished form, grouped 3+2+3+2",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Play Darbuka: rhythm library",
+    "url": "https://playdarbuka.com/rhythms/",
+    "gives": "ends ... T . D D T . .",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Grouping is argued: 3+2+3+2 by one source, 5+5 or 3+2+2+3 by others. Same number of beats as the Turkish aksak semâî, but the strokes differ. Tempo [estimate]."
+ },
+ {
+  "id": "samai-darij",
+  "name": "Sama'i darij / Semâî",
+  "other_names": [
+   "darij",
+   "semai",
+   "iqa' sudasi (related)"
+  ],
+  "people_or_place": "Arab and Ottoman art music",
+  "countries": [
+   "Syria",
+   "Egypt",
+   "Turkey",
+   "Lebanon"
+  ],
+  "family": "iqa' and usul",
+  "what_it_is": "Three-beat cycle. The Arab darij carries the light three-beat form of the same name; the Turkish semâî is one of the two basic usuls from which longer ones are built.",
+  "sacred": false,
+  "care": "",
+  "beats": 3,
+  "grouping": [
+   3
+  ],
+  "grid": 6,
+  "beat_is": 2,
+  "tempo": [
+   90,
+   130,
+   180
+  ],
+  "feel": "Straight three, lightly rocking; the second and third beats are lighter.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "riqq, darbuka or kudüm",
+    "line": "o.x.x.",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "two taks on beat 2, from source 3",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "riqq or darbuka",
+      "line": "o.xxx.",
+      "strokes": {
+       "o": "dum",
+       "x": "tak"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "MaqamWorld: Iqa' Sama'i Darij",
+    "url": "https://www.maqamworld.com/en/iqaa/samai_darij.php",
+    "gives": "general 3/4 iqa', used in the darij form",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Play Darbuka: rhythm library",
+    "url": "https://playdarbuka.com/rhythms/",
+    "gives": "dum tek tek on three even beats",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "University of Alberta: Durub chart, rev. 2009",
+    "url": "https://sites.ualberta.ca/~michaelf/Theory/Durub%20chart%20rev%202009.pdf",
+    "gives": "dum, tek-tek, tek",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "TDV Islam Ansiklopedisi: Semai",
+    "url": "https://islamansiklopedisi.org.tr/semai--musiki",
+    "gives": "three beats, one of the two simple usuls",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Tempo [estimate]."
+ },
+ {
+  "id": "nawakht",
+  "name": "Nawakht",
+  "other_names": [
+   "nawakht 7/4"
+  ],
+  "people_or_place": "Syria and Egypt, muwashshah repertoire",
+  "countries": [
+   "Syria",
+   "Egypt"
+  ],
+  "family": "iqa'",
+  "what_it_is": "Seven-beat cycle of the muwashshahat, rather slow.",
+  "sacred": false,
+  "care": "",
+  "beats": 7,
+  "grouping": [
+   3,
+   4
+  ],
+  "grid": 7,
+  "beat_is": 1,
+  "tempo": [
+   70,
+   95,
+   125
+  ],
+  "feel": "Straight and measured.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "riqq",
+    "line": "o.xo.xx",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Play Darbuka: rhythm library",
+    "url": "https://playdarbuka.com/rhythms/",
+    "gives": "D . T D . T T in 7/4",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "University of Alberta: Durub chart, rev. 2009",
+    "url": "https://sites.ualberta.ca/~michaelf/Theory/Durub%20chart%20rev%202009.pdf",
+    "gives": "seven beats; compared there with masmudi kabir",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "MaqamWorld: Arabic Iqa'at",
+    "url": "https://www.maqamworld.com/en/iqaa.php",
+    "gives": "lists the name",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The length is confirmed twice, the strokes once. The grouping 3+4 is read from the strokes [calc]. Tempo [estimate]."
+ },
+ {
+  "id": "khosh-rang",
+  "name": "Darb khosh rank",
+  "other_names": [
+   "khush rang",
+   "khosh rang"
+  ],
+  "people_or_place": "Syria and Egypt, muwashshah repertoire",
+  "countries": [
+   "Syria",
+   "Egypt"
+  ],
+  "family": "iqa'",
+  "what_it_is": "Rare seventeen-beat cycle of the classical muwashshah, a good example of how long cycles are made of cells of three and four.",
+  "sacred": false,
+  "care": "",
+  "beats": 17,
+  "grouping": [
+   3,
+   4,
+   3,
+   4,
+   3
+  ],
+  "grid": 17,
+  "beat_is": 1,
+  "tempo": [
+   80,
+   110,
+   140
+  ],
+  "feel": "Straight; learned by singing the poem over it, not by counting to seventeen.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "riqq",
+    "line": "o.xo.oox.xo.oox.x",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "University of Alberta: score of a muwashshah, darb khush rank",
+    "url": "https://www.artsrn.ualberta.ca/fwa_mediawiki/images/e/e8/Salla_fina_al-lahza_hindiyya.pdf",
+    "gives": "strokes D.TD.DDT.TD.DDT.T in the score of a muwashshah",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "University of Alberta: ensemble assignments and schedule 2012",
+    "url": "https://www.artsrn.ualberta.ca/fwa_mediawiki/index.php/MENAME_assignments_and_class_schedule_2012",
+    "gives": "the same strokes with bar lines after each cell",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Both papers come from one university ensemble, so they count as one source. Tempo [estimate]."
+ },
+ {
+  "id": "yuruk-semai",
+  "name": "Yürük semâî",
+  "other_names": [
+   "yuruk samai",
+   "sama'i saraband (related)"
+  ],
+  "people_or_place": "Ottoman and Arab art music",
+  "countries": [
+   "Turkey",
+   "Syria",
+   "Egypt",
+   "Lebanon"
+  ],
+  "family": "usul and iqa'",
+  "what_it_is": "Flowing six-beat cycle of Turkish song and of the closing parts of suites; Arab musicians took it over under its Turkish name.",
+  "sacred": false,
+  "care": "",
+  "beats": 6,
+  "grouping": [
+   3,
+   3
+  ],
+  "grid": 6,
+  "beat_is": 1,
+  "tempo": [
+   180,
+   260,
+   340
+  ],
+  "feel": "Between three and two: can lean to 3+3 or 2+2+2 inside one song.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kudüm, low drum",
+    "line": "o..o..",
+    "strokes": {
+     "o": "düm"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "kudüm, high drum",
+    "line": ".xx.x.",
+    "strokes": {
+     "x": "tek"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "the same strokes in one line, as spoken and beaten on the knees",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "voice and hands, or bendir, def, darbuka",
+      "line": "oxxox.",
+      "strokes": {
+       "o": "düm",
+       "x": "tek"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Turkish Ministry of Education: instrument module for music schools, unit 1277",
+    "url": "https://tymm.meb.gov.tr/muzik-okullari-bireysel-calgi-egitimi-dersi-kanun-modulu/unite/1277",
+    "gives": "düm tek tek, düm teek, beaten on the knees",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "TDV Islam Ansiklopedisi: Yuruk Semai",
+    "url": "https://islamansiklopedisi.org.tr/yuruk-semai",
+    "gives": "six beats; as 3x2 or 2x3; written 6/8, 6/4, 6/2",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "University of Alberta: Durub chart, rev. 2009",
+    "url": "https://sites.ualberta.ca/~michaelf/Theory/Durub%20chart%20rev%202009.pdf",
+    "gives": "yuruk samai as two groups of 1.5 beats",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Play Darbuka: rhythm library",
+    "url": "https://playdarbuka.com/rhythms/",
+    "gives": "6/8, muwashshah repertoire",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Sengin semâî is a slower six with five strokes [snippet]. Tempo [estimate]."
+ },
+ {
+  "id": "devr-i-hindi",
+  "name": "Devr-i hindî",
+  "other_names": [
+   "dawr hindi",
+   "devri hindi"
+  ],
+  "people_or_place": "Ottoman and Arab art music",
+  "countries": [
+   "Turkey",
+   "Syria",
+   "Egypt"
+  ],
+  "family": "usul and iqa'",
+  "what_it_is": "Seven beats with five strokes: a three-beat semâî and a four-beat sofyan joined. In songs, muwashshahat and folk-like pieces.",
+  "sacred": false,
+  "care": "",
+  "beats": 7,
+  "grouping": [
+   3,
+   2,
+   2
+  ],
+  "grid": 7,
+  "beat_is": 1,
+  "tempo": [
+   140,
+   200,
+   280
+  ],
+  "feel": "Uneven, one long and two short steps; not a march in seven equal beats.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kudüm, low drum",
+    "line": "o..o...",
+    "strokes": {
+     "o": "düm"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "kudüm, high drum",
+    "line": ".xx..x.",
+    "strokes": {
+     "x": "tek"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "the same strokes in one line, as spoken and beaten on the knees",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "voice and hands, or bendir, def, darbuka",
+      "line": "oxxo.x.",
+      "strokes": {
+       "o": "düm",
+       "x": "tek"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "TDV Islam Ansiklopedisi: Devr-i Hindi",
+    "url": "https://islamansiklopedisi.org.tr/devr-i-hindi",
+    "gives": "seven beats, five strokes, semâî plus sofyan, 7/8 and 7/4",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Play Darbuka: rhythm library",
+    "url": "https://playdarbuka.com/rhythms/",
+    "gives": "dawr hindi 3+2+2, three opening strokes, then two short groups",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "MaqamWorld: Iqa' Dawr Hindi",
+    "url": "https://www.maqamworld.com/en/iqaa/dawr_hindi.php",
+    "gives": "7/8 iqa' of the muwashshah",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "University of Alberta: Durub chart, rev. 2009",
+    "url": "https://sites.ualberta.ca/~michaelf/Theory/Durub%20chart%20rev%202009.pdf",
+    "gives": "dawr hindi, 3.5 beats",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One web page gives 4+3, which is the shape of devr-i tûran; the encyclopaedia is followed here. Tempo [estimate]."
+ },
+ {
+  "id": "jurjina",
+  "name": "Curcuna / Jurjina",
+  "other_names": [
+   "jurjuna",
+   "jurjunah",
+   "curcuna"
+  ],
+  "people_or_place": "Turkey, Kurdistan, Iraq, Armenia, Iran",
+  "countries": [
+   "Turkey",
+   "Iraq",
+   "Iran",
+   "Armenia",
+   "Syria"
+  ],
+  "family": "usul and iqa', dance rhythm",
+  "what_it_is": "Fast ten-beat rhythm shared by Kurds, Armenians, Turks and Iraqis, in dances, love songs and Iraqi maqam endings. People speak of a six-eight with a limp.",
+  "sacred": false,
+  "care": "",
+  "beats": 10,
+  "grouping": [
+   3,
+   2,
+   2,
+   3
+  ],
+  "grid": 10,
+  "beat_is": 1,
+  "tempo": [
+   280,
+   380,
+   480
+  ],
+  "feel": "Limping: the outer groups are long, the inner ones short. Players shorten or lengthen the long groups by feel.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "darbuka, dhol or davul, as one line",
+    "line": "o.xx.o.x.x",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": "A..A.A.A.."
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Vikipedi: Usul",
+    "url": "https://tr.wikipedia.org/wiki/Us%C3%BBl",
+    "gives": "note lengths düm 2, te 1, kâ 2, düm 2, tek 2, tek 1",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Play Darbuka: rhythm library",
+    "url": "https://playdarbuka.com/rhythms/",
+    "gives": "3+2+2+3 with two taks before the second dum",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Oud for Guitarists: Jurjunah rhythm",
+    "url": "https://www.oudforguitarists.com/jurjunah-rhythm/",
+    "gives": "3+2+2+3, accents on 1, 4, 6 and 8",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "MaqamWorld: Iqa' Jurjina",
+    "url": "https://www.maqamworld.com/en/iqaa/jurjina.php",
+    "gives": "used in Iraq, Iran, Turkish and Kurdish music",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Region of Murcia, education: Arab music and dance in the classroom, rhythms of the East",
+    "url": "https://www.carm.es/edu/pub/19119_2019/61_contenido.html",
+    "gives": "curcuna is jurjina, 3+2+2+3",
+    "how": "snippet"
+   },
+   {
+    "n": 6,
+    "title": "Folk Dance Federation of California South: rhythms",
+    "url": "https://socalfolkdance.org/resources/rhythms.htm",
+    "gives": "Jurjuna (Armenian) as 3+2+2+3",
+    "how": "snippet"
+   },
+   {
+    "n": 7,
+    "title": "Irregular rhythms (a dance musician's list)",
+    "url": "https://www.paulboizot.co.uk/irregular.htm",
+    "gives": "curcuna in 10/8, Armenia and Turkey",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Some Turkish theorists describe it as 5+5; a journal article calls that a modern idea foreign to the tradition [snippet]. Tempo [estimate]."
+ },
+ {
+  "id": "sofyan",
+  "name": "Sofyan",
+  "other_names": [
+   "sofiyan"
+  ],
+  "people_or_place": "Ottoman and Turkish music",
+  "countries": [
+   "Turkey"
+  ],
+  "family": "usul",
+  "what_it_is": "Four beats with three strokes, the plainest even usul: folk songs, hymns, marches and children's songs. Longer usuls are explained as chains of it.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 4,
+  "beat_is": 1,
+  "tempo": [
+   70,
+   100,
+   140
+  ],
+  "feel": "Straight.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kudüm, low drum",
+    "line": "o...",
+    "strokes": {
+     "o": "düm"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "kudüm, high drum",
+    "line": "..xg",
+    "strokes": {
+     "x": "tek",
+     "g": "te or ke (kâ)"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "the same strokes in one line, as spoken and beaten on the knees",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "voice and hands, or bendir, def, darbuka",
+      "line": "o.xg",
+      "strokes": {
+       "o": "düm",
+       "x": "tek",
+       "g": "te or ke (kâ)"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "TDV Islam Ansiklopedisi: Sofyan",
+    "url": "https://islamansiklopedisi.org.tr/sofyan",
+    "gives": "four beats, a basic building usul",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Vikipedi: Usul",
+    "url": "https://tr.wikipedia.org/wiki/Us%C3%BBl",
+    "gives": "three strokes: düm, te, ke",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "TDV Islam Ansiklopedisi: Darb",
+    "url": "https://islamansiklopedisi.org.tr/darb--musiki",
+    "gives": "how strokes are beaten: düm and te with the right hand, tek and ke with the left",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "TDV Islam Ansiklopedisi: Usul",
+    "url": "https://islamansiklopedisi.org.tr/usul--musiki",
+    "gives": "strong beats are mostly düm, weak ones mostly tek",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Turkish theory names the two light strokes te and ke, not tek and ke. The page on the mehter band prints düm-tek-tek-düm instead [snippet], so march practice may differ. That düm lasts two beats is [memory]; the sources only give three strokes in four beats. Tempo [estimate]."
+ },
+ {
+  "id": "turk-aksagi",
+  "name": "Türk aksağı",
+  "other_names": [
+   "süreyya"
+  ],
+  "people_or_place": "Ottoman and Turkish music",
+  "countries": [
+   "Turkey"
+  ],
+  "family": "usul",
+  "what_it_is": "Five beats with three strokes, 'the Turkish limp', in light songs. The smallest of the limping usuls.",
+  "sacred": false,
+  "care": "",
+  "beats": 5,
+  "grouping": [
+   2,
+   3
+  ],
+  "grid": 5,
+  "beat_is": 1,
+  "tempo": [
+   110,
+   160,
+   220
+  ],
+  "feel": "Short-long; the long group is often a little shorter than three equal beats.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kudüm, low drum",
+    "line": "o....",
+    "strokes": {
+     "o": "düm"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "kudüm, high drum",
+    "line": "..x.x",
+    "strokes": {
+     "x": "tek"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "the same strokes in one line, as spoken and beaten on the knees",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "voice and hands, or bendir, def, darbuka",
+      "line": "o.x.x",
+      "strokes": {
+       "o": "düm",
+       "x": "tek"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "TDV Islam Ansiklopedisi: Turk Aksagi",
+    "url": "https://islamansiklopedisi.org.tr/turk-aksagi",
+    "gives": "five beats, three strokes, 2+3 and seldom 3+2",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Vikipedi: Usul",
+    "url": "https://tr.wikipedia.org/wiki/Us%C3%BBl",
+    "gives": "note lengths düm 2, tek 2, tek 1",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Vikipedi: Aksak ritim",
+    "url": "https://tr.wikipedia.org/wiki/Aksak_ritim",
+    "gives": "counts it as 2+3",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "That the long group shrinks is a general finding for limping metres, not measured for this usul. Tempo [estimate]."
+ },
+ {
+  "id": "devr-i-turan",
+  "name": "Devr-i tûran",
+  "other_names": [
+   "mandıra",
+   "devri turan"
+  ],
+  "people_or_place": "Turkey, folk dance and light art music",
+  "countries": [
+   "Turkey"
+  ],
+  "family": "usul, dance rhythm",
+  "what_it_is": "Quick seven with three strokes, known as mandıra in Thrace. The same short-short-long as the Bulgarian rachenitsa.",
+  "sacred": false,
+  "care": "",
+  "beats": 7,
+  "grouping": [
+   2,
+   2,
+   3
+  ],
+  "grid": 7,
+  "beat_is": 1,
+  "tempo": [
+   280,
+   400,
+   500
+  ],
+  "feel": "Three steps: short, short, long. Felt as three beats, not as seven.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kudüm, low drum",
+    "line": "o......",
+    "strokes": {
+     "o": "düm"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "kudüm, high drum",
+    "line": "..x.x..",
+    "strokes": {
+     "x": "tek"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "the same strokes in one line, as spoken and beaten on the knees",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "voice and hands, or bendir, def, darbuka",
+      "line": "o.x.x..",
+      "strokes": {
+       "o": "düm",
+       "x": "tek"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "TDV Islam Ansiklopedisi: Devr-i Turan",
+    "url": "https://islamansiklopedisi.org.tr/devr-i-turan",
+    "gives": "seven beats, three strokes, 4+3, also called mandıra, played near 7/16",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Vikipedi: Usul",
+    "url": "https://tr.wikipedia.org/wiki/Us%C3%BBl",
+    "gives": "note lengths düm 2, tek 2, tek 3",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Chromatone: Turkish rhythms",
+    "url": "https://chromatone.center/theory/rhythm/system/turkish/",
+    "gives": "X.x.x..",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Tempo [estimate]."
+ },
+ {
+  "id": "duyek",
+  "name": "Düyek",
+  "other_names": [
+   "dü-yek"
+  ],
+  "people_or_place": "Ottoman and Turkish music",
+  "countries": [
+   "Turkey"
+  ],
+  "family": "usul",
+  "what_it_is": "Eight beats with five strokes, the most common even usul of Turkish art music, hymns and mehter music. Its Arab cousin is the maqsum.",
+  "sacred": false,
+  "care": "",
+  "beats": 8,
+  "grouping": [
+   4,
+   4
+  ],
+  "grid": 8,
+  "beat_is": 1,
+  "tempo": [
+   120,
+   180,
+   260
+  ],
+  "feel": "Straight; the second stroke falls early and is long.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kudüm, low drum",
+    "line": "o...o...",
+    "strokes": {
+     "o": "düm"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "kudüm, high drum",
+    "line": ".x.x..x.",
+    "strokes": {
+     "x": "tek"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "the same strokes in one line, as spoken and beaten on the knees",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "voice and hands, or bendir, def, darbuka",
+      "line": "ox.xo.x.",
+      "strokes": {
+       "o": "düm",
+       "x": "tek"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "TDV Islam Ansiklopedisi: Duyek",
+    "url": "https://islamansiklopedisi.org.tr/duyek",
+    "gives": "eight beats, five strokes, made of two sofyans, 8/8; slow form ağır düyek in 8/4",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Vikipedi: Mehter",
+    "url": "https://tr.wikipedia.org/wiki/Mehter",
+    "gives": "order of strokes düm tek tek düm tek",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "CompMusic, Universitat Pompeu Fabra: usul examples",
+    "url": "https://compmusic.upf.edu/examples-usul-mmt",
+    "gives": "8/8 with beaten examples",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The page of the encyclopaedia gives the number of strokes, the other the order; the note lengths 1, 2, 1, 2, 2 are the ones of the maqsum and [memory] for the usul. Tempo [estimate]."
+ },
+ {
+  "id": "musemmen",
+  "name": "Müsemmen",
+  "other_names": [
+   "katakofti",
+   "katikofti"
+  ],
+  "people_or_place": "Ottoman and Turkish song",
+  "countries": [
+   "Turkey"
+  ],
+  "family": "usul",
+  "what_it_is": "Eight beats split unevenly with only three strokes. Made popular by nineteenth-century song composers.",
+  "sacred": false,
+  "care": "",
+  "beats": 8,
+  "grouping": [
+   3,
+   2,
+   3
+  ],
+  "grid": 8,
+  "beat_is": 1,
+  "tempo": [
+   150,
+   210,
+   290
+  ],
+  "feel": "Long, short, long: a limping eight against the even düyek.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kudüm, low drum",
+    "line": "o.......",
+    "strokes": {
+     "o": "düm"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "kudüm, high drum",
+    "line": "...x.x..",
+    "strokes": {
+     "x": "tek"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "the same strokes in one line, as spoken and beaten on the knees",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "voice and hands, or bendir, def, darbuka",
+      "line": "o..x.x..",
+      "strokes": {
+       "o": "düm",
+       "x": "tek"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "TDV Islam Ansiklopedisi: Musemmen",
+    "url": "https://islamansiklopedisi.org.tr/musemmen--musiki",
+    "gives": "eight beats, a semâî and a türk aksağı or the reverse",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Vikipedi: Usul",
+    "url": "https://tr.wikipedia.org/wiki/Us%C3%BBl",
+    "gives": "note lengths düm 3, tek 2, tek 3",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Tempo [estimate]."
+ },
+ {
+  "id": "aksak",
+  "name": "Aksak",
+  "other_names": [
+   "aksak usulü"
+  ],
+  "people_or_place": "Ottoman and Turkish music, Anatolia and Thrace",
+  "countries": [
+   "Turkey"
+  ],
+  "family": "usul",
+  "what_it_is": "Nine beats with six strokes: a sofyan and a türk aksağı. The best known Turkish nine, from art song to folk dance. Slow and fast levels have names of their own.",
+  "sacred": false,
+  "care": "",
+  "beats": 9,
+  "grouping": [
+   2,
+   2,
+   2,
+   3
+  ],
+  "grid": 9,
+  "beat_is": 1,
+  "tempo": [
+   160,
+   240,
+   360
+  ],
+  "feel": "Short, short, short, long. The last group is where players bend the time.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kudüm, low drum",
+    "line": "o...o....",
+    "strokes": {
+     "o": "düm"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "kudüm, high drum",
+    "line": "..xg..x.x",
+    "strokes": {
+     "x": "tek",
+     "g": "te or ke (kâ)"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "the same strokes in one line, as spoken and beaten on the knees",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "voice and hands, or bendir, def, darbuka",
+      "line": "o.xgo.x.x",
+      "strokes": {
+       "o": "düm",
+       "x": "tek",
+       "g": "te or ke (kâ)"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "TDV Islam Ansiklopedisi: Aksak",
+    "url": "https://islamansiklopedisi.org.tr/aksak",
+    "gives": "nine beats, six strokes",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "DergiPark article 1461782 on the aksak usul",
+    "url": "https://dergipark.org.tr/tr/download/article-file/1461782",
+    "gives": "strokes with lengths: düüm tek kâ düüm teek tek",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "CompMusic, Universitat Pompeu Fabra: usul examples",
+    "url": "https://compmusic.upf.edu/examples-usul-mmt",
+    "gives": "strokes on beats 1, 3, 4, 5, 7 and 9",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Ağır aksak is the slow level in 9/4, yürük aksak the fast one in 9/16 [snippet]. Tempo [estimate]."
+ },
+ {
+  "id": "raks-aksagi",
+  "name": "Raks aksağı",
+  "other_names": [
+   "raks aksagi"
+  ],
+  "people_or_place": "Turkish light music",
+  "countries": [
+   "Turkey"
+  ],
+  "family": "usul, dance rhythm",
+  "what_it_is": "Nine beats cut the other way round, five plus four, for dance songs.",
+  "sacred": false,
+  "care": "",
+  "beats": 9,
+  "grouping": [
+   2,
+   3,
+   2,
+   2
+  ],
+  "grid": 9,
+  "beat_is": 1,
+  "tempo": [
+   200,
+   280,
+   380
+  ],
+  "feel": "The long step comes second, not last.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kudüm, low drum",
+    "line": "o....o...",
+    "strokes": {
+     "o": "düm"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "kudüm, high drum",
+    "line": "..x....x.",
+    "strokes": {
+     "x": "tek"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "the same strokes in one line, as spoken and beaten on the knees",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "voice and hands, or bendir, def, darbuka",
+      "line": "o.x..o.x.",
+      "strokes": {
+       "o": "düm",
+       "x": "tek"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Vikipedi: Usul",
+    "url": "https://tr.wikipedia.org/wiki/Us%C3%BBl",
+    "gives": "note lengths düm 2, tek 3, düm 2, tek 2",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "TDV Islam Ansiklopedisi: Raks Aksagi",
+    "url": "https://islamansiklopedisi.org.tr/raks-aksagi",
+    "gives": "5+4, against 4+5 in aksak",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The grouping has two sources, the note lengths one. Tempo [estimate]."
+ },
+ {
+  "id": "aksak-semai",
+  "name": "Aksak semâî",
+  "other_names": [
+   "aksak semai",
+   "ağır aksak semai (slow level)"
+  ],
+  "people_or_place": "Ottoman and Turkish art music",
+  "countries": [
+   "Turkey"
+  ],
+  "family": "usul",
+  "what_it_is": "Ten beats with six strokes, for the instrumental saz semâîsi and a song type of the classical suite. Curcuna has the same strokes at high speed.",
+  "sacred": false,
+  "care": "",
+  "beats": 10,
+  "grouping": [
+   3,
+   2,
+   2,
+   3
+  ],
+  "grid": 10,
+  "beat_is": 1,
+  "tempo": [
+   100,
+   150,
+   210
+  ],
+  "feel": "Slow enough to hear each beat; the long groups stand at both ends.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kudüm, low drum",
+    "line": "o....o....",
+    "strokes": {
+     "o": "düm"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "kudüm, high drum",
+    "line": "..xg...x.x",
+    "strokes": {
+     "x": "tek",
+     "g": "te or ke (kâ)"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "the same strokes in one line, as spoken and beaten on the knees",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "voice and hands, or bendir, def, darbuka",
+      "line": "o.xg.o.x.x",
+      "strokes": {
+       "o": "düm",
+       "x": "tek",
+       "g": "te or ke (kâ)"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "TDV Islam Ansiklopedisi: Aksak Semai",
+    "url": "https://islamansiklopedisi.org.tr/aksak-semai",
+    "gives": "ten-beat usul of the saz semâîsi",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "DergiPark article 5665916 on aksak semai and curcuna",
+    "url": "https://dergipark.org.tr/en/download/article-file/5665916",
+    "gives": "strokes düm te kâ düm tek tek; same strokes in aksak semâî, curcuna and ağır aksak semâî",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Vikipedi: Usul",
+    "url": "https://tr.wikipedia.org/wiki/Us%C3%BBl",
+    "gives": "note lengths of the same strokes, given for curcuna",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Theorists differ about the inner groups: 5+5, 3+2+2+3, 2+3+3+2 or an old 2+3+2+3 [snippet]. The grid cannot decide it. Tempo [estimate]."
+ },
+ {
+  "id": "ceng-i-harbi",
+  "name": "Ceng-i harbî",
+  "other_names": [
+   "cengiharbi"
+  ],
+  "people_or_place": "Ottoman military band (mehter)",
+  "countries": [
+   "Turkey"
+  ],
+  "family": "usul",
+  "what_it_is": "Ten beats and ten strokes, played by the mehter band in attack pieces. Every beat is struck.",
+  "sacred": false,
+  "care": "Military music with a history of conquest. Say what it is.",
+  "beats": 10,
+  "grouping": [
+   2,
+   2,
+   3,
+   3
+  ],
+  "grid": 10,
+  "beat_is": 1,
+  "tempo": [
+   180,
+   240,
+   300
+  ],
+  "feel": "Straight, hard and even; the change from twos to threes gives the push.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kös and davul",
+    "line": "o.o.o..o..",
+    "strokes": {
+     "o": "düm"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "nakkare",
+    "line": ".x.x.xx.xx",
+    "strokes": {
+     "x": "tek"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "the same strokes in one line, as spoken and beaten on the knees",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "voice and hands, or bendir, def, darbuka",
+      "line": "oxoxoxxoxx",
+      "strokes": {
+       "o": "düm",
+       "x": "tek"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "TDV Islam Ansiklopedisi: Ceng-i Harbi",
+    "url": "https://islamansiklopedisi.org.tr/ceng-i-harbi",
+    "gives": "ten beats, ten strokes; two nîm-sofyans and two semâîs",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Vikipedi: Ceng-i harbi",
+    "url": "https://tr.wikipedia.org/wiki/Ceng-i_harb%C3%AE",
+    "gives": "10/8, the same make-up",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The strokes are put together here from the two cells: nîm-sofyan is düm tek, semâî is düm tek tek. Which drum plays which stroke is an assumption. Tempo [estimate]."
+ },
+ {
+  "id": "karsilama",
+  "name": "Karşılama",
+  "other_names": [
+   "karsilamas",
+   "karşılama 9/8",
+   "antikrystos (related)"
+  ],
+  "people_or_place": "Thrace, Marmara, Aegean; Turks, Greeks, Roma",
+  "countries": [
+   "Turkey",
+   "Greece",
+   "Bulgaria",
+   "North Macedonia"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Nine-beat dance in which partners face each other, shared on both sides of the Aegean and in Thrace.",
+  "sacred": false,
+  "care": "",
+  "beats": 9,
+  "grouping": [
+   2,
+   2,
+   2,
+   3
+  ],
+  "grid": 9,
+  "beat_is": 1,
+  "tempo": [
+   220,
+   320,
+   420
+  ],
+  "feel": "Short, short, short, long, with a swing in the last three beats that no note picture catches.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "darbuka or davul",
+    "line": "o.x.o.xxx",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "last beat light, from source 3",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "darbuka or davul",
+      "line": "o.x.o.xxg",
+      "strokes": {
+       "o": "dum",
+       "x": "tak",
+       "g": "ka"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "last beat silent, as source 2 writes it",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "darbuka or davul",
+      "line": "o.x.o.xx.",
+      "strokes": {
+       "o": "dum",
+       "x": "tak"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Play Darbuka: Karsilama",
+    "url": "https://playdarbuka.com/rhythms/karsilama/",
+    "gives": "D . T . D . T T T",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Nine-eight rhythms (a dance musician's site)",
+    "url": "https://babayagamusic.com/Music/nine-eight-rhythms.htm",
+    "gives": "D-T-D-TT-, and says that the last three beats have a swing that cannot be drawn",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Middle Eastern Rhythms FAQ (a drummer's site)",
+    "url": "http://www.khafif.com/rhy/",
+    "gives": "9/8 as 2+2+2+3, D T D T T t",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Folk Dance Federation of California South: Karsilamas",
+    "url": "https://socalfolkdance.org/dances/K/Karsilamas.pdf",
+    "gives": "9/8 dance description",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The sources agree on the first seven beats and vary in the last two. Tempo [estimate]."
+ },
+ {
+  "id": "roman-havasi",
+  "name": "Roman havası",
+  "other_names": [
+   "Roman 9/8",
+   "çingene dokuz sekiz (older name)"
+  ],
+  "people_or_place": "Roma communities of Turkey",
+  "countries": [
+   "Turkey"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Nine-beat solo dance music of the Turkish Roma, with clarinet, violin and darbuka, playful and full of breaks.",
+  "sacred": false,
+  "care": "Say Roman or Roma. The older Turkish and English words for the people are felt as insults by many; they stay out of names in the tool.",
+  "beats": 9,
+  "grouping": [
+   2,
+   2,
+   2,
+   3
+  ],
+  "grid": 9,
+  "beat_is": 1,
+  "tempo": [
+   200,
+   280,
+   360
+  ],
+  "feel": "Loose and late; the end of the bar hangs, and each player has a personal way with it.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "darbuka",
+    "line": "o.x.o.xx.",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "three dums first, one reading of source 2",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "darbuka",
+      "line": "o.o.o.xxx",
+      "strokes": {
+       "o": "dum",
+       "x": "tak"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Nine-eight rhythms (a dance musician's site)",
+    "url": "https://babayagamusic.com/Music/nine-eight-rhythms.htm",
+    "gives": "like karşılama with a silent last beat; says Roma songs hardly use the standard nine",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Darbuka Planet: Turkish Gypsy rhythm 9/8",
+    "url": "https://www.darbukaplanet.com/pages/turkish-gypsy-rhythm-9-8",
+    "gives": "three dums, then three teks",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Play Darbuka: rhythm library",
+    "url": "https://playdarbuka.com/rhythms/",
+    "gives": "dums on 1 and 3 in the text, on 1 and 5 in the chart",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Music and Anthropology 11: Seeman on the Turkish Roman 9/8",
+    "url": "https://www2.umbc.edu/MA/index/number11/seeman/see_9.htm",
+    "gives": "the label itself was shaped by the record industry of the 1960s",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "disputed",
+  "notes": "The four sources do not agree on the low strokes. Treat the line as one possible way and learn from recordings. Tempo [estimate]."
+ },
+ {
+  "id": "daf-daem",
+  "name": "Dâ'em",
+  "other_names": [
+   "Daem",
+   "Da'im"
+  ],
+  "people_or_place": "Kurdish Qadiri Sufis of Sanandaj and beyond",
+  "countries": [
+   "Iran",
+   "Iraq"
+  ],
+  "family": "daf rhythm (maqam)",
+  "what_it_is": "Shortest of the zikr rhythms, 'the constant one'; it carries long chanting.",
+  "sacred": true,
+  "care": "Rhythm of remembrance (zikr) of the Qadiri dervishes. It is taught openly in schools and books and played on stage, but in the lodge it is prayer. Keep the name, say where it comes from, do not call it a trance beat, and do not put it under party or comic material.",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 4,
+  "beat_is": 2,
+  "tempo": [
+   70,
+   100,
+   140
+  ],
+  "feel": "Straight and steady, slowly rising in speed.",
+  "parts": [
+   {
+    "role": "frame",
+    "instrument": "daf",
+    "line": "o.gg",
+    "strokes": {
+     "o": "D, centre",
+     "g": "t or k, light stroke near the edge"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "RhythmWeb: Sufi rhythms for the daf",
+    "url": "http://www.rhythmweb.com/frame/sufi_daf.htm",
+    "gives": "strokes D-tt, written down from a cassette of a master of the tradition",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Kurdish Academy: Daf",
+    "url": "https://kurdishtalent.academy/post/41/daf",
+    "gives": "metre 2/4",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Encyclopaedia Iranica: Daf(f) and Dayera",
+    "url": "https://www.iranicaonline.org/articles/daff-and-dayera-daf-ar",
+    "gives": "the daf in Kurdish Sufi lodges",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The capital and small letters come from the source; that capitals are strong strokes is my reading. The ringing of the metal rings, half of the sound, is not in the line. Tempo [estimate]."
+ },
+ {
+  "id": "daf-haddadi",
+  "name": "Haddâdi",
+  "other_names": [
+   "Haddadi"
+  ],
+  "people_or_place": "Kurdish Qadiri Sufis of Sanandaj and beyond",
+  "countries": [
+   "Iran",
+   "Iraq"
+  ],
+  "family": "daf rhythm (maqam)",
+  "what_it_is": "Four-beat rhythm of the zikr; the name recalls the smith.",
+  "sacred": true,
+  "care": "Rhythm of remembrance (zikr) of the Qadiri dervishes. It is taught openly in schools and books and played on stage, but in the lodge it is prayer. Keep the name, say where it comes from, do not call it a trance beat, and do not put it under party or comic material.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 8,
+  "beat_is": 2,
+  "tempo": [
+   80,
+   110,
+   150
+  ],
+  "feel": "Straight, hammering.",
+  "parts": [
+   {
+    "role": "frame",
+    "instrument": "daf",
+    "line": "o.ogg.gg",
+    "strokes": {
+     "o": "D, centre",
+     "g": "t or k, light stroke near the edge"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "RhythmWeb: Sufi rhythms for the daf",
+    "url": "http://www.rhythmweb.com/frame/sufi_daf.htm",
+    "gives": "strokes D-Dtt-tt, written down from a cassette of a master of the tradition",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Encyclopaedia Iranica: Daf(f) and Dayera",
+    "url": "https://www.iranicaonline.org/articles/daff-and-dayera-daf-ar",
+    "gives": "the daf in Kurdish Sufi lodges",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The capital and small letters come from the source; that capitals are strong strokes is my reading. The ringing of the metal rings, half of the sound, is not in the line. The meaning of the name is [memory]. Another summary counts it as 2/4 [snippet]. Tempo [estimate]."
+ },
+ {
+  "id": "daf-hay-allah",
+  "name": "Hay Allah",
+  "other_names": [
+   "Hayallah"
+  ],
+  "people_or_place": "Kurdish Qadiri Sufis of Sanandaj and beyond",
+  "countries": [
+   "Iran",
+   "Iraq"
+  ],
+  "family": "daf rhythm (maqam)",
+  "what_it_is": "Four-beat rhythm that carries the call Hay Allah, 'the living God'.",
+  "sacred": true,
+  "care": "Rhythm of remembrance (zikr) of the Qadiri dervishes. It is taught openly in schools and books and played on stage, but in the lodge it is prayer. Keep the name, say where it comes from, do not call it a trance beat, and do not put it under party or comic material.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 8,
+  "beat_is": 2,
+  "tempo": [
+   75,
+   105,
+   150
+  ],
+  "feel": "Straight; it follows the breath of the call.",
+  "parts": [
+   {
+    "role": "frame",
+    "instrument": "daf",
+    "line": "o.ogg.x.",
+    "strokes": {
+     "o": "D, centre",
+     "x": "T, strong stroke near the edge",
+     "g": "t or k, light stroke near the edge"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "RhythmWeb: Sufi rhythms for the daf",
+    "url": "http://www.rhythmweb.com/frame/sufi_daf.htm",
+    "gives": "strokes D-Dtt-T-, written down from a cassette of a master of the tradition",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Kurdish Academy: Daf",
+    "url": "https://kurdishtalent.academy/post/41/daf",
+    "gives": "metre 4/4",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Encyclopaedia Iranica: Daf(f) and Dayera",
+    "url": "https://www.iranicaonline.org/articles/daff-and-dayera-daf-ar",
+    "gives": "the daf in Kurdish Sufi lodges",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The capital and small letters come from the source; that capitals are strong strokes is my reading. The ringing of the metal rings, half of the sound, is not in the line. The strokes are close to the baladi. Tempo [estimate]."
+ },
+ {
+  "id": "daf-hay-allah-allah",
+  "name": "Hay Allah Allah",
+  "other_names": [
+   "Hayallah-allah"
+  ],
+  "people_or_place": "Kurdish Qadiri Sufis of Sanandaj and beyond",
+  "countries": [
+   "Iran",
+   "Iraq"
+  ],
+  "family": "daf rhythm (maqam)",
+  "what_it_is": "Ten-beat relative of Hay Allah; the words set the uneven steps.",
+  "sacred": true,
+  "care": "Rhythm of remembrance (zikr) of the Qadiri dervishes. It is taught openly in schools and books and played on stage, but in the lodge it is prayer. Keep the name, say where it comes from, do not call it a trance beat, and do not put it under party or comic material.",
+  "beats": 10,
+  "grouping": [
+   3,
+   2,
+   2,
+   3
+  ],
+  "grid": 10,
+  "beat_is": 1,
+  "tempo": [
+   200,
+   280,
+   380
+  ],
+  "feel": "Long, short, short, long, close to curcuna.",
+  "parts": [
+   {
+    "role": "frame",
+    "instrument": "daf",
+    "line": "o.gx.o.x..",
+    "strokes": {
+     "o": "D, centre",
+     "x": "T, strong stroke near the edge",
+     "g": "t or k, light stroke near the edge"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "RhythmWeb: Sufi rhythms for the daf",
+    "url": "http://www.rhythmweb.com/frame/sufi_daf.htm",
+    "gives": "strokes D-kT-D-T--, written down from a cassette of a master of the tradition",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Kurdish Academy: Daf",
+    "url": "https://kurdishtalent.academy/post/41/daf",
+    "gives": "metre 10/8",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Encyclopaedia Iranica: Daf(f) and Dayera",
+    "url": "https://www.iranicaonline.org/articles/daff-and-dayera-daf-ar",
+    "gives": "the daf in Kurdish Sufi lodges",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The capital and small letters come from the source; that capitals are strong strokes is my reading. The ringing of the metal rings, half of the sound, is not in the line. The grouping is read from the strokes [calc]. Tempo [estimate]."
+ },
+ {
+  "id": "daf-maddahi",
+  "name": "Maddâhi",
+  "other_names": [
+   "Maddahi"
+  ],
+  "people_or_place": "Kurdish Qadiri Sufis of Sanandaj and beyond",
+  "countries": [
+   "Iran",
+   "Iraq"
+  ],
+  "family": "daf rhythm (maqam)",
+  "what_it_is": "Rhythm for songs of praise.",
+  "sacred": true,
+  "care": "Rhythm of remembrance (zikr) of the Qadiri dervishes. It is taught openly in schools and books and played on stage, but in the lodge it is prayer. Keep the name, say where it comes from, do not call it a trance beat, and do not put it under party or comic material.",
+  "beats": 6,
+  "grouping": [
+   3,
+   3
+  ],
+  "grid": 12,
+  "beat_is": 2,
+  "tempo": [
+   80,
+   110,
+   150
+  ],
+  "feel": "Sources give a two and a heavy six; the grouping 3+3 is my reading.",
+  "parts": [
+   {
+    "role": "frame",
+    "instrument": "daf",
+    "line": "o.o.xgo.x...",
+    "strokes": {
+     "o": "D, centre",
+     "x": "T, strong stroke near the edge",
+     "g": "t or k, light stroke near the edge"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "RhythmWeb: Sufi rhythms for the daf",
+    "url": "http://www.rhythmweb.com/frame/sufi_daf.htm",
+    "gives": "strokes D-D-TtD-T---, written down from a cassette of a master of the tradition",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Kurdish Academy: Daf",
+    "url": "https://kurdishtalent.academy/post/41/daf",
+    "gives": "metre 2/4 and a heavy 6/8",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Encyclopaedia Iranica: Daf(f) and Dayera",
+    "url": "https://www.iranicaonline.org/articles/daff-and-dayera-daf-ar",
+    "gives": "the daf in Kurdish Sufi lodges",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The capital and small letters come from the source; that capitals are strong strokes is my reading. The ringing of the metal rings, half of the sound, is not in the line. Tempo [estimate]."
+ },
+ {
+  "id": "daf-saghezi",
+  "name": "Saqqezi",
+  "other_names": [
+   "Saghezi",
+   "Saqzi"
+  ],
+  "people_or_place": "Kurdish Qadiri Sufis of Sanandaj and beyond",
+  "countries": [
+   "Iran",
+   "Iraq"
+  ],
+  "family": "daf rhythm (maqam)",
+  "what_it_is": "Triplet rhythm named after the town of Saqqez.",
+  "sacred": true,
+  "care": "Rhythm of remembrance (zikr) of the Qadiri dervishes. It is taught openly in schools and books and played on stage, but in the lodge it is prayer. Keep the name, say where it comes from, do not call it a trance beat, and do not put it under party or comic material.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": 3,
+  "tempo": [
+   90,
+   120,
+   160
+  ],
+  "feel": "Triplets, rolling; two groups of six.",
+  "parts": [
+   {
+    "role": "frame",
+    "instrument": "daf",
+    "line": "oggog.xggog.",
+    "strokes": {
+     "o": "D, centre",
+     "x": "T, strong stroke near the edge",
+     "g": "t or k, light stroke near the edge"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "RhythmWeb: Sufi rhythms for the daf",
+    "url": "http://www.rhythmweb.com/frame/sufi_daf.htm",
+    "gives": "strokes DttDt-TttDt-, written down from a cassette of a master of the tradition",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Kurdish Academy: Daf",
+    "url": "https://kurdishtalent.academy/post/41/daf",
+    "gives": "metre 6/8",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Encyclopaedia Iranica: Daf(f) and Dayera",
+    "url": "https://www.iranicaonline.org/articles/daff-and-dayera-daf-ar",
+    "gives": "the daf in Kurdish Sufi lodges",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The capital and small letters come from the source; that capitals are strong strokes is my reading. The ringing of the metal rings, half of the sound, is not in the line. Tempo [estimate]."
+ },
+ {
+  "id": "daf-garyan",
+  "name": "Garyân",
+  "other_names": [
+   "Geryan",
+   "Gerian"
+  ],
+  "people_or_place": "Kurdish Qadiri Sufis of Sanandaj and beyond",
+  "countries": [
+   "Iran",
+   "Iraq"
+  ],
+  "family": "daf rhythm (maqam)",
+  "what_it_is": "Seven-beat walking rhythm, written here as two bars. The same name stands for a Kurdish round dance.",
+  "sacred": true,
+  "care": "Rhythm of remembrance (zikr) of the Qadiri dervishes. It is taught openly in schools and books and played on stage, but in the lodge it is prayer. Keep the name, say where it comes from, do not call it a trance beat, and do not put it under party or comic material.",
+  "beats": 14,
+  "grouping": [
+   3,
+   4,
+   3,
+   4
+  ],
+  "grid": 14,
+  "beat_is": 1,
+  "tempo": [
+   240,
+   330,
+   440
+  ],
+  "feel": "Uneven walk: three plus four.",
+  "parts": [
+   {
+    "role": "frame",
+    "instrument": "daf",
+    "line": "o..o.g.g..o.g.",
+    "strokes": {
+     "o": "D, centre",
+     "g": "t or k, light stroke near the edge"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "RhythmWeb: Sufi rhythms for the daf",
+    "url": "http://www.rhythmweb.com/frame/sufi_daf.htm",
+    "gives": "strokes D--D-t-t--D-t-, written down from a cassette of a master of the tradition",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Kurdish Academy: Daf",
+    "url": "https://kurdishtalent.academy/post/41/daf",
+    "gives": "metre 7/8",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Encyclopaedia Iranica: Daf(f) and Dayera",
+    "url": "https://www.iranicaonline.org/articles/daff-and-dayera-daf-ar",
+    "gives": "the daf in Kurdish Sufi lodges",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The capital and small letters come from the source; that capitals are strong strokes is my reading. The ringing of the metal rings, half of the sound, is not in the line. The link to the dance is [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "daf-halgerten",
+  "name": "Halgerten",
+  "other_names": [
+   "Halgaratan",
+   "Hal Gertin"
+  ],
+  "people_or_place": "Kurdish Qadiri Sufis of Sanandaj and beyond",
+  "countries": [
+   "Iran",
+   "Iraq"
+  ],
+  "family": "daf rhythm (maqam)",
+  "what_it_is": "Eight-beat rhythm for the part of the ceremony where people rise and the speed grows.",
+  "sacred": true,
+  "care": "Rhythm of remembrance (zikr) of the Qadiri dervishes. It is taught openly in schools and books and played on stage, but in the lodge it is prayer. Keep the name, say where it comes from, do not call it a trance beat, and do not put it under party or comic material.",
+  "beats": 8,
+  "grouping": [
+   4,
+   4
+  ],
+  "grid": 16,
+  "beat_is": 2,
+  "tempo": [
+   90,
+   125,
+   170
+  ],
+  "feel": "Straight and lifting, it speeds up.",
+  "parts": [
+   {
+    "role": "frame",
+    "instrument": "daf",
+    "line": "o.ggo.g.x.ggo.g.",
+    "strokes": {
+     "o": "D, centre",
+     "x": "T, strong stroke near the edge",
+     "g": "t or k, light stroke near the edge"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "RhythmWeb: Sufi rhythms for the daf",
+    "url": "http://www.rhythmweb.com/frame/sufi_daf.htm",
+    "gives": "strokes D-ttD-t-T-ttD-t-, written down from a cassette of a master of the tradition",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Kurdish Academy: Daf",
+    "url": "https://kurdishtalent.academy/post/41/daf",
+    "gives": "metre 2/4",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Encyclopaedia Iranica: Daf(f) and Dayera",
+    "url": "https://www.iranicaonline.org/articles/daff-and-dayera-daf-ar",
+    "gives": "the daf in Kurdish Sufi lodges",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The capital and small letters come from the source; that capitals are strong strokes is my reading. The ringing of the metal rings, half of the sound, is not in the line. The place in the ceremony is taken from the word, 'to lift' [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "kurdish-daf-six",
+  "name": "Kurdish daf 6/8",
+  "other_names": [
+   "shesh u hasht (Persian for 6/8)"
+  ],
+  "people_or_place": "Kurdistan and Iran",
+  "countries": [
+   "Iran",
+   "Iraq",
+   "Turkey"
+  ],
+  "family": "daf rhythm, dance rhythm",
+  "what_it_is": "Common six-eight that beginners learn on the daf, for songs and dances outside the lodge.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   3,
+   3
+  ],
+  "grid": 6,
+  "beat_is": 3,
+  "tempo": [
+   80,
+   110,
+   140
+  ],
+  "feel": "Triplets with a swing; Persian players give the second stroke less time or more by taste.",
+  "parts": [
+   {
+    "role": "frame",
+    "instrument": "daf",
+    "line": "ogxoxg",
+    "strokes": {
+     "o": "D, centre",
+     "x": "T, edge, strong hand",
+     "g": "k, edge, weak hand"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "KurdNote: Learn daf rhythms",
+    "url": "https://kurdnote.com/en/blog/learn-daf-rhythms/",
+    "gives": "D k T D T k, counted as two groups of three",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Middle Eastern Rhythms List",
+    "url": "http://www.khafif.com/rhy/rhylist.html",
+    "gives": "a Persian 6/8 called shiishtosh that should swing",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The second source confirms the feel only. Tempo [estimate]."
+ },
+ {
+  "id": "gnawa-three",
+  "name": "Gnawa qraqeb, ternary",
+  "other_names": [
+   "Q1 in the study",
+   "krakeb pattern"
+  ],
+  "people_or_place": "Gnawa of Morocco",
+  "countries": [
+   "Morocco"
+  ],
+  "family": "castanet pattern",
+  "what_it_is": "One of the two patterns that the iron castanets play through a whole Gnawa piece. Four claps in the time of six quick steps.",
+  "sacred": true,
+  "care": "Gnawa music belongs to the lila, a night of healing in which colours, songs and spirits have a fixed order. The players teach openly and give concerts. Credit the Gnawa, do not sample ceremonies, and do not call a groove a 'ritual'.",
+  "beats": 2,
+  "grouping": [
+   3,
+   3
+  ],
+  "grid": 6,
+  "beat_is": 3,
+  "tempo": [
+   90,
+   120,
+   170
+  ],
+  "feel": "Between triplet and even: the clap is felt in two and in three at once, and it speeds up within a piece.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "qraqeb (krakeb), several pairs",
+    "line": "x.xxx.",
+    "strokes": {
+     "x": "closed clap of the iron castanets"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "darbuka version for learners, from Play Darbuka's library [snippet]",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "qraqeb",
+      "line": "x.xxx.",
+      "strokes": {
+       "x": "closed clap of the iron castanets"
+      },
+      "accents": ""
+     },
+     {
+      "role": "middle",
+      "instrument": "tbel or darbuka",
+      "line": "x.oxo.",
+      "strokes": {
+       "o": "dum",
+       "x": "tak"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "African Music (journal): Music for the Unseen, on Gnawa pieces and their rhythms",
+    "url": "https://journal.ru.ac.za/index.php/africanmusic/article/download/1915/990/997",
+    "gives": "ta - ke ta ke -, four strokes; a piece uses one of two patterns, never both",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Wikipedia: Krakeb",
+    "url": "https://en.wikipedia.org/wiki/Krakeb",
+    "gives": "instrument and its role",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "World Music Textbook: Witulski on Moroccan sacred music",
+    "url": "https://www.worldmusictextbook.org/chapters/witulski-2021",
+    "gives": "warns that such rhythms resist Western beat and subdivision",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The lute guembri carries the form and gives the low line; no written guembri line was found that could be used. Tempo [estimate]."
+ },
+ {
+  "id": "gnawa-four",
+  "name": "Gnawa qraqeb, binary",
+  "other_names": [
+   "Q2 in the study"
+  ],
+  "people_or_place": "Gnawa of Morocco",
+  "countries": [
+   "Morocco"
+  ],
+  "family": "castanet pattern",
+  "what_it_is": "The other castanet pattern: six claps in the time of eight quick steps, a gallop with a gap.",
+  "sacred": true,
+  "care": "Gnawa music belongs to the lila, a night of healing in which colours, songs and spirits have a fixed order. The players teach openly and give concerts. Credit the Gnawa, do not sample ceremonies, and do not call a groove a 'ritual'.",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   90,
+   115,
+   150
+  ],
+  "feel": "Written straight, but the short claps are pulled towards triplets.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "qraqeb (krakeb), several pairs",
+    "line": "x.xxx.xx",
+    "strokes": {
+     "x": "closed clap of the iron castanets"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "African Music (journal): Music for the Unseen, on Gnawa pieces and their rhythms",
+    "url": "https://journal.ru.ac.za/index.php/africanmusic/article/download/1915/990/997",
+    "gives": "ta - ke ta ke - ta ke; used by whole pieces",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Wikipedia: Krakeb",
+    "url": "https://en.wikipedia.org/wiki/Krakeb",
+    "gives": "instrument and its role",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "World Music Textbook: Witulski on Moroccan sacred music",
+    "url": "https://www.worldmusictextbook.org/chapters/witulski-2021",
+    "gives": "warns about Western subdivision",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "That the claps are pulled towards triplets is [memory]; the sources only say that the rhythm sits between two and three. Tempo [estimate]."
+ },
+ {
+  "id": "moroccan-shaabi",
+  "name": "Moroccan shaabi",
+  "other_names": [
+   "sha'bia",
+   "chaabi",
+   "châabi"
+  ],
+  "people_or_place": "Morocco, towns and weddings",
+  "countries": [
+   "Morocco",
+   "Algeria"
+  ],
+  "family": "dance rhythm in two layers",
+  "what_it_is": "Popular Moroccan six-eight with at least two drums. Players call the short part the heart and the long one the lung.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": 3,
+  "tempo": [
+   100,
+   125,
+   150
+  ],
+  "feel": "Triplets. The low stroke before the end of each group sounds like the beat to foreign ears, but it is not.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "darbuka, 'the heart'",
+    "line": "xggxogxggxog",
+    "strokes": {
+     "o": "dum",
+     "x": "tak",
+     "g": "ka"
+    },
+    "accents": ""
+   },
+   {
+    "role": "frame",
+    "instrument": "bendir, 'the lung'",
+    "line": "..g.o..g.go.",
+    "strokes": {
+     "o": "dum",
+     "g": "ka"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "skeleton of the first drum, from source 2",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "darbuka (tabla)",
+      "line": "x..xo.x..xo.",
+      "strokes": {
+       "o": "dum",
+       "x": "tak"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "older version in source 1; 's' is written G there and not explained",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "darbuka",
+      "line": "xgxgogxgxgog",
+      "strokes": {
+       "o": "dum",
+       "x": "tak",
+       "g": "ka"
+      },
+      "accents": ""
+     },
+     {
+      "role": "frame",
+      "instrument": "bendir",
+      "line": "s.o.gs.go...",
+      "strokes": {
+       "o": "dum",
+       "s": "G in the source, meaning unknown",
+       "g": "ka"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Middle Eastern Rhythms FAQ (a drummer's site)",
+    "url": "http://www.khafif.com/rhy/",
+    "gives": "two drums; darabuka T-t-t-T-D-t- and a twelve-step bendir part, after two named teachers",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Play Darbuka: rhythm library",
+    "url": "https://playdarbuka.com/rhythms/",
+    "gives": "chaâbi 6/8: T . . T D .",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Region of Murcia, education: Arab music and dance in the classroom, rhythms of the Maghreb",
+    "url": "https://www.carm.es/edu/pub/19119_2019/62_contenido.html",
+    "gives": "shaabi in 6/8 with a displaced dum",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Sources 1 and 2 agree on the first drum. The bendir part has one source. This is not the Algiers chaabi, which is another music. Tempo [estimate]."
+ },
+ {
+  "id": "berouali",
+  "name": "Berouali",
+  "other_names": [
+   "barwali"
+  ],
+  "people_or_place": "Morocco and Algeria",
+  "countries": [
+   "Morocco",
+   "Algeria"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Six-eight used in shaabi song and in the closing parts of Andalusi concerts.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   3,
+   3
+  ],
+  "grid": 6,
+  "beat_is": 3,
+  "tempo": [
+   90,
+   115,
+   140
+  ],
+  "feel": "Triplets with a late low stroke.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "darbuka (tabla)",
+    "line": "g..go.",
+    "strokes": {
+     "o": "dum",
+     "g": "ka"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Play Darbuka: rhythm library",
+    "url": "https://playdarbuka.com/rhythms/",
+    "gives": "rim strokes on 1 and 4 leading to a dum on 5",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Region of Murcia, education: Arab music and dance in the classroom, rhythms of the Maghreb",
+    "url": "https://www.carm.es/edu/pub/19119_2019/62_contenido.html",
+    "gives": "6/8, Morocco and Algeria, marked by the displaced dum",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The use at the end of Andalusi concerts is [memory]. The strokes are those of the shaabi heart; the difference lies in tempo and repertoire. Tempo [estimate]."
+ },
+ {
+  "id": "allaoui",
+  "name": "Allaoui",
+  "other_names": [
+   "alaoui",
+   "laâlaoui"
+  ],
+  "people_or_place": "Western Algeria, Tlemcen and Oran; near relative of the Moroccan reggada",
+  "countries": [
+   "Algeria",
+   "Morocco"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Men's war dance with fast shoulder movement and stamping, to flute or reed pipe, bendir and gallal.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   90,
+   115,
+   140
+  ],
+  "feel": "Written straight here; the real thing leans to triplets and has sudden stops.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "bendir and gallal, reduced to one drum",
+    "line": "o.ox.ox.",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Play Darbuka: rhythm library",
+    "url": "https://playdarbuka.com/rhythms/",
+    "gives": "D . D T . D T . in 2/4",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Zoom Algerie: Allaoui",
+    "url": "https://zoomalgerie.com/allaoui-danse-musique-algerienne/",
+    "gives": "origin, instruments and region, no pattern",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "One teaching site only, and it adapts the rhythm to the darbuka. The lean to triplets and the stops are [memory]. Low trust. Tempo [estimate]."
+ },
+ {
+  "id": "kalamatianos",
+  "name": "Kalamatianos",
+  "other_names": [
+   "syrtos kalamatianos"
+  ],
+  "people_or_place": "Mainland Greece and the diaspora",
+  "countries": [
+   "Greece",
+   "Cyprus"
+  ],
+  "family": "dance rhythm, uneven metre",
+  "what_it_is": "The national round dance of Greece: long, short, short, with the steps of the syrtos.",
+  "sacred": false,
+  "care": "",
+  "beats": 7,
+  "grouping": [
+   3,
+   2,
+   2
+  ],
+  "grid": 7,
+  "beat_is": 1,
+  "tempo": [
+   200,
+   260,
+   340
+  ],
+  "feel": "Long, short, short; bright and springing.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "toumbeleki (goblet drum)",
+    "line": "o.xo.x.",
+    "strokes": {
+     "o": "dum",
+     "x": "tak"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Play Darbuka: rhythm library",
+    "url": "https://playdarbuka.com/rhythms/",
+    "gives": "3+2+2, dum on 1 and 4, tek on 3 and 6",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Wikipedia: Kalamatianos",
+    "url": "https://en.wikipedia.org/wiki/Kalamatianos",
+    "gives": "7/8 as 3+2+2",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Middle Eastern Rhythms FAQ (a drummer's site)",
+    "url": "http://www.khafif.com/rhy/",
+    "gives": "3+2+2",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The grouping has three sources, the strokes one. Tempo [estimate]."
+ },
+ {
+  "id": "zeibekiko",
+  "name": "Zeibekiko",
+  "other_names": [
+   "zeibekikos"
+  ],
+  "people_or_place": "Greece, urban song (rebetiko); from the Zeybeks of western Anatolia",
+  "countries": [
+   "Greece",
+   "Turkey"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Slow nine for a man's or woman's solo dance, introverted and improvised. The Anatolian sister is the zeybek.",
+  "sacred": false,
+  "care": "",
+  "beats": 9,
+  "grouping": [
+   2,
+   2,
+   2,
+   3
+  ],
+  "grid": 18,
+  "beat_is": 2,
+  "tempo": [
+   45,
+   60,
+   85
+  ],
+  "feel": "Heavy and free; the dancer, not the drum, decides the weight.",
+  "parts": [
+   {
+    "role": "rim",
+    "instrument": "rhythm of the strings and drum, low and high not told apart",
+    "line": "x.xxx.x.x.xxx.x.x.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Wikipedia: Zeibekiko",
+    "url": "https://en.wikipedia.org/wiki/Zeibekiko",
+    "gives": "9/4 or 9/8 and the note lengths of the basic figure",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Middle Eastern Rhythms FAQ, version with graphics",
+    "url": "http://www.khafif.com/rhy/rhythmg.html",
+    "gives": "4+4+1 for the modern form, like two maqsums and one more beat",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Middle Eastern Rhythms List",
+    "url": "http://www.khafif.com/rhy/rhylist.html",
+    "gives": "2+2+2+3 for the slow kamilieriko",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The figure is the same eight-step cell twice plus one beat [calc], which fits the count 4+4+1; dance books count 2+2+2+3. Turkish theses find 2+2+2+3 and 3+2+2+2 in Aegean zeybeks [snippet]. Tempo [estimate]."
+ },
+ {
+  "id": "paidushko",
+  "name": "Paidushko horo",
+  "other_names": [
+   "pajduško",
+   "baidouska",
+   "paiduska"
+  ],
+  "people_or_place": "Bulgaria, Macedonia, Thrace, Dobrogea",
+  "countries": [
+   "Bulgaria",
+   "North Macedonia",
+   "Greece",
+   "Romania"
+  ],
+  "family": "dance rhythm, uneven metre",
+  "what_it_is": "Limping five for line dances, quick and light.",
+  "sacred": false,
+  "care": "",
+  "beats": 5,
+  "grouping": [
+   2,
+   3
+  ],
+  "grid": 5,
+  "beat_is": 1,
+  "tempo": [
+   300,
+   400,
+   500
+  ],
+  "feel": "The long group is about one and a half short ones. Dancers feel 2 steps, not 5 counts, and players bend them.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "tapan (tupan, daouli, davul), heavy beater",
+    "line": "o.o..",
+    "strokes": {
+     "o": "heavy beater, first beat of a group"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Eliznik: Bulgarian dance rhythms",
+    "url": "https://eliznik.org.uk/traditions-in-bulgaria/traditional-bulgarian-dancing/bulgarian-dance-rhythms/",
+    "gives": "5/8, stretched by players",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Society of Folk Dance Historians: Balkan rhythms",
+    "url": "https://sfdh.us/encyclopedia/balkan_rhythms.html",
+    "gives": "2-3",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Folkdance Footnotes: Bulgarian dance rhythms",
+    "url": "https://folkdancefootnotes.org/dance/dance-information/bulgarian-dance-rhythms/",
+    "gives": "2+3; the bass drum usually marks the first beat of each group",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The low line only marks the first beat of each group, as the sources describe the bass drum. The thin stick plays much more; no written part was found. Tempo [estimate]."
+ },
+ {
+  "id": "lesnoto",
+  "name": "Lesnoto",
+  "other_names": [
+   "makedonsko horo",
+   "pravoto",
+   "leseno oro"
+  ],
+  "people_or_place": "Macedonia and south-western Bulgaria",
+  "countries": [
+   "North Macedonia",
+   "Bulgaria"
+  ],
+  "family": "dance rhythm, uneven metre",
+  "what_it_is": "The common walking line dance of Macedonia, from very slow to lively.",
+  "sacred": false,
+  "care": "",
+  "beats": 7,
+  "grouping": [
+   3,
+   2,
+   2
+  ],
+  "grid": 7,
+  "beat_is": 1,
+  "tempo": [
+   180,
+   260,
+   360
+  ],
+  "feel": "The long group is about one and a half short ones. Dancers feel 3 steps, not 7 counts, and players bend them.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "tapan (tupan, daouli, davul), heavy beater",
+    "line": "o..o.o.",
+    "strokes": {
+     "o": "heavy beater, first beat of a group"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Society of Folk Dance Historians: Balkan rhythms",
+    "url": "https://sfdh.us/encyclopedia/balkan_rhythms.html",
+    "gives": "3-2-2",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Folkdance Footnotes: Bulgarian dance rhythms",
+    "url": "https://folkdancefootnotes.org/dance/dance-information/bulgarian-dance-rhythms/",
+    "gives": "3+2+2, called makedonsko in Bulgaria",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "University of Arizona open textbook on folk dance, chapter 28",
+    "url": "https://opentextbooks.library.arizona.edu/folkdance/chapter/chapter-28/",
+    "gives": "slow quick quick, 3+2+2",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The low line only marks the first beat of each group, as the sources describe the bass drum. The thin stick plays much more; no written part was found. The Bulgarian chetvorno is written in seven as well. Slow versions of the men's dance teshkoto begin without a beat. Tempo [estimate]."
+ },
+ {
+  "id": "rachenitsa",
+  "name": "Rachenitsa",
+  "other_names": [
+   "ruchenitsa",
+   "râčenica"
+  ],
+  "people_or_place": "Bulgaria",
+  "countries": [
+   "Bulgaria"
+  ],
+  "family": "dance rhythm, uneven metre",
+  "what_it_is": "The most loved Bulgarian dance, solo, in couples or in line: short, short, long.",
+  "sacred": false,
+  "care": "",
+  "beats": 7,
+  "grouping": [
+   2,
+   2,
+   3
+  ],
+  "grid": 7,
+  "beat_is": 1,
+  "tempo": [
+   400,
+   520,
+   560
+  ],
+  "feel": "The long group is about one and a half short ones. Dancers feel 3 steps, not 7 counts, and players bend them.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "tapan (tupan, daouli, davul), heavy beater",
+    "line": "o.o.o..",
+    "strokes": {
+     "o": "heavy beater, first beat of a group"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "tapan (tupan, daouli, davul), thin stick",
+    "line": "......x",
+    "strokes": {
+     "x": "thin stick (switch)"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Eliznik: Bulgarian dance rhythms",
+    "url": "https://eliznik.org.uk/traditions-in-bulgaria/traditional-bulgarian-dancing/bulgarian-dance-rhythms/",
+    "gives": "7/8, 2+2+3",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Analytical Approaches to World Music 7.2: Goldberg on timing in elenino horo",
+    "url": "https://journal.iftawm.org/wp-content/uploads/2022/02/Goldberg_AAWM_Vol_7_2.pdf",
+    "gives": "heavy beater and switch as low and high strokes; players teach with patterns, not with numbers",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Music Theory Online 26.1: Clayton, long-form non-isochronous metres",
+    "url": "https://mtosmt.org/issues/mto.20.26.1/mto.20.26.1.clayton.html",
+    "gives": "felt in pairs of bars; two bars last 1615 ms on average; strokes most often on counts 1, 3, 5 and 7",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "GMTH: report on the Vancouver meeting 2016, with Goldberg's timing results",
+    "url": "https://www.gmth.de/berichte/vancouver_2016.aspx",
+    "gives": "the long step of the first bar is about 23 ms short, other steps lie within 10 ms",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The low line only marks the first beat of each group, as the sources describe the bass drum. The thin stick plays much more; no written part was found. Source 3 gives strokes on 1, 3, 5 and 7; that 7 belongs to the thin stick is an assumption. Measured: about 115 ms per count, so the usual tempo is set to 520 counts a minute [calc]. The 23 ms are a fifth of a count, too large to ignore and too uneven to write as a fixed shift. Tempo: usual value from the measurement, limits [estimate]."
+ },
+ {
+  "id": "elenino-horo",
+  "name": "Elenino horo",
+  "other_names": [
+   "Eleno mome"
+  ],
+  "people_or_place": "Bulgaria",
+  "countries": [
+   "Bulgaria"
+  ],
+  "family": "dance rhythm, uneven metre",
+  "what_it_is": "Line dance famous among folk musicians because nobody agrees how to write it.",
+  "sacred": false,
+  "care": "",
+  "beats": 7,
+  "grouping": [
+   2,
+   2,
+   1,
+   2
+  ],
+  "grid": 7,
+  "beat_is": 1,
+  "tempo": [
+   330,
+   420,
+   500
+  ],
+  "feel": "Short, short, very short, short. The last step is played too short on purpose.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "tapan (tupan, daouli, davul), heavy beater",
+    "line": "o.o.oo.",
+    "strokes": {
+     "o": "heavy beater, first beat of a group"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Society of Folk Dance Historians: Balkan rhythms",
+    "url": "https://sfdh.us/encyclopedia/balkan_rhythms.html",
+    "gives": "2-2-1-2",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Analytical Approaches to World Music 7.2: Goldberg on timing in elenino horo",
+    "url": "https://journal.iftawm.org/wp-content/uploads/2022/02/Goldberg_AAWM_Vol_7_2.pdf",
+    "gives": "written as 7/8, 13/16 or 12/16; nine recordings fit 7/8 best, with a last step that is always short",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The low line only marks the first beat of each group, as the sources describe the bass drum. The thin stick plays much more; no written part was found. The measured short last step is why some write 13/16. No number for the shift was seen, so none is given. Tempo [estimate]."
+ },
+ {
+  "id": "daichovo",
+  "name": "Daichovo horo",
+  "other_names": [
+   "Daychovo"
+  ],
+  "people_or_place": "Northern Bulgaria",
+  "countries": [
+   "Bulgaria"
+  ],
+  "family": "dance rhythm, uneven metre",
+  "what_it_is": "Quick nine with calls from a leader, who names the figures.",
+  "sacred": false,
+  "care": "",
+  "beats": 9,
+  "grouping": [
+   2,
+   2,
+   2,
+   3
+  ],
+  "grid": 9,
+  "beat_is": 1,
+  "tempo": [
+   380,
+   470,
+   560
+  ],
+  "feel": "The long group is about one and a half short ones. Dancers feel 4 steps, not 9 counts, and players bend them.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "tapan (tupan, daouli, davul), heavy beater",
+    "line": "o.o.o.o..",
+    "strokes": {
+     "o": "heavy beater, first beat of a group"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "last group split 2+1, from source 2",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "tapan, heavy beater",
+      "line": "o.o.o.o.o",
+      "strokes": {
+       "o": "heavy beater, first beat of a group"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Eliznik: Bulgarian dance rhythms",
+    "url": "https://eliznik.org.uk/traditions-in-bulgaria/traditional-bulgarian-dancing/bulgarian-dance-rhythms/",
+    "gives": "9/8",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Folkdance Footnotes: Bulgarian dance rhythms",
+    "url": "https://folkdancefootnotes.org/dance/dance-information/bulgarian-dance-rhythms/",
+    "gives": "2+2+2+3, the last three often felt as 2+1",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The low line only marks the first beat of each group, as the sources describe the bass drum. The thin stick plays much more; no written part was found. Tempo [estimate]."
+ },
+ {
+  "id": "kopanitsa",
+  "name": "Kopanitsa",
+  "other_names": [
+   "gankino horo",
+   "krivo horo",
+   "petrunino (related)"
+  ],
+  "people_or_place": "Western and central Bulgaria",
+  "countries": [
+   "Bulgaria"
+  ],
+  "family": "dance rhythm, uneven metre",
+  "what_it_is": "Fast eleven with the long step in the middle; the name comes from digging or hoeing.",
+  "sacred": false,
+  "care": "",
+  "beats": 11,
+  "grouping": [
+   2,
+   2,
+   3,
+   2,
+   2
+  ],
+  "grid": 11,
+  "beat_is": 1,
+  "tempo": [
+   400,
+   500,
+   580
+  ],
+  "feel": "The long group is about one and a half short ones. Dancers feel 5 steps, not 11 counts, and players bend them.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "tapan (tupan, daouli, davul), heavy beater",
+    "line": "o.o.o..o.o.",
+    "strokes": {
+     "o": "heavy beater, first beat of a group"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Eliznik: Bulgarian dance rhythms",
+    "url": "https://eliznik.org.uk/traditions-in-bulgaria/traditional-bulgarian-dancing/bulgarian-dance-rhythms/",
+    "gives": "11/8",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Society of Folk Dance Historians: Balkan rhythms",
+    "url": "https://sfdh.us/encyclopedia/balkan_rhythms.html",
+    "gives": "2-2-3-2-2",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Folkdance Footnotes: Gankino, Kopanitsa and more in 11/16",
+    "url": "https://folkdancefootnotes.org/dance/dance-information/gankino-kopanitsa-more-in-11-16-bulgaria/",
+    "gives": "quick quick slow quick quick, weight in the middle",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The low line only marks the first beat of each group, as the sources describe the bass drum. The thin stick plays much more; no written part was found. Tempo [estimate]."
+ },
+ {
+  "id": "buchimish",
+  "name": "Buchimish",
+  "other_names": [
+   "bučimiš"
+  ],
+  "people_or_place": "Thrace and central Bulgaria",
+  "countries": [
+   "Bulgaria"
+  ],
+  "family": "dance rhythm, uneven metre",
+  "what_it_is": "Fifteen quick counts with one long step near the end, a favourite of wedding bands.",
+  "sacred": false,
+  "care": "",
+  "beats": 15,
+  "grouping": [
+   2,
+   2,
+   2,
+   2,
+   3,
+   2,
+   2
+  ],
+  "grid": 15,
+  "beat_is": 1,
+  "tempo": [
+   420,
+   520,
+   600
+  ],
+  "feel": "The long group is about one and a half short ones. Dancers feel 7 steps, not 15 counts, and players bend them.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "tapan (tupan, daouli, davul), heavy beater",
+    "line": "o.o.o.o.o..o.o.",
+    "strokes": {
+     "o": "heavy beater, first beat of a group"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Eliznik: Bulgarian dance rhythms",
+    "url": "https://eliznik.org.uk/traditions-in-bulgaria/traditional-bulgarian-dancing/bulgarian-dance-rhythms/",
+    "gives": "15/8",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Society of Folk Dance Historians: Balkan rhythms",
+    "url": "https://sfdh.us/encyclopedia/balkan_rhythms.html",
+    "gives": "2-2-2-2-3-2-2",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The low line only marks the first beat of each group, as the sources describe the bass drum. The thin stick plays much more; no written part was found. Tempo [estimate]."
+ },
+ {
+  "id": "leventikos",
+  "name": "Leventikos",
+  "other_names": [
+   "pušteno oro",
+   "beranče",
+   "litos",
+   "bufsko"
+  ],
+  "people_or_place": "Florina (Lerin) and Bitola region; Greeks, Macedonians, Albanians",
+  "countries": [
+   "Greece",
+   "North Macedonia",
+   "Albania"
+  ],
+  "family": "dance rhythm, uneven metre",
+  "what_it_is": "Twelve-count line dance of one region with a different name in every village.",
+  "sacred": false,
+  "care": "The names are tied to national identity on both sides of a border. List all of them and take no side.",
+  "beats": 12,
+  "grouping": [
+   3,
+   2,
+   2,
+   3,
+   2
+  ],
+  "grid": 12,
+  "beat_is": 1,
+  "tempo": [
+   260,
+   340,
+   440
+  ],
+  "feel": "The long group is about one and a half short ones. Dancers feel 5 steps, not 12 counts, and players bend them.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "tapan (tupan, daouli, davul), heavy beater",
+    "line": "o..o.o.o..o.",
+    "strokes": {
+     "o": "heavy beater, first beat of a group"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Society of Folk Dance Historians: Balkan rhythms",
+    "url": "https://sfdh.us/encyclopedia/balkan_rhythms.html",
+    "gives": "12/8 as 3-2-2-3-2, for beranče, pušteno and leventikos",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Music Theory Online 26.1: Clayton, long-form non-isochronous metres",
+    "url": "https://mtosmt.org/issues/mto.20.26.1/mto.20.26.1.clayton.html",
+    "gives": "discusses long uneven metres of the region; no strokes for this dance",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The low line only marks the first beat of each group, as the sources describe the bass drum. The thin stick plays much more; no written part was found. Dancers often write it as 16 or 11 as well, because the steps stretch; the names litos and bufsko are [memory] too. Tempo [estimate]."
+ },
+ {
+  "id": "vareis-horoi",
+  "name": "Daoular tsalar, fast section",
+  "other_names": [
+   "vareis horoi (heavy dances)"
+  ],
+  "people_or_place": "Greek Macedonia, zurna and daouli bands",
+  "countries": [
+   "Greece"
+  ],
+  "family": "dance rhythm, uneven metre",
+  "what_it_is": "Heavy dance that starts almost without a beat, led by the first dancer, and tightens into a strict fast cycle led by the drum.",
+  "sacred": false,
+  "care": "",
+  "beats": 12,
+  "grouping": [
+   2,
+   3,
+   3,
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": 1,
+  "tempo": [
+   280,
+   365,
+   420
+  ],
+  "feel": "Five steps, nearly exact in the fast section; the slow opening has no grid at all.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "daouli, heavy beater",
+    "line": "o.o..o..o.o.",
+    "strokes": {
+     "o": "heavy beater, first beat of a group"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [
+   {
+    "step": 2,
+    "shift": 0.04,
+    "source": 1
+   },
+   {
+    "step": 5,
+    "shift": 0.04,
+    "source": 1
+   },
+   {
+    "step": 8,
+    "shift": 0.04,
+    "source": 1
+   },
+   {
+    "step": 10,
+    "shift": -0.04,
+    "source": 1
+   }
+  ],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Analytical Approaches to World Music 13.1: Bernacki on a Greek-Macedonian dance-song",
+    "url": "https://journal.iftawm.org/previous/2025-volume-13-no-1/bernacki-2025/",
+    "gives": "five steps short long long short short, shares 17:25:25:16:17 of a 1.97 s cycle, dum and tak strokes, three sections",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The low line only marks the first beat of each group, as the sources describe the bass drum. The thin stick plays much more; no written part was found. Timing [calc]: running sums of the shares times twelve, minus the grid step. In the slow first section the drummer plays dum, two taks, dum, dum, and leaves step five silent [snippet]. Tempo: 365 counts a minute follow from the cycle of 1.97 s, limits [estimate]. One recording; other bands differ."
+ },
+ {
+  "id": "geampara",
+  "name": "Geampara",
+  "other_names": [
+   "geamparale",
+   "geampara dobrogeană"
+  ],
+  "people_or_place": "Dobrogea and the Danube plain",
+  "countries": [
+   "Romania"
+  ],
+  "family": "dance rhythm, uneven metre",
+  "what_it_is": "Quick Romanian seven, danced in line or in couples at weddings.",
+  "sacred": false,
+  "care": "",
+  "beats": 7,
+  "grouping": [
+   2,
+   2,
+   3
+  ],
+  "grid": 7,
+  "beat_is": 1,
+  "tempo": [
+   400,
+   490,
+   560
+  ],
+  "feel": "The long group is about one and a half short ones. Dancers feel 3 steps, not 7 counts, and players bend them.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "tobă or tapan, heavy beater",
+    "line": "o.o.o..",
+    "strokes": {
+     "o": "heavy beater, first beat of a group"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Eliznik: Geampara dance",
+    "url": "https://eliznik.org.uk/traditions-in-romania/traditional-dance/chain-dances/geampara-dance/",
+    "gives": "7/16 as 2+2+3; the accent differs from the Bulgarian rachenitsa",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Eliznik: Danubian asymmetric rhythm dances",
+    "url": "https://eliznik.org.uk/traditions-in-romania/traditional-dance/chain-dances/danubian-asymmetric-rhythm-dances/",
+    "gives": "family of uneven dances on the Danube",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The low line only marks the first beat of each group, as the sources describe the bass drum. The thin stick plays much more; no written part was found. How the accent differs is not told in the text I saw. Tempo [estimate]."
+ },
+ {
+  "id": "tamzara",
+  "name": "Tamzara",
+  "other_names": [
+   "tamzarah"
+  ],
+  "people_or_place": "Armenians of the highland, also Turks, Assyrians, Pontic Greeks and Azerbaijanis",
+  "countries": [
+   "Armenia",
+   "Turkey",
+   "Azerbaijan",
+   "Greece"
+  ],
+  "family": "dance rhythm, uneven metre",
+  "what_it_is": "Line dance in nine, known in nearly every Armenian town before 1915 and danced again today.",
+  "sacred": false,
+  "care": "Many of these dances come from towns whose Armenian people were killed or driven out. Name the people and the place.",
+  "beats": 9,
+  "grouping": [
+   2,
+   2,
+   2,
+   3
+  ],
+  "grid": 9,
+  "beat_is": 1,
+  "tempo": [
+   220,
+   300,
+   380
+  ],
+  "feel": "The long group is about one and a half short ones. Dancers feel 4 steps, not 9 counts, and players bend them.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "dhol, heavy beater",
+    "line": "o.o.o.o..",
+    "strokes": {
+     "o": "heavy beater, first beat of a group"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "last group split 1+2, from source 3",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "dhol, heavy stick",
+      "line": "o.o.o.oo.",
+      "strokes": {
+       "o": "heavy beater, first beat of a group"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Houshamadyan: Palu, Tamzara",
+    "url": "https://www.houshamadyan.org/mapottomanempire/vilayetdiyarbekir/palu/local-characteristics/dance-tamzara.html",
+    "gives": "counts 1-2, 1-2, 1-2, 1-2-3",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Karin folk ensemble, Yerevan: Tamzara",
+    "url": "https://karinfolk.am/en/dance/tamzara/",
+    "gives": "9/8 as 2/8+2/8+2/8+3/8",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Society of Folk Dance Historians: Balkan rhythms",
+    "url": "https://sfdh.us/encyclopedia/balkan_rhythms.html",
+    "gives": "2-2-2-1-2, the last three split",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The low line only marks the first beat of each group, as the sources describe the bass drum. The thin stick plays much more; no written part was found. Tempo [estimate]."
+ },
+ {
+  "id": "khorumi",
+  "name": "Khorumi",
+  "other_names": [
+   "khoroomi"
+  ],
+  "people_or_place": "Adjara and Guria",
+  "countries": [
+   "Georgia"
+  ],
+  "family": "dance rhythm, uneven metre",
+  "what_it_is": "War dance of men in five: scouting, battle and victory, with drum and bagpipe.",
+  "sacred": false,
+  "care": "",
+  "beats": 5,
+  "grouping": [
+   3,
+   2
+  ],
+  "grid": 5,
+  "beat_is": 1,
+  "tempo": [
+   160,
+   220,
+   300
+  ],
+  "feel": "Long, short, tight and warlike; it builds up over the whole dance.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "doli, heavy beater",
+    "line": "o..o.",
+    "strokes": {
+     "o": "heavy beater, first beat of a group"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Grove Music Online: Khorumi",
+    "url": "https://www.oxfordmusiconline.com/grovemusic/view/10.1093/gmo/9781561592630.001.0001/omo-9781561592630-e-0000042156",
+    "gives": "five beats, 3+2, drum and bagpipe chiboni",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Wikipedia: Khorumi",
+    "url": "https://en.wikipedia.org/wiki/Khorumi",
+    "gives": "3+2, doli and chiboni",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "William and Mary, Russia's Periphery: Khorumi",
+    "url": "https://russiasperiphery.pages.wm.edu/transcaucasia/georgia/general/khorumi/",
+    "gives": "writes it as 5/4",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The low line only marks the first beat of each group, as the sources describe the bass drum. The thin stick plays much more; no written part was found. Tempo [estimate]."
+ }
+]

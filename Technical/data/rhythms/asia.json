@@ -1,0 +1,4975 @@
+[
+ {
+  "id": "teental",
+  "name": "Teental",
+  "other_names": [
+   "Tintal",
+   "Trital"
+  ],
+  "people_or_place": "North Indian (Hindustani) music",
+  "countries": [
+   "India",
+   "Pakistan",
+   "Bangladesh"
+  ],
+  "family": "tala",
+  "what_it_is": "The most used Hindustani tala: sixteen beats in four equal parts. It carries khyal, instrumental gat, tabla solo and kathak dance.",
+  "sacred": false,
+  "care": "The theka is a frame that the drummer varies all the time. Use the tala's own name and count it from sam, the first beat.",
+  "beats": 16,
+  "grouping": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "grid": 16,
+  "beat_is": 1,
+  "tempo": [
+   110,
+   160,
+   240
+  ],
+  "feel": "Even. Slow versions leave long gaps that the drummer fills freely.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "dayan (tabla, right hand)",
+    "line": "xooxxooxxooxxoox",
+    "strokes": {
+     "x": "Na or Ta: ringing stroke at the rim",
+     "o": "Tin: soft open stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bayan (bass drum, left hand)",
+    "line": "xxxxxxxxx....xxx",
+    "strokes": {
+     "x": "Ge or Ga: open ringing bass"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (tali and khali)",
+    "line": "x...x...w...x...",
+    "strokes": {
+     "x": "tali: clap",
+     "w": "khali: wave of the hand, SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Teental",
+    "url": "https://en.wikipedia.org/wiki/Teental",
+    "gives": "bols, claps on 1, 5 and 13, wave on 9",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Search Gurbani: Teen taal",
+    "url": "https://searchgurbani.com/taal/taal_teen",
+    "gives": "the same theka from a kirtan teaching site",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Tabla patterns in popular film songs, with a table of strokes and thekas",
+    "url": "https://arxiv.org/abs/1611.05182",
+    "gives": "stroke table that says which hand plays each bol",
+    "how": "read"
+   },
+   {
+    "n": 4,
+    "title": "Weakly supervised tabla stroke transcription (dataset of six talas)",
+    "url": "https://arxiv.org/abs/2608.30314",
+    "gives": "tempo range 110 to 240 per minute in 23 recordings of six talas",
+    "how": "read"
+   },
+   {
+    "n": 5,
+    "title": "University of Washington course notes: Hindustani thekas",
+    "url": "https://sites.math.washington.edu/~gangolli/Music428Thekas.html",
+    "gives": "the same theka in a university course",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one matra. Theka from S1, S2 and S5. The split of each bol into right and left hand follows the bol table in S3. In the part marked khali the open bass drops out. That is how a listener hears where the cycle is. Do not fill it in. Tempo ends from S4, the middle is an [estimate]. Slow (vilambit) playing goes far below this range [memory]. Spellings differ: S2 writes Dhaa Tin Tin Naa where others say Ta; it is the same place."
+ },
+ {
+  "id": "jhaptal",
+  "name": "Jhaptal",
+  "other_names": [
+   "Jhaptaal"
+  ],
+  "people_or_place": "North Indian (Hindustani) music",
+  "countries": [
+   "India",
+   "Pakistan",
+   "Bangladesh"
+  ],
+  "family": "tala",
+  "what_it_is": "Ten beats in unequal parts of two and three. Used for medium-tempo khyal, instrumental music and devotional songs.",
+  "sacred": false,
+  "care": "The theka is a frame that the drummer varies all the time. Use the tala's own name and count it from sam, the first beat.",
+  "beats": 10,
+  "grouping": [
+   2,
+   3,
+   2,
+   3
+  ],
+  "grid": 10,
+  "beat_is": 1,
+  "tempo": [
+   110,
+   150,
+   240
+  ],
+  "feel": "Even beats, but the short and long parts give it a gentle limp.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "dayan (tabla, right hand)",
+    "line": "oxooxoxoox",
+    "strokes": {
+     "x": "Na or Ta: ringing stroke at the rim",
+     "o": "Tin: soft open stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bayan (bass drum, left hand)",
+    "line": "x.xx...xx.",
+    "strokes": {
+     "x": "Ge or Ga: open ringing bass"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (tali and khali)",
+    "line": "x.x..w.x..",
+    "strokes": {
+     "x": "tali: clap",
+     "w": "khali: wave of the hand, SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "NIOS Hindustani music practical book, chapter on talas",
+    "url": "https://www.nios.ac.in/media/documents/Hindustani_Music_242/hindustanimusicpracticalbook2/ch_HMB2-4.pdf",
+    "gives": "theka, claps and wave from the Indian open-school textbook",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Digitabla: Jhaptal",
+    "url": "https://digitabla.com/reference/tals-and-thekas/jhaptal/",
+    "gives": "the same theka from a tabla teacher's reference",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Tabla patterns in popular film songs, with a table of strokes and thekas",
+    "url": "https://arxiv.org/abs/1611.05182",
+    "gives": "stroke table and the same theka",
+    "how": "read"
+   },
+   {
+    "n": 4,
+    "title": "Weakly supervised tabla stroke transcription (dataset of six talas)",
+    "url": "https://arxiv.org/abs/2608.30314",
+    "gives": "tempo range of the recordings",
+    "how": "read"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one matra. Theka from S1, S2 and S3. The split of each bol into right and left hand follows the bol table in S3. Dhi is written here as the Dhin stroke, because players treat them alike in this theka [memory]. Tempo ends from S4. In the part marked khali the open bass drops out. That is how a listener hears where the cycle is. Do not fill it in. The middle tempo is an [estimate]."
+ },
+ {
+  "id": "ektal",
+  "name": "Ektal",
+  "other_names": [
+   "Ektaal"
+  ],
+  "people_or_place": "North Indian (Hindustani) music",
+  "countries": [
+   "India",
+   "Pakistan",
+   "Bangladesh"
+  ],
+  "family": "tala",
+  "what_it_is": "Twelve beats in six pairs. It is the main tala for very slow khyal and is also played fast.",
+  "sacred": false,
+  "care": "The theka is a frame that the drummer varies all the time. Use the tala's own name and count it from sam, the first beat.",
+  "beats": 12,
+  "grouping": [
+   2,
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "grid": 48,
+  "beat_is": 4,
+  "tempo": [
+   30,
+   120,
+   240
+  ],
+  "feel": "Even. In slow khyal each beat is so long that singers follow the bols, not a pulse.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "dayan (tabla, right hand)",
+    "line": "o...o...x...tt.tn...x.......x...x...tt.to...x...",
+    "strokes": {
+     "x": "Na or Ta: ringing stroke at the rim",
+     "o": "Tin: soft open stroke",
+     "n": "Tun or Din: open stroke at the centre",
+     "t": "Ti, Te, Ra or Ta inside a fast group: damped stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bayan (bass drum, left hand)",
+    "line": "x...x...x.x...k.........k.......x.x...k.x.......",
+    "strokes": {
+     "x": "Ge or Ga: open ringing bass",
+     "k": "Ke, Ka, Ki or Kat: flat closed stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (tali and khali)",
+    "line": "x.......w.......x.......w.......x.......x.......",
+    "strokes": {
+     "x": "tali: clap",
+     "w": "khali: wave of the hand, SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Digitabla: Ektal",
+    "url": "https://digitabla.com/?p=4144",
+    "gives": "theka and its split beats",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Tablatheka: Ektaal, 12 beats",
+    "url": "https://www.tablatheka.com/2021/12/ektaal-12-beats-medium-tempo.html",
+    "gives": "twelve beats, six pairs, claps on 1, 5, 9 and 11",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Meta-learning for tabla transcription",
+    "url": "https://arxiv.org/abs/2501.04742",
+    "gives": "stroke counts of the theka: 3 Dhin, 1 Tun, 2 Na, 1 Kat, 1 Ta, 2 DhaGe, 2 TiRaKiTa",
+    "how": "read"
+   },
+   {
+    "n": 4,
+    "title": "Tabla patterns in popular film songs, with a table of strokes and thekas",
+    "url": "https://arxiv.org/abs/1611.05182",
+    "gives": "stroke table",
+    "how": "read"
+   },
+   {
+    "n": 5,
+    "title": "University of Washington course notes: Hindustani thekas",
+    "url": "https://sites.math.washington.edu/~gangolli/Music428Thekas.html",
+    "gives": "waves at 3 and 7, with 7 felt as the main one",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one matra. Theka from S1; the counts in S3 match it exactly. Claps from S2. The split of each bol into right and left hand follows the bol table in S4. S5 stresses the wave on 7. Tempo is an [estimate]; the slow end can be far lower."
+ },
+ {
+  "id": "rupak",
+  "name": "Rupak",
+  "other_names": [
+   "Rupak taal"
+  ],
+  "people_or_place": "North Indian (Hindustani) music",
+  "countries": [
+   "India",
+   "Pakistan",
+   "Bangladesh"
+  ],
+  "family": "tala",
+  "what_it_is": "Seven beats, 3+2+2. The first beat is a wave and not a clap, which is rare. Used in khyal, ghazal, instrumental music and film song.",
+  "sacred": false,
+  "care": "The theka is a frame that the drummer varies all the time. Use the tala's own name and count it from sam, the first beat.",
+  "beats": 7,
+  "grouping": [
+   3,
+   2,
+   2
+  ],
+  "grid": 14,
+  "beat_is": 2,
+  "tempo": [
+   110,
+   180,
+   375
+  ],
+  "feel": "Even. The cycle starts light, without bass, and the weight comes on 4 and 6.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "dayan (tabla, right hand)",
+    "line": "o.o.x.o.x.o.x.",
+    "strokes": {
+     "x": "Na or Ta: ringing stroke at the rim",
+     "o": "Tin: soft open stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bayan (bass drum, left hand)",
+    "line": "......x...x...",
+    "strokes": {
+     "x": "Ge or Ga: open ringing bass"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (tali and khali)",
+    "line": "w.....x...x...",
+    "strokes": {
+     "x": "tali: clap",
+     "w": "khali: wave of the hand, SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "film-song version in 14 pulses (S3)",
+    "parts": [
+     {
+      "role": "high",
+      "instrument": "dayan (tabla, right hand)",
+      "line": "nxnxttooxxooxx",
+      "strokes": {
+       "x": "Na or Ta: ringing stroke at the rim",
+       "o": "Tin: soft open stroke",
+       "n": "Tun or Din: open stroke at the centre",
+       "t": "Ti, Te, Ra or Ta inside a fast group: damped stroke"
+      },
+      "accents": ""
+     },
+     {
+      "role": "bass",
+      "instrument": "bayan (bass drum, left hand)",
+      "line": "......xxxxxxxx",
+      "strokes": {
+       "x": "Ge or Ga: open ringing bass"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Digitabla: Rupak tal",
+    "url": "https://digitabla.com/reference/tals-and-thekas/rupak-tal/",
+    "gives": "theka and the wave on the first beat",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Tablatheka: Rupak taal, 7 beats",
+    "url": "https://www.tablatheka.com/2024/10/rupak-taal-7-beats.html",
+    "gives": "the same theka; contrast with tevra, where the first beat is a clap",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Tabla patterns in popular film songs, with a table of strokes and thekas",
+    "url": "https://arxiv.org/abs/1611.05182",
+    "gives": "stroke table, the film version in 14 pulses, and film tempos of 240 to 375",
+    "how": "read"
+   },
+   {
+    "n": 4,
+    "title": "Weakly supervised tabla stroke transcription (dataset of six talas)",
+    "url": "https://arxiv.org/abs/2608.30314",
+    "gives": "tempo range of concert-style recordings",
+    "how": "read"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one matra. Theka from S1 and S2. The variation and the fast tempo end come from S3, the slow end from S4. The split of each bol into right and left hand follows the bol table in S3. Do not put a bass drum on step 0: the light start is the point of this tala. The middle tempo is an [estimate]."
+ },
+ {
+  "id": "keherwa",
+  "name": "Keherwa",
+  "other_names": [
+   "Kaherva",
+   "Kaharva",
+   "Kehrwa"
+  ],
+  "people_or_place": "North India, Pakistan, Bangladesh and Nepal",
+  "countries": [
+   "India",
+   "Pakistan",
+   "Bangladesh",
+   "Nepal"
+  ],
+  "family": "tala",
+  "what_it_is": "Eight beats in two halves. The everyday tala of folk song, film song, ghazal, bhajan and qawwali.",
+  "sacred": false,
+  "care": "The theka is a frame that the drummer varies all the time. Use the tala's own name and count it from sam, the first beat.",
+  "beats": 8,
+  "grouping": [
+   4,
+   4
+  ],
+  "grid": 16,
+  "beat_is": 2,
+  "tempo": [
+   220,
+   300,
+   400
+  ],
+  "feel": "Between even and swung. Many players lean the off-beats, and the amount changes with the song.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "dayan (tabla, right hand)",
+    "line": "x...x.o.x...o.x.",
+    "strokes": {
+     "x": "Na or Ta: ringing stroke at the rim",
+     "o": "Tin: soft open stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bayan (bass drum, left hand)",
+    "line": "x.x.......k.x...",
+    "strokes": {
+     "x": "Ge or Ga: open ringing bass",
+     "k": "Ke, Ka, Ki or Kat: flat closed stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (tali and khali)",
+    "line": "x.......w.......",
+    "strokes": {
+     "x": "tali: clap",
+     "w": "khali: wave of the hand, SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "RagaNet tabla lesson 8",
+    "url": "https://raganet.com/Issues/8/tabla8.html",
+    "gives": "theka and several everyday variants",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Keherwa",
+    "url": "https://en.wikipedia.org/wiki/Keherwa",
+    "gives": "theka, clap on 1, wave on 5, names of variants",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Tabla patterns in popular film songs, with a table of strokes and thekas",
+    "url": "https://arxiv.org/abs/1611.05182",
+    "gives": "theka, stroke table, and film tempos of 220 to 400",
+    "how": "read"
+   },
+   {
+    "n": 4,
+    "title": "rec.music.indian.classical discussion on keherwa",
+    "url": "https://groups.google.com/g/rec.music.indian.classical/c/zFdOHFaGNYo",
+    "gives": "players say the printed theka is seldom what is really played",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one matra. Theka from S1, S2 and S3. Tempo from S3. The split of each bol into right and left hand follows the bol table in S3. S4 warns that the textbook line is only a name tag: real playing uses a huge family of patterns. Another printed form is DhaTi NaKe Nag Dhina [snippet]. Offer variation here before anywhere else. The middle tempo is an [estimate]."
+ },
+ {
+  "id": "bhajani",
+  "name": "Bhajani theka",
+  "other_names": [
+   "Bhajani",
+   "a form of keherwa"
+  ],
+  "people_or_place": "North India",
+  "countries": [
+   "India",
+   "Pakistan"
+  ],
+  "family": "tala",
+  "what_it_is": "A flowing form of keherwa that leaves out the main beats in the middle of each half. Used for bhajan, kirtan and similar devotional singing.",
+  "sacred": false,
+  "care": "Devotional use. The pattern is taught openly. The theka is a frame that the drummer varies all the time. Use the tala's own name and count it from sam, the first beat.",
+  "beats": 8,
+  "grouping": [
+   4,
+   4
+  ],
+  "grid": 16,
+  "beat_is": 2,
+  "tempo": [
+   300,
+   330,
+   360
+  ],
+  "feel": "Rolling, with off-beat strokes that pull the singer forward.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "dayan (tabla, right hand)",
+    "line": "o.xo.ox.o.xo.ox.",
+    "strokes": {
+     "x": "Na or Ta: ringing stroke at the rim",
+     "o": "Tin: soft open stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bayan (bass drum, left hand)",
+    "line": "x..x.x..........",
+    "strokes": {
+     "x": "Ge or Ga: open ringing bass"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (tali and khali)",
+    "line": "x.......w.......",
+    "strokes": {
+     "x": "tali: clap",
+     "w": "khali: wave of the hand, SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Tabla patterns in popular film songs, with a table of strokes and thekas",
+    "url": "https://arxiv.org/abs/1611.05182",
+    "gives": "the pattern in 16 pulses, its stress on the first and fourth pulse, tempos of 300 to 360, and its use for bhajan, kirtan and qawwali songs",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "RagaNet tabla lesson 8",
+    "url": "https://raganet.com/Issues/8/tabla8.html",
+    "gives": "a bhajan variant of keherwa with the same held-back second beat",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "University of Washington course notes: Hindustani thekas",
+    "url": "https://sites.math.washington.edu/~gangolli/Music428Thekas.html",
+    "gives": "a plainer bhajani: Dha dhin na tin, ta dhin dha tin",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "One beat here is one matra. The line, stress and tempo come from S1. S2 and S3 confirm that a bhajani form of keherwa exists but write it differently (S2: Dha -Dhin -- Dha; S3: Dha dhin na tin), so treat this as one of several. The split of each bol into right and left hand follows the bol table in S1. The middle tempo is an [estimate]."
+ },
+ {
+  "id": "qawwali-keherwa",
+  "name": "Qawwali, keherwa type",
+  "other_names": [
+   "Qawwali kaharva"
+  ],
+  "people_or_place": "Sufi singers of Pakistan and North India",
+  "countries": [
+   "Pakistan",
+   "India"
+  ],
+  "family": "devotional song groove",
+  "what_it_is": "Group song of the Sufi shrines: lead singers, chorus, harmonium, tabla or dholak, and hand claps that never stop. Most pieces use forms of keherwa.",
+  "sacred": true,
+  "care": "Sufi devotional music, sung at shrines and gatherings. The rhythm is shared openly and is played on concert stages. Do not cut up the sung poetry or use it as a party sound without thought.",
+  "beats": 8,
+  "grouping": [
+   4,
+   4
+  ],
+  "grid": 16,
+  "beat_is": 2,
+  "tempo": [
+   220,
+   320,
+   400
+  ],
+  "feel": "Rolling and relentless. The pace often climbs through a piece.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "dayan (tabla, right hand)",
+    "line": "o.xo.ox.o.xo.ox.",
+    "strokes": {
+     "x": "Na or Ta: ringing stroke at the rim",
+     "o": "Tin: soft open stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bayan (bass drum, left hand)",
+    "line": "x..x.x..........",
+    "strokes": {
+     "x": "Ge or Ga: open ringing bass"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand claps of the chorus (guide line)",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "clap together"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Scroll.in: kaharvaa taal through qawwalis",
+    "url": "https://scroll.in/article/872280/explore-the-kaharvaa-taal-through-the-qawwalis-of-jaffar-hussain-badayuni-and-nusrat-fateh-ali-khan",
+    "gives": "qawwali uses many variants and tempos of keherwa, rarely the taught form; tabla, dholak and claps",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Tabla patterns in popular film songs, with a table of strokes and thekas",
+    "url": "https://arxiv.org/abs/1611.05182",
+    "gives": "the bhajani form is used for qawwali songs; its strokes; keherwa tempos",
+    "how": "read"
+   },
+   {
+    "n": 3,
+    "title": "Keherwa",
+    "url": "https://en.wikipedia.org/wiki/Keherwa",
+    "gives": "names qawwali as a keherwa variant",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "One beat here is one matra. No published transcription of a qawwali party could be opened. The tabla line is the bhajani form that S2 links with qawwali songs. S1 and S3 confirm the family and the claps. The clap line is a guide on every second matra [memory]; it is not taken from a source. Tempo: the range of keherwa songs in S2; the middle is an [estimate]. Replace this entry when a transcription is found."
+ },
+ {
+  "id": "dadra",
+  "name": "Dadra",
+  "other_names": [
+   "Dadra taal"
+  ],
+  "people_or_place": "North India, Pakistan, Bangladesh",
+  "countries": [
+   "India",
+   "Pakistan",
+   "Bangladesh"
+  ],
+  "family": "tala",
+  "what_it_is": "Six beats in two halves of three. Used for the light-classical songs that share its name, ghazal, folk and film song.",
+  "sacred": false,
+  "care": "The theka is a frame that the drummer varies all the time. Use the tala's own name and count it from sam, the first beat.",
+  "beats": 6,
+  "grouping": [
+   3,
+   3
+  ],
+  "grid": 12,
+  "beat_is": 2,
+  "tempo": [
+   140,
+   220,
+   320
+  ],
+  "feel": "Even threes with a light lilt.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "dayan (tabla, right hand)",
+    "line": "x.o.x.x.o.x.",
+    "strokes": {
+     "x": "Na or Ta: ringing stroke at the rim",
+     "o": "Tin: soft open stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bayan (bass drum, left hand)",
+    "line": "x.x...x.....",
+    "strokes": {
+     "x": "Ge or Ga: open ringing bass"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (tali and khali)",
+    "line": "x.....w.....",
+    "strokes": {
+     "x": "tali: clap",
+     "w": "khali: wave of the hand, SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Na on beat 4, no bass there (S3)",
+    "parts": [
+     {
+      "role": "high",
+      "instrument": "dayan (tabla, right hand)",
+      "line": "x.o.x.x.o.x.",
+      "strokes": {
+       "x": "Na or Ta: ringing stroke at the rim",
+       "o": "Tin: soft open stroke"
+      },
+      "accents": ""
+     },
+     {
+      "role": "bass",
+      "instrument": "bayan (bass drum, left hand)",
+      "line": "x.x.........",
+      "strokes": {
+       "x": "Ge or Ga: open ringing bass"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "NIOS Hindustani music practical book, chapter on talas",
+    "url": "https://www.nios.ac.in/media/documents/Hindustani_Music_242/hindustanimusicpracticalbook2/ch_HMB2-4.pdf",
+    "gives": "theka, clap and wave",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Tablatheka: Dadra taal, 6 beats",
+    "url": "https://www.tablatheka.com/2024/09/dadra-taal-6-beats.html",
+    "gives": "the same theka",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Tabla patterns in popular film songs, with a table of strokes and thekas",
+    "url": "https://arxiv.org/abs/1611.05182",
+    "gives": "the form with Na on beat 4, stroke table, and film tempos of 140 to 320",
+    "how": "read"
+   },
+   {
+    "n": 4,
+    "title": "Search Gurbani: Dadra taal",
+    "url": "https://searchgurbani.com/taal/taal_dadra",
+    "gives": "theka from a kirtan teaching site",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one matra. Main line from S1, S2 and S4. Beat 4 is Dha in some books and Na in others (S3); both are current. The split of each bol into right and left hand follows the bol table in S3. Tempo from S3. The middle tempo is an [estimate]."
+ },
+ {
+  "id": "deepchandi",
+  "name": "Deepchandi",
+  "other_names": [
+   "Dipchandi",
+   "Chanchar",
+   "Chaachar"
+  ],
+  "people_or_place": "North India",
+  "countries": [
+   "India"
+  ],
+  "family": "tala",
+  "what_it_is": "Fourteen beats, 3+4+3+4, with a silent beat in each part. Heard in thumri and hori, songs of love and of the Holi season.",
+  "sacred": false,
+  "care": "The theka is a frame that the drummer varies all the time. Use the tala's own name and count it from sam, the first beat.",
+  "beats": 14,
+  "grouping": [
+   3,
+   4,
+   3,
+   4
+  ],
+  "grid": 14,
+  "beat_is": 1,
+  "tempo": [
+   80,
+   140,
+   240
+  ],
+  "feel": "Spacious. The rests are part of the theka and must stay open.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "dayan (tabla, right hand)",
+    "line": "xo.xxo.xo.xxo.",
+    "strokes": {
+     "x": "Na or Ta: ringing stroke at the rim",
+     "o": "Tin: soft open stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bayan (bass drum, left hand)",
+    "line": "xx.xx.....xxx.",
+    "strokes": {
+     "x": "Ge or Ga: open ringing bass"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (tali and khali)",
+    "line": "x..x...w..x...",
+    "strokes": {
+     "x": "tali: clap",
+     "w": "khali: wave of the hand, SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Chandrakantha: Dipchandi",
+    "url": "https://chandrakantha.com/?p=13228",
+    "gives": "theka and structure from a tabla teacher's site",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Tablatheka: Deepchandi taal, 14 beats",
+    "url": "https://www.tablatheka.com/2021/11/deepchandi-taal-14-beats-tabla-theka.html",
+    "gives": "the same theka and claps",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Scroll.in: Deepchandi taal",
+    "url": "https://scroll.in/article/860823/listen-shobha-gurtu-and-ali-akbar-khan-bring-alive-the-deepchandi-taal",
+    "gives": "the songs it is used for",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Sahapedia: tala in semi-classical music",
+    "url": "https://www.sahapedia.org/sites/default/files/The%20Concept%20of%20Tala%20in%20Semi-Classical%20Music.pdf",
+    "gives": "the names Deepchandi, Chanchar and Addha are used unevenly for 14 and 16 beat talas",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Tabla patterns in popular film songs, with a table of strokes and thekas",
+    "url": "https://arxiv.org/abs/1611.05182",
+    "gives": "stroke table",
+    "how": "read"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one matra. Theka from S1 and S2, use from S3. S4: names are not stable between teachers; a sixteen-beat relative is called jat tal [snippet]. The split of each bol into right and left hand follows the bol table in S5. Tempo is an [estimate]."
+ },
+ {
+  "id": "sitarkhani",
+  "name": "Sitarkhani",
+  "other_names": [
+   "Punjabi theka",
+   "Addha",
+   "Addha teental"
+  ],
+  "people_or_place": "North India and Punjab",
+  "countries": [
+   "India",
+   "Pakistan"
+  ],
+  "family": "tala",
+  "what_it_is": "A lilting form of teental in which the second and third beats melt into one off-beat stroke. Loved for instrumental gats and light songs.",
+  "sacred": false,
+  "care": "The theka is a frame that the drummer varies all the time. Use the tala's own name and count it from sam, the first beat.",
+  "beats": 16,
+  "grouping": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "grid": 32,
+  "beat_is": 2,
+  "tempo": [
+   120,
+   180,
+   280
+  ],
+  "feel": "Off-beat and swung. Each group of four beats falls into 3+3+2 half-beats.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "dayan (tabla, right hand)",
+    "line": "x..o..x.x..o..x.x..o..x.x..o..x.",
+    "strokes": {
+     "x": "Na or Ta: ringing stroke at the rim",
+     "o": "Tin: soft open stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bayan (bass drum, left hand)",
+    "line": "x..x..x.x..x..x.x..........x..x.",
+    "strokes": {
+     "x": "Ge or Ga: open ringing bass"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (tali and khali)",
+    "line": "x.......x.......w.......x.......",
+    "strokes": {
+     "x": "tali: clap",
+     "w": "khali: wave of the hand, SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Chandrakantha: Sitarkhani",
+    "url": "https://chandrakantha.com/?p=13195",
+    "gives": "the off-beat Dhin that replaces two beats",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Tablatheka: Sitarkhani taal, 16 beats",
+    "url": "https://www.tablatheka.com/2022/07/sitarkhani-taal-16-beats.html",
+    "gives": "theka, claps and the swing that the pause gives",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Ragajunglism: talas",
+    "url": "https://ragajunglism.org/ragas/talas",
+    "gives": "the same theka family and its names",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Tabla patterns in popular film songs, with a table of strokes and thekas",
+    "url": "https://arxiv.org/abs/1611.05182",
+    "gives": "stroke table",
+    "how": "read"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one matra. Line from S1, S2 and S3. The split of each bol into right and left hand follows the bol table in S4. Some teachers keep the names Addha and Punjabi theka apart [snippet]. S2 fills the gaps with light Ge strokes, which are left out here. Tempo is an [estimate]. A strict grid makes it stiff: the off-beat Dhin usually sits a little late [memory]."
+ },
+ {
+  "id": "dhamar",
+  "name": "Dhamar",
+  "other_names": [
+   "Dhamaar"
+  ],
+  "people_or_place": "Dhrupad singers and pakhawaj players",
+  "countries": [
+   "India"
+  ],
+  "family": "tala",
+  "what_it_is": "Fourteen beats in the uneven order 5+2+3+4. The tala of the dhamar song, sung around the spring festival Holi in dhrupad style.",
+  "sacred": false,
+  "care": "The theka is a frame that the drummer varies all the time. Use the tala's own name and count it from sam, the first beat.",
+  "beats": 14,
+  "grouping": [
+   5,
+   2,
+   3,
+   4
+  ],
+  "grid": 14,
+  "beat_is": 1,
+  "tempo": [
+   60,
+   90,
+   160
+  ],
+  "feel": "Heavy and even. The parts are so uneven that the claps, not a pulse, show the way.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "pakhawaj, right head",
+    "line": ".txtxx..txtxx.",
+    "strokes": {
+     "x": "Na or Ta: ringing stroke at the rim",
+     "t": "Ti, Te, Ra or Ta inside a fast group: damped stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "pakhawaj, left head",
+    "line": "kx.x.x.x......",
+    "strokes": {
+     "x": "Ge or Ga: open ringing bass",
+     "k": "Ke, Ka, Ki or Kat: flat closed stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (tali and khali)",
+    "line": "x....x.w..x...",
+    "strokes": {
+     "x": "tali: clap",
+     "w": "khali: wave of the hand, SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "NIOS Hindustani music practical book, chapter on talas",
+    "url": "https://www.nios.ac.in/media/documents/Hindustani_Music_242/hindustanimusicpracticalbook2/ch_HMB2-4.pdf",
+    "gives": "theka and claps",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Tablatheka: Dhamar taal, 14 beats",
+    "url": "https://www.tablatheka.com/2022/01/dhamar-taal-14-beats.html",
+    "gives": "the same theka, with Te for the third and fifth syllable",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "SikhiWiki: Dhamar",
+    "url": "https://www.sikhiwiki.org/index.php/Dhamar",
+    "gives": "fourteen beats, 5-2-3-4, three claps and one wave (not the bols)",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Chandrakantha: Dhamar",
+    "url": "https://chandrakantha.com/?p=13215",
+    "gives": "the division is disputed; 3-2-2-3-2-2 is also taught",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Tabla patterns in popular film songs, with a table of strokes and thekas",
+    "url": "https://arxiv.org/abs/1611.05182",
+    "gives": "which bols sound the bass side",
+    "how": "read"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one matra. Theka from S1 and S2, structure also from S3. S4: another division, 3+2+2+3+2+2, is also current. The split of each bol into right and left hand follows the bol table in S5, applied to the pakhawaj [memory]. Tempo is an [estimate]."
+ },
+ {
+  "id": "chautal",
+  "name": "Chautal",
+  "other_names": [
+   "Chowtal",
+   "Chautaal"
+  ],
+  "people_or_place": "Dhrupad singers and pakhawaj players",
+  "countries": [
+   "India"
+  ],
+  "family": "tala",
+  "what_it_is": "Twelve beats, the main tala of dhrupad song. The drum pattern is called a thapi and is open and resonant.",
+  "sacred": false,
+  "care": "The theka is a frame that the drummer varies all the time. Use the tala's own name and count it from sam, the first beat.",
+  "beats": 12,
+  "grouping": [
+   4,
+   4,
+   2,
+   2
+  ],
+  "grid": 24,
+  "beat_is": 2,
+  "tempo": [
+   40,
+   80,
+   160
+  ],
+  "feel": "Even, broad and weighty.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "pakhawaj, right head",
+    "line": "x.x.n.x..tx.n.x.tt.t.n.x",
+    "strokes": {
+     "x": "Na or Ta: ringing stroke at the rim",
+     "n": "Tun or Din: open stroke at the centre",
+     "t": "Ti, Te, Ra or Ta inside a fast group: damped stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "pakhawaj, left head",
+    "line": "x.x.....k.x.......k.x.x.",
+    "strokes": {
+     "x": "Ge or Ga: open ringing bass",
+     "k": "Ke, Ka, Ki or Kat: flat closed stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (tali and khali)",
+    "line": "x...w...x...w...x...x...",
+    "strokes": {
+     "x": "tali: clap",
+     "w": "khali: wave of the hand, SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Ragajunglism: talas",
+    "url": "https://ragajunglism.org/ragas/talas",
+    "gives": "theka Dha Dha Dhin Ta, KiTa Dha Dhin Ta, TiTa KaTa, GaDhi GheNa in 4-4-2-2",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Tablatheka: Chautaal, 12 beats",
+    "url": "https://www.tablatheka.com/2022/01/chautaal-12-beats.html",
+    "gives": "twelve beats, six pairs, four claps; the bols were not in the search text",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Chandrakantha: Chautal",
+    "url": "https://chandrakantha.com/?p=12981",
+    "gives": "the word thapi; the division is disputed",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "University of Washington course notes: Hindustani thekas",
+    "url": "https://sites.math.washington.edu/~gangolli/Music428Thekas.html",
+    "gives": "three ways to divide it: 4+4+4, six pairs, or 4+4+2+2",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Tabla patterns in popular film songs, with a table of strokes and thekas",
+    "url": "https://arxiv.org/abs/1611.05182",
+    "gives": "which bols sound the bass side",
+    "how": "read"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "One beat here is one matra. Theka from S1. It writes Dhin where many pakhawaj players say Din; the line here uses the open stroke for both, without bass [memory]. Claps from S2. Usually played at medium tempo [snippet]. Division disputed: S3 and S4. The grouping here follows the claps. The split of each bol into right and left hand follows the bol table in S5, applied to the pakhawaj [memory]. Tempo is an [estimate]."
+ },
+ {
+  "id": "tevra",
+  "name": "Tevra",
+  "other_names": [
+   "Tivra",
+   "Teevra"
+  ],
+  "people_or_place": "Dhrupad singers, pakhawaj players and Sikh kirtan",
+  "countries": [
+   "India"
+  ],
+  "family": "tala",
+  "what_it_is": "Seven beats, 3+2+2, on the pakhawaj. The first beat is a clap, so it feels firm where rupak feels light.",
+  "sacred": false,
+  "care": "The theka is a frame that the drummer varies all the time. Use the tala's own name and count it from sam, the first beat.",
+  "beats": 7,
+  "grouping": [
+   3,
+   2,
+   2
+  ],
+  "grid": 14,
+  "beat_is": 2,
+  "tempo": [
+   80,
+   140,
+   240
+  ],
+  "feel": "Even, strong and driving.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "pakhawaj, right head",
+    "line": "x.n.x.tt.t.n.x",
+    "strokes": {
+     "x": "Na or Ta: ringing stroke at the rim",
+     "n": "Tun or Din: open stroke at the centre",
+     "t": "Ti, Te, Ra or Ta inside a fast group: damped stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "pakhawaj, left head",
+    "line": "x.......k.x.x.",
+    "strokes": {
+     "x": "Ge or Ga: open ringing bass",
+     "k": "Ke, Ka, Ki or Kat: flat closed stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (tali and khali)",
+    "line": "x.....x...x...",
+    "strokes": {
+     "x": "tali: clap"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Ragajunglism: talas",
+    "url": "https://ragajunglism.org/ragas/talas",
+    "gives": "theka and claps",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Search Gurbani: theka list",
+    "url": "https://searchgurbani.com/taal/theka",
+    "gives": "the same theka from the kirtan tradition",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Tablatheka: Rupak taal, 7 beats",
+    "url": "https://www.tablatheka.com/2024/10/rupak-taal-7-beats.html",
+    "gives": "the first beat of tevra is a clap, unlike rupak",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Tabla patterns in popular film songs, with a table of strokes and thekas",
+    "url": "https://arxiv.org/abs/1611.05182",
+    "gives": "which bols sound the bass side",
+    "how": "read"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one matra. Theka from S1 and S2, the contrast with rupak from S3. The split of each bol into right and left hand follows the bol table in S4, applied to the pakhawaj [memory]. Tempo is an [estimate]."
+ },
+ {
+  "id": "sooltal",
+  "name": "Sooltal",
+  "other_names": [
+   "Sultal",
+   "Sul taal",
+   "Sulfakta"
+  ],
+  "people_or_place": "Dhrupad singers and pakhawaj players",
+  "countries": [
+   "India"
+  ],
+  "family": "tala",
+  "what_it_is": "Ten beats in five pairs, usually fast. It often closes a dhrupad performance.",
+  "sacred": false,
+  "care": "The theka is a frame that the drummer varies all the time. Use the tala's own name and count it from sam, the first beat.",
+  "beats": 10,
+  "grouping": [
+   2,
+   2,
+   2,
+   2,
+   2
+  ],
+  "grid": 20,
+  "beat_is": 2,
+  "tempo": [
+   120,
+   200,
+   320
+  ],
+  "feel": "Even and quick.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "pakhawaj, right head",
+    "line": "x.x.n.x..tx.tt.t.n.x",
+    "strokes": {
+     "x": "Na or Ta: ringing stroke at the rim",
+     "n": "Tun or Din: open stroke at the centre",
+     "t": "Ti, Te, Ra or Ta inside a fast group: damped stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "pakhawaj, left head",
+    "line": "x.x.....k.x...k.x.x.",
+    "strokes": {
+     "x": "Ge or Ga: open ringing bass",
+     "k": "Ke, Ka, Ki or Kat: flat closed stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (tali and khali)",
+    "line": "x...w...x...x...w...",
+    "strokes": {
+     "x": "tali: clap",
+     "w": "khali: wave of the hand, SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Tablatheka: Sooltaal, 10 beats",
+    "url": "https://www.tablatheka.com/2024/07/sooltaal-10-beats-theka.html",
+    "gives": "ten beats, opening Dha Dha Din Ta",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Chandrakantha: Sul",
+    "url": "https://chandrakantha.com/?p=13333",
+    "gives": "the structure is disputed between teachers",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Tabla patterns in popular film songs, with a table of strokes and thekas",
+    "url": "https://arxiv.org/abs/1611.05182",
+    "gives": "which bols sound the bass side",
+    "how": "read"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "One beat here is one matra. S1 confirms the length and the opening. The rest of the line (KiTa Dha, TiTa KaTa, GaDi GaNa) and the claps on 1, 5 and 7 with waves on 3 and 9 are [memory]. S2 says teachers disagree about the division. The split of each bol into right and left hand follows the bol table in S3, applied to the pakhawaj [memory]. Tempo is an [estimate]. Check with a pakhawaj player before use."
+ },
+ {
+  "id": "jhampak",
+  "name": "Jhampak",
+  "other_names": [
+   "Jhampak taal"
+  ],
+  "people_or_place": "Bengal, songs of Rabindranath Tagore",
+  "countries": [
+   "India",
+   "Bangladesh"
+  ],
+  "family": "tala",
+  "what_it_is": "Five beats, 3+2, one of the talas that Tagore shaped for his songs. These talas have claps but no wave.",
+  "sacred": false,
+  "care": "Songs of Tagore are still sung as a living repertoire with its own rules. The talas are free to use; name them as Rabindrik talas.",
+  "beats": 5,
+  "grouping": [
+   3,
+   2
+  ],
+  "grid": 5,
+  "beat_is": 1,
+  "tempo": [
+   90,
+   140,
+   220
+  ],
+  "feel": "Even and light, with no empty beat.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "dayan (tabla, right hand)",
+    "line": "ooxox",
+    "strokes": {
+     "x": "Na or Ta: ringing stroke at the rim",
+     "o": "Tin: soft open stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bayan (bass drum, left hand)",
+    "line": "xx.x.",
+    "strokes": {
+     "x": "Ge or Ga: open ringing bass"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (tali and khali)",
+    "line": "x..x.",
+    "strokes": {
+     "x": "tali: clap"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Tablatheka: Jhampak taal, 5 beats",
+    "url": "https://www.tablatheka.com/2024/07/jhampak-taal-5-beats.html",
+    "gives": "theka, claps on 1 and 4, and no wave in these talas",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "The Statesman: Rabindrik taal",
+    "url": "https://www.thestatesman.com/entertainment/music/rabindrik-taal-musical-meters-created-by-tagore-for-rabindrasangeet-1502753276.html",
+    "gives": "division 3+2 and the story of the Tagore talas",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Tabla patterns in popular film songs, with a table of strokes and thekas",
+    "url": "https://arxiv.org/abs/1611.05182",
+    "gives": "stroke table",
+    "how": "read"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "One beat here is one matra. S1 gives theka, claps and the missing wave; S2 agrees on the division but does not show strokes. The split of each bol into right and left hand follows the bol table in S3. Tempo is an [estimate]."
+ },
+ {
+  "id": "shashthi",
+  "name": "Shashthi",
+  "other_names": [
+   "Sasthi",
+   "Shoshthi"
+  ],
+  "people_or_place": "Bengal, songs of Rabindranath Tagore",
+  "countries": [
+   "India",
+   "Bangladesh"
+  ],
+  "family": "tala",
+  "what_it_is": "Six beats, 2+4, a Tagore tala. It has the same length as dadra but another weight.",
+  "sacred": false,
+  "care": "Songs of Tagore are still sung as a living repertoire with its own rules. The talas are free to use; name them as Rabindrik talas.",
+  "beats": 6,
+  "grouping": [
+   2,
+   4
+  ],
+  "grid": 6,
+  "beat_is": 1,
+  "tempo": [
+   90,
+   150,
+   240
+  ],
+  "feel": "Even. The second clap comes early, on beat 3.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "dayan (tabla, right hand)",
+    "line": "oxxoox",
+    "strokes": {
+     "x": "Na or Ta: ringing stroke at the rim",
+     "o": "Tin: soft open stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bayan (bass drum, left hand)",
+    "line": "x.xxx.",
+    "strokes": {
+     "x": "Ge or Ga: open ringing bass"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (tali and khali)",
+    "line": "x.x...",
+    "strokes": {
+     "x": "tali: clap"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Geetabitan: Sasthi",
+    "url": "https://www.geetabitan.com/taal/sasthi.html",
+    "gives": "theka and claps from a site on Tagore's songs",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "The Statesman: Rabindrik taal",
+    "url": "https://www.thestatesman.com/entertainment/music/rabindrik-taal-musical-meters-created-by-tagore-for-rabindrasangeet-1502753276.html",
+    "gives": "division 2+4, and the reversed form 4+2 called Ulto Shashthi",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Tabla patterns in popular film songs, with a table of strokes and thekas",
+    "url": "https://arxiv.org/abs/1611.05182",
+    "gives": "stroke table",
+    "how": "read"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "One beat here is one matra. S1 gives the theka; S2 agrees on the division but does not show strokes. Turning the parts round gives Ulto Shashthi, 4+2 (S2); its strokes were not found. The split of each bol into right and left hand follows the bol table in S3. Tempo is an [estimate]."
+ },
+ {
+  "id": "chaal",
+  "name": "Chaal",
+  "other_names": [
+   "Kaherva (in Punjab)",
+   "Bhangra chaal"
+  ],
+  "people_or_place": "Punjab and the Punjabi diaspora",
+  "countries": [
+   "India",
+   "Pakistan",
+   "United Kingdom"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "The basic bhangra groove on the dhol, a barrel drum with a thick stick for the bass side and a thin cane for the treble side.",
+  "sacred": false,
+  "care": "Folk and wedding music, shared freely. Credit it as Punjabi dhol. Dhamaal is a different, devotional rhythm and is not in this file.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": 3,
+  "tempo": [
+   80,
+   95,
+   115
+  ],
+  "feel": "Long and short strokes in a triplet grid, what other musicians call swung.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "dhol, tilli (thin cane, treble head)",
+    "line": "x.xx.xx.xx.x",
+    "strokes": {
+     "x": "Na: cane stroke"
+    },
+    "accents": "A........A.."
+   },
+   {
+    "role": "bass",
+    "instrument": "dhol, dagga (curved stick, bass head)",
+    "line": "x.......xx..",
+    "strokes": {
+     "x": "with the cane it makes Dha"
+    },
+    "accents": "A........A.."
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "SikhiWiki: Chaal",
+    "url": "https://www.sikhiwiki.org/index.php/Chaal",
+    "gives": "the eight syllables Dha Na Na Na Na Dha Dha Na",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Oak National Academy: chaal lesson",
+    "url": "https://www.thenational.academy/teachers/lessons/to-be-able-to-perform-and-improvise-around-a-chaal-c4w36r",
+    "gives": "school lesson: four beats, each beat in three, stress on beats 1 and 4",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Music of Punjab, journal issue",
+    "url": "https://escholarship.org/content/qt2z31581v/qt2z31581v.pdf",
+    "gives": "scholarly background on dhol and its names",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Dhol",
+    "url": "https://en.wikipedia.org/wiki/Dhol",
+    "gives": "the name chaal is mostly British usage; in Punjab players say kaherva or luddi",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "S1 gives eight syllables on eight counts, with Dha for both heads and Na for the treble. S2 gives four beats in three parts each. No source seen puts both into one notation: the long-short places on the grid are my reading of the two together. Stress from S2, background from S3. S4: the name is not the same everywhere. Sources mix up which side is called na; the split here puts the bass only on Dha. Tempo is an [estimate]."
+ },
+ {
+  "id": "samala-tal",
+  "name": "Samala taal",
+  "other_names": [
+   "Samala"
+  ],
+  "people_or_place": "Kathmandu Valley and central Nepal",
+  "countries": [
+   "Nepal"
+  ],
+  "family": "tala",
+  "what_it_is": "A four-count folk cycle for the madal, the two-headed hand drum of Nepal. The well-known song Resham Firiri goes with it.",
+  "sacred": false,
+  "care": "Taught openly. Bols differ from teacher to teacher.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 8,
+  "beat_is": 2,
+  "tempo": [
+   80,
+   100,
+   130
+  ],
+  "feel": "Mostly even, with a light lilt in dance [memory].",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "madal, large head",
+    "line": "x.k..xx.",
+    "strokes": {
+     "x": "ghin: open bass stroke",
+     "k": "kha or khat: closed stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "madal, small head",
+    "line": "...xs..x",
+    "strokes": {
+     "x": "taang or tang: ringing stroke",
+     "s": "taak: sharp slap"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Kathmandu Post: Ghin. Kha-Taang. Taak-Ghin. Ghin-Taang.",
+    "url": "https://kathmandupost.com/weekender/2020/03/06/ghin-kha-taang-taak-ghin-ghin-taang-it-s-that-simple",
+    "gives": "the four counts as taught by a madal teacher, the song, and the taang stroke",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Madal (reference page)",
+    "url": "https://grokipedia.com/page/Madal",
+    "gives": "ghin is the open bass, kha is closed, taang rings, taak is a slap",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "One beat here is one count. The order of strokes is from S1, count by count: ghin / kha taang / taak ghin / ghin taang. S2 describes the sounds only and is a weak source. That kha is played on the large head is [memory]. Tempo is an [estimate]."
+ },
+ {
+  "id": "jhyaure-slow",
+  "name": "Jhyaure, slow",
+  "other_names": [
+   "Jhyaure taal",
+   "Jhyaure"
+  ],
+  "people_or_place": "Hill people of central Nepal",
+  "countries": [
+   "Nepal"
+  ],
+  "family": "tala",
+  "what_it_is": "Six-beat cycle of the jhyaure songs, sung in the rice-planting season and in dohori, the question-and-answer song.",
+  "sacred": false,
+  "care": "Living village music. S3 is an open-access book made with the family of the drummer who wrote it down; read it before you build on this.",
+  "beats": 6,
+  "grouping": [
+   3,
+   3
+  ],
+  "grid": 6,
+  "beat_is": 1,
+  "tempo": [
+   90,
+   130,
+   190
+  ],
+  "feel": "Three plus three, with pulls towards two plus two plus two in the singing.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "madal, large head",
+    "line": "xx.kx.",
+    "strokes": {
+     "x": "ghin: open bass stroke",
+     "k": "kha or khat: closed stroke"
+    },
+    "accents": "A..A.."
+   },
+   {
+    "role": "high",
+    "instrument": "madal, small head",
+    "line": "..x..x",
+    "strokes": {
+     "x": "taang or tang: ringing stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Nepali Music: Jhyaure",
+    "url": "https://nepgeet.wordpress.com/jhyaure/",
+    "gives": "slow bols Ghin Ghin Tang Khat Ghin Tang, strong beats 1 and (4); fast bols Ghin Ti Na Ghin Na",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Asian Music 46(1): study of jhyaure song",
+    "url": "https://annastirr.com/wp-content/uploads/2012/07/46-1-stirr.pdf",
+    "gives": "six beats in groups of three and of two; bols differ by region",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Music and Dances from Central Nepal, chapter on the madal",
+    "url": "https://books.openbookpublishers.com/10.11647/obp.0246/ch4a.xhtml",
+    "gives": "jhyaure among the common madal talas; no fixed law for bols",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Strokes and strong beats from S1. S2 and S3 agree on six beats and on regional difference. The fast form has five bols for six beats; the search text did not show where the rest falls, so it is not written here. That khat is played on the large head is [memory]. Tempo is an [estimate]."
+ },
+ {
+  "id": "tun-tita-2-2-3",
+  "name": "Tun-tita, 2+2+3",
+  "other_names": [
+   "three-stroke tita"
+  ],
+  "people_or_place": "Up-country (Kandyan) drummers",
+  "countries": [
+   "Sri Lanka"
+  ],
+  "family": "cymbal cycle",
+  "what_it_is": "The small cymbals carry the cycle under the geta bera drum. A tun-tita is a unit of three cymbal strokes; here their lengths are 2, 2 and 3 pulses.",
+  "sacred": false,
+  "care": "Much up-country drumming belongs to temple service and to healing or offering rituals. The cymbal frame is taught in schools. Do not name a pattern after a ritual, and do not imitate Magul Bera, the drumming that opens ceremonies.",
+  "beats": 7,
+  "grouping": [
+   2,
+   2,
+   3
+  ],
+  "grid": 7,
+  "beat_is": 1,
+  "tempo": [
+   90,
+   140,
+   230
+  ],
+  "feel": "Uneven beats. There is no steady pulse of equal length underneath.",
+  "parts": [
+   {
+    "role": "cymbal",
+    "instrument": "talampata (small hand cymbals)",
+    "line": "x.x.x..",
+    "strokes": {
+     "x": "cymbal stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Analytical Approaches to World Music 10(1): Sri Lankan drumming",
+    "url": "https://journal.iftawm.org/wp-content/uploads/2022/06/Peiris_AAWM_Vol_10_1.pdf",
+    "gives": "tita units named by their number of strokes; a unit of 2+2+3 pulses",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Music Theory Online 30.4: embedded music theory in Sri Lanka",
+    "url": "https://mtosmt.org/issues/mto.24.30.4/mto.24.30.4.peiris.php",
+    "gives": "drum syllables tat, dit, ton, nam and what they sound like",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "One beat here is one pulse. The cymbal frame is from S1. S2 names the drum syllables, but no full drum phrase could be read, so the drum line is missing. Which strokes are open and which are closed was not shown. That the hand cymbals are called talampata is [memory]. The tempo counts the short pulses and is an [estimate]. A two-stroke unit is called de-tita (S1)."
+ },
+ {
+  "id": "adi-tala",
+  "name": "Adi tala",
+  "other_names": [
+   "Chatusra jati Triputa"
+  ],
+  "people_or_place": "South Indian (Carnatic) music",
+  "countries": [
+   "India",
+   "Sri Lanka"
+  ],
+  "family": "tala",
+  "what_it_is": "Eight beats, 4+2+2, the home tala of Carnatic music and of Bharatanatyam dance.",
+  "sacred": false,
+  "care": "The hand count is what everyone shares, singers, drummers and listeners alike. The drum does not repeat it. Do not sell the clap line as a drum groove.",
+  "beats": 8,
+  "grouping": [
+   4,
+   2,
+   2
+  ],
+  "grid": 8,
+  "beat_is": 1,
+  "tempo": [
+   68,
+   89,
+   166
+  ],
+  "feel": "Even. Songs often begin after the first clap, not on it.",
+  "parts": [
+   {
+    "role": "clap",
+    "instrument": "hand (sounding claps)",
+    "line": "x...x.x.",
+    "strokes": {
+     "x": "clap (palm down)"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (silent counts, makes no sound)",
+    "line": ".fff.w.w",
+    "strokes": {
+     "f": "finger count: little, ring, middle and so on, SILENT",
+     "w": "wave (palm up), SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Computational study of Carnatic tala cycles",
+    "url": "https://arxiv.org/abs/2509.11241",
+    "gives": "measured cycle lengths of 2.9, 5.4 and 7.1 seconds (shortest, middle, longest)",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Parts of a tala in Carnatic music",
+    "url": "https://medium.com/kavyavriksha/components-of-a-tala-in-carnatic-music-d6104591b7d2",
+    "gives": "clap, little, ring and middle finger, then clap and wave twice",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Darbar: Carnatic rhythms",
+    "url": "https://www.darbar.org/articles/carnatic",
+    "gives": "the same hand count from a festival's teaching page",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "NIOS Carnatic music book, chapter on tala",
+    "url": "https://www.nios.ac.in/media/documents/Carnatic_Music_243/carnaticmusicbook2/KCM-3.pdf",
+    "gives": "place of adi in the seven-tala system",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one akshara. Anga signs: I is a laghu (clap plus finger counts), O is a drutam (clap and wave), U is an anudrutam (one clap). Formula I4 O O. Hand count from S2 and S3, system from S4. Tempo is worked out from S1 [measured there]: 8 beats in 7.1, 5.4 and 2.9 seconds. S1 also warns that the mridangam does not simply keep time and that songs often start off the first beat (eduppu)."
+ },
+ {
+  "id": "rupaka-tala",
+  "name": "Rupaka tala, concert form",
+  "other_names": [
+   "Rupakam"
+  ],
+  "people_or_place": "South Indian (Carnatic) music",
+  "countries": [
+   "India",
+   "Sri Lanka"
+  ],
+  "family": "tala",
+  "what_it_is": "Shown in concerts as three counts: clap, clap, wave. The older book form has six counts.",
+  "sacred": false,
+  "care": "The hand count is what everyone shares, singers, drummers and listeners alike. The drum does not repeat it. Do not sell the clap line as a drum groove.",
+  "beats": 3,
+  "grouping": [
+   1,
+   1,
+   1
+  ],
+  "grid": 12,
+  "beat_is": 4,
+  "tempo": [
+   58,
+   86,
+   150
+  ],
+  "feel": "Even threes, each count split in four.",
+  "parts": [
+   {
+    "role": "clap",
+    "instrument": "hand (sounding claps)",
+    "line": "x...x.......",
+    "strokes": {
+     "x": "clap (palm down)"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (silent counts, makes no sound)",
+    "line": "........w...",
+    "strokes": {
+     "w": "wave (palm up), SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "book form, 2+4 (O I4), six counts",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "hand (sounding claps)",
+      "line": "x.......x...............",
+      "strokes": {
+       "x": "clap (palm down)"
+      },
+      "accents": ""
+     },
+     {
+      "role": "clap",
+      "instrument": "hand (silent counts, makes no sound)",
+      "line": "....w.......f...f...f...",
+      "strokes": {
+       "f": "finger count: little, ring, middle and so on, SILENT",
+       "w": "wave (palm up), SILENT"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Computational study of Carnatic tala cycles",
+    "url": "https://arxiv.org/abs/2509.11241",
+    "gives": "three-count form, cycle lengths of 1.2, 2.1 and 3.1 seconds",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "NIOS Carnatic music book, chapter on tala",
+    "url": "https://www.nios.ac.in/media/documents/Carnatic_Music_243/carnaticmusicbook2/KCM-3.pdf",
+    "gives": "book form: drutam plus laghu, 2+4",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "CompMusic: Carnatic taala examples",
+    "url": "https://compmusic.upf.edu/examples-taala-carnatic",
+    "gives": "recorded examples of the tala as played in concerts",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "One beat here is one count. Tempo is worked out from S1 [measured there]. S2 gives the six-count form in the variation. S3 has examples. S1 gives three counts; that they are shown clap, clap, wave is common teaching [memory]. The variation is twice as long as the main line."
+ },
+ {
+  "id": "misra-chapu",
+  "name": "Misra chapu",
+  "other_names": [
+   "Mishra chapu"
+  ],
+  "people_or_place": "South Indian (Carnatic) music",
+  "countries": [
+   "India",
+   "Sri Lanka"
+  ],
+  "family": "tala",
+  "what_it_is": "Seven quick pulses, 3+4 or 3+2+2, spoken ta ki ta ta ka di mi. Used for weighty, expressive songs.",
+  "sacred": false,
+  "care": "The hand count is what everyone shares, singers, drummers and listeners alike. The drum does not repeat it. Do not sell the clap line as a drum groove.",
+  "beats": 7,
+  "grouping": [
+   3,
+   2,
+   2
+  ],
+  "grid": 7,
+  "beat_is": 1,
+  "tempo": [
+   117,
+   162,
+   263
+  ],
+  "feel": "Uneven beats, long-short-short. Not a slow seven.",
+  "parts": [
+   {
+    "role": "clap",
+    "instrument": "hand (sounding claps)",
+    "line": "x..x.x.",
+    "strokes": {
+     "x": "clap (palm down)"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "extra clap on pulse 2 (S4)",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "hand (sounding claps)",
+      "line": "xx.x.x.",
+      "strokes": {
+       "x": "clap (palm down)"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Computational study of Carnatic tala cycles",
+    "url": "https://arxiv.org/abs/2509.11241",
+    "gives": "cycle lengths of 1.6, 2.6 and 3.6 seconds",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Chapu talas, the allure of odd numbers",
+    "url": "https://medium.com/kavyavriksha/chapu-talas-the-allure-of-odd-numbers-cb7963267f6f",
+    "gives": "the two ways to group it, 3+4 and 4+3",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Mridangam portfolio: mishra chapu lesson",
+    "url": "https://rishivedula-09.github.io/rishi-vedula-mridangam-portfolio/mishrachapu-lesson1.html",
+    "gives": "a drummer's lesson that divides it 3+2+2",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "rec.music.indian.classical: chapu claps",
+    "url": "https://groups.google.com/g/rec.music.indian.classical/c/m3bXX-Y6nBg",
+    "gives": "syllables ta ki ta ta ka di mi; beats on pulses 1, 2, 4 and 6",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one pulse. Length and grouping from S1, S2 and S3; the claps on 1, 4 and 6 mark the 3+2+2 of S3. S4, a forum, gives the syllables and one more beat on pulse 2. S2 also knows 4+3. Tempo is worked out from S1 [measured there]."
+ },
+ {
+  "id": "khanda-chapu",
+  "name": "Khanda chapu",
+  "other_names": [
+   "Kanda chapu"
+  ],
+  "people_or_place": "South Indian (Carnatic) music",
+  "countries": [
+   "India",
+   "Sri Lanka"
+  ],
+  "family": "tala",
+  "what_it_is": "Five quick pulses, 2+3, spoken ta ka ta ki ta. Bright and quick.",
+  "sacred": false,
+  "care": "The hand count is what everyone shares, singers, drummers and listeners alike. The drum does not repeat it. Do not sell the clap line as a drum groove.",
+  "beats": 5,
+  "grouping": [
+   2,
+   3
+  ],
+  "grid": 5,
+  "beat_is": 1,
+  "tempo": [
+   103,
+   167,
+   333
+  ],
+  "feel": "Uneven beats, short-long.",
+  "parts": [
+   {
+    "role": "clap",
+    "instrument": "hand (sounding claps)",
+    "line": "x.xx.",
+    "strokes": {
+     "x": "clap (palm down)"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Computational study of Carnatic tala cycles",
+    "url": "https://arxiv.org/abs/2509.11241",
+    "gives": "cycle lengths of 0.9, 1.8 and 2.9 seconds",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Chapu talas, the allure of odd numbers",
+    "url": "https://medium.com/kavyavriksha/chapu-talas-the-allure-of-odd-numbers-cb7963267f6f",
+    "gives": "what chapu talas are, and the five-pulse one among them",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "rec.music.indian.classical: chapu claps",
+    "url": "https://groups.google.com/g/rec.music.indian.classical/c/m3bXX-Y6nBg",
+    "gives": "claps on pulses 1, 3 and 4 and the syllables ta ka ta ki ta",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "One beat here is one pulse. Claps and syllables from S3, which is a forum of players; length from S1 and S2. Tempo is worked out from S1 [measured there]."
+ },
+ {
+  "id": "dhruva-tala",
+  "name": "Dhruva tala",
+  "other_names": [
+   "Chatusra jati Dhruva"
+  ],
+  "people_or_place": "South Indian (Carnatic) music",
+  "countries": [
+   "India",
+   "Sri Lanka"
+  ],
+  "family": "tala",
+  "what_it_is": "Fourteen beats, 4+2+4+4, one of the seven suladi talas. Met by every student in the alankara exercises.",
+  "sacred": false,
+  "care": "The hand count is what everyone shares, singers, drummers and listeners alike. The drum does not repeat it. Do not sell the clap line as a drum groove.",
+  "beats": 14,
+  "grouping": [
+   4,
+   2,
+   4,
+   4
+  ],
+  "grid": 14,
+  "beat_is": 1,
+  "tempo": [
+   60,
+   90,
+   150
+  ],
+  "feel": "Even, long and stately.",
+  "parts": [
+   {
+    "role": "clap",
+    "instrument": "hand (sounding claps)",
+    "line": "x...x.x...x...",
+    "strokes": {
+     "x": "clap (palm down)"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (silent counts, makes no sound)",
+    "line": ".fff.w.fff.fff",
+    "strokes": {
+     "f": "finger count: little, ring, middle and so on, SILENT",
+     "w": "wave (palm up), SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "NIOS Carnatic music book, chapter on tala",
+    "url": "https://www.nios.ac.in/media/documents/Carnatic_Music_243/carnaticmusicbook2/KCM-3.pdf",
+    "gives": "definition of the angas and the formula I O I I",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Karnatik.com: tala table",
+    "url": "https://karnatik.com/taalatable.shtml",
+    "gives": "table of all 35 forms, for looking up the length",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "The seven suladi talas in Carnatic music",
+    "url": "https://medium.com/kavyavriksha/the-suladi-sapta-talas-in-carnatic-music-2e342eeae85",
+    "gives": "the seven formulas and their default jati",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one akshara. Anga signs: I is a laghu (clap plus finger counts), O is a drutam (clap and wave), U is an anudrutam (one clap). Formula I4 O I4 I4 from S1 and S3. The length is the sum of its parts; S2 is a table to check it. The seven-beat jati gives 7+2+7+7 = 23; one printed table gives 24, which cannot be right. Tempo is an [estimate]. No fixed drum pattern belongs to it, so only the hand count is given."
+ },
+ {
+  "id": "matya-tala",
+  "name": "Matya tala",
+  "other_names": [
+   "Chatusra jati Matya"
+  ],
+  "people_or_place": "South Indian (Carnatic) music",
+  "countries": [
+   "India",
+   "Sri Lanka"
+  ],
+  "family": "tala",
+  "what_it_is": "Ten beats, 4+2+4, one of the seven suladi talas. The same backwards as forwards.",
+  "sacred": false,
+  "care": "The hand count is what everyone shares, singers, drummers and listeners alike. The drum does not repeat it. Do not sell the clap line as a drum groove.",
+  "beats": 10,
+  "grouping": [
+   4,
+   2,
+   4
+  ],
+  "grid": 10,
+  "beat_is": 1,
+  "tempo": [
+   60,
+   90,
+   150
+  ],
+  "feel": "Even and balanced around the short middle part.",
+  "parts": [
+   {
+    "role": "clap",
+    "instrument": "hand (sounding claps)",
+    "line": "x...x.x...",
+    "strokes": {
+     "x": "clap (palm down)"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (silent counts, makes no sound)",
+    "line": ".fff.w.fff",
+    "strokes": {
+     "f": "finger count: little, ring, middle and so on, SILENT",
+     "w": "wave (palm up), SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "NIOS Carnatic music book, chapter on tala",
+    "url": "https://www.nios.ac.in/media/documents/Carnatic_Music_243/carnaticmusicbook2/KCM-3.pdf",
+    "gives": "definition of the angas and the formula I O I",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Karnatik.com: tala table",
+    "url": "https://karnatik.com/taalatable.shtml",
+    "gives": "table of all 35 forms, for looking up the length",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "The seven suladi talas in Carnatic music",
+    "url": "https://medium.com/kavyavriksha/the-suladi-sapta-talas-in-carnatic-music-2e342eeae85",
+    "gives": "the seven formulas and their default jati",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one akshara. Anga signs: I is a laghu (clap plus finger counts), O is a drutam (clap and wave), U is an anudrutam (one clap). Formula I4 O I4 from S1 and S3. The length is the sum of its parts; S2 is a table to check it. Tempo is an [estimate]. No fixed drum pattern belongs to it, so only the hand count is given."
+ },
+ {
+  "id": "jhampa-tala",
+  "name": "Jhampa tala",
+  "other_names": [
+   "Misra jati Jhampa"
+  ],
+  "people_or_place": "South Indian (Carnatic) music",
+  "countries": [
+   "India",
+   "Sri Lanka"
+  ],
+  "family": "tala",
+  "what_it_is": "Ten beats, 7+1+2, one of the seven suladi talas. The only one with a single-clap part.",
+  "sacred": false,
+  "care": "The hand count is what everyone shares, singers, drummers and listeners alike. The drum does not repeat it. Do not sell the clap line as a drum groove.",
+  "beats": 10,
+  "grouping": [
+   7,
+   1,
+   2
+  ],
+  "grid": 10,
+  "beat_is": 1,
+  "tempo": [
+   60,
+   90,
+   150
+  ],
+  "feel": "Even, with a long count and then three quick signs in a row.",
+  "parts": [
+   {
+    "role": "clap",
+    "instrument": "hand (sounding claps)",
+    "line": "x......xx.",
+    "strokes": {
+     "x": "clap (palm down)"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (silent counts, makes no sound)",
+    "line": ".ffffff..w",
+    "strokes": {
+     "f": "finger count: little, ring, middle and so on, SILENT",
+     "w": "wave (palm up), SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "NIOS Carnatic music book, chapter on tala",
+    "url": "https://www.nios.ac.in/media/documents/Carnatic_Music_243/carnaticmusicbook2/KCM-3.pdf",
+    "gives": "definition of the angas and the formula I U O",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Karnatik.com: tala table",
+    "url": "https://karnatik.com/taalatable.shtml",
+    "gives": "table of all 35 forms, for looking up the length",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Online Bharatanatyam: tala system",
+    "url": "https://onlinebharatanatyam.com/2009/08/tala-system/",
+    "gives": "the formula and default jati as taught to dancers",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one akshara. Anga signs: I is a laghu (clap plus finger counts), O is a drutam (clap and wave), U is an anudrutam (one clap). The only suladi tala with an anudrutam (S1). Formula I7 U O from S1 and S3. The length is the sum of its parts; S2 is a table to check it. It is not the Hindustani jhaptal, although both have ten beats. Tempo is an [estimate]. No fixed drum pattern belongs to it, so only the hand count is given."
+ },
+ {
+  "id": "triputa-tala",
+  "name": "Triputa tala",
+  "other_names": [
+   "Tisra jati Triputa"
+  ],
+  "people_or_place": "South Indian (Carnatic) music",
+  "countries": [
+   "India",
+   "Sri Lanka"
+  ],
+  "family": "tala",
+  "what_it_is": "Seven beats, 3+2+2, one of the seven suladi talas. With a four-beat laghu it becomes adi.",
+  "sacred": false,
+  "care": "The hand count is what everyone shares, singers, drummers and listeners alike. The drum does not repeat it. Do not sell the clap line as a drum groove.",
+  "beats": 7,
+  "grouping": [
+   3,
+   2,
+   2
+  ],
+  "grid": 7,
+  "beat_is": 1,
+  "tempo": [
+   60,
+   90,
+   160
+  ],
+  "feel": "Even beats. Slower and more formal than misra chapu.",
+  "parts": [
+   {
+    "role": "clap",
+    "instrument": "hand (sounding claps)",
+    "line": "x..x.x.",
+    "strokes": {
+     "x": "clap (palm down)"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (silent counts, makes no sound)",
+    "line": ".ff.w.w",
+    "strokes": {
+     "f": "finger count: little, ring, middle and so on, SILENT",
+     "w": "wave (palm up), SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "NIOS Carnatic music book, chapter on tala",
+    "url": "https://www.nios.ac.in/media/documents/Carnatic_Music_243/carnaticmusicbook2/KCM-3.pdf",
+    "gives": "definition of the angas and the formula I O O",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Karnatik.com: tala table",
+    "url": "https://karnatik.com/taalatable.shtml",
+    "gives": "table of all 35 forms, for looking up the length",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "The seven suladi talas in Carnatic music",
+    "url": "https://medium.com/kavyavriksha/the-suladi-sapta-talas-in-carnatic-music-2e342eeae85",
+    "gives": "the seven formulas and their default jati",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one akshara. Anga signs: I is a laghu (clap plus finger counts), O is a drutam (clap and wave), U is an anudrutam (one clap). Formula I3 O O from S1 and S3. The length is the sum of its parts; S2 is a table to check it. Beware: one printed table gives 7 for the four-beat form, which is 4+2+2 = 8. Tempo is an [estimate]. No fixed drum pattern belongs to it, so only the hand count is given."
+ },
+ {
+  "id": "ata-tala",
+  "name": "Ata tala",
+  "other_names": [
+   "Khanda jati Ata"
+  ],
+  "people_or_place": "South Indian (Carnatic) music",
+  "countries": [
+   "India",
+   "Sri Lanka"
+  ],
+  "family": "tala",
+  "what_it_is": "Fourteen beats, 5+5+2+2, one of the seven suladi talas. Known from the great varnams, long concert openers.",
+  "sacred": false,
+  "care": "The hand count is what everyone shares, singers, drummers and listeners alike. The drum does not repeat it. Do not sell the clap line as a drum groove.",
+  "beats": 14,
+  "grouping": [
+   5,
+   5,
+   2,
+   2
+  ],
+  "grid": 14,
+  "beat_is": 1,
+  "tempo": [
+   50,
+   80,
+   130
+  ],
+  "feel": "Even. Two long parts and then two short ones.",
+  "parts": [
+   {
+    "role": "clap",
+    "instrument": "hand (sounding claps)",
+    "line": "x....x....x.x.",
+    "strokes": {
+     "x": "clap (palm down)"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (silent counts, makes no sound)",
+    "line": ".ffff.ffff.w.w",
+    "strokes": {
+     "f": "finger count: little, ring, middle and so on, SILENT",
+     "w": "wave (palm up), SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "NIOS Carnatic music book, chapter on tala",
+    "url": "https://www.nios.ac.in/media/documents/Carnatic_Music_243/carnaticmusicbook2/KCM-3.pdf",
+    "gives": "definition of the angas and the formula I I O O",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Karnatik.com: tala table",
+    "url": "https://karnatik.com/taalatable.shtml",
+    "gives": "table of all 35 forms, for looking up the length",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Online Bharatanatyam: tala system",
+    "url": "https://onlinebharatanatyam.com/2009/08/tala-system/",
+    "gives": "the formula and default jati as taught to dancers",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one akshara. Anga signs: I is a laghu (clap plus finger counts), O is a drutam (clap and wave), U is an anudrutam (one clap). Formula I5 I5 O O from S1 and S3. The length is the sum of its parts; S2 is a table to check it. Its use in varnams is [memory]. Tempo is an [estimate]. No fixed drum pattern belongs to it, so only the hand count is given."
+ },
+ {
+  "id": "eka-tala",
+  "name": "Eka tala",
+  "other_names": [
+   "Chatusra jati Eka"
+  ],
+  "people_or_place": "South Indian (Carnatic) music",
+  "countries": [
+   "India",
+   "Sri Lanka"
+  ],
+  "family": "tala",
+  "what_it_is": "Four beats, a single laghu, the shortest basic form of the seven suladi talas.",
+  "sacred": false,
+  "care": "The hand count is what everyone shares, singers, drummers and listeners alike. The drum does not repeat it. Do not sell the clap line as a drum groove.",
+  "beats": 4,
+  "grouping": [
+   4
+  ],
+  "grid": 4,
+  "beat_is": 1,
+  "tempo": [
+   60,
+   90,
+   160
+  ],
+  "feel": "Even.",
+  "parts": [
+   {
+    "role": "clap",
+    "instrument": "hand (sounding claps)",
+    "line": "x...",
+    "strokes": {
+     "x": "clap (palm down)"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "hand (silent counts, makes no sound)",
+    "line": ".fff",
+    "strokes": {
+     "f": "finger count: little, ring, middle and so on, SILENT"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "NIOS Carnatic music book, chapter on tala",
+    "url": "https://www.nios.ac.in/media/documents/Carnatic_Music_243/carnaticmusicbook2/KCM-3.pdf",
+    "gives": "definition of the angas and the formula I",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Karnatik.com: tala table",
+    "url": "https://karnatik.com/taalatable.shtml",
+    "gives": "table of all 35 forms, for looking up the length",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "The seven suladi talas in Carnatic music",
+    "url": "https://medium.com/kavyavriksha/the-suladi-sapta-talas-in-carnatic-music-2e342eeae85",
+    "gives": "the seven formulas and their default jati",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one akshara. Anga signs: I is a laghu (clap plus finger counts), O is a drutam (clap and wave), U is an anudrutam (one clap). Formula I4 from S1 and S3. The length is the sum of its parts; S2 is a table to check it. Tempo is an [estimate]. No fixed drum pattern belongs to it, so only the hand count is given."
+ },
+ {
+  "id": "lancaran",
+  "name": "Lancaran",
+  "other_names": [],
+  "people_or_place": "Central Java",
+  "countries": [
+   "Indonesia"
+  ],
+  "family": "colotomic structure",
+  "what_it_is": "A short, lively gamelan form of sixteen beats. Gongs of different size mark the time; the melody instruments and the drum move inside it.",
+  "sacred": false,
+  "care": "The gong is the most respected part of a gamelan. In Java and Bali people do not step over instruments, and the great gong may have its own name and offerings. Use the structure freely and name it correctly.",
+  "beats": 16,
+  "grouping": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "grid": 16,
+  "beat_is": 1,
+  "tempo": [
+   70,
+   110,
+   170
+  ],
+  "feel": "Even, leaning towards the end of each four. The last beat is the heavy one.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "kethuk",
+    "line": ".x.x.x.x.x.x.x.x",
+    "strokes": {
+     "x": "small flat kettle, short and dull"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bell",
+    "instrument": "kenong",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "large kettle, ringing"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "kempul",
+    "line": "......x...x...x.",
+    "strokes": {
+     "x": "small hanging gong"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "gong ageng or siyem",
+    "line": "x...............",
+    "strokes": {
+     "x": "great gong"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Gending: list of forms",
+    "url": "https://wikiwand.com/en/Gending",
+    "gives": "order TWTN TPTN TPTN TPTG",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Colotomy",
+    "url": "https://en.wikipedia.org/wiki/Colotomy",
+    "gives": "how the gongs divide the cycle: kenong in four, kempul halfway, kethuk halfway again",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Grinnell College gamelan site",
+    "url": "https://vetter.sites.grinnell.edu/gamelan/",
+    "gives": "background on instruments and forms from a teaching gamelan",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "One beat here is one balungan beat. Players count the gong as the LAST beat of the cycle. This file puts the gong on step 0, so that a loop starts with it. To write it their way, move everything one beat and end on the gong. Order from S1. S2 describes the same division in words, but both are pages of one encyclopedia, so this counts as one source. Background from S3. Beat 2, where the first kempul would be, is left empty on purpose (wela). On step 0 kenong and gong sound together. The drum (kendang) and the melody are not included, because no pattern could be read. The tempo is that of the balungan beat in a middling irama [estimate]. When the irama changes, this frame stretches to twice or four times its length and the fast instruments fill the space. A fixed tempo cannot show that."
+ },
+ {
+  "id": "ketawang",
+  "name": "Ketawang",
+  "other_names": [],
+  "people_or_place": "Central Java",
+  "countries": [
+   "Indonesia"
+  ],
+  "family": "colotomic structure",
+  "what_it_is": "A calm gamelan form of sixteen beats with two kenong strokes, often used for song with a chorus.",
+  "sacred": false,
+  "care": "The gong is the most respected part of a gamelan. In Java and Bali people do not step over instruments, and the great gong may have its own name and offerings. Use the structure freely and name it correctly.",
+  "beats": 16,
+  "grouping": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "grid": 16,
+  "beat_is": 1,
+  "tempo": [
+   40,
+   60,
+   110
+  ],
+  "feel": "Even, calm, leaning towards the gong.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "kempyang",
+    "line": ".x.x.x.x.x.x.x.x",
+    "strokes": {
+     "x": "small high kettle, short"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "kethuk",
+    "line": "..x...x...x...x.",
+    "strokes": {
+     "x": "small flat kettle, short and dull"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bell",
+    "instrument": "kenong",
+    "line": "x.......x.......",
+    "strokes": {
+     "x": "large kettle, ringing"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "kempul",
+    "line": "............x...",
+    "strokes": {
+     "x": "small hanging gong"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "gong ageng or siyem",
+    "line": "x...............",
+    "strokes": {
+     "x": "great gong"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Gending: list of forms",
+    "url": "https://wikiwand.com/en/Gending",
+    "gives": "order pTpW pTpN pTpP pTpG",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Colotomy",
+    "url": "https://en.wikipedia.org/wiki/Colotomy",
+    "gives": "how the gongs divide the cycle",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Kempyang and ketuk",
+    "url": "https://en.wikipedia.org/wiki/Kempyang_and_ketuk",
+    "gives": "how the small kettles kempyang and kethuk share the beats",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "One beat here is one balungan beat. Players count the gong as the LAST beat of the cycle. This file puts the gong on step 0, so that a loop starts with it. To write it their way, move everything one beat and end on the gong. Order from S1, division in words from S2, kettles from S3; all three are one encyclopedia. A scholarly text confirms sixteen beats in two kenong phrases of eight [snippet]. Beat 4 stays empty (wela). On step 0 kenong and gong sound together. The drum and melody are not included. The tempo is that of the balungan beat in a middling irama [estimate]. When the irama changes, this frame stretches to twice or four times its length and the fast instruments fill the space. A fixed tempo cannot show that."
+ },
+ {
+  "id": "ladrang",
+  "name": "Ladrang",
+  "other_names": [],
+  "people_or_place": "Central Java",
+  "countries": [
+   "Indonesia"
+  ],
+  "family": "colotomic structure",
+  "what_it_is": "The most widely used middle-sized gamelan form: 32 beats, four kenong phrases, one great gong. For concert pieces, dance and ceremonies.",
+  "sacred": false,
+  "care": "The gong is the most respected part of a gamelan. In Java and Bali people do not step over instruments, and the great gong may have its own name and offerings. Use the structure freely and name it correctly.",
+  "beats": 32,
+  "grouping": [
+   8,
+   8,
+   8,
+   8
+  ],
+  "grid": 32,
+  "beat_is": 1,
+  "tempo": [
+   40,
+   60,
+   120
+  ],
+  "feel": "Even, leaning towards the end of each phrase.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "kempyang",
+    "line": ".x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x",
+    "strokes": {
+     "x": "small high kettle, short"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "kethuk",
+    "line": "..x...x...x...x...x...x...x...x.",
+    "strokes": {
+     "x": "small flat kettle, short and dull"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bell",
+    "instrument": "kenong",
+    "line": "x.......x.......x.......x.......",
+    "strokes": {
+     "x": "large kettle, ringing"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "kempul",
+    "line": "............x.......x.......x...",
+    "strokes": {
+     "x": "small hanging gong"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "gong ageng or siyem",
+    "line": "x...............................",
+    "strokes": {
+     "x": "great gong"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Short primer on Javanese gamelan (university reader)",
+    "url": "https://music.arts.uci.edu/abauer/6.2/readings/Short_primer_Javanese_Gamelan_Sri_Duhita.pdf",
+    "gives": "order of kethuk, kempul, kenong and gong, line by line",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Gending: list of forms",
+    "url": "https://wikiwand.com/en/Gending",
+    "gives": "the same order in a list of forms",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Kempyang and ketuk",
+    "url": "https://en.wikipedia.org/wiki/Kempyang_and_ketuk",
+    "gives": "kempyang on odd beats, kethuk between them",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Playfulness in Javanese music (university reader)",
+    "url": "https://music.arts.uci.edu/abauer/148_2018/readings/Sutton_Vetter_Playfulness_Javanese_Music-Analytical_Studies_in_World_Music.pdf",
+    "gives": "analysis of one ladrang across changes of irama",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One beat here is one balungan beat. Players count the gong as the LAST beat of the cycle. This file puts the gong on step 0, so that a loop starts with it. To write it their way, move everything one beat and end on the gong. Order from S1 and S2, kettles from S3, changes of irama from S4. Beat 4 stays empty (wela). On step 0 kenong and gong sound together. The drum and melody are not included. The tempo is that of the balungan beat in a middling irama [estimate]. When the irama changes, this frame stretches to twice or four times its length and the fast instruments fill the space. A fixed tempo cannot show that."
+ },
+ {
+  "id": "gilak",
+  "name": "Gilak",
+  "other_names": [
+   "Gegilak"
+  ],
+  "people_or_place": "Bali",
+  "countries": [
+   "Indonesia"
+  ],
+  "family": "colotomic structure",
+  "what_it_is": "An eight-beat gong cycle, strong and martial. It drives warrior dances such as Baris and the walking gong bands of processions.",
+  "sacred": false,
+  "care": "The gong is the most respected part of a gamelan. In Java and Bali people do not step over instruments, and the great gong may have its own name and offerings. Use the structure freely and name it correctly.",
+  "beats": 8,
+  "grouping": [
+   4,
+   4
+  ],
+  "grid": 8,
+  "beat_is": 1,
+  "tempo": [
+   100,
+   135,
+   170
+  ],
+  "feel": "Uneven weight: open in the first half, crowded gongs in the second.",
+  "parts": [
+   {
+    "role": "rim",
+    "instrument": "kempli (small time-keeping gong)",
+    "line": "xxxxxxxx",
+    "strokes": {
+     "x": "dry beat"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "kempur (middle gong)",
+    "line": ".....x.x",
+    "strokes": {
+     "x": "short gong stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "great gongs, wadon and lanang",
+    "line": "x...l...",
+    "strokes": {
+     "x": "wadon, the lower gong",
+     "l": "lanang, the higher gong"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Glossary of Balinese music",
+    "url": "https://swarasanti.nl/upload/doc/Glossary%20Balinese%20Music.pdf",
+    "gives": "gilak written as (G) . . . G P . P",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Conference paper on Balinese gong cycles",
+    "url": "https://bpb-ap-se2.wpmucdn.com/blogs.unimelb.edu.au/dist/6/184/files/2016/09/31_Dunbar-Hall-19z2bnf.pdf",
+    "gives": "the same order: G / / / G P / P (G)",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Baris handout (university reader)",
+    "url": "https://music.arts.uci.edu/abauer/148_2018/readings/Baris.pdf",
+    "gives": "the kempli on every beat",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Arbiter Records glossary of Balinese terms",
+    "url": "https://arbiterrecords.org/wp-content/uploads/2009/09/Glossary-.pdf",
+    "gives": "the same order, for eight or sixteen beats",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Beyond the Classroom: Balinese music lecture (Canadian open textbook)",
+    "url": "https://ecampusontario.pressbooks.pub/beyondtheclassroom/chapter/transcript-balinese-music/",
+    "gives": "the female great gong is the lower one, the male the higher one",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The gong falls on step 0 here, as in Java: players feel it as the arrival, the end that is also the beginning. Order from S1, S2 and S4; kempli from S3. S5 says that female (wadon) is low and male (lanang) is high; that the second stroke is the male gong is [memory]. A study of Balinese form also describes two kempur strokes crowded near the end [snippet]. The drums and the hand cymbals (ceng-ceng) are missing, because their patterns could not be read. Tempo is an [estimate]."
+ },
+ {
+  "id": "bapang",
+  "name": "Bapang",
+  "other_names": [],
+  "people_or_place": "Bali",
+  "countries": [
+   "Indonesia"
+  ],
+  "family": "colotomic structure",
+  "what_it_is": "An eight-beat gong cycle with a different gong on every second beat. Used for strong or comic dance characters.",
+  "sacred": false,
+  "care": "The gong is the most respected part of a gamelan. In Java and Bali people do not step over instruments, and the great gong may have its own name and offerings. Use the structure freely and name it correctly.",
+  "beats": 8,
+  "grouping": [
+   4,
+   4
+  ],
+  "grid": 8,
+  "beat_is": 1,
+  "tempo": [
+   90,
+   120,
+   160
+  ],
+  "feel": "Regular: a gong of some size on every second beat.",
+  "parts": [
+   {
+    "role": "rim",
+    "instrument": "kempli (small time-keeping gong)",
+    "line": "xxxxxxxx",
+    "strokes": {
+     "x": "dry beat"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bell",
+    "instrument": "kemong or klentong (small hanging gong)",
+    "line": "....x...",
+    "strokes": {
+     "x": "clear stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "kempur (middle gong)",
+    "line": "..x...x.",
+    "strokes": {
+     "x": "short gong stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "great gong",
+    "line": "x.......",
+    "strokes": {
+     "x": "great gong"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Glossary of Balinese music",
+    "url": "https://swarasanti.nl/upload/doc/Glossary%20Balinese%20Music.pdf",
+    "gives": "bapang written as (G) . P . t . P",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Miami University world music archive, item 48",
+    "url": "https://albinwml.lib.miamioh.edu/items/show/48",
+    "gives": "an eight-beat piece with great gong at the start, kempur on 3 and 7, kemong on 5",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Baris handout (university reader)",
+    "url": "https://music.arts.uci.edu/abauer/148_2018/readings/Baris.pdf",
+    "gives": "the row G P M P G and the kempli on every beat",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The gong falls on step 0 here, as in Java: players feel it as the arrival, the end that is also the beginning. Order from S1 and S2. S3 shows the same row of gongs, but its length in beats was not in the search text. Drums and cymbals are missing. Tempo is an [estimate]."
+ },
+ {
+  "id": "kotekan-nyog-cag",
+  "name": "Kotekan nyog cag",
+  "other_names": [
+   "Nyog cag",
+   "Nyogcag"
+  ],
+  "people_or_place": "Bali",
+  "countries": [
+   "Indonesia"
+  ],
+  "family": "interlocking pattern",
+  "what_it_is": "The simplest Balinese interlock: two players strike in strict alternation and make one line that neither could play alone at speed.",
+  "sacred": false,
+  "care": "The gong is the most respected part of a gamelan. In Java and Bali people do not step over instruments, and the great gong may have its own name and offerings. Use the structure freely and name it correctly.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   100,
+   135,
+   170
+  ],
+  "feel": "Perfectly even. The pleasure is in two people sounding like one.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "gangsa polos (on the beat)",
+    "line": "x.x.x.x.x.x.x.x.",
+    "strokes": {
+     "x": "strike, then damp with the other hand"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "gangsa sangsih (off the beat)",
+    "line": ".x.x.x.x.x.x.x.x",
+    "strokes": {
+     "x": "strike, then damp with the other hand"
+    },
+    "accents": ""
+   },
+   {
+    "role": "melody",
+    "instrument": "pokok (core melody)",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "core tone"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "kempli (small time-keeping gong)",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "dry beat"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Kotekan",
+    "url": "https://en.wikipedia.org/wiki/Kotekan",
+    "gives": "nyog cag as strict alternation; core melody about four times slower",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "University of New South Wales: interactive gamelan",
+    "url": "https://www.unsw.edu.au/research/interactive-gamelan/cultural-practice-context",
+    "gives": "polos on the beat and sangsih off the beat",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Bali, companion chapter 3 (textbook publisher)",
+    "url": "https://global.oup.com/us/companion.websites/fdscontent/uscompanion/us/pdf/globalmusic/bali/Chapter3.pdf",
+    "gives": "how the two parts are taught and named",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Teaching notes on Baris Melampahan (examination board)",
+    "url": "https://qualifications.pearson.com/content/dam/pdf/A%20Level/Music/2013/Teaching%20and%20learning%20materials/Unit%206%20-%2059.%20Gong%20Kebyar%20de%20Sebatu%20(Bali)%20-%20Baris%20Melampahan.pdf",
+    "gives": "the kempli beat is divided into four by the fast parts",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Alternation from S1 and S2, names from S3. Pitches are left out; each player has their own notes, and the two lines must have different pitches or the interlock is lost. Other kinds, norot, telu and empat, are melodic and need notes, not only a rhythm. The kempli on every fourth step follows S4. Tempo is an [estimate]."
+ },
+ {
+  "id": "ching-song-chan",
+  "name": "Ching and chap, song chan",
+  "other_names": [
+   "Changwa ching",
+   "Song chan (middle level)"
+  ],
+  "people_or_place": "Central Thai classical music",
+  "countries": [
+   "Thailand"
+  ],
+  "family": "cymbal cycle",
+  "what_it_is": "The small thick cymbals called ching show the time in Thai classical music: an open 'ching' and then a closed 'chap', which is the heavy one.",
+  "sacred": false,
+  "care": "Players begin with a teacher-honouring ceremony, wai khru, and some pieces are reserved for ritual. This cymbal cycle is general and taught to every beginner.",
+  "beats": 8,
+  "grouping": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 2,
+  "tempo": [
+   60,
+   80,
+   120
+  ],
+  "feel": "Even, leaning on the closed stroke at the end of each unit.",
+  "parts": [
+   {
+    "role": "cymbal",
+    "instrument": "ching",
+    "line": "x...o...x...o...x...o...x...o...",
+    "strokes": {
+     "o": "ching: open, ringing, light",
+     "x": "chap: closed, short, heavy"
+    },
+    "accents": "A.......A.......A.......A......."
+   },
+   {
+    "role": "bass",
+    "instrument": "mong (hanging gong)",
+    "line": "x...............................",
+    "strokes": {
+     "x": "gong at the end of the cycle"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "sam chan, slowest level (S1)",
+    "parts": [
+     {
+      "role": "cymbal",
+      "instrument": "ching",
+      "line": "x.......o.......x.......o.......",
+      "strokes": {
+       "o": "ching: open",
+       "x": "chap: closed, heavy"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "chan dio, fastest level (S1)",
+    "parts": [
+     {
+      "role": "cymbal",
+      "instrument": "ching",
+      "line": "x.o.x.o.x.o.x.o.x.o.x.o.x.o.x.o.",
+      "strokes": {
+       "o": "ching: open",
+       "x": "chap: closed, heavy"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Veridian e-journal article on Thai rhythm levels",
+    "url": "https://he02.tci-thaijo.org/index.php/Veridian-E-Journal/article/download/49817/41231",
+    "gives": "a strong beat every four beats in sam chan and every two in song chan",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Thesis on Thai music, University of London",
+    "url": "https://research.gold.ac.uk/id/eprint/40079/1/MUS_thesis_PhonronA_2025.pdf",
+    "gives": "song chan: one stroke in each bar, ching and chap in turn, the main accent on chap",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Northern Illinois University: Thai notation",
+    "url": "https://seasite.niu.edu/Thai/music/classical/thaitheory/notation.htm",
+    "gives": "the accented beat falls just before the bar line",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Thesis on Khon music, University of Sheffield",
+    "url": "https://etheses.whiterose.ac.uk/id/eprint/23075/1/Suchada%20Sowat-Thai%20Classical%20Music%20for%20the%20Phrommas%20Episode%20in%20Khon%20Performance.pdf",
+    "gives": "one long drum cycle holds four pairs of ching and chap",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Alternation and accent from S2. The closed stroke is the END of a unit for Thai players and stands just before the bar line (S3). It is on step 0 here so that a loop starts with weight. Levels from S1; the fastest level is twice as fast as song chan [snippet]; four pairs in one long cycle from S4. The drum cycle (na thap) that belongs on top is missing: its syllables could not be read. Tempo is an [estimate]. For the Cambodian pair of strokes see chhing-chhap."
+ },
+ {
+  "id": "chhing-chhap",
+  "name": "Chhing and chhap",
+  "other_names": [
+   "Khmer cymbal cycle"
+  ],
+  "people_or_place": "Khmer court, temple and wedding ensembles",
+  "countries": [
+   "Cambodia"
+  ],
+  "family": "cymbal cycle",
+  "what_it_is": "The small cymbals that mark the cycle in Khmer ensembles such as pinpeat and mohori: a light open stroke, then a heavy closed one.",
+  "sacred": false,
+  "care": "The same stroke pair serves court dance, weddings and temple music. The bare alternation is open to all; do not present a piece from a ceremony as a loop.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 8,
+  "beat_is": 2,
+  "tempo": [
+   50,
+   75,
+   120
+  ],
+  "feel": "Even, with the weight on the closed stroke.",
+  "parts": [
+   {
+    "role": "cymbal",
+    "instrument": "chhing",
+    "line": "x...o...",
+    "strokes": {
+     "o": "chhing: open, ringing, light",
+     "x": "chhap: closed, short, heavy"
+    },
+    "accents": "A......."
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Cambodian classical music",
+    "url": "https://en.wikipedia.org/wiki/Cambodian_classical_music",
+    "gives": "the ensembles and the chhing as their time marker",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Pinpeat (genre page)",
+    "url": "https://www.melodigging.com/genre/pinpeat",
+    "gives": "chhing marks the metric cycle; drums steer tempo and signals",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Thesis on Thai music, University of London",
+    "url": "https://research.gold.ac.uk/id/eprint/40079/1/MUS_thesis_PhonronA_2025.pdf",
+    "gives": "the closely related Thai practice, for comparison",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The search text for S1 and S2 says that the accented closed stroke alternates with an unaccented open stroke; it did not say which of the two pages has it. S2 is a weak source. S3 is only a comparison. The heavy stroke is on step 0 here, but it is felt as the end of the unit, as in Thailand [memory]. Khmer musicians also know slower and faster levels and drum cycles on top; those could not be read. Tempo is an [estimate]."
+ },
+ {
+  "id": "tinikling-poles",
+  "name": "Tinikling poles",
+  "other_names": [
+   "Tinikling"
+  ],
+  "people_or_place": "Visayas, danced in schools all over the Philippines",
+  "countries": [
+   "Philippines"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Two people tap a pair of bamboo poles on the ground twice and then close them, while dancers step in and out. A national folk dance named after a long-legged bird.",
+  "sacred": false,
+  "care": "Shared and taught openly. With real poles start slowly: ankles get hurt. Name it as a Philippine dance.",
+  "beats": 3,
+  "grouping": [
+   3
+  ],
+  "grid": 6,
+  "beat_is": 2,
+  "tempo": [
+   90,
+   130,
+   190
+  ],
+  "feel": "Even three, like a waltz. The pace often rises to test the dancers.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "bamboo poles on the ground, held apart",
+    "line": "x.x...",
+    "strokes": {
+     "x": "tap with the poles open"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "bamboo poles struck together",
+    "line": "....x.",
+    "strokes": {
+     "x": "poles close"
+    },
+    "accents": "....A."
+   },
+   {
+    "role": "middle",
+    "instrument": "dancer's feet (where the step goes, nearly silent)",
+    "line": "i.i.o.",
+    "strokes": {
+     "i": "step between the poles",
+     "o": "step outside the poles"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "De La Salle University: tinikling guide",
+    "url": "https://sites.google.com/dlsu.edu.ph/tinikling-101/how-to-dance",
+    "gives": "two taps apart, then the poles are clapped together on the third count",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Tinikling dance in the Philippines",
+    "url": "https://www.salsavida.com/dancepedia/tinikling/",
+    "gives": "the same three counts; the dancer is inside, inside, outside",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Tinikling",
+    "url": "https://en.wikipedia.org/wiki/Tinikling",
+    "gives": "origin and place of the dance",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Poles from S1 and S2, steps from S2, background from S3. Older dance books count the closing stroke as ONE and the two taps as two and three [memory]; the loop is the same, only the first count moves. The melody of the string band (rondalla) is left out. Tempo is an [estimate]."
+ },
+ {
+  "id": "gutgeori",
+  "name": "Gutgeori",
+  "other_names": [
+   "Gutgeori jangdan"
+  ],
+  "people_or_place": "Korea, folk song, dance and farmers' bands",
+  "countries": [
+   "South Korea",
+   "North Korea"
+  ],
+  "family": "jangdan",
+  "what_it_is": "A graceful, swaying cycle of four beats, each split in three. For folk song, dance, farmers' band music and ritual.",
+  "sacred": false,
+  "care": "Taught in every Korean school and open to all. Say jangdan, and use the Korean name. Some uses belong to shaman ritual (gut); the pattern alone does not.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": 3,
+  "tempo": [
+   50,
+   65,
+   90
+  ],
+  "feel": "Triplet, swaying from the shoulders. The rolls are loose, not measured.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "janggu, right head (stick)",
+    "line": "x.g.rr..g.rr",
+    "strokes": {
+     "x": "deok or the right half of deong: stick on the thin head",
+     "g": "gideok: quick double stroke with the stick",
+     "r": "deoreoreo: bouncing roll of the stick"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "janggu, left head (hand or mallet)",
+    "line": "x..x..x..x..",
+    "strokes": {
+     "x": "kung or the left half of deong: open bass"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "jing (large gong)",
+    "line": "x...........",
+    "strokes": {
+     "x": "one stroke that rings through the cycle"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Encyclopedia of Korean Culture, article on gutgeori",
+    "url": "https://encykorea.aks.ac.kr/Article/E0006766",
+    "gives": "deong on 1, gideok on 3, kung on 4, roll on 5",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Traditional Korean rhythm",
+    "url": "https://en.wikipedia.org/wiki/Traditional_Korean_rhythm",
+    "gives": "the full syllables for both halves",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Encyclopedia of Korean Folk Culture: jangdan",
+    "url": "https://folkency.nfm.go.kr/en/topic/detail/6533",
+    "gives": "the jing normally sounds once in a cycle",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Deong is both hands together, so it is written in both lines. Places from S1, second half from S2, gong from S3. The two r steps are one roll that starts on the first of them. Tempo is an [estimate]. Korean players feel the beat through breath, so the steps are not machine-even."
+ },
+ {
+  "id": "jajinmori",
+  "name": "Jajinmori",
+  "other_names": [
+   "Jajinmori jangdan"
+  ],
+  "people_or_place": "Korea, pansori, sanjo and farmers' bands",
+  "countries": [
+   "South Korea",
+   "North Korea"
+  ],
+  "family": "jangdan",
+  "what_it_is": "A quick cycle of four beats, each split in three. It tells exciting scenes in pansori and closes many instrumental suites.",
+  "sacred": false,
+  "care": "Taught in every Korean school and open to all. Say jangdan, and use the Korean name. Some uses belong to shaman ritual (gut); the pattern alone does not.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": 3,
+  "tempo": [
+   90,
+   110,
+   145
+  ],
+  "feel": "Triplet and driving.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "janggu, right head (stick)",
+    "line": "x.......x...",
+    "strokes": {
+     "x": "deok or the right half of deong: stick on the thin head"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "janggu, left head (hand or mallet)",
+    "line": "x..x..x..x..",
+    "strokes": {
+     "x": "kung or the left half of deong: open bass"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Traditional Korean rhythm",
+    "url": "https://en.wikipedia.org/wiki/Traditional_Korean_rhythm",
+    "gives": "syllables deong, kung, kung-deok-kung",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Encyclopedia of Korean Culture, article on jajinmori",
+    "url": "https://encykorea.aks.ac.kr/Article/E0048087",
+    "gives": "four beats of three, 12/8",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Doctoral essay on Korean rhythm, University of Georgia",
+    "url": "https://openscholar.uga.edu/record/3066/files/ParkPyeongkangDMA.pdf",
+    "gives": "its place in the family of speeds",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Deong is both hands together, so it is written in both lines. Syllables from S1, metre from S2; S3 gives its place in the family of speeds. S2 and S3 did not show the strokes. That the deok falls on the third part of beat 3 follows from the syllables and is [memory]. Tempo is an [estimate]. Korean players feel the beat through breath, so the steps are not machine-even."
+ },
+ {
+  "id": "semachi",
+  "name": "Semachi",
+  "other_names": [
+   "Semachi jangdan"
+  ],
+  "people_or_place": "Korea, folk song of the central region",
+  "countries": [
+   "South Korea",
+   "North Korea"
+  ],
+  "family": "jangdan",
+  "what_it_is": "A fast cycle of three beats, each split in three. The best-known Arirang is sung to it.",
+  "sacred": false,
+  "care": "Taught in every Korean school and open to all. Say jangdan, and use the Korean name. Some uses belong to shaman ritual (gut); the pattern alone does not.",
+  "beats": 3,
+  "grouping": [
+   1,
+   1,
+   1
+  ],
+  "grid": 9,
+  "beat_is": 3,
+  "tempo": [
+   80,
+   100,
+   130
+  ],
+  "feel": "Triplet, turning like a waltz in one.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "janggu, right head (stick)",
+    "line": "x..x.x.x.",
+    "strokes": {
+     "x": "deok or the right half of deong: stick on the thin head"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "janggu, left head (hand or mallet)",
+    "line": "x..x..x..",
+    "strokes": {
+     "x": "kung or the left half of deong: open bass"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Traditional Korean rhythm",
+    "url": "https://en.wikipedia.org/wiki/Traditional_Korean_rhythm",
+    "gives": "syllables deong, deong, deok-kung-deok; nine-eight time",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Encyclopedia of Korean Culture, article on semachi",
+    "url": "https://encykorea.aks.ac.kr/Article/E0029792",
+    "gives": "three strokes, 9/8, used for Arirang; now also written 3/4",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "Deong is both hands together, so it is written in both lines. Syllables from S1. S2 agrees on metre and use. The order of strokes has a source, the places inside the beats do not: the two deok strokes stand on pulses 6 and 8 from [memory]. Check the last one with a teacher or a recording. Tempo is an [estimate]. Korean players feel the beat through breath, so the steps are not machine-even."
+ },
+ {
+  "id": "eotmori",
+  "name": "Eotmori",
+  "other_names": [
+   "Eotmori jangdan"
+  ],
+  "people_or_place": "Korea, pansori and sanjo",
+  "countries": [
+   "South Korea"
+  ],
+  "family": "jangdan",
+  "what_it_is": "A limping cycle of ten: 3+2+3+2. In pansori it announces someone strange or powerful, such as a monk or a tiger.",
+  "sacred": false,
+  "care": "Taught in every Korean school and open to all. Say jangdan, and use the Korean name. Some uses belong to shaman ritual (gut); the pattern alone does not.",
+  "beats": 10,
+  "grouping": [
+   3,
+   2,
+   3,
+   2
+  ],
+  "grid": 10,
+  "beat_is": 1,
+  "tempo": [
+   200,
+   250,
+   325
+  ],
+  "feel": "Uneven beats, long-short-long-short.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "janggu, right head (stick)",
+    "line": "x..t....t.",
+    "strokes": {
+     "x": "deok or the right half of deong: stick on the thin head",
+     "t": "ttak: hard stick stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "janggu, left head (hand or mallet)",
+    "line": "x.x..x.x..",
+    "strokes": {
+     "x": "kung or the left half of deong: open bass"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Traditional Korean rhythm",
+    "url": "https://en.wikipedia.org/wiki/Traditional_Korean_rhythm",
+    "gives": "syllables deo-eong-gung, tta-ak, gu-ung-gung, tta-ak",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Encyclopedia of Korean Culture, article on eotmori",
+    "url": "https://encykorea.aks.ac.kr/Article/E0036249",
+    "gives": "3+2+3+2, four limping beats",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "One beat here is one pulse. Deong is both hands together, so it is written in both lines. Syllables from S1, grouping from S2. The syllable lengths give the places. S2 agrees on the grouping but did not show strokes. The tempo counts the short pulses and is an [estimate]; four limping beats fill one cycle. Korean players feel the beat through breath, so the steps are not machine-even."
+ },
+ {
+  "id": "taryeong",
+  "name": "Taryeong",
+  "other_names": [
+   "Taryeong jangdan"
+  ],
+  "people_or_place": "Korea, court and folk dance music",
+  "countries": [
+   "South Korea"
+  ],
+  "family": "jangdan",
+  "what_it_is": "A four-beat cycle in threes with an off-beat stroke before the end of each half. For dance suites and mask dance.",
+  "sacred": false,
+  "care": "Taught in every Korean school and open to all. Say jangdan, and use the Korean name. Some uses belong to shaman ritual (gut); the pattern alone does not.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": 3,
+  "tempo": [
+   50,
+   75,
+   110
+  ],
+  "feel": "Triplet, with a lift just before beats 3 and 1.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "janggu, right head (stick)",
+    "line": "x..g.xx.g..x",
+    "strokes": {
+     "x": "deok or the right half of deong: stick on the thin head",
+     "g": "gideok: quick double stroke with the stick"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "janggu, left head (hand or mallet)",
+    "line": "x.....x.....",
+    "strokes": {
+     "x": "kung or the left half of deong: open bass"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Encyclopedia of Korean Culture, article on jangdan",
+    "url": "https://encykorea.aks.ac.kr/Article/E0048356",
+    "gives": "deong on 1, gideok on 4, deok on 6, deong on 7, gideok on 9, deok on 12",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Deong is both hands together, so it is written in both lines. All places from S1. Mask-dance taryeong differs from region to region. Tempo is an [estimate]. Korean players feel the beat through breath, so the steps are not machine-even."
+ },
+ {
+  "id": "hwimori",
+  "name": "Hwimori",
+  "other_names": [
+   "Danmori",
+   "Hwimori jangdan"
+  ],
+  "people_or_place": "Korea, pansori, sanjo and samulnori",
+  "countries": [
+   "South Korea"
+  ],
+  "family": "jangdan",
+  "what_it_is": "The whirlwind: the fastest common cycle, four beats split in two. It ends suites and drives chase scenes.",
+  "sacred": false,
+  "care": "Taught in every Korean school and open to all. Say jangdan, and use the Korean name. Some uses belong to shaman ritual (gut); the pattern alone does not.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   150,
+   180,
+   220
+  ],
+  "feel": "Even twos, unlike jajinmori, which is in threes.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "janggu, right head (stick)",
+    "line": "x...x.x...x.....",
+    "strokes": {
+     "x": "deok or the right half of deong: stick on the thin head"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "janggu, left head (hand or mallet)",
+    "line": "x.......x...x...",
+    "strokes": {
+     "x": "kung or the left half of deong: open bass"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "National Gugak Center dictionary: hwimori",
+    "url": "https://www.gugak.go.kr/ency/topic/view/1594",
+    "gives": "grew out of jajinmori but has beats split in two; other names",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Teacher-training study cards on jangdan syllables",
+    "url": "https://quizlet.com/kr/605173679/%EC%B4%88%EB%93%B1%EC%9D%8C%EC%95%85%EA%B0%81%EB%A1%A0-%EC%9E%A5%EB%8B%A8%EA%B5%AC%EC%9D%8C%EB%AA%A8%EC%9D%8C-flash-cards/",
+    "gives": "syllables deong / deok-deok / kung-deok / kung",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "AAWM 13(1) appendix: Korean percussion",
+    "url": "https://journal.iftawm.org/wp-content/uploads/2025/06/Howard_AAWM_Vol_13_1_Appendix_only.pdf",
+    "gives": "about 150 per minute in one notated version",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Deong is both hands together, so it is written in both lines. Metre and names from S1, tempo floor from S3, upper tempo [estimate]. The syllables come from S2, which is a weak source; they match general knowledge [memory]. Samulnori groups play richer versions."
+ },
+ {
+  "id": "jungmori",
+  "name": "Jungmori",
+  "other_names": [
+   "Jungmori jangdan"
+  ],
+  "people_or_place": "Korea, pansori and sanjo",
+  "countries": [
+   "South Korea"
+  ],
+  "family": "jangdan",
+  "what_it_is": "Twelve moderate beats. It carries narration and lyric scenes in pansori and the second movement of most sanjo suites.",
+  "sacred": false,
+  "care": "Taught in every Korean school and open to all. Say jangdan, and use the Korean name. Some uses belong to shaman ritual (gut); the pattern alone does not.",
+  "beats": 12,
+  "grouping": [
+   3,
+   3,
+   3,
+   3
+  ],
+  "grid": 12,
+  "beat_is": 1,
+  "tempo": [
+   70,
+   84,
+   100
+  ],
+  "feel": "Even beats split in two. The weight falls on beat 9, not on a regular bar line.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "janggu, right head (stick)",
+    "line": "x.x.xx..x.xx",
+    "strokes": {
+     "x": "deok or the right half of deong: stick on the thin head"
+    },
+    "accents": "........A..."
+   },
+   {
+    "role": "bass",
+    "instrument": "janggu, left head (hand or mallet)",
+    "line": "x..x..xx.x..",
+    "strokes": {
+     "x": "kung or the left half of deong: open bass"
+    },
+    "accents": "A..........."
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "textbook form with rolls (S2)",
+    "parts": [
+     {
+      "role": "high",
+      "instrument": "janggu, right head (stick)",
+      "line": "x.x.rr..x.rr",
+      "strokes": {
+       "x": "deok or the right half of deong: stick on the thin head",
+       "r": "deoreoreo: bouncing roll of the stick"
+      },
+      "accents": ""
+     },
+     {
+      "role": "bass",
+      "instrument": "janggu, left head (hand or mallet)",
+      "line": "x..x..xx.x..",
+      "strokes": {
+       "x": "kung or the left half of deong: open bass"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "National Gugak Center learning page",
+    "url": "https://academy.gugak.go.kr/dp/pds/HTML5-4-43/HTML5-4-43-3/index.htm",
+    "gives": "syllables deong deok kung deok deok kung kung deok kung deok deok",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Kumsung textbook: jungmori",
+    "url": "http://dic.kumsung.co.kr/web/smart/detail.do?headwordId=3830&findCategory=B002008&findBookId=36",
+    "gives": "the same with rolls in place of the double deok",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "National Gugak Center dictionary: jungmori",
+    "url": "https://www.gugak.go.kr/ency/topic/view/1322",
+    "gives": "twelve beats split in two, 70 to 100 per minute",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Encyclopedia of Korean Culture, article on jungmori",
+    "url": "https://encykorea.aks.ac.kr/Article/E0053936",
+    "gives": "accent on beat 9; four groups named push, hold, tie and release",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Computational analysis of pansori singing",
+    "url": "https://arxiv.org/abs/2410.12956",
+    "gives": "jungmori written in 12/4; beat finders fail where the singer stretches time",
+    "how": "read"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Deong is both hands together, so it is written in both lines. Eleven syllables (S1, S2) for twelve beats: the empty place on beat 2 is worked out from the accent on beat 9 in S4 and from the groups of three. Tempo from S3. S5 shows how free the singer is over this frame. The middle tempo is an [estimate]."
+ },
+ {
+  "id": "jungjungmori",
+  "name": "Jungjungmori",
+  "other_names": [
+   "Jungjungmori jangdan"
+  ],
+  "people_or_place": "Korea, pansori and sanjo",
+  "countries": [
+   "South Korea"
+  ],
+  "family": "jangdan",
+  "what_it_is": "The livelier brother of jungmori: twelve quick pulses in four beats. For joyful or dancing scenes.",
+  "sacred": false,
+  "care": "Taught in every Korean school and open to all. Say jangdan, and use the Korean name. Some uses belong to shaman ritual (gut); the pattern alone does not.",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 12,
+  "beat_is": 3,
+  "tempo": [
+   80,
+   88,
+   96
+  ],
+  "feel": "Triplet, with a strong stroke on pulse 9 just before the last beat.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "janggu, right head (stick)",
+    "line": "x.x.xx..x...",
+    "strokes": {
+     "x": "deok or the right half of deong: stick on the thin head"
+    },
+    "accents": "........A..."
+   },
+   {
+    "role": "bass",
+    "instrument": "janggu, left head (hand or mallet)",
+    "line": "x..x..xx.x.x",
+    "strokes": {
+     "x": "kung or the left half of deong: open bass"
+    },
+    "accents": "A..........."
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "National Gugak Center learning page",
+    "url": "https://academy.gugak.go.kr/dp/pds/HTML5-4-47/HTML5-4-47-4/index.htm",
+    "gives": "syllables deong - deok / kung deok deok / kung kung deok / kung - kung in 12/8",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Kumsung textbook: jungjungmori",
+    "url": "http://dic.kumsung.co.kr/web/smart/detail.do?headwordId=3827&pg=2&findCategory=B002008&findBookId=36&findPhoneme=%E3%85%88",
+    "gives": "the same syllables",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Encyclopedia of Korean Culture, article on jungjungmori",
+    "url": "https://encykorea.aks.ac.kr/Article/E0053750",
+    "gives": "strong on 1 and 9; 80 to 96 per minute",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Deong is both hands together, so it is written in both lines. Syllables from S1 and S2, accents and tempo from S3. Korean players feel the beat through breath, so the steps are not machine-even. The middle tempo is an [estimate]."
+ },
+ {
+  "id": "chilchae",
+  "name": "Chilchae",
+  "other_names": [
+   "Gil-gunak chilchae"
+  ],
+  "people_or_place": "Farmers' bands of Gyeonggi and Chungcheong",
+  "countries": [
+   "South Korea"
+  ],
+  "family": "jangdan",
+  "what_it_is": "The 'seven strokes': a long, uneven march of 36 pulses in which the large gong sounds seven times.",
+  "sacred": false,
+  "care": "Taught in every Korean school and open to all. Say jangdan, and use the Korean name. Some uses belong to shaman ritual (gut); the pattern alone does not.",
+  "beats": 36,
+  "grouping": [
+   5,
+   5,
+   6,
+   5,
+   5,
+   5,
+   5
+  ],
+  "grid": 36,
+  "beat_is": 1,
+  "tempo": [
+   180,
+   230,
+   310
+  ],
+  "feel": "Uneven groups of 3 and 2 pulses. It feels like walking over uneven ground.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "jing (large gong)",
+    "line": "x....x....x.....x....x....x....x....",
+    "strokes": {
+     "x": "one of the seven strokes"
+    },
+    "accents": "A..................................."
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "guide: start of the second small group in each unit (not a played part)",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "counting guide",
+      "line": "...x....x....x.....x....x...x.....x.",
+      "strokes": {
+       "x": "start of a small group"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Encyclopedia of Korean Culture, article on gil-gunak",
+    "url": "https://encykorea.aks.ac.kr/Article/E0008519",
+    "gives": "grouping 3+2, 3+2, 3+3, 3+2, 3+2, 2+3, 3+2",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Encyclopedia of Korean Culture, article on chilchae",
+    "url": "https://encykorea.aks.ac.kr/Article/E0066184",
+    "gives": "36 pulses and seven gong strokes; use as a march",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "One beat here is one pulse. Grouping and gong strokes from S1 and S2, two articles of the same encyclopedia, so they count as one source. That each group starts with one gong stroke is my reading of 'seven strokes' and 'seven groups'. The variation only marks where each small group starts; it is made from the grouping and is not a part that somebody plays. The small gong (kkwaenggwari) line that makes this piece famous could not be read. There are slow and quick forms; the quick one is more usual [snippet]. The tempo counts the short pulses and is an [estimate]."
+ },
+ {
+  "id": "ji-straight",
+  "name": "Straight ji",
+  "other_names": [
+   "Doko doko",
+   "Jiuchi"
+  ],
+  "people_or_place": "Taiko groups in Japan and abroad",
+  "countries": [
+   "Japan"
+  ],
+  "family": "base beat",
+  "what_it_is": "The even base beat, spoken do-ko do-ko, that one player keeps under the others in group drumming.",
+  "sacred": false,
+  "care": "Base beats are shared teaching material of taiko groups everywhere. Pieces built on them often belong to a group or a town; ask before you copy a piece.",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   90,
+   120,
+   180
+  ],
+  "feel": "Straight and even.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "shime-daiko (small high drum)",
+    "line": "o.k.o.k.o.k.o.k.",
+    "strokes": {
+     "o": "do: right hand",
+     "k": "ko or go: left hand"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Jiuchi",
+    "url": "https://en.wikipedia.org/wiki/Jiuchi",
+    "gives": "do-ko do-ko as the basic even ji",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Kuchi shoga",
+    "url": "https://en.wikipedia.org/wiki/Kuchi_sh%C5%8Dga",
+    "gives": "doko is twice as fast as don: two quick taps, right and then left",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Kuchi shoga, the spoken syllables, are the real notation. Pattern from S1, hands and speed of doko from S2. S1 and S2 are pages of one encyclopedia, so this counts as one source. Tempo is an [estimate]."
+ },
+ {
+  "id": "ji-horse",
+  "name": "Horse beat",
+  "other_names": [
+   "Don dogo"
+  ],
+  "people_or_place": "Taiko groups in Japan and abroad",
+  "countries": [
+   "Japan"
+  ],
+  "family": "base beat",
+  "what_it_is": "A galloping base beat: one long stroke and two quick ones, spoken don-dogo don-dogo.",
+  "sacred": false,
+  "care": "Base beats are shared teaching material of taiko groups everywhere. Pieces built on them often belong to a group or a town; ask before you copy a piece.",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   90,
+   120,
+   170
+  ],
+  "feel": "Straight gallop. Some groups lean it towards triplets.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "shime-daiko (small high drum)",
+    "line": "x.okx.okx.okx.ok",
+    "strokes": {
+     "x": "don: full stroke",
+     "o": "do: right hand",
+     "k": "ko or go: left hand"
+    },
+    "accents": "A...A...A...A..."
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Jiuchi",
+    "url": "https://en.wikipedia.org/wiki/Jiuchi",
+    "gives": "don dogo don dogo as the horse beat",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Kuchi shoga",
+    "url": "https://en.wikipedia.org/wiki/Kuchi_sh%C5%8Dga",
+    "gives": "what don and do-go stand for",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "All Things Taiko: practice drills",
+    "url": "https://www.allthingstaiko.org/tgif-part-13-taiko-drills/",
+    "gives": "accent on the first stroke, the two others soft",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Kuchi shoga, the spoken syllables, are the real notation. Pattern from S1, which also writes it in Western counts as 1 . & a; syllables from S2; accent from S3, a drill page. S1 and S2 are pages of one encyclopedia, so this counts as one source. Tempo is an [estimate]."
+ },
+ {
+  "id": "ji-dongo",
+  "name": "Dongo",
+  "other_names": [
+   "Swung ji",
+   "Don go"
+  ],
+  "people_or_place": "Taiko groups in Japan and abroad",
+  "countries": [
+   "Japan"
+  ],
+  "family": "base beat",
+  "what_it_is": "The swung base beat, spoken don-go don-go. Close to a shuffle, but heavier on the drum and later on the off-beat.",
+  "sacred": false,
+  "care": "Base beats are shared teaching material of taiko groups everywhere. Pieces built on them often belong to a group or a town; ask before you copy a piece.",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 12,
+  "beat_is": 3,
+  "tempo": [
+   90,
+   120,
+   170
+  ],
+  "feel": "Swung. The first stroke is about twice as long as the second, and the second sits towards the back.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "shime-daiko (small high drum)",
+    "line": "x.kx.kx.kx.k",
+    "strokes": {
+     "x": "don: full stroke",
+     "k": "ko or go: left hand"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Jiuchi",
+    "url": "https://en.wikipedia.org/wiki/Jiuchi",
+    "gives": "don-go don-go, the off-beat towards the back of the beat",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Kuchi shoga",
+    "url": "https://en.wikipedia.org/wiki/Kuchi_sh%C5%8Dga",
+    "gives": "dongo as the swung form of the straight base beat",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Kuchi shoga, the spoken syllables, are the real notation. Pattern from S1, its place beside the straight ji from S2. S1 and S2 are pages of one encyclopedia, so this counts as one source. The ratio of two to one is a rounding: the real off-beat moves with tempo and group. Tempo is an [estimate]."
+ },
+ {
+  "id": "ji-matsuri",
+  "name": "Matsuri ji",
+  "other_names": [
+   "Festival beat"
+  ],
+  "people_or_place": "Taiko groups in Japan and abroad",
+  "countries": [
+   "Japan"
+  ],
+  "family": "base beat",
+  "what_it_is": "The festival base beat, spoken DON doko don DON. It fills one bar and invites a call or a clap.",
+  "sacred": false,
+  "care": "Base beats are shared teaching material of taiko groups everywhere. Pieces built on them often belong to a group or a town; ask before you copy a piece.",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   100,
+   130,
+   170
+  ],
+  "feel": "Straight, proud and open.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "shime-daiko (small high drum)",
+    "line": "x...o.k.x...x...",
+    "strokes": {
+     "x": "don: full stroke",
+     "o": "do: right hand",
+     "k": "ko or go: left hand"
+    },
+    "accents": "A...........A..."
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Jiuchi",
+    "url": "https://en.wikipedia.org/wiki/Jiuchi",
+    "gives": "DON doko don DON as the matsuri ji, with capitals for loud strokes",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Kuchi shoga",
+    "url": "https://en.wikipedia.org/wiki/Kuchi_sh%C5%8Dga",
+    "gives": "doko is twice as fast as don",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Seattle taiko primer",
+    "url": "https://seattlekokontaiko.org/about/taiko-primer/",
+    "gives": "meaning of don and doko",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Kuchi shoga, the spoken syllables, are the real notation. Pattern from S1, syllables from S2 and S3. S1 and S2 are pages of one encyclopedia, so this counts as one source. Don lasts one beat and doko fills one beat. Tempo is an [estimate]."
+ },
+ {
+  "id": "yatai-bayashi-ji",
+  "name": "Yatai-bayashi, shime base",
+  "other_names": [
+   "Chichibu yatai-bayashi"
+  ],
+  "people_or_place": "Chichibu, Saitama",
+  "countries": [
+   "Japan"
+  ],
+  "family": "festival rhythm",
+  "what_it_is": "Base pattern of the small drums inside the great floats of the Chichibu night festival. The music tells the people outside how to pull.",
+  "sacred": false,
+  "care": "Living heritage of a named town, protected in Japan and listed by UNESCO as part of its float festivals. Stage groups learned it from Chichibu players. Credit Chichibu, and do not present it as a general taiko beat.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   100,
+   125,
+   150
+  ],
+  "feel": "Fast and nearly even, with a push on the first stroke of each group.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "shime-daiko (small high drum)",
+    "line": "x.okokokx.okokok",
+    "strokes": {
+     "x": "ten: accented stroke",
+     "o": "te: right hand",
+     "k": "ke: left hand"
+    },
+    "accents": "A.......A......."
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Yatai-bayashi",
+    "url": "https://en.wikipedia.org/wiki/Yatai-bayashi",
+    "gives": "place in the festival, instruments, use on the floats",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Berkeley Buddhist Temple: yatai-bayashi song sheet",
+    "url": "https://sites.google.com/berkeleybuddhisttemple.org/taiko/resources/songs/yatai-bayashi",
+    "gives": "small-drum syllables ten teke teke teke",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Kodo: about yatai-bayashi",
+    "url": "https://kodo.or.jp/?p=48756",
+    "gives": "a small-drum figure built on ten ten su-tenga in its own version",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Nagata Shachu: yatai-bayashi",
+    "url": "https://nagatashachu.com/yatai-bayashi/",
+    "gives": "origin and stage version",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Syllables from S2, a class sheet and not an official score; setting from S1; S3 describes another small-drum figure, ten ten s'teng; S4 has the stage version. The large drum plays a free solo above this and is not written, and neither are flute and hand gong. Tempo is an [estimate]."
+ },
+ {
+  "id": "shanchui",
+  "name": "Shan chui",
+  "other_names": [
+   "Shanchui",
+   "Lightning strokes"
+  ],
+  "people_or_place": "Peking opera",
+  "countries": [
+   "China"
+  ],
+  "family": "opera percussion pattern",
+  "what_it_is": "A quick two-beat pattern of the opera percussion. It accompanies movement and leads into singing.",
+  "sacred": false,
+  "care": "Stage language of Peking opera, taught in schools and by drum masters. Each pattern belongs to certain moments of the play; name the use with it.",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   90,
+   130,
+   180
+  ],
+  "feel": "Even in writing. The drum leader bends the speed to the actor.",
+  "parts": [
+   {
+    "role": "bass",
+    "instrument": "daluo (large gong)",
+    "line": "x.......",
+    "strokes": {
+     "x": "large gong"
+    },
+    "accents": ""
+   },
+   {
+    "role": "cymbal",
+    "instrument": "naobo (cymbals)",
+    "line": "x...x...",
+    "strokes": {
+     "x": "cymbals together"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "xiaoluo (small gong)",
+    "line": "x.x...x.",
+    "strokes": {
+     "x": "small gong"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Common Peking opera percussion patterns, uses and playing",
+    "url": "https://blog.sina.com.cn/s/blog_7e4f6ae50100qqsc.html",
+    "gives": "syllables cang tai cai tai",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Peking opera percussion patterns explained",
+    "url": "https://blog.sina.com.cn/s/blog_83de40dd01012544.html",
+    "gives": "the same syllables with an upbeat",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "ISMIR 2014: percussion patterns in Beijing opera",
+    "url": "https://archives.ismir.net/ismir2014/paper/000134.pdf",
+    "gives": "shanchui as one of five pattern classes, and the syllable groups",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Dataset of Beijing opera percussion patterns",
+    "url": "https://zenodo.org/records/1285593",
+    "gives": "recorded examples of the class",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Syllables from S1 and S2, meaning of the syllables from S3, recordings in S4. Cang is large gong, cymbals and small gong together; cai is cymbals; tai is small gong. The sources write bar lines but no time signature; two beats in four steps each are my reading. S1 and S2 do not write the pattern in quite the same way. The leader's drum and clappers are not written. Tempo is an [estimate]."
+ },
+ {
+  "id": "changchui",
+  "name": "Chang chui",
+  "other_names": [
+   "Man changchui (slow form)"
+  ],
+  "people_or_place": "Peking opera",
+  "countries": [
+   "China"
+  ],
+  "family": "opera percussion pattern",
+  "what_it_is": "The 'long strokes': a steady two-beat pattern for entrances and as a lead into slower arias.",
+  "sacred": false,
+  "care": "Stage language of Peking opera, taught in schools and by drum masters. Each pattern belongs to certain moments of the play; name the use with it.",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   50,
+   80,
+   140
+  ],
+  "feel": "Even in writing. There are slow and quick forms, and it often slows before the voice enters.",
+  "parts": [
+   {
+    "role": "bass",
+    "instrument": "daluo (large gong)",
+    "line": "x.......",
+    "strokes": {
+     "x": "large gong"
+    },
+    "accents": ""
+   },
+   {
+    "role": "cymbal",
+    "instrument": "naobo (cymbals)",
+    "line": "x.s...s.",
+    "strokes": {
+     "x": "cymbals together",
+     "s": "lighter stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "xiaoluo (small gong)",
+    "line": "x...x...",
+    "strokes": {
+     "x": "small gong"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Common Peking opera percussion patterns, uses and playing",
+    "url": "https://blog.sina.com.cn/s/blog_7e4f6ae50100qqsc.html",
+    "gives": "the type cang qi tai qi; slow changchui for entrances, with duotou as its ending",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Cologne dissertation on Peking opera drum rhythm",
+    "url": "https://kups.ub.uni-koeln.de/5893/1/Lan_Ying_dissertation_introduction_to_drum_rhythm_on_Peking_opera_stage.pdf",
+    "gives": "syllables cang qi tai qi in a notated example",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Dataset of Beijing opera percussion patterns",
+    "url": "https://zenodo.org/records/1285593",
+    "gives": "man changchui as one of five pattern classes",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Syllables from S1 and S2, use from S1, class from S3. Qi is a light cymbal stroke; some schools add the small gong to it. The sources give no time signature; two beats in four steps each are my reading. The leader's drum and clappers are not written. Tempo is an [estimate]."
+ },
+ {
+  "id": "yu-he-ba",
+  "name": "Yu he ba",
+  "other_names": [
+   "The sum is eight"
+  ],
+  "people_or_place": "Shifan luogu ensembles of southern Jiangsu",
+  "countries": [
+   "China"
+  ],
+  "family": "wind and percussion suite pattern",
+  "what_it_is": "A number game inside a percussion suite: 7 and 1, 5 and 3, 3 and 5, 1 and 7. Each pair adds up to eight.",
+  "sacred": false,
+  "care": "A named folk repertoire. Use the number idea freely, and credit Shifan luogu.",
+  "beats": 32,
+  "grouping": [
+   8,
+   8,
+   8,
+   8
+  ],
+  "grid": 32,
+  "beat_is": 1,
+  "tempo": [
+   80,
+   110,
+   160
+  ],
+  "feel": "Even. The interest is in the counting, not in the accents.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "first count of each pair",
+    "line": "xxxxxxx.xxxxx...xxx.....x.......",
+    "strokes": {
+     "x": "counted beat"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "second count of each pair",
+    "line": ".......x.....xxx...xxxxx.xxxxxxx",
+    "strokes": {
+     "x": "counted beat"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "wooden fish (marks the end of each eight)",
+    "line": ".......x.......x.......x.......x",
+    "strokes": {
+     "x": "short wooden stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Doctoral thesis on a composer who uses this form, University of Illinois",
+    "url": "https://www.ideals.illinois.edu/items/126462/bitstreams/413539/data.pdf",
+    "gives": "the pairs 7+1, 5+3, 3+5, 1+7, and the place of this section in the suite",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Doctoral essay on multiple percussion with ten instruments, University of Miami",
+    "url": "https://scholarship.miami.edu/",
+    "gives": "the sum is always eight; the wooden fish has a figure after every eight beats; four varied sections",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "S1 gives the numbers, S2 the principle and the wooden fish. Each x is only a counted beat: what the instruments play inside it is not known here. That the two numbers are played by two different sound groups is an assumption. S1 describes how a modern composer uses the form, so the folk version may differ. S2 says 'after every eight beats'; the wooden fish is written on the eighth beat here, which is my reading. S2 was seen through its search entry; the link leads to the repository, not to the file. Tempo is an [estimate]."
+ },
+ {
+  "id": "ipu-pa",
+  "name": "Pa (ipu rhythm)",
+  "other_names": [
+   "Pā"
+  ],
+  "people_or_place": "Hawaiian hula",
+  "countries": [
+   "United States (Hawaii)"
+  ],
+  "family": "hula rhythm",
+  "what_it_is": "The plainest beat of the ipu heke, the double gourd drum of hula: one low sound and one high sound. The chanter usually plays it.",
+  "sacred": false,
+  "care": "Hula has lineages, teachers (kumu hula) and protocol, and some dances are sacred. This beat is shown openly to beginners. Do not call a loop 'hula' without credit, and never use the chants. Learn more only from a kumu hula.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   70,
+   95,
+   130
+  ],
+  "feel": "Even and steady, carried by the chant.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "ipu heke, base on the pad",
+    "line": "x.......x.......",
+    "strokes": {
+     "x": "u: the gourd meets the pad, deep"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "ipu heke, fingers on the side",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "te: fingers slap the gourd, high"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "ku: one low sound and then a rest (S1, S2)",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "ipu heke, base on the pad",
+      "line": "x.......x.......",
+      "strokes": {
+       "x": "u: the gourd meets the pad, deep"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Hawaiian hula 'olapa (book extract)",
+    "url": "https://dokumen.pub/hawaiian-hula-olapa-stylized-embodiment-percussion-and-chanted-oral-poetry-9783839436691.html",
+    "gives": "pa as one low and one high sound; four basic patterns",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Hula 'olapa, an introduction",
+    "url": "https://amykstillman.wordpress.com/2009/09/30/hula-%CA%BBolapa-an-introduction/",
+    "gives": "names of the basic patterns",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Hula Online: the ipu",
+    "url": "https://hula-online.de/en/blog-en/hula-kahiko-the-rhythm-drum-ipu/",
+    "gives": "u is the deep tone on the ground, te the finger tone",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Ke Ola Magazine: hula instruments",
+    "url": "https://keolamagazine.com/culture/hula-instruments/",
+    "gives": "how the ipu is held and struck",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Low then high from S1, names from S2, sounds from S3, technique from S4. That both sounds last equally long is an assumption. Tempo is an [estimate]. Names clash: some teachers call only the low stamp pa and the slap pa'i [snippet]. The patterns called kahela and kuku were named but not clearly described, so they are not here."
+ }
+]

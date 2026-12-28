@@ -1,0 +1,6 @@
+{
+  "about": "What the preview shows: two held pads on channels of their own, the last one pressed. Raw MIDI, one message each.",
+  "send": [
+    [177, 74, 0], [145, 36, 96], [178, 74, 0], [146, 48, 100], [210, 60], [178, 74, 50]
+  ]
+}

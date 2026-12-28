@@ -1,5 +1,6 @@
 // Hero display prelude. The device defines draw(w, h) and uses the helpers below. V holds lists sent with show(), M holds meters.
-inlets = 1; outlets = 0;
+// The outlet carries colours, see theme.js.
+inlets = 1; outlets = 1;
 var V = {}, M = {}, page_ = 0;
 mgraphics.init(); mgraphics.relative_coords = 0; mgraphics.autofill = 0;
 function changed() { mgraphics.redraw(); }

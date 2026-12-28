@@ -1,0 +1,4906 @@
+[
+ {
+  "id": "standard-pattern-12",
+  "name": "Standard pattern, 12 pulses",
+  "other_names": [
+   "standard bell",
+   "Agbekor bell",
+   "Bembé bell"
+  ],
+  "people_or_place": "Ewe and many neighbours in West and Central Africa",
+  "countries": [
+   "Ghana",
+   "Togo",
+   "Benin",
+   "Nigeria"
+  ],
+  "family": "bell pattern",
+  "what_it_is": "Seven strokes on an iron bell in a cycle of twelve pulses. It holds the ensemble together in many dances, and dancers and drummers find their place by it.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   80,
+   110,
+   150
+  ],
+  "feel": "Triplet; four main beats of three pulses, but players can also feel six or three beats in the same cycle.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "gankogui (Ewe double iron bell)",
+    "line": "x.x.xx.x.x.x",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Turn from stroke 2, gaps 2 1 2 2 2 1 2. Listed by Toussaint as Bemba; the gap list is [memory].",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.xx.x.x.xx.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 3, gaps 1 2 2 2 1 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "xx.x.x.xx.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 4, gaps 2 2 2 1 2 2 1. Listed by Toussaint as Tambú, a name from Curaçao.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.x.x.xx.x.x",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 5, gaps 2 2 1 2 2 1 2. Yoruba bell; also Babenzele (Central Africa) and Mende (Sierra Leone).",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.x.xx.x.xx.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 6, gaps 2 1 2 2 1 2 2. Mpre rhythm of the Ashanti.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.xx.x.xx.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 7, gaps 1 2 2 1 2 2 2. Afro-Cuban bell, also described as a West African clapping pattern.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "xx.x.xx.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the gap list 2 2 1 2 2 2 1 and its spread over Africa",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Bell pattern (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Bell_pattern",
+    "gives": "strokes on 1, 1a, 2&, 2a, 3&, 4, 4a",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Agbadza: The Critical Edition (Locke and Alorwoyie, Tufts University)",
+    "url": "https://sites.tufts.edu/davidlocke/files/2012/01/Agbadza-Critical-Edition-final-DL1.pdf",
+    "gives": "the gaps 2+2+1+2+2+2+1 as the bell of Agbadza",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Perspectives on the standard African bell (Leake, course copy, University of Victoria)",
+    "url": "https://web.uvic.ca/~aschloss/course_mat/MU320/Global%20Rhtyhm%20and%20Human%20Consciousness/ARTICLES%20AND%20REFS%20FOR%20320/perspectives_standard_african_bell.pdf",
+    "gives": "the short and long gaps, the names, and that turns of the pattern are compared like modes",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Bell [1] [2] [3] [4]. The seven turns that begin on a stroke are all here: the main line and six variations. The names on the turns come from [1] and from Toussaint's list; the name on the Bemba turn is [memory]. Different peoples hear a different stroke as the first one. A grid that starts on step 0 hides that. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "standard-pattern-16",
+  "name": "Standard pattern, 16 pulses",
+  "other_names": [
+   "duple form of the standard pattern"
+  ],
+  "people_or_place": "Yoruba in Benin and others in West Africa",
+  "countries": [
+   "Benin",
+   "Nigeria"
+  ],
+  "family": "bell pattern",
+  "what_it_is": "The same seven strokes moved to a cycle of sixteen pulses. One source says it is played on the head of a small bàtá drum of the Yoruba in Benin.",
+  "sacred": false,
+  "care": "Bàtá drums are ritual instruments in much Yoruba practice. Use the line as a timeline, not as a picture of a ceremony.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   80,
+   100,
+   130
+  ],
+  "feel": "Straight; the seven strokes sit between a triplet and a straight feel when players bend them.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "bell, or the head of a small bàtá drum",
+    "line": "x..x..xx..x.x..x",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Turn from stroke 2, gaps 3 1 3 2 3 1 3. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x..xx..x.x..xx..",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 3, gaps 1 3 2 3 1 3 3. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "xx..x.x..xx..x..",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 4, gaps 3 2 3 1 3 3 1. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x..x.x..xx..x..x",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 5, gaps 2 3 1 3 3 1 3. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.x..xx..x..xx..",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 6, gaps 3 1 3 3 1 3 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x..xx..x..xx..x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 7, gaps 1 3 3 1 3 2 3. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "xx..x..xx..x.x..",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Bell pattern (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Bell_pattern",
+    "gives": "the strokes 1, 1a, 2&, 2a, 3&, 4, 4a, the duple form, and its use on a small bàtá drum in Benin",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Line [1]. Bàtá drums also serve the worship of the òrìṣà; this entry holds only the open timeline, no sacred salutes. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "yoruba-bell-12",
+  "name": "Yoruba bell, 12 pulses",
+  "other_names": [
+   "konkolo"
+  ],
+  "people_or_place": "Yoruba",
+  "countries": [
+   "Nigeria",
+   "Benin"
+  ],
+  "family": "bell pattern",
+  "what_it_is": "Seven strokes in twelve pulses, counted from another stroke than the Ewe form. The same line is reported for the Babenzele of Central Africa and the Mende of Sierra Leone.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   80,
+   110,
+   140
+  ],
+  "feel": "Triplet; long and short gaps like the syllables kon and ko.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "agogo (iron bell)",
+    "line": "x.x.xx.x.xx.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the gap list 2 2 1 2 2 1 2 for the Yoruba, the Babenzele and the Mende",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Agidigbo (Wikipedia mirror)",
+    "url": "https://www.wikiwand.com/en/Agidigbo",
+    "gives": "the Yoruba word konkolo, its long-short-short idea, and forms with 3, 5 and 7 strokes",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Classification and Phylogenetic Analysis of African Ternary Rhythm Timelines (Toussaint, 2003)",
+    "url": "https://archive.bridgesmathart.org/2003/bridges2003-25.pdf",
+    "gives": "that a Yoruba form is one of the turns of the standard pattern",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Line [1]. That this is the turn called Yoruba [3]. The name konkolo is from [2]; that its seven-stroke form is exactly this line is [memory]. The syllables often quoted are kon kon ko lo kon ko lo [memory]. The forms with 3 and 5 strokes were not found as notes. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "five-stroke-12",
+  "name": "Five strokes in 12 pulses",
+  "other_names": [
+   "Columbia bell",
+   "Bemba bell",
+   "Aka and Venda clap"
+  ],
+  "people_or_place": "Many peoples from West to Southern Africa",
+  "countries": [
+   "Ghana",
+   "Nigeria",
+   "Kenya",
+   "Central African Republic",
+   "Zambia",
+   "South Africa"
+  ],
+  "family": "bell pattern",
+  "what_it_is": "Five strokes spread over twelve pulses. Each of the five turns is at home somewhere: as a bell, a clap or a drum line.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   80,
+   110,
+   150
+  ],
+  "feel": "Triplet; the two long gaps pull against the four beats.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "iron bell",
+    "line": "x.x..x.x.x..",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Turn from stroke 2, gaps 3 2 2 3 2. Bemba bell.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x..x.x.x..x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 3, gaps 2 2 3 2 3. Fume Fume bell (Ghana). See the entry fume-fume.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.x.x..x.x..",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 4, gaps 2 3 2 3 2. The paper names no user of this turn south of the Sahara.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.x..x.x..x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 5, gaps 3 2 3 2 2. Aka (Central Africa), and hand clapping in a Venda children's song (South Africa).",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x..x.x..x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "all five turns with the place where each is used",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Counting Words Satisfying the Rhythmic Oddity Property (Jedrzejewski, 2016)",
+    "url": "https://arxiv.org/abs/1607.07175",
+    "gives": "that 3 2 3 2 2 cannot be cut into two equal halves, a feature described from Aka music",
+    "how": "read"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "All lines [1]. The feature of the uneven halves [2]. The paper places the Bemba bell in northern Zimbabwe; the Bemba live mainly in northern Zambia, so the place is probably a slip [memory]. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "fume-fume",
+  "name": "Fume Fume",
+  "other_names": [
+   "fufume"
+  ],
+  "people_or_place": "Ga, Accra",
+  "countries": [
+   "Ghana"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Bell of a Ga dance from Ghana. One line of sources writes it in twelve pulses, another in sixteen.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   90,
+   115,
+   140
+  ],
+  "feel": "Triplet in the first reading, straight in the second; players may sit between the two.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "iron bell",
+    "line": "x.x.x..x.x..",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the gap list 2 2 3 2 3 with the name Fume Fume, taken from a book by Klőwer",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "The Rhythm that Conquered the World (Toussaint, Percussive Notes)",
+    "url": "https://cgm.cs.mcgill.ca/~godfried/publications/Percussive-Notes-Web.pdf",
+    "gives": "the same five gaps 2-2-3-2-3",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Bell pattern (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Bell_pattern",
+    "gives": "a pattern with the name fufume in four-four",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "disputed",
+  "notes": "Twelve-pulse line [1] [2]. The sixteen-pulse line [3] is the same as the bell of the entry kpanlogo; it needs another grid, so it is not repeated here. It is not settled that fume fume and fufume are the same rhythm. Drum parts were not found. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "nigerian-bell-16",
+  "name": "Bell with gaps 3 4 3 2 4",
+  "other_names": [
+   "rumba clave (Cuban name)"
+  ],
+  "people_or_place": "Yoruba and Igbo",
+  "countries": [
+   "Nigeria"
+  ],
+  "family": "bell pattern",
+  "what_it_is": "Five strokes in sixteen pulses. In Cuba the same line is the rumba clave; one source says that Yoruba and Igbo players in Nigeria use it on the bell.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   90,
+   110,
+   140
+  ],
+  "feel": "Straight in this grid; in real playing the third stroke often leans toward a triplet place.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "iron bell",
+    "line": "x..x...x..x.x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Turn from stroke 2, gaps 4 3 2 4 3. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x...x..x.x...x..",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 3, gaps 3 2 4 3 4. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x..x.x...x..x...",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 4, gaps 2 4 3 4 3. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.x...x..x...x..",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 5, gaps 4 3 4 3 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x...x..x...x..x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Computational Geometric Aspects of Rhythm, Melody, and Voice-Leading (Toussaint)",
+    "url": "https://cgm.cs.mcgill.ca/~godfried/publications/rhythm-melody-voice-leading.pdf",
+    "gives": "the gap list 3 4 3 2 4 and the name rumba",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Bell pattern (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Bell_pattern",
+    "gives": "that pattern 2, the same line as the rumba clave, is used by the Yoruba and Igbo",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Line [1]. Use in Nigeria [2]. The turns are calculated. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "three-three-two",
+  "name": "3-3-2 bell",
+  "other_names": [
+   "tresillo (Cuban name)"
+  ],
+  "people_or_place": "Ewe, Akan, Aka and many others",
+  "countries": [
+   "Ghana",
+   "Togo",
+   "Nigeria",
+   "Central African Republic"
+  ],
+  "family": "bell pattern",
+  "what_it_is": "Three strokes in eight pulses. It is one of the most common timelines in songs from Ghana and it is found over most of the continent.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   2
+  ],
+  "grid": 8,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   80,
+   105,
+   140
+  ],
+  "feel": "Straight; highlife bells are reported as almost exactly even.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "atoke or dawuro (iron bell)",
+    "line": "x..x..x.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [
+   {
+    "step": 0,
+    "shift": 0.0,
+    "source": 4
+   },
+   {
+    "step": 3,
+    "shift": -0.04,
+    "source": 4
+   },
+   {
+    "step": 6,
+    "shift": -0.08,
+    "source": 4
+   }
+  ],
+  "variations": [
+   {
+    "name": "Turn from stroke 2, gaps 3 2 3. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x..x.x..",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 3, gaps 2 3 3. Bell of Nandom Bawaa, Dagarti, north-west Ghana; also reported from Namibia.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.x..x..",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Companion line with gaps 3 1 2 2, as widespread as 3-3-2",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "claps or rattle",
+      "line": "x..xx.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Kinka (Ewe): the bell against a dance with four beats",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "gankogui",
+      "line": "x..x..x.x..x..x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     },
+     {
+      "role": "clap",
+      "instrument": "the four dance beats",
+      "line": "x...x...x...x...",
+      "strokes": {
+       "x": "step of the dance"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the gaps 3 3 2 for the Aka and West Africa, and the turn 2 3 3 of the Dagarti",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Article comparing Ewe, Cuban and Martinican rhythm (Gerstin, Analytical Approaches to World Music 5.2, 2017)",
+    "url": "https://journal.iftawm.org/wp-content/uploads/2022/02/Gerstin_AAWM_Vol_5_2.pdf",
+    "gives": "its use as the bell of Kinka against a dance in four, and the companion line 3 1 2 2",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Yewevu in the Metric Matrix (Locke, Music Theory Online 16.4)",
+    "url": "https://www.mtosmt.org/issues/mto.10.16.4/mto.10.16.4.locke.html",
+    "gives": "3+3+2 as an Ewe bell",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Second piece on uneven pulse timing, attributed to Gerstin; exact paper not confirmed, perhaps in Analytical Approaches to African Music 1.1",
+    "url": "https://africa.iftawm.org/aaam-vol-1-iss-1/",
+    "gives": "mean timing 74:74:52 percent of a beat for the three strokes of a highlife bell",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Line [1] [2] [3]. Timing is calculated from the percentages in [4]. Those numbers were seen once in a search summary; a second search did not find them again. The change is tiny either way. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "five-in-eight",
+  "name": "Five strokes in 8 pulses",
+  "other_names": [
+   "cinquillo (Cuban name)",
+   "Timini",
+   "Adzogbo"
+  ],
+  "people_or_place": "Many peoples in West Africa",
+  "countries": [
+   "Benin",
+   "Senegal",
+   "Ghana"
+  ],
+  "family": "bell pattern",
+  "what_it_is": "Five strokes in eight pulses. One turn is reported as the Timini rhythm of Senegal and as a dance rhythm of Adzogbo in Benin.",
+  "sacred": false,
+  "care": "Adzogbo comes from the Vodun setting and is also shown on stage. This entry holds only the time line that is printed in open teaching texts.",
+  "beats": 2,
+  "grouping": [
+   2
+  ],
+  "grid": 8,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   90,
+   115,
+   150
+  ],
+  "feel": "Straight.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "bell or high drum",
+    "line": "x.xx.xx.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Turn from stroke 2, gaps 1 2 1 2 2. Timini (Senegal) and Adzogbo (Benin).",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "xx.xx.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 3, gaps 2 1 2 2 1. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.xx.x.x",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 4, gaps 1 2 2 1 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "xx.x.xx.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 5, gaps 2 2 1 2 1. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.x.xx.x",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the gaps 2 1 2 1 2 for West Africa and the turn 1 2 1 2 2 for Timini and Adzogbo",
+    "how": "read"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Lines [1]. Which instrument carries the line in Timini and Adzogbo is not stated. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "shiko",
+  "name": "Shiko",
+  "other_names": [],
+  "people_or_place": "Yoruba and others",
+  "countries": [
+   "Nigeria"
+  ],
+  "family": "bell pattern",
+  "what_it_is": "Five strokes in sixteen pulses, the calmest of the well-known sixteen-pulse bells.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   90,
+   110,
+   130
+  ],
+  "feel": "Straight.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "iron bell",
+    "line": "x...x.x...x.x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Turn from stroke 2, gaps 2 4 2 4 4. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.x...x.x...x...",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 3, gaps 4 2 4 4 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x...x.x...x...x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 4, gaps 2 4 4 2 4. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.x...x...x.x...",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 5, gaps 4 4 2 4 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x...x...x.x...x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Computational Geometric Aspects of Rhythm, Melody, and Voice-Leading (Toussaint)",
+    "url": "https://cgm.cs.mcgill.ca/~godfried/publications/rhythm-melody-voice-leading.pdf",
+    "gives": "the name in a list of six bell patterns with five strokes, and an evenness value of 2.4",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The gap list 4 2 4 2 4 is [memory]. We checked it: the published evenness value [1] comes out exactly for this line [measured]. The same check fits the other five patterns of that list. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "soukous",
+  "name": "Soukous snare line",
+  "other_names": [
+   "sebene",
+   "cavacha"
+  ],
+  "people_or_place": "Kinshasa and Brazzaville",
+  "countries": [
+   "Democratic Republic of the Congo",
+   "Republic of the Congo"
+  ],
+  "family": "drum kit groove",
+  "what_it_is": "The fast dance part of Congolese music. A dry line on the snare or its rim runs over a steady bass drum while the guitars loop.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   120,
+   135,
+   155
+  ],
+  "feel": "Straight and pushing forward; soft sixteenths fill the gaps.",
+  "parts": [
+   {
+    "role": "rim",
+    "instrument": "snare drum or rim",
+    "line": "x..x..x...xx....",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "bass drum",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Turn from stroke 2, gaps 3 4 1 5 3. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "rim",
+      "instrument": "snare drum or rim",
+      "line": "x..x...xx....x..",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 3, gaps 4 1 5 3 3. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "rim",
+      "instrument": "snare drum or rim",
+      "line": "x...xx....x..x..",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 4, gaps 1 5 3 3 4. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "rim",
+      "instrument": "snare drum or rim",
+      "line": "xx....x..x..x...",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 5, gaps 5 3 3 4 1. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "rim",
+      "instrument": "snare drum or rim",
+      "line": "x....x..x..x...x",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Computational Geometric Aspects of Rhythm, Melody, and Voice-Leading (Toussaint)",
+    "url": "https://cgm.cs.mcgill.ca/~godfried/publications/rhythm-melody-voice-leading.pdf",
+    "gives": "the name Soukous in a list of six five-stroke patterns, and an evenness value of 2.8",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Cavacha (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Cavacha",
+    "gives": "main phrase on the snare or hi-hat with soft sixteenths, bass drum on every beat, origin with Zaiko Langa Langa around 1973",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The gap list 3 3 4 1 5 is [memory]; the published evenness value [1] comes out exactly for it [measured]. Bass drum [2]. That this line and the cavacha phrase are the same is not proved. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "nine-in-sixteen",
+  "name": "Nine strokes in 16 pulses",
+  "other_names": [
+   "kachacha",
+   "Angola and Congo timeline"
+  ],
+  "people_or_place": "Chokwe and Luvale area, Luba, Ngbaka-Maibo",
+  "countries": [
+   "Angola",
+   "Zambia",
+   "Democratic Republic of the Congo",
+   "Central African Republic"
+  ],
+  "family": "bell pattern",
+  "what_it_is": "A long timeline made of nine plus seven pulses. It is struck on a bell, a blade or the side of a drum.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   100,
+   120,
+   150
+  ],
+  "feel": "Straight and very dense; players hear the join of nine and seven, not four equal quarters.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "bell, metal blade or drum side",
+    "line": "x.x.x.xx.x.x.xx.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Turn from stroke 2, gaps 2 2 1 2 2 2 1 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "bell",
+      "line": "x.x.xx.x.x.xx.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 3, gaps 2 1 2 2 2 1 2 2 2. Central African Republic.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "bell",
+      "line": "x.xx.x.x.xx.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 4, gaps 1 2 2 2 1 2 2 2 2. Bell of the Luba (Congo).",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "bell",
+      "line": "xx.x.x.xx.x.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 5, gaps 2 2 2 1 2 2 2 2 1. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "bell",
+      "line": "x.x.x.xx.x.x.x.x",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 6, gaps 2 2 1 2 2 2 2 1 2. Heard in West and Central Africa.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "bell",
+      "line": "x.x.xx.x.x.x.xx.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 7, gaps 2 1 2 2 2 2 1 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "bell",
+      "line": "x.xx.x.x.x.xx.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 8, gaps 1 2 2 2 2 1 2 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "bell",
+      "line": "xx.x.x.x.xx.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 9, gaps 2 2 2 2 1 2 2 2 1. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "bell",
+      "line": "x.x.x.x.xx.x.x.x",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the gap list for the Ngbaka-Maibo and three more turns with their places",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Reviews in African Music, with one on Kubik and time lines",
+    "url": "https://journal.ru.ac.za/index.php/africanmusic/article/download/1266/679/681",
+    "gives": "that the sixteen pulses of the Angolan line are nine plus seven",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "All lines [1]. The Angolan line has sixteen pulses in nine plus seven [2]; this line splits that way after the fifth stroke. That kachacha starts on exactly this stroke is [memory], because other turns also split in nine and seven. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "aka-24-eleven",
+  "name": "Aka timeline, 24 pulses, eleven strokes",
+  "other_names": [],
+  "people_or_place": "Aka",
+  "countries": [
+   "Central African Republic",
+   "Republic of the Congo"
+  ],
+  "family": "bell pattern",
+  "what_it_is": "A cycle of twenty-four pulses with eleven strokes. The cycle can never be cut into two equal halves on a stroke, so it has no middle to rest on.",
+  "sacred": false,
+  "care": "Say Aka or BaAka. The older outsider word for forest peoples is felt as rude by many. Much Aka music belongs to ritual; use the line as a study of time, not as a costume.",
+  "beats": 8,
+  "grouping": [
+   4,
+   4
+  ],
+  "grid": 24,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   90,
+   110,
+   130
+  ],
+  "feel": "Triplet; the line crosses the eight beats and only meets them again at the start.",
+  "parts": [
+   {
+    "role": "clap",
+    "instrument": "metal blades",
+    "line": "x.x.x.x.x.x..x.x.x.x.x..",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Turn from stroke 2, gaps 2 2 2 2 3 2 2 2 2 3 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x.x.x.x.x..x.x.x.x.x..x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 3, gaps 2 2 2 3 2 2 2 2 3 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x.x.x.x..x.x.x.x.x..x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 4, gaps 2 2 3 2 2 2 2 3 2 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x.x.x..x.x.x.x.x..x.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 5, gaps 2 3 2 2 2 2 3 2 2 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x.x..x.x.x.x.x..x.x.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 6, gaps 3 2 2 2 2 3 2 2 2 2 2. Start point used in the paper on uneven halves.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x..x.x.x.x.x..x.x.x.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 7, gaps 2 2 2 2 3 2 2 2 2 2 3. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x.x.x.x.x..x.x.x.x.x.x..",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 8, gaps 2 2 2 3 2 2 2 2 2 3 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x.x.x.x..x.x.x.x.x.x..x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 9, gaps 2 2 3 2 2 2 2 2 3 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x.x.x..x.x.x.x.x.x..x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 10, gaps 2 3 2 2 2 2 2 3 2 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x.x..x.x.x.x.x.x..x.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 11, gaps 3 2 2 2 2 2 3 2 2 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x..x.x.x.x.x.x..x.x.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the turn that is usually played, started on the seventh stroke",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Counting Words Satisfying the Rhythmic Oddity Property (Jedrzejewski, 2016)",
+    "url": "https://arxiv.org/abs/1607.07175",
+    "gives": "the same circle written as 3 2 2 2 2 3 2 2 2 2 2, and the rule of the uneven halves",
+    "how": "read"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Line [1]. The other start point [2]. Both papers go back to the same field work by Simha Arom, so they count as one source. The clash with the voices and drums of the group is not in this entry. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "bobangi-24",
+  "name": "Bobangi blade pattern, 24 pulses",
+  "other_names": [],
+  "people_or_place": "Aka, with a Bobangi name",
+  "countries": [
+   "Central African Republic",
+   "Republic of the Congo"
+  ],
+  "family": "bell pattern",
+  "what_it_is": "Thirteen strokes in twenty-four pulses, played on metal blades.",
+  "sacred": false,
+  "care": "Same care as for the entry aka-24-eleven.",
+  "beats": 8,
+  "grouping": [
+   4,
+   4
+  ],
+  "grid": 24,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   90,
+   110,
+   130
+  ],
+  "feel": "Triplet; two short gaps far apart mark the place in the cycle.",
+  "parts": [
+   {
+    "role": "clap",
+    "instrument": "metal blades",
+    "line": "x.x.x.xx.x.x.x.x.xx.x.x.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Turn from stroke 2, gaps 2 2 1 2 2 2 2 2 1 2 2 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x.x.xx.x.x.x.x.xx.x.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 3, gaps 2 1 2 2 2 2 2 1 2 2 2 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x.xx.x.x.x.x.xx.x.x.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 4, gaps 1 2 2 2 2 2 1 2 2 2 2 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "xx.x.x.x.x.xx.x.x.x.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 5, gaps 2 2 2 2 2 1 2 2 2 2 2 2 1. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x.x.x.x.x.xx.x.x.x.x.x.x",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 6, gaps 2 2 2 2 1 2 2 2 2 2 2 1 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x.x.x.x.xx.x.x.x.x.x.xx.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 7, gaps 2 2 2 1 2 2 2 2 2 2 1 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x.x.x.xx.x.x.x.x.x.xx.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 8, gaps 2 2 1 2 2 2 2 2 2 1 2 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x.x.xx.x.x.x.x.x.xx.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 9, gaps 2 1 2 2 2 2 2 2 1 2 2 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x.xx.x.x.x.x.x.xx.x.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 10, gaps 1 2 2 2 2 2 2 1 2 2 2 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "xx.x.x.x.x.x.xx.x.x.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 11, gaps 2 2 2 2 2 2 1 2 2 2 2 2 1. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x.x.x.x.x.x.xx.x.x.x.x.x",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 12, gaps 2 2 2 2 2 1 2 2 2 2 2 1 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x.x.x.x.x.xx.x.x.x.x.xx.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 13, gaps 2 2 2 2 1 2 2 2 2 2 1 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "metal blades",
+      "line": "x.x.x.x.xx.x.x.x.x.xx.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the gap list and its start on the next to last stroke of the even pattern",
+    "how": "read"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Line [1]. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "clap-16-ghana",
+  "name": "Seven claps in 16 pulses",
+  "other_names": [],
+  "people_or_place": "Ghana, people not named in the source",
+  "countries": [
+   "Ghana"
+  ],
+  "family": "bell pattern",
+  "what_it_is": "A clapping line with seven strokes in sixteen pulses.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   90,
+   110,
+   130
+  ],
+  "feel": "Straight.",
+  "parts": [
+   {
+    "role": "clap",
+    "instrument": "hand claps",
+    "line": "x.x.x.x..x.x.x..",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Turn from stroke 2, gaps 2 2 3 2 2 3 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "hand claps",
+      "line": "x.x.x..x.x.x..x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 3, gaps 2 3 2 2 3 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "hand claps",
+      "line": "x.x..x.x.x..x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 4, gaps 3 2 2 3 2 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "hand claps",
+      "line": "x..x.x.x..x.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 5, gaps 2 2 3 2 2 2 3. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "hand claps",
+      "line": "x.x.x..x.x.x.x..",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 6, gaps 2 3 2 2 2 3 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "hand claps",
+      "line": "x.x..x.x.x.x..x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 7, gaps 3 2 2 2 3 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "hand claps",
+      "line": "x..x.x.x.x..x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the turn that is a clapping pattern from Ghana",
+    "how": "read"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Line [1]. The paper cites Pressing for it and does not name the people. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "nine-pulse-cycles",
+  "name": "Cycles of nine pulses",
+  "other_names": [],
+  "people_or_place": "Venda; south-western Congo",
+  "countries": [
+   "South Africa",
+   "Democratic Republic of the Congo"
+  ],
+  "family": "other metre",
+  "what_it_is": "Two short cycles of nine pulses: a drum line of the Venda and the repeated line under a lullaby from south-western Congo.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2,
+   2,
+   3
+  ],
+  "grid": 9,
+  "beat_is": "2 grid steps make one beat, and the last beat has 3",
+  "tempo": [
+   90,
+   120,
+   150
+  ],
+  "feel": "Uneven beats, three short and one long.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "Venda drum",
+    "line": "x.x.x.xx.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Repeated line of a lullaby, south-western Congo",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "ostinato (instrument not named)",
+      "line": "x.x.x.x..",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "both gap lists, 2 2 2 1 2 for the Venda and 2 2 2 3 for the lullaby",
+    "how": "read"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Lines [1]. How the Venda players group the nine pulses is not in the source; the grouping here is [estimate]. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "five-pulse-2-3",
+  "name": "Five pulses, 2 plus 3",
+  "other_names": [
+   "5/8 of Rwanda"
+  ],
+  "people_or_place": "Rwanda, Central Africa, Namibia",
+  "countries": [
+   "Rwanda",
+   "Central African Republic",
+   "Namibia"
+  ],
+  "family": "other metre",
+  "what_it_is": "A short and a long step in five pulses. Writers on Rwanda name the five-pulse metre as what sets its music apart.",
+  "sacred": false,
+  "care": "The royal drums of Rwanda are state and court heritage. Do not call this line the royal drum music.",
+  "beats": 2,
+  "grouping": [
+   2,
+   3
+  ],
+  "grid": 5,
+  "beat_is": "beats are uneven: 2 grid steps, then 3",
+  "tempo": [
+   80,
+   100,
+   120
+  ],
+  "feel": "Limping, short then long; not a cut-off six.",
+  "parts": [
+   {
+    "role": "clap",
+    "instrument": "claps or light drum",
+    "line": "x.x..",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Turn from stroke 2, gaps 3 2. Long then short, reported from Central Africa.",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "claps or light drum",
+      "line": "x..x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the gaps 2 3 for Rwanda, Central Africa and Namibia, and 3 2 for Central Africa",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Traditional music in Rwanda (Music In Africa)",
+    "url": "https://musicinafrica.net/magazine/traditional-music-rwanda/",
+    "gives": "that a five-eight rhythm marks the music of Rwanda, and the roles of the drums",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Line [1]. The metre [2]. The full parts of the royal drum set are not known to us: ishakwe, inyahura and igihumurizo are named in [2] without strokes. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "cross-rhythm-12",
+  "name": "Three with two, four with three",
+  "other_names": [
+   "hemiola"
+  ],
+  "people_or_place": "Taught in Ewe, Yoruba, Beti and other schools",
+  "countries": [
+   "Ghana",
+   "Togo",
+   "Nigeria",
+   "Cameroon"
+  ],
+  "family": "cross rhythm",
+  "what_it_is": "The base from which many of these rhythms are taught: twelve pulses that are four, six and three beats at the same time.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   70,
+   100,
+   140
+  ],
+  "feel": "Triplet; the point is to feel one layer while playing another.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "four beats (feet)",
+    "line": "x..x..x..x..",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "six beats (hands)",
+    "line": "x.x.x.x.x.x.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "three beats (voice or bell)",
+    "line": "x...x...x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Metric Matrix (Locke, Analytical Approaches to World Music 1.1)",
+    "url": "https://journal.iftawm.org/wp-content/uploads/2022/02/Locke_AAWM_Vol_1_1.pdf",
+    "gives": "the idea of three with two as the base of Ewe metre",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Bikutsi lesson material (Modern Drummer)",
+    "url": "https://www.moderndrummer.com/article/exercises-in-african-american-funk-mangambe-bikutsi-and-the-shuffle/",
+    "gives": "three against four as the mark of bikutsi",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Agbadza: The Critical Edition (Locke and Alorwoyie, Tufts University)",
+    "url": "https://sites.tufts.edu/davidlocke/files/2012/01/Agbadza-Critical-Edition-final-DL1.pdf",
+    "gives": "four-pulse units that run three times per bell cycle in Agbadza",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Layers of four and six beats [1]. Layer of three beats [2] [3]. The lines are simple arithmetic from these descriptions. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "agbadza",
+  "name": "Agbadza",
+  "other_names": [],
+  "people_or_place": "Ewe",
+  "countries": [
+   "Ghana",
+   "Togo"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Social dance of the Ewe, played at gatherings, festivals and funerals. Bell, rattle and high drum repeat; the kidi answers the lead drum.",
+  "sacred": false,
+  "care": "Often played at funerals and memorials. It is taught openly. Do not present it as party music only.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   100,
+   125,
+   150
+  ],
+  "feel": "Triplet, moving; four dance beats with a strong pull of six.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "gankogui",
+    "line": "x.x.xx.x.x.x",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "axatse",
+    "line": "x.xoxxoxoxox",
+    "strokes": {
+     "x": "pa: down on the thigh",
+     "o": "ti: up against the palm"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "kaganu",
+    "line": ".xx.xx.xx.xx",
+    "strokes": {
+     "x": "stick stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "With the kidi unit of four pulses, three times per bell. The order press-press-bounce-bounce is as described; its start point is not confirmed",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "gankogui",
+      "line": "x.x.xx.x.x.x",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     },
+     {
+      "role": "middle",
+      "instrument": "kidi",
+      "line": "ppbbppbbppbb",
+      "strokes": {
+       "p": "press, muted",
+       "b": "bounce, open"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Agbadza: The Critical Edition (Locke and Alorwoyie, Tufts University)",
+    "url": "https://sites.tufts.edu/davidlocke/files/2012/01/Agbadza-Critical-Edition-final-DL1.pdf",
+    "gives": "the bell gaps, the way the rattle is held, and the four-pulse unit of the kidi",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Ewe drumming (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Ewe_drumming",
+    "gives": "the rattle syllables pa ti pa pa ti pa ti pa ti pa pa, starting on the second bell stroke",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Article on Ewe drumming in African Music (International Library of African Music)",
+    "url": "https://journal.ru.ac.za/index.php/africanmusic/article/view/1165/626",
+    "gives": "that the first kaganu stroke falls in the only gap left open by bell and rattle",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Bell pattern (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Bell_pattern",
+    "gives": "the bell strokes",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Bell [1] [4]. Rattle: we laid the syllables of [2] on the grid; every pa then falls on a bell stroke, which fits. Kaganu: the first stroke of the pair [3], the second stroke [memory]. The kidi unit is in the variation. The lead drum (sogo) speaks phrases and is left out on purpose. Tempo [memory]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "gahu",
+  "name": "Gahu",
+  "other_names": [],
+  "people_or_place": "Ewe, with roots among Ogu (Egun) people",
+  "countries": [
+   "Ghana",
+   "Togo",
+   "Benin",
+   "Nigeria"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Recreational circle dance with bright costumes, spread along the coast from Benin and Nigeria to Ghana. The long last gap of the bell makes it turn over.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   95,
+   115,
+   130
+  ],
+  "feel": "Straight; the bell is reported close to an even grid.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "gankogui",
+    "line": "x..x..x...x...x.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "axatse",
+    "line": "x..xx.x.x.x.x.x.",
+    "strokes": {
+     "x": "stroke, down or up"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "kagan",
+    "line": "..xx..xx..xx..xx",
+    "strokes": {
+     "x": "stick stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [
+   {
+    "step": 0,
+    "shift": 0.0,
+    "source": 3
+   },
+   {
+    "step": 3,
+    "shift": 0.0,
+    "source": 3
+   },
+   {
+    "step": 6,
+    "shift": 0.0,
+    "source": 3
+   },
+   {
+    "step": 10,
+    "shift": 0.0,
+    "source": 3
+   },
+   {
+    "step": 14,
+    "shift": 0.0,
+    "source": 3
+   }
+  ],
+  "variations": [
+   {
+    "name": "Rattle after the Victoria study guide, gaps 3 1 2 2 3 1 2 2",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "gankogui",
+      "line": "x..x..x...x...x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     },
+     {
+      "role": "shaker",
+      "instrument": "axatse",
+      "line": "x..xx.x.x..xx.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Drum lines after the Victoria study guide. Start points are not confirmed",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "sogo",
+      "line": "x...x.x.x...x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     },
+     {
+      "role": "high",
+      "instrument": "kidi",
+      "line": "xx.xx...xx.xx...",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     },
+     {
+      "role": "low",
+      "instrument": "boba",
+      "line": "x...x..xxx.xx...",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 2, gaps 3 4 4 2 3. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x..x...x...x.x..",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 3, gaps 4 4 2 3 3. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x...x...x.x..x..",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 4, gaps 4 2 3 3 4. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x...x.x..x..x...",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 5, gaps 2 3 3 4 4. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.x..x..x...x...",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Music 320 study guide (University of Victoria)",
+    "url": "https://web.uvic.ca/~aschloss/course_mat/MU320/Global%20Rhtyhm%20and%20Human%20Consciousness/quiz1.html",
+    "gives": "bell 3 3 4 4 2, another rattle line, and gap lists for sogo, kidi and boba without start points",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Gahu, archived teaching page (Canadian Centre for Ethnomusicology, University of Alberta)",
+    "url": "https://www.artsrn.ualberta.ca/fwa_mediawiki/index.php/Gahu",
+    "gives": "sixteen-column table: rattle on 1, 4, 5, 7, 9, 11, 13, 15 and kagan on the second half of each beat",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Second piece on uneven pulse timing, attributed to Gerstin; exact paper not confirmed, perhaps in Analytical Approaches to African Music 1.1",
+    "url": "https://africa.iftawm.org/aaam-vol-1-iss-1/",
+    "gives": "bell strokes close to 75:75:100:100:50 and kagan close to 50:25:25 percent of a beat",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Ewe music and culture, teaching page (University of Alberta)",
+    "url": "https://sites.ualberta.ca/~michaelf/kinkadrum/Ee_music_and_culture.html",
+    "gives": "bell 3+3+4+4+2 over four beats",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Bell pattern (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Bell_pattern",
+    "gives": "the pattern as the bell of gahu",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Bell [1] [4] [5]. Kagan [2] [3]. The timing numbers [3] were seen once in a search summary; a second search did not find them again. They only say that the grid is close. Rattle: sources disagree; the main line is [2], because it meets every bell stroke, and the line of [1] is a variation. Gap lists for the drums [1] are given as written, but where they start is not stated. Tempo [memory]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "kpanlogo",
+  "name": "Kpanlogo",
+  "other_names": [],
+  "people_or_place": "Ga, Accra",
+  "countries": [
+   "Ghana"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Youth dance from Accra of the 1960s, close to highlife. A bell, a gourd rattle and several hand drums play; storytelling and jokes belong to it.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   100,
+   115,
+   135
+  ],
+  "feel": "Straight with a light bounce.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "nono (iron bell)",
+    "line": "x..x..x...x.x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Turn from stroke 2, gaps 3 4 2 4 3. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x..x...x.x...x..",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 3, gaps 4 2 4 3 3. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x...x.x...x..x..",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 4, gaps 2 4 3 3 4. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.x...x..x..x...",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 5, gaps 4 3 3 4 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x...x..x..x...x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Kpanlogo (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Kpanlogo",
+    "gives": "that the bell line is the same as the son clave, and the names of the instruments",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the gaps 3 3 4 2 4 of the son clave",
+    "how": "read"
+   },
+   {
+    "n": 3,
+    "title": "Kpanlogo: A Celebration Through Dance (University of North Carolina, teaching unit)",
+    "url": "https://teachingafrica.unc.edu/wp-content/uploads/sites/1308/2023/12/Kpanlogo_-A-Celebration-Through-Dance.pdf",
+    "gives": "a teaching unit with bell, rattle (fao) and drums",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Bell [1], as gaps [2]. Instruments [1] [3]. The drum parts and the rattle line were not found as notes, so they are missing here. They are taught openly and should come from a teacher or a book. The turns are calculated. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "highlife",
+  "name": "Highlife bells",
+  "other_names": [
+   "sikyi bell",
+   "highlife clave"
+  ],
+  "people_or_place": "Akan and Ga towns, later all of southern Nigeria",
+  "countries": [
+   "Ghana",
+   "Nigeria"
+  ],
+  "family": "song and dance band rhythm",
+  "what_it_is": "Dance band and guitar band music of Ghana and Nigeria. One bell player or stick player keeps the line while guitars and horns weave around it.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   95,
+   112,
+   130
+  ],
+  "feel": "Straight and relaxed; a highlife bell is reported as almost exactly even.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "bell or sticks",
+    "line": "......x...x...x.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Clave line in highlife",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "bell or sticks",
+      "line": "x..x..x...x.x...",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "3-3-2 line on the dawuro in highlife",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "dawuro",
+      "line": "x..x..x.x..x..x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Sikyi (Ashanti youth dance), same three strokes",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "dawuro",
+      "line": "......x...x...x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Article comparing Ewe, Cuban and Martinican rhythm (Gerstin, Analytical Approaches to World Music 5.2, 2017)",
+    "url": "https://journal.iftawm.org/wp-content/uploads/2022/02/Gerstin_AAWM_Vol_5_2.pdf",
+    "gives": "the line as the gahu bell without its first two strokes, its use in Ghanaian and Nigerian highlife and in the Ashanti dance sikyi,",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Highlife (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Highlife",
+    "gives": "that the pattern known as clave in Cuba is at home in Ghana and used in highlife",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the gaps 3 3 4 2 4 and 3 3 2",
+    "how": "read"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Main line [1]: all three strokes fall off the beat, on the second half of beats 2, 3 and 4. Clave line [2] [3]. Parts for drum kit, congas and guitar were not found in a source we trust, so they are missing. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "adowa",
+  "name": "Adowa",
+  "other_names": [],
+  "people_or_place": "Akan (Ashanti)",
+  "countries": [
+   "Ghana"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Graceful dance of the Akan, mostly led by women, seen at funerals, festivals and court events. Two bells, two hourglass drums and several upright drums play.",
+  "sacred": false,
+  "care": "Adowa is closely tied to funerals and to the hand language of the dance. Learn what the occasion is before you use the name.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   90,
+   110,
+   130
+  ],
+  "feel": "Triplet; the phrase of the bell crosses the start of the cycle.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "dawuro",
+    "line": "x.x.x..x.xx.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "After Kongo, five strokes",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "dawuro",
+      "line": "x...x..x.xx.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "After Anku, written from the first stroke of the phrase and not from the beat",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "dawuro",
+      "line": "x..x.xx.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Article on the Adowa timeline (Johnston, Analytical Approaches to World Music 11.2, 2023)",
+    "url": "https://journal.iftawm.org/previous/2023-volume-11-no-2/johnston/",
+    "gives": "the versions of three scholars: Anku with gaps 3 2 1 2 2 2, Kongo with 3 2 1 2 4, and Nketia, who differs; two of them imply a lead-in of eight pulses",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Article on Akan timelines (Dor, Analytical Approaches to World Music 8.2)",
+    "url": "https://journal.iftawm.org/wp-content/uploads/2022/02/Dor_AAWM_Vol_8_2.pdf",
+    "gives": "that the line has to begin off the beat, and that only Akan hearing can settle the start",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Adowa instruments (Royal Museum for Central Africa, Tervuren)",
+    "url": "https://music.africamuseum.be/instruments/english/ghana/ashanti/adowa.html",
+    "gives": "the list of instruments",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Article on West African bells and drums (Burns, Music Theory Online 16.4)",
+    "url": "https://mtosmt.org/issues/mto.10.16.4/mto.10.16.4.burns.php",
+    "gives": "that the apentemma drum uses the shape of the standard pattern",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "disputed",
+  "notes": "We laid the gaps of [1] on the grid with the lead-in of eight pulses; the placing is [reconstructed]. That it begins off the beat [2]. Instruments [3]. The article [1] also links a standard pattern 2 2 1 2 2 2 1 with Adowa. A drum line on the apentemma is mentioned in [4] without its start, so it is not written here. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "ikorodo",
+  "name": "Ikorodo",
+  "other_names": [],
+  "people_or_place": "Igbo, Nsukka area",
+  "countries": [
+   "Nigeria"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Festive dance ensemble of the northern Igbo with horns, bell, wooden drum and shaker. Its parts cut the same twelve pulses in different ways.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   100,
+   120,
+   140
+  ],
+  "feel": "Triplet; several beat groupings at the same time.",
+  "parts": [
+   {
+    "role": "shaker",
+    "instrument": "ichaka (gourd rattle)",
+    "line": "x.x.x..x.x..",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Dissertation on Igbo Ikorodo music (RWTH Aachen University)",
+    "url": "https://publications.rwth-aachen.de/record/770366/files/770366.pdf",
+    "gives": "the strokes 0, 2, 4, 7, 9 of the rattle in a cycle of twelve, as a fuller form of the wooden drum's line",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Rattle [1]. The bell ogene and the wooden drum okpokolo have their own lines in the same study; only fragments were visible, so they are missing. The rattle line is the same as the twelve-pulse form of fume-fume. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "manjanin",
+  "name": "Manjanin",
+  "other_names": [
+   "Manjani"
+  ],
+  "people_or_place": "Bamana and Maninka, Bamako",
+  "countries": [
+   "Mali"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Dance rhythm of the Bamako celebration drummers, known from weddings. The main dunun phrase is laid across the cycle, not on its start.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   110,
+   140,
+   180
+  ],
+  "feel": "Between triplet and swung: in each beat the pulses go short, medium, long.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "dunun, first part",
+    "line": "x.x..x..x.x.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "jembe, second part",
+    "line": "x.xx.xx.xx.x",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [
+   {
+    "step": 0,
+    "shift": 0.0,
+    "source": 1
+   },
+   {
+    "step": 1,
+    "shift": -0.19,
+    "source": 1
+   },
+   {
+    "step": 2,
+    "shift": -0.2,
+    "source": 1
+   },
+   {
+    "step": 3,
+    "shift": 0.0,
+    "source": 1
+   },
+   {
+    "step": 4,
+    "shift": -0.19,
+    "source": 1
+   },
+   {
+    "step": 5,
+    "shift": -0.2,
+    "source": 1
+   },
+   {
+    "step": 6,
+    "shift": 0.0,
+    "source": 1
+   },
+   {
+    "step": 7,
+    "shift": -0.19,
+    "source": 1
+   },
+   {
+    "step": 8,
+    "shift": -0.2,
+    "source": 1
+   },
+   {
+    "step": 9,
+    "shift": 0.0,
+    "source": 1
+   },
+   {
+    "step": 10,
+    "shift": -0.19,
+    "source": 1
+   },
+   {
+    "step": 11,
+    "shift": -0.2,
+    "source": 1
+   }
+  ],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Rhythmic Feel as Meter (Polak, Music Theory Online 16.4)",
+    "url": "https://mtosmt.org/issues/mto.10.16.4/mto.10.16.4.polak.html",
+    "gives": "mean pulse lengths of 27, 33 and 40 percent of a beat, dunun gaps of about 59, 100, 98, 65 and 79 percent, and a second jembe of 60 to 40",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Timing and Meter in Mande Drumming from Mali (Polak and London, Music Theory Online 20.1)",
+    "url": "https://mtosmt.org/issues/mto.14.20.1/mto.14.20.1.polak-london.html",
+    "gives": "that uneven pulses are the norm in this music and not a mistake",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The dunun line is [reconstructed] from the measured gaps in [1]: they fit gaps of 2 3 3 2 2 pulses. Which stroke is damped, and where the phrase starts against the beat, was not visible. The second jembe has two strokes per beat, 60 to 40 [1]. Its tone colours are not known. That the shifts are style [2]. Tempo [estimate]; the music speeds up on purpose. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "mendiani",
+  "name": "Mendiani",
+  "other_names": [
+   "Menjani"
+  ],
+  "people_or_place": "Malinke",
+  "countries": [
+   "Guinea",
+   "Mali"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Dance for girls and young dancers of the Malinke, played for the star dancers of a village. Close in name to Manjanin, but teachers in Guinea and Mali play different versions.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   110,
+   135,
+   165
+  ],
+  "feel": "Between triplet and swung: short, medium, long in each beat.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "bell on the dunun",
+    "line": "x.xx.xx.xx.x",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "dunun",
+    "line": "x.....x.....",
+    "strokes": {
+     "x": "open drum stroke together with the bell"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [
+   {
+    "step": 0,
+    "shift": 0.0,
+    "source": 2
+   },
+   {
+    "step": 1,
+    "shift": -0.19,
+    "source": 2
+   },
+   {
+    "step": 2,
+    "shift": -0.2,
+    "source": 2
+   },
+   {
+    "step": 3,
+    "shift": 0.0,
+    "source": 2
+   },
+   {
+    "step": 4,
+    "shift": -0.19,
+    "source": 2
+   },
+   {
+    "step": 5,
+    "shift": -0.2,
+    "source": 2
+   },
+   {
+    "step": 6,
+    "shift": 0.0,
+    "source": 2
+   },
+   {
+    "step": 7,
+    "shift": -0.19,
+    "source": 2
+   },
+   {
+    "step": 8,
+    "shift": -0.2,
+    "source": 2
+   },
+   {
+    "step": 9,
+    "shift": 0.0,
+    "source": 2
+   },
+   {
+    "step": 10,
+    "shift": -0.19,
+    "source": 2
+   },
+   {
+    "step": 11,
+    "shift": -0.2,
+    "source": 2
+   }
+  ],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Djembe and dunun notation guide (djemberhythms.com)",
+    "url": "https://djemberhythms.com/x-books/notation.pdf",
+    "gives": "one line with drum and bell for the dunun",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Polymetric Rhythmic Feel for a Cognitive Drum Computer (Weede, 2016)",
+    "url": "https://arxiv.org/abs/1606.06197",
+    "gives": "pulse lengths .135 .165 .200 of half a cycle, quoted there from Polak",
+    "how": "read"
+   },
+   {
+    "n": 3,
+    "title": "Collected djembe and dunun notes, several pages (Bob Miller's site)",
+    "url": "https://bobmiller.yolasite.com/all.php",
+    "gives": "that the sangban part is what identifies the rhythm",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Bell and drum [1]. Timing [2]. The sangban part that players use to recognise the rhythm [3] was not found in clear form, so this entry is only the frame. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "makru",
+  "name": "Makru",
+  "other_names": [
+   "Macru"
+  ],
+  "people_or_place": "Susu",
+  "countries": [
+   "Guinea"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Quick partner dance of the Susu on the coast of Guinea. It often follows the slow Yankadi.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   2
+  ],
+  "grid": 8,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   120,
+   140,
+   170
+  ],
+  "feel": "Straight, quick.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "bell on the dunun",
+    "line": "x.x.x.x.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "dunun",
+    "line": "x...x...",
+    "strokes": {
+     "x": "open drum stroke together with the bell"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Djembe and dunun notation guide (djemberhythms.com)",
+    "url": "https://djemberhythms.com/x-books/notation.pdf",
+    "gives": "one line with drum and bell for the dunun",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Both lines [1]. Use after Yankadi [memory]. Djembe parts missing. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "soli",
+  "name": "Soli",
+  "other_names": [
+   "Soli bell"
+  ],
+  "people_or_place": "Malinke",
+  "countries": [
+   "Guinea",
+   "Mali"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Rhythm of the time around the initiation of boys and girls. Today it is also played at open celebrations and in classes.",
+  "sacred": false,
+  "care": "Tied to initiation. The public rhythm is taught openly. Do not use words or pictures of the rite.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   110,
+   135,
+   165
+  ],
+  "feel": "Between triplet and swung: a very short first pulse, then longer, then longest.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "bell",
+    "line": "x.x.x.x.xx.x",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [
+   {
+    "step": 0,
+    "shift": 0.0,
+    "source": 2
+   },
+   {
+    "step": 1,
+    "shift": -0.34,
+    "source": 2
+   },
+   {
+    "step": 2,
+    "shift": -0.32,
+    "source": 2
+   },
+   {
+    "step": 3,
+    "shift": 0.0,
+    "source": 2
+   },
+   {
+    "step": 4,
+    "shift": -0.34,
+    "source": 2
+   },
+   {
+    "step": 5,
+    "shift": -0.32,
+    "source": 2
+   },
+   {
+    "step": 6,
+    "shift": 0.0,
+    "source": 2
+   },
+   {
+    "step": 7,
+    "shift": -0.34,
+    "source": 2
+   },
+   {
+    "step": 8,
+    "shift": -0.32,
+    "source": 2
+   },
+   {
+    "step": 9,
+    "shift": 0.0,
+    "source": 2
+   },
+   {
+    "step": 10,
+    "shift": -0.34,
+    "source": 2
+   },
+   {
+    "step": 11,
+    "shift": -0.32,
+    "source": 2
+   }
+  ],
+  "variations": [
+   {
+    "name": "Turn from stroke 2, gaps 2 2 2 1 2 1 2. Listed by Toussaint as Asaadua (Akan); gap list [memory].",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.x.x.xx.xx.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 3, gaps 2 2 1 2 1 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.x.xx.xx.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 4, gaps 2 1 2 1 2 2 2. Listed by Toussaint as Tonada; gap list [memory].",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.xx.xx.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 5, gaps 1 2 1 2 2 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "xx.xx.x.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 6, gaps 2 1 2 2 2 2 1. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.xx.x.x.x.x",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 7, gaps 1 2 2 2 2 1 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "xx.x.x.x.xx.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Classification and Phylogenetic Analysis of African Ternary Rhythm Timelines (Toussaint, 2003)",
+    "url": "https://archive.bridgesmathart.org/2003/bridges2003-25.pdf",
+    "gives": "the gap list 2 2 2 2 1 2 1 and that Soli, Tonada and Asaadua are turns of one circle",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Polymetric Rhythmic Feel for a Cognitive Drum Computer (Weede, 2016)",
+    "url": "https://arxiv.org/abs/1606.06197",
+    "gives": "pulse lengths .110 .170 .220 of half a cycle, quoted there from Polak",
+    "how": "read"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Bell [1]. Timing [2]. The gap lists on the two named turns are [memory]; that they belong to this circle is [1]. Drum parts are missing. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "sorsonet",
+  "name": "Sorsonet bell",
+  "other_names": [],
+  "people_or_place": "Baga",
+  "countries": [
+   "Guinea"
+  ],
+  "family": "bell pattern",
+  "what_it_is": "Bell line linked with Sorsonet, a mask dance of the Baga on the coast of Guinea.",
+  "sacred": false,
+  "care": "The mask belongs to a women's and youth society of the Baga [memory]. The rhythm is taught openly in djembe classes.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   100,
+   125,
+   150
+  ],
+  "feel": "Triplet; three quick strokes, then every second pulse.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "bell",
+    "line": "xxx.x.x.x.x.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Turn from stroke 2, gaps 1 2 2 2 2 2 1. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "xx.x.x.x.x.x",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 3, gaps 2 2 2 2 2 1 1. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.x.x.x.x.xx",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 4, gaps 2 2 2 2 1 1 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.x.x.x.xxx.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 5, gaps 2 2 2 1 1 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.x.x.xxx.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 6, gaps 2 2 1 1 2 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.x.xxx.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Turn from stroke 7, gaps 2 1 1 2 2 2 2. Calculated; no name found.",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "iron bell",
+      "line": "x.xxx.x.x.x.",
+      "strokes": {
+       "x": "stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Classification and Phylogenetic Analysis of African Ternary Rhythm Timelines (Toussaint, 2003)",
+    "url": "https://archive.bridgesmathart.org/2003/bridges2003-25.pdf",
+    "gives": "that Sorsonet stands alone on a third circle of seven strokes in twelve pulses",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Gap list [memory]. Check: there are only three circles with five long and two short gaps [measured]. The first two are taken by the standard pattern and Soli, so this one must be the third [1]. The start stroke is [memory]. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "dundunbe",
+  "name": "Dundunbé",
+  "other_names": [
+   "one of the Dununba family"
+  ],
+  "people_or_place": "Malinke, Hamana",
+  "countries": [
+   "Guinea"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "One of the dances of the strong men of the Hamana region. The family shares one cycle of twelve pulses; the sangban and dununba parts tell the members apart.",
+  "sacred": false,
+  "care": "The dance belongs to grown men and their age groups [memory]. The rhythm is taught openly.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   100,
+   130,
+   165
+  ],
+  "feel": "Between triplet and straight; the second and fifth pulses come early in the ternary line.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "djembe accompaniment",
+    "line": "tsstsstsstss",
+    "strokes": {
+     "t": "tone",
+     "s": "slap"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "sangban",
+    "line": "x........x..",
+    "strokes": {
+     "x": "basic stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [
+   {
+    "step": 0,
+    "shift": 0.0,
+    "source": 1
+   },
+   {
+    "step": 1,
+    "shift": -0.13,
+    "source": 1
+   },
+   {
+    "step": 2,
+    "shift": -0.04,
+    "source": 1
+   },
+   {
+    "step": 3,
+    "shift": 0.03,
+    "source": 1
+   },
+   {
+    "step": 4,
+    "shift": -0.18,
+    "source": 1
+   },
+   {
+    "step": 5,
+    "shift": -0.02,
+    "source": 1
+   },
+   {
+    "step": 6,
+    "shift": 0.0,
+    "source": 1
+   },
+   {
+    "step": 7,
+    "shift": -0.13,
+    "source": 1
+   },
+   {
+    "step": 8,
+    "shift": -0.04,
+    "source": 1
+   },
+   {
+    "step": 9,
+    "shift": 0.03,
+    "source": 1
+   },
+   {
+    "step": 10,
+    "shift": -0.18,
+    "source": 1
+   },
+   {
+    "step": 11,
+    "shift": -0.02,
+    "source": 1
+   }
+  ],
+  "variations": [
+   {
+    "name": "Straight line over the same cycle: tone tone, slap slap, slap slap",
+    "parts": [
+     {
+      "role": "high",
+      "instrument": "djembe accompaniment",
+      "line": "ttssssttssss",
+      "strokes": {
+       "t": "tone",
+       "s": "slap"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Polymetric Rhythmic Feel for a Cognitive Drum Computer (Weede, 2016)",
+    "url": "https://arxiv.org/abs/1606.06197",
+    "gives": "the stroke order tone, slap, slap and median pulse lengths from 30 cycles, played by Famoudou Konaté and Billy Nankouma Konaté",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Collected djembe and dunun notes, several pages (Bob Miller's site)",
+    "url": "https://bobmiller.yolasite.com/all.php",
+    "gives": "a cycle of twelve pulses, one fixed kenkeni part for the whole family, and basic sangban strokes on beats one and four",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Djembe and timing [1]. Sangban frame [2], read as steps 0 and 9; which member of the family it belongs to is not clear. The fixed kenkeni part is mentioned in [2] but not visible. For the straight variation the measured pulse lengths are .165 .162 .183 .138 .186 .164 of half a cycle, from 62 cycles [1]. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "djaa",
+  "name": "Djaa",
+  "other_names": [
+   "Dja"
+  ],
+  "people_or_place": "Malinke",
+  "countries": [
+   "Guinea",
+   "Mali"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Festive dance rhythm of the Malinke. Here is the measured djembe accompaniment, not the whole piece.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   100,
+   125,
+   155
+  ],
+  "feel": "Between triplet and straight; the first pulse of the cycle is long, so all others come late.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "djembe accompaniment",
+    "line": "tsstsstsstss",
+    "strokes": {
+     "t": "tone",
+     "s": "slap"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [
+   {
+    "step": 0,
+    "shift": 0.0,
+    "source": 1
+   },
+   {
+    "step": 1,
+    "shift": 0.16,
+    "source": 1
+   },
+   {
+    "step": 2,
+    "shift": 0.01,
+    "source": 1
+   },
+   {
+    "step": 3,
+    "shift": 0.01,
+    "source": 1
+   },
+   {
+    "step": 4,
+    "shift": 0.1,
+    "source": 1
+   },
+   {
+    "step": 5,
+    "shift": 0.05,
+    "source": 1
+   },
+   {
+    "step": 6,
+    "shift": 0.0,
+    "source": 1
+   },
+   {
+    "step": 7,
+    "shift": 0.16,
+    "source": 1
+   },
+   {
+    "step": 8,
+    "shift": 0.01,
+    "source": 1
+   },
+   {
+    "step": 9,
+    "shift": 0.01,
+    "source": 1
+   },
+   {
+    "step": 10,
+    "shift": 0.1,
+    "source": 1
+   },
+   {
+    "step": 11,
+    "shift": 0.05,
+    "source": 1
+   }
+  ],
+  "variations": [
+   {
+    "name": "Straight line over the same cycle: tone tone, slap slap, slap slap",
+    "parts": [
+     {
+      "role": "high",
+      "instrument": "djembe accompaniment",
+      "line": "ttssssttssss",
+      "strokes": {
+       "t": "tone",
+       "s": "slap"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Polymetric Rhythmic Feel for a Cognitive Drum Computer (Weede, 2016)",
+    "url": "https://arxiv.org/abs/1606.06197",
+    "gives": "the stroke order and median pulse lengths from 26 cycles, and 32 cycles of the straight line",
+    "how": "read"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Line and timing [1]. For the straight variation the pulse lengths are .180 .152 .178 .164 .168 .157 of half a cycle [1]. Dunun parts missing. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "sunu",
+  "name": "Sunu",
+  "other_names": [
+   "Sunun"
+  ],
+  "people_or_place": "Bamana and Maninka of western Mali",
+  "countries": [
+   "Mali",
+   "Guinea"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Festive dance for young women from western Mali, now one of the most played djembe pieces.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   100,
+   125,
+   150
+  ],
+  "feel": "Swung: long first pulse, then shorter ones; writers do not agree on the exact shape.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "djembe 1",
+    "line": "s.tts..ss.tts...",
+    "strokes": {
+     "t": "tone",
+     "s": "slap"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "kenkeni",
+    "line": "o...o...m...o...",
+    "strokes": {
+     "o": "open",
+     "m": "damped"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "junjun",
+    "line": "o.......o.......",
+    "strokes": {
+     "o": "open"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Sunu, one teacher's version written down by a student (Bob Miller's site)",
+    "url": "https://bobmiller.yolasite.com/sunu-notation.php",
+    "gives": "a sixteen-step version by one teacher from Mali, written down by a student",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Timing and Meter in Mande Drumming from Mali (Polak and London, Music Theory Online 20.1)",
+    "url": "https://mtosmt.org/issues/mto.14.20.1/mto.14.20.1.polak-london.html",
+    "gives": "a long-short-short feel for Sunun in Mali",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "All three lines [1]; the kenkeni is the less certain reading. Feel [2]; another summary of the same field says that the first pulse is the shortest, so we give no numbers. Second djembe and lead signal missing. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "djole",
+  "name": "Djole",
+  "other_names": [
+   "Yole"
+  ],
+  "people_or_place": "Temne and coastal peoples",
+  "countries": [
+   "Guinea",
+   "Sierra Leone"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Mask dance from the coast between Guinea and Sierra Leone. It was first played on square frame drums (siko), and later moved to djembe and dunun by the ballets.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   2
+  ],
+  "grid": 8,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   110,
+   130,
+   150
+  ],
+  "feel": "Straight.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "djembe accompaniment",
+    "line": "b.ttb.ss",
+    "strokes": {
+     "b": "bass",
+     "t": "tone",
+     "s": "slap"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Collected djembe and dunun notes, several pages (Bob Miller's site)",
+    "url": "https://bobmiller.yolasite.com/all.php",
+    "gives": "the stroke order bass, tone tone, bass, slap slap, and the note that bells are not part of the older djole on siko drums",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Line and history [1]. Dunun parts with bell are later stage versions, so they are left out here. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "djembe-accompaniments",
+  "name": "Two common djembe accompaniments",
+  "other_names": [],
+  "people_or_place": "Djembe schools of Guinea and Mali",
+  "countries": [
+   "Guinea",
+   "Mali"
+  ],
+  "family": "teaching pattern",
+  "what_it_is": "Two short lines that many teachers give first. They serve as second and third djembe in many straight pieces, among them Kassa.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   2
+  ],
+  "grid": 8,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   90,
+   120,
+   150
+  ],
+  "feel": "Straight on paper; players from Mali and Guinea swing it.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "djembe, first accompaniment",
+    "line": "s..ss.tt",
+    "strokes": {
+     "t": "tone",
+     "s": "slap"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "djembe, second accompaniment",
+    "line": "b..sb.tt",
+    "strokes": {
+     "b": "bass",
+     "s": "slap",
+     "t": "tone"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Kassa and accompaniments (Leicestershire Music Hub)",
+    "url": "https://leicestershiremusichub.org/kassa",
+    "gives": "that one accompaniment is used for many rhythms, among them Kassa",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Both lines are [memory]. That one shared accompaniment exists [1]; its strokes were not visible there, so please compare. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "sabar-kaolack",
+  "name": "Kaolack",
+  "other_names": [
+   "Kaolack mbalax"
+  ],
+  "people_or_place": "Wolof sabar drummers",
+  "countries": [
+   "Senegal",
+   "Gambia"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "One of the main sabar dances. The drum that plays the mbalax part gives a rolling figure of three; the lead drum and answers go over it.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   120,
+   140,
+   170
+  ],
+  "feel": "Triplet, rolling; the accent sits on the stroke before the bass.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "mbëng-mbëng, mbalax part",
+    "line": "ssgssgssgssg",
+    "strokes": {
+     "s": "ja: stick stroke",
+     "g": "gin: bass with the hand"
+    },
+    "accents": ".A..A..A..A."
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Sabar listening guide (Massachusetts Institute of Technology, open course 21M.030)",
+    "url": "https://ocw.mit.edu/courses/21m-030-introduction-to-world-music-spring-2013/8af86ec7c48ba70e22026d9f02a3248c_MIT21M_030S13_listnsabar.pdf",
+    "gives": "the rolling triplet ja-JA-gin with the stress on the second ja, and which drum plays it",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Paper on the Senegalese drum language (Winter)",
+    "url": "https://www.phil.uu.nl/~yoad/papers/WinterSenegaleseDrumLanguage.pdf",
+    "gives": "which syllables are hand strokes and which are stick strokes",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "Order and stress [1]. Stroke types [2]. Which stroke falls on the dance beat is not stated; the line starts on the first syllable. Real players add strokes between these. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "sabar-ceebu-jen",
+  "name": "Ceebu Jën",
+  "other_names": [
+   "Thieboudjeune"
+  ],
+  "people_or_place": "Wolof sabar drummers",
+  "countries": [
+   "Senegal",
+   "Gambia"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Fast sabar dance in two, named after the national dish of rice and fish.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   2
+  ],
+  "grid": 8,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   120,
+   140,
+   165
+  ],
+  "feel": "Straight and fast, stress on the bass stroke.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "mbëng-mbëng, mbalax part",
+    "line": "g.ssg.ss",
+    "strokes": {
+     "g": "gin: bass with the hand",
+     "s": "ja: stick stroke"
+    },
+    "accents": "A...A..."
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Sabar listening guide (Massachusetts Institute of Technology, open course 21M.030)",
+    "url": "https://ocw.mit.edu/courses/21m-030-introduction-to-world-music-spring-2013/8af86ec7c48ba70e22026d9f02a3248c_MIT21M_030S13_listnsabar.pdf",
+    "gives": "a fast two-beat metre with the syllables GIN, ja-ja and the stress on the bass",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Paper on the Senegalese drum language (Winter)",
+    "url": "https://www.phil.uu.nl/~yoad/papers/WinterSenegaleseDrumLanguage.pdf",
+    "gives": "which syllables are hand strokes and which are stick strokes",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "Order and stress [1]. Stroke types [2]. We placed the two ja on the third and fourth pulse of each beat; that spacing is [reconstructed]. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "bikutsi",
+  "name": "Bikutsi",
+  "other_names": [],
+  "people_or_place": "Beti",
+  "countries": [
+   "Cameroon"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Women's song and dance of the Beti in the forest around Yaoundé, later an electric dance band style. Feet stamp four beats while the melody runs in threes.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   110,
+   130,
+   160
+  ],
+  "feel": "Triplet; fast three against four.",
+  "parts": [
+   {
+    "role": "cymbal",
+    "instrument": "ride cymbal (stands for the rattle)",
+    "line": "xx.xx.xx.xx.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "hi-hat foot (stands for the stamp)",
+    "line": "x..x..x..x..",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "cross accents",
+    "line": "x...x...x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "How To Play The Bikutsi (Drumeo, lesson)",
+    "url": "https://www.drumeo.com/beat/how-to-play-the-bikutsi/",
+    "gives": "ride on every one and two of the triplet, hi-hat foot on every one, snare in ones and twos",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Bikutsi lesson material (Modern Drummer)",
+    "url": "https://www.moderndrummer.com/article/exercises-in-african-american-funk-mangambe-bikutsi-and-the-shuffle/",
+    "gives": "three against four, made by grouping the triplets in fours",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Ride and foot [1]. Cross accents [2]. The exact snare and bass drum steps were not visible. This is a kit version; the older form uses xylophone, rattles, claps and feet. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "chakacha",
+  "name": "Chakacha",
+  "other_names": [],
+  "people_or_place": "Swahili women, coast of Kenya and Tanzania",
+  "countries": [
+   "Kenya",
+   "Tanzania"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Women's hip dance at Swahili weddings on the coast. It also entered taarab and pop songs.",
+  "sacred": false,
+  "care": "It was made for closed women's parties before weddings. Show respect for that setting.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   95,
+   115,
+   135
+  ],
+  "feel": "Triplet.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "one of the drums (chapuo, msondo or vumi)",
+    "line": "x.x..x.x.x..",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the gaps 2 3 2 2 3 as a drum line of the Chakacha of Kenya, after Barz",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Chakacha (Wikipedia mirror)",
+    "url": "https://www.wikiwand.com/en/articles/Chakacha",
+    "gives": "the occasion and the names of the drums",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Line [1]. Occasion and drums [2]. Which drum plays the line is not stated. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "amadinda-interlock",
+  "name": "Amadinda interlock",
+  "other_names": [
+   "okunaga and okwawula"
+  ],
+  "people_or_place": "Baganda",
+  "countries": [
+   "Uganda"
+  ],
+  "family": "interlocking",
+  "what_it_is": "Two players sit on both sides of a log xylophone and fill the gaps of each other exactly. A third player picks out the notes that fall on the two lowest keys, high up.",
+  "sacred": false,
+  "care": "The court repertoire suffered when the kingdom was ended in 1966 [memory]. Name the piece and the source when you use a real melody.",
+  "beats": 6,
+  "grouping": [
+   3,
+   3
+  ],
+  "grid": 12,
+  "beat_is": "2 grid steps make one beat of the first player",
+  "tempo": [
+   200,
+   260,
+   320
+  ],
+  "feel": "Straight and very fast; each player feels his own strokes as the beat.",
+  "parts": [
+   {
+    "role": "melody",
+    "instrument": "okunaga (first player)",
+    "line": "x.x.x.x.x.x.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "melody",
+    "instrument": "okwawula (second player)",
+    "line": ".x.x.x.x.x.x",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Baganda music (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Baganda_music",
+    "gives": "the names of the parts and that the strokes of one player fall exactly between those of the other",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Article on amadinda notation in African Music",
+    "url": "https://journal.ru.ac.za/index.php/africanmusic/article/view/1437/708",
+    "gives": "the number notation of the parts in scholarly work",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Both lines [1]. The third part, okukoonera, comes out of the notes of each piece, so it cannot be one fixed line [1] [2]. There is no shared main beat for both players. Tempo is counted in strokes of one player [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "benga",
+  "name": "Benga",
+  "other_names": [],
+  "people_or_place": "Luo, Nyanza and Nairobi",
+  "countries": [
+   "Kenya"
+  ],
+  "family": "song and dance band rhythm",
+  "what_it_is": "Guitar band music from western Kenya. It carries the patterns of the lyre nyatiti and the fiddle orutu to guitar, bass and kit.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   120,
+   140,
+   165
+  ],
+  "feel": "Straight, light and fast.",
+  "parts": [
+   {
+    "role": "cymbal",
+    "instrument": "hi-hat, benga timeline",
+    "line": "x..x.x..x.x.x.x.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "bass drum",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bass guitar, root and fifth",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Creating the Benga Beat in Kenya, 1960 to 1995 (Eagleson, African Music 9.4, 2014)",
+    "url": "https://journal.ru.ac.za/index.php/africanmusic/article/download/1888/965/966",
+    "gives": "accents a sixteenth before and after the second beat, a more even division in beats three and four, bass on the pulse with root and fifth, and the same four-beat line in nyatiti, orutu and dodo",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Review of recordings of 1970s benga in African Music",
+    "url": "https://journal.ru.ac.za/index.php/africanmusic/article/download/1770/856/857",
+    "gives": "pulse in the bass drum and accents on hi-hat and snare in recordings of the 1970s",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "Bass drum [1] [2]. Bass guitar [1]. The hi-hat line is [reconstructed] from the words of [1]: steps 3 and 5 are as described, the opening stroke and the even strokes in beats three and four are our reading. The cycle can begin on any beat of the song [1]. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "mbira-hosho",
+  "name": "Hosho for mbira",
+  "other_names": [],
+  "people_or_place": "Shona",
+  "countries": [
+   "Zimbabwe"
+  ],
+  "family": "shaker pattern",
+  "what_it_is": "A pair of gourd rattles that keeps the time for the mbira. The full mbira cycle has 48 pulses, four phrases of twelve.",
+  "sacred": true,
+  "care": "Mbira dzavadzimu means mbira of the ancestors. The music calls ancestors at the bira ceremony. It is also played openly at concerts and taught. Do not name a beat after a ceremony and do not copy a piece without its name.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   90,
+   115,
+   135
+  ],
+  "feel": "Triplet, not even; a short dry sound and then a swoosh that swells.",
+  "parts": [
+   {
+    "role": "shaker",
+    "instrument": "hosho",
+    "line": "xo.xo.xo.xo.",
+    "strokes": {
+     "x": "short dry stroke",
+     "o": "swoosh"
+    },
+    "accents": ".A..A..A..A."
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Hosho (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Hosho_(instrument)",
+    "gives": "that many styles stress the second pulse of the triplet, just behind the low notes of the second mbira part",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Question and answer on hearing the hosho (mbira.org)",
+    "url": "https://mbira.org/?p=28309",
+    "gives": "that the short dry sound is the main beat and the swoosh follows",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Temporal Geometries of an African Music (Scherzinger, Music Theory Online 16.4)",
+    "url": "https://mtosmt.org/issues/mto.10.16.4/mto.10.16.4.scherzinger.html",
+    "gives": "repeating groups of three pulses",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "Short stroke on the beat [2]. Stress on the second pulse [1]. Groups of three [3]. We combined them; the exact length of the swoosh cannot be written on a grid. The two mbira parts kushaura and kutsinhira interlock, but their notes belong to each piece and are not written here. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "mhande",
+  "name": "Mhande",
+  "other_names": [],
+  "people_or_place": "Karanga (Shona)",
+  "countries": [
+   "Zimbabwe"
+  ],
+  "family": "ritual dance rhythm",
+  "what_it_is": "Song and dance of the Karanga for rain and for the ancestors. Two drummers share call and answer; dancers wear leg rattles.",
+  "sacred": true,
+  "care": "Used in rites for rain and for bringing home the spirit of the dead. It is taught in schools and shown on stage in Zimbabwe. Do not sell it as a mood and do not use names of spirits.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   90,
+   110,
+   130
+  ],
+  "feel": "Triplet.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "ngoma",
+    "line": "xx.xxxx.xxx.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Mhande (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Mhande",
+    "gives": "the drum line spoken as 1 2, 1 2 3 4, 1 2 3, and the names of the call drum and the answer drum",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Performance of Mhande song-dance (Rutsate, Rhodes University thesis)",
+    "url": "https://researchrepository.ru.ac.za/handle/123456789/10312",
+    "gives": "the ritual setting and the triple metre",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The groups 2, 4 and 3 are from [1]. We set one empty pulse after each group, which fills twelve pulses; the length of these gaps is [reconstructed]. Metre and setting [2]. Rattle, clapping and leg rattle lines missing. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "tshikona",
+  "name": "Tshikona",
+  "other_names": [],
+  "people_or_place": "Venda",
+  "countries": [
+   "South Africa",
+   "Zimbabwe"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "National dance of the Venda. Men blow one-note reed pipes in turn, women play the drums. It is danced for chiefs and on great days.",
+  "sacred": false,
+  "care": "A dance of the whole nation and of the royal houses. It is played in public. Name the Venda when you use it.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   80,
+   90,
+   100
+  ],
+  "feel": "Triplet; the dance steps and the big drum do not fall together.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "thungwa",
+    "line": "x..x..x..x..",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "ngoma",
+    "line": "x......x....",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Transcribing the Venda Tshikona Reedpipe Dance (Tracey and Gumboreshumba, African Music, 2013)",
+    "url": "https://journal.ru.ac.za/index.php/africanmusic/article/view/1909",
+    "gives": "cycle of twelve pulses, thungwa on every third pulse, ngoma on pulses 1 and 8, free filling by the murumba, seven pipes that each sound twice per cycle, about 90 beats per minute",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Both lines and the tempo [1]. The murumba drums fill freely, so there is no fixed line. The order of the pipes is not written here because only fragments were visible. Low and usual tempo limits [estimate]. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "amapiano",
+  "name": "Amapiano",
+  "other_names": [],
+  "people_or_place": "Townships of Gauteng",
+  "countries": [
+   "South Africa"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Slow house music from South Africa. The low, sliding log drum is both drum and bass line; the shaker runs without a break.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   108,
+   112,
+   116
+  ],
+  "feel": "Straight sixteenths, often with a light swing on the shaker.",
+  "parts": [
+   {
+    "role": "shaker",
+    "instrument": "shaker",
+    "line": "xxxxxxxxxxxxxxxx",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": "A...A...A...A..."
+   },
+   {
+    "role": "low",
+    "instrument": "soft kick",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "rim click",
+    "line": "...x..x...x...x.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "log drum",
+    "line": "x..x...x..x..x..",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "cymbal",
+    "instrument": "open hi-hat",
+    "line": "..x...x...x...x.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "What is amapiano (audio.com)",
+    "url": "https://audio.com/blog/what-is-amapiano",
+    "gives": "one example bar: shaker on all steps, kick on 1 5 9 13, rim on 4 7 11 15, log drum on 1 4 8 11 14",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Production Hacks: Creating Amapiano Tracks (Roland)",
+    "url": "https://articles.roland.com/?p=67237",
+    "gives": "112 beats per minute, shaker sixteenths, open hi-hat on the off-beats, kick on every beat",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Kick and shaker [1] [2]. Rim and log drum [1]; the source calls it one example, not a rule. Open hi-hat and tempo [2]. Shaker accents are [estimate]. The log drum changes from phrase to phrase and slides in pitch; a fixed line is only a start. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "kuduro",
+  "name": "Kuduro",
+  "other_names": [],
+  "people_or_place": "Luanda",
+  "countries": [
+   "Angola"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Fast electronic dance music from Luanda with hard kicks, clipped snares and shouted voices.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   140,
+   144,
+   148
+  ],
+  "feel": "Straight.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kick",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "snare",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "cymbal",
+    "instrument": "closed hi-hat, pairs",
+    "line": "..xx..xx..xx..xx",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bass",
+    "line": "x..x.x..x..x.x..",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "How to Make Kuduro Music (production guide, one promotional site)",
+    "url": "https://beatkey.pages.dev/how-to-make-kuduro-music",
+    "gives": "all four lines and the tempo range",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Kuduro (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Kuduro",
+    "gives": "that kuduro is related to kizomba, and its place in Angola",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Lines and tempo [1]. Origin [2]. The step source is a promotional production guide, not a musician from Luanda. Check it against records before you ship it. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "kizomba",
+  "name": "Kizomba",
+  "other_names": [],
+  "people_or_place": "Luanda",
+  "countries": [
+   "Angola"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Slow, close couple dance music from Angola, related to semba and to Caribbean zouk.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": "4 grid steps make one beat",
+  "tempo": [
+   80,
+   92,
+   100
+  ],
+  "feel": "Straight and soft.",
+  "parts": [
+   {
+    "role": "bass",
+    "instrument": "bass, root on 1 and fifth on 3",
+    "line": "x.......x.......",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "light snare or conga",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "shaker or hi-hat",
+    "line": "x.x.x.x.x.x.x.x.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "How to Make Kizomba Music (production guide, one promotional site)",
+    "url": "https://beatkey.pages.dev/how-to-make-kizomba-music",
+    "gives": "bass on beats 1 and 3, light snare or conga on 2 and 4, eighth-note shaker, 80 to 100 beats per minute",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Kuduro (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Kuduro",
+    "gives": "that the style is related to kuduro",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "disputed",
+  "notes": "All lines from the text of [1]. The table on the same page places snare and conga elsewhere, so the source contradicts itself. Tempo [1]. Relation to kuduro [2]. The usual kick line of the style was not confirmed and is left out. Description: general knowledge [memory] unless a source is named."
+ },
+ {
+  "id": "batuque",
+  "name": "Batuque",
+  "other_names": [
+   "batuko"
+  ],
+  "people_or_place": "Santiago",
+  "countries": [
+   "Cape Verde"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "Song and dance of women on the island of Santiago. They sit in a circle and beat folded cloth or a pad on the lap; a singer and a dancer lead.",
+  "sacred": false,
+  "care": "Batuque was pushed back under colonial rule and the church [memory]. It is women's heritage; credit them.",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 6,
+  "beat_is": "3 grid steps make one beat",
+  "tempo": [
+   90,
+   110,
+   140
+  ],
+  "feel": "Triplet; two against three from start to end.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "first group on cloth pads",
+    "line": "x..x..",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "second group on cloth pads",
+    "line": "x.x.x.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Batuque, Cape Verde (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Batuko",
+    "gives": "that one percussion part keeps three beats while a second part or the song marks two even beats",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "Both lines are arithmetic from the words of [1]. Players vary the second line. Who plays which line in the circle is not stated. Tempo [estimate]. Description: general knowledge [memory] unless a source is named."
+ }
+]

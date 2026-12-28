@@ -1,0 +1,10 @@
+// One sine. in1 is the pulse that all voices share.
+History env(0);
+hz = mtof(pitch + bend);
+held = velocity > 0;
+goal = held ? velocity / 127 * (1 + swell) * (1 + 0.5 * flick) : 0;
+env = change(strike) != 0 ? goal : env + (goal - env) * (held ? 0.01 : 1 - exp(-1000 / (fall * samplerate)));
+a = sin(twopi * phasor(hz));
+out1 = tanh(a * (1 + bright)) * env * 0.05 * (1 + in1);
+out2 = out1;
+out3 = env;

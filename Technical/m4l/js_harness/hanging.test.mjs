@@ -73,15 +73,31 @@ for (const slug of devices) {
     }
   })
 }
-const MENUS = { tine_m: ['electronic', 'hiphop', 'ambient', 'songs', 'bands'] }
+const script = p => p.find('v8.codebox').find(n => n.box.varname === 'script')?.script.g
 for (const slug of of('instrument')) test(`${slug}: silent voices rest, notes and controls wake them, and switching it off lets go of every key`, () => {
   const p = new Patch(slug), all = p.poly.voices, resting = () => all.filter(v => v.muted).length, S = 48000
   // Preset menus do nothing when set to where they stand, so the first control is the first one that is no such menu.
-  const id = Object.keys(p.params).find(k => !MENUS[slug]?.includes(k)), key = (k, v) => p.find('midiparse').length ? p.note(k, v) : p.send(v ? 0x90 : 0x80, k, v)
+  const id = Object.keys(p.params).find(k => !(k in (script(p)?.PRESETS ?? {}))), key = (k, v) => p.find('midiparse').length ? p.note(k, v) : p.send(v ? 0x90 : 0x80, k, v)
   p.process([], S * 0.7); assert.equal(resting(), all.length, 'after loading'); p.ran = 0; p.process([], S * 0.1); assert.equal(p.ran, 0)
   p.set(id, p.params[id].value); assert.equal(resting(), 0, 'a control'); p.process([], S * 0.7); assert.equal(resting(), all.length, 'after a control')
   // What each voice was last told to play, from the first note on.
   const last = all.map(() => 0), held = () => last.filter(Boolean).length; all.forEach((v, i) => { const set = v.dsp.set; v.dsp.set = (n, x) => { if (n === 'velocity') last[i] = x; set(n, x) } })
   key(48, 100); assert.equal(resting(), all.length - 1, 'a note'); assert.equal(held(), 1, 'one voice holds it'); assert.ok(p.process([], S * 0.2)[0].some(v => Math.abs(v) > 1e-3))
   p.power(0); assert.equal(held(), 0, 'switched off'); p.power(1); assert.equal(held(), 0, 'on again')
+})
+// Instruments whose script hands out the voices (builder/voices.js), with everything the device adds to it.
+for (const slug of of('instrument').filter(s => open(s).doc.patcher.boxes.some(({ box }) => box.varname === 'script' && box.code?.includes('var PLAY =')))) test(`${slug}: after 25 storms of keys, fingers, pedals and controls nothing hangs; switched off or deleted in the middle, all of it ends at once`, () => {
+  let most = 0
+  for (let seed = 1; seed <= 25; seed++) {
+    const p = new Patch(slug), r = random(seed * 15485863), int = n => Math.floor(r() * n), pick = l => l[int(l.length)], down = [], last = p.poly.voices.map(() => 0), held = () => last.filter(Boolean).length; p.poly.voices.forEach((v, i) => { const { set } = v.dsp; v.dsp.set = (n, x) => { if (n === 'velocity') last[i] = x; return set(n, x) } })
+    for (let i = 0; i < 80; i++) {
+      const q = r(), c = pick([0, 0, 1, 2, 3, 15])
+      if (q < 0.35) { const k = 36 + int(48); down.push([c, k]); p.send(0x90 | c, k, 1 + int(127)) } else if (q < 0.6 && down.length) { const [d, k] = down.splice(int(down.length), 1)[0]; p.send(0x80 | d, k, int(128)) } else if (q < 0.8) p.send(...pick([[0xd0 | c, int(128)], [0xe0 | c, int(128), int(128)], [0xb0 | c, 74, int(128)], [0xb0, 1, int(128)], [0xa0 | c, down[0]?.[1] ?? 60, int(128)], [0xb0, pick([64, 66]), int(128)]]))
+      else if (q < 0.9) { const id = pick(Object.keys(p.params)), v = p.params[id].spec; p.set(id, (v.parameter_mmin ?? 0) + r() * ((v.parameter_mmax ?? 127) - (v.parameter_mmin ?? 0))) } else p.clock.advance(r() * 80)
+      most = Math.max(most, held())
+    }
+    if (seed % 5 === 0) p.power(0); else if (seed % 5 === 1) p.free(); else { for (const [c, k] of down) p.send(0x80 | c, k, 64); p.send(0xb0, 64, 0, 0xb0, 66, 0) }
+    assert.equal(seed % 5 < 2 ? held() : 0, 0, `storm ${seed}: not at once`); p.clock.advance(5000); assert.equal(held(), 0, `storm ${seed}`); assert.deepEqual(p.errors(), [])
+  }
+  assert.ok(most > 3, `never more than ${most} notes`)
 })

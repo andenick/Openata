@@ -1,0 +1,27 @@
+// All notes together: the pulse, like the turning discs in the tubes of a vibraphone, and a ceiling.
+// Without a pulse and below the ceiling the notes pass unchanged, to the last bit.
+// @params
+// 0 to 1, sent by builder/voices.js: how far a finger or the mod wheel deepens the pulse.
+Param shake(0, min=-1, max=1);
+History phase(0);
+History deep(0);
+History top(0);
+History rest(0);
+
+l = clamp(fixnan(in1), -64, 64);
+r = clamp(fixnan(in2), -64, 64);
+goal = clamp(pulse * 0.01 + shake, 0, 1);
+deep = abs(goal - deep) < 0.0001 ? goal : deep + (goal - deep) * 40 / samplerate;
+phase = fract(phase + speed / samplerate);
+if (deep > 0) {
+	k = 1 - 0.85 * deep * (0.5 - 0.5 * cos(twopi * phase));
+	l = l * k;
+	r = r * k;
+}
+// Nothing leaves above -1 dBFS. The gain follows the highest peak of the last 30 ms and then lets go slowly.
+high = max(abs(l), abs(r));
+rest = high >= top ? 0 : rest + 1;
+top = high >= top ? high : rest > 0.03 * samplerate ? top * (1 - 5 / samplerate) : top;
+g = top > 0.89 ? 0.89 / top : 1;
+out1 = l * g;
+out2 = r * g;

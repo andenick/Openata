@@ -1,0 +1,45 @@
+// All keys together. in1 is their middle, in2 their sides. A limiter turns everything down while the peak is above 0.7 of full scale (-3.1 dBFS). What is
+// too quick for it is bent, so that nothing passes 0.98, however many keys and however hard. One second after the last sound the work stops.
+ceiling(x) {
+	a = abs(x);
+	over = a - 0.7;
+	return a < 0.7 ? x : sign(x) * (0.7 + 0.28 * over / (over + 0.28));
+}
+// @params
+History quiet(1000000000), count(0), fresh(1), gain(0), dgain(0), wide(0), dwide(0), tall(0), kup(0.02), kfall(0.9999);
+m = fixnan(in1);
+s = fixnan(in2);
+quiet = abs(m) + abs(s) > 0.000001 ? 0 : quiet + 1;
+l = 0;
+r = 0;
+if (quiet < samplerate) {
+	if (count <= 0) {
+		// Both controls glide: 20 ms, in straight lines between control steps.
+		count = 32;
+		goal = 0.08 * dbtoa(level - 5);
+		gain = fresh ? goal : gain;
+		dgain = (goal - gain) * (1 - exp(-32 / (0.02 * samplerate))) / 32;
+		goal = width * 0.01;
+		wide = fresh ? goal : wide;
+		dwide = (goal - wide) * (1 - exp(-32 / (0.02 * samplerate))) / 32;
+		fresh = 0;
+		kup = 1 - exp(-1 / (0.001 * samplerate));
+		kfall = exp(-1 / (0.12 * samplerate));
+	}
+	count = count - 1;
+	gain = gain + dgain;
+	wide = wide + dwide;
+	l = (m + s * wide) * gain;
+	r = (m - s * wide) * gain;
+	x = max(abs(l), abs(r));
+	tall = x > tall ? tall + (x - tall) * kup : tall * kfall;
+	x = tall > 0.7 ? 0.7 / tall : 1;
+	l = ceiling(l * x);
+	r = ceiling(r * x);
+} else {
+	count = 0;
+	fresh = 1;
+	tall = 0;
+}
+out1 = l;
+out2 = r;
