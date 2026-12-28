@@ -103,9 +103,9 @@ impl Processor for Rack {
         if self.last.is_none() {
             self.gains[mode] = 1.;
         }
-        let switched = self.last.is_some_and(|m| m != mode);
+        let retiring = self.last.filter(|&m| m != mode);
         self.last = Some(mode);
-        self.play.events(ctx, switched && self.plan.slug != "bells-mallets");
+        self.play.events(ctx, retiring.is_some() && self.plan.slug != "bells-mallets");
         if let Some(g) = &mut self.guitar {
             g.before(ctx, l, r);
         }
@@ -151,7 +151,16 @@ impl Processor for Rack {
                     settings[j].1 += ctx.get(*index);
                 }
             }
-            let events = if active { self.play.notes() } else { &[] };
+            // The previous instrument stops receiving key and pedal changes immediately.
+            // Release its voices as the fade starts, since a switch back in under 30 ms
+            // can make it active again before it ever reaches the reset at zero gain.
+            let events: &[ct_core::Note] = if active {
+                self.play.notes()
+            } else if retiring == Some(k) && src.def.kind == Kind::Instrument {
+                &[ct_core::Note::AllOff]
+            } else {
+                &[]
+            };
             if self.plan.modes {
                 let [mut a, mut b] = input;
                 stage.render(ctx, events, &mut a[..ctx.n], &mut b[..ctx.n], &mut self.out, |i| settings[i]);
