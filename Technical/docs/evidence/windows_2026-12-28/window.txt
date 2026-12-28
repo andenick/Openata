@@ -1,0 +1,141 @@
+	AUDIO in: 0, out: 1
+ok   Anvil: 768 x 802, 2455 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Backline: 768 x 558, 2255 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Balm: 768 x 558, 2045 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Bend: 768 x 802, 2779 colours, child window yes, gone after closing
+	AUDIO in: 2, out: 1
+ok   Berth: 768 x 558, 2064 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Bowl: 768 x 680, 2530 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Breadth: 768 x 558, 2117 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Ceiling: 768 x 558, 2440 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Chorale: 768 x 558, 2017 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Clearing: 768 x 558, 2332 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Cloudbank: 768 x 558, 1994 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Compass: 768 x 802, 2611 colours, child window yes, gone after closing
+	AUDIO in: 2, out: 1
+ok   Contour: 768 x 680, 2308 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Drawbar: 768 x 680, 2550 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Ember: 768 x 558, 2153 colours, child window yes, gone after closing
+	AUDIO in: 2, out: 1
+ok   Footing: 768 x 558, 2047 colours, child window yes, gone after closing
+	AUDIO in: 2, out: 1
+ok   Graft: 768 x 558, 1997 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Hearth: 768 x 680, 2393 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Hollow: 768 x 802, 2374 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Hush: 768 x 558, 2167 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Keel: 768 x 438, 1703 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Keepsake: 768 x 680, 2129 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Lantern: 768 x 558, 2223 colours, child window yes, gone after closing
+	AUDIO in: 2, out: 1
+ok   Latch: 768 x 558, 2139 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Loom: 768 x 802, 2509 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Mist: 768 x 802, 2282 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Mosaic: 768 x 680, 2959 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Nettle: 768 x 680, 2598 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Orbit: 768 x 802, 2932 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Orchard: 768 x 558, 2901 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Palm: 768 x 802, 2577 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Partials: 768 x 680, 2274 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Pixel: 768 x 802, 2210 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Places: 768 x 558, 2268 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Plumb: 768 x 558, 1965 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Press: 768 x 558, 2340 colours, child window yes, gone after closing
+	AUDIO in: 2, out: 1
+ok   Pump: 768 x 558, 2294 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Reed: 768 x 680, 2627 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Reel: 768 x 558, 2718 colours, child window yes, gone after closing
+	AUDIO in: 2, out: 1
+ok   Ride: 768 x 558, 1996 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Rosin: 768 x 680, 2591 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Rudiment: 768 x 802, 2301 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Satchel: 768 x 558, 2396 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Scatter: 768 x 558, 2529 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Sextet: 768 x 680, 2450 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Shear: 768 x 558, 2200 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Sieve: 768 x 680, 2147 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Skew: 768 x 558, 2279 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Slowtime: 768 x 558, 2190 colours, child window yes, gone after closing
+	AUDIO in: 2, out: 1
+ok   Sluice: 768 x 680, 2422 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Snap: 768 x 558, 2410 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Spiral: 768 x 558, 2688 colours, child window yes, gone after closing
+	AUDIO in: 2, out: 1
+ok   Squeeze: 768 x 680, 2321 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Stillness: 768 x 558, 2223 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Sway: 768 x 558, 2065 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Sympathy: 768 x 558, 2073 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Tether: 768 x 802, 2520 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Thicket: 768 x 802, 2438 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Thud: 768 x 680, 2260 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Tide: 768 x 558, 2294 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Tine: 768 x 680, 2347 colours, child window yes, gone after closing
+	AUDIO in: 2, out: 1
+ok   Tracer: 768 x 680, 2318 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Twin: 768 x 558, 2029 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Vesper: 768 x 802, 2455 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Vowel: 768 x 680, 2746 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Wand: 768 x 802, 2370 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Weather: 768 x 680, 2359 colours, child window yes, gone after closing
+	AUDIO in: 1, out: 1
+ok   Whirl: 768 x 558, 2381 colours, child window yes, gone after closing
+	AUDIO in: 2, out: 1
+ok   Yardstick: 768 x 558, 2288 colours, child window yes, gone after closing
+	AUDIO in: 0, out: 1
+ok   Zither: 768 x 680, 2062 colours, child window yes, gone after closing
+70 plugins, 0 bad, file unloaded

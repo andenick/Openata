@@ -1,0 +1,12 @@
+ok      VST3 plugins: CommonTone.vst3 in C:\Program Files\Common Files\VST3.
+ok      This computer can load CommonTone.vst3, and all 70 plugins are in it.
+ok      CLAP plugins: CommonTone.clap in C:\Program Files\Common Files\CLAP.
+ok      This computer can load CommonTone.clap, and all 70 plugins are in it.
+ok      Common Tone Loader: C:\Program Files\Common Tone\common-tone-loader.exe.
+ok      Common Tone Camera: C:\Program Files\Common Tone\common-tone-camera.exe.
+ok      Program for AI agents: C:\Program Files\Common Tone\common-tone.exe.
+note    No Ableton User Library was found, so there is no place for the Max for Live devices.
+        In Live: Settings > Library shows where it is. Choose that folder here.
+note    Ableton Live has not been started on this computer yet, or it is not installed.
+PROBLEM This program runs as administrator. Windows then does not let you drag anything from it into Live.
+        Close it and start it normally.

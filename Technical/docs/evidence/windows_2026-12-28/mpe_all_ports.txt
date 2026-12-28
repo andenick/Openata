@@ -1,0 +1,2257 @@
+	AUDIO in: 0, out: 1
+Anvil
+  info  2121 parameters: 25 own (25 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 25
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+Backline
+  info  15 parameters: 15 own (15 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 15
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 1, out: 1
+Balm
+  info  12 parameters: 12 own (12 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 12
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 0, out: 1
+Bend
+  info  2123 parameters: 27 own (27 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 27
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 2, out: 1
+Berth
+  info  13 parameters: 13 own (13 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 13
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  null for channels nobody uses, 64 mixtures: no crash, all others written
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  missing buses: outputs written, plays on without its sidechain
+	AUDIO in: 0, out: 1
+Bowl
+  info  2119 parameters: 23 own (23 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 23
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+Breadth
+  info  11 parameters: 11 own (11 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 11
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 1, out: 1
+Ceiling
+  info  10 parameters: 10 own (10 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 10
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 1, out: 1
+Chorale
+  info  17 parameters: 17 own (17 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 17
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 1, out: 1
+Clearing
+  info  17 parameters: 17 own (17 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 17
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 1, out: 1
+Cloudbank
+  info  17 parameters: 17 own (17 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 17
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 0, out: 1
+Compass
+  info  2138 parameters: 42 own (42 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 42
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 2, out: 1
+Contour
+  info  63 parameters: 63 own (63 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 63
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  null for channels nobody uses, 64 mixtures: no crash, all others written
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  missing buses: outputs written, plays on without its sidechain
+	AUDIO in: 0, out: 1
+Drawbar
+  info  2127 parameters: 31 own (31 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 31
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+Ember
+  info  11 parameters: 11 own (11 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 11
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 2, out: 1
+Footing
+  info  12 parameters: 12 own (12 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 12
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  null for channels nobody uses, 64 mixtures: no crash, all others written
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  missing buses: outputs written, plays on without its sidechain
+	AUDIO in: 2, out: 1
+Graft
+  info  15 parameters: 15 own (15 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 15
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  null for channels nobody uses, 64 mixtures: no crash, all others written
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  missing buses: outputs written, plays on without its sidechain
+	AUDIO in: 0, out: 1
+Hearth
+  info  2119 parameters: 23 own (23 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 23
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 0, out: 1
+Hollow
+  info  2120 parameters: 24 own (24 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 24
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+Hush
+  info  11 parameters: 11 own (11 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 11
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 1, out: 1
+Keel
+  info  8 parameters: 8 own (8 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 8
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 1, out: 1
+Keepsake
+  info  20 parameters: 20 own (20 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 20
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 1, out: 1
+Lantern
+  info  16 parameters: 16 own (16 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 16
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 2, out: 1
+Latch
+  info  12 parameters: 12 own (12 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 12
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  null for channels nobody uses, 64 mixtures: no crash, all others written
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  missing buses: outputs written, plays on without its sidechain
+	AUDIO in: 0, out: 1
+Loom
+  info  2126 parameters: 30 own (30 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 30
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 0, out: 1
+Mist
+  info  2121 parameters: 25 own (25 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 25
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 0, out: 1
+Mosaic
+  info  2121 parameters: 25 own (25 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 25
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 0, out: 1
+Nettle
+  info  2115 parameters: 19 own (19 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 19
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 0, out: 1
+Orbit
+  info  2124 parameters: 28 own (28 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 28
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+Orchard
+  info  25 parameters: 25 own (25 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 25
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 0, out: 1
+Palm
+  info  2124 parameters: 28 own (28 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 28
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 0, out: 1
+Partials
+  info  2136 parameters: 40 own (40 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 40
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 0, out: 1
+Pixel
+  info  2124 parameters: 28 own (28 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 28
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+Places
+  info  16 parameters: 16 own (16 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 16
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 1, out: 1
+Plumb
+  info  10 parameters: 10 own (10 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 10
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 1, out: 1
+Press
+  info  21 parameters: 21 own (21 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 21
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 2, out: 1
+Pump
+  info  13 parameters: 13 own (13 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 13
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  null for channels nobody uses, 64 mixtures: no crash, all others written
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  missing buses: outputs written, plays on without its sidechain
+	AUDIO in: 0, out: 1
+Reed
+  info  2122 parameters: 26 own (26 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 26
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+Reel
+  info  14 parameters: 14 own (14 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 14
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 2, out: 1
+Ride
+  info  11 parameters: 11 own (11 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 11
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  null for channels nobody uses, 64 mixtures: no crash, all others written
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  missing buses: outputs written, plays on without its sidechain
+	AUDIO in: 0, out: 1
+Rosin
+  info  2122 parameters: 26 own (26 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 26
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 0, out: 1
+Rudiment
+  info  2144 parameters: 48 own (48 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 48
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide no pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 0, out: 1
+Satchel
+  info  2160 parameters: 64 own (64 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 64
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+Scatter
+  info  48 parameters: 48 own (48 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 48
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 0, out: 1
+Sextet
+  info  2128 parameters: 32 own (32 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 32
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+Shear
+  info  11 parameters: 11 own (11 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 11
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 1, out: 1
+Sieve
+  info  18 parameters: 18 own (18 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 18
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 1, out: 1
+Skew
+  info  14 parameters: 14 own (14 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 14
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 1, out: 1
+Slowtime
+  info  13 parameters: 13 own (13 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 13
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 2, out: 1
+Sluice
+  info  22 parameters: 22 own (22 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 22
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  null for channels nobody uses, 64 mixtures: no crash, all others written
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  missing buses: outputs written, plays on without its sidechain
+	AUDIO in: 1, out: 1
+Snap
+  info  14 parameters: 14 own (14 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 14
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 1, out: 1
+Spiral
+  info  14 parameters: 14 own (14 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 14
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 2, out: 1
+Squeeze
+  info  18 parameters: 18 own (18 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 18
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  null for channels nobody uses, 64 mixtures: no crash, all others written
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  missing buses: outputs written, plays on without its sidechain
+	AUDIO in: 1, out: 1
+Stillness
+  info  11 parameters: 11 own (11 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 11
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 1, out: 1
+Sway
+  info  14 parameters: 14 own (14 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 14
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 1, out: 1
+Sympathy
+  info  14 parameters: 14 own (14 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 14
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 0, out: 1
+Tether
+  info  2123 parameters: 27 own (27 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 27
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 0, out: 1
+Thicket
+  info  2124 parameters: 28 own (28 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 28
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 0, out: 1
+Thud
+  info  2118 parameters: 22 own (22 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 22
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+Tide
+  info  30 parameters: 30 own (30 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 30
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 0, out: 1
+Tine
+  info  2120 parameters: 24 own (24 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 24
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 2, out: 1
+Tracer
+  info  54 parameters: 54 own (54 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 54
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  null for channels nobody uses, 64 mixtures: no crash, all others written
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  missing buses: outputs written, plays on without its sidechain
+	AUDIO in: 1, out: 1
+Twin
+  info  11 parameters: 11 own (11 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 11
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 0, out: 1
+Vesper
+  info  2132 parameters: 36 own (36 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 36
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 0, out: 1
+Vowel
+  info  2122 parameters: 26 own (26 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 26
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 0, out: 1
+Wand
+  info  2123 parameters: 27 own (27 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 27
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 0, out: 1
+Weather
+  info  2119 parameters: 23 own (23 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 23
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+Whirl
+  info  17 parameters: 17 own (17 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 17
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  null for channels nobody uses, 16 mixtures: no crash, all others written
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+  pass  6  missing buses: outputs written
+	AUDIO in: 2, out: 1
+Yardstick
+  info  10 parameters: 10 own (10 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 10
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  null for channels nobody uses, 64 mixtures: no crash, all others written
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+  pass  6  missing buses: outputs written, plays on without its sidechain
+	AUDIO in: 0, out: 1
+Zither
+  info  2119 parameters: 23 own (23 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 23
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+  pass  6  null for channels nobody uses, 4 mixtures: no crash, all others written
+70 plugins, 169 checks passed, 0 failed

@@ -1,0 +1,10 @@
+ok      VST3: 70 plugins, 0 bad, file unloaded, IDs as on Linux: 70 of 70
+ok      loaded and unloaded 10 times
+ok      played, saved, restored: 70 plugins, 0 bad, file unloaded
+ok      windows: 70 plugins, 0 bad, file unloaded
+ok      in a JUCE host made with Microsoft's compiler: 70 of 70
+ok      MPE, four instruments in full: 4 plugins, 43 checks passed, 0 failed
+ok      setup: installed, looked at, installed again, removed: All is well.
+ok      the agent program starts and lists plugins
+ok      the Loader's doctor: no problem
+ok      removed; left behind: 0

@@ -1,0 +1,351 @@
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Anvil         -30.03 dBFS, load  2.90 %, state 1140 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Backline      -27.44 dBFS, load 11.06 %, state 717 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Balm          -22.97 dBFS, load  2.29 %, state 507 bytes: comes back the same, knobs had moved, furthest off 7.7e-09
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Bend          -25.81 dBFS, load  1.97 %, state 1205 bytes: comes back the same, knobs had moved, furthest off 7.7e-09
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+ok   Berth         -30.47 dBFS, load  4.83 %, state 586 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Bowl          -23.43 dBFS, load  4.68 %, state 1044 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Breadth       -22.94 dBFS, load  3.76 %, state 513 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Ceiling       -17.51 dBFS, load 10.37 %, state 430 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Chorale       -23.15 dBFS, load  6.12 %, state 691 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Clearing      -23.93 dBFS, load 20.52 %, state 806 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Cloudbank     -24.29 dBFS, load  5.53 %, state 776 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Compass       -21.40 dBFS, load  3.07 %, state 1610 bytes: comes back the same, knobs had moved, furthest off 7.7e-09
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+ok   Contour       -22.94 dBFS, load  0.11 %, state 2610 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Drawbar       -21.30 dBFS, load  5.27 %, state 1399 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Ember         -22.47 dBFS, load 12.42 %, state 536 bytes: comes back the same, knobs had moved, furthest off 7.7e-09
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+ok   Footing       -22.94 dBFS, load  2.37 %, state 571 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+ok   Graft         -22.85 dBFS, load  5.78 %, state 604 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Hearth        -25.88 dBFS, load  7.13 %, state 1072 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Hollow        -26.49 dBFS, load  3.96 %, state 1017 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Hush          -22.97 dBFS, load  2.33 %, state 481 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Keel          -22.94 dBFS, load  0.47 %, state 345 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Keepsake      -21.24 dBFS, load 11.45 %, state 871 bytes: comes back the same, knobs had moved, furthest off 7.7e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Lantern       -24.32 dBFS, load 22.10 %, state 728 bytes: comes back the same, knobs had moved, furthest off 7.7e-09
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+ok   Latch         -22.95 dBFS, load  0.45 %, state 570 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Loom          -22.22 dBFS, load  8.38 %, state 1354 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Mist          -23.26 dBFS, load  4.23 %, state 1045 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Mosaic        -18.87 dBFS, load  4.98 %, state 1148 bytes: comes back the same, knobs had moved, furthest off 7.7e-09
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Nettle        -27.11 dBFS, load  3.83 %, state 895 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Orbit         -18.51 dBFS, load  7.81 %, state 1236 bytes: comes back the same, knobs had moved, furthest off 7.7e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Orchard       -23.85 dBFS, load  8.88 %, state 1073 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Palm          -34.43 dBFS, load  3.86 %, state 1172 bytes: comes back the same, knobs had moved, furthest off 7.7e-09
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Partials      -25.86 dBFS, load  4.48 %, state 1896 bytes: comes back the same, knobs had moved, furthest off 7.7e-09
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Pixel         -21.29 dBFS, load  0.66 %, state 1102 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Places        -23.18 dBFS, load  3.69 %, state 741 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Plumb         -22.94 dBFS, load  4.41 %, state 418 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Press         -23.20 dBFS, load  3.18 %, state 1029 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+ok   Pump          -31.21 dBFS, load  1.10 %, state 610 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Reed          -24.75 dBFS, load  4.36 %, state 1158 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Reel          -22.51 dBFS, load 11.43 %, state 647 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+ok   Ride          -24.29 dBFS, load  2.56 %, state 528 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Rosin         -21.20 dBFS, load  6.07 %, state 1170 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Rudiment      -31.70 dBFS, load  5.47 %, state 2293 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Satchel       -24.51 dBFS, load  6.29 %, state 2555 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Scatter       -21.33 dBFS, load  1.36 %, state 1777 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Sextet        -25.14 dBFS, load  3.34 %, state 1266 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Shear         -16.98 dBFS, load  4.49 %, state 456 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Sieve         -22.98 dBFS, load  3.44 %, state 798 bytes: comes back the same, knobs had moved, furthest off 7.7e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Skew          -22.06 dBFS, load  4.37 %, state 613 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Slowtime      -23.01 dBFS, load  2.26 %, state 496 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+ok   Sluice        -27.46 dBFS, load 12.68 %, state 991 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Snap          -22.13 dBFS, load  5.62 %, state 655 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Spiral        -22.76 dBFS, load  1.38 %, state 621 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+ok   Squeeze       -23.21 dBFS, load  6.17 %, state 760 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Stillness     -22.02 dBFS, load  5.77 %, state 533 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Sway          -23.00 dBFS, load  3.89 %, state 605 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Sympathy      -16.45 dBFS, load 10.88 %, state 623 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Tether        -28.44 dBFS, load  7.70 %, state 1159 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Thicket       -18.90 dBFS, load  8.87 %, state 1269 bytes: comes back the same, knobs had moved, furthest off 7.7e-09
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Thud          -21.40 dBFS, load  0.87 %, state 968 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Tide          -23.15 dBFS, load  2.59 %, state 1352 bytes: comes back the same, knobs had moved, furthest off 7.7e-09
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Tine          -22.87 dBFS, load  5.46 %, state 1091 bytes: comes back the same, knobs had moved, furthest off 7.7e-09
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+ok   Tracer        -26.13 dBFS, load  3.77 %, state 2317 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Twin          -23.33 dBFS, load  2.19 %, state 488 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Vesper        -21.58 dBFS, load  1.96 %, state 1548 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Vowel         -21.78 dBFS, load  4.94 %, state 1166 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Wand          -26.21 dBFS, load  2.83 %, state 1139 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Weather       -23.23 dBFS, load  3.44 %, state 1020 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+	AUDIO in: 1, out: 1
+ok   Whirl         -22.21 dBFS, load  5.05 %, state 826 bytes: comes back the same, knobs had moved, furthest off 2.3e-08
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+	AUDIO in: 2, out: 1
+ok   Yardstick     -22.94 dBFS, load  0.46 %, state 335 bytes: comes back the same, knobs had moved, furthest off 7.2e-09
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+	AUDIO in: 0, out: 1
+ok   Zither        -29.73 dBFS, load  4.08 %, state 968 bytes: comes back the same, knobs had moved, furthest off 7.7e-09
+70 plugins, 0 bad, file unloaded
