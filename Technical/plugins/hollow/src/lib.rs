@@ -2,10 +2,10 @@
 
 use ct_core::*;
 use ct_dsp::reverb::{Decay, Diffuser, Fdn8};
-use ct_dsp::shape::{OversamplePhase, Oversampler};
 use ct_dsp::util::{db_to_lin, fast_tanh, midi_to_hz, sin_turns};
 use ct_ui::Plugin;
 
+mod decimate;
 mod keys;
 mod net;
 mod picture;
@@ -75,7 +75,7 @@ struct Hollow {
     touch: Touch,
     loops: Loops,
     back: f32,
-    over: [Oversampler; 2],
+    over: decimate::Stereo,
     lean: [Lean; 2],
     filter: Tone,
     env: f32,
@@ -149,7 +149,7 @@ impl Hollow {
             touch: Touch::default(),
             loops: Loops::new(),
             back: 0.0,
-            over: [Oversampler::new(), Oversampler::new()],
+            over: decimate::Stereo::default(),
             lean: [Lean::default(); 2],
             filter: Tone::default(),
             env: 0.0,
@@ -174,7 +174,6 @@ impl Processor for Hollow {
     fn prepare(&mut self, sr: f32) {
         self.sr = sr;
         self.loops.prepare(sr);
-        self.over.iter_mut().for_each(|o| o.prepare(sr, OVER, OversamplePhase::LowLatency));
         self.smear[0].prepare(sr, &[5.3, 8.9, 14.1]);
         self.smear[1].prepare(sr, &[6.1, 9.7, 12.7]);
         self.room.prepare(sr, 85.0);
@@ -185,7 +184,7 @@ impl Processor for Hollow {
         (self.net, self.player, self.keys) = (Net::new(), rest(), Keys::new());
         self.touch.reset();
         self.loops.reset();
-        self.over.iter_mut().for_each(Oversampler::reset);
+        self.over = decimate::Stereo::default();
         (self.filter, self.lean) = Default::default();
         self.smear.iter_mut().for_each(Diffuser::reset);
         self.room.reset();
@@ -281,9 +280,10 @@ impl Processor for Hollow {
             c.viz.set(PUBLISHED + 3 * i + 1, p.hz);
             c.viz.set(PUBLISHED + 3 * i + 2, w.depth[1][i] / PUSH);
         }
+        let wiring = c.choice(WIRING);
         for (from, row) in self.net.wires.iter_mut().enumerate() {
             for (to, x) in row.iter_mut().enumerate() {
-                *x += (wire(c.choice(WIRING), nodes, from, to) - *x) * quick;
+                *x += (wire(wiring, nodes, from, to) - *x) * quick;
             }
         }
         // Each oscillator hears the others through a gentle low-pass, which keeps the web from hissing.
@@ -332,18 +332,13 @@ impl Processor for Hollow {
             for s in &seen[..n] {
                 self.camera.catch(s, c);
             }
-            for ((fast, slow), over) in [(&mut fast, &mut x), (&mut fast_r, &mut y)].into_iter().zip(&mut self.over) {
-                for (k, v) in fast[..n * OVER].iter_mut().enumerate() {
-                    let at = (k / OVER + 1) as f32 * step;
-                    *v = fast_tanh(*v * (d0 + (d1 - d0) * at)) * (f0 + (f1 - f0) * at);
-                }
-                for (slow, pair) in slow[..n].iter_mut().zip(fast.chunks_exact(OVER)) {
-                    let mut k = 0;
-                    *slow = over.tick(0.0, |_| {
-                        k += 1;
-                        pair[(k - 1) % OVER]
-                    });
-                }
+            const { assert!(OVER == 2) }
+            for t in 0..n {
+                let at = (t + 1) as f32 * step;
+                let drive = d0 + (d1 - d0) * at;
+                let makeup = f0 + (f1 - f0) * at;
+                let pair = |k: usize| [fast_tanh(fast[k] * drive) * makeup, fast_tanh(fast_r[k] * drive) * makeup];
+                [x[t], y[t]] = self.over.tick(pair(2 * t), pair(2 * t + 1));
             }
             self.lean[0].take(&mut x[..n], dt);
             self.lean[1].take(&mut y[..n], dt);

@@ -149,7 +149,8 @@ impl Engine {
         self.dc = Default::default();
         match self.kind {
             0 | 1 | 4 | 5 => {
-                for (k, o) in self.osc.iter_mut().enumerate() {
+                let used = match self.kind { 4 => 1, 0 => 2, _ => self.osc.len() };
+                for (k, o) in self.osc[..used].iter_mut().enumerate() {
                     o.set_wave(if self.kind == 5 || (self.kind == 0 && k == 1) { Wave::Square } else { Wave::Saw });
                     o.reset();
                     // A swarm that starts together would bark.
@@ -283,7 +284,7 @@ impl Engine {
                     let breath = self.rng.bipolar() * (0.4 + 0.6 * (0.5 - 0.5 * tone)) * 1.6;
                     let src = tone * (1.0 - 0.85 * x) + breath * x;
                     let y = self.mouth.tick(src) + 0.05 * tone;
-                    let y = self.svf[0].tick([y, y]).0[0] * 1.5;
+                    let y = self.svf[0].mono_low(y) * 1.5;
                     put(j, y, y);
                 }
             }

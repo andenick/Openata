@@ -138,6 +138,7 @@ impl Processor for Tether {
         let clock = self.clock;
         self.clock = (self.clock + c.n) % hop;
         let mut now = 0;
+        let detune = 0.5 * (c.get(SPREAD) / 100.) / 12.;
         let common = Common {
             sr: self.sr,
             hammer: c.get(HAMMER),
@@ -148,7 +149,8 @@ impl Processor for Tether {
             resonance: c.get(RESONANCE),
             follow: c.get(FOLLOW),
             env: [c.get(ATTACK), c.get(DECAY), c.get(SUSTAIN), c.get(RELEASE)],
-            spread: c.get(SPREAD) / 100.0,
+            ratios: [(-detune).exp2(), detune.exp2()],
+            swell_k: 1.0 - (-1000.0 / (12.0 * self.sr)).exp(),
             velocity: c.get(VELOCITY),
             tune: c.get(TUNE),
             wave: sin_turns(self.vibrato),

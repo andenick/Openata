@@ -170,6 +170,16 @@ impl Voice {
     }
 }
 
+/// Pitch, finger and formant response before the envelopes, blur and drift.
+/// Held notes commonly reuse this expensive calculation for many chunks.
+#[derive(Clone)]
+struct Spectrum {
+    key: Option<(usize, f32, f32, f32, f32, f32)>,
+    hz: [f32; MAX],
+    level: [f32; MAX],
+    even: f32,
+}
+
 /// The partials of one voice that are worth computing, packed.
 struct Heard {
     start: [f32; MAX],
@@ -184,6 +194,7 @@ struct Heard {
 pub struct Core {
     sr: f32,
     voice: Vec<Voice>,
+    spectra: Vec<Spectrum>,
     pub sound: Sound,
     table: Table,
     made: Option<(Sound, usize)>,
@@ -204,6 +215,7 @@ impl Core {
         Self {
             sr: 48_000.0,
             voice: vec![Voice::new(); VOICES],
+            spectra: vec![Spectrum { key: None, hz: zero, level: zero, even: 0.0 }; VOICES],
             sound: Sound::default(),
             table: Table {
                 log: std::array::from_fn(|i| (i as f32 + 1.0).log2()),
@@ -258,6 +270,8 @@ impl Core {
         }
     }
     fn build(&mut self, n: usize) {
+        // Also called after a reset or sample-rate change, before rendering.
+        self.spectra.iter_mut().for_each(|s| s.key = None);
         let (s, t) = (self.sound, &mut self.table);
         let ms = n as f32 * 1000.0 / self.sr;
         let [attack, bloom, decay, sustain, release] = s.env;
@@ -349,24 +363,32 @@ impl Bank for Core {
         // Everything is done for all partials at once, a line at a time, which the compiler turns into
         // instructions that do four or eight. `m` partials were heard or will be.
         let m = t.used.max(s.last).next_multiple_of(LANES).min(MAX);
-        let mut hz = [0.0f32; MAX];
-        for i in 0..m {
-            hz[i] = base * t.ratio[i];
-        }
-        if extra != 0.0 {
-            let warp = extra * extra.abs() * 0.3;
+        let cached = &mut self.spectra[v];
+        let key = (m, base, extra, lift, at, depth);
+        if cached.key != Some(key) {
+            let hz = &mut cached.hz;
             for i in 0..m {
-                hz[i] *= exp2(warp * t.log[i]);
+                hz[i] = base * t.ratio[i];
             }
+            if extra != 0.0 {
+                let warp = extra * extra.abs() * 0.3;
+                for i in 0..m {
+                    hz[i] *= exp2(warp * t.log[i]);
+                }
+            }
+            // Rebalance after touch and formant gain. Clear the unused tail too:
+            // power and the level meter read all MAX values when the count shrinks.
+            let mut plain = [0.0f32; MAX];
+            let level = &mut cached.level;
+            level[m..].fill(0.);
+            for i in 0..m {
+                plain[i] = if hz[i] < top { t.amp[i] } else { 0.0 };
+                level[i] = plain[i] * exp2(lift * t.log[i] + formant_db(hz[i], at, depth) * DB);
+            }
+            cached.even = (power(level) / power(&plain).max(1e-12)).max(1.0).powf(-0.4);
+            cached.key = Some(key);
         }
-        // Fingers, velocity and the formant raise partials after the table was made equally loud. The voice is
-        // levelled again by the same rule, or a pressed chord would be tens of decibels too loud.
-        let (mut plain, mut level) = ([0.0f32; MAX], [0.0f32; MAX]);
-        for i in 0..m {
-            plain[i] = if hz[i] < top { t.amp[i] } else { 0.0 };
-            level[i] = plain[i] * exp2(lift * t.log[i] + formant_db(hz[i], at, depth) * DB);
-        }
-        let even = (power(&level) / power(&plain).max(1e-12)).max(1.0).powf(-0.4);
+        let (mut hz, mut level, even) = (cached.hz, cached.level, cached.even);
 
         // Envelopes.
         for i in 0..m {
@@ -437,19 +459,23 @@ impl Bank for Core {
             }
         }
         // Rotating pointers, set anew from their phases every chunk so that nothing accumulates.
-        for g in (0..count).step_by(LANES) {
-            let lanes = |x: &[f32; MAX]| -> [f32; LANES] { std::array::from_fn(|j| x[g + j]) };
+        // Keep the oscillator's eight working vectors in registers on SSE2.
+        // The mix still has eight lanes, so its summation order is unchanged.
+        const GROUP: usize = if cfg!(target_feature = "avx") { LANES } else { 4 };
+        for g in (0..count).step_by(GROUP) {
+            let offset = g & (LANES - GROUP);
+            let lanes = |x: &[f32; MAX]| -> [f32; GROUP] { std::array::from_fn(|j| x[g + j]) };
             let (start, inc) = (lanes(&on.start), lanes(&on.inc));
             let (mut a, mut b, da, db) = (lanes(&on.a), lanes(&on.b), lanes(&on.da), lanes(&on.db));
-            let (mut y, mut x, mut dy, mut dx) = ([0.0f32; LANES], [0.0f32; LANES], [0.0f32; LANES], [0.0f32; LANES]);
-            for j in 0..LANES {
+            let (mut y, mut x, mut dy, mut dx) = ([0.0f32; GROUP], [0.0f32; GROUP], [0.0f32; GROUP], [0.0f32; GROUP]);
+            for j in 0..GROUP {
                 (y[j], x[j]) = (sine(start[j] + inc[j]), sine(start[j] + inc[j] + 0.25));
                 (dy[j], dx[j]) = (sine(inc[j]), sine(inc[j] + 0.25));
             }
             for [l, r] in &mut self.bus[from..to] {
-                for j in 0..LANES {
-                    l[j] += y[j] * a[j];
-                    r[j] += y[j] * b[j];
+                for j in 0..GROUP {
+                    l[offset + j] += y[j] * a[j];
+                    r[offset + j] += y[j] * b[j];
                     let turned = y[j] * dx[j] + x[j] * dy[j];
                     x[j] = x[j] * dx[j] - y[j] * dy[j];
                     y[j] = turned;
@@ -461,5 +487,54 @@ impl Bank for Core {
         // Silent for good: released, or decayed with nothing holding it.
         let rising = s.rise[0] < 0.5;
         rising || peak > 1e-5
+    }
+}
+
+#[test]
+fn cached_spectrum_matches_rebuilding_on_every_chunk() {
+    let (mut live, mut reference) = (Core::new(), Core::new());
+    for rate in [44_100., 96_000.] {
+        live.prepare(rate);
+        reference.prepare(rate);
+        let mut hand = Hand::default();
+        hand.pitch = 43.;
+        hand.vel = 0.88;
+        hand.gain = [1., 1.];
+        let mut sound = Sound {
+            count: 96., tilt: -5., velocity: 0.6, formant: 1200., depth: 9.,
+            blur: 0.4, width: 0.9, drift: 0.3, press: 0.7, slide: 0.4,
+            env: [1., 0., 400., 0.9, 80.], ..Sound::default()
+        };
+        for step in 0..80 {
+            match step {
+                7 => hand.pitch += 3.5,
+                13 => hand.press = 0.7,
+                17 => hand.slide = 0.5,
+                23 => sound.depth = 19.,
+                29 => sound.formant = 620.,
+                31 => sound.press_to = 4,
+                37 => hand.press = 0.3,
+                41 => sound.count = 9.,
+                47 => sound.stretch = -0.5,
+                53 => sound.count = 89.,
+                59 => sound.tilt = -9.,
+                _ => {}
+            }
+            let n = if step == 63 { 7 } else { CHUNK };
+            reference.spectra[0].key = None;
+            for core in [&mut live, &mut reference] {
+                core.begin(sound, n);
+                if step == 0 {
+                    core.start(0, &hand, StartKind::Fresh);
+                } else if step == 68 {
+                    core.release(0);
+                }
+                core.render(0, &hand, 0, n);
+                core.finish();
+            }
+            assert_eq!(live.seen, reference.seen, "meter at step {step}");
+            assert_eq!(live.out, reference.out, "stereo at step {step}");
+        }
+        assert!(live.out[0].iter().any(|v| v.abs() > 0.001));
     }
 }

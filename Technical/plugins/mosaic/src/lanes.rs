@@ -55,6 +55,17 @@ impl Twin {
     pub fn clear(&mut self) {
         (self.a, self.b) = Default::default();
     }
+    /// The Mouth engine has a single excitation and clears this state
+    /// before changing engines. Only the first low-pass lane is needed.
+    #[inline(always)]
+    pub fn mono_low(&mut self, x: f32) -> f32 {
+        let v3 = x as f64 - self.b[0];
+        let v1 = self.c[0] * self.a[0] + self.c[1] * v3;
+        let v2 = self.b[0] + self.c[1] * self.a[0] + self.c[2] * v3;
+        self.a[0] = 2.0 * v1 - self.a[0];
+        self.b[0] = 2.0 * v2 - self.b[0];
+        v2 as f32
+    }
     /// Low-pass and band-pass; the peak of the band-pass is 1.
     #[inline(always)]
     pub fn tick(&mut self, x: [f32; 2]) -> ([f32; 2], [f32; 2]) {
@@ -74,6 +85,24 @@ impl Twin {
 /// Vowels in the order in which a mouth opens: oo, ee, ih, eh, ae, ah. After the two closed ones,
 /// which differ in the lips, the first formant rises all the way from 270 to 730 Hz.
 const OPENING: [usize; 6] = [8, 0, 1, 2, 3, 4];
+#[test]
+fn mouth_mono_lowpass_matches_the_stereo_lane_for_modulated_cutoff() {
+    let mut mono = Twin::default();
+    let mut stereo = Twin::default();
+    for rate in [44100., 48000., 96000.] {
+        mono.clear();
+        stereo.clear();
+        for n in 0..4096 {
+            let x = sine(n as f32 * 0.017);
+            if n % 32 == 0 {
+                let hz = 200. + 12000. * x.abs();
+                mono.set(hz, 0.6, rate);
+                stereo.set(hz, 0.6, rate);
+            }
+            assert_eq!(mono.mono_low(x), stereo.tick([x, x]).0[0]);
+        }
+    }
+}
 /// What brings these vowels to the same loudness, in dB. Measured by the test
 /// `the_mouth_opens_all_the_way`. The formant tables alone make an open mouth the quieter one.
 const EVEN: [f32; 6] = [-2.5, -2.6, -0.7, 1.6, 2.9, 1.5];

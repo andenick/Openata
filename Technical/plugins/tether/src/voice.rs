@@ -95,7 +95,8 @@ pub struct Common {
     pub resonance: f32,
     pub follow: f32,
     pub env: [f32; 4],
-    pub spread: f32,
+    pub ratios: [f32; 2],
+    pub swell_k: f32,
     pub velocity: f32,
     pub tune: f32,
     /// Vibrato, -1..1.
@@ -117,14 +118,16 @@ pub struct Play {
 pub struct Voice {
     pub slow: Slow,
     rng: Rng,
-    old: Vec<f32>,
-    new: Vec<f32>,
+    old: Box<[f32; TABLE + 3]>,
+    new: Box<[f32; TABLE + 3]>,
     /// Samples since the last step of the string, and until the next.
     since: usize,
     hop: usize,
     phase: [f32; 2],
     filter: [Svf; 2],
+    filter_at: (f32, f32),
     env: Adsr,
+    env_at: [f32; 4],
     /// The finger's bump on the string, and the place and width it was made for.
     bump: [(f32, f32); WAVES],
     bumped: (f32, f32),
@@ -140,13 +143,15 @@ impl Voice {
         Self {
             slow: Slow::new(),
             rng: Rng::new(seed),
-            old: vec![0.0; TABLE + 3],
-            new: vec![0.0; TABLE + 3],
+            old: Box::new([0.0; TABLE + 3]),
+            new: Box::new([0.0; TABLE + 3]),
             since: 0,
             hop: 128,
             phase: [0.0; 2],
             filter: [Svf::new(), Svf::new()],
+            filter_at: (f32::NAN, 0.),
             env: Adsr::new(),
+            env_at: [f32::NAN; 4],
             bump: [(0.0, 0.0); WAVES],
             bumped: (f32::NAN, 0.0),
             key: 60.0,
@@ -158,6 +163,8 @@ impl Voice {
     }
     pub fn prepare(&mut self, sr: f32) {
         self.hop = (sr / STEPS).round() as usize;
+        self.env_at = [f32::NAN; 4];
+        self.filter_at = (f32::NAN, 0.);
         self.env.prepare(sr);
         self.filter.iter_mut().for_each(|f| f.prepare(sr));
     }
@@ -173,6 +180,14 @@ impl Voice {
     }
     fn pitch(&mut self, c: &Common, p: &Play) {
         self.hz = midi_to_hz(self.key + c.tune + p.bend + p.vibrato * c.wave).clamp(8.0, 0.4 * c.sr);
+    }
+    // Reset clears the envelope state but retains its coefficients. Preparing
+    // at a new sample rate invalidates these and the two filter coefficients.
+    fn envelope(&mut self, env: [f32; 4]) {
+        if self.env_at != env {
+            self.env.set(env[0], env[1], env[2], env[3]);
+            self.env_at = env;
+        }
     }
     /// `late` is how many samples ago this voice's turn to move its string was.
     pub fn start(&mut self, kit: &mut Kit, law: &Law, late: usize, c: &Common, p: &Play, key: u8, vel: f32, fresh: bool) {
@@ -191,11 +206,11 @@ impl Voice {
         self.slow.hit(&bump(c.place + p.place, narrow), 0.5 + 0.5 * self.vel);
         if fresh {
             let limit = self.limit(c);
-            kit.scan(&self.slow, c.path_kind, (c.path + p.path).clamp(0.0, 1.0), limit, &mut self.new);
-            self.old.copy_from_slice(&self.new);
+            kit.scan(&self.slow, c.path_kind, (c.path + p.path).clamp(0.0, 1.0), limit, &mut self.new[..]);
+            self.old.copy_from_slice(&self.new[..]);
             self.since = late % self.hop;
         }
-        self.env.set(c.env[0], c.env[1], c.env[2], c.env[3]);
+        self.envelope(c.env);
         self.env.trigger();
         self.awake = true;
     }
@@ -204,16 +219,18 @@ impl Voice {
     }
     pub fn render(&mut self, kit: &mut Kit, law: &Law, c: &Common, p: &Play, l: &mut [f32], r: &mut [f32], gain: (f32, f32)) -> bool {
         self.pitch(c, p);
-        self.env.set(c.env[0], c.env[1], c.env[2], c.env[3]);
+        self.envelope(c.env);
         let n = l.len();
-        let detune = 0.5 * c.spread / 12.0;
-        let inc = [self.hz * (-detune).exp2() / c.sr, self.hz * detune.exp2() / c.sr];
+        let inc = c.ratios.map(|ratio| self.hz * ratio / c.sr);
         let open = (self.hz / 261.6).powf(c.follow) * 2f32.powf(p.bright + 2.4 * (self.vel - 0.8));
         let cutoff = (c.cutoff * open).clamp(20.0, 0.45 * c.sr);
-        for f in &mut self.filter {
-            f.set(SvfMode::Lowpass, cutoff, 0.6 + 7.0 * c.resonance * c.resonance, 0.0);
+        if self.filter_at != (cutoff, c.resonance) {
+            for f in &mut self.filter {
+                f.set(SvfMode::Lowpass, cutoff, 0.6 + 7.0 * c.resonance * c.resonance, 0.0);
+            }
+            self.filter_at = (cutoff, c.resonance);
         }
-        let swell_k = 1.0 - (-1000.0 / (12.0 * c.sr)).exp();
+        let swell_k = if p.swell.is_some() { c.swell_k } else { 1.0 };
         let level = 0.05 + 0.95 * self.vel * self.vel;
         let (mut g, dg) = (gain.0, (gain.1 - gain.0) / n as f32);
         for (l, r) in l.iter_mut().zip(r.iter_mut()) {
@@ -226,19 +243,22 @@ impl Voice {
                 }
                 self.slow.step(law, &self.bump, p.push, p.storm, &mut self.rng);
                 let limit = self.limit(c);
-                kit.scan(&self.slow, c.path_kind, (c.path + p.path).clamp(0.0, 1.0), limit, &mut self.new);
+                kit.scan(&self.slow, c.path_kind, (c.path + p.path).clamp(0.0, 1.0), limit, &mut self.new[..]);
             }
             let t = self.since as f32 / self.hop as f32;
             self.since += 1;
-            self.swell += (p.swell.unwrap_or(1.0) - self.swell) * if p.swell.is_some() { swell_k } else { 1.0 };
+            self.swell += (p.swell.unwrap_or(1.0) - self.swell) * swell_k;
             g += dg;
             let a = self.env.tick() * level * g * self.swell;
             let mut y = [0.0f32; 2];
             for k in 0..2 {
                 let at = self.phase[k] * TABLE as f32;
-                let (i, u) = (at as usize & (TABLE - 1), at.fract());
+                // Phase stays in [0, 1). Reuse the integer part for the
+                // fractional offset, with three wrap samples in both tables.
+                let whole = at as i32;
+                let (i, u) = (whole as usize & (TABLE - 1), at - whole as f32);
                 let q = |o: usize| self.old[i + o] + (self.new[i + o] - self.old[i + o]) * t;
-                y[k] = self.filter[k].tick(ct_dsp::delay::hermite(q(0), q(1), q(2), q(3), u)) * a;
+                y[k] = self.filter[k].tick_multi(ct_dsp::delay::hermite(q(0), q(1), q(2), q(3), u)).lp * a;
                 self.phase[k] += inc[k];
                 if self.phase[k] >= 1.0 {
                     self.phase[k] -= 1.0;

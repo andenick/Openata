@@ -12,6 +12,23 @@ fn standard() {
     ct_test::standard(&PLUGIN);
 }
 
+#[test]
+fn reprepare_recomputes_filter_and_envelope_at_the_new_rate() {
+    let mut live = Rig::new(&PLUGIN.def, 44100.);
+    live.note(60, 0.9, 0.1, 0.2);
+    live.engine.prepare(96000.);
+    live.sr = 96000.;
+    let mut fresh = Rig::new(&PLUGIN.def, 96000.);
+    fresh.note(60, 0.9, 0.1, 0.2);
+    fresh.engine.prepare(96000.);
+    let actual = live.note(60, 0.9, 0.1, 0.2);
+    let expected = fresh.note(60, 0.9, 0.1, 0.2);
+    assert!(peak(&actual.0) > 0.001);
+    for (a, b) in actual.0.iter().chain(&actual.1).zip(expected.0.iter().chain(&expected.1)) {
+        assert_eq!(a, b);
+    }
+}
+
 fn plain(values: &[(&str, f32)]) -> Rig {
     let mut rig = Rig::new(&PLUGIN.def, SR);
     rig.set(&[("room", 0.0), ("wind", 0.0), ("path", 0.0), ("spread", 0.0), ("cutoff", 18_000.0), ("resonance", 0.0), ("sustain", 1.0)]);

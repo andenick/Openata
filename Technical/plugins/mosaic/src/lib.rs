@@ -51,6 +51,7 @@ pub const NOW: usize = 34; // three slots: the newest note's three knobs
 struct Voice {
     engine: Engine,
     amp: Adsr,
+    envelope: [f32; 4],
     gate: Twin,
     knobs: [f32; 3],
     /// Phases and rates of the drift, new for every note.
@@ -92,6 +93,7 @@ impl Mosaic {
                 .map(|k| Voice {
                     engine: Engine::new(k as u64 * 31 + 7),
                     amp: Adsr::new(),
+                    envelope: [f32::NAN; 4],
                     gate: Twin::default(),
                     knobs: [0.0; 3],
                     walk: [[0.0; 2]; 3],
@@ -176,7 +178,8 @@ impl Processor for Mosaic {
         let to = |i: usize, k: usize, v: f32| if c.choice(i) == k { v } else { 0.0 };
         let ease = |ms: f32| 1.0 - (-1000.0 * secs / ms).exp();
         let (settle, snap) = (ease(7.0), (-4.0 * 1000.0 * secs / c.get(SNAP_MS)).exp());
-        let release = c.get(RELEASE);
+        let envelope = [if struck { 1.0 } else { c.get(ATTACK) }, c.get(DECAY),
+                        if struck { 1.0 } else { c.get(SUSTAIN) }, c.get(RELEASE)];
         let (drift, scatter, colour, sub, width) = (c.get(DRIFT), c.get(SCATTER), c.get(COLOUR), c.get(SUB), c.get(WIDTH));
         let step = 1.0 / n as f32;
         let mut sounding = 0;
@@ -218,8 +221,11 @@ impl Processor for Mosaic {
                 swell = 1.0 - d + d * (0.05 + p.powf(1.4) * 1.25);
             }
             let level = (1.0 + 1.25 * hard).max(0.05) * swell;
-            let sustain = if struck { 1.0 } else { c.get(SUSTAIN) };
-            v.amp.set(if struck { 1.0 } else { c.get(ATTACK) }, c.get(DECAY), sustain, release);
+            // Per voice so an idle voice picks up automation on its next attack.
+            if v.envelope != envelope {
+                v.amp.set(envelope[0], envelope[1], envelope[2], envelope[3]);
+                v.envelope = envelope;
+            }
 
             let first = std::mem::replace(&mut v.fresh, false);
             if first {

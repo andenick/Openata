@@ -1,5 +1,6 @@
 //! Clearing: a dense, smooth reverb that steps back while the source plays.
 
+mod bands;
 pub mod duck;
 mod picture;
 pub mod space;
@@ -73,6 +74,7 @@ struct Clearing {
     duck: Duck,
     wet: f32,
     spectrum: SpectrumAnalyzer,
+    display_bands: [(f32, f32, f32); POINTS],
     slice: usize,
     since: f32,
     refresh: usize,
@@ -88,6 +90,10 @@ impl Clearing {
             duck: Duck::new(),
             wet: 0.0,
             spectrum: SpectrumAnalyzer::new(),
+            display_bands: std::array::from_fn(|k| {
+                let k = k as f32;
+                (point_hz(k - 0.5), point_hz(k + 0.5), 4.0 * (point_hz(k) / 1000.0).log2())
+            }),
             slice: 0,
             since: 0.0,
             refresh: 0,
@@ -106,10 +112,9 @@ impl Clearing {
         if next || self.refresh as f32 > 0.02 * self.sr {
             self.refresh = 0;
             self.spectrum.update(3.0);
-            for k in 0..POINTS {
-                let v = self.spectrum.level_between(point_hz(k as f32 - 0.5), point_hz(k as f32 + 0.5));
+            for (k, &(low, high, tilt)) in self.display_bands.iter().enumerate() {
+                let v = self.spectrum.level_between(low, high) + tilt;
                 let i = self.slice * POINTS + k;
-                let v = v + 4.0 * (point_hz(k as f32) / 1000.0).log2();
                 c.viz.set_curve(i / viz::CURVE, i % viz::CURVE, ((v + 72.0) / 60.0).clamp(0.0, 1.0));
             }
             c.viz.set(slot::HEAD, self.slice as f32);
@@ -144,14 +149,19 @@ impl Processor for Clearing {
     fn process(&mut self, c: &mut Ctx, l: &mut [f32], r: &mut [f32]) {
         let shape = shape_in(|i| c.get(i), c.transport.bpm, c.transport.beats_per_bar);
         self.space.set(shape, c.get(PRE), c.get(MOTION), c.on(FREEZE), c.n);
-        for f in &mut self.low {
-            f.set(SvfMode::Highpass, c.get(LOWCUT), 0.707, 0.0);
+        if c.changed(LOWCUT) {
+            for f in &mut self.low {
+                f.set(SvfMode::Highpass, c.get(LOWCUT), 0.707, 0.0);
+            }
         }
-        for f in &mut self.high {
-            f.set(SvfMode::Lowpass, c.get(HIGHCUT).min(0.45 * self.sr), 0.707, 0.0);
+        if c.changed(HIGHCUT) {
+            for f in &mut self.high {
+                f.set(SvfMode::Lowpass, c.get(HIGHCUT).min(0.45 * self.sr), 0.707, 0.0);
+            }
         }
         self.duck.set(c.get(DUCK), c.get(FOCUS), c.get(RETURN), c.n);
         let (mut mix, mut early, mut width) = (c.ramp(MIX), c.ramp(EARLY), c.ramp(WIDTH));
+        let fixed_mix = (!c.changed(MIX)).then(|| mix_equal_power(c.get(MIX)));
         let mut power = 0.0;
         for (l, r) in l.iter_mut().zip(r) {
             let ([el, er], [tl, tr]) = self.space.tick(*l, *r);
@@ -162,7 +172,7 @@ impl Processor for Clearing {
             }
             let w = self.duck.tick(0.5 * (*l + *r), 0.5 * (*l - *r), w);
             let (m, s) = (0.5 * (w[0] + w[1]), 0.5 * (w[0] - w[1]) * width.tick());
-            let (dry, wet) = mix_equal_power(mix.tick());
+            let (dry, wet) = fixed_mix.unwrap_or_else(|| mix_equal_power(mix.tick()));
             power += m * m + s * s;
             self.spectrum.push(m);
             *l = *l * dry + (m + s) * wet;

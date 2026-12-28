@@ -334,14 +334,21 @@ impl Voice {
         }
 
         let sub_inc = 0.5 * hz / self.rate;
-        let mut turn = [0.0f32; LONG];
-        run(self.sub, sub_inc, &mut turn[..n]);
-        self.sub = (self.sub + sub_inc * n as f32).fract();
-        for v in &mut out {
-            for (v, t) in v[..n].iter_mut().zip(&turn) {
-                *v += aim.sub * sine(*t);
+        // The sub is mono. Keep its phase running when muted, but only
+        // evaluate its polynomial once per sample when it contributes.
+        if aim.sub != 0.0 {
+            let mut turn = [0.0f32; LONG];
+            run(self.sub, sub_inc, &mut turn[..n]);
+            let [l, r] = &mut out;
+            for ((l, r), t) in l[..n].iter_mut().zip(r).zip(&turn) {
+                let v = aim.sub * sine(*t);
+                *l += v;
+                *r += v;
             }
-            if drive > 1.0 {
+        }
+        self.sub = (self.sub + sub_inc * n as f32).fract();
+        if drive > 1.0 {
+            for v in &mut out {
                 v[..n].iter_mut().for_each(|v| *v = fast_tanh(*v * drive) * make);
             }
         }

@@ -1,6 +1,6 @@
 //! Pulls the reverb down where and while the dry sound is louder than it.
 
-use ct_dsp::filter::Crossover;
+use crate::bands::Bands;
 use ct_dsp::util::{db_to_lin, lin_to_db, smoothstep};
 
 pub const SPLITS: [f32; 3] = [250.0, 1200.0, 5000.0];
@@ -8,8 +8,7 @@ const N: usize = SPLITS.len() + 1;
 
 pub struct Duck {
     sr: f32,
-    key: [Crossover; 2],
-    wet: [Crossover; 2],
+    bands: Bands,
     /// Mean power of this chunk and its smoothed level, dry and wet.
     sum: [[f32; N]; 2],
     env: [[f32; N]; 2],
@@ -20,16 +19,15 @@ pub struct Duck {
 
 impl Duck {
     pub fn new() -> Self {
-        let x = || [Crossover::new(), Crossover::new()];
-        Self { sr: 48_000.0, key: x(), wet: x(), sum: [[0.0; N]; 2], env: [[0.0; N]; 2], gain_db: [0.0; N], now: [1.0; N], step: [0.0; N] }
+        Self { sr: 48_000.0, bands: Bands::new(48_000.0), sum: [[0.0; N]; 2], env: [[0.0; N]; 2], gain_db: [0.0; N], now: [1.0; N], step: [0.0; N] }
     }
     pub fn prepare(&mut self, sr: f32) {
         self.sr = sr;
-        self.key.iter_mut().chain(&mut self.wet).for_each(|x| x.prepare(sr, &SPLITS));
+        self.bands = Bands::new(sr);
         self.reset();
     }
     pub fn reset(&mut self) {
-        self.key.iter_mut().chain(&mut self.wet).for_each(Crossover::reset);
+        self.bands.reset();
         (self.sum, self.env) = ([[0.0; N]; 2], [[0.0; N]; 2]);
         (self.gain_db, self.now, self.step) = ([0.0; N], [1.0; N], [0.0; N]);
     }
@@ -67,16 +65,15 @@ impl Duck {
     }
     #[inline]
     pub fn tick(&mut self, mid: f32, side: f32, w: [f32; 2]) -> [f32; 2] {
-        let (m, s) = (self.key[0].tick(mid), self.key[1].tick(side));
-        let (a, b) = (self.wet[0].tick(w[0]), self.wet[1].tick(w[1]));
+        let bands = self.bands.tick([mid, side, w[0], w[1]]);
         let mut out = [0.0; 2];
-        for k in 0..N {
+        for (k, [m, s, a, b]) in bands.into_iter().enumerate() {
             // Scaled so that both sides read the mean square of one channel per 32-sample chunk.
-            self.sum[0][k] += (m[k] * m[k] + s[k] * s[k]) * (1.0 / 32.0);
-            self.sum[1][k] += (a[k] * a[k] + b[k] * b[k]) * (0.5 / 32.0);
+            self.sum[0][k] += (m * m + s * s) * (1.0 / 32.0);
+            self.sum[1][k] += (a * a + b * b) * (0.5 / 32.0);
             self.now[k] += self.step[k];
-            out[0] += a[k] * self.now[k];
-            out[1] += b[k] * self.now[k];
+            out[0] += a * self.now[k];
+            out[1] += b * self.now[k];
         }
         out
     }

@@ -19,6 +19,7 @@ pub struct Climb {
     gain: f32,
     on: bool,
     fresh: bool,
+    configured: Option<[f32; 3]>,
 }
 
 impl Climb {
@@ -37,6 +38,7 @@ impl Climb {
             gain: 0.0,
             on: false,
             fresh: true,
+            configured: None,
         }
     }
     pub fn prepare(&mut self, sr: f32) {
@@ -57,6 +59,7 @@ impl Climb {
         self.low.iter_mut().chain(self.high.iter_mut().flatten()).for_each(Svf::reset);
         self.gain = 0.0;
         self.fresh = true;
+        self.configured = None;
     }
     /// Empties the shifters and puts each back in its place in the hop.
     fn clear(&mut self) {
@@ -82,6 +85,12 @@ impl Climb {
             self.ratio = r;
             self.clear();
         }
+        // Finish any pending interval fade before reusing coefficients.
+        let setup = [self.ratio, detune, top_hz];
+        if self.configured == Some(setup) {
+            return;
+        }
+        self.configured = Some(setup);
         for (k, p) in self.shift.iter_mut().enumerate() {
             let side = if k == 0 { -0.01 } else { 0.01 };
             p.set_ratio(self.ratio * semitones_to_ratio(side * detune));

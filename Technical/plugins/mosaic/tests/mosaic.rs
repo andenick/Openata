@@ -13,6 +13,17 @@ fn standard() {
     ct_test::standard(&PLUGIN);
 }
 
+#[test]
+fn release_edits_apply_to_notes_already_held() {
+    let mut rig = still(4, &[("release", 800.)]);
+    let z = [0.; 4800];
+    let (attack, _) = rig.run(&z, &z, None, &[on(0, 60, 0.9)]);
+    assert!(peak(&attack) > 0.001);
+    rig.set(&[("release", 12.)]);
+    let (tail, _) = rig.run(&z, &z, None, &[off(0, 60)]);
+    assert_eq!(peak(&tail[2400..]), 0.);
+}
+
 fn hz(key: u8) -> f32 {
     440.0 * 2f32.powf((key as f32 - 69.0) / 12.0)
 }

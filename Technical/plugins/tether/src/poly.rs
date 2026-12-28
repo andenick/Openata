@@ -98,7 +98,7 @@ impl<const N: usize> Poly<N> {
                 if !self.va.is_active(v) {
                     continue;
                 }
-                let restarts = next.iter().flatten().any(|e| matches!(e, VoiceEvent::Start { voice, .. } if *voice == v));
+                let restarts = next[..count].iter().flatten().any(|e| matches!(e, VoiceEvent::Start { voice, .. } if *voice == v));
                 let gain = (before[v], if restarts { 0.0 } else { self.va.gain(v).max(0.0) });
                 if !f(v, &self.finger[v], Do::Render { from, to, gain }) {
                     self.va.voice_finished(v);

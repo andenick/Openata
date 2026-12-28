@@ -202,11 +202,15 @@ impl Processor for Lantern {
         // The same interval twice would add up in step and could make the loop grow.
         let two = second_semis(c.choice(SECOND)).filter(|t| *t != SEMIS[c.choice(INTERVAL).min(6)]);
         self.climb[1].set(two, c.get(DETUNE), top_hz(damp));
-        self.low.iter_mut().for_each(|f| f.set(SvfMode::Highpass, c.get(LOWCUT), 0.707, 0.0));
+        if c.changed(LOWCUT) {
+            self.low.iter_mut().for_each(|f| f.set(SvfMode::Highpass, c.get(LOWCUT), 0.707, 0.0));
+        }
+        let fixed_mix = (!c.changed(MIX)).then(|| mix_equal_power(c.get(MIX)));
         let goal = self.duck_goal(c.get(DUCK), c.get(RETURN), c.n);
         let glide = (goal - self.duck) / c.n as f32;
         let swell = c.get(SWELL) * 0.001;
         let (mut mix, mut amount, mut again, mut blend) = (c.ramp(MIX), c.ramp(AMOUNT), c.ramp(CLIMB), c.ramp(BLEND));
+        let fixed_amount = (!c.changed(AMOUNT)).then(|| mix_equal_power(c.get(AMOUNT)));
         let look = (0.009 * self.sr) as usize;
         let close = 250.0 / self.sr;
         for (l, r) in l.iter_mut().zip(r) {
@@ -232,14 +236,14 @@ impl Processor for Lantern {
             let (ga, gb) = ((1.0 - share).sqrt(), share.sqrt());
             let raised = [0, 1].map(|k| 1.5 * fast_tanh((ga * a[k] + gb * b[k]) / 1.5));
             self.last = self.second.tick(raised);
-            let (keep, add) = mix_equal_power(amount.tick());
+            let (keep, add) = fixed_amount.unwrap_or_else(|| mix_equal_power(amount.tick()));
             let w = [0, 1].map(|k| self.low[k].tick(plain[k] * keep + self.last[k] * add * 1.2));
             self.duck += glide;
             self.sum[0] += 0.5 * (*l * *l + *r * *r);
             self.sum[1] += 0.5 * (w[0] * w[0] + w[1] * w[1]);
             self.spectrum.push(0.5 * (w[0] + w[1]) * self.duck);
             self.source.push(0.5 * (*l + *r));
-            let (dry, wet) = mix_equal_power(mix.tick());
+            let (dry, wet) = fixed_mix.unwrap_or_else(|| mix_equal_power(mix.tick()));
             *l = *l * dry + w[0] * wet * self.duck;
             *r = *r * dry + w[1] * wet * self.duck;
         }

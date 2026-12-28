@@ -8,7 +8,9 @@ use std::f64::consts::TAU;
 
 #[derive(Clone)]
 pub struct Loop {
+    // The first five cells are mirrored after the ring for contiguous six-tap reads.
     buf: Vec<f32>,
+    tuning: Option<[f32; 4]>,
     mask: usize,
     pos: usize,
     delay: f32,
@@ -39,11 +41,12 @@ fn lagrange(t: f32) -> [f32; 6] {
 
 impl Loop {
     pub fn new() -> Self {
-        Self { buf: vec![0.0; 8], mask: 7, pos: 0, delay: 100.0, goal: 100.0, w: [0.0; 6], whole: 0, g: 0.0, a: 0.0, lp: 0.0, out: 0.0 }
+        Self { buf: vec![0.0; 13], tuning: None, mask: 7, pos: 0, delay: 100.0, goal: 100.0, w: [0.0; 6], whole: 0, g: 0.0, a: 0.0, lp: 0.0, out: 0.0 }
     }
     pub fn prepare(&mut self, sr: f32, lowest_hz: f32) {
         let n = ((sr / lowest_hz) as usize + 16).next_power_of_two();
-        self.buf = vec![0.0; n];
+        self.buf = vec![0.0; n + 5];
+        self.tuning = None;
         self.mask = n - 1;
         self.clear();
     }
@@ -54,6 +57,17 @@ impl Loop {
     /// `t60` in seconds for the fundamental, `bright` 0..1. The pitch glides there over the next
     /// `run`, or jumps.
     pub fn tune(&mut self, sr: f32, hz: f32, t60: f32, bright: f32, jump: bool) {
+        let key = [sr, hz, t60, bright];
+        // After a bend, the last accumulated step may differ from the goal by
+        // a few ulps. Re-read the fractional weights even on a tuning hit.
+        if self.tuning == Some(key) {
+            if jump {
+                self.delay = self.goal;
+            }
+            self.fraction();
+            return;
+        }
+        self.tuning = Some(key);
         let (sr, f) = (sr as f64, (hz as f64).clamp(sr as f64 / (self.mask as f64 - 12.0), 0.15 * sr as f64));
         let w = TAU * f / sr;
         let (sin, cos) = w.sin_cos();
@@ -92,17 +106,20 @@ impl Loop {
                 self.delay += step;
                 self.fraction();
             }
-            let at = |k: usize| self.buf[self.pos.wrapping_sub(self.whole).wrapping_add(3).wrapping_sub(k) & self.mask];
-            // k = 0 is the newest of the six, two samples nearer than the whole delay.
+            let start = self.pos.wrapping_sub(self.whole + 2) & self.mask;
+            let taps = &self.buf[start..start + 6];
             let mut y = 0.0;
             for (k, w) in self.w.iter().enumerate() {
-                y += w * at(k);
+                y += w * taps[5 - k];
             }
             self.lp = y + self.a * (self.lp - y);
             let v = self.g * self.lp;
             let v = v + f(i, v);
             self.pos = (self.pos + 1) & self.mask;
             self.buf[self.pos] = v;
+            if self.pos < 5 {
+                self.buf[self.mask + 1 + self.pos] = v;
+            }
             self.out = v;
         }
         if moving {
@@ -133,4 +150,46 @@ pub fn halo_key(scale: usize, root: usize, low: i32, i: usize) -> f32 {
     // Wide scales run out of the instrument, so they fold back two octaves up.
     let key = first + 12 * octave as i32 + steps[i % steps.len()] as i32;
     (if key > first + 48 { key - 24 } else { key }) as f32
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn wrapped_taps_and_cached_tuning_match_scalar_delay_through_bends() {
+        let mut fast = Loop::new();
+        for sr in [48_000.0, 96_000.0] {
+            fast.prepare(sr, 100.0);
+            let mut scalar = fast.clone();
+            for chunk in 0..600 {
+                let hz = [118.0, 118.0, 260.3, 812.5, 3000.0, 160.0][chunk / 20 % 6];
+                let jump = chunk % 31 == 0;
+                fast.tune(sr, hz, 1.2, 0.65, jump);
+                scalar.tuning = None;
+                scalar.tune(sr, hz, 1.2, 0.65, jump);
+                let n = [1, 7, 31, 32][chunk % 4];
+                let step = (scalar.goal - scalar.delay) / n as f32;
+                fast.run(n, |i, back| {
+                    if step != 0.0 {
+                        scalar.delay += step;
+                        scalar.fraction();
+                    }
+                    let mut y = 0.0;
+                    for (k, w) in scalar.w.iter().enumerate() {
+                        let pos = (scalar.pos + scalar.mask + 4 - scalar.whole - k) & scalar.mask;
+                        y += w * scalar.buf[pos];
+                    }
+                    scalar.lp = y + scalar.a * (scalar.lp - y);
+                    let value = scalar.g * scalar.lp;
+                    assert_eq!(back, value);
+                    let x = if chunk % 17 == 0 && i == 0 { 0.6 } else { 0.0 };
+                    scalar.pos = (scalar.pos + 1) & scalar.mask;
+                    scalar.buf[scalar.pos] = value + x;
+                    x
+                });
+                scalar.delay = scalar.goal;
+            }
+        }
+    }
 }

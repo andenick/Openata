@@ -81,11 +81,15 @@ impl Pedals {
     }
     pub fn before(&mut self, c: &Ctx, l: &mut [f32], r: &mut [f32]) {
         let input = 10f32.powf(c.get(31) / 20.);
-        let level = 10f32.powf(c.get(29) / 20.);
+        let pedal = c.on(18) || c.get(2) > 0.;
+        let level = if pedal { 10f32.powf(c.get(29) / 20.) } else { 1. };
+        let mod_before = !c.on(37) && (c.on(19) || c.get(13) != 0.);
+        let attack = (1000. / (c.sr * c.get(25))).min(1.);
+        let release = (1000. / (c.sr * c.get(30))).min(1.);
         for (a, b) in l.iter_mut().zip(r) {
             let peak = a.abs().max(b.abs());
-            let t = if peak > self.env { c.get(25) } else { c.get(30) };
-            self.env += (peak - self.env) * (1000. / (c.sr * t)).min(1.);
+            let coeff = if peak > self.env { attack } else { release };
+            self.env += (peak - self.env) * coeff;
             if c.on(16) {
                 self.period = self.period.saturating_add(1);
                 if *a > 0. && self.last <= 0. && self.period > 8 {
@@ -100,7 +104,7 @@ impl Pedals {
                 if c.on(17) {
                     *x *= 1. - c.get(26) * (1. - (1. + self.env * 12. * c.get(24)).recip());
                 }
-                if c.on(18) || c.get(2) > 0. {
+                if pedal {
                     let y = *x * (1. + 30. * c.get(2));
                     let y = match c.choice(27) {
                         1 => y.clamp(-1., 1.),
@@ -110,13 +114,25 @@ impl Pedals {
                     self.tone[ch] += (y - self.tone[ch]) * (0.02 + c.get(28) * 0.96);
                     *x = self.tone[ch] * level;
                 }
-                if !c.on(37) {
+                if mod_before {
                     *x = self.modulation(c, ch, *x);
                 }
             }
         }
     }
     pub fn after(&mut self, c: &Ctx, l: &mut [f32], r: &mut [f32]) {
+        let mod_after = c.on(37) && (c.on(19) || c.get(13) != 0.);
+        let delay = c.on(20) || c.get(6) > 0.;
+        let reverb = c.on(21) || c.get(7) > 0.;
+        let low_cut = c.get(53) > 0.;
+        let high_cut = c.get(54) < 19999.;
+        if !(mod_after || delay || reverb || low_cut || high_cut) {
+            // Bypassed delay clears the last feedback sample, but its
+            // delay line and filter history remain frozen as before.
+            self.feedback = [0.; 2];
+            return;
+        }
+        let high_k = if high_cut { 1. - (-TAU * c.get(54) / c.sr).exp() } else { 0. };
         let time = c.sr
             * if c.on(42) && c.choice(40) != 0 {
                 beat(c, 40)
@@ -126,18 +142,18 @@ impl Pedals {
         for (a, b) in l.iter_mut().zip(r) {
             let mut echo = [0.; 2];
             for (ch, x) in [a, b].into_iter().enumerate() {
-                if c.get(53) > 0. {
+                if low_cut {
                     self.bass[ch] += (*x - self.bass[ch]) * TAU * c.get(53) / c.sr;
                     *x -= self.bass[ch];
                 }
-                if c.get(54) < 19999. {
-                    self.high[ch] += (*x - self.high[ch]) * (1. - (-TAU * c.get(54) / c.sr).exp());
+                if high_cut {
+                    self.high[ch] += (*x - self.high[ch]) * high_k;
                     *x = self.high[ch];
                 }
-                if c.on(37) {
+                if mod_after {
                     *x = self.modulation(c, ch, *x);
                 }
-                if c.on(20) || c.get(6) > 0. {
+                if delay {
                     let d = if c.choice(44) == 2 { time * (1. + self.phase) } else { time };
                     let z = self.delay[ch].tap(d);
                     self.dark[ch] += (z - self.dark[ch]) * (0.02 + 0.98 * c.get(45));
@@ -145,7 +161,7 @@ impl Pedals {
                     self.delay[ch].put(*x + self.feedback[ch] * c.get(43) * 0.925);
                     *x += echo[ch] * c.get(6).max(0.1) / (1. + self.env * c.get(47) * 5.);
                 }
-                if c.on(21) || c.get(7) > 0. {
+                if reverb {
                     let n = c.sr * (0.031 + ch as f32 * 0.003 + 0.023 * c.get(48) + c.get(51) * 0.001);
                     let z = (self.space[ch].tap(n) + self.space[ch].tap(n * 1.413) * 0.45 + self.space[ch].tap(n * 1.89) * 0.24)
                         / (1.7 + c.get(50));

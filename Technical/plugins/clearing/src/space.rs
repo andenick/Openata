@@ -1,4 +1,4 @@
-//! The reverberator: early reflections, input diffusion and a sixteen-line feedback network.
+//! The reverberator: early reflections, input diffusion and a 32-line feedback network.
 
 use ct_dsp::delay::DelayLine;
 use ct_dsp::reverb::*;
@@ -83,6 +83,8 @@ pub struct Space {
     /// Short, medium and long diffusers for each side; Size blends between neighbours.
     diff: [[Diffuser; 2]; 3],
     blend: [f32; 3],
+    // Once a diffuser has received input it must keep ringing even at zero send.
+    fed: [bool; 3],
     pub fdn: Fdn<32>,
     shape: Option<Shape>,
     /// 0 = normal decay, 1 = nothing is lost.
@@ -104,6 +106,7 @@ impl Space {
             early_size: -1.0,
             diff: std::array::from_fn(|_| [Diffuser::new(), Diffuser::new()]),
             blend: [0.0; 3],
+            fed: [false; 3],
             fdn: Fdn::new(),
             shape: None,
             hold: 0.0,
@@ -131,6 +134,7 @@ impl Space {
         self.fdn.reset();
         self.fdn.set_freeze(false);
         self.shape = None;
+        self.fed = [false; 3];
         self.early_size = -1.0;
         self.early_mix = 1.0;
         self.hold = 0.0;
@@ -171,6 +175,11 @@ impl Space {
             self.early_size = s.size;
             self.early_mix = if first { 1.0 } else { 0.0 };
         }
+        // Pre-delay, early crossfades and motion above still follow automation.
+        // Diffusion and energy compensation are fixed until shape or hold changes.
+        if self.shape == Some(s) && self.hold == was {
+            return;
+        }
         // An allpass rings for its own length times 3 / log10(1 / g). Keep that inside the decay.
         for (k, set) in self.diff.iter_mut().enumerate() {
             let longest = DIFFUSE_L[5] * SPREAD[k] * 0.001;
@@ -178,6 +187,7 @@ impl Space {
             set.iter_mut().for_each(|d| d.set_amount(g));
             let near = (1.0 - (2.0 * s.size - k as f32).abs()).max(0.0);
             self.blend[k] = (std::f32::consts::FRAC_PI_2 * near).sin();
+            self.fed[k] |= self.blend[k] > 0.0;
         }
         if self.hold == 0.0 {
             // Steady sound keeps its loudness whatever the decay time: divide by the energy the loop stores.
@@ -215,7 +225,10 @@ impl Space {
             self.early_mix = (m + 1.0 / (0.06 * self.sr)).min(1.0);
         }
         let (mut dl, mut dr) = (0.0, 0.0);
-        for (set, w) in self.diff.iter_mut().zip(self.blend) {
+        for ((set, w), fed) in self.diff.iter_mut().zip(self.blend).zip(self.fed) {
+            if !fed {
+                continue;
+            }
             dl += set[0].tick(x[0] * feed * w);
             dr += set[1].tick(x[1] * feed * w);
         }
@@ -223,5 +236,28 @@ impl Space {
         self.level += (self.goal - self.level) * self.slew;
         // The network is silent until its shortest line comes round, so its input fills that gap.
         (e, [(ll + dl) * self.level, (lr + dr) * self.level])
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sleeping_diffusers_preserve_impulses_and_tails_when_size_moves() {
+        let (mut fast, mut reference) = (Space::new(), Space::new());
+        fast.prepare(48_000.0);
+        reference.prepare(48_000.0);
+        for i in 0..320 {
+            let shape = Shape { size: [0.0, 0.5, 1.0, 0.35][i / 80], decay_s: 2.0, bass: 1.0, damping: 0.4, damp_hz: 5000.0 };
+            for space in [&mut fast, &mut reference] {
+                space.set(shape, 0.0, 0.3, (130..170).contains(&i), 32);
+            }
+            reference.fed.fill(true);
+            for j in 0..32 {
+                let x = if i % 40 == 0 && j == 0 { 1.0 } else { 0.0 };
+                assert_eq!(fast.tick(x, -x), reference.tick(x, -x));
+            }
+        }
     }
 }

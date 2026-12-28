@@ -150,7 +150,10 @@ impl Processor for Loom {
         let motion = c.get(MOTION);
         let hard = c.get(VELOCITY);
         let unison = c.int(UNISON).clamp(1, crate::voice::MOST as i32) as usize;
-        let drive = c.get(DRIVE);
+        // The patch and LFO are shared by all voices for the whole chunk.
+        let drive = ct_dsp::util::db_to_lin(c.get(DRIVE));
+        let cutoff = c.get(CUTOFF).log2();
+        let vibrato = sin_turns(self.shake);
         let faded: [f32; VOICES] = std::array::from_fn(|k| self.keys.gain(k));
         (0..n).for_each(|_| self.keys.tick());
         // A gain that grew means that a stolen voice was handed over inside this chunk. Its new note starts with the
@@ -179,7 +182,7 @@ impl Processor for Loom {
             let swell = press[3].abs();
             let loud = 1.0 - 0.98 * swell + 1.15 * swell * p * (0.35 + 0.65 * p);
             let strike = 1.0 - hard * (1.0 - v.vel);
-            let vib = (self.touch.wheel + press[4].abs() * p).min(1.0) * 0.5 * sin_turns(self.shake);
+            let vib = (self.touch.wheel + press[4].abs() * p).min(1.0) * 0.5 * vibrato;
             let aim = Aim {
                 semis: f.bend + vib,
                 position: c.get(POSITION) + 0.32 * motion * own + 1.3 * press[0] * p + slide[0] * s + 0.12 * hard * (v.vel - 0.7),
@@ -188,13 +191,13 @@ impl Processor for Loom {
                 unison,
                 detune: c.get(DETUNE),
                 spread: c.get(SPREAD),
-                cutoff: c.get(CUTOFF).log2() + c.get(KEY_FOLLOW) * (v.at_pitch() + f.bend - 60.0) / 12.0 + 5.0 * press[2] * p + 2.0 * press[0].abs() * p + 3.6 * hard * (v.vel - 0.75) + 0.25 * motion * own,
+                cutoff: cutoff + c.get(KEY_FOLLOW) * (v.at_pitch() + f.bend - 60.0) / 12.0 + 5.0 * press[2] * p + 2.0 * press[0].abs() * p + 3.6 * hard * (v.vel - 0.75) + 0.25 * motion * own,
                 env_cutoff: 7.0 * c.get(FILTER_ENV),
                 env_position: c.get(ENV_POSITION),
                 env_warp: c.get(ENV_WARP),
                 q: quality((c.get(RESONANCE) + slide[2] * s).clamp(0.0, 1.0)),
                 mode: c.choice(FILTER),
-                drive: ct_dsp::util::db_to_lin(drive),
+                drive,
                 sub: 0.55 * c.get(SUB),
                 level: if handed[k] { 0.0 } else { self.keys.gain(k) } * loud * strike * strike * self.fade,
                 glide: c.get(GLIDE),

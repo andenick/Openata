@@ -47,8 +47,33 @@ pub fn solo(knobs: &mut [f32], m: usize) {
     }
     knobs[15] = 0.8;
 }
+// Two engines each occur twice. Resolve their modulation destinations once
+// when constructing the instrument, not by name on every 32-sample chunk.
+#[derive(Clone, Copy)]
+enum Control {
+    Brightness, Texture, Attack, Release, Motion, Space, Press, Slide, PressTo, SlideTo, Glide, Other,
+}
+impl Control {
+    fn for_id(id: &str) -> Self {
+        match id {
+            "brightness" | "cutoff" => Self::Brightness,
+            "texture" | "stiffness" => Self::Texture,
+            "attack" => Self::Attack,
+            "release" => Self::Release,
+            "motion" | "drift" => Self::Motion,
+            "room" | "space" => Self::Space,
+            "press" => Self::Press,
+            "slide" => Self::Slide,
+            "press_to" => Self::PressTo,
+            "slide_to" => Self::SlideTo,
+            "glide" => Self::Glide,
+            _ => Self::Other,
+        }
+    }
+}
 struct Layers {
     plan: &'static Plan,
+    controls: [Vec<Control>; 2],
     stages: Vec<Stage>,
     play: play::Play,
     notes: Vec<Note>,
@@ -59,6 +84,7 @@ struct Layers {
 pub fn new(plan: &'static Plan) -> Box<dyn Processor> {
     Box::new(Layers {
         plan,
+        controls: std::array::from_fn(|k| plan.sources[k].def.params.iter().map(|p| Control::for_id(p.id)).collect()),
         stages: (0..4).map(|k| Stage::new(plan.sources[k % 2].def)).collect(),
         play: play::Play::new(plan),
         notes: Vec::with_capacity(MAX_NOTES_PER_BLOCK),
@@ -156,43 +182,47 @@ impl Processor for Layers {
             let movement = if k == 3 { c.get(10) } else { c.get(i + 6) };
             self.stages[k].render(c, &self.notes, &mut a[..c.n], &mut b[..c.n], &mut self.out, |j| {
                 let slot = src.routes[j].0;
-                let q = match src.def.params[j].id {
-                    "brightness" | "cutoff" => (c.get(1) + c.get(i + 3) + wave * movement) * 0.42,
-                    "texture" | "stiffness" => c.get(12) * 0.45,
-                    "attack" => (c.get(7) + c.get(i + 4) + c.get(9)) * 0.4,
-                    "release" => (c.get(5) + c.get(i + 5)) * 0.5,
-                    "motion" | "drift" => c.get(3) * 0.5,
-                    "room" | "space" => c.get(4) * (0.3 + c.get(13) * 0.2),
-                    "press" => c.get(17),
-                    "slide" => c.get(19),
-                    "press_to" if c.choice(16) != 0 => return (c.norm(16), 0.),
-                    "slide_to" if c.choice(18) != 0 => return (c.norm(18), 0.),
-                    "glide" => c.get(57),
+                let q = match self.controls[k % 2][j] {
+                    Control::Brightness => (c.get(1) + c.get(i + 3) + wave * movement) * 0.42,
+                    Control::Texture => c.get(12) * 0.45,
+                    Control::Attack => (c.get(7) + c.get(i + 4) + c.get(9)) * 0.4,
+                    Control::Release => (c.get(5) + c.get(i + 5)) * 0.5,
+                    Control::Motion => c.get(3) * 0.5,
+                    Control::Space => c.get(4) * (0.3 + c.get(13) * 0.2),
+                    Control::Press => c.get(17),
+                    Control::Slide => c.get(19),
+                    Control::PressTo if c.choice(16) != 0 => return (c.norm(16), 0.),
+                    Control::SlideTo if c.choice(18) != 0 => return (c.norm(18), 0.),
+                    Control::Glide => c.get(57),
                     _ => 0.,
                 };
                 ((c.base_norm(slot) + q).clamp(0., 1.), c.offset(slot))
             });
+            let (left, right) = (1. - pan.max(0.), 1. + pan.min(0.));
+            let pulse = if k == 3 { c.get(10) } else { 0. };
             for j in 0..c.n {
-                let level = if k == 3 {
-                    gain * (1. - c.get(10) * c.beat_at(j).rem_euclid(0.5) as f32 * 2.)
+                let level = if pulse != 0. {
+                    gain * (1. - pulse * c.beat_at(j).rem_euclid(0.5) as f32 * 2.)
                 } else {
                     gain
                 };
-                l[j] += a[j] * level * (1. - pan.max(0.));
-                r[j] += b[j] * level * (1. + pan.min(0.));
+                l[j] += a[j] * level * left;
+                r[j] += b[j] * level * right;
             }
         }
         let level = 10f32.powf(c.get(15) / 20.);
+        let width = c.get(14);
+        let weight = c.get(2);
         for (x, y) in l.iter_mut().zip(r) {
-            if c.get(14) != 1. {
+            if width != 1. {
                 let mid = (*x + *y) * 0.5;
-                *x = mid + (*x - mid) * c.get(14);
-                *y = mid + (*y - mid) * c.get(14);
+                *x = mid + (*x - mid) * width;
+                *y = mid + (*y - mid) * width;
             }
             for v in [x, y] {
                 *v *= level;
-                if c.get(2) > 0. {
-                    *v = (*v * (1. + c.get(2) * 6.)).tanh();
+                if weight > 0. {
+                    *v = (*v * (1. + weight * 6.)).tanh();
                 }
             }
         }
