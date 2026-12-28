@@ -189,6 +189,8 @@ impl Ctx<'_> {
 
 /// The DSP of one plugin. No allocation, locking or panicking inside `process`.
 pub trait Processor: Send {
+    /// Opt in to one project-local sample. Return the same slot for the engine's lifetime.
+    fn recording(&mut self) -> Option<&mut Option<Arc<crate::media::Sample>>> { None }
     /// Called before processing and whenever the sample rate changes. Allocate here.
     fn prepare(&mut self, sample_rate: f32);
     /// Return to the state right after `prepare`.
@@ -291,6 +293,7 @@ pub struct Engine {
     pub def: &'static PluginDef,
     pub shared: Arc<Shared>,
     proc: Box<dyn Processor>,
+    delivery: Option<Arc<crate::media::Delivery>>,
     params: Vec<Smooth>,
     sr: f32,
     first: bool,
@@ -393,10 +396,13 @@ impl Engine {
             movers.set_bus(b);
         }
         let params = def.params.iter().map(|_| Smooth { norm: 0.0, push: 0.0, tried: (0.0, 0.0), prev: 0.0, now: 0.0, changed: true }).collect();
+        let mut proc = (def.new)();
+        let delivery = proc.recording().map(|slot| shared.media.activate(slot));
         Self {
             def,
             shared,
-            proc: (def.new)(),
+            proc,
+            delivery,
             params,
             sr: 48_000.0,
             first: true,
@@ -567,6 +573,16 @@ impl Engine {
         let total = l.len().min(r.len());
         if self.shared.reset_request.swap(false, Relaxed) {
             self.reset();
+        }
+        if let Some(next) = self.delivery.as_ref().filter(|f| !f.retired.is_full()).and_then(|f| f.incoming.pop()) {
+            // Fade held keys with the old recording before swapping. The single
+            // producer drains the return queue on each new request.
+            self.stop();
+            let old = std::mem::replace(self.proc.recording().unwrap(), next);
+            if let Some(old) = old {
+                let result = self.delivery.as_ref().unwrap().retired.push(old);
+                debug_assert!(result.is_ok());
+            }
         }
         let shared = self.shared.clone();
         let viz = &shared.viz;

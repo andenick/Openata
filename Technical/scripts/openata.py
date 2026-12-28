@@ -148,7 +148,7 @@ def build(args, work):
         wrapper = Path(bundle.mended_wrapper()).resolve()
         flags = ["--locked", "-p", "openata", "--profile", args.profile]
         if args.test:
-            bundle.run("cargo", "test", *flags, "--lib", CLAP_WRAPPER_CPP_DIR=str(wrapper))
+            bundle.run("cargo", "test", *flags, "--lib", "--tests", CLAP_WRAPPER_CPP_DIR=str(wrapper))
         for triple in targets:
             bundle.run("cargo", "build", *flags, "--lib", *(["--target", triple] if triple else []),
                        CLAP_WRAPPER_CPP_DIR=str(wrapper))

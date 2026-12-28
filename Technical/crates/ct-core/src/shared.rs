@@ -85,6 +85,7 @@ impl Capture {
 }
 
 pub struct Shared {
+    pub media: crate::media::Media,
     pub specs: &'static [ParamSpec],
     values: Vec<AtomicF32>,
     selector: Option<usize>,
@@ -153,6 +154,7 @@ impl Shared {
         })).collect();
         Self {
             specs, selector, banks,
+            media: Default::default(),
             values: specs.iter().map(|s| AtomicF32::new(s.to_norm(s.default))).collect(),
             edits: ArrayQueue::new(4096),
             revision: AtomicU64::new(1),

@@ -22,8 +22,20 @@ This development package contains 26 instruments and 28 effects in **one VST3 bu
 - The preset browser includes 2,277 converted sounds, 60 new candidates and 15 starting settings for the new engines. Try **Felt to Foil** in Electric Piano and **Glass Bellows** in Synth. The new sounds still need listening and loudness review.
 - The first eight controls are macros. Where present, Mode is control nine. Changing modes recalls knob positions. Reverb shares Mix across modes. A greyed-out control is inactive in the current mode.
 - **Layer Synth** stacks two pairs of synthesis engines with independent registers, entrances and levels. **FM Bass & Drums** has six voice types. **Multi FX** offers twelve performance effects. **Guitar FX** starts with the original amp settings and optional pedals.
-- **Sampler** starts with ten built-in tones. To use a recording, set the environment variable `OPENATA_SAMPLER_WAV` to the full path of a WAV file before launching the host, then select **Own sound**. The file must be a supported PCM or floating-point WAV up to 32 MiB. The variable applies to new instances in that process. Keep a copy of your recording and its path with the project. A missing or unreadable selected file is silent. Without an assigned path, Own sound uses the house piano. Drag-and-drop and per-project sample storage are pending.
+- **Sampler** starts with ten built-in tones. You can also embed your own recording in each instance. See the steps below.
+- **Large chords** get extra headroom in Synth, Vector Synth, FM Synth, Chip Synth, Drone Synth and Organ. The gain eases down over 30 ms from the fifth sounding note. A stereo-linked soft knee above 0.90 limits sample peaks. True peaks and the final mix can still go higher.
 - Turn on MPE in Live for independent finger gestures. On Push standalone, freeze or render computer-plugin tracks before unplugging. The Max devices are a separate build.
+
+## Keep a WAV with the project
+
+1. Load **Openata Sampler**. In Explorer, right-click a WAV file and choose **Copy as path**. On macOS, hold Option in Finder and copy the pathname. On Linux copy the full local path.
+2. Paste the path in Sampler and click **Embed**. The waveform and duration confirm the import. Recording switches to **Own sound** for Keys. Slices reads the embedded sound directly. For a host that intercepts keyboard shortcuts, the separate offline **Openata Sample Import.html** in the Studio download can build a Live Rack from a file.
+3. Save a copy of your project. Close and reopen it. Audio and cue points travel with the device, increasing project size. Treat any Set or Rack saved with this recording as a copy of the audio. The ordinary Openata knob presets contain settings only.
+4. To replace the recording, embed another file. To remove it, click **Clear** then **Confirm**. Changing the recording fades out held notes. This action is outside knob undo and A/B. Use project copies for recovery.
+
+Use mono or stereo PCM WAV at 8, 16, 24 or 32 bits, or 32-bit float. Maximum input is 32 MiB and 3,750,000 sample frames. Load while stopped because reading and preparing the WAV can take time. Invalid files leave the previous sound in place. The host state uses hexadecimal audio data and may take about twice the source size. Each DAW can impose its own limit.
+
+The older `OPENATA_SAMPLER_WAV` setting still provides a fallback when a project has no embedded sound. Set it before launching the host. An invalid assigned file produces silence. With no assignment, Own sound uses the house piano in Keys. Embedding the file explicitly makes the project portable.
 
 ## Scope of this preview
 

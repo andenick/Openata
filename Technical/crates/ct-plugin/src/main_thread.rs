@@ -313,22 +313,22 @@ impl PluginMainThreadParams for Main<'_> {
 
 impl PluginStateImpl for Main<'_> {
     fn save(&self, out: &mut OutputStream) -> Result<(), PluginError> {
-        let v = self.shared.plugin.def.save(&self.shared.state);
+        let v = self.shared.plugin.def.project_state(&self.shared.state);
         out.write_all(v.to_string().as_bytes())?;
         Ok(())
     }
     fn load(&self, input: &mut InputStream) -> Result<(), PluginError> {
         let mut text = String::new();
-        input.read_to_string(&mut text)?;
+        // A recording can occupy twice its source size as hex in the JSON stream.
+        const LIMIT: u64 = (2 * ct_core::media::MAX_BYTES + 2 * 1024 * 1024) as u64;
+        input.take(LIMIT + 1).read_to_string(&mut text)?;
+        if text.len() as u64 > LIMIT {
+            return Err(PluginError::Message("Saved state is too large"));
+        }
         let v: serde_json::Value = serde_json::from_str(&text).map_err(|_| PluginError::Message("Saved state is not readable"))?;
-        let snap = self.shared.plugin.def.load_sound(&v).map_err(|_| PluginError::Message("Saved state belongs to another plugin"))?;
-        let st = &self.shared.state;
-        st.restore(&snap.knobs);
-        st.reread.store(false, Relaxed);
-        st.set_movement(snap.movement);
-        // What was just loaded is what the session already holds.
-        st.unsaved.store(false, Relaxed);
-        st.snap.store(true, Relaxed);
+        drop(text);
+        self.shared.plugin.def.restore_project(&self.shared.state, &v)
+            .map_err(|_| PluginError::Message("Invalid device settings or recording"))?;
         if let Some(p) = self.shared.handle.get_extension::<HostParams>() {
             let mut flags = ParamRescanFlags::VALUES;
             if self.params().iter().any(|s| s.is_selector()) { flags |= ParamRescanFlags::TEXT; }

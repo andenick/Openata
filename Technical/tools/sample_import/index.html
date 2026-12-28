@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>Openata Sample Import</title>
+<style>
+:root{color-scheme:dark;--bg:#121517;--panel:#1c2124;--line:#3e494e;--muted:#b1bdc2;--accent:#bdfa75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f2f6f5;font:15px/1.5 system-ui,sans-serif}
+header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding:16px max(5vw,20px)}
+header strong{font-size:20px;letter-spacing:-.6px;display:flex;align-items:center;gap:8px}
+header svg,em{color:var(--accent);font-style:normal}
+main{width:min(830px,92vw);margin:clamp(22px,6vh,64px) auto}
+h1,h2,p{margin:0 0 .45em}h1{font-size:clamp(28px,4vw,40px);font-weight:580;line-height:1.15;letter-spacing:-1.4px}
+h2{font-size:17px;letter-spacing:-.3px}small,p{color:var(--muted)}small{font-size:13px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:clamp(14px,3vw,26px);margin:24px 0}
+#drop{border:1px dashed #708083;border-radius:10px;background:#161b1e;padding:28px 14px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:8px}
+.drag #drop{background:#233922;border-color:var(--accent)}
+#name{max-width:100%;font-size:18px;overflow-wrap:anywhere}
+button{font:600 14px system-ui,sans-serif;background:var(--panel);color:inherit;border:1px solid #6c787c;border-radius:8px;padding:11px 16px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+#rack{background:var(--accent);border-color:transparent;color:#17310c}
+#choose{margin-top:6px}
+#status{font-size:14px;margin:16px 0;overflow-wrap:anywhere}
+.error{color:#ffc095}
+.actions{gap:10px;justify-content:flex-start}
+#info{margin:15px 0 0;font-variant-numeric:tabular-nums}
+canvas{display:block;width:100%;height:86px;margin:8px 0 16px}
+audio{display:block;width:100%;height:38px}
+section>small{display:block;margin-top:14px}
+ol{padding-left:21px;color:#c0cace}li{padding:2px 0 2px 4px}li::marker{color:var(--accent)}
+b{color:#eff3f2}
+@media(max-width:530px){.actions button{flex:1 0 100%}header{gap:6px}#drop{padding:18px 10px}}
+</style>
+<header><strong><svg width="33" height="24" viewBox="0 0 33 24" aria-hidden="true"><path d="M2 9v6M9 4v16M16 0v24M23 5v14M30 8v8" stroke="currentColor" stroke-width="4"/></svg>Openata</strong><small>Sample Import · Offline</small></header>
+<main>
+<h1>Turn a WAV into a Sampler Rack</h1>
+<p>Make an Instrument Rack for Ableton Live 12 with your recording inside. All processing stays in this browser.</p>
+<section>
+<div id="drop">
+<strong id="name">Drop one WAV file here</strong>
+<small>Up to 8 MiB · Mono or stereo · PCM 8/16/24/32-bit or float32</small>
+<input type="file" id="file" accept=".wav,audio/wav,audio/x-wav" hidden>
+<button id="choose">Choose WAV</button>
+</div>
+<div id="info" hidden>
+<div class="row"><span id="duration"></span><small id="format"></small></div>
+<canvas id="wave" aria-label="Recording peaks with cue positions" width="1024" height="120"></canvas>
+<audio id="listen" controls preload="metadata" aria-label="Preview the cleaned WAV"></audio>
+<small id="audioNote" hidden>Preview unavailable for this format in this browser. The Rack can still use it.</small>
+</div>
+<p id="status" role="status">Choose a recording you have permission to use. The original file stays untouched.</p>
+<div class="actions"><button id="rack" disabled>Save Live Rack (.adg) ↓</button><button id="sfz" disabled>Save SFZ ↓</button><button id="clear" disabled>Clear</button></div>
+<small>The Rack embeds the audio and up to 63 cue points. It drops the original filename, path and recorder metadata. The optional SFZ instead refers to the original WAV by name. Save both together for use in an SFZ player.</small>
+<small id="sfzNote" hidden>For SFZ, rename the WAV using letters, numbers, spaces, hyphens or underscores and choose it again.</small>
+</section>
+<h2>Play it in Live</h2>
+<ol>
+<li>Install the <b>Openata Sampler VST3</b> build with embedded WAV support and rescan plug-ins in Live.</li>
+<li>Drag the downloaded <b>.adg</b> onto a new MIDI track. Leave Recording on <b>Own sound</b> and play MIDI note <b>60</b> for the original pitch.</li>
+<li>Check playback after saving and reopening a test Set. The Rack still needs the plug-in. The SFZ has a simple keyboard mapping without the Rack controls.</li>
+</ol>
+<small>Use a recent browser with gzip support. WAV limits are 1–384 kHz and 2–3,750,000 frames. Live compatibility still needs a hands-on check.</small>
+</main>
+<script><!--sample.js--></script>
+<script>const frame = <!--FRAME--></script>
+<script><!--app.js--></script>
+</html>

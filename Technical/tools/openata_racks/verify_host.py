@@ -52,6 +52,7 @@ def verify(folder, bundle, host, temp):
     for path, original, received in zip(files, expected, result.stdout.splitlines(), strict=True):
         returned = json.loads(received)
         require(original["plugin"] == returned["plugin"], f"{path} wrong plugin")
+        require(original.get("embedded_wav") == returned.get("embedded_wav"), f"{path} changed recording")
         require(f32(original["positions"]) == f32(returned["positions"]),
                 f"{path} changed in {original['plugin']}")
     print(f"{len(files)} VST3 components recalled with matching IDs, parameters and positions")

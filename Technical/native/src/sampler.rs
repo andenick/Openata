@@ -1,12 +1,11 @@
 //! Keys and Slices. Source decoding, cue detection and allocation happen before processing.
-//! OPENATA_SAMPLER_WAV selects a user recording when constructing a new instance. A host
-//! file picker can instead pass the chosen bytes to from_wav before handing off the processor.
+//! The project recording takes priority over the optional OPENATA_SAMPLER_WAV fallback.
 use ct_core::{Ctx, Note, P, Processor, Unit};
-use std::{io::Read, sync::LazyLock};
+use std::sync::{Arc, LazyLock};
+use ct_core::media::Sample;
 
 const VOICES: usize = 64;
 const SLOTS: usize = 63;
-const MAX_BYTES: usize = 32 * 1024 * 1024;
 const IDS: [&str; SLOTS] = [
     "start",
     "length",
@@ -205,127 +204,6 @@ pub fn param(id: &'static str, name: &'static str) -> P {
 }
 
 type Pair = [f32; 2];
-struct Sample {
-    frames: Vec<Pair>,
-    rate: f32,
-    cues: Vec<usize>,
-    hits: Vec<(usize, f32)>,
-}
-impl Sample {
-    // Find attacks before playback. Keep at most 63 strongest local energy increases.
-    fn analyse(frames: Vec<Pair>, rate: f32, mut cues: Vec<usize>) -> Self {
-        cues.retain(|&c| c > 0 && c < frames.len());
-        cues.sort_unstable();
-        cues.dedup();
-        cues.truncate(63);
-        let step = (rate * 0.005).max(1.) as usize;
-        let mut hits = Vec::new();
-        let mut floor = 0f32;
-        let mut peak = 0f32;
-        for (i, window) in frames.chunks(step).enumerate() {
-            let energy = (window.iter().map(|s| s[0] * s[0] + s[1] * s[1]).sum::<f32>() / window.len() as f32).sqrt();
-            let change = energy - floor;
-            floor = energy.max(floor * 0.84);
-            if i > 0 && change > 0.0001 {
-                peak = peak.max(change);
-                hits.push((i * step, change));
-            }
-        }
-        hits.sort_unstable_by(|a, b| b.1.total_cmp(&a.1));
-        let mut kept: Vec<(usize, f32)> = Vec::new();
-        for (at, v) in hits {
-            if kept.iter().all(|(other, _)| other.abs_diff(at) > step * 5) {
-                kept.push((at, v / peak));
-                if kept.len() == 63 {
-                    break;
-                }
-            }
-        }
-        kept.sort_unstable_by_key(|h| h.0);
-        Self { frames, rate, cues, hits: kept }
-    }
-
-    // RIFF PCM and IEEE float. Chunk lengths are checked before slicing or allocating.
-    fn wav(b: &[u8]) -> Result<Self, &'static str> {
-        if b.len() < 12 || b.len() > MAX_BYTES || &b[..4] != b"RIFF" || &b[8..12] != b"WAVE" {
-            return Err("expected a WAV up to 32 MiB");
-        }
-        let u32at = |p: usize| u32::from_le_bytes(b[p..p + 4].try_into().unwrap()) as usize;
-        let end = u32at(4).checked_add(8).ok_or("invalid RIFF size")?;
-        if end > b.len() || end < 12 {
-            return Err("truncated RIFF");
-        }
-        let mut pos = 12;
-        let mut fmt = None;
-        let mut audio = None;
-        let mut cues = Vec::new();
-        while pos < end {
-            if end - pos < 8 {
-                return Err("partial WAV chunk");
-            }
-            let n = u32at(pos + 4);
-            let start = pos + 8;
-            if n > end - start {
-                return Err("truncated WAV chunk");
-            }
-            let chunk = &b[start..start + n];
-            match &b[pos..pos + 4] {
-                b"fmt " if n >= 16 && fmt.is_none() => fmt = Some(chunk),
-                b"data" if audio.is_none() => audio = Some(chunk),
-                b"fmt " | b"data" => return Err("invalid or duplicate WAV chunk"),
-                b"cue " if n >= 4 => {
-                    let count = u32at(start);
-                    if count > (n - 4) / 24 {
-                        return Err("truncated cue markers");
-                    }
-                    for i in 0..count.min(64 - cues.len()) {
-                        cues.push(u32at(start + 4 + i * 24 + 20))
-                    }
-                }
-                _ => {}
-            }
-            pos = start + n + (n & 1);
-        }
-        let fmt = fmt.ok_or("missing WAV format")?;
-        let data = audio.ok_or("missing WAV data")?;
-        let word = |i: usize| u16::from_le_bytes([fmt[i], fmt[i + 1]]) as usize;
-        let (kind, ch, bits) = (word(0), word(2), word(14));
-        let rate = u32::from_le_bytes(fmt[4..8].try_into().unwrap());
-        if !matches!(ch, 1 | 2) || !(1000..=384000).contains(&rate) || !matches!((kind, bits), (1, 8 | 16 | 24 | 32) | (3, 32)) {
-            return Err("use mono or stereo PCM 8/16/24/32 or float32");
-        }
-        let width = bits / 8;
-        let stride = width * ch;
-        if word(12) != stride || data.len() % stride != 0 || !(2..=3_750_000).contains(&(data.len() / stride)) {
-            return Err("invalid alignment or decoded size over 30 MB");
-        }
-        let decode = |p: &[u8]| match (kind, bits) {
-            (1, 8) => (p[0] as f32 - 128.) / 128.,
-            (1, 16) => i16::from_le_bytes([p[0], p[1]]) as f32 / 32768.,
-            (1, 24) => i32::from_le_bytes([0, p[0], p[1], p[2]]) as f32 / 2147483648.,
-            (1, 32) => i32::from_le_bytes(p[..4].try_into().unwrap()) as f32 / 2147483648.,
-            _ => f32::from_le_bytes(p[..4].try_into().unwrap()),
-        };
-        let mut frames = Vec::with_capacity(data.len() / stride);
-        for frame in data.chunks_exact(stride) {
-            let pair = [decode(frame), decode(&frame[stride - width..])];
-            if !pair.iter().all(|v| v.is_finite()) {
-                return Err("non-finite WAV sample");
-            }
-            frames.push(pair.map(|v| v.clamp(-1., 1.)));
-        }
-        Ok(Self::analyse(frames, rate as f32, cues))
-    }
-    fn read(&self, at: f64, lo: usize, hi: usize) -> Pair {
-        let pos = at.clamp(lo as f64, (hi - 1) as f64);
-        let i = pos as usize;
-        let a = self.frames[i];
-        let b = self.frames[(i + 1).min(hi - 1)];
-        let x = (pos - i as f64) as f32;
-        [a[0] + (b[0] - a[0]) * x, a[1] + (b[1] - a[1]) * x]
-    }
-}
-
 // Ten small original single strikes and sustained tones, generated only once, shared by all instances.
 static FACTORY: LazyLock<[Sample; 10]> = LazyLock::new(|| {
     std::array::from_fn(|k| {
@@ -358,29 +236,14 @@ static FACTORY: LazyLock<[Sample; 10]> = LazyLock::new(|| {
     })
 });
 
-pub fn from_wav(bytes: &[u8]) -> Result<Box<dyn Processor>, &'static str> {
-    Ok(Box::new(Sampler::init(Some(Sample::wav(bytes)?))))
-}
 pub fn new() -> Box<dyn Processor> {
-    if let Some(path) = std::env::var_os("OPENATA_SAMPLER_WAV").filter(|p| !p.is_empty()) {
-        let read = || {
-            let mut bytes = Vec::new();
-            if !std::fs::metadata(&path).is_ok_and(|m| m.is_file() && m.len() <= MAX_BYTES as u64) {
-                return Err("select a WAV file up to 32 MiB");
-            }
-            let file = std::fs::File::open(path).map_err(|_| "cannot open the chosen WAV")?;
-            file.take(MAX_BYTES as u64 + 1).read_to_end(&mut bytes).map_err(|_| "cannot read the chosen WAV")?;
-            from_wav(&bytes)
-        };
-        match read() {
-            Ok(instance) => return instance,
-            Err(error) => {
-                eprintln!("Openata Sampler: {error}. Own sound is silent.");
-                return Box::new(Sampler::init(Some(Sample::analyse(vec![[0.; 2]; 2], 48000., vec![]))));
-            }
-        }
-    }
-    Box::new(Sampler::init(None))
+    let fallback = std::env::var_os("OPENATA_SAMPLER_WAV").filter(|p| !p.is_empty()).map(|path| {
+        Sample::file(std::path::Path::new(&path)).unwrap_or_else(|error| {
+            eprintln!("Openata Sampler: {error}. Own sound is silent.");
+            Sample::analyse(vec![[0.; 2]; 2], 48000., vec![])
+        })
+    });
+    Box::new(Sampler::init(fallback))
 }
 
 struct Block {
@@ -884,6 +747,7 @@ impl Chord {
 
 struct Sampler {
     own: Option<Sample>,
+    project: Option<Arc<Sample>>,
     bank: &'static [Sample; 10],
     specs: [P; SLOTS],
     voices: [Voice; VOICES],
@@ -901,6 +765,7 @@ impl Sampler {
     fn init(own: Option<Sample>) -> Self {
         Self {
             own,
+            project: None,
             bank: &FACTORY,
             specs: IDS.map(|id| param(id, id)),
             voices: [Voice::default(); VOICES],
@@ -944,14 +809,15 @@ impl Sampler {
     fn play(&mut self, key: u8, ch: u8, velocity: f32, b: &Block) {
         let slices = b.slices();
         let requested = if slices { 0 } else { b.choice(30) };
+        let recording = self.project.as_deref().or(self.own.as_ref());
         let source = match requested {
-            0 if self.own.is_some() => 0,
+            0 if recording.is_some() => 0,
             _ if slices => 5,
             1..=10 => requested,
             _ => 1,
         };
         let seed = noise(&mut self.seed);
-        let sample = if source == 0 { self.own.as_ref().unwrap() } else { &self.bank[source - 1] };
+        let sample = if source == 0 { recording.unwrap() } else { &self.bank[source - 1] };
         let Some((lo, hi)) = b.region(sample, key, seed) else { return };
         let chord = Chord::build(key, b, self.learned, self.previous);
         let mut glide = 0.;
@@ -1117,7 +983,7 @@ impl Sampler {
             self.learned = held;
         }
         for v in self.voices.iter_mut().filter(|v| v.active) {
-            let sample = if v.source == 0 { self.own.as_ref().unwrap() } else { &self.bank[v.source - 1] };
+            let sample = if v.source == 0 { self.project.as_deref().or(self.own.as_ref()).unwrap() } else { &self.bank[v.source - 1] };
             let motion = v.motion(b, l.len(), max, sum / count.max(1) as f32);
             v.render(b, sample, motion, l, r);
         }
@@ -1147,6 +1013,9 @@ impl Sampler {
 }
 
 impl Processor for Sampler {
+    fn recording(&mut self) -> Option<&mut Option<Arc<Sample>>> {
+        Some(&mut self.project)
+    }
     fn prepare(&mut self, sr: f32) {
         self.delay.resize((0.147 * sr.clamp(8000., 384000.)) as usize, [0.; 2]);
         self.reset()
@@ -1274,7 +1143,7 @@ mod tests {
         let stereo = wav(1, 16, 2, &[0, 128, 0, 64, 0, 0, 0, 192]);
         let sample = Sample::wav(&stereo).unwrap();
         assert_eq!(sample.frames, vec![[-1., 0.5], [0., -0.5]]);
-        assert!(from_wav(&stereo).is_ok());
+        assert_eq!(Sample::wav(sample.bytes()).unwrap().frames, sample.frames);
         for i in 0..stereo.len() {
             assert!(Sample::wav(&stereo[..i]).is_err())
         }

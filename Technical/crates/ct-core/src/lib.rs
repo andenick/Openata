@@ -5,6 +5,7 @@ mod def;
 pub mod engine;
 mod history;
 mod library;
+pub mod media;
 pub mod movement;
 mod param;
 pub mod paths;
