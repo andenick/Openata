@@ -23,3 +23,13 @@ test('reject malformed or unsupported files and out-of-range writes',()=>{
   for(const [i,x] of [[9,2],[12,129],[0,21]])assert.throws(()=>m.read(raw.with(i,x)))
   for(const x of [0,128,-2,NaN,2.1])assert.throws(()=>m.write(m.read(raw),[90,x,88]))
 })
+test('step layout reports irregular cycles, overlaps within a pitch and grid errors',()=>{
+  const events=[0,.03,1,1.5].map(beat=>({pitch:42,beat,track:1}))
+  events.push({pitch:49,beat:1,track:1})
+  const report=m.layout(events,3.5,16)
+  assert.deepEqual([report.size,report.steps],[16,14])
+  assert.deepEqual(report.rows.map(r=>[r.offsets,r.collisions]),[[1,1],[0,0]])
+  assert.equal(m.layout(events,3.5,4),null)
+  assert.equal(m.layout(events,9,64),null)
+  assert.equal(m.layout(events,4,12).steps,12)
+})

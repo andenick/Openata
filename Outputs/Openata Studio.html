@@ -43,19 +43,31 @@ article p{color:#c0cace}article small{display:block;margin:9px 0}
 a{color:var(--blue)}article button{margin:12px 0}
 pre{white-space:pre-wrap;font-size:13px;color:var(--blue)}
 @media(max-width:760px){main{padding:22px 16px}header{gap:10px;padding:12px 16px}nav{order:3;width:100%;justify-content:center}.fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.split{grid-template-columns:1fr;gap:12px}#results{height:24vh}article{height:auto}#plot{padding:13px}.actions{flex-wrap:wrap}nav button{padding:8px 12px}}
+details{margin:18px 0;padding:14px 0;border-top:1px solid var(--line)}
+summary{font-weight:600;cursor:pointer}
+details p{margin:.9em 0}
+#lanes{font-variant-numeric:tabular-nums;color:var(--blue);max-height:180px;overflow:auto}
+#lanes div{padding:6px 0;border-bottom:1px solid var(--line)}
+#extensions p{margin:12px 0}
 </style>
 <header><strong><svg width="33" height="24" viewBox="0 0 33 24" aria-hidden="true"><path d="M2 9v6M9 4v16M16 0v24M23 5v14M30 8v8" stroke="currentColor" stroke-width="4"/></svg>Openata <span>Studio</span></strong>
 <nav><button data-tab="dynamics" class="on">Dynamics</button><button data-tab="rhythms">Rhythms</button><button data-tab="presets">Presets</button></nav><small id="mode">Offline · MIDI 0 / 1</small></header>
 <main>
 <section id="dynamics">
 <div class="row"><div><h1>Shape a performance</h1><p id="source">Preview on a test grid or open your own MIDI file.</p></div>
-<div class="actions"><label class="button">Open MIDI<input id="file" type="file" accept=".mid,.midi" hidden></label><button class="primary" id="save" disabled>Save MIDI copy ↓</button></div></div>
+<div class="actions"><button id="choose">Open MIDI</button><input id="file" type="file" accept=".mid,.midi" hidden><button class="primary" id="save" disabled>Save MIDI copy ↓</button></div></div>
 <div id="plot"><div class="row"><small>NOTE VELOCITY</small><span id="stats"></span></div><canvas aria-label="Velocity by beat, original outline and new filled bars"></canvas><div class="row"><small>Beat position</small><small>□ Original &nbsp; <em>■ Preview</em></small></div></div>
 <div class="row"><h2>Accent pattern</h2><button id="reset">Reset</button></div>
 <div class="fields"><label>Grouping<input id="groups" value="3+3+2" maxlength="54"></label><label>Cycle in quarter notes<input id="cycle" type="number" value="4" min=".25" max="1024" step=".25"></label><label>MIDI track<select id="track"><option value="0">All tracks</option></select></label><label>Pitch<select id="pitch"><option value="">All pitches</option></select></label></div>
 <div class="fields" id="sliders"></div>
 <p id="pattern">Group starts receive accents. The curve repeats once per cycle.</p>
 <div id="extensions"></div>
+<details id="step"><summary>Check a step layout for Live 13</summary>
+<p>Compare your attacks with a straight grid. This estimate keeps all the notes in place.</p>
+<label>Step rate <select id="division"><option value="4">1/4</option><option value="8">1/8</option><option value="12">1/8 triplet</option><option value="16" selected>1/16</option><option value="24">1/16 triplet</option><option value="32">1/32</option><option value="48">1/32 triplet</option><option value="64">1/64</option></select></label>
+<p id="layout"></p><div id="lanes"></div>
+<p>Rows combine channels on a track. Two attacks in the same cell need review. Off-grid attacks need offsets. Check repeats, lengths, probability and expression in Live. Duplicate before using Create → Convert to Step Sequencer.</p>
+</details>
 <p class="note">Saving a copy changes only note-on velocities. Pitch, timing, note lengths, tempo maps and controller messages stay intact.</p>
 </section>
 <section id="library" hidden>
@@ -147,7 +159,26 @@ const Midi = (() => {
       return Math.max(1,Math.min(127,Math.round(note.velocity+offset*amount/100)))
     })
   }
-  return {read,write,shape}
+  // Estimate a straight, unshifted step layout. Never quantize or write the source.
+  function layout(notes, cycle, division) {
+    if (!Number.isFinite(cycle) || cycle<=0 || ![4,8,12,16,24,32,48,64].includes(division))
+      throw Error('Unsupported step rate.')
+    const steps=cycle*division/4
+    const size=[8,16,32,64,128].find(n=>n>=steps)
+    if (!size || !Number.isInteger(steps)) return null
+    const rows=new Map()
+    for (const {track,pitch,beat} of notes) {
+      const key=track+' / '+pitch
+      if (!rows.has(key))rows.set(key,{key,used:new Set(),hits:0,offsets:0,collisions:0})
+      const r=rows.get(key), raw=beat*division/4, i=Math.round(raw)
+      r.hits++
+      if (Math.abs(raw-i)>1e-6) r.offsets++
+      if (r.used.has(i)) r.collisions++
+      r.used.add(i)
+    }
+    return {size,steps,rows:[...rows.values()]}
+  }
+  return {read,write,shape,layout}
 })()
 if (typeof module !== 'undefined') module.exports = Midi
 </script>
@@ -322,5 +353,22 @@ function search(){
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab))
 openClip({name:'Test grid · open MIDI to save',notes:Array.from({length:32},(_,i)=>({beat:i/4,pitch:60,velocity:68+Math.round(23*Math.sin(i*.61)),track:1}))})
+$('#choose').onclick=()=>$('#file').click()
+function showGrid() {
+  if(!$('#step').open)return
+  const lanes=$('#lanes'), info=$('#layout')
+  lanes.replaceChildren()
+  if(!values){info.textContent='Check cycle and grouping.';return}
+  const {track,pitch,cycle}=settings()
+  const selected=file.notes.filter(n=>(!track||n.track===track)&&(pitch===''||n.pitch===Number(pitch)))
+  const report=Midi.layout(selected,cycle,Number($('#division').value))
+  if(!report){info.textContent='Choose a whole number of steps per cycle, up to 128.';return}
+  info.textContent=report.rows.length?'Use size '+report.size+' and set each active row to '+report.steps+' steps per cycle.':'No notes in this selection.'
+  for(const r of report.rows.slice(0,128))add(lanes,'div','Track / pitch '+r.key+'  ·  '+r.hits+' attacks  ·  '+r.offsets+' off grid  ·  '+r.collisions+' collisions')
+  if(report.rows.length>128)add(lanes,'small','Showing 128 lanes. Choose a track for a smaller list.')
+}
+$('#division').onchange=showGrid
+$('#step').ontoggle=showGrid
+document.addEventListener('updated',showGrid)
 </script>
 </html>

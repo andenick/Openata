@@ -168,3 +168,20 @@ function search(){
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab))
 openClip({name:'Test grid · open MIDI to save',notes:Array.from({length:32},(_,i)=>({beat:i/4,pitch:60,velocity:68+Math.round(23*Math.sin(i*.61)),track:1}))})
+$('#choose').onclick=()=>$('#file').click()
+function showGrid() {
+  if(!$('#step').open)return
+  const lanes=$('#lanes'), info=$('#layout')
+  lanes.replaceChildren()
+  if(!values){info.textContent='Check cycle and grouping.';return}
+  const {track,pitch,cycle}=settings()
+  const selected=file.notes.filter(n=>(!track||n.track===track)&&(pitch===''||n.pitch===Number(pitch)))
+  const report=Midi.layout(selected,cycle,Number($('#division').value))
+  if(!report){info.textContent='Choose a whole number of steps per cycle, up to 128.';return}
+  info.textContent=report.rows.length?'Use size '+report.size+' and set each active row to '+report.steps+' steps per cycle.':'No notes in this selection.'
+  for(const r of report.rows.slice(0,128))add(lanes,'div','Track / pitch '+r.key+'  ·  '+r.hits+' attacks  ·  '+r.offsets+' off grid  ·  '+r.collisions+' collisions')
+  if(report.rows.length>128)add(lanes,'small','Showing 128 lanes. Choose a track for a smaller list.')
+}
+$('#division').onchange=showGrid
+$('#step').ontoggle=showGrid
+document.addEventListener('updated',showGrid)

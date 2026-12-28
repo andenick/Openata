@@ -81,6 +81,25 @@ const Midi = (() => {
       return Math.max(1,Math.min(127,Math.round(note.velocity+offset*amount/100)))
     })
   }
-  return {read,write,shape}
+  // Estimate a straight, unshifted step layout. Never quantize or write the source.
+  function layout(notes, cycle, division) {
+    if (!Number.isFinite(cycle) || cycle<=0 || ![4,8,12,16,24,32,48,64].includes(division))
+      throw Error('Unsupported step rate.')
+    const steps=cycle*division/4
+    const size=[8,16,32,64,128].find(n=>n>=steps)
+    if (!size || !Number.isInteger(steps)) return null
+    const rows=new Map()
+    for (const {track,pitch,beat} of notes) {
+      const key=track+' / '+pitch
+      if (!rows.has(key))rows.set(key,{key,used:new Set(),hits:0,offsets:0,collisions:0})
+      const r=rows.get(key), raw=beat*division/4, i=Math.round(raw)
+      r.hits++
+      if (Math.abs(raw-i)>1e-6) r.offsets++
+      if (r.used.has(i)) r.collisions++
+      r.used.add(i)
+    }
+    return {size,steps,rows:[...rows.values()]}
+  }
+  return {read,write,shape,layout}
 })()
 if (typeof module !== 'undefined') module.exports = Midi
