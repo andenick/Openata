@@ -57,16 +57,22 @@ blend(dry, wet, amount) {
 	a = clamp(amount, 0, 1) * halfpi;
 	return dry * cos(a) + wet * sin(a);
 }
-// tanh with little aliasing. Quiet signals pass untouched; only the bent part is band-limited (first-order antiderivative).
+// tanh with little aliasing (first-order antiderivative). That method alone averages two neighbouring samples and so dulls the treble.
+// The other half of the step is added back as far as tanh is still straight there, so quiet signals pass untouched and loud ones stay within 1.
 soften(x) {
 	History x1(0);
 	History r1(0);
+	History w1(1);
 	a = abs(x);
+	t = tanh(x);
+	w = 1 - t * t;
 	r = a - ln2 + log(1 + exp(-2 * a)) - 0.5 * x * x;
 	d = x - x1;
 	m = 0.5 * (x + x1);
 	y = abs(d) > 0.0001 ? (r - r1) / d : tanh(m) - m;
+	y = y + m + 0.5 * d * min(w, w1);
 	x1 = x;
 	r1 = r;
-	return x + y;
+	w1 = w;
+	return y;
 }

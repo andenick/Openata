@@ -28,3 +28,10 @@ test('soften is tanh for slow signals, exact for quiet ones, and never exceeds 1
   const q = M.sine(9000, 4800, { amp: 0.001 }); go('out1 = soften(in1);', [q])[0].forEach((v, i) => near(v, q[i], 1e-8))
   assert.ok(M.finite(go('out1 = soften(in1);', [M.noise(48000, { amp: 1000 })])[0]))
 })
+test('soften driven hard stays within tanh in the treble too, keeps its level and folds less back than tanh itself', () => {
+  const tanhs = (f, amp) => { let s = 0; for (let i = 0; i < 4096; i++) s += Math.tanh(amp * Math.sin(Math.PI * i / 2048)) * Math.sin(Math.PI * i / 2048) / 2048; return s }
+  for (const [f, amp, room] of [[1000, 8, 0.05], [5000, 8, 0.3], [10000, 8, 1], [10000, 64, 1], [15000, 0.3, 0.5]]) { const y = go('out1 = soften(in1);', [M.sine(f, 48000, { amp })])[0]; assert.ok(M.peak(y) <= 1.001, `${f} Hz at gain ${amp} reaches ${M.peak(y)}`); near(M.db(M.tone(y, f, { from: 4800 }).amp / tanhs(f, amp)), 0, room, `${f} Hz at gain ${amp}`) }
+  // The 5th harmonic of 7 kHz folds back to 13 kHz, the 7th to 1 kHz.
+  const x = M.sine(7000, 48000, { amp: 8 }), fold = (c, f) => M.db(M.tone(go(c, [x])[0], f, { from: 4800 }).amp), got = [13000, 1000].map(f => fold('out1 = soften(in1);', f) - fold('out1 = tanh(in1);', f)); got.forEach(v => assert.ok(v < -6, got.join()))
+  console.log(`# folded partials ${got.map(v => v.toFixed(1)).join(' and ')} dB against plain tanh`)
+})

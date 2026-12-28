@@ -6,15 +6,7 @@
 var voices = {}, tails = [], sounding_ = {}, count = 0, recent = [];
 var lastTick = -1e9, lastBeats = 0, anchor = [0, 0], beatMs = 500, round = -1, lastNote = -1e9, BARS = [0, 1, 2, 4, 8];
 var fade = new Task(endFirst);
-
-function now() { var t = max.time; return typeof t === "number" && t === t ? t : new Date().getTime(); }
-function limit(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
-function chance(a, b) {
-  var bytes = [P.seed, a & 255, a >> 8 & 255, b & 255], h = 0, i;
-  for (i = 0; i < 4; i++) { h = h + bytes[i] | 0; h = h + (h << 10) | 0; h ^= h >>> 6; }
-  h = h + (h << 3) | 0; h ^= h >>> 11; h = h + (h << 15) | 0;
-  return (h >>> 0) / 4294967296;
-}
+// @use chance
 
 // ---- which part
 function taken(i) {                                                // the part of turn i
@@ -96,5 +88,4 @@ function again() { if (tails.length) fade.schedule(Math.max(1, tails[0].until - 
 // Ends the first tail that is due, without asking the clock, so that a tail ends even if the clock misbehaves.
 function endFirst() { var t = tails.shift(); if (t) off(t.outs); again(); }
 function changed(id) { if (id === "seed") count = 0; }
-// Max calls this when the device is deleted.
-function notifydeleted() { for (var p in sounding_) if (sounding_[p]) send(p, 0); }
+function forget() { voices = {}; tails = []; sounding_ = {}; fade.cancel(); }

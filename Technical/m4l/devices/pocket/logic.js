@@ -1,4 +1,5 @@
 // Timing in beats. Loose at 100 gives a spread of about 0.04 beats, 20 ms at 120 BPM.
+// @use lift
 var SPREAD = 0.04, LATEST = 2.5;
 
 // Drifting random numbers around 0 with spread 1: most of each value carries over from the one before.
@@ -36,13 +37,4 @@ function run(notes, ctx, P) {
   lift(notes);
   show("notes", view);
   return notes;
-}
-// Ends each note before the same pitch starts again.
-function lift(notes) {
-  var next = {}, byStart = notes.slice().sort(function (a, b) { return b.start_time - a.start_time; });
-  for (var i = 0; i < byStart.length; i++) {
-    var n = byStart[i], s = next[n.pitch];
-    if (s !== undefined && n.start_time + n.duration > s) n.duration = Math.max(1 / 256, s - n.start_time);
-    next[n.pitch] = n.start_time;
-  }
 }

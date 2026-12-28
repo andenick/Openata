@@ -1,29 +1,11 @@
 // Motivic development with the operations of any counterpoint or composition textbook: sequence, inversion, retrograde,
+// @use key single
 // augmentation, diminution and fragmentation (for example A. Schoenberg, "Fundamentals of Musical Composition", 1967).
 // They work on scale steps, so a copy stays in key. The key guess correlates how long each pitch class sounds with a
 // profile per key, after Krumhansl and Schmuckler (Krumhansl, "Cognitive Foundations of Musical Pitch", 1990); the
 // profile is our own plain ranking of tonic, fifth, third, other scale notes, outside notes.
 var STRETCH = [0.5, 2 / 3, 1, 1.5, 2], TAKE = [0, 0, 1, 2, 4, 8], EPS = 1e-6;
-var MAJOR = [6, 0, 2.5, 0, 4, 2.5, 0, 5, 0, 2.5, 0, 2.5], MINOR = [6, 0, 2.5, 4, 0, 2.5, 0, 5, 2.5, 0, 2.5, 1.5];
 
-function pc(v) { return ((v % 12) + 12) % 12; }
-function byStart(a, b) { return a.start_time - b.start_time || a.pitch - b.pitch; }
-// [root, scale index] of the best of 24 keys, or null if there are fewer than three pitch classes. `notes` are in order.
-function guessKey(notes) {
-  var w = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], sum = 0, best = null, top = -2, i, k, m, r;
-  for (i = 0; i < notes.length; i++) { var d = Math.min(4, notes[i].duration); w[pc(notes[i].pitch)] += d; sum += d; }
-  if (w.filter(function (x) { return x > 0; }).length < 3) return null;
-  for (i = notes.length - 1; i > 0 && notes[i].start_time - notes[i - 1].start_time < 0.06; i--);
-  w[pc(notes[0].pitch)] += sum / 24; w[pc(notes[i].pitch)] += sum / 12;                 // the first and last lowest note hint at the tonic
-  for (m = 0; m < 2; m++) for (r = 0; r < 12; r++) {
-    var p = m ? MINOR : MAJOR, a = 0, b = 0, ab = 0, aa = 0, bb = 0;
-    for (k = 0; k < 12; k++) { a += w[k] / 12; b += p[k] / 12; }
-    for (k = 0; k < 12; k++) { var x = w[k] - a, y = p[pc(k - r)] - b; ab += x * y; aa += x * x; bb += y * y; }
-    var score = aa > 0 ? ab / Math.sqrt(aa * bb) : 0;
-    if (score > top + 1e-9) { top = score; best = [r, m]; }
-  }
-  return best;
-}
 // Counts pitches in scale steps from `root`: at(pitch) gives [step, semitones above it], pitch(step, off) goes back.
 // A note between two steps stays between two steps where there is room. `off` is negative below the step.
 function ladder(scale, root) {
@@ -70,8 +52,8 @@ function top(notes, time) { var p = 0; notes.forEach(function (n) { if (Math.abs
 function run(notes, ctx, P) {
   notes.sort(byStart);
   if (!notes.length) { show("parts", [0]); show("notes", [0]); return notes; }
-  var span = ctx.end - ctx.start, live = ctx.scaleOn && ctx.intervals.length > 1, guess = live ? null : guessKey(notes), root = live ? ctx.root : guess ? guess[0] : 0;
-  var scale = P.scale ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : live ? ctx.intervals.slice().sort(function (a, b) { return a - b; }) : guess && guess[1] ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11], steps = ladder(scale, root);
+  var span = ctx.end - ctx.start, live = ctx.scaleOn && ctx.intervals.length > 1, guess = live ? null : guessKey(notes), root = live ? ctx.root : guess ? guess.root : 0;
+  var scale = P.scale ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : live ? ctx.intervals.slice().sort(function (a, b) { return a - b; }) : guess && guess.minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11], steps = ladder(scale, root);
   notes.forEach(function (n) { n.start_time -= ctx.start; });
   var size = opening(notes, span, P), all = size >= span - EPS, motif = notes.filter(function (n) { return n.start_time < size - EPS; }), copies = plan(size, span, P);
   var from = P.part === 2 && !all ? size / 2 : 0, to = P.part === 1 && !all ? size / 2 : size;
@@ -94,15 +76,4 @@ function land(notes, root) {
   if (!n || (before && n.start_time - before.start_time < 0.06)) return;
   up = pc(root - n.pitch); up = up < 6 ? up : up - 12;
   if (n.pitch + up >= 0 && n.pitch + up <= 127) n.pitch += up;
-}
-// Two notes that land on one pitch at the same time become one, and each note ends before its pitch starts again.
-function single(notes) {
-  var last = {}, gone = [];
-  notes.forEach(function (n, i) {
-    var p = n.mute ? null : last[n.pitch];
-    if (p && n.start_time - p.start_time < 1 / 64) { p.duration = Math.max(p.duration, n.duration); p.velocity = Math.max(p.velocity, n.velocity); gone[i] = true; return; }
-    if (p && p.start_time + p.duration > n.start_time) p.duration = n.start_time - p.start_time;
-    if (!n.mute) last[n.pitch] = n;
-  });
-  return notes.filter(function (n, i) { return !gone[i]; });
 }

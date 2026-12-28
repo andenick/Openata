@@ -1156,6 +1156,156 @@
    ]
   },
   {
+   "slug": "bridge",
+   "name": "Bridge",
+   "type": "audio_effect",
+   "family": "Utility",
+   "summary": "Lets an AI agent on this computer read the Live Set and, if you allow it, change it. Off until you switch it on. The sound is not touched.",
+   "file": "Audio Effects/Bridge.amxd",
+   "minimum_live": "12.2",
+   "opened_in_live": false,
+   "parameters": [
+    {
+     "id": "access",
+     "name": "Access",
+     "short": "Access",
+     "hint": "What agents on this computer may do. Read lets them look at the Set. Control also lets them change it. It goes back to Off each time the Set opens, and nothing in the Set can switch it on. Choices: Off, Read, Control. Default Off.",
+     "kind": "choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Off",
+      "Read",
+      "Control"
+     ]
+    },
+    {
+     "id": "reach",
+     "name": "Reach",
+     "short": "Reach",
+     "hint": "Where agents may make changes when Access is Control: anywhere in the Set, or only on the track that this device is on. Choices: Whole Set, This Track. Default Whole Set.",
+     "kind": "choice",
+     "min": 0,
+     "max": 1,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Whole Set",
+      "This Track"
+     ]
+    },
+    {
+     "id": "notes",
+     "name": "Allow Notes",
+     "short": "Notes",
+     "hint": "Agents may write notes into MIDI clips when Access is Control. Choices: Off, On. Default On.",
+     "kind": "toggle",
+     "min": 0,
+     "max": 1,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "On"
+     ]
+    },
+    {
+     "id": "devices",
+     "name": "Allow Devices",
+     "short": "Devices",
+     "hint": "Agents may turn the controls of devices, and volume, pan and sends, when Access is Control. Choices: Off, On. Default On.",
+     "kind": "toggle",
+     "min": 0,
+     "max": 1,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "On"
+     ]
+    },
+    {
+     "id": "launch",
+     "name": "Allow Launch",
+     "short": "Launch",
+     "hint": "Agents may start and stop clips and scenes when Access is Control. Switch it off while you perform. Choices: Off, On. Default On.",
+     "kind": "toggle",
+     "min": 0,
+     "max": 1,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "On"
+     ]
+    },
+    {
+     "id": "create",
+     "name": "Allow Create",
+     "short": "Create",
+     "hint": "Agents may add clips to empty slots and add scenes when Access is Control. They can never replace a clip. Choices: Off, On. Default On.",
+     "kind": "toggle",
+     "min": 0,
+     "max": 1,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "On"
+     ]
+    },
+    {
+     "id": "protect",
+     "name": "Protect Notes",
+     "short": "Protect",
+     "hint": "On: agents may add notes but not remove or change yours. Off: they may, and you can undo it. Choices: Off, On. Default Off.",
+     "kind": "toggle",
+     "min": 0,
+     "max": 1,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Off",
+      "On"
+     ]
+    },
+    {
+     "id": "auto_off",
+     "name": "Auto Off",
+     "short": "Auto Off",
+     "hint": "Access goes back to Off when no agent has asked for anything for this long. Choices: Never, 15 min, 1 h, 4 h. Default 1 h.",
+     "kind": "choice",
+     "min": 0,
+     "max": 3,
+     "default": 2,
+     "unit": "",
+     "items": [
+      "Never",
+      "15 min",
+      "1 h",
+      "4 h"
+     ]
+    }
+   ],
+   "push_banks": [
+    {
+     "name": "Main",
+     "parameters": [
+      "Access",
+      "Reach",
+      "Allow Notes",
+      "Allow Devices",
+      "Allow Launch",
+      "Allow Create",
+      "Protect Notes",
+      "Auto Off"
+     ]
+    }
+   ]
+  },
+  {
    "slug": "clearing_m",
    "name": "Clearing M",
    "type": "audio_effect",

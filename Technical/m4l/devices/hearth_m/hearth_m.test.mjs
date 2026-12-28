@@ -6,12 +6,18 @@ import { open, boxes } from '../../js_harness/amxd.mjs'
 import * as M from '../../genexpr/measure.mjs'
 
 const voice = JSON.parse(Object.entries(open('hearth_m').files).find(([n]) => n.endsWith('.maxpat'))[1]).patcher
+const common = boxes(boxes(open('hearth_m').doc.patcher).find(b => b.varname === 'shared').patcher).find(b => b.maxclass === 'codebox').code
+/** One voice together with the signals it shares with the others: shared.genexpr runs from the start and feeds in1 to in4. */
+const compiled = (c, { sr = 48000, params = {} } = {}, shared = common) => {
+  const v = compile(c, { sr, params: Object.fromEntries(Object.entries(params).filter(([k]) => k !== 'speed')) }), s = compile(shared, { sr, params: 'speed' in params ? { speed: params.speed } : {} })
+  return Object.assign(Object.create(v), { params: { ...v.params, ...s.params }, set: (k, x) => (k in s.params ? s : v).set(k, x), process: (x, n = x[0].length) => v.process(s.process([], n), n) })
+}
 const code = boxes(boxes(voice).find(b => b.varname === 'dsp').patcher).find(b => b.maxclass === 'codebox').code
 /** Swap one piece of the voice's code, and insist that it was there. */
 const swap = (a, b, c = code) => { assert.ok(c.includes(a), a); return c.replace(a, b) }
 const near = (a, b, tol, m = '') => assert.ok(Math.abs(a - b) <= tol, `${m} got ${a}, expected ${b} within ${tol}`)
 let count = 0
-const voiceOf = (p = {}, sr = 48000, c = code) => { const d = compile(c, { sr, params: p }); return Object.assign(d, { on: (k, v = 100) => { d.set('pitch', k); d.set('velocity', v); d.set('strike', ++count); return d }, off: () => { d.set('velocity', 0); return d }, run: s => d.process([], Math.round(s * sr)) }) }
+const voiceOf = (p = {}, sr = 48000, c = code) => { const d = compiled(c, { sr, params: p }); return Object.assign(d, { on: (k, v = 100) => { d.set('pitch', k); d.set('velocity', v); d.set('strike', ++count); return d }, off: () => { d.set('velocity', 0); return d }, run: s => d.process([], Math.round(s * sr)) }) }
 const hz = k => 440 * 2 ** ((k - 69) / 12), cents = (a, b) => 1200 * Math.log2(a / b)
 /** Frequency of one partial from its phase advance between two windows: first over 40 ms, which cannot miss a cycle within 12 Hz, then over the whole span. */
 const advance = (y, guess, a, n, sr) => { const at = i => M.tone(y, guess, { sr, from: i, to: i + n }).phase; let d = (at(a + n) - at(a)) / (2 * Math.PI) - guess * n / sr; d -= Math.round(d); return guess + d * sr / n }
@@ -77,9 +83,18 @@ test('one ensemble per voice sounds the same as one ensemble for all: two keys t
   const a = (() => { const q = new Patch('hearth_m'); q.process([], 7000); q.note(48, 100); q.process([], 6000); return q.process([], 48000)[0] })(), b = (() => { q2: { const q = p; q.process([], 10000); q.note(55, 100); q.process([], 3000); return q.process([], 48000)[0] } })()
   near(M.db(M.rms(both.map((v, i) => v - a[i] - b[i])) / M.rms(both)), -300, 200)
 })
+test('the ensemble and the drift go on while no key is down, although silent voices stand still', () => {
+  // Heard are the swing, the phaser and the pitch themselves: the phase of the saws is free, and a voice that rests takes it up where it left it.
+  const probe = () => { const d = open('hearth_m'), files = Object.fromEntries(Object.entries(d.files).map(([n, f]) => [n, n.endsWith('.maxpat') ? f.replace('out1 = nodc(sum + side) * gain;', 'out1 = (main + in1) * (env > 0.01);').replace('out2 = nodc(sum - side) * gain;', 'out2 = hz * (env > 0.01);') : f])); return new Patch({ ...d, files }) }
+  const p = probe(), q = probe(), rest = v => v.poly.voices.filter(x => x.muted).length
+  for (const x of [p, q]) { x.set('fall', 50); x.set('age', 100); x.process([], 48000) }
+  assert.equal(rest(p), 8); for (const v of q.poly.voices) Object.defineProperty(v, 'muted', { get: () => false, set() {} })     // q never lets a voice rest
+  const play = x => { x.note(60, 100); x.process([], 9600); x.note(60, 0); x.process([], 240000); x.note(63, 100); return x.process([], 48000).map(y => y.subarray(9600)) }, a = play(p), b = play(q)
+  assert.equal(rest(p), 7); assert.ok(M.peak(a[0]) > 0.5 && M.peak(a[1]) > 300); for (const c of [0, 1]) a[c].forEach((v, i) => near(v, b[c][i], 1e-6 * (c ? 300 : 1)))
+})
 test('Phaser carves notches of a four-stage allpass, and 0 is off', () => {
   // Without its feedback, x + H^4 x is silent where one stage turns by 45 or 135 degrees: at tan(22.5) and tan(67.5) times the centre.
-  const c = swap('750 * exp2(1.5 * sin(twopi * phasor(0.16)))', '1000', swap('0.45 * amount * back', '0 * back')), y = q => voiceOf({ ...plain, stops: 100, phaser: q }, 48000, c).on(24 + 3).run(3)[0], f0 = hz(27), z = y(100), o = y(0)
+  const c = swap('750 * exp2(1.5 * in1)', '1000', swap('0.45 * amount * back', '0 * back')), y = q => voiceOf({ ...plain, stops: 100, phaser: q }, 48000, c).on(24 + 3).run(3)[0], f0 = hz(27), z = y(100), o = y(0)
   const g = f => { const n = Math.round(f / f0); return M.db(M.tone(z, n * f0, { from: 48000 }).amp / M.tone(o, n * f0, { from: 48000 }).amp) }; const theory = f => { const n = Math.round(f / f0) * f0; return M.db(2 / 1.4 * Math.abs(Math.cos(4 * Math.atan(Math.tan(Math.PI * n / 48000) / Math.tan(Math.PI * 1000 / 48000))))) }
   for (const f of [120, 300, 414, 700, 1000, 1600, 2414, 5000]) if (theory(f) > -30) near(g(f), theory(f), 0.3, `${f} Hz`); assert.ok(g(414) < -12)
 })
@@ -97,10 +112,10 @@ test('no DC, sample rates agree, nothing clicks: not a stolen voice, not a contr
   const base = { tone: 900, attack: 50 }; for (const [k, v] of [['level', -24], ['stops', 100], ['tone', 5000], ['depth', 0], ['phaser', 100], ['spread', 0], ['age', 100]]) { let worst = 0; for (const at of [0.503, 0.5047, 0.5063, 0.5079]) { const d = voiceOf(base).on(48); d.run(at); const y = d.run(0.2)[0], a = M.maxStep(y); d.set(k, v); const b = M.maxStep(M.concat(y.subarray(-1), d.run(0.05)[0])); d.run(0.1); const c = M.maxStep(d.run(0.2)[0]); worst = Math.max(worst, b / Math.max(a, c)) } assert.ok(worst < 1.5, `${k}: ${worst}`) }
   // The saws' own edges hide a jump of the registers, so their gain is looked at by itself.
   const g = voiceOf({ stops: 0 }, 48000, swap('out2 = nodc(sum - side) * gain;', 'out2 = high;')).on(48); g.run(0.3); const from = g.run(0.01)[1].at(-1); g.set('stops', 100); const move = g.run(0.5)[1]; near(from, 0, 1e-6); near(move.at(-1), 1, 1e-3); assert.ok(M.maxStep(move) < 0.01 && move[0] < 0.01, `register jump ${move[0]}`)
-  const d = voiceOf(base).on(48); d.run(0.503); const a = M.maxStep(d.run(0.2)[0]), b = M.maxStep(d.on(55).run(0.2)[0]); assert.ok(b < 2 * a, `steal ${b / a}`)
+  const d = voiceOf(base).on(48); d.run(0.503); const was = d.run(0.2)[0], a = M.maxStep(was), b = M.seam(was, d.on(55).run(0.2)[0]); assert.ok(b < 2 * a, `steal ${b / a}`)
 })
 test('every extreme stays finite and bounded', () => {
-  const r = M.extremes(p => { const d = compile(code, { params: p }), go = d.process; let n = 0; d.process = (x, m) => { if (!(n++ % 3)) d.set('strike', n + 1); return go(x, m) }; return d }, { limit: 2.5, seconds: 0.2 }); assert.deepEqual(r.fail, []); console.log(`# worst peak over ${r.cases} extremes ${r.worst.toFixed(2)}`)
+  const r = M.extremes(p => { const d = compiled(code, { params: p }), go = d.process; let n = 0; d.process = (x, m) => { if (!(n++ % 3)) d.set('strike', n + 1); return go(x, m) }; return d }, { limit: 2.5, seconds: 0.2 }); assert.deepEqual(r.fail, []); console.log(`# worst peak over ${r.cases} extremes ${r.worst.toFixed(2)}`)
 })
 test('the display follows the controls and draws at every extreme', () => {
   const p = new Patch('hearth_m'); assert.match(p.hero.paint(), /Hearth M/); for (const [k, v] of [['stops', 100], ['depth', 10], ['speed', 2]]) { const b = p.hero.paint(); p.set(k, v); assert.notEqual(p.hero.paint(), b, k) }

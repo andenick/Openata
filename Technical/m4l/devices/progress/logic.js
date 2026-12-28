@@ -1,4 +1,5 @@
 // Chord phrases from functional harmony. The code and all weights are our own; the ideas come from:
+// @use stack
 // - Functions and phrase order (tonic, predominant, dominant, recursive prolongation): M. Rohrmeier, "Towards a generative
 //   syntax of tonal harmony", Journal of Mathematics and Music 5(1), 2011.
 // - Which root movements are strong, applied dominants, borrowed chords, roman numerals: S. Kostka and D. Payne, "Tonal Harmony".
@@ -218,17 +219,5 @@ function run(notes, ctx, P) {
     }
   }
   show("path", view);
-  return noOverlap(out);
-}
-// The bass and an upper voice may meet on one pitch; it must sound only once.
-function noOverlap(list) {
-  var last = {}, out = [];
-  list.sort(function (a, b) { return a.start_time - b.start_time || b.duration - a.duration; });
-  for (var i = 0; i < list.length; i++) {
-    var n = list[i], p = last[n.pitch];
-    if (p && n.start_time - p.start_time < 1e-6) continue;
-    if (p) p.duration = Math.min(p.duration, n.start_time - p.start_time);
-    last[n.pitch] = n; out.push(n);
-  }
-  return out;
+  return noOverlap(out, "duration");    // The bass and an upper voice may meet on one pitch; it must sound only once.
 }

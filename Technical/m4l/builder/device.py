@@ -85,6 +85,8 @@ class Device:
     macros: list                              # exactly 8 parameter ids (fewer if there are fewer): Push bank 1
     banks: list = field(default_factory=list)  # further [(name, [ids])]; made from the groups when empty
     dsp: str = ""                             # GenExpr file. For an instrument this is one voice.
+    shared: str = ""                          # instruments: GenExpr file that runs once for all voices. Its out1, out2 ... are in1, in2 ... of every voice. A silent
+                                              # voice stands still, so whatever must move alike in all voices (a chorus, a common drift) belongs here
     script: str = ""                          # JavaScript file: run() for tools, onNote() for MIDI effects
     hero: str = ""                            # v8ui file: draw(w, h)
     hero_size: int = 168                      # width in an effect, height in a tool
@@ -134,6 +136,8 @@ class Device:
             bad.append("macros must name 8 parameters (or all of them if there are fewer)")
         if self.meters and (self.type != "audio_effect" or not self.hero or min(self.meters.values()) < 3):
             bad.append("meters need an audio effect with a hero, and gen~ outlets from 3 up")
+        if self.shared and self.type != "instrument":
+            bad.append("shared needs an instrument")
         if (self.tempo or self.beat) and not self.dsp or self.beat and self.type != "audio_effect":
             bad.append("tempo needs a dsp file; beat needs an audio effect")
         if (self.writes or self.stores) and not self.raw or self.raw and self.type != "midi_effect" or set(self.writes) - set(self.by_id):
@@ -163,26 +167,31 @@ class Device:
         return out
 
     # ------------------------------------------------------------------ sources
-    def genexpr(self):
+    def genexpr(self, file=None):
         """The full GenExpr: used library functions, the device's functions, generated Params, the rest."""
-        src = self.read(self.dsp)
+        file = file or self.dsp
+        src = self.read(file)
         bare = re.sub(r"//[^\n]*|/\*.*?\*/", "", src, flags=re.S)
         lib = dict((m[1], m[0]) for m in re.finditer(r"^(\w+)\([^)]*\) \{\n.*?^\}\n", (HERE / "lib.genexpr").read_text(), re.S | re.M))
         used = [lib[n] for n in lib if re.search(rf"\b{n}\s*\(", bare) and not re.search(rf"^{n}\s*\([^)]*\)\s*\{{", bare, re.M)]
-        params = [f"Param {p.id}({p.default!r}, min={p.lo!r}, max={p.hi!r});" for p in self.params if self.in_dsp(p.id)]
-        params += [f"Param {n}({d}, min={lo}, max={hi:.0f});" for n, (d, lo, hi) in IMPLICIT.items() if self.implicit(n)]
-        head = f"// {self.name}, Common Tone. MIT OR Apache-2.0. Source: Technical/m4l/devices/{self.slug}/{self.dsp}\n"
+        params = [f"Param {p.id}({p.default!r}, min={p.lo!r}, max={p.hi!r});" for p in self.params if self.in_dsp(p.id, file)]
+        params += [f"Param {n}({d}, min={lo}, max={hi:.0f});" for n, (d, lo, hi) in IMPLICIT.items() if self.implicit(n, file)]
+        head = f"// {self.name}, Common Tone. MIT OR Apache-2.0. Source: Technical/m4l/devices/{self.slug}/{file}\n"
         block = "\n".join(params) + "\n"
         if "// @params" not in src and re.search(r"^\w+\s*\([^)]*\)\s*\{", bare, re.M):
-            raise ValueError(f"{self.name}: {self.dsp} defines functions, so mark where Params go with a line '// @params'")
+            raise ValueError(f"{self.name}: {file} defines functions, so mark where Params go with a line '// @params'")
         body = src.replace("// @params\n", block, 1) if "// @params" in src else block + src
         return head + "".join(used) + body
 
-    def in_dsp(self, name):
-        return bool(self.dsp) and bool(re.search(rf"\b{name}\b", re.sub(r"//[^\n]*|/\*.*?\*/", "", self.read(self.dsp), flags=re.S)))
+    def beside(self):
+        """More files for the output folder that belong to the device but do not go into it: {path: bytes}."""
+        return {}
 
-    def implicit(self, n):
-        return self.in_dsp(n) and (self.tempo if n == "tempo" else self.type == "instrument")
+    def in_dsp(self, name, file=None):
+        return any(re.search(rf"\b{name}\b", re.sub(r"//[^\n]*|/\*.*?\*/", "", self.read(f), flags=re.S)) for f in ([file] if file else filter(None, (self.dsp, self.shared))))
+
+    def implicit(self, n, file=None):
+        return self.in_dsp(n, file) and (self.tempo if n == "tempo" else self.type == "instrument" and file != self.shared)
 
     def javascript(self, kind):
         """kind: script, hero, pager. Returns the complete source of one JavaScript object."""
@@ -201,7 +210,23 @@ class Device:
             return head + (HERE / "hero_prelude.js").read_text() + self.read(self.hero)
         if self.tool:
             head += f"var GENERATOR = {'true' if self.type == 'midi_generator' else 'false'};\n"
-        return head + (HERE / ("tool_prelude.js" if self.tool else "raw_prelude.js" if self.raw else "midi_prelude.js")).read_text() + self.read(self.script)
+        prelude, source = (HERE / ("tool_prelude.js" if self.tool else "raw_prelude.js" if self.raw else "midi_prelude.js")).read_text(), self.script_source()
+        names = re.findall(r"^function (\w+)", prelude + source, re.M) + [n for m in re.finditer(r"^var ([^\n]*)", prelude + source, re.M) for n in re.findall(r"(?:^|, )(\w+)(?= =|,|;)", re.sub(r"\([^()]*\)|\[[^\]]*\]|\{[^}]*\}|\"[^\"]*\"", "", m[1]))]
+        if twice := sorted({n for n in names if names.count(n) > 1}):
+            raise ValueError(f"{self.name}: {', '.join(twice)} defined twice; the prelude and the parts of parts.js share one scope with {self.script}")
+        return head + prelude + source
+
+    def script_source(self):
+        """The device script, after the shared pieces of parts.js that it names in a line "// @use ..."."""
+        src, parts = self.read(self.script), {}
+        for m in re.finditer(r"^// ==== (\w+)(?:: ([\w ]+))?\n(.*?)(?=^// ==== |\Z)", (HERE / "parts.js").read_text(), re.S | re.M):
+            parts[m[1]] = ((m[2] or "").split(), m[3].strip() + "\n")
+        wanted = [w for m in re.finditer(r"^// @use ([\w ]+)$", src, re.M) for w in m[1].split()]
+        for w in wanted:                                   # grows while it runs
+            if w not in parts:
+                raise ValueError(f"{self.name}: builder/parts.js has no part '{w}', only {', '.join(parts)}")
+            wanted += [n for n in parts[w][0] if n not in wanted]
+        return "".join(text for name, (_, text) in parts.items() if name in wanted) + re.sub(r"^// @use .*\n", "", src, flags=re.M)
 
     # ------------------------------------------------------------------ outputs
     def build(self):
@@ -257,7 +282,7 @@ class Patch:
         name = self.freeze(kind, ".js", code)
         return self.add(f"js {name}", x, y, 1, outs, saved_object_attributes={"filename": name, **word}, varname=kind, **stored)
 
-    def gen(self, x, y, code, title):
+    def gen(self, x, y, code, title, name="dsp"):
         bare = re.sub(r"//[^\n]*", "", code)
         nin, nout = (max([int(n) for n in re.findall(rf"\b{k}(\d+)\b", bare)] or [1]) for k in ("in", "out"))
         boxes, lines = [], []
@@ -272,7 +297,7 @@ class Patch:
             b(f"out-{i + 1}", 20 + 120 * i, 560, 38, 22, 1, 0, maxclass="newobj", text=f"out {i + 1}")
             lines.append({"patchline": {"source": ["code", i], "destination": [f"out-{i + 1}", 0]}})
         sub = {"fileversion": 1, "appversion": APP, "classnamespace": "dsp.gen", "rect": [80, 100, 820, 640], "boxes": boxes, "lines": lines}
-        return self.add(f"gen~ @title {title}", x, y, nin, nout, ["signal"] * nout, patcher=sub, varname="dsp")
+        return self.add(f"gen~ @title {title}", x, y, nin, nout, ["signal"] * nout, patcher=sub, varname=name)
 
     # ------------------------------------------------------------------ signal and message wiring
     def wire(self):
@@ -313,10 +338,9 @@ class Patch:
     def raw_midi(self):
         """Every byte goes to the script. It answers through two pipes, for messages of three and of two bytes.
         A pipe fires its outlets right to left at one instant, so a message stays whole."""
-        d, out = self.d, self.add("midiout", 20, 720, 1, 0)
-        pre = self.add("prepend midi", 20, 475)
+        out, pre = self.add("midiout", 20, 720, 1, 0), self.add("prepend midi", 20, 475)
         self.line(self.add("midiin", 20, 400, 1, 1, ["int"]), 0, pre)
-        self.logic = self.script("script", 20, 510, 4)
+        self.logic = self.script("script", 20, 510, 5)
         self.chain(pre, self.logic)
         self.line(self.device, 0, self.logic)
         for port, size in ((0, 3), (1, 2)):
@@ -324,8 +348,19 @@ class Patch:
             self.line(self.logic, port, pipe)
             for i in range(size):
                 self.line(pipe, i, out)
+        self.line(self.logic, 4, out)                       # past the pipes, for what must leave at once when the device goes
+        self.chain(self.leaving(), self.power, self.logic)
         if self.hero:
             self.line(self.logic, 2, self.hero)
+
+    def leaving(self):
+        """A trigger that gives 0 when the device is switched off (live.thisdevice's middle outlet, as documented) or freed, and 1 when it is on again.
+        self.power turns it into the message "power" for the script."""
+        both, off = self.add("t i i", 240, 460, 1, 2, ["int", "int"]), self.add("0", 340, 430, 2, 1, maxclass="message")
+        self.power = self.add("prepend power", 300, 490)
+        self.line(self.device, 1, both)
+        self.chain(self.add("freebang", 340, 400, 1, 1, ["bang"]), off, both)
+        return both
 
     def midi_effect(self):
         if self.d.raw:
@@ -337,9 +372,18 @@ class Patch:
         for i in range(1, 7):
             self.line(parse, i, fmt, i)
         self.logic = self.script("script", 20, 510, 2)
-        pre, pipe, pack = self.add("prepend note", 20, 475), self.add("pipe 0 0 0.", 20, 640, 3, 2), self.add("pack 0 0", 140, 640, 2, 1)
-        self.chain(parse, pre, self.logic, pipe, pack, fmt)
-        self.line(pipe, 1, pack, 1)
+        pre, pipe, flush, pack = self.add("prepend note", 20, 475), self.add("pipe 0 0 0.", 20, 585, 3, 2), self.add("flush", 20, 615, 2, 2, ["int", "int"]), self.add("pack 0 0", 20, 645, 2, 1)
+        self.chain(parse, pre, self.logic, pipe, flush, pack, fmt)
+        self.line(pipe, 1, flush, 1)
+        self.line(flush, 1, pack, 1)
+        # Off or deleted: first the script falls silent, then what waits in the pipe is dropped, then flush ends what still sounds.
+        off, split, clear = self.add("sel 0", 240, 540, 2, 2, ["bang", ""]), self.add("t b b", 240, 565, 1, 2, ["bang", "bang"]), self.add("clear", 140, 560, 2, 1, maxclass="message")
+        first = self.leaving()
+        self.line(first, 1, self.power)
+        self.chain(first, off, split, flush)
+        self.line(split, 1, clear)
+        self.line(clear, 0, pipe)
+        self.chain(self.power, self.logic)
         if self.hero:
             self.line(self.logic, 1, self.hero)
         self.ticks()
@@ -352,12 +396,24 @@ class Patch:
             self.line(metro, 0, clock)
             self.line(clock, 7, beats)
             self.chain(beats, tick, self.logic)
+            word = self.add("prepend playing", 640, 340)
+            self.observe("is_playing", word, 640)
+            self.line(word, 0, self.logic)
 
     def instrument(self):
         d, parse = self.d, self.midi_in()
         voice = self.freeze("voice", ".maxpat", json.dumps(self.voice(), indent="\t", ensure_ascii=False), b"JSON")
         note = self.add("prepend midinote", 20, 475)
-        self.dsp = self.add(f"poly~ {voice} {d.voices} @steal 1", 20, 540, 1, 2, ["signal"] * 2)
+        common = self.gen(420, 475, d.genexpr(d.shared), f"{d.slug}-shared", "shared") if d.shared else None
+        lines = next(b["box"]["numoutlets"] for b in self.boxes if b["box"]["id"] == common) if common else 0
+        self.dsp = self.add(f"poly~ {voice} {d.voices} @steal 1", 20, 540, 1 + lines, 2, ["signal"] * 2)
+        self.shared = common
+        for i in range(lines):                             # inlet 1 is for messages alone
+            self.line(common, i, self.dsp, 1 + i)
+        # Keys that are let go while the device is off are never heard of, so switching it off lets go of all of them.
+        off, up = self.add("sel 0", 300, 440, 2, 2, ["bang", ""]), self.add("target 0, param velocity 0", 300, 475, 2, 1, maxclass="message")
+        self.line(self.device, 1, off)
+        self.chain(off, up, self.dsp)
         out = self.add("plugout~", 20, 640, 2, 2, ["signal"] * 2)
         self.chain(parse, note, self.dsp)
         self.line(self.dsp, 0, out, 0)
@@ -369,40 +425,81 @@ class Patch:
 
     def param_in(self, name, x, y):
         """A box that turns a number into a gen~ Param message. For an instrument it addresses every voice, each time, so load order cannot matter."""
-        box = self.add(f"target 0, param {name} $1", x, y, 2, 1, maxclass="message") if self.d.type == "instrument" else self.add(f"prepend {name}", x, y)
+        d = self.d
+        if d.shared and d.in_dsp(name, d.shared):
+            box = self.add(f"prepend {name}", x, y)
+            self.line(box, 0, self.shared)
+            if not d.in_dsp(name, d.dsp):
+                return box
+            both = self.add("t f f", x, y - 22, 1, 2, ["float", "float"])
+            self.line(both, 0, box)
+            self.line(both, 1, self.voices_param(name, x + 60, y))
+            return both
+        if d.type == "instrument":
+            return self.voices_param(name, x, y)
+        box = self.add(f"prepend {name}", x, y)
+        self.line(box, 0, self.dsp)
+        return box
+
+    def voices_param(self, name, x, y):
+        box = self.add(f"target 0, param {name} $1", x, y, 2, 1, maxclass="message")
         self.line(box, 0, self.dsp)
         return box
 
     def voice(self):
-        """The poly~ voice. in 1 gets a pitch/velocity list from midinote, or \"param <name> <value>\"."""
+        """The poly~ voice. in 1 gets a pitch/velocity list from midinote, or \"param <name> <value>\".
+        A silent voice costs nothing: "mute 1" to thispoly~ stops its signal processing (a plain 0 only marks it as free; Max reference, thispoly~).
+        It is woken by a note, and for 0.6 s by a control, so that the smoothing of that control is over before the next note."""
         outer, d = (self.boxes, self.lines), self.d
         self.boxes, self.lines = [], []
         note = self.add("route param", 20, 40, 2, 2)
         self.line(self.add("in 1", 20, 10, 0, 1), 0, note)
+        turned = self.add("t b l", 20, 270, 1, 2, ["bang", ""])
         split, dsp = self.add("unpack 0 0", 20, 60, 1, 2, ["int", "int"]), self.gen(20, 300, d.genexpr(), d.slug)
         self.line(note, 1, split)
-        self.line(note, 0, dsp)
+        self.line(note, 0, turned)
+        self.line(turned, 1, dsp)
+        for i in range(max([int(n) for n in re.findall(r"\bin(\d+)\b", re.sub(r"//[^\n]*", "", d.read(d.dsp)))] or [0])):
+            self.line(self.add(f"in~ {i + 2}", 100 + 80 * i, 10, 1, 1, ["signal"]), 0, dsp, i)
         for port, name in ((1, "velocity"), (0, "pitch")):
             pre = self.add(f"prepend {name}", 20 + 130 * port, 180)
             self.line(split, port, pre)
             self.line(pre, 0, dsp)
-        # strike counts note-ons, so a stolen or repeated note still triggers; busy frees the voice when out3 falls silent
+        # strike counts note-ons, so a stolen or repeated note still triggers.
         on = self.add("sel 0", 300, 100, 2, 2, ["bang", ""])
         trig = self.add("t b b", 300, 130, 1, 2, ["bang", "bang"])
         self.line(split, 1, on)
         self.line(on, 1, trig)
-        busy, one = self.add("thispoly~", 420, 360, 1, 3, ["int"] * 3), self.add("1", 420, 160, 2, 1, maxclass="message")
-        self.line(trig, 1, one)
-        self.line(one, 0, busy)
+        # Awake and busy at a note. While out3 is above -100 dB, the first delay is started again and again. When it ends the voice is free,
+        # and half a second later, when filters and delays behind out3 have run empty too, it stops.
+        state, start = self.add("thispoly~", 420, 560, 1, 3, ["int"] * 3), self.add("mute 0, 1", 500, 160, 2, 1, maxclass="message")
+        alive, keep, stay = self.add("t b b", 420, 390, 1, 2, ["bang", "bang"]), self.add("delay 100", 420, 450, 2, 1, ["bang"]), self.add("stop", 560, 420, 2, 1, maxclass="message")
+        over, free, rest, stop = self.add("t b b", 420, 480, 1, 2, ["bang", "bang"]), self.add("0", 500, 510, 2, 1, maxclass="message"), self.add("delay 500", 420, 510, 2, 1, ["bang"]), self.add("mute 1", 420, 535, 2, 1, maxclass="message")
+        noted, woken = self.add("t b b", 420, 130, 1, 2, ["bang", "bang"]), self.add("t b b", 20, 500, 1, 2, ["bang", "bang"])
+        awake = self.add("mute 0", 120, 530, 2, 1, maxclass="message")
+        self.line(trig, 1, noted)
+        self.line(noted, 1, start)
+        self.line(noted, 0, alive)
+        self.line(start, 0, state)
+        self.line(alive, 1, stay)
+        self.line(stay, 0, rest)
+        self.chain(alive, keep, over, rest, stop, state)
+        self.line(over, 1, free)
+        self.line(free, 0, state)
+        self.chain(turned, woken, rest)
+        self.line(woken, 1, awake)
+        self.line(awake, 0, state)
         if d.in_dsp("strike"):
             count, pre = self.add("counter 1 100000000", 300, 160, 5, 4, ["int", "", "", "int"]), self.add("prepend strike", 300, 200)
             self.line(trig, 0, count)
             self.chain(count, pre, dsp)
         for i in (1, 2):
             self.line(dsp, i - 1, self.add(f"out~ {i}", 20 + 80 * i, 420, 1, 0))
-        snap, level, change = self.add("snapshot~ 20", 300, 330, 2, 1, ["float"]), self.add("> 0.00001", 300, 360, 2, 1, ["int"]), self.add("change", 300, 390, 1, 3, ["", "int", "int"])
+        snap, level, heard = self.add("snapshot~ 20", 300, 330, 2, 1, ["float"]), self.add("> 0.00001", 300, 360, 2, 1, ["int"]), self.add("sel 1", 300, 390, 2, 2, ["bang", ""])
         self.line(dsp, 2, snap)
-        self.chain(snap, level, change, busy)
+        self.chain(snap, level, heard, alive)
+        # A held note that had died away can come back, for example when Sustain is turned up. Then the voice is busy again.
+        self.chain(heard, self.add("1", 340, 420, 2, 1, maxclass="message"), state)
         doc = {"patcher": {"fileversion": 1, "appversion": APP, "classnamespace": "box", "rect": [80, 80, 700, 500], "boxes": self.boxes, "lines": self.lines}}
         self.boxes, self.lines = outer
         return doc
@@ -421,13 +518,17 @@ class Patch:
         self.again = self.add("qlim 20", 240, 440, 2, 1)
         self.line(self.again, 0, self.source)
 
-    def tempo(self):
-        """Live's tempo as Param tempo. The same chain appears in Ableton's own devices."""
-        path, lp = self.add("path live_set", 420, 40, 2, 1, maxclass="message"), self.add("live.path", 420, 70, 1, 3)
-        t, prop = self.add("t b l", 420, 100, 1, 2, ["bang", ""]), self.add("property tempo", 420, 130, 2, 1, maxclass="message")
-        obs = self.add("live.observer", 420, 160, 2, 2, saved_object_attributes={"_persistence": 0})
-        self.chain(self.device, path, lp, t, prop, obs, self.param_in("tempo", 420, 190))
+    def observe(self, name, target, x):
+        """Sends a property of the Set to a box, now and whenever it changes. The same chain appears in Ableton's own devices."""
+        path, lp = self.add("path live_set", x, 40, 2, 1, maxclass="message"), self.add("live.path", x, 70, 1, 3)
+        t, prop = self.add("t b l", x, 100, 1, 2, ["bang", ""]), self.add(f"property {name}", x, 130, 2, 1, maxclass="message")
+        obs = self.add("live.observer", x, 160, 2, 2, saved_object_attributes={"_persistence": 0})
+        self.chain(self.device, path, lp, t, prop, obs, target)
         self.line(t, 1, obs, 1)
+
+    def tempo(self):
+        """Live's tempo as Param tempo."""
+        self.observe("tempo", self.param_in("tempo", 420, 190), 420)
 
     # ------------------------------------------------------------------ controls
     def present(self):
@@ -477,7 +578,7 @@ class Patch:
             if self.hero:
                 self.line(pre, 0, self.hero)
         if d.script:                                       # the author's rule for unused controls, checked on the source text
-            src = d.read(d.script)
+            src = d.script_source()
             for p in d.params:
                 if not d.in_dsp(p.id) and not re.search(rf"\b{p.id}\b", src) and not re.search(rf"P\[.*{re.escape(re.sub(r'_?[a-z0-9]$', '', p.id))}", src):
                     raise ValueError(f"{d.name}: parameter {p.id} is not used by {d.script}")
@@ -490,6 +591,8 @@ class Patch:
             v |= {"parameter_type": 2, "parameter_enum": list(p.items), "parameter_mmax": len(p.items) - 1, "parameter_modmode": 0}
         else:
             style = UNITS.get(p.unit, (9 if p.unit else 1 if p.kind == "float" else 0,))[0]
+            plain = p.unit == "st" and p.lo >= 0           # Live's own semitone style writes a plus sign, which is wrong for a distance
+            style = 9 if plain else style
             v |= {"parameter_type": int(p.kind == "int"), "parameter_unitstyle": style, "parameter_mmin": float(p.lo), "parameter_mmax": float(p.hi), "parameter_modmode": 4 if p.kind == "int" else 3}
             if style == 9:
                 v["parameter_units"] = p.unit

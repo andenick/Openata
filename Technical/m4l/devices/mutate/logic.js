@@ -1,4 +1,5 @@
 // Variation as a walk: notes are ranked once per Seed, and Distance says how many steps of the walk are taken. Every step sees
+// @use lift
 // the result of the steps before it, so a larger Distance always contains the smaller one.
 // Ranking: weighted sampling without replacement with exponential keys, Efraimidis and Spirakis, "Weighted random sampling
 // with a reservoir", Information Processing Letters 97 (2006). Keeping the contour while changing the intervals follows
@@ -159,15 +160,6 @@ function drop(e, env) {
   p.next = x; if (x) x.prev = p;
   e.gone = true; env.left--;
   return true;
-}
-// Ends each note before the same pitch starts again.
-function lift(notes) {
-  var next = {}, late = notes.slice().sort(function (a, b) { return b.start_time - a.start_time; });
-  for (var i = 0; i < late.length; i++) {
-    var n = late[i], s = next[n.pitch];
-    if (s !== undefined && n.start_time + n.duration > s) n.duration = Math.max(1 / 256, s - n.start_time);
-    next[n.pitch] = n.start_time;
-  }
 }
 // For the display: start, length, pitch and state (0 kept, 1 anchor, 2 moved or new, 3 what was there before). At most 120 notes.
 function draw_(before, all, from, span, done, free) {

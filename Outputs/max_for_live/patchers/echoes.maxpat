@@ -219,7 +219,7 @@
 						420,
 						120
 					],
-					"code": "// Ripple, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.\nvar P = {\"time\": 7, \"free\": 300, \"repeats\": 5, \"bounce\": 0, \"step\": 2, \"unit\": 0, \"turn\": 3, \"feedback\": 80, \"accent\": 0, \"chance\": 100, \"seed\": 1, \"length\": 0, \"dry\": 1};\nfunction param(id, value) { P[id] = value; if (typeof changed === \"function\") changed(id, value); }\n// MIDI effect prelude. The device defines onNote(pitch, velocity) and, if it has a clock, tick(beats).\ninlets = 1; outlets = 2;\nvar sounding = {};\nfunction note(pitch, velocity) { onNote(pitch, velocity); }\nnote.immediate = 1;               // run in the MIDI thread where Max allows it; otherwise timing jitters\nfunction send(pitch, velocity, delayMs) { outlet(0, [Math.round(pitch), Math.round(velocity), delayMs || 0]); }\nfunction show(name, list) { outlet(1, [\"show\", name].concat(list)); }\n// Plays `pitches` for one held input note and releases exactly those, even if a control moved in between.\nfunction follow(input, velocity, pitches) {\n  var old = sounding[input], i;\n  if (old) { for (i = 0; i < old.length; i++) send(old[i], 0); delete sounding[input]; }\n  if (velocity > 0) { for (i = 0; i < pitches.length; i++) send(pitches[i], velocity); sounding[input] = pitches; }\n}\n// Echoes of notes. Spacing with Bounce is a geometric series, as the times between impacts of a ball that keeps the same share of\n// its speed at every bounce (any mechanics textbook, coefficient of restitution).\n// Random numbers: a hash of note and echo, from Park and Miller's multiplier (1988) and Marsaglia's xorshift (2003).\nvar BEATS = [0, 0.125, 1 / 6, 0.25, 1 / 3, 0.5, 2 / 3, 0.75, 1, 1.5, 2], SHARE = [0, 0.25, 0.5, 1], LONGEST = 20000, CLOSEST = 12, SAME = 6;\nvar held = {}, count = 0, burst = 0, last = 60, lastAt = 0, running = false, heard = null, songRoot = 0, songScale = [0, 2, 4, 5, 7, 9, 11];\n\nfunction mod(a, b) { return ((a % b) + b) % b; }\nfunction limit(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }\nfunction dice(kind, slot, take) {\n  var x = 1 + P.seed * 8 + kind, more = [slot, take, 0], i;\n  for (i = 0; i < 3; i++) {\n    x = (x * 48271 + (more[i] & 0xffffff) * 16807 + 11) % 2147483647;\n    x = (x ^ (x << 13)) >>> 0; x = (x ^ (x >>> 17)) >>> 0; x = (x ^ (x << 5)) >>> 0;\n  }\n  return x / 4294967296;\n}\n\n// ---- the trail of one note: a list of [delay in ms, pitch, velocity, time to the next echo], without side effects\nfunction trail(pitch, velocity, number) {\n  var list = [], gap = P.time ? ms(BEATS[P.time]) : P.free, ratio = Math.pow(1 / 0.6, P.bounce / 100), at = 0, k, p, v = velocity, walk;\n  for (k = 1; k <= P.repeats; k++) {\n    at += gap; gap *= ratio; v *= P.feedback / 100;\n    if (at > LONGEST || gap / ratio < CLOSEST || v < 0.5) break;\n    walk = P.turn - Math.abs(mod(k, 2 * P.turn) - P.turn);\n    p = P.unit ? pitch + walk * P.step : climb(pitch, walk * P.step);\n    if (p < 0 || p > 127 || dice(0, number, k) >= P.chance / 100) continue;\n    list.push([at, p, limit(Math.round(P.accent && k % P.accent === 0 ? velocity : v), 1, 127), gap]);\n  }\n  return list;\n}\n// Moves by notes of Live's scale. A note outside the scale sets out from the scale note below it.\nfunction climb(pitch, steps) {\n  if (!steps) return pitch;\n  var set = songScale, n = set.length, from = mod(pitch - songRoot, 12), i = n - 1, base = pitch - from;\n  while (i > 0 && set[i] > from) i--;\n  if (set[i] > from) { i = n - 1; base -= 12; }\n  i += steps;\n  return base + set[mod(i, n)] + 12 * Math.floor(i / n);\n}\n\nfunction onNote(pitch, velocity) {\n  var old = held[pitch], i, list, x, mine = [];\n  // Echoes that last as played end after the same delay with which they began, so moving Time under a held key is safe. They end\n  // 1 ms early, so that a repeated note never leaves an end and a start on one instant for Max to order.\n  if (old) { for (i = 0; i < old.length; i++) finish(old[i][0], old[i][1] ? old[i][1] - 1 : 0); delete held[pitch]; }\n  if (!velocity) return;\n  if (now() - lastAt > 60) burst = 0;\n  burst++; list = trail(pitch, velocity, count++); last = pitch; lastAt = now();\n  if (P.dry) mine.push([begin(pitch, velocity, 0), 0]);\n  for (i = 0; i < list.length; i++) {\n    if (taken(list[i][1], lastAt + list[i][0])) continue;       // another echo of this pitch falls on the same moment\n    x = begin(list[i][1], list[i][2], list[i][0]);\n    if (P.length) finish(x, list[i][0] + list[i][3] * SHARE[P.length] - 1); else mine.push([x, list[i][0]]);\n  }\n  held[pitch] = mine;\n  picture(list);\n}\nfunction taken(pitch, at) { for (var l = plan[pitch] || [], i = 0; i < l.length; i++) if (Math.abs(l[i].at - at) < SAME) return true; return false; }\n\n// ---- clock: tells when Live starts, and the tempo if Live's own report is missing\ntick.immediate = 1;\nfunction tick(beats) {\n  var t = now(), b;\n  if (!known && heard && typeof max.time === \"number\") { b = (beats - heard[0]) * 60000 / (t - heard[1]); if (b >= 20 && b <= 999) bpm = b; }\n  if (!running) count = t - lastAt > 60 ? 0 : burst;            // notes that came with Play itself have been counted already\n  running = true; heard = [beats, t];\n  dog.cancel(); dog.schedule(Math.max(400, 3 * ms(0.5)));\n}\nfunction stopped() { running = false; heard = null; count = 0; }\n\n// ---- the display: the trail of the last note\nfunction picture(list) { var flat = [last], i; for (i = 0; i < list.length; i++) flat.push(list[i][0], list[i][1] - last, list[i][2] / 127); show(\"trail\", flat); }\nfunction changed() { picture(trail(last, 100, count)); }\n\n// ---- voices, the same in Condition and Ripple\n// Everything goes to Max's scheduler at once with its delay, so timing does not depend on this script being quick. Every planned\n// start is remembered: before each start on a pitch that may still sound goes an end, and an end is left out if a newer start\n// has taken over by then. So starts and ends of one pitch always alternate, whatever overlaps.\nvar plan = {};\nfunction begin(pitch, velocity, delay) {\n  var from = now(), t = from + delay, list = plan[pitch] || [], keep = [], next = null, prior = 0, x = { pitch: pitch, at: t, end: null, least: 1, cut: false }, i, o;\n  for (i = 0; i < list.length; i++) {\n    o = list[i]; if (o.end !== null && o.end < from) continue;\n    keep.push(o);\n    if (o.at > t) { if (!next || o.at < next.at) next = o; } else { prior = Math.max(prior, o.at - from + 0.01); if (o.end === null || o.end >= t - 1) x.cut = true; }\n  }\n  if (x.cut) send(pitch, 0, Math.min(delay, Math.max(0, delay - 1, prior)));\n  send(pitch, velocity, delay);\n  if (next && (!next.cut || next.at - t <= 1)) { next.cut = true; send(pitch, 0, Math.max(delay, next.at - from - 1)); }\n  keep.push(x); plan[pitch] = keep;\n  return x;\n}\nfunction finish(x, delay) {\n  if (x.end !== null) return;\n  var t = Math.max(now() + delay, x.at + x.least), list = plan[x.pitch], mine = list.indexOf(x), i;\n  x.end = t;\n  for (i = 0; i < list.length; i++) if (list[i].at <= t && (list[i].at > x.at || (list[i].at === x.at && i > mine))) return;\n  send(x.pitch, 0, t - now());\n}\n\n// ---- Live's tempo and scale. The Live API answers only once the device has loaded, so ask until it does.\nvar bpm = 120, known = false, watching = [], tries = 0, dog = new Task(stopped, this), asker = new Task(ask, this);\nasker.schedule(500);\nfunction now() { return typeof max.time === \"number\" ? max.time : Date.now(); }\nfunction ms(beats) { return beats * 60000 / bpm; }\nfunction ask() {\n  if (Number(new LiveAPI(null, \"live_set\").id)) {\n    watch(\"tempo\", function (v) { if (v[0] > 0) { bpm = v[0]; known = true; changed(); } });\n    watch(\"root_note\", function (v) { if (v[0] >= 0) { songRoot = v[0]; changed(); } });\n    watch(\"scale_intervals\", function (v) { if (v.length) { songScale = v; changed(); } });\n  } else if (++tries < 60) asker.schedule(1000);\n}\nfunction watch(name, got) {\n  var api = new LiveAPI(function (a) { if (a[0] === name) got([].slice.call(a, 1)); }, \"live_set\");\n  api.property = name; watching.push(api);\n}\n",
+					"code": "// Ripple, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.\nvar P = {\"time\": 7, \"free\": 300, \"repeats\": 5, \"bounce\": 0, \"step\": 2, \"unit\": 0, \"turn\": 3, \"feedback\": 80, \"accent\": 0, \"chance\": 100, \"seed\": 1, \"length\": 0, \"dry\": 1};\nfunction param(id, value) { P[id] = value; if (typeof changed === \"function\") changed(id, value); }\n// MIDI effect prelude. The device defines onNote(pitch, velocity). It also defines tick(beats) if it has a clock, stopped() if\n// something must end when Live stops, and forget() if it remembers keys or notes: forget() clears that memory and sends nothing.\n// No stuck notes, whatever the script does: a [flush] after the [pipe] knows what really sounds and ends it when the device is\n// switched off or deleted (see midi_effect in device.py).\ninlets = 1; outlets = 2;\nvar awake = true, since = null, rolling = false, follows = {}, shares = {};\nnote.immediate = 1;               // run in the MIDI thread where Max allows it; otherwise timing jitters\nif (typeof tick === \"function\") tick.immediate = 1;\nfunction note(pitch, velocity) {\n  if (!awake) return;\n  // A key that went down while the device was off reached the instrument without us, so its release must get there too.\n  if (since) { if (velocity > 0) since[pitch] = 1; else if (!since[pitch]) { outlet(0, [pitch, 0, 0]); return; } }\n  onNote(pitch, velocity);\n}\nfunction send(pitch, velocity, delayMs) { if (awake) outlet(0, [Math.round(pitch), Math.round(velocity), delayMs || 0]); }\nfunction show(name, list) { outlet(1, [\"show\", name].concat(list)); }\n// 0 when the device is switched off or about to be deleted, 1 when it is on again. Releases do not reach a device that is off.\nfunction power(on) {\n  on = !!on;\n  if (on === awake) return;\n  awake = on; follows = {}; shares = {};\n  if (on) since = {};\n  if (typeof forget === \"function\") forget();\n}\n// Live's transport. The clock's own watchdog would notice too, but later.\nfunction playing(on) { var was = rolling; rolling = !!on; if (was && !rolling && typeof stopped === \"function\") stopped(); }\nfunction now() { var t = max.time; return typeof t === \"number\" && t === t ? t : new Date().getTime(); }     // ms, on the clock that [pipe] and Task use\nfunction limit(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }\nfunction mod(a, b) { return ((a % b) + b) % b; }\n// Plays `pitches` for one held input note and releases exactly those, even if a control moved in between. A pitch that several\n// keys share sounds until the last of them is up, and is struck again by each.\nfunction follow(input, velocity, pitches) {\n  var old = follows[input] || [], list = [], i, p;\n  delete follows[input];\n  for (i = 0; i < old.length; i++) if (!--shares[old[i]]) { delete shares[old[i]]; send(old[i], 0); }\n  if (!(velocity > 0)) return;\n  for (i = 0; i < pitches.length; i++) {\n    p = Math.round(pitches[i]); if (p < 0 || p > 127 || list.indexOf(p) >= 0) continue;\n    if (shares[p]) send(p, 0);\n    shares[p] = (shares[p] || 0) + 1; list.push(p); send(p, velocity);\n  }\n  follows[input] = list;\n}\n// 0 to 1, the same every time for the same three whole numbers. P.seed chooses the row. Park and Miller's multiplier (1988) and\n// Marsaglia's xorshift (2003).\nfunction dice(kind, slot, take) {\n  var x = 1 + P.seed * 8 + kind, more = [slot, take, 0], i;\n  for (i = 0; i < 3; i++) {\n    x = (x * 48271 + (more[i] & 0xffffff) * 16807 + 11) % 2147483647;\n    x = (x ^ (x << 13)) >>> 0; x = (x ^ (x >>> 17)) >>> 0; x = (x ^ (x << 5)) >>> 0;\n  }\n  return x / 4294967296;\n}\n// Live's tempo, and its scale if the device has a variable songScale. The Live API answers only once the device has loaded, so ask\n// until it does. A device that must act on a change defines songMoved(name).\nvar bpm = 120, known = false, watching = [], tries = 0, asker = new Task(ask, this);\nasker.schedule(500);\nfunction ms(beats) { return beats * 60000 / bpm; }\nfunction ask() {\n  if (!Number(new LiveAPI(null, \"live_set\").id)) { if (++tries < 60) asker.schedule(1000); return; }\n  watch(\"tempo\", function (v) { if (v[0] > 0) { bpm = v[0]; known = true; return true; } });\n  if (typeof songScale === \"undefined\") return;\n  watch(\"root_note\", function (v) { if (v[0] >= 0) { songRoot = v[0]; return true; } });\n  watch(\"scale_intervals\", function (v) { if (v.length) { songScale = v; return true; } });\n}\nfunction watch(name, got) {\n  var api = new LiveAPI(function (a) { if (a[0] === name && got([].slice.call(a, 1)) && typeof songMoved === \"function\") songMoved(name); }, \"live_set\");\n  api.property = name; watching.push(api);\n}\n// Voices that are planned ahead and may overlap.\n// Everything goes to Max's scheduler at once with its delay, so timing does not depend on this script being quick. Every planned\n// start is remembered: before each start on a pitch that may still sound goes an end, and an end is left out if a newer start\n// has taken over by then. So starts and ends of one pitch always alternate, whatever overlaps.\nvar plan = {};\nfunction begin(pitch, velocity, delay) {\n  var from = now(), t = from + delay, list = plan[pitch] || [], keep = [], next = null, prior = 0, x = { pitch: pitch, at: t, end: null, least: 1, cut: false }, i, o;\n  for (i = 0; i < list.length; i++) {\n    o = list[i]; if (o.end !== null && o.end < from) continue;\n    keep.push(o);\n    if (o.at > t) { if (!next || o.at < next.at) next = o; } else { prior = Math.max(prior, o.at - from + 0.01); if (o.end === null || o.end >= t - 1) x.cut = true; }\n  }\n  if (x.cut) send(pitch, 0, Math.min(delay, Math.max(0, delay - 1, prior)));\n  send(pitch, velocity, delay);\n  if (next && (!next.cut || next.at - t <= 1)) { next.cut = true; send(pitch, 0, Math.max(delay, next.at - from - 1)); }\n  keep.push(x); plan[pitch] = keep;\n  return x;\n}\nfunction finish(x, delay) {\n  if (x.end !== null) return;\n  var t = Math.max(now() + delay, x.at + x.least), list = plan[x.pitch], mine = list.indexOf(x), i;\n  x.end = t;\n  for (i = 0; i < list.length; i++) if (list[i].at <= t && (list[i].at > x.at || (list[i].at === x.at && i > mine))) return;\n  send(x.pitch, 0, t - now());\n}\n// Echoes of notes. Spacing with Bounce is a geometric series, as the times between impacts of a ball that keeps the same share of\n// its speed at every bounce (any mechanics textbook, coefficient of restitution).\n// Random numbers: a hash of note and echo, from Park and Miller's multiplier (1988) and Marsaglia's xorshift (2003).\nvar BEATS = [0, 0.125, 1 / 6, 0.25, 1 / 3, 0.5, 2 / 3, 0.75, 1, 1.5, 2], SHARE = [0, 0.25, 0.5, 1], LONGEST = 20000, CLOSEST = 12, SAME = 6;\nvar held = {}, count = 0, burst = 0, last = 60, lastAt = 0, running = false, heard = null, songRoot = 0, songScale = [0, 2, 4, 5, 7, 9, 11], dog = new Task(stopped, this);\n\n// ---- the trail of one note: a list of [delay in ms, pitch, velocity, time to the next echo], without side effects\nfunction trail(pitch, velocity, number) {\n  var list = [], gap = P.time ? ms(BEATS[P.time]) : P.free, ratio = Math.pow(1 / 0.6, P.bounce / 100), at = 0, k, p, v = velocity, walk;\n  for (k = 1; k <= P.repeats; k++) {\n    at += gap; gap *= ratio; v *= P.feedback / 100;\n    if (at > LONGEST || gap / ratio < CLOSEST || v < 0.5) break;\n    walk = P.turn - Math.abs(mod(k, 2 * P.turn) - P.turn);\n    p = P.unit ? pitch + walk * P.step : climb(pitch, walk * P.step);\n    if (p < 0 || p > 127 || dice(0, number, k) >= P.chance / 100) continue;\n    list.push([at, p, limit(Math.round(P.accent && k % P.accent === 0 ? velocity : v), 1, 127), gap]);\n  }\n  return list;\n}\n// Moves by notes of Live's scale. A note outside the scale sets out from the scale note below it.\nfunction climb(pitch, steps) {\n  if (!steps) return pitch;\n  var set = songScale, n = set.length, from = mod(pitch - songRoot, 12), i = n - 1, base = pitch - from;\n  while (i > 0 && set[i] > from) i--;\n  if (set[i] > from) { i = n - 1; base -= 12; }\n  i += steps;\n  return base + set[mod(i, n)] + 12 * Math.floor(i / n);\n}\n\nfunction onNote(pitch, velocity) {\n  var old = held[pitch], i, list, x, mine = [];\n  // Echoes that last as played end after the same delay with which they began, so moving Time under a held key is safe. They end\n  // 1 ms early, so that a repeated note never leaves an end and a start on one instant for Max to order.\n  if (old) { for (i = 0; i < old.length; i++) finish(old[i][0], old[i][1] ? old[i][1] - 1 : 0); delete held[pitch]; }\n  if (!velocity) return;\n  if (now() - lastAt > 60) burst = 0;\n  burst++; list = trail(pitch, velocity, count++); last = pitch; lastAt = now();\n  if (P.dry) mine.push([begin(pitch, velocity, 0), 0]);\n  for (i = 0; i < list.length; i++) {\n    if (taken(list[i][1], lastAt + list[i][0])) continue;       // another echo of this pitch falls on the same moment\n    x = begin(list[i][1], list[i][2], list[i][0]);\n    if (P.length) finish(x, list[i][0] + list[i][3] * SHARE[P.length] - 1); else mine.push([x, list[i][0]]);\n  }\n  held[pitch] = mine;\n  picture(list);\n}\nfunction taken(pitch, at) { for (var l = plan[pitch] || [], i = 0; i < l.length; i++) if (Math.abs(l[i].at - at) < SAME) return true; return false; }\n\n// ---- clock: tells when Live starts, and the tempo if Live's own report is missing\nfunction tick(beats) {\n  var t = now(), b;\n  if (!known && heard && typeof max.time === \"number\") { b = (beats - heard[0]) * 60000 / (t - heard[1]); if (b >= 20 && b <= 999) bpm = b; }\n  if (!running) count = t - lastAt > 60 ? 0 : burst;            // notes that came with Play itself have been counted already\n  running = true; heard = [beats, t];\n  dog.cancel(); dog.schedule(Math.max(400, 3 * ms(0.5)));\n}\nfunction stopped() { running = false; heard = null; count = 0; }\nfunction songMoved() { changed(); }\nfunction forget() { held = {}; plan = {}; burst = 0; dog.cancel(); stopped(); }\n\n// ---- the display: the trail of the last note\nfunction picture(list) { var flat = [last], i; for (i = 0; i < list.length; i++) flat.push(list[i][0], list[i][1] - last, list[i][2] / 127); show(\"trail\", flat); }\nfunction changed() { picture(trail(last, 100, count)); }\n",
 					"filename": "none",
 					"fontface": 0,
 					"fontname": "<Monospaced>",
@@ -260,7 +260,7 @@
 					],
 					"patching_rect": [
 						20,
-						640,
+						585,
 						89,
 						22
 					],
@@ -272,13 +272,32 @@
 					"id": "obj-12",
 					"maxclass": "newobj",
 					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"int",
+						"int"
+					],
+					"patching_rect": [
+						20,
+						615,
+						47,
+						22
+					],
+					"text": "flush"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-13",
+					"maxclass": "newobj",
+					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
 						""
 					],
 					"patching_rect": [
-						140,
-						640,
+						20,
+						645,
 						68,
 						22
 					],
@@ -287,7 +306,136 @@
 			},
 			{
 				"box": {
-					"id": "obj-13",
+					"id": "obj-14",
+					"maxclass": "newobj",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						""
+					],
+					"patching_rect": [
+						240,
+						540,
+						47,
+						22
+					],
+					"text": "sel 0"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-15",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						"bang"
+					],
+					"patching_rect": [
+						240,
+						565,
+						47,
+						22
+					],
+					"text": "t b b"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-16",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						140,
+						560,
+						47,
+						22
+					],
+					"text": "clear"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-17",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"int",
+						"int"
+					],
+					"patching_rect": [
+						240,
+						460,
+						47,
+						22
+					],
+					"text": "t i i"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-18",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						340,
+						430,
+						40,
+						22
+					],
+					"text": "0"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-19",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						300,
+						490,
+						103,
+						22
+					],
+					"text": "prepend power"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-20",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					],
+					"patching_rect": [
+						340,
+						400,
+						68,
+						22
+					],
+					"text": "freebang"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-21",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -305,7 +453,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-14",
+					"id": "obj-22",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 9,
@@ -331,7 +479,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-15",
+					"id": "obj-23",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -349,7 +497,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-16",
+					"id": "obj-24",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -367,7 +515,122 @@
 			},
 			{
 				"box": {
-					"id": "obj-17",
+					"id": "obj-25",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						640,
+						340,
+						117,
+						22
+					],
+					"text": "prepend playing"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-26",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						640,
+						40,
+						103,
+						22
+					],
+					"text": "path live_set"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-27",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						640,
+						70,
+						75,
+						22
+					],
+					"text": "live.path"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-28",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						""
+					],
+					"patching_rect": [
+						640,
+						100,
+						47,
+						22
+					],
+					"text": "t b l"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-29",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						640,
+						130,
+						145,
+						22
+					],
+					"text": "property is_playing"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-30",
+					"maxclass": "newobj",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						640,
+						160,
+						103,
+						22
+					],
+					"text": "live.observer",
+					"saved_object_attributes": {
+						"_persistence": 0
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-31",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -400,7 +663,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-18",
+					"id": "obj-32",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -433,7 +696,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-19",
+					"id": "obj-33",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -466,7 +729,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-20",
+					"id": "obj-34",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -499,7 +762,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-21",
+					"id": "obj-35",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -531,7 +794,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-22",
+					"id": "obj-36",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -564,7 +827,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-23",
+					"id": "obj-37",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -596,7 +859,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-24",
+					"id": "obj-38",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -629,7 +892,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-25",
+					"id": "obj-39",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -661,7 +924,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-26",
+					"id": "obj-40",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -694,7 +957,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-27",
+					"id": "obj-41",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -791,7 +1054,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-28",
+					"id": "obj-42",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -809,7 +1072,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-29",
+					"id": "obj-43",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -895,7 +1158,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-30",
+					"id": "obj-44",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -913,7 +1176,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-31",
+					"id": "obj-45",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -998,7 +1261,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-32",
+					"id": "obj-46",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1016,7 +1279,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-33",
+					"id": "obj-47",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1101,7 +1364,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-34",
+					"id": "obj-48",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1119,7 +1382,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-35",
+					"id": "obj-49",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1204,7 +1467,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-36",
+					"id": "obj-50",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1222,7 +1485,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-37",
+					"id": "obj-51",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1310,7 +1573,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-38",
+					"id": "obj-52",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1328,7 +1591,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-39",
+					"id": "obj-53",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1414,7 +1677,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-40",
+					"id": "obj-54",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1432,7 +1695,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-41",
+					"id": "obj-55",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1517,7 +1780,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-42",
+					"id": "obj-56",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1535,7 +1798,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-43",
+					"id": "obj-57",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1620,7 +1883,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-44",
+					"id": "obj-58",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1638,7 +1901,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-45",
+					"id": "obj-59",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1723,7 +1986,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-46",
+					"id": "obj-60",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1741,7 +2004,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-47",
+					"id": "obj-61",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1826,7 +2089,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-48",
+					"id": "obj-62",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1844,7 +2107,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-49",
+					"id": "obj-63",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1934,7 +2197,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-50",
+					"id": "obj-64",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1952,7 +2215,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-51",
+					"id": "obj-65",
 					"maxclass": "live.text",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2048,7 +2311,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-52",
+					"id": "obj-66",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2217,6 +2480,18 @@
 						0
 					],
 					"destination": [
+						"obj-13",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-13",
+						0
+					],
+					"destination": [
 						"obj-7",
 						0
 					]
@@ -2237,6 +2512,138 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-12",
+						1
+					],
+					"destination": [
+						"obj-13",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-2",
+						1
+					],
+					"destination": [
+						"obj-17",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-20",
+						0
+					],
+					"destination": [
+						"obj-18",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-18",
+						0
+					],
+					"destination": [
+						"obj-17",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-17",
+						1
+					],
+					"destination": [
+						"obj-19",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-17",
+						0
+					],
+					"destination": [
+						"obj-14",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-14",
+						0
+					],
+					"destination": [
+						"obj-15",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-15",
+						0
+					],
+					"destination": [
+						"obj-12",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-15",
+						1
+					],
+					"destination": [
+						"obj-16",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-16",
+						0
+					],
+					"destination": [
+						"obj-11",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-19",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-9",
 						1
 					],
@@ -2249,11 +2656,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-13",
+						"obj-21",
 						0
 					],
 					"destination": [
-						"obj-14",
+						"obj-22",
 						0
 					]
 				}
@@ -2261,11 +2668,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-14",
+						"obj-22",
 						7
 					],
 					"destination": [
-						"obj-15",
+						"obj-23",
 						0
 					]
 				}
@@ -2273,11 +2680,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-15",
+						"obj-23",
 						0
 					],
 					"destination": [
-						"obj-16",
+						"obj-24",
 						0
 					]
 				}
@@ -2285,11 +2692,35 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-16",
+						"obj-24",
 						0
 					],
 					"destination": [
 						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-2",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-26",
+						0
+					],
+					"destination": [
+						"obj-27",
 						0
 					]
 				}
@@ -2313,19 +2744,7 @@
 						0
 					],
 					"destination": [
-						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-28",
-						0
-					],
-					"destination": [
-						"obj-4",
+						"obj-29",
 						0
 					]
 				}
@@ -2349,7 +2768,7 @@
 						0
 					],
 					"destination": [
-						"obj-9",
+						"obj-25",
 						0
 					]
 				}
@@ -2357,191 +2776,23 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-28",
+						1
+					],
+					"destination": [
 						"obj-30",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
+						1
 					]
 				}
 			},
 			{
 				"patchline": {
 					"source": [
-						"obj-31",
-						0
-					],
-					"destination": [
-						"obj-32",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-32",
+						"obj-25",
 						0
 					],
 					"destination": [
 						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-32",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-33",
-						0
-					],
-					"destination": [
-						"obj-34",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-34",
-						0
-					],
-					"destination": [
-						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-34",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-35",
-						0
-					],
-					"destination": [
-						"obj-36",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-36",
-						0
-					],
-					"destination": [
-						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-36",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-37",
-						0
-					],
-					"destination": [
-						"obj-38",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-38",
-						0
-					],
-					"destination": [
-						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-38",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-40",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-40",
-						0
-					],
-					"destination": [
-						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-40",
-						0
-					],
-					"destination": [
-						"obj-4",
 						0
 					]
 				}
@@ -2761,70 +3012,322 @@
 						0
 					]
 				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-53",
+						0
+					],
+					"destination": [
+						"obj-54",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-54",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-54",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-55",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-56",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-56",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-57",
+						0
+					],
+					"destination": [
+						"obj-58",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-58",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-58",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-59",
+						0
+					],
+					"destination": [
+						"obj-60",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-60",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-60",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-61",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-62",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-62",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-63",
+						0
+					],
+					"destination": [
+						"obj-64",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-64",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-64",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-65",
+						0
+					],
+					"destination": [
+						"obj-66",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-66",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-66",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
 			}
 		],
 		"parameters": {
-			"obj-27": [
+			"obj-41": [
 				"Time",
 				"Time",
 				0
 			],
-			"obj-29": [
+			"obj-43": [
 				"Free Time ms",
 				"Free Time",
 				0
 			],
-			"obj-31": [
+			"obj-45": [
 				"Repeats",
 				"Repeats",
 				0
 			],
-			"obj-33": [
+			"obj-47": [
 				"Bounce %",
 				"Bounce",
 				0
 			],
-			"obj-35": [
+			"obj-49": [
 				"Pitch Step",
 				"Step",
 				0
 			],
-			"obj-37": [
+			"obj-51": [
 				"Step Unit",
 				"Unit",
 				0
 			],
-			"obj-39": [
+			"obj-53": [
 				"Turn After echoes",
 				"Turn",
 				0
 			],
-			"obj-41": [
+			"obj-55": [
 				"Feedback %",
 				"Feedback",
 				0
 			],
-			"obj-43": [
+			"obj-57": [
 				"Accent Every",
 				"Accent",
 				0
 			],
-			"obj-45": [
+			"obj-59": [
 				"Chance %",
 				"Chance",
 				0
 			],
-			"obj-47": [
+			"obj-61": [
 				"Seed",
 				"Seed",
 				0
 			],
-			"obj-49": [
+			"obj-63": [
 				"Echo Length",
 				"Length",
 				0
 			],
-			"obj-51": [
+			"obj-65": [
 				"Dry",
 				"Dry",
 				0

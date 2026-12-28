@@ -84,7 +84,7 @@ class Validator(unittest.TestCase):
         u = container.unpack(d.build()[1])
         doc = copy.deepcopy(u["doc"])
         change(doc["patcher"])
-        bad, _ = validate(container.pack(u["kind"], d.name, doc, [(f["name"], f["type"], f["data"] if code is None else code) for f in u["files"][1:]]), d.type, d.name)
+        bad, _ = validate(container.pack(u["kind"], d.name, doc, [(f["name"], f["type"], f["data"] if code is None else code, f["flag"]) for f in u["files"][1:]]), d.type, d.name)
         self.assertTrue(any(re.search(words, b) for b in bad), f"{words} not in {bad}")
 
     def test_damage(self):
@@ -97,12 +97,16 @@ class Validator(unittest.TestCase):
             (lambda p: p["parameters"]["parameterbanks"]["0"]["parameters"].__setitem__(0, "Nothing"), "not a parameter"), (lambda p: box(p, "drive").__setitem__("presentation_rect", [10, 150, 46, 48]), "leaves"),
             (lambda p: box(p, "drive").__setitem__("presentation_rect", box(p, "low_cut")["presentation_rect"]), "overlaps"), (lambda p: box(p, "drive").pop("annotation"), "no info text"),
             (lambda p: gen(p).__setitem__("code", gen(p)["code"] + "\nout1 = nope(1);"), "unknown function"), (lambda p: gen(p).__setitem__("code", gen(p)["code"].replace("out4 =", "out5 =")), "code uses"),
-            (lambda p: p["project"].__setitem__("amxdtype", 0), "amxdtype"), (lambda p: p.pop("parameters"), "root key"), (lambda p: p["boxes"][1]["box"].__setitem__("text", "node.script x"), "unknown object"),
+            (lambda p: p["project"].__setitem__("amxdtype", 0), "amxdtype"), (lambda p: p.pop("parameters"), "root key"), (lambda p: p["boxes"][1]["box"].__setitem__("text", "live.nothing x"), "unknown object"),
             (lambda p: val(p, "sync")["parameter_enum"].pop(), "items but maximum"), (lambda p: box(p, "display").__setitem__("filename", "gone.js"), "not inside"),
             (lambda p: p.__setitem__("description", "/Users/someone/x"), "absolute path"), (lambda p: box(p, "dsp").__setitem__("numoutlets", 2), "inlets and outlets"),
         ]:
             with self.subTest(words):
                 self.damage(change, words)
+        node = lambda p: next(b["box"] for b in p["boxes"] if b["box"].get("text", "").startswith("node.script"))
+        self.damage(lambda p: node(p).__setitem__("text", "node.script gone.js"), "is wrong", "bridge")
+        self.damage(lambda p: node(p)["saved_object_attributes"].__setitem__("autostart", 1), "start by itself", "bridge")
+        self.damage(lambda p: None, "do not travel", "bridge", code=b"require('express');")
         self.damage(lambda p: None, "Function statements", code=b"inlets = 1; outlets = 0; function (")
         self.damage(lambda p: None, "Math.random", code=b"inlets = 1; outlets = 0; var a = Math.random();")
         self.damage(lambda p: None, "newer than the js engine", "late", FIX, b"inlets = 1; outlets = 2; const a = 1;")

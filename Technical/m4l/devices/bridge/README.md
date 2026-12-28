@@ -52,7 +52,7 @@ It does not run on Push 3 without a computer.
 
 ## For developers
 
-`python3 build_bridge.py --out DIR --test` builds and tests it. `build.py` refuses the device, because `check/validate.py` treats `node.script` as unknown and frozen files with a flag as wrong; `tests/test_builder.py` relies on the first. `build_bridge.py` runs the same checks and accepts only that.
+`python3 build.py bridge --test` builds and tests it like every other device, and also writes `agent/common-tone-live-mcp.js`, the program for the agent's side. `check/validate.py` checks the program inside `node.script`: it must be in the device, parse, need only Node's own modules and `max-api`, and not start by itself.
 
 | File | Runs in | Job |
 |---|---|---|

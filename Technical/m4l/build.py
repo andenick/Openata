@@ -15,6 +15,7 @@ import sys
 import tempfile
 import time
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -42,6 +43,9 @@ def one(slug, out, folder):
         for path, content in ((out / file, data), (out / "patchers" / f"{slug}.maxpat", (json.dumps(doc, indent="\t", ensure_ascii=False) + "\n").encode())):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content)
+        for name, content in d.beside().items():
+            (out / name).parent.mkdir(parents=True, exist_ok=True)
+            (out / name).write_bytes(content)
     entry = dict(slug=slug, name=d.name, type=d.type, family=d.family, summary=d.summary, file=str(file), minimum_live=d.minimum_live, opened_in_live=d.opened_in_live or False,
                  parameters=[dict(id=p.id, name=p.long, short=p.short, hint=p.info, kind=p.kind, min=p.lo, max=p.hi, default=p.default, unit=p.unit, **({"items": list(p.items)} if p.items else {})) for p in d.params],
                  push_banks=[dict(name=n, parameters=[d.by_id[i].long for i in ids]) for n, ids in d.all_banks()])
@@ -49,8 +53,8 @@ def one(slug, out, folder):
 
 
 def picture(previews):
-    """One PNG of all previews, if Chrome is here. SVG files are written either way."""
-    chrome = next(filter(None, map(shutil.which, ("google-chrome", "chromium", "chromium-browser"))), None)
+    """One PNG of all previews, if Chrome is here. SVG files are written either way. It never fails the build."""
+    chrome = next(filter(None, map(shutil.which, ("google-chrome", "chromium", "chromium-browser", "/opt/pw-browsers/chromium"))), None)
     svgs = sorted(previews.glob("*.svg"))
     if not chrome or not svgs:
         return
@@ -58,8 +62,28 @@ def picture(previews):
     with tempfile.TemporaryDirectory() as tmp:
         page = Path(tmp) / "sheet.html"
         page.write_text('<meta charset="utf-8"><body style="margin:16px;background:#fff">' + "".join(f'<div style="margin-bottom:16px">{s.read_text()}</div>' for s in svgs))
+        # The old picture would pass for a new one if this fails.
+        (previews / "all.png").unlink(missing_ok=True)
         subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", "--disable-background-networking", "--disable-component-update", "--host-resolver-rules=MAP * ~NOTFOUND", "--hide-scrollbars", f"--user-data-dir={tmp}/profile", "--force-device-scale-factor=2",
-                        f"--window-size=960,{int(sum(heights) + 20 * len(heights) + 40)}", f"--screenshot={previews / 'all.png'}", page.as_uri()], capture_output=True, timeout=60)
+                        f"--window-size=960,{int(sum(heights) + 20 * len(heights) + 40)}", f"--screenshot={previews / 'all.png'}", page.as_uri()], capture_output=True, timeout=240)
+    if not (previews / "all.png").exists():
+        print("warning: Chrome wrote no previews/all.png")
+
+
+@contextmanager
+def locked(folder):
+    """Waits until no other build writes the index. Systems without fcntl go without it."""
+    try:
+        import fcntl
+    except ImportError:
+        yield
+        return
+    f = os.open(folder, os.O_RDONLY)
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(f)
 
 
 def main():
@@ -77,23 +101,25 @@ def main():
     for w in (w for *_, warnings in results for w in warnings):
         print("warning:", w)
     good = [e for e, problems, _ in results if e and not problems]
-    index = out / "index.json"
-    old = json.loads(index.read_text())["devices"] if index.exists() and a.devices else []
-    entries = sorted([e for e in old if e["slug"] not in names] + good, key=lambda e: e["slug"])
     out.mkdir(parents=True, exist_ok=True)
-    index.write_text(json.dumps(dict(note="Built from Technical/m4l. opened_in_live comes from device.py, where a person sets it after LIVE_TEST_CHECKLIST.md.", devices=entries), indent=1, ensure_ascii=False) + "\n")
-    env = dict(os.environ, CT_M4L_OUT=str(out))
+    index = out / "index.json"
+    with locked(out):                                            # two builds into one folder must not lose each other's entries
+        old = json.loads(index.read_text())["devices"] if index.exists() and a.devices else []
+        entries = sorted([e for e in old if e["slug"] not in names] + good, key=lambda e: e["slug"])
+        index.write_text(json.dumps(dict(note="Built from Technical/m4l. opened_in_live comes from device.py, where a person sets it after LIVE_TEST_CHECKLIST.md.", devices=entries), indent=1, ensure_ascii=False) + "\n")
+    env = dict(os.environ, CT_M4L_OUT=str(out), CT_DEVICES=str(a.folder.resolve()))
     if good:
         r = subprocess.run(["node", HERE / "preview" / "render.mjs", out / "previews", *[e["slug"] for e in good]], env=env, capture_output=True, text=True)
         if r.returncode:
             bad.append("preview: " + r.stderr.strip()[-600:])
         else:
             picture(out / "previews")
-    if a.test and not bad:
-        tests = [*sorted(HERE.glob("genexpr/*.test.mjs")), *sorted(HERE.glob("js_harness/*.test.mjs")), *[t for n in names for t in sorted((a.folder / n).glob("*.test.mjs"))]]
+    if a.test and good:
+        # The shared tests run over what was just built. A device that does not build is reported above and does not keep the others from being tested.
+        env["CT_SLUGS"] = json.dumps([dict(slug=e["slug"]) for e in good])
+        tests = [*sorted(HERE.glob("genexpr/*.test.mjs")), *sorted(HERE.glob("js_harness/*.test.mjs")), *[t for e in good for t in sorted((a.folder / e["slug"]).glob("*.test.mjs"))]]
         jobs = [subprocess.Popen(["node", "--test", "--test-reporter=dot", *tests], env=env), subprocess.Popen([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=HERE, env=env)]
-        if any([j.wait() for j in jobs]):
-            bad.append("tests failed")
+        bad += [f"{what} tests failed" for what, code in zip(("device or shared", "builder"), [j.wait() for j in jobs]) if code]
     for b in bad:
         print("PROBLEM", b)
     print(f"{len(good)} of {len(names)} devices built and valid in {time.time() - start:.1f} s -> {out}")

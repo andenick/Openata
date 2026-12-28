@@ -1,15 +1,15 @@
-wave(p, square) {
+tone_of(p, square) {
 	return square ? (p < 0.5 ? 1 : -1) : 2 * p - 1;
 }
 // @params
 History env(0);
 hz = mtof(pitch + smooth(bend, 5));
 struck = change(strike) != 0;
-gate = velocity > 0;
-target = gate ? velocity / 127 : 0;
-env = struck ? env * 0.5 : env + (target - env) * (gate ? 0.01 : 1 - exp(-1000 / (fall * samplerate)));
-a = wave(phasor(hz), shape);
-b = wave(phasor(hz * 1.005), shape) * thick;
+held = velocity > 0;
+target = held ? velocity / 127 : 0;
+env = struck ? env * 0.5 : env + (target - env) * (held ? 0.01 : 1 - exp(-1000 / (fall * samplerate)));
+a = tone_of(phasor(hz), shape);
+b = tone_of(phasor(hz * 1.005), shape) * thick;
 low, band, high = svf(a + b, smooth(cutoff, 10), 0.8);
 out1 = low * env * 0.2;
 out2 = out1;

@@ -11,82 +11,82 @@
 <rect x="1218" y="6" width="104" height="157" rx="6" fill="rgba(244,247,245,1)"/>
 <g transform="translate(6 6)"><path d="M4 0h268a4 4 0 0 1 4 4v149a4 4 0 0 1 -4 4h-268a4 4 0 0 1 -4 -4v-149a4 4 0 0 1 4 -4Z" fill="rgb(156,250,217)" fill-opacity="1"/>
 <text x="8" y="18" font-size="14" fill="rgb(18,28,26)" fill-opacity="1">Lens</text>
-<text x="75.2" y="17" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Switch on OSC in Common Tone Camera</text>
+<text x="199.8" y="17" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Camera is live</text>
 <text x="8" y="32" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Right hand</text>
 <text x="8" y="45" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Height</text>
 <path d="M49 38h29v7h-29Z" fill="rgb(18,28,26)" fill-opacity="0.14"/>
-<path d="M49 38h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M49 38h20.88v7h-20.88Z" fill="rgb(18,28,26)" fill-opacity="0.85"/>
 <text x="80" y="45" font-size="10" fill="rgb(18,28,26)" fill-opacity="1"></text>
 <text x="8" y="56" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Side</text>
 <path d="M49 49h29v7h-29Z" fill="rgb(18,28,26)" fill-opacity="0.14"/>
-<path d="M49 49h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M49 49h11.6v7h-11.6Z" fill="rgb(18,28,26)" fill-opacity="0.85"/>
 <text x="80" y="56" font-size="10" fill="rgb(18,28,26)" fill-opacity="1"></text>
 <text x="8" y="67" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Open</text>
 <path d="M49 60h29v7h-29Z" fill="rgb(18,28,26)" fill-opacity="0.14"/>
-<path d="M49 60h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M49 60h24.65v7h-24.65Z" fill="rgb(18,28,26)" fill-opacity="0.85"/>
 <text x="80" y="67" font-size="10" fill="rgb(18,28,26)" fill-opacity="1"></text>
 <text x="8" y="78" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Pinch</text>
 <path d="M49 71h29v7h-29Z" fill="rgb(18,28,26)" fill-opacity="0.14"/>
-<path d="M49 71h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M49 71h2.9v7h-2.9Z" fill="rgb(18,28,26)" fill-opacity="0.85"/>
 <text x="80" y="78" font-size="10" fill="rgb(18,28,26)" fill-opacity="1"></text>
 <path d="M65.4 69h2v11h-2Z" fill="rgb(18,28,26)" fill-opacity="1"/>
 <text x="8" y="89" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Tilt</text>
 <path d="M49 82h29v7h-29Z" fill="rgb(18,28,26)" fill-opacity="0.14"/>
-<path d="M49 82h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M49 82h15.95v7h-15.95Z" fill="rgb(18,28,26)" fill-opacity="0.85"/>
 <text x="80" y="89" font-size="10" fill="rgb(18,28,26)" fill-opacity="1"></text>
 <text x="8" y="100" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Near</text>
 <path d="M49 93h29v7h-29Z" fill="rgb(18,28,26)" fill-opacity="0.14"/>
-<path d="M49 93h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M49 93h17.4v7h-17.4Z" fill="rgb(18,28,26)" fill-opacity="0.85"/>
 <text x="80" y="100" font-size="10" fill="rgb(18,28,26)" fill-opacity="1"></text>
 <text x="96" y="32" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Left hand</text>
 <text x="96" y="45" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Height</text>
 <path d="M137 38h29v7h-29Z" fill="rgb(18,28,26)" fill-opacity="0.14"/>
-<path d="M137 38h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M137 38h10.15v7h-10.15Z" fill="rgb(18,28,26)" fill-opacity="0.85"/>
 <text x="168" y="45" font-size="10" fill="rgb(18,28,26)" fill-opacity="1"></text>
 <text x="96" y="56" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Side</text>
 <path d="M137 49h29v7h-29Z" fill="rgb(18,28,26)" fill-opacity="0.14"/>
-<path d="M137 49h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M137 49h17.98v7h-17.98Z" fill="rgb(18,28,26)" fill-opacity="0.85"/>
 <text x="168" y="56" font-size="10" fill="rgb(18,28,26)" fill-opacity="1"></text>
 <text x="96" y="67" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Open</text>
 <path d="M137 60h29v7h-29Z" fill="rgb(18,28,26)" fill-opacity="0.14"/>
-<path d="M137 60h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M137 60h8.7v7h-8.7Z" fill="rgb(18,28,26)" fill-opacity="0.85"/>
 <text x="168" y="67" font-size="10" fill="rgb(18,28,26)" fill-opacity="1"></text>
 <text x="96" y="78" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Pinch</text>
 <path d="M137 71h29v7h-29Z" fill="rgb(18,28,26)" fill-opacity="0.14"/>
-<path d="M137 71h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M137 71h23.2v7h-23.2Z" fill="rgb(18,28,26)" fill-opacity="0.85"/>
 <text x="168" y="78" font-size="10" fill="rgb(18,28,26)" fill-opacity="1"></text>
 <text x="96" y="89" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Tilt</text>
 <path d="M137 82h29v7h-29Z" fill="rgb(18,28,26)" fill-opacity="0.14"/>
-<path d="M137 82h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M137 82h13.05v7h-13.05Z" fill="rgb(18,28,26)" fill-opacity="0.85"/>
 <text x="168" y="89" font-size="10" fill="rgb(18,28,26)" fill-opacity="1"></text>
 <text x="96" y="100" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Near</text>
 <path d="M137 93h29v7h-29Z" fill="rgb(18,28,26)" fill-opacity="0.14"/>
-<path d="M137 93h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M137 93h14.5v7h-14.5Z" fill="rgb(18,28,26)" fill-opacity="0.85"/>
 <text x="168" y="100" font-size="10" fill="rgb(18,28,26)" fill-opacity="1"></text>
 <text x="184" y="32" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Picture</text>
 <text x="184" y="45" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Apart</text>
 <path d="M225 38h29v7h-29Z" fill="rgb(18,28,26)" fill-opacity="0.14"/>
-<path d="M225 38h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M225 38h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.85"/>
 <text x="256" y="45" font-size="10" fill="rgb(18,28,26)" fill-opacity="1"></text>
 <text x="184" y="56" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Motion</text>
 <path d="M225 49h29v7h-29Z" fill="rgb(18,28,26)" fill-opacity="0.14"/>
-<path d="M225 49h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M225 49h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.85"/>
 <text x="256" y="56" font-size="10" fill="rgb(18,28,26)" fill-opacity="1"></text>
 <text x="184" y="67" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Side</text>
 <path d="M225 60h29v7h-29Z" fill="rgb(18,28,26)" fill-opacity="0.14"/>
-<path d="M225 60h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M225 60h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.85"/>
 <text x="256" y="67" font-size="10" fill="rgb(18,28,26)" fill-opacity="1"></text>
 <text x="184" y="78" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Height</text>
 <path d="M225 71h29v7h-29Z" fill="rgb(18,28,26)" fill-opacity="0.14"/>
-<path d="M225 71h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M225 71h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.85"/>
 <text x="256" y="78" font-size="10" fill="rgb(18,28,26)" fill-opacity="1"></text>
 <text x="184" y="89" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Light</text>
 <path d="M225 82h29v7h-29Z" fill="rgb(18,28,26)" fill-opacity="0.14"/>
-<path d="M225 82h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M225 82h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.85"/>
 <text x="256" y="89" font-size="10" fill="rgb(18,28,26)" fill-opacity="1"></text>
 <text x="184" y="100" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Warmth</text>
 <path d="M225 93h29v7h-29Z" fill="rgb(18,28,26)" fill-opacity="0.14"/>
-<path d="M225 93h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
+<path d="M225 93h0v7h0Z" fill="rgb(18,28,26)" fill-opacity="0.85"/>
 <text x="256" y="100" font-size="10" fill="rgb(18,28,26)" fill-opacity="1"></text>
 <path d="M8 107h260v1h-260Z" fill="rgb(18,28,26)" fill-opacity="0.3"/>
 <text x="8" y="119" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.75">1</text>
@@ -162,7 +162,7 @@
 <rect x="342.5" y="142.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="346" y="153.6" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">R Pinch</text><path d="M378 148h6l-3 4z" fill="rgba(18,28,26,1)"/>
 <text x="365" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Level</text><path d="M358.28,56.72A9.5 9.5 0 1 1 371.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M358.28,56.72A9.5 9.5 0 0 1 368.84,41.31" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M365 50L368.84 41.31" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="365" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">60 %</text>
 <text x="315" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Note</text><path d="M308.28,56.72A9.5 9.5 0 1 1 321.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M308.28,56.72A9.5 9.5 0 0 1 317.46,40.82" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M315 50L317.46 40.82" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="315" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">C3</text>
-<text x="415" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Reach</text><path d="M408.28,56.72A9.5 9.5 0 1 1 421.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M408.28,56.72A9.5 9.5 0 0 1 406.22,46.36" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M415 50L406.22 46.36" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="415" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">+12 st</text>
+<text x="415" y="34" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Reach</text><path d="M408.28,56.72A9.5 9.5 0 1 1 421.72,56.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M408.28,56.72A9.5 9.5 0 0 1 406.22,46.36" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M415 50L406.22 46.36" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="415" y="71" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">12 st</text>
 <text x="315" y="87" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Touch</text><path d="M308.28,109.72A9.5 9.5 0 1 1 321.72,109.72" fill="none" stroke="rgba(178,188,184,1)" stroke-width="2.5"/><path d="M308.28,109.72A9.5 9.5 0 0 1 319.31,94.54" fill="none" stroke="rgba(18,28,26,1)" stroke-width="2.5"/><path d="M315 103L319.31 94.54" stroke="rgba(18,28,26,1)" stroke-width="2"/><text x="315" y="124" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">60 %</text>
 <rect x="392.5" y="142.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><rect x="393" y="143" width="6.929133858267717" height="14" fill="rgba(156,249,217,1)"/><text x="415" y="153.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">20</text>
 <rect x="342.5" y="99.5" width="45" height="15" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="346" y="110.6" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">Hold</text><path d="M378 105h6l-3 4z" fill="rgba(18,28,26,1)"/>

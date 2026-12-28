@@ -18,8 +18,9 @@ function withDefaults(c) {
   var clip = c.clip || {}, grid = c.grid || {}, scale = c.scale || {}, start = clip.time_selection_start || 0;
   return {
     start: start, end: clip.time_selection_end > start ? clip.time_selection_end : start + 4,
-    grid: grid.interval > 0 ? grid.interval : 0.25, seed: c.seed || 0,
-    scaleOn: !!scale.scale_mode, root: scale.root_note || 0, intervals: [].concat(scale.scale_intervals || [0, 2, 4, 5, 7, 9, 11])
+    grid: grid.interval > 0 ? grid.interval : 0.25, seed: fold(c.seed || 0),
+    scaleOn: !!scale.scale_mode, root: scale.root_note || 0, intervals: [].concat(scale.scale_intervals || [0, 2, 4, 5, 7, 9, 11]),
+    scaleName: scale.scale_name || ""
   };
 }
 function limit(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
@@ -38,9 +39,12 @@ function tidy(list) {
   }
   return out;
 }
+// A whole number of any size as 32 bits, in which every digit still counts. Below 2^32 nothing changes. How large Live's own seeds get is not documented.
+function fold(v) { return (v % 4294967296 ^ Math.floor(v / 4294967296)) >>> 0; }
 // Repeatable random numbers from 0 to 1. Never use Math.random: the result must only change when the user acts.
+// The product is taken in two halves, because in one piece it would lose its low digits, and neighbouring large seeds would all give the same numbers.
 function random(seed) {
-  var s = ((seed + 1) * 2654435761) >>> 0 || 1, i;
+  var u = fold(seed + 1), s = ((u & 65535) * 2654435761 + (u >>> 16) * 31153 % 65536 * 65536) >>> 0 || 1, i;
   function next() { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }
   for (i = 0; i < 4; i++) next();
   return next;

@@ -1,4 +1,5 @@
 // A drum map. Written by hand for this device; no pattern, table or statistic comes from another product or data set.
+// @use stack
 // Each corner says for every 1/16 step of a bar how much a drum wants it (0 never, 9 first of all) and how many hits suit it.
 // Between the corners both are mixed (bilinear interpolation). Then the most wanted steps play, as many as suit the spot,
 // so every spot has a sensible number of hits, and a drum's amount adds or removes hits in order of importance.
@@ -67,17 +68,5 @@ function run(notes, ctx, P) {
   var view = [];
   for (d = 0; d < 4; d++) { var word = "v"; for (i = 0; i < 16; i++) word += Math.ceil(9 * at(d, i)); view.push(word); }
   show("bar", view);
-  return noOverlap(out);
-}
-// Two drums on one note must not stack it.
-function noOverlap(list) {
-  var last = {}, out = [];
-  list.sort(function (a, b) { return a.start_time - b.start_time || b.velocity - a.velocity; });
-  for (var i = 0; i < list.length; i++) {
-    var n = list[i], p = last[n.pitch];
-    if (p && n.start_time - p.start_time < 1e-6) continue;
-    if (p) p.duration = Math.min(p.duration, n.start_time - p.start_time);
-    last[n.pitch] = n; out.push(n);
-  }
-  return out;
+  return noOverlap(out, "velocity");    // Two drums on one note must not stack it.
 }

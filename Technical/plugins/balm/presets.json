@@ -50,7 +50,7 @@
      "routes": [
       {"from": "steps", "to": "depth", "depth": 0.5}]}},
   {"name": "Louder means softer", "group": "Moving",
-   "desc": "The harder the part is played, the more its peaks are pressed; quiet notes stay raw",
+   "desc": "The harder the part is played, the more its peaks are pressed; quiet notes keep more edge",
    "tags": ["dynamic", "keys", "guitar", "vocal"],
    "values": {"focus": 2200, "focus_width": 6, "depth": 0, "sharpness": 0.45, "selectivity": 1, "recovery": 80},
    "movement": {"follow": {"attack": 5, "release": 200},

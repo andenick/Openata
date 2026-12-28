@@ -71,7 +71,7 @@
    "tags": ["drums", "harsh", "short"],
    "values": {"attack": 18, "sustain": -12, "length": 3, "tone": 1, "split": 0.6, "tail": 150, "clip": -9, "output": 3}},
   {"name": "Smashed room mic", "group": "Extreme",
-   "desc": "No hits left, only roaring ring and room, for blending under the dry kit",
+   "desc": "Hits sink beneath roaring ring and room; blend it under the dry kit",
    "tags": ["drums", "dirty", "room"],
    "values": {"attack": -14, "sustain": 18, "length": 30, "split": 0.2, "tail": 1600, "threshold": 0.5, "clip": -8, "output": -2}},
   {"name": "Chopped with a knife", "group": "Extreme",

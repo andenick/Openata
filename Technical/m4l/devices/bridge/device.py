@@ -1,10 +1,9 @@
 """Bridge. It needs one object that the builder does not make, node.script, so it brings its own small Patch.
 
-check/validate.py refuses node.script on purpose (tests/test_builder.py uses it as the example of an unknown object), so
-`python3 build.py bridge` reports a problem. Build it with devices/bridge/build_bridge.py, which runs the same checks and
-accepts that one object only.
+build.py also writes agent/common-tone-live-mcp.js, the program for the agent's side, next to the device folders.
 """
 import json
+import re
 from dataclasses import dataclass
 
 from builder import Choice, Device, Group, Toggle, container
@@ -58,9 +57,16 @@ class Bridge(Device):
 
     def build(self):
         patch = BridgePatch(self)
-        files = [(name, cc, data, SCRIPT_FLAG if name.startswith("ct-bridge-server-") else 0, container.FIXED_TIME) for name, cc, data in patch.files]
-        kind = container.KINDS[self.type]
-        return patch.doc, container.frozen(kind, [(self.name + ".amxd", b"JSON", container.patcher_bytes(patch.doc), 0x11, container.FIXED_TIME), *files])
+        files = [(name, cc, data, SCRIPT_FLAG if name.startswith("ct-bridge-server-") else 0) for name, cc, data in patch.files]
+        return patch.doc, container.pack(container.KINDS[self.type], self.name, patch.doc, files)
+
+    def beside(self):
+        """The agent's side as one file, with the table of tools inside."""
+        tools = json.dumps(json.loads(self.read("tools.json")), separators=(",", ":"))
+        code, n = re.subn(r"/\*@tools\*/.*?/\*@\*/", lambda _: tools, self.read("mcp.js"), flags=re.S)
+        if n != 1:
+            raise ValueError("mcp.js has lost its place for the tools")
+        return {"agent/common-tone-live-mcp.js": code.encode()}
 
 
 DEVICE = Bridge(

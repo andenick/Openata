@@ -1,0 +1,7 @@
+{
+  "about": "What the preview shows. Our own notes. Each note is pitch, start and length in beats, velocity. It has four usual faults: an overlap, a note that never ends, a tiny one and one off the scale.",
+  "notes": [
+    [60, 0, 1.5, 96], [60, 1, 0.5, 90], [64, 1.5, 0.5, 88], [67, 2, 0.5, 92], [66, 2.5, 0.5, 84], [69, 3, 0.02, 70], [69, 3.25, 0.75, 90], [48, 4, 1, 90], [55, 4, 1, 84], [64, 4, 1, 84], [76, 4, 1, 92], [72, 5, 0.5, 94], [71, 5.5, 0.5, 88], [67, 6, 30, 96], [64, 7, 0.5, 84], [60, 7.5, 0.5, 90]
+  ],
+  "context": {"clip": {"time_selection_start": 0, "time_selection_end": 8}, "scale": {"scale_mode": 1, "root_note": 0, "scale_name": "Major", "scale_intervals": [0, 2, 4, 5, 7, 9, 11]}, "grid": {"interval": 0.25, "enabled": 1}, "seed": 1}
+}

@@ -19,5 +19,5 @@ DEVICE = Device(
     groups=[Group("Strings", ["stops", "attack", "tone", "fall"]), Group("Ensemble", ["depth", "speed", "phaser", "age"]), Group("Out", ["touch", "level", "spread"])],
     macros=["stops", "tone", "attack", "fall", "depth", "speed", "phaser", "age"],
     banks=[("Out", ["touch", "spread", "level"])],
-    dsp="voice.genexpr", hero="hero.js", hero_size=216, voices=8,
+    dsp="voice.genexpr", shared="shared.genexpr", hero="hero.js", hero_size=216, voices=8,
 )

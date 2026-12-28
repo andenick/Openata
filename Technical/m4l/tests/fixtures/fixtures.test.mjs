@@ -17,4 +17,9 @@ test('MIDI effect: notes are mirrored, releases match even after the centre move
   p.set('delay', 100); const u = Math.round(p.clock.now); p.note(60, 80); p.clock.advance(200); assert.deepEqual(out(), [[u, 60, 80], [u + 100, 40, 80]])
   p.play(0, 1, 0.25); assert.equal(p.hero.g.V.beat[0], 0.75); assert.match(p.hero.paint(), /Mirror/)
 })
+test('MIDI effect: a pitch that two keys share sounds until the last of them is up, and is struck again by each', () => {
+  const p = new Patch('mirror'), out = () => { p.clock.advance(1); return p.midi.splice(0).map(m => m.data.slice(0, 2)) }; p.set('centre', 62)
+  p.note(60, 90); assert.deepEqual(out(), [[60, 90], [64, 90]]); p.note(64, 70); assert.deepEqual(out(), [[64, 0], [64, 70], [60, 0], [60, 70]])
+  p.note(60, 0); assert.deepEqual(out(), []); p.note(64, 0); assert.deepEqual(out(), [[64, 0], [60, 0]])
+})
 test('js engine: the frozen script answers in time', () => { const p = new Patch('late'); p.set('amount', 50); assert.equal(p.apply([{ pitch: 60, start_time: 0, duration: 1, velocity: 100 }])[0].velocity, 50) })

@@ -1,17 +1,12 @@
 // The distance between two chords is the smallest sum of semitones that turns one into the other. For voices sorted by
+// @use chords lift
 // pitch the best pairing never crosses, and chords of different size are aligned by dynamic programming: D. Tymoczko,
 // "The Geometry of Musical Chords", Science 313 (2006), and "Scale Theory, Serial Theory and Voice Leading", Music
 // Analysis 27 (2008). The path through all voicings of all chords is a shortest path (A. Viterbi, 1967), so the result is
 // the true minimum for the clip and not chord-by-chord guessing. Limits: a chord in a clip of up to 16 chords offers its
 // 1000 voicings nearest the first chord's height, in longer clips fewer (120 at least). Three and four notes stay below that.
-var TOGETHER = 0.06, NEAR = 60, STEP = 1e6, PARALLEL = 100 * STEP;       // beats; voicings weighed with Avoid; one semitone; a forbidden parallel
+var NEAR = 60, STEP = 1e6, PARALLEL = 100 * STEP;       // voicings weighed with Avoid; one semitone; a forbidden parallel
 
-function pc(v) { return ((v % 12) + 12) % 12; }
-function chords(notes) {
-  var out = [], i, g;
-  for (i = 0; i < notes.length; i++) { g = out[out.length - 1]; if (g && notes[i].start_time - g[0].start_time < TOGETHER) g.push(notes[i]); else out.push([notes[i]]); }
-  return out;
-}
 // One semitone counts 1e6 (STEP). The squares below it only decide ties: two small moves before one large one.
 // The two inner loops use no names from outside, because looking those up costs more than the arithmetic.
 function distance(a, b, parallel) {
@@ -154,17 +149,8 @@ function run(notes, ctx, P) {
     if (i < 16) view = view.concat([found[i][0].start_time - ctx.start, fit(led[i]).length, fit(written[i]).length], fit(led[i]), fit(written[i]));
   }
   for (i = 0; i < placed.length; i++) { placed[i][0].pitch = placed[i][1]; out.push(placed[i][0]); }
-  lift(out);
+  lift(out.filter(function (n) { return !n.mute; }));
   show("moved", [found.length, total(written, P.loop), total(led, P.loop), notes.length]);
   show("lines", [ctx.end - ctx.start].concat(view));
   return out;
-}
-// Ends each note before the same pitch starts again.
-function lift(notes) {
-  var next = {}, late = notes.filter(function (n) { return !n.mute; }).sort(function (a, b) { return b.start_time - a.start_time; });
-  for (var i = 0; i < late.length; i++) {
-    var n = late[i], s = next[n.pitch];
-    if (s !== undefined && n.start_time + n.duration > s) n.duration = Math.max(1 / 256, s - n.start_time);
-    next[n.pitch] = n.start_time;
-  }
 }

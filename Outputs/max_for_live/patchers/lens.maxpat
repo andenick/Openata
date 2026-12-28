@@ -219,7 +219,7 @@
 						420,
 						120
 					],
-					"code": "// Lens, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.\nvar P = {\"play\": 1, \"play_from\": 3, \"level\": 60, \"note\": 60, \"reach\": 12, \"touch\": 60, \"cc\": 20, \"lost\": 0, \"freeze\": 0, \"source_1\": 0, \"map_1\": 0, \"low_1\": 0, \"high_1\": 100, \"smooth_1\": 60, \"curve_1\": 0, \"source_2\": 1, \"map_2\": 0, \"low_2\": 0, \"high_2\": 100, \"smooth_2\": 60, \"curve_2\": 0, \"source_3\": 2, \"map_3\": 0, \"low_3\": 0, \"high_3\": 100, \"smooth_3\": 60, \"curve_3\": 0, \"source_4\": 6, \"map_4\": 0, \"low_4\": 0, \"high_4\": 100, \"smooth_4\": 60, \"curve_4\": 0, \"source_5\": 7, \"map_5\": 0, \"low_5\": 0, \"high_5\": 100, \"smooth_5\": 60, \"curve_5\": 0, \"source_6\": 8, \"map_6\": 0, \"low_6\": 0, \"high_6\": 100, \"smooth_6\": 60, \"curve_6\": 0, \"source_7\": 12, \"map_7\": 0, \"low_7\": 0, \"high_7\": 100, \"smooth_7\": 60, \"curve_7\": 0, \"source_8\": 13, \"map_8\": 0, \"low_8\": 0, \"high_8\": 100, \"smooth_8\": 60, \"curve_8\": 0};\nfunction param(id, value) { P[id] = value; if (typeof changed === \"function\") changed(id, value); }\n// MIDI effect prelude. The device defines onNote(pitch, velocity) and, if it has a clock, tick(beats).\ninlets = 1; outlets = 2;\nvar sounding = {};\nfunction note(pitch, velocity) { onNote(pitch, velocity); }\nnote.immediate = 1;               // run in the MIDI thread where Max allows it; otherwise timing jitters\nfunction send(pitch, velocity, delayMs) { outlet(0, [Math.round(pitch), Math.round(velocity), delayMs || 0]); }\nfunction show(name, list) { outlet(1, [\"show\", name].concat(list)); }\n// Plays `pitches` for one held input note and releases exactly those, even if a control moved in between.\nfunction follow(input, velocity, pitches) {\n  var old = sounding[input], i;\n  if (old) { for (i = 0; i < old.length; i++) send(old[i], 0); delete sounding[input]; }\n  if (velocity > 0) { for (i = 0; i < pitches.length; i++) send(pitches[i], velocity); sounding[input] = pitches; }\n}\n// Lens: numbers from the camera program move parameters anywhere in the Set, and a pinch plays notes.\n// In:  /ct/<id> <0 to 1> per channel, \"direct\" when this Lens itself holds the port, \"kept\" with a stored target, \"bang\" once Live has loaded the device.\n// Out: 0 notes. 1 remote <slot> <0 to 1> <ms>, attach <slot> id <n>, keep <slot> <1 target | 0>, cc <bytes>, rebind, or show ... for the display.\nvar IDS = [\"right_height\", \"right_side\", \"right_open\", \"right_pinch\", \"right_tilt\", \"right_near\", \"left_height\", \"left_side\", \"left_open\", \"left_pinch\", \"left_tilt\", \"left_near\", \"spread\", \"motion\", \"motion_side\", \"motion_height\", \"light\", \"warmth\"];\nvar SLOTS = 8, STALE = 500, TICK = 15, RAMP = 20, SETTLE = 45, FRESH = 20000;\nvar seen = [], stamp = [], heard = -1e9, live = false, ever = false, last = 0, started = false, slot = [null];\nwhile (slot.length <= SLOTS) slot.push({ want: 0, kept: \"\", id: 0, on: 0, state: \"free\", label: \"-\" });\n\nfunction now() { return typeof max.time === \"number\" ? max.time : Date.now(); }\nfunction limit(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }\nfunction say(list) { outlet(1, list); }\n\n// ---- the camera\nfunction anything(v) {\n  var c = messagename.indexOf(\"/ct/\") === 0 ? IDS.indexOf(messagename.slice(4)) : -1, t = now(), speed;\n  if (c < 0 || typeof v !== \"number\" || v !== v) return;\n  v = limit(v, 0, 1);\n  speed = stamp[c] === undefined ? 0 : (v - seen[c]) / Math.max(10, t - stamp[c]);\n  seen[c] = v; stamp[c] = t; heard = t;\n  if (!live) { live = ever = true; pause = 2000; }\n  if (c === P.play_from) { pinched(v, speed); steady(v, t); }\n}\nfunction lose() { live = false; retry = now() + pause; primed = false; if (!P.freeze) letGo(); }\n\n// Only one device in Live can hold the port; it passes everything on to the others. If it was removed, another one takes over.\nvar holder = false, pause = 2000, retry = 2000;\nfunction direct() { holder = true; }\nfunction reclaim(t) {\n  if (live || holder || t < retry) return;\n  pause = Math.min(60000, pause * 2); retry = t + pause; say([\"rebind\"]);\n}\n\n// ---- playing\nvar held = null, primed = false, scale = [0, 2, 4, 5, 7, 9, 11], root = 0;\nfunction heightOf() { return P.play_from < 6 ? 0 : P.play_from < 12 ? 6 : P.play_from === 12 ? 0 : 15; }\nfunction pinched(v, speed) {\n  var up = P.level / 100, down = up - Math.min(0.1, up / 2);\n  if (P.freeze) { if (!held && v >= down) primed = false; return; }\n  if (v < down) { letGo(); primed = true; }\n  else if (v >= up && primed && !held && P.play) {\n    primed = false;\n    if (P.play === 2) { held = { cc: P.cc }; say([\"cc\", 176, P.cc, 127]); return; }\n    held = { step: -1, velocity: Math.round(limit(100 + (30 + 97 * Math.sqrt(limit(speed * 100, 0, 1)) - 100) * P.touch / 100, 1, 127)) };\n    glide();\n  }\n}\nfunction ladder() {\n  var list = [], p;\n  if (P.reach > 0) for (p = P.note; p <= Math.min(127, P.note + P.reach); p++) if (scale.indexOf(((p - root) % 12 + 12) % 12) >= 0) list.push(p);\n  return list.length ? list : [P.note];\n}\n// A hand that opens or leaves the picture must not run down the scale on its way, so the pitch moves only while the pinch is firm:\n// within a tenth of its strongest value, which fades by a tenth a second for a pinch that has become lighter.\nvar firm = 0, firmAt = 0;\nfunction steady(v, t) {\n  firm = held ? Math.max(v, firm - (t - firmAt) / 10000) : 0; firmAt = t;\n  if (held && v > firm - 0.1) glide();\n}\n// The note for the height of the hand. A held note changes only when the hand has clearly left its step.\nfunction glide() {\n  if (held.cc !== undefined || P.freeze) return;\n  var list = ladder(), h = (seen[heightOf()] || 0) * list.length, step = limit(Math.floor(h), 0, list.length - 1), old = held.pitch;\n  if (held.step >= 0 && h > held.step - 0.25 && h < held.step + 1.25) step = Math.min(held.step, list.length - 1);\n  held.step = step;\n  if (list[step] === old) return;\n  held.pitch = list[step]; send(held.pitch, held.velocity);\n  if (old !== undefined) send(old, 0);\n}\nfunction letGo() {\n  if (!held) return;\n  if (held.cc !== undefined) say([\"cc\", 176, held.cc, 0]); else send(held.pitch, 0);\n  held = null;\n}\n\n// ---- moving the eight parameters\nfunction shape(i, v) {\n  var a = P[\"low_\" + i], b = P[\"high_\" + i];\n  return (a + (b - a) * Math.pow(v, Math.pow(4, P[\"curve_\" + i] / 100))) / 100;\n}\nfunction steer(i, dt, t) {\n  var s = slot[i], aim, out, ms = P[\"smooth_\" + i];\n  if (!s.id || P.freeze) return;\n  if (live) { aim = seen[P[\"source_\" + i]]; if (aim === undefined) return; aim = shape(i, aim); }\n  else if (s.on && P.lost === 1) { aim = s.rest; ms = Math.max(100, ms); }\n  else return;\n  if (!s.on) {                                                    // start from where the parameter stands, so that nothing jumps\n    s.now = s.sent = s.rest = where(s); s.on = 1; s.since = s.moved = t; say([\"remote\", i, s.now, 0]); return;\n  }\n  if (s.on === 1) { if (t - s.since < SETTLE) return; s.on = 2; say([\"attach\", i, \"id\", s.id]); }\n  s.now += (aim - s.now) * (ms > 0 ? 1 - Math.exp(-dt / ms) : 1);\n  if (Math.abs(aim - s.now) < 1e-4) s.now = aim;\n  out = s.steps ? Math.round(s.now * s.steps) / s.steps : s.now;\n  if (out !== s.sent) { s.sent = out; s.moved = t; say([\"remote\", i, out, s.steps ? 0 : RAMP]); }\n  if (!live && s.now === aim && t - s.moved > SETTLE) letFree(i);\n}\nfunction letFree(i) { if (slot[i].on === 2) say([\"attach\", i, \"id\", 0]); slot[i].on = 0; }\n\n// ---- Live's objects. One probe moves about, because thrown-away LiveAPI objects are reported to keep logging errors.\nvar probe = null, me = 0;\nfunction goId(id) { probe.id = Number(id); return Number(probe.id); }\nfunction goPath(path) { probe.path = path; return Number(probe.id); }\nfunction get(k) { var v = probe.get(k); return v === undefined || v === null ? [] : [].concat(v); }\nfunction num(k) { return Number(get(k)[0]) || 0; }\nfunction text(k) { return get(k).join(\" \"); }                          // a name with spaces comes as a list\nfunction path() { return String(probe.path).replace(/\"/g, \"\"); }\nfunction kids(k) { var a = get(k), out = [], i; for (i = 0; i + 1 < a.length; i += 2) if (a[i] === \"id\" && Number(a[i + 1])) out.push(Number(a[i + 1])); return out; }\nfunction where(s) { goId(s.id); return limit((num(\"value\") - s.min) / (s.max - s.min), 0, 1); }\n\nfunction describe(id) {\n  if (!id || goId(id) !== id) return null;\n  var d = { id: id, path: path(), name: text(\"name\"), min: num(\"min\"), max: num(\"max\"), free: num(\"is_enabled\") }, m = /^(live_set (?:tracks \\d+|return_tracks \\d+|master_track))(.*?)( parameters \\d+)?$/.exec(d.path);\n  if (!(d.max > d.min)) return null;\n  d.steps = num(\"is_quantized\") ? d.max - d.min : 0;\n  d.tail = m ? m[2] : \"\"; d.owner = \"Mixer\"; d.track = \"\";\n  if (m) { if (m[3]) { goPath(m[1] + m[2]); d.owner = text(\"name\"); } goPath(m[1]); d.track = text(\"name\"); }\n  return d;\n}\nfunction ours(p) { return me && (p + \" \").indexOf(me + \" \") === 0; }\nfunction pack(d) { return [d.path, d.name, d.owner, d.track].join(\"\\n\").replace(/[^A-Za-z0-9]/g, function (c) { return \"_\" + (\"000\" + c.charCodeAt(0).toString(16)).slice(-4); }); }\nfunction unpack(s) {\n  var a = String(s).replace(/_([0-9a-f]{4})/g, function (m, h) { return String.fromCharCode(parseInt(h, 16)); }).split(\"\\n\");\n  return a.length === 4 ? { path: a[0], name: a[1], owner: a[2], track: a[3] } : null;\n}\n\n// ---- mapping\nvar waiting = [], selected = 0, pointed = 0, recent = null, watched = \"\", watch = [], turn = 0, mapper = false;\nfunction changed(id, v) {\n  if (id.indexOf(\"map_\") === 0) switched(Number(id.slice(4)), v);\n  else if (id === \"play\" || id === \"freeze\" && !v && !live) letGo();\n}\nfunction switched(i, on) {\n  var s = slot[i];\n  if (s.want === on) return;\n  s.want = on;\n  if (!started) return;\n  if (on) s.ask = now() + 60;                                     // a preset may still be handing over its target\n  else { s.ask = 0; drop(i); keep(i, \"\"); }\n}\nfunction keep(i, packed) { if (slot[i].kept !== packed) { slot[i].kept = packed; say(packed ? [\"keep\", i, 1, packed] : [\"keep\", i, 0]); } }\nfunction kept(i, has, packed) {                                        // from the Set, a preset, or undo; also the echo of our own keep\n  packed = has === 1 ? String(packed) : \"\";\n  if (slot[i].kept === packed) return;\n  slot[i].kept = packed;\n  if (started) { drop(i); if (packed && slot[i].want) look(i); }\n}\nfunction drop(i) {\n  letFree(i); slot[i].id = 0; slot[i].state = \"free\"; slot[i].label = \"-\";\n  var k = waiting.indexOf(i); if (k >= 0) { waiting.splice(k, 1); listen(); }\n}\nfunction bind(i, d) {\n  var s = slot[i], k;\n  if (d.id !== s.id) letFree(i);\n  s.id = d.id; s.min = d.min; s.max = d.max; s.steps = d.steps; s.label = d.name || \"?\"; s.state = \"mapped\"; keep(i, pack(d));\n  k = waiting.indexOf(i); if (k >= 0) { waiting.splice(k, 1); listen(); }\n}\nfunction used(id) { for (var i = 1; i <= SLOTS; i++) if (slot[i].id === id) return true; return false; }\nfunction offer(id) {                                                   // true if the first waiting slot takes this parameter\n  if (used(id)) return false;\n  var d = describe(id);\n  if (!d || ours(d.path)) return false;\n  if (!d.free) { slot[waiting[0]].state = \"busy\"; return false; }          // a macro or another device already moves it\n  bind(waiting[0], d); return true;\n}\nfunction ask(i, t) {\n  slot[i].ask = 0;\n  if (slot[i].kept) return look(i);\n  if (slot[i].id || waiting.indexOf(i) >= 0) return;\n  waiting.push(i); slot[i].state = \"waiting\";\n  if (waiting.length === 1 && recent && t - recent.t < FRESH && offer(recent.id)) { recent = null; return; }\n  watched = \"\"; if (mapper && waiting.length === 1) pointed = goPath(\"live_set view mod_mapping_parameter\");\n  listen();\n}\n// Live's own mapping mode, where Live has it: a click or Push's mapping gesture then names the parameter.\nfunction listen() {\n  if (!mapper) return;\n  var on = waiting.length > 0;\n  goPath(\"this_device\"); var id = Number(probe.id);\n  goPath(\"live_set view\"); probe.set(\"mod_mapping_device\", \"id\", on ? id : 0);\n}\nfunction selection(t) {\n  var id = goPath(\"live_set view selected_parameter\"), was = selected;\n  if (id && id !== was) {\n    selected = id;\n    if (!ours(path())) { if (waiting.length) { offer(id); return; } recent = { id: id, t: t }; }\n  }\n  if (waiting.length && mapper) { id = goPath(\"live_set view mod_mapping_parameter\"); if (id !== pointed) { pointed = id; if (id) offer(id); } }\n}\n// While a slot waits, the parameter that moves is the one that is meant: of the selected device, or of the selected track's mixer.\nfunction moves() {\n  var dev = goPath(\"live_set view selected_track view selected_device\"), devPath = path(), list = [], id, i, w, v;\n  if (dev && !ours(devPath)) list = kids(\"parameters\");\n  goPath(\"live_set view selected_track mixer_device\"); id = kids(\"volume\").concat(kids(\"panning\"), kids(\"sends\"));\n  var key = dev + \"/\" + id[0] + \"/\" + list.length;\n  if (key !== watched) { watched = key; turn = 0; watch = list.concat(id).slice(0, 300).map(function (x) { goId(x); return { id: x, v: num(\"value\") }; }); return; }\n  for (i = 0; i < Math.min(50, watch.length); i++) {\n    w = watch[turn = (turn + 1) % watch.length]; goId(w.id); v = num(\"value\");\n    if (v === w.v || Math.abs(v - w.v) < 0.004 * (num(\"max\") - num(\"min\"))) continue;\n    if (num(\"automation_state\") === 1) { w.v = v; continue; }                      // moved by the arrangement, not by a hand\n    w.v = v;\n    if (offer(w.id)) return;\n  }\n}\n\n// ---- finding a stored target again. The place in the Set comes first; if something else is there now, the names decide.\nfunction look(i) {\n  var s = slot[i], t = unpack(s.kept), id, d;\n  if (!t) { s.state = \"free\"; return; }\n  s.label = t.name; if (s.state !== \"gone\") s.state = \"looking\";\n  id = goPath(t.path); d = id ? describe(id) : null;\n  if (!d || d.name !== t.name || d.owner !== t.owner || d.track !== t.track) { id = search(t); if (id) d = describe(id); else if (d && (d.owner !== t.owner || d.track !== t.track)) d = null; }\n  if (d) bind(i, d); else s.state = \"gone\";\n}\nfunction search(t) {\n  goPath(\"live_set\"); var list = kids(\"tracks\").concat(kids(\"return_tracks\"), kids(\"master_track\")), i, m, found;\n  for (i = 0; i < list.length; i++) {\n    goId(list[i]); if (text(\"name\") !== t.track) continue;\n    m = / mixer_device .*$/.exec(t.path);\n    found = m ? goPath(path() + m[0]) : inside(kids(\"devices\"), t, 0);\n    if (found) return found;\n  }\n  return 0;\n}\nfunction inside(devices, t, depth) {\n  var i, k, list, found;\n  for (i = 0; i < devices.length; i++) {\n    goId(devices[i]);\n    if (text(\"name\") === t.owner) { list = kids(\"parameters\"); for (k = 0; k < list.length; k++) { goId(list[k]); if (text(\"name\") === t.name) return list[k]; } }\n    goId(devices[i]);\n    if (depth < 6 && num(\"can_have_chains\")) { list = kids(\"chains\"); for (k = 0; k < list.length; k++) { goId(list[k]); found = inside(kids(\"devices\"), t, depth + 1); if (found) return found; } }\n  }\n  return 0;\n}\n// Every second: a moved or renamed track or device changes the stored place, a deleted one is reported and looked for, because undo may bring it back.\nfunction upkeep() {\n  var i, s, p;\n  for (i = 1; i <= SLOTS; i++) {\n    s = slot[i];\n    if (s.id) {\n      p = describe(s.id);\n      if (p) { s.label = p.name || \"?\"; keep(i, pack(p)); } else { s.id = 0; s.on = 0; s.state = \"gone\"; }\n    } else if (P[\"map_\" + i] && s.kept) look(i);\n  }\n  goPath(\"live_set\"); p = get(\"scale_intervals\"); if (p.length) { scale = p; root = num(\"root_note\"); }\n  goPath(\"this_device\"); me = path();\n}\n\n// ---- time\nvar beat = 0, begin = new Task(start, this), timer = new Task(pulse, this), tries = 0, asked = false;\ntimer.interval = TICK; timer.repeat();\nfunction bang() { begin.schedule(300); }                                 // Live has loaded the device; stored values arrive around now\nfunction start() {\n  if (started) return;\n  probe = probe || new LiveAPI(null, \"live_set\");\n  if (!goPath(\"live_set\")) { if (++tries < 60) begin.schedule(1000); return; }\n  if (!asked) { asked = true; for (var k = 1; k <= SLOTS; k++) say([\"keep\", k, \"bang\"]); begin.schedule(100); return; }   // whatever the order Live restores in, read the targets now\n  started = true; retry = now() + 2000;\n  selected = goPath(\"live_set view selected_parameter\");                 // chosen before we were here\n  goPath(\"live_set view\"); mapper = String(probe.info).indexOf(\"mod_mapping_device\") >= 0;\n  upkeep();\n}\nfunction pulse() {\n  var t = now(), dt = limit(t - last, 1, 200), i; last = t; beat++;\n  if (live && t - heard >= STALE) lose();\n  if (started) {\n    reclaim(t);\n    for (i = 1; i <= SLOTS; i++) { if (slot[i].ask && t >= slot[i].ask) ask(i, t); steer(i, dt, t); }\n    if (beat % 7 === 0) { selection(t); if (waiting.length) moves(); }\n    if (beat % 67 === 0) upkeep();\n  }\n  if (beat % 3 === 0) picture();\n}\n\n// ---- the display\nvar shown = {};\nfunction tell(name, list) { var k = list.join(\"|\"); if (shown[name] !== k) { shown[name] = k; show(name, list); } }\nfunction picture() {\n  var ch = [], names = [], at = [], i;\n  for (i = 0; i < IDS.length; i++) ch.push(seen[i] === undefined ? 0 : Math.round(seen[i] * 200) / 200);\n  for (i = 1; i <= SLOTS; i++) { names.push(slot[i].state, slot[i].label); at.push(slot[i].on ? Math.round(slot[i].sent * 100) / 100 : -1); }\n  tell(\"camera\", [live ? \"live\" : ever ? \"lost\" : \"none\"]); tell(\"seen\", ch); tell(\"slots\", names); tell(\"at\", at);\n  tell(\"held\", [held ? 1 : 0, held && held.pitch !== undefined ? held.pitch : -1]);\n}\n",
+					"code": "// Lens, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.\nvar P = {\"play\": 1, \"play_from\": 3, \"level\": 60, \"note\": 60, \"reach\": 12, \"touch\": 60, \"cc\": 20, \"lost\": 0, \"freeze\": 0, \"source_1\": 0, \"map_1\": 0, \"low_1\": 0, \"high_1\": 100, \"smooth_1\": 60, \"curve_1\": 0, \"source_2\": 1, \"map_2\": 0, \"low_2\": 0, \"high_2\": 100, \"smooth_2\": 60, \"curve_2\": 0, \"source_3\": 2, \"map_3\": 0, \"low_3\": 0, \"high_3\": 100, \"smooth_3\": 60, \"curve_3\": 0, \"source_4\": 6, \"map_4\": 0, \"low_4\": 0, \"high_4\": 100, \"smooth_4\": 60, \"curve_4\": 0, \"source_5\": 7, \"map_5\": 0, \"low_5\": 0, \"high_5\": 100, \"smooth_5\": 60, \"curve_5\": 0, \"source_6\": 8, \"map_6\": 0, \"low_6\": 0, \"high_6\": 100, \"smooth_6\": 60, \"curve_6\": 0, \"source_7\": 12, \"map_7\": 0, \"low_7\": 0, \"high_7\": 100, \"smooth_7\": 60, \"curve_7\": 0, \"source_8\": 13, \"map_8\": 0, \"low_8\": 0, \"high_8\": 100, \"smooth_8\": 60, \"curve_8\": 0};\nfunction param(id, value) { P[id] = value; if (typeof changed === \"function\") changed(id, value); }\n// MIDI effect prelude. The device defines onNote(pitch, velocity). It also defines tick(beats) if it has a clock, stopped() if\n// something must end when Live stops, and forget() if it remembers keys or notes: forget() clears that memory and sends nothing.\n// No stuck notes, whatever the script does: a [flush] after the [pipe] knows what really sounds and ends it when the device is\n// switched off or deleted (see midi_effect in device.py).\ninlets = 1; outlets = 2;\nvar awake = true, since = null, rolling = false, follows = {}, shares = {};\nnote.immediate = 1;               // run in the MIDI thread where Max allows it; otherwise timing jitters\nif (typeof tick === \"function\") tick.immediate = 1;\nfunction note(pitch, velocity) {\n  if (!awake) return;\n  // A key that went down while the device was off reached the instrument without us, so its release must get there too.\n  if (since) { if (velocity > 0) since[pitch] = 1; else if (!since[pitch]) { outlet(0, [pitch, 0, 0]); return; } }\n  onNote(pitch, velocity);\n}\nfunction send(pitch, velocity, delayMs) { if (awake) outlet(0, [Math.round(pitch), Math.round(velocity), delayMs || 0]); }\nfunction show(name, list) { outlet(1, [\"show\", name].concat(list)); }\n// 0 when the device is switched off or about to be deleted, 1 when it is on again. Releases do not reach a device that is off.\nfunction power(on) {\n  on = !!on;\n  if (on === awake) return;\n  awake = on; follows = {}; shares = {};\n  if (on) since = {};\n  if (typeof forget === \"function\") forget();\n}\n// Live's transport. The clock's own watchdog would notice too, but later.\nfunction playing(on) { var was = rolling; rolling = !!on; if (was && !rolling && typeof stopped === \"function\") stopped(); }\nfunction now() { var t = max.time; return typeof t === \"number\" && t === t ? t : new Date().getTime(); }     // ms, on the clock that [pipe] and Task use\nfunction limit(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }\nfunction mod(a, b) { return ((a % b) + b) % b; }\n// Plays `pitches` for one held input note and releases exactly those, even if a control moved in between. A pitch that several\n// keys share sounds until the last of them is up, and is struck again by each.\nfunction follow(input, velocity, pitches) {\n  var old = follows[input] || [], list = [], i, p;\n  delete follows[input];\n  for (i = 0; i < old.length; i++) if (!--shares[old[i]]) { delete shares[old[i]]; send(old[i], 0); }\n  if (!(velocity > 0)) return;\n  for (i = 0; i < pitches.length; i++) {\n    p = Math.round(pitches[i]); if (p < 0 || p > 127 || list.indexOf(p) >= 0) continue;\n    if (shares[p]) send(p, 0);\n    shares[p] = (shares[p] || 0) + 1; list.push(p); send(p, velocity);\n  }\n  follows[input] = list;\n}\n// Lens: numbers from the camera program move parameters anywhere in the Set, and a pinch plays notes.\n// In:  /ct/<id> <0 to 1> per channel, \"direct\" when this Lens itself holds the port, \"kept\" with a stored target, \"bang\" once Live has loaded the device.\n// Out: 0 notes. 1 remote <slot> <0 to 1> <ms>, attach <slot> id <n>, keep <slot> <1 target | 0>, cc <bytes>, rebind, or show ... for the display.\nvar IDS = [\"right_height\", \"right_side\", \"right_open\", \"right_pinch\", \"right_tilt\", \"right_near\", \"left_height\", \"left_side\", \"left_open\", \"left_pinch\", \"left_tilt\", \"left_near\", \"spread\", \"motion\", \"motion_side\", \"motion_height\", \"light\", \"warmth\"];\nvar SLOTS = 8, STALE = 500, TICK = 15, RAMP = 20, SETTLE = 45, FRESH = 20000;\nvar seen = [], stamp = [], heard = -1e9, live = false, ever = false, last = 0, started = false, slot = [null];\nwhile (slot.length <= SLOTS) slot.push({ want: 0, kept: \"\", id: 0, on: 0, state: \"free\", label: \"-\" });\n\nfunction say(list) { outlet(1, list); }\n\n// ---- the camera\nfunction anything(v) {\n  var c = messagename.indexOf(\"/ct/\") === 0 ? IDS.indexOf(messagename.slice(4)) : -1, t = now(), speed;\n  if (c < 0 || typeof v !== \"number\" || v !== v) return;\n  v = limit(v, 0, 1);\n  speed = stamp[c] === undefined ? 0 : (v - seen[c]) / Math.max(10, t - stamp[c]);\n  seen[c] = v; stamp[c] = t; heard = t;\n  if (!live) { live = ever = true; pause = 2000; }\n  if (c === P.play_from && awake) { pinched(v, speed); steady(v, t); }\n}\nfunction lose() { live = false; retry = now() + pause; primed = false; if (!P.freeze) letGo(); }\n\n// Only one device in Live can hold the port; it passes everything on to the others. If it was removed, another one takes over.\nvar holder = false, pause = 2000, retry = 2000;\nfunction direct() { holder = true; }\nfunction reclaim(t) {\n  if (live || holder || t < retry) return;\n  pause = Math.min(60000, pause * 2); retry = t + pause; say([\"rebind\"]);\n}\n\n// ---- playing\nvar held = null, primed = false, scale = [0, 2, 4, 5, 7, 9, 11], root = 0;\nfunction heightOf() { return P.play_from < 6 ? 0 : P.play_from < 12 ? 6 : P.play_from === 12 ? 0 : 15; }\nfunction pinched(v, speed) {\n  var up = P.level / 100, down = up - Math.min(0.1, up / 2);\n  if (P.freeze) { if (!held && v >= down) primed = false; return; }\n  if (v < down) { letGo(); primed = true; }\n  else if (v >= up && primed && !held && P.play) {\n    primed = false;\n    if (P.play === 2) { held = { cc: P.cc }; say([\"cc\", 176, P.cc, 127]); return; }\n    held = { step: -1, velocity: Math.round(limit(100 + (30 + 97 * Math.sqrt(limit(speed * 100, 0, 1)) - 100) * P.touch / 100, 1, 127)) };\n    glide();\n  }\n}\nfunction ladder() {\n  var list = [], p;\n  if (P.reach > 0) for (p = P.note; p <= Math.min(127, P.note + P.reach); p++) if (scale.indexOf(((p - root) % 12 + 12) % 12) >= 0) list.push(p);\n  return list.length ? list : [P.note];\n}\n// A hand that opens or leaves the picture must not run down the scale on its way, so the pitch moves only while the pinch is firm:\n// within a tenth of its strongest value, which fades by a tenth a second for a pinch that has become lighter.\nvar firm = 0, firmAt = 0;\nfunction steady(v, t) {\n  firm = held ? Math.max(v, firm - (t - firmAt) / 10000) : 0; firmAt = t;\n  if (held && v > firm - 0.1) glide();\n}\n// The note for the height of the hand. A held note changes only when the hand has clearly left its step.\nfunction glide() {\n  if (held.cc !== undefined || P.freeze) return;\n  var list = ladder(), h = (seen[heightOf()] || 0) * list.length, step = limit(Math.floor(h), 0, list.length - 1), old = held.pitch;\n  if (held.step >= 0 && h > held.step - 0.25 && h < held.step + 1.25) step = Math.min(held.step, list.length - 1);\n  held.step = step;\n  if (list[step] === old) return;\n  held.pitch = list[step]; send(held.pitch, held.velocity);\n  if (old !== undefined) send(old, 0);\n}\nfunction letGo() {\n  if (!held) return;\n  if (held.cc !== undefined) say([\"cc\", 176, held.cc, 0]); else send(held.pitch, 0);\n  held = null;\n}\n\n// Switched off, deleted or on again: the prelude has ended the note, and the parameters go back to the user where they stand.\nfunction forget() {\n  if (held && held.cc !== undefined) say([\"cc\", 176, held.cc, 0]);\n  held = null; primed = false;\n  for (var i = 1; i <= SLOTS; i++) letFree(i);\n}\n\n// ---- moving the eight parameters\nfunction shape(i, v) {\n  var a = P[\"low_\" + i], b = P[\"high_\" + i];\n  return (a + (b - a) * Math.pow(v, Math.pow(4, P[\"curve_\" + i] / 100))) / 100;\n}\nfunction steer(i, dt, t) {\n  var s = slot[i], aim, out, ms = P[\"smooth_\" + i];\n  if (!s.id || P.freeze || !awake) return;\n  if (live) { aim = seen[P[\"source_\" + i]]; if (aim === undefined) return; aim = shape(i, aim); }\n  else if (s.on && P.lost === 1) { aim = s.rest; ms = Math.max(100, ms); }\n  else return;\n  if (!s.on) {                                                    // start from where the parameter stands, so that nothing jumps\n    s.now = s.sent = s.rest = where(s); s.on = 1; s.since = s.moved = t; say([\"remote\", i, s.now, 0]); return;\n  }\n  if (s.on === 1) { if (t - s.since < SETTLE) return; s.on = 2; say([\"attach\", i, \"id\", s.id]); }\n  s.now += (aim - s.now) * (ms > 0 ? 1 - Math.exp(-dt / ms) : 1);\n  if (Math.abs(aim - s.now) < 1e-4) s.now = aim;\n  out = s.steps ? Math.round(s.now * s.steps) / s.steps : s.now;\n  if (out !== s.sent) { s.sent = out; s.moved = t; say([\"remote\", i, out, s.steps ? 0 : RAMP]); }\n  if (!live && s.now === aim && t - s.moved > SETTLE) letFree(i);\n}\nfunction letFree(i) { if (slot[i].on === 2) say([\"attach\", i, \"id\", 0]); slot[i].on = 0; }\n\n// ---- Live's objects. One probe moves about, because thrown-away LiveAPI objects are reported to keep logging errors.\nvar probe = null, me = 0;\nfunction goId(id) { probe.id = Number(id); return Number(probe.id); }\nfunction goPath(path) { probe.path = path; return Number(probe.id); }\nfunction get(k) { var v = probe.get(k); return v === undefined || v === null ? [] : [].concat(v); }\nfunction num(k) { return Number(get(k)[0]) || 0; }\nfunction text(k) { return get(k).join(\" \"); }                          // a name with spaces comes as a list\nfunction path() { return String(probe.path).replace(/\"/g, \"\"); }\nfunction kids(k) { var a = get(k), out = [], i; for (i = 0; i + 1 < a.length; i += 2) if (a[i] === \"id\" && Number(a[i + 1])) out.push(Number(a[i + 1])); return out; }\nfunction where(s) { goId(s.id); return limit((num(\"value\") - s.min) / (s.max - s.min), 0, 1); }\n\nfunction describe(id) {\n  if (!id || goId(id) !== id) return null;\n  var d = { id: id, path: path(), name: text(\"name\"), min: num(\"min\"), max: num(\"max\"), free: num(\"is_enabled\") }, m = /^(live_set (?:tracks \\d+|return_tracks \\d+|master_track))(.*?)( parameters \\d+)?$/.exec(d.path);\n  if (!(d.max > d.min)) return null;\n  d.steps = num(\"is_quantized\") ? d.max - d.min : 0;\n  d.tail = m ? m[2] : \"\"; d.owner = \"Mixer\"; d.track = \"\";\n  if (m) { if (m[3]) { goPath(m[1] + m[2]); d.owner = text(\"name\"); } goPath(m[1]); d.track = text(\"name\"); }\n  return d;\n}\nfunction ours(p) { return me && (p + \" \").indexOf(me + \" \") === 0; }\nfunction pack(d) { return [d.path, d.name, d.owner, d.track].join(\"\\n\").replace(/[^A-Za-z0-9]/g, function (c) { return \"_\" + (\"000\" + c.charCodeAt(0).toString(16)).slice(-4); }); }\nfunction unpack(s) {\n  var a = String(s).replace(/_([0-9a-f]{4})/g, function (m, h) { return String.fromCharCode(parseInt(h, 16)); }).split(\"\\n\");\n  return a.length === 4 ? { path: a[0], name: a[1], owner: a[2], track: a[3] } : null;\n}\n\n// ---- mapping\nvar waiting = [], selected = 0, pointed = 0, recent = null, watched = \"\", watch = [], turn = 0, mapper = false;\nfunction changed(id, v) {\n  if (id.indexOf(\"map_\") === 0) switched(Number(id.slice(4)), v);\n  else if (id === \"play\" || id === \"freeze\" && !v && !live) letGo();\n}\nfunction switched(i, on) {\n  var s = slot[i];\n  if (s.want === on) return;\n  s.want = on;\n  if (!started) return;\n  if (on) s.ask = now() + 60;                                     // a preset may still be handing over its target\n  else { s.ask = 0; drop(i); keep(i, \"\"); }\n}\nfunction keep(i, packed) { if (slot[i].kept !== packed) { slot[i].kept = packed; say(packed ? [\"keep\", i, 1, packed] : [\"keep\", i, 0]); } }\nfunction kept(i, has, packed) {                                        // from the Set, a preset, or undo; also the echo of our own keep\n  packed = has === 1 ? String(packed) : \"\";\n  if (slot[i].kept === packed) return;\n  slot[i].kept = packed;\n  if (started) { drop(i); if (packed && slot[i].want) look(i); }\n}\nfunction drop(i) {\n  letFree(i); slot[i].id = 0; slot[i].state = \"free\"; slot[i].label = \"-\";\n  var k = waiting.indexOf(i); if (k >= 0) { waiting.splice(k, 1); listen(); }\n}\nfunction bind(i, d) {\n  var s = slot[i], k;\n  if (d.id !== s.id) letFree(i);\n  s.id = d.id; s.min = d.min; s.max = d.max; s.steps = d.steps; s.label = d.name || \"?\"; s.state = \"mapped\"; keep(i, pack(d));\n  k = waiting.indexOf(i); if (k >= 0) { waiting.splice(k, 1); listen(); }\n}\nfunction used(id) { for (var i = 1; i <= SLOTS; i++) if (slot[i].id === id) return true; return false; }\nfunction offer(id) {                                                   // true if the first waiting slot takes this parameter\n  if (used(id)) return false;\n  var d = describe(id);\n  if (!d || ours(d.path)) return false;\n  if (!d.free) { slot[waiting[0]].state = \"busy\"; return false; }          // a macro or another device already moves it\n  bind(waiting[0], d); return true;\n}\nfunction ask(i, t) {\n  slot[i].ask = 0;\n  if (slot[i].kept) return look(i);\n  if (slot[i].id || waiting.indexOf(i) >= 0) return;\n  waiting.push(i); slot[i].state = \"waiting\";\n  if (waiting.length === 1 && recent && t - recent.t < FRESH && offer(recent.id)) { recent = null; return; }\n  watched = \"\"; if (mapper && waiting.length === 1) pointed = goPath(\"live_set view mod_mapping_parameter\");\n  listen();\n}\n// Live's own mapping mode, where Live has it: a click or Push's mapping gesture then names the parameter.\nfunction listen() {\n  if (!mapper) return;\n  var on = waiting.length > 0;\n  goPath(\"this_device\"); var id = Number(probe.id);\n  goPath(\"live_set view\"); probe.set(\"mod_mapping_device\", \"id\", on ? id : 0);\n}\nfunction selection(t) {\n  var id = goPath(\"live_set view selected_parameter\"), was = selected;\n  if (id && id !== was) {\n    selected = id;\n    if (!ours(path())) { if (waiting.length) { offer(id); return; } recent = { id: id, t: t }; }\n  }\n  if (waiting.length && mapper) { id = goPath(\"live_set view mod_mapping_parameter\"); if (id !== pointed) { pointed = id; if (id) offer(id); } }\n}\n// While a slot waits, the parameter that moves is the one that is meant: of the selected device, or of the selected track's mixer.\nfunction moves() {\n  var dev = goPath(\"live_set view selected_track view selected_device\"), devPath = path(), list = [], id, i, w, v;\n  if (dev && !ours(devPath)) list = kids(\"parameters\");\n  goPath(\"live_set view selected_track mixer_device\"); id = kids(\"volume\").concat(kids(\"panning\"), kids(\"sends\"));\n  var key = dev + \"/\" + id[0] + \"/\" + list.length;\n  if (key !== watched) { watched = key; turn = 0; watch = list.concat(id).slice(0, 300).map(function (x) { goId(x); return { id: x, v: num(\"value\") }; }); return; }\n  for (i = 0; i < Math.min(50, watch.length); i++) {\n    w = watch[turn = (turn + 1) % watch.length]; goId(w.id); v = num(\"value\");\n    if (v === w.v || Math.abs(v - w.v) < 0.004 * (num(\"max\") - num(\"min\"))) continue;\n    if (num(\"automation_state\") === 1) { w.v = v; continue; }                      // moved by the arrangement, not by a hand\n    w.v = v;\n    if (offer(w.id)) return;\n  }\n}\n\n// ---- finding a stored target again. The place in the Set comes first; if something else is there now, the names decide.\nfunction look(i) {\n  var s = slot[i], t = unpack(s.kept), id, d;\n  if (!t) { s.state = \"free\"; return; }\n  s.label = t.name; if (s.state !== \"gone\") s.state = \"looking\";\n  id = goPath(t.path); d = id ? describe(id) : null;\n  if (!d || d.name !== t.name || d.owner !== t.owner || d.track !== t.track) { id = search(t); if (id) d = describe(id); else if (d && (d.owner !== t.owner || d.track !== t.track)) d = null; }\n  if (d) bind(i, d); else s.state = \"gone\";\n}\nfunction search(t) {\n  goPath(\"live_set\"); var list = kids(\"tracks\").concat(kids(\"return_tracks\"), kids(\"master_track\")), i, m, found;\n  for (i = 0; i < list.length; i++) {\n    goId(list[i]); if (text(\"name\") !== t.track) continue;\n    m = / mixer_device .*$/.exec(t.path);\n    found = m ? goPath(path() + m[0]) : inside(kids(\"devices\"), t, 0);\n    if (found) return found;\n  }\n  return 0;\n}\nfunction inside(devices, t, depth) {\n  var i, k, list, found;\n  for (i = 0; i < devices.length; i++) {\n    goId(devices[i]);\n    if (text(\"name\") === t.owner) { list = kids(\"parameters\"); for (k = 0; k < list.length; k++) { goId(list[k]); if (text(\"name\") === t.name) return list[k]; } }\n    goId(devices[i]);\n    if (depth < 6 && num(\"can_have_chains\")) { list = kids(\"chains\"); for (k = 0; k < list.length; k++) { goId(list[k]); found = inside(kids(\"devices\"), t, depth + 1); if (found) return found; } }\n  }\n  return 0;\n}\n// Every second: a moved or renamed track or device changes the stored place, a deleted one is reported and looked for, because undo may bring it back.\nfunction upkeep() {\n  var i, s, p;\n  for (i = 1; i <= SLOTS; i++) {\n    s = slot[i];\n    if (s.id) {\n      p = describe(s.id);\n      if (p) { s.label = p.name || \"?\"; keep(i, pack(p)); } else { s.id = 0; s.on = 0; s.state = \"gone\"; }\n    } else if (P[\"map_\" + i] && s.kept) look(i);\n  }\n  goPath(\"live_set\"); p = get(\"scale_intervals\"); if (p.length) { scale = p; root = num(\"root_note\"); }\n  goPath(\"this_device\"); me = path();\n}\n\n// ---- time\nvar beat = 0, begin = new Task(start, this), timer = new Task(pulse, this), tries = 0, asked = false;\ntimer.interval = TICK; timer.repeat();\nfunction bang() { begin.schedule(300); }                                 // Live has loaded the device; stored values arrive around now\nfunction start() {\n  if (started) return;\n  probe = probe || new LiveAPI(null, \"live_set\");\n  if (!goPath(\"live_set\")) { if (++tries < 60) begin.schedule(1000); return; }\n  if (!asked) { asked = true; for (var k = 1; k <= SLOTS; k++) say([\"keep\", k, \"bang\"]); begin.schedule(100); return; }   // whatever the order Live restores in, read the targets now\n  started = true; retry = now() + 2000;\n  selected = goPath(\"live_set view selected_parameter\");                 // chosen before we were here\n  goPath(\"live_set view\"); mapper = String(probe.info).indexOf(\"mod_mapping_device\") >= 0;\n  upkeep();\n}\nfunction pulse() {\n  var t = now(), dt = limit(t - last, 1, 200), i; last = t; beat++;\n  if (live && t - heard >= STALE) lose();\n  if (started) {\n    reclaim(t);\n    for (i = 1; i <= SLOTS; i++) { if (slot[i].ask && t >= slot[i].ask) ask(i, t); steer(i, dt, t); }\n    if (beat % 7 === 0) { selection(t); if (waiting.length) moves(); }\n    if (beat % 67 === 0) upkeep();\n  }\n  if (beat % 3 === 0) picture();\n}\n\n// ---- the display\nvar shown = {};\nfunction tell(name, list) { var k = list.join(\"|\"); if (shown[name] !== k) { shown[name] = k; show(name, list); } }\nfunction picture() {\n  var ch = [], names = [], at = [], i;\n  for (i = 0; i < IDS.length; i++) ch.push(seen[i] === undefined ? 0 : Math.round(seen[i] * 200) / 200);\n  for (i = 1; i <= SLOTS; i++) { names.push(slot[i].state, slot[i].label); at.push(slot[i].on ? Math.round(slot[i].sent * 100) / 100 : -1); }\n  tell(\"camera\", [live ? \"live\" : ever ? \"lost\" : \"none\"]); tell(\"seen\", ch); tell(\"slots\", names); tell(\"at\", at);\n  tell(\"held\", [held ? 1 : 0, held && held.pitch !== undefined ? held.pitch : -1]);\n}\n",
 					"filename": "none",
 					"fontface": 0,
 					"fontname": "<Monospaced>",
@@ -260,7 +260,7 @@
 					],
 					"patching_rect": [
 						20,
-						640,
+						585,
 						89,
 						22
 					],
@@ -272,13 +272,32 @@
 					"id": "obj-12",
 					"maxclass": "newobj",
 					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"int",
+						"int"
+					],
+					"patching_rect": [
+						20,
+						615,
+						47,
+						22
+					],
+					"text": "flush"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-13",
+					"maxclass": "newobj",
+					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
 						""
 					],
 					"patching_rect": [
-						140,
-						640,
+						20,
+						645,
 						68,
 						22
 					],
@@ -287,7 +306,136 @@
 			},
 			{
 				"box": {
-					"id": "obj-13",
+					"id": "obj-14",
+					"maxclass": "newobj",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						""
+					],
+					"patching_rect": [
+						240,
+						540,
+						47,
+						22
+					],
+					"text": "sel 0"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-15",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						"bang"
+					],
+					"patching_rect": [
+						240,
+						565,
+						47,
+						22
+					],
+					"text": "t b b"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-16",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						140,
+						560,
+						47,
+						22
+					],
+					"text": "clear"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-17",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"int",
+						"int"
+					],
+					"patching_rect": [
+						240,
+						460,
+						47,
+						22
+					],
+					"text": "t i i"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-18",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						340,
+						430,
+						40,
+						22
+					],
+					"text": "0"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-19",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						300,
+						490,
+						103,
+						22
+					],
+					"text": "prepend power"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-20",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					],
+					"patching_rect": [
+						340,
+						400,
+						68,
+						22
+					],
+					"text": "freebang"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-21",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -305,7 +453,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-14",
+					"id": "obj-22",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -323,7 +471,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-15",
+					"id": "obj-23",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -341,7 +489,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-16",
+					"id": "obj-24",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -356,7 +504,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-17",
+					"id": "obj-25",
 					"maxclass": "newobj",
 					"numinlets": 0,
 					"numoutlets": 1,
@@ -374,7 +522,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-18",
+					"id": "obj-26",
 					"maxclass": "newobj",
 					"numinlets": 6,
 					"numoutlets": 6,
@@ -397,7 +545,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-19",
+					"id": "obj-27",
 					"maxclass": "newobj",
 					"numinlets": 9,
 					"numoutlets": 9,
@@ -423,7 +571,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-20",
+					"id": "obj-28",
 					"maxclass": "newobj",
 					"numinlets": 9,
 					"numoutlets": 9,
@@ -449,7 +597,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-21",
+					"id": "obj-29",
 					"maxclass": "newobj",
 					"numinlets": 9,
 					"numoutlets": 9,
@@ -475,7 +623,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-22",
+					"id": "obj-30",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -493,7 +641,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-23",
+					"id": "obj-31",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -512,7 +660,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-24",
+					"id": "obj-32",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -534,7 +682,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-25",
+					"id": "obj-33",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -566,7 +714,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-26",
+					"id": "obj-34",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -584,7 +732,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-27",
+					"id": "obj-35",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -603,7 +751,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-28",
+					"id": "obj-36",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -625,7 +773,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-29",
+					"id": "obj-37",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -657,7 +805,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-30",
+					"id": "obj-38",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -675,7 +823,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-31",
+					"id": "obj-39",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -694,7 +842,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-32",
+					"id": "obj-40",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -716,7 +864,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-33",
+					"id": "obj-41",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -748,7 +896,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-34",
+					"id": "obj-42",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -766,7 +914,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-35",
+					"id": "obj-43",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -785,7 +933,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-36",
+					"id": "obj-44",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -807,7 +955,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-37",
+					"id": "obj-45",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -839,7 +987,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-38",
+					"id": "obj-46",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -857,7 +1005,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-39",
+					"id": "obj-47",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -876,7 +1024,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-40",
+					"id": "obj-48",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -898,7 +1046,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-41",
+					"id": "obj-49",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -930,7 +1078,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-42",
+					"id": "obj-50",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -948,7 +1096,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-43",
+					"id": "obj-51",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -967,7 +1115,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-44",
+					"id": "obj-52",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -989,7 +1137,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-45",
+					"id": "obj-53",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1021,7 +1169,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-46",
+					"id": "obj-54",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1039,7 +1187,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-47",
+					"id": "obj-55",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1058,7 +1206,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-48",
+					"id": "obj-56",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -1080,7 +1228,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-49",
+					"id": "obj-57",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1112,7 +1260,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-50",
+					"id": "obj-58",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1130,7 +1278,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-51",
+					"id": "obj-59",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -1149,7 +1297,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-52",
+					"id": "obj-60",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -1171,7 +1319,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-53",
+					"id": "obj-61",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1203,7 +1351,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-54",
+					"id": "obj-62",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1221,7 +1369,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-55",
+					"id": "obj-63",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1254,7 +1402,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-56",
+					"id": "obj-64",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1287,7 +1435,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-57",
+					"id": "obj-65",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1320,7 +1468,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-58",
+					"id": "obj-66",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1353,7 +1501,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-59",
+					"id": "obj-67",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1386,7 +1534,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-60",
+					"id": "obj-68",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1419,7 +1567,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-61",
+					"id": "obj-69",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1452,7 +1600,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-62",
+					"id": "obj-70",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1485,7 +1633,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-63",
+					"id": "obj-71",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1518,7 +1666,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-64",
+					"id": "obj-72",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1551,7 +1699,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-65",
+					"id": "obj-73",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1583,7 +1731,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-66",
+					"id": "obj-74",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1616,7 +1764,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-67",
+					"id": "obj-75",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1649,7 +1797,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-68",
+					"id": "obj-76",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1682,7 +1830,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-69",
+					"id": "obj-77",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1715,7 +1863,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-70",
+					"id": "obj-78",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1747,7 +1895,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-71",
+					"id": "obj-79",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1780,7 +1928,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-72",
+					"id": "obj-80",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1813,7 +1961,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-73",
+					"id": "obj-81",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1846,7 +1994,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-74",
+					"id": "obj-82",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1879,7 +2027,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-75",
+					"id": "obj-83",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1912,7 +2060,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-76",
+					"id": "obj-84",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1944,7 +2092,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-77",
+					"id": "obj-85",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1977,7 +2125,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-78",
+					"id": "obj-86",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2010,7 +2158,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-79",
+					"id": "obj-87",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2043,7 +2191,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-80",
+					"id": "obj-88",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2076,7 +2224,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-81",
+					"id": "obj-89",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2109,7 +2257,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-82",
+					"id": "obj-90",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2141,7 +2289,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-83",
+					"id": "obj-91",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2174,7 +2322,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-84",
+					"id": "obj-92",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2207,7 +2355,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-85",
+					"id": "obj-93",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2240,7 +2388,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-86",
+					"id": "obj-94",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2273,7 +2421,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-87",
+					"id": "obj-95",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2306,7 +2454,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-88",
+					"id": "obj-96",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2338,7 +2486,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-89",
+					"id": "obj-97",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2371,7 +2519,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-90",
+					"id": "obj-98",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2404,7 +2552,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-91",
+					"id": "obj-99",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2437,7 +2585,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-92",
+					"id": "obj-100",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2470,7 +2618,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-93",
+					"id": "obj-101",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2503,7 +2651,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-94",
+					"id": "obj-102",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2535,7 +2683,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-95",
+					"id": "obj-103",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2568,7 +2716,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-96",
+					"id": "obj-104",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2601,7 +2749,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-97",
+					"id": "obj-105",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2634,7 +2782,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-98",
+					"id": "obj-106",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2667,7 +2815,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-99",
+					"id": "obj-107",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2700,7 +2848,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-100",
+					"id": "obj-108",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2732,7 +2880,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-101",
+					"id": "obj-109",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2765,7 +2913,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-102",
+					"id": "obj-110",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2798,7 +2946,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-103",
+					"id": "obj-111",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2831,7 +2979,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-104",
+					"id": "obj-112",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2864,7 +3012,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-105",
+					"id": "obj-113",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2897,7 +3045,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-106",
+					"id": "obj-114",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2929,7 +3077,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-107",
+					"id": "obj-115",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2962,7 +3110,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-108",
+					"id": "obj-116",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -2995,7 +3143,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-109",
+					"id": "obj-117",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -3028,7 +3176,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-110",
+					"id": "obj-118",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -3061,7 +3209,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-111",
+					"id": "obj-119",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -3094,7 +3242,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-112",
+					"id": "obj-120",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -3126,7 +3274,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-113",
+					"id": "obj-121",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -3159,7 +3307,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-114",
+					"id": "obj-122",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -3192,7 +3340,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-115",
+					"id": "obj-123",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -3225,7 +3373,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-116",
+					"id": "obj-124",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -3258,7 +3406,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-117",
+					"id": "obj-125",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -3291,7 +3439,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-118",
+					"id": "obj-126",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -3380,7 +3528,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-119",
+					"id": "obj-127",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3398,7 +3546,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-120",
+					"id": "obj-128",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -3502,7 +3650,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-121",
+					"id": "obj-129",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3520,7 +3668,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-122",
+					"id": "obj-130",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3605,7 +3753,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-123",
+					"id": "obj-131",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3623,7 +3771,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-124",
+					"id": "obj-132",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3708,7 +3856,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-125",
+					"id": "obj-133",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3726,7 +3874,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-126",
+					"id": "obj-134",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3768,7 +3916,8 @@
 							"parameter_modmode": 4,
 							"parameter_shortname": "Reach",
 							"parameter_type": 1,
-							"parameter_unitstyle": 7
+							"parameter_units": "st",
+							"parameter_unitstyle": 9
 						}
 					},
 					"textcolor": [
@@ -3811,7 +3960,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-127",
+					"id": "obj-135",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3829,7 +3978,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-128",
+					"id": "obj-136",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -3914,7 +4063,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-129",
+					"id": "obj-137",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -3932,7 +4081,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-130",
+					"id": "obj-138",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4012,7 +4161,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-131",
+					"id": "obj-139",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4030,7 +4179,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-132",
+					"id": "obj-140",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -4118,7 +4267,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-133",
+					"id": "obj-141",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4136,7 +4285,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-134",
+					"id": "obj-142",
 					"maxclass": "live.text",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4232,7 +4381,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-135",
+					"id": "obj-143",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4250,7 +4399,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-136",
+					"id": "obj-144",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -4354,7 +4503,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-137",
+					"id": "obj-145",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4372,7 +4521,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-138",
+					"id": "obj-146",
 					"maxclass": "live.text",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4468,7 +4617,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-139",
+					"id": "obj-147",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4486,7 +4635,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-140",
+					"id": "obj-148",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4566,7 +4715,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-141",
+					"id": "obj-149",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4584,7 +4733,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-142",
+					"id": "obj-150",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4664,7 +4813,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-143",
+					"id": "obj-151",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4682,7 +4831,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-144",
+					"id": "obj-152",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4763,7 +4912,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-145",
+					"id": "obj-153",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4781,7 +4930,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-146",
+					"id": "obj-154",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -4861,7 +5010,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-147",
+					"id": "obj-155",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -4879,7 +5028,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-148",
+					"id": "obj-156",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -4983,7 +5132,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-149",
+					"id": "obj-157",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5001,7 +5150,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-150",
+					"id": "obj-158",
 					"maxclass": "live.text",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5097,7 +5246,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-151",
+					"id": "obj-159",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5115,7 +5264,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-152",
+					"id": "obj-160",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5195,7 +5344,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-153",
+					"id": "obj-161",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5213,7 +5362,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-154",
+					"id": "obj-162",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5293,7 +5442,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-155",
+					"id": "obj-163",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5311,7 +5460,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-156",
+					"id": "obj-164",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5392,7 +5541,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-157",
+					"id": "obj-165",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5410,7 +5559,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-158",
+					"id": "obj-166",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5490,7 +5639,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-159",
+					"id": "obj-167",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5508,7 +5657,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-160",
+					"id": "obj-168",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -5612,7 +5761,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-161",
+					"id": "obj-169",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5630,7 +5779,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-162",
+					"id": "obj-170",
 					"maxclass": "live.text",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5726,7 +5875,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-163",
+					"id": "obj-171",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5744,7 +5893,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-164",
+					"id": "obj-172",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5824,7 +5973,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-165",
+					"id": "obj-173",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5842,7 +5991,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-166",
+					"id": "obj-174",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -5922,7 +6071,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-167",
+					"id": "obj-175",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -5940,7 +6089,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-168",
+					"id": "obj-176",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6021,7 +6170,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-169",
+					"id": "obj-177",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6039,7 +6188,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-170",
+					"id": "obj-178",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6119,7 +6268,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-171",
+					"id": "obj-179",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6137,7 +6286,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-172",
+					"id": "obj-180",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -6241,7 +6390,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-173",
+					"id": "obj-181",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6259,7 +6408,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-174",
+					"id": "obj-182",
 					"maxclass": "live.text",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6355,7 +6504,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-175",
+					"id": "obj-183",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6373,7 +6522,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-176",
+					"id": "obj-184",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6453,7 +6602,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-177",
+					"id": "obj-185",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6471,7 +6620,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-178",
+					"id": "obj-186",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6551,7 +6700,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-179",
+					"id": "obj-187",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6569,7 +6718,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-180",
+					"id": "obj-188",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6650,7 +6799,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-181",
+					"id": "obj-189",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6668,7 +6817,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-182",
+					"id": "obj-190",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6748,7 +6897,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-183",
+					"id": "obj-191",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6766,7 +6915,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-184",
+					"id": "obj-192",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -6870,7 +7019,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-185",
+					"id": "obj-193",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -6888,7 +7037,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-186",
+					"id": "obj-194",
 					"maxclass": "live.text",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -6984,7 +7133,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-187",
+					"id": "obj-195",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7002,7 +7151,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-188",
+					"id": "obj-196",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7082,7 +7231,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-189",
+					"id": "obj-197",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7100,7 +7249,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-190",
+					"id": "obj-198",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7180,7 +7329,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-191",
+					"id": "obj-199",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7198,7 +7347,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-192",
+					"id": "obj-200",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7279,7 +7428,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-193",
+					"id": "obj-201",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7297,7 +7446,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-194",
+					"id": "obj-202",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7377,7 +7526,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-195",
+					"id": "obj-203",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7395,7 +7544,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-196",
+					"id": "obj-204",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -7499,7 +7648,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-197",
+					"id": "obj-205",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7517,7 +7666,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-198",
+					"id": "obj-206",
 					"maxclass": "live.text",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7613,7 +7762,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-199",
+					"id": "obj-207",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7631,7 +7780,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-200",
+					"id": "obj-208",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7711,7 +7860,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-201",
+					"id": "obj-209",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7729,7 +7878,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-202",
+					"id": "obj-210",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7809,7 +7958,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-203",
+					"id": "obj-211",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7827,7 +7976,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-204",
+					"id": "obj-212",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -7908,7 +8057,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-205",
+					"id": "obj-213",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -7926,7 +8075,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-206",
+					"id": "obj-214",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8006,7 +8155,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-207",
+					"id": "obj-215",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8024,7 +8173,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-208",
+					"id": "obj-216",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -8128,7 +8277,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-209",
+					"id": "obj-217",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8146,7 +8295,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-210",
+					"id": "obj-218",
 					"maxclass": "live.text",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8242,7 +8391,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-211",
+					"id": "obj-219",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8260,7 +8409,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-212",
+					"id": "obj-220",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8340,7 +8489,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-213",
+					"id": "obj-221",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8358,7 +8507,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-214",
+					"id": "obj-222",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8438,7 +8587,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-215",
+					"id": "obj-223",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8456,7 +8605,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-216",
+					"id": "obj-224",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8537,7 +8686,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-217",
+					"id": "obj-225",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8555,7 +8704,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-218",
+					"id": "obj-226",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8635,7 +8784,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-219",
+					"id": "obj-227",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8653,7 +8802,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-220",
+					"id": "obj-228",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -8757,7 +8906,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-221",
+					"id": "obj-229",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8775,7 +8924,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-222",
+					"id": "obj-230",
 					"maxclass": "live.text",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8871,7 +9020,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-223",
+					"id": "obj-231",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8889,7 +9038,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-224",
+					"id": "obj-232",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -8969,7 +9118,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-225",
+					"id": "obj-233",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -8987,7 +9136,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-226",
+					"id": "obj-234",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9067,7 +9216,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-227",
+					"id": "obj-235",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -9085,7 +9234,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-228",
+					"id": "obj-236",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9166,7 +9315,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-229",
+					"id": "obj-237",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -9184,7 +9333,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-230",
+					"id": "obj-238",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -9264,7 +9413,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-231",
+					"id": "obj-239",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -9421,6 +9570,18 @@
 						0
 					],
 					"destination": [
+						"obj-13",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-13",
+						0
+					],
+					"destination": [
 						"obj-7",
 						0
 					]
@@ -9441,6 +9602,138 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-12",
+						1
+					],
+					"destination": [
+						"obj-13",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-2",
+						1
+					],
+					"destination": [
+						"obj-17",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-20",
+						0
+					],
+					"destination": [
+						"obj-18",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-18",
+						0
+					],
+					"destination": [
+						"obj-17",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-17",
+						1
+					],
+					"destination": [
+						"obj-19",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-17",
+						0
+					],
+					"destination": [
+						"obj-14",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-14",
+						0
+					],
+					"destination": [
+						"obj-15",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-15",
+						0
+					],
+					"destination": [
+						"obj-12",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-15",
+						1
+					],
+					"destination": [
+						"obj-16",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-16",
+						0
+					],
+					"destination": [
+						"obj-11",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-19",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-5",
 						0
 					],
@@ -9453,11 +9746,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-14",
+						"obj-22",
 						0
 					],
 					"destination": [
-						"obj-13",
+						"obj-21",
 						0
 					]
 				}
@@ -9465,11 +9758,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-13",
+						"obj-21",
 						0
 					],
 					"destination": [
-						"obj-16",
+						"obj-24",
 						0
 					]
 				}
@@ -9477,11 +9770,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-13",
+						"obj-21",
 						0
 					],
 					"destination": [
-						"obj-15",
+						"obj-23",
 						0
 					]
 				}
@@ -9489,7 +9782,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-15",
+						"obj-23",
 						0
 					],
 					"destination": [
@@ -9501,7 +9794,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-17",
+						"obj-25",
 						0
 					],
 					"destination": [
@@ -9529,7 +9822,7 @@
 						1
 					],
 					"destination": [
-						"obj-18",
+						"obj-26",
 						0
 					]
 				}
@@ -9537,11 +9830,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-18",
+						"obj-26",
 						0
 					],
 					"destination": [
-						"obj-19",
+						"obj-27",
 						0
 					]
 				}
@@ -9549,11 +9842,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-18",
+						"obj-26",
 						1
 					],
 					"destination": [
-						"obj-20",
+						"obj-28",
 						0
 					]
 				}
@@ -9561,11 +9854,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-18",
+						"obj-26",
 						2
 					],
 					"destination": [
-						"obj-21",
+						"obj-29",
 						0
 					]
 				}
@@ -9573,7 +9866,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-22",
+						"obj-30",
 						0
 					],
 					"destination": [
@@ -9585,8 +9878,20 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-18",
+						"obj-26",
 						3
+					],
+					"destination": [
+						"obj-30",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-26",
+						4
 					],
 					"destination": [
 						"obj-22",
@@ -9597,19 +9902,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-18",
-						4
-					],
-					"destination": [
-						"obj-14",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-18",
+						"obj-26",
 						5
 					],
 					"destination": [
@@ -9621,152 +9914,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-19",
-						0
-					],
-					"destination": [
-						"obj-23",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-23",
-						0
-					],
-					"destination": [
-						"obj-24",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-20",
-						0
-					],
-					"destination": [
-						"obj-24",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-21",
-						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-25",
-						0
-					],
-					"destination": [
-						"obj-26",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-26",
-						0
-					],
-					"destination": [
-						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-19",
-						1
-					],
-					"destination": [
 						"obj-27",
 						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-28",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-20",
-						1
-					],
-					"destination": [
-						"obj-28",
-						1
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-21",
-						1
-					],
-					"destination": [
-						"obj-29",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-29",
-						0
-					],
-					"destination": [
-						"obj-30",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-30",
-						0
-					],
-					"destination": [
-						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-19",
-						2
 					],
 					"destination": [
 						"obj-31",
@@ -9789,8 +9938,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-20",
-						2
+						"obj-28",
+						0
 					],
 					"destination": [
 						"obj-32",
@@ -9801,8 +9950,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-21",
-						2
+						"obj-29",
+						0
 					],
 					"destination": [
 						"obj-33",
@@ -9837,8 +9986,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-19",
-						3
+						"obj-27",
+						1
 					],
 					"destination": [
 						"obj-35",
@@ -9861,8 +10010,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-20",
-						3
+						"obj-28",
+						1
 					],
 					"destination": [
 						"obj-36",
@@ -9873,8 +10022,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-21",
-						3
+						"obj-29",
+						1
 					],
 					"destination": [
 						"obj-37",
@@ -9909,8 +10058,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-19",
-						4
+						"obj-27",
+						2
 					],
 					"destination": [
 						"obj-39",
@@ -9933,8 +10082,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-20",
-						4
+						"obj-28",
+						2
 					],
 					"destination": [
 						"obj-40",
@@ -9945,8 +10094,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-21",
-						4
+						"obj-29",
+						2
 					],
 					"destination": [
 						"obj-41",
@@ -9981,8 +10130,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-19",
-						5
+						"obj-27",
+						3
 					],
 					"destination": [
 						"obj-43",
@@ -10005,8 +10154,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-20",
-						5
+						"obj-28",
+						3
 					],
 					"destination": [
 						"obj-44",
@@ -10017,8 +10166,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-21",
-						5
+						"obj-29",
+						3
 					],
 					"destination": [
 						"obj-45",
@@ -10053,8 +10202,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-19",
-						6
+						"obj-27",
+						4
 					],
 					"destination": [
 						"obj-47",
@@ -10077,8 +10226,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-20",
-						6
+						"obj-28",
+						4
 					],
 					"destination": [
 						"obj-48",
@@ -10089,8 +10238,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-21",
-						6
+						"obj-29",
+						4
 					],
 					"destination": [
 						"obj-49",
@@ -10125,8 +10274,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-19",
-						7
+						"obj-27",
+						5
 					],
 					"destination": [
 						"obj-51",
@@ -10149,8 +10298,8 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-20",
-						7
+						"obj-28",
+						5
 					],
 					"destination": [
 						"obj-52",
@@ -10161,11 +10310,119 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-21",
+						"obj-29",
+						5
+					],
+					"destination": [
+						"obj-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-53",
+						0
+					],
+					"destination": [
+						"obj-54",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-54",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-27",
+						6
+					],
+					"destination": [
+						"obj-55",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-55",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-28",
+						6
+					],
+					"destination": [
+						"obj-56",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-29",
+						6
+					],
+					"destination": [
+						"obj-57",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-57",
+						0
+					],
+					"destination": [
+						"obj-58",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-58",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-27",
 						7
 					],
 					"destination": [
-						"obj-53",
+						"obj-59",
 						0
 					]
 				}
@@ -10173,11 +10430,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-53",
+						"obj-59",
 						0
 					],
 					"destination": [
-						"obj-54",
+						"obj-60",
 						0
 					]
 				}
@@ -10185,11 +10442,35 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-54",
+						"obj-28",
+						7
+					],
+					"destination": [
+						"obj-60",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-29",
+						7
+					],
+					"destination": [
+						"obj-61",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-61",
 						0
 					],
 					"destination": [
-						"obj-9",
+						"obj-62",
 						0
 					]
 				}
@@ -10197,143 +10478,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-118",
-						0
-					],
-					"destination": [
-						"obj-119",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-119",
-						0
-					],
-					"destination": [
-						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-119",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-120",
-						0
-					],
-					"destination": [
-						"obj-121",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-121",
+						"obj-62",
 						0
 					],
 					"destination": [
 						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-121",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-122",
-						0
-					],
-					"destination": [
-						"obj-123",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-123",
-						0
-					],
-					"destination": [
-						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-123",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-124",
-						0
-					],
-					"destination": [
-						"obj-125",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-125",
-						0
-					],
-					"destination": [
-						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-125",
-						0
-					],
-					"destination": [
-						"obj-4",
 						0
 					]
 				}
@@ -12245,290 +12394,434 @@
 						0
 					]
 				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-232",
+						0
+					],
+					"destination": [
+						"obj-233",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-233",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-233",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-234",
+						0
+					],
+					"destination": [
+						"obj-235",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-235",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-235",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-236",
+						0
+					],
+					"destination": [
+						"obj-237",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-237",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-237",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-238",
+						0
+					],
+					"destination": [
+						"obj-239",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-239",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-239",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
 			}
 		],
 		"parameters": {
-			"obj-118": [
+			"obj-126": [
 				"Play",
 				"Play",
 				0
 			],
-			"obj-120": [
+			"obj-128": [
 				"Play From",
 				"From",
 				0
 			],
-			"obj-122": [
+			"obj-130": [
 				"Level %",
 				"Level",
 				0
 			],
-			"obj-124": [
+			"obj-132": [
 				"Note",
 				"Note",
 				0
 			],
-			"obj-126": [
+			"obj-134": [
 				"Reach st",
 				"Reach",
 				0
 			],
-			"obj-128": [
+			"obj-136": [
 				"Touch %",
 				"Touch",
 				0
 			],
-			"obj-130": [
+			"obj-138": [
 				"Controller",
 				"CC",
 				0
 			],
-			"obj-132": [
+			"obj-140": [
 				"When Lost",
 				"Lost",
 				0
 			],
-			"obj-134": [
+			"obj-142": [
 				"Freeze",
 				"Freeze",
 				0
 			],
-			"obj-136": [
+			"obj-144": [
 				"Slot 1 Source",
 				"Source 1",
 				0
 			],
-			"obj-138": [
+			"obj-146": [
 				"Slot 1 Map",
 				"Map 1",
 				0
 			],
-			"obj-140": [
+			"obj-148": [
 				"Slot 1 Low %",
 				"Low 1",
 				0
 			],
-			"obj-142": [
+			"obj-150": [
 				"Slot 1 High %",
 				"High 1",
 				0
 			],
-			"obj-144": [
+			"obj-152": [
 				"Slot 1 Smooth ms",
 				"Smooth 1",
 				0
 			],
-			"obj-146": [
+			"obj-154": [
 				"Slot 1 Curve %",
 				"Curve 1",
 				0
 			],
-			"obj-148": [
+			"obj-156": [
 				"Slot 2 Source",
 				"Source 2",
 				0
 			],
-			"obj-150": [
+			"obj-158": [
 				"Slot 2 Map",
 				"Map 2",
 				0
 			],
-			"obj-152": [
+			"obj-160": [
 				"Slot 2 Low %",
 				"Low 2",
 				0
 			],
-			"obj-154": [
+			"obj-162": [
 				"Slot 2 High %",
 				"High 2",
 				0
 			],
-			"obj-156": [
+			"obj-164": [
 				"Slot 2 Smooth ms",
 				"Smooth 2",
 				0
 			],
-			"obj-158": [
+			"obj-166": [
 				"Slot 2 Curve %",
 				"Curve 2",
 				0
 			],
-			"obj-160": [
+			"obj-168": [
 				"Slot 3 Source",
 				"Source 3",
 				0
 			],
-			"obj-162": [
+			"obj-170": [
 				"Slot 3 Map",
 				"Map 3",
 				0
 			],
-			"obj-164": [
+			"obj-172": [
 				"Slot 3 Low %",
 				"Low 3",
 				0
 			],
-			"obj-166": [
+			"obj-174": [
 				"Slot 3 High %",
 				"High 3",
 				0
 			],
-			"obj-168": [
+			"obj-176": [
 				"Slot 3 Smooth ms",
 				"Smooth 3",
 				0
 			],
-			"obj-170": [
+			"obj-178": [
 				"Slot 3 Curve %",
 				"Curve 3",
 				0
 			],
-			"obj-172": [
+			"obj-180": [
 				"Slot 4 Source",
 				"Source 4",
 				0
 			],
-			"obj-174": [
+			"obj-182": [
 				"Slot 4 Map",
 				"Map 4",
 				0
 			],
-			"obj-176": [
+			"obj-184": [
 				"Slot 4 Low %",
 				"Low 4",
 				0
 			],
-			"obj-178": [
+			"obj-186": [
 				"Slot 4 High %",
 				"High 4",
 				0
 			],
-			"obj-180": [
+			"obj-188": [
 				"Slot 4 Smooth ms",
 				"Smooth 4",
 				0
 			],
-			"obj-182": [
+			"obj-190": [
 				"Slot 4 Curve %",
 				"Curve 4",
 				0
 			],
-			"obj-184": [
+			"obj-192": [
 				"Slot 5 Source",
 				"Source 5",
 				0
 			],
-			"obj-186": [
+			"obj-194": [
 				"Slot 5 Map",
 				"Map 5",
 				0
 			],
-			"obj-188": [
+			"obj-196": [
 				"Slot 5 Low %",
 				"Low 5",
 				0
 			],
-			"obj-190": [
+			"obj-198": [
 				"Slot 5 High %",
 				"High 5",
 				0
 			],
-			"obj-192": [
+			"obj-200": [
 				"Slot 5 Smooth ms",
 				"Smooth 5",
 				0
 			],
-			"obj-194": [
+			"obj-202": [
 				"Slot 5 Curve %",
 				"Curve 5",
 				0
 			],
-			"obj-196": [
+			"obj-204": [
 				"Slot 6 Source",
 				"Source 6",
 				0
 			],
-			"obj-198": [
+			"obj-206": [
 				"Slot 6 Map",
 				"Map 6",
 				0
 			],
-			"obj-200": [
+			"obj-208": [
 				"Slot 6 Low %",
 				"Low 6",
 				0
 			],
-			"obj-202": [
+			"obj-210": [
 				"Slot 6 High %",
 				"High 6",
 				0
 			],
-			"obj-204": [
+			"obj-212": [
 				"Slot 6 Smooth ms",
 				"Smooth 6",
 				0
 			],
-			"obj-206": [
+			"obj-214": [
 				"Slot 6 Curve %",
 				"Curve 6",
 				0
 			],
-			"obj-208": [
+			"obj-216": [
 				"Slot 7 Source",
 				"Source 7",
 				0
 			],
-			"obj-210": [
+			"obj-218": [
 				"Slot 7 Map",
 				"Map 7",
 				0
 			],
-			"obj-212": [
+			"obj-220": [
 				"Slot 7 Low %",
 				"Low 7",
 				0
 			],
-			"obj-214": [
+			"obj-222": [
 				"Slot 7 High %",
 				"High 7",
 				0
 			],
-			"obj-216": [
+			"obj-224": [
 				"Slot 7 Smooth ms",
 				"Smooth 7",
 				0
 			],
-			"obj-218": [
+			"obj-226": [
 				"Slot 7 Curve %",
 				"Curve 7",
 				0
 			],
-			"obj-220": [
+			"obj-228": [
 				"Slot 8 Source",
 				"Source 8",
 				0
 			],
-			"obj-222": [
+			"obj-230": [
 				"Slot 8 Map",
 				"Map 8",
 				0
 			],
-			"obj-224": [
+			"obj-232": [
 				"Slot 8 Low %",
 				"Low 8",
 				0
 			],
-			"obj-226": [
+			"obj-234": [
 				"Slot 8 High %",
 				"High 8",
 				0
 			],
-			"obj-228": [
+			"obj-236": [
 				"Slot 8 Smooth ms",
 				"Smooth 8",
 				0
 			],
-			"obj-230": [
+			"obj-238": [
 				"Slot 8 Curve %",
 				"Curve 8",
 				0

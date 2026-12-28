@@ -104,6 +104,6 @@ for (const clock of ['max', 'still']) test(`no order of events leaves a note on 
   assert.ok(notes > 1500, `${notes}`)
 })
 test('2,000 notes work; deleting the device ends a held chord; the display draws every state', () => {
-  const p = make({ latch: 1, drone: 3 }); for (let i = 0; i < 2000; i++) { p.note(36 + i * 5 % 48, 90); p.clock.advance(5); if (i % 3) p.note(36 + i * 5 % 48, 0) } script(p).notifydeleted(); silent(take(p), 'deleted')
+  const p = make({ latch: 1, drone: 3 }); for (let i = 0; i < 2000; i++) { p.note(36 + i * 5 % 48, 90); p.clock.advance(5); if (i % 3) p.note(36 + i * 5 % 48, 0) } p.free(); silent(take(p), 'deleted')
   for (const bass of [0, 1, 2, 3]) for (const drone of [0, 3]) { const q = make({ bass, drone }); assert.match(q.hero.paint(), /Root/); down(q, [40, 99]); q.clock.advance(50); q.hero.paint(); lift(q, [40, 99]); q.hero.paint() }
 })

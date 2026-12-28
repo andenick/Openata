@@ -9,8 +9,6 @@ var CHORD = 1, BASS = 2, DRONE = 3, LEGATO = 120, SAME = 60;
 var keys = {}, chord = {}, on_ = [null, [], [], []], count_ = {}, root = -1, loud = 100, liveKey = 0, lastTick = -1e9;
 var settle = new Task(playBass), tail = new Task(endDrone), watchdog = new Task(stopped);
 
-function now() { var t = max.time; return typeof t === "number" && t === t ? t : new Date().getTime(); }
-function limit(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
 function size(o) { var n = 0, k; for (k in o) n++; return n; }
 
 // ---- sending
@@ -118,8 +116,7 @@ function changed(id) {
   if (id.indexOf("drone") === 0 && id !== "drone_level" && (on_[DRONE].length || size(chord))) playDrone();
   if (id === "part" && P.part) for (var i = CHORD; i <= DRONE; i++) if (i !== P.part) endAll(i);
 }
-// Max calls this when the device is deleted.
-function notifydeleted() { for (var i = CHORD; i <= DRONE; i++) endAll(i); }
+function forget() { keys = {}; chord = {}; on_ = [null, [], [], []]; count_ = {}; root = -1; settle.cancel(); tail.cancel(); watchdog.cancel(); look(); }
 function look() {
   var list = sorted();
   show("notes", [root, list.length].concat(list, [on_[BASS].length], on_[BASS], [on_[DRONE].length], on_[DRONE]));

@@ -87,7 +87,7 @@ test('everything else passes untouched: bend, controllers, programs, other chann
   assert.deepEqual(s.out().map(m => m.slice(1)), [[0xE3, 5, 99], [0xB3, 74, 33], [0xC0, 7], [0xB0, 64, 127], [0xB0, 20, 1], [0xB0, 20, 2]])
 })
 test('All Notes Off from Live and deleting the device end every note and every controller', () => {
-  for (const end of [s => s.send(cc(123, 0)), s => s.g.notifydeleted()]) for (let mode = 0; mode < 5; mode++) { const s = make({ mode }), z = s.p.clock.now; s.send(on(60), poly(60, 120), on(64), off(60), on(67), poly(67, 90)); s.run(0, 1); end(s); s.wait(500); const l = s.out(z); notes(l); assert.equal(values(l, 0xB0, 1).at(-1) ?? 0, 0) }
+  for (const end of [s => s.send(cc(123, 0)), s => s.p.free()]) for (let mode = 0; mode < 5; mode++) { const s = make({ mode }), z = s.p.clock.now; s.send(on(60), poly(60, 120), on(64), off(60), on(67), poly(67, 90)); s.run(0, 1); end(s); s.wait(500); const l = s.out(z); notes(l); assert.equal(values(l, 0xB0, 1).at(-1) ?? 0, 0) }
 })
 test('storm: random pads, pressure in all forms, controls, starts, stops and late Tasks leave no note and no pressure behind', () => {
   for (let seed = 1; seed <= 60; seed++) {

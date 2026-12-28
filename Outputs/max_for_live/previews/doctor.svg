@@ -1,23 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="488" height="167" viewBox="0 0 488 167" font-family="'Ableton Sans Medium', Inter, Arial, sans-serif" font-weight="500">
 <g transform="translate(0 0)"><rect x="0" y="0" width="152" height="147" rx="0" fill="rgba(223,228,226,1)"/>
 <g transform="translate(4 4)"><path d="M4 0h136a4 4 0 0 1 4 4v62a4 4 0 0 1 -4 4h-136a4 4 0 0 1 -4 -4v-62a4 4 0 0 1 4 -4Z" fill="rgb(122,212,250)" fill-opacity="1"/>
-<text x="7" y="65" font-size="11" fill="rgb(18,28,26)" fill-opacity="1">Nothing wrong found</text>
-<path d="M130.63 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M122.25 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M113.88 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M105.5 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M97.13 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M88.75 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M80.38 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M72 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M63.63 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M55.25 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M46.88 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M38.5 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M30.13 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M21.75 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M13.38 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M5 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/></g>
+<text x="7" y="41" font-size="11" fill="rgb(18,28,26)" fill-opacity="1">4 notes repaired</text>
+<text x="7" y="53" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">1 overlap, 1 stuck note,</text>
+<text x="7" y="65" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">1 tiny note, 1 off scale</text>
+<path d="M130.63 17h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M122.25 14h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M97.13 8.75h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M88.75 8h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M72 5h15.75v3h-15.75Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M72 14h15.75v3h-15.75Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M72 20.75h15.75v3h-15.75Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M72 26h15.75v3h-15.75Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M59.44 10.25h11.56v3h-11.56Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M38.5 11.75h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M30.13 14h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M21.75 17h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M105.5 11.75h32.5v3h-32.5Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M55.25 10.25h2v3h-2Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M47.38 12.5h6.38v3h-6.38Z" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="1" stroke-linejoin="round"/>
+<path d="M47.88 14L47.88 13.25" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.7" stroke-width="1" stroke-linejoin="round"/>
+<path d="M46.88 11.75h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M5 17h24.13v3h-24.13Z" fill="rgb(18,28,26)" fill-opacity="1"/></g>
 <text x="6" y="107.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Treat</text>
 <text x="6" y="123.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Overlaps</text>
 <text x="6" y="139.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Off Scale</text>
@@ -27,23 +31,27 @@
 <rect x="4.5" y="77.5" width="47" height="15" fill="rgba(122,211,250,1)" stroke="rgba(178,188,184,1)"/><text x="28" y="88.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Main</text><rect x="52.5" y="77.5" width="47" height="15" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="76" y="88.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Length</text><rect x="100.5" y="77.5" width="47" height="15" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="124" y="88.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Pitch</text></g>
 <g transform="translate(168 0)"><rect x="0" y="0" width="152" height="147" rx="0" fill="rgba(223,228,226,1)"/>
 <g transform="translate(4 4)"><path d="M4 0h136a4 4 0 0 1 4 4v62a4 4 0 0 1 -4 4h-136a4 4 0 0 1 -4 -4v-62a4 4 0 0 1 4 -4Z" fill="rgb(122,212,250)" fill-opacity="1"/>
-<text x="7" y="65" font-size="11" fill="rgb(18,28,26)" fill-opacity="1">Nothing wrong found</text>
-<path d="M130.63 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M122.25 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M113.88 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M105.5 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M97.13 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M88.75 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M80.38 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M72 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M63.63 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M55.25 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M46.88 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M38.5 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M30.13 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M21.75 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M13.38 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M5 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/></g>
+<text x="7" y="41" font-size="11" fill="rgb(18,28,26)" fill-opacity="1">4 notes repaired</text>
+<text x="7" y="53" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">1 overlap, 1 stuck note,</text>
+<text x="7" y="65" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">1 tiny note, 1 off scale</text>
+<path d="M130.63 17h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M122.25 14h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M97.13 8.75h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M88.75 8h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M72 5h15.75v3h-15.75Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M72 14h15.75v3h-15.75Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M72 20.75h15.75v3h-15.75Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M72 26h15.75v3h-15.75Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M59.44 10.25h11.56v3h-11.56Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M38.5 11.75h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M30.13 14h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M21.75 17h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M105.5 11.75h32.5v3h-32.5Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M55.25 10.25h2v3h-2Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M47.38 12.5h6.38v3h-6.38Z" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="1" stroke-linejoin="round"/>
+<path d="M47.88 14L47.88 13.25" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.7" stroke-width="1" stroke-linejoin="round"/>
+<path d="M46.88 11.75h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M5 17h24.13v3h-24.13Z" fill="rgb(18,28,26)" fill-opacity="1"/></g>
 <text x="6" y="107.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Longest</text>
 <text x="6" y="123.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Shortest</text>
 <rect x="70.5" y="96.5" width="77" height="14" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><rect x="71" y="97" width="25.333333333333332" height="13" fill="rgba(122,211,250,1)"/><text x="109" y="107.1" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">8.00 beats</text>
@@ -51,29 +59,33 @@
 <rect x="4.5" y="77.5" width="47" height="15" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="28" y="88.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Main</text><rect x="52.5" y="77.5" width="47" height="15" fill="rgba(122,211,250,1)" stroke="rgba(178,188,184,1)"/><text x="76" y="88.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Length</text><rect x="100.5" y="77.5" width="47" height="15" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="124" y="88.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Pitch</text></g>
 <g transform="translate(336 0)"><rect x="0" y="0" width="152" height="147" rx="0" fill="rgba(223,228,226,1)"/>
 <g transform="translate(4 4)"><path d="M4 0h136a4 4 0 0 1 4 4v62a4 4 0 0 1 -4 4h-136a4 4 0 0 1 -4 -4v-62a4 4 0 0 1 4 -4Z" fill="rgb(122,212,250)" fill-opacity="1"/>
-<text x="7" y="65" font-size="11" fill="rgb(18,28,26)" fill-opacity="1">Nothing wrong found</text>
-<path d="M130.63 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M122.25 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M113.88 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M105.5 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M97.13 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M88.75 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M80.38 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M72 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M63.63 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M55.25 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M46.88 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M38.5 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M30.13 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M21.75 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M13.38 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
-<path d="M5 27.5h5.7v3h-5.7Z" fill="rgb(18,28,26)" fill-opacity="0.32"/></g>
+<text x="7" y="41" font-size="11" fill="rgb(18,28,26)" fill-opacity="1">4 notes repaired</text>
+<text x="7" y="53" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">1 overlap, 1 stuck note,</text>
+<text x="7" y="65" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">1 tiny note, 1 off scale</text>
+<path d="M130.63 17h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M122.25 14h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M97.13 8.75h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M88.75 8h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M72 5h15.75v3h-15.75Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M72 14h15.75v3h-15.75Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M72 20.75h15.75v3h-15.75Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M72 26h15.75v3h-15.75Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M59.44 10.25h11.56v3h-11.56Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M38.5 11.75h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M30.13 14h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M21.75 17h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="0.32"/>
+<path d="M105.5 11.75h32.5v3h-32.5Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M55.25 10.25h2v3h-2Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M47.38 12.5h6.38v3h-6.38Z" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="1" stroke-linejoin="round"/>
+<path d="M47.88 14L47.88 13.25" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.7" stroke-width="1" stroke-linejoin="round"/>
+<path d="M46.88 11.75h7.38v3h-7.38Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M5 17h24.13v3h-24.13Z" fill="rgb(18,28,26)" fill-opacity="1"/></g>
 <text x="6" y="107.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Passing</text>
 <text x="6" y="123.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Hands</text>
 <text x="6" y="139.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Reach</text>
 <rect x="70.5" y="96.5" width="77" height="14" rx="0" fill="rgba(122,211,250,1)" stroke="rgba(178,188,184,1)"/><text x="109" y="107.1" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">On</text>
 <rect x="70.5" y="112.5" width="77" height="14" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="74" y="123.1" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">Two</text><path d="M138 117.5h6l-3 4z" fill="rgba(18,28,26,1)"/>
-<rect x="70.5" y="128.5" width="77" height="14" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><rect x="71" y="129" width="12.666666666666666" height="13" fill="rgba(122,211,250,1)"/><text x="109" y="139.1" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">+14 st</text>
+<rect x="70.5" y="128.5" width="77" height="14" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><rect x="71" y="129" width="12.666666666666666" height="13" fill="rgba(122,211,250,1)"/><text x="109" y="139.1" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">14 st</text>
 <rect x="4.5" y="77.5" width="47" height="15" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="28" y="88.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Main</text><rect x="52.5" y="77.5" width="47" height="15" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="76" y="88.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Length</text><rect x="100.5" y="77.5" width="47" height="15" fill="rgba(122,211,250,1)" stroke="rgba(178,188,184,1)"/><text x="124" y="88.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Pitch</text></g>
 <text x="0" y="161" font-size="9" fill="#4A5753">Doctor: layout preview, not a Max screenshot. Fonts and knobs are approximate.</text>
 </svg>

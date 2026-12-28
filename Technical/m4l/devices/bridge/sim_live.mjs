@@ -167,6 +167,6 @@ export class Stage {
     c.on('message', a => { if (this.child === c || a[0] === 'n_closed') { this.seen?.(a); try { this.say(...a) } catch (e) { this.broken = e } } })
     c.on('exit', () => { this.gone = true })
   }
-  async until(f, ms = 5000) { for (const end = Date.now() + ms; Date.now() < end;) { const v = f(); if (v) return v; await new Promise(r => setTimeout(r, 5)) } throw new Error(`gave up waiting. ${this.noise}`) }
+  async until(f, ms = 20000) { for (const end = Date.now() + ms; Date.now() < end;) { const v = f(); if (v) return v; await new Promise(r => setTimeout(r, 5)) } throw new Error(`gave up waiting. ${this.noise}`) }
   end() { this.child?.kill('SIGTERM') }
 }

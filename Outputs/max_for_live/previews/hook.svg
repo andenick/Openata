@@ -2,39 +2,23 @@
 <g transform="translate(0 0)"><rect x="0" y="0" width="152" height="147" rx="0" fill="rgba(223,228,226,1)"/>
 <g transform="translate(4 4)"><path d="M4 0h136a4 4 0 0 1 4 4v46a4 4 0 0 1 -4 4h-136a4 4 0 0 1 -4 -4v-46a4 4 0 0 1 4 -4Z" fill="rgb(122,212,250)" fill-opacity="1"/>
 <text x="8" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">A</text>
-<path d="M7 47L9 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M9 47L11.13 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M11.13 47L15.73 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M15.73 47L19.38 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M19.38 23.68L30.58 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M30.58 23.68L35.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M35.88 42.32L37.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<text x="41" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">B</text>
-<path d="M37.5 5h1v44h-1Z" fill="rgb(18,28,26)" fill-opacity="0.25"/>
-<path d="M40 47L42 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M42 47L44.13 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M44.13 42.32L46.13 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M46.13 42.32L48.25 37.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M48.25 37.68L62.75 37.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M59.75 37.68a3 3 0 1 1 6 0a3 3 0 1 1 -6 0Z" fill="rgb(122,212,250)" fill-opacity="1"/>
-<path d="M59.75 37.68a3 3 0 1 1 6 0a3 3 0 1 1 -6 0Z" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="1.5" stroke-linejoin="round"/>
-<text x="74" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">A</text>
+<path d="M7 47L11.6 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M11.6 47L15.25 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M15.25 47L19.85 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M19.85 47L23.5 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M23.5 28.33L54.5 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M54.5 28.33L64.75 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M64.75 42.33L69.35 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<text x="74" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">C</text>
 <path d="M70.5 5h1v44h-1Z" fill="rgb(18,28,26)" fill-opacity="0.25"/>
-<path d="M73 47L75 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M75 47L77.13 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M77.13 47L81.72 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M81.72 47L85.38 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M85.38 23.68L96.58 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M96.58 23.68L101.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M101.88 42.32L103.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<text x="107" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">C</text>
-<path d="M103.5 5h1v44h-1Z" fill="rgb(18,28,26)" fill-opacity="0.25"/>
-<path d="M106 47L108 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M108 47L110.13 28.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M110.13 28.32L112.13 28.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M112.13 28.32L114.25 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M114.25 23.68L128.75 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M124.75 23.68a4 4 0 1 1 8 0a4 4 0 1 1 -8 0Z" fill="rgb(18,28,26)" fill-opacity="1"/></g>
+<path d="M73 47L77.6 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M77.6 47L81.25 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M81.25 42.33L85.85 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M85.85 42.33L89.5 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M89.5 28.33L100.7 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M100.7 28.33L106 23.67" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M106 23.67L120.5 23.67" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M116.5 23.67a4 4 0 1 1 8 0a4 4 0 1 1 -8 0Z" fill="rgb(18,28,26)" fill-opacity="1"/></g>
 <text x="6" y="91.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Form</text>
 <text x="6" y="107.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Notes</text>
 <text x="6" y="123.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Contrast</text>
@@ -47,39 +31,23 @@
 <g transform="translate(168 0)"><rect x="0" y="0" width="152" height="147" rx="0" fill="rgba(223,228,226,1)"/>
 <g transform="translate(4 4)"><path d="M4 0h136a4 4 0 0 1 4 4v46a4 4 0 0 1 -4 4h-136a4 4 0 0 1 -4 -4v-46a4 4 0 0 1 4 -4Z" fill="rgb(122,212,250)" fill-opacity="1"/>
 <text x="8" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">A</text>
-<path d="M7 47L9 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M9 47L11.13 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M11.13 47L15.73 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M15.73 47L19.38 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M19.38 23.68L30.58 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M30.58 23.68L35.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M35.88 42.32L37.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<text x="41" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">B</text>
-<path d="M37.5 5h1v44h-1Z" fill="rgb(18,28,26)" fill-opacity="0.25"/>
-<path d="M40 47L42 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M42 47L44.13 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M44.13 42.32L46.13 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M46.13 42.32L48.25 37.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M48.25 37.68L62.75 37.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M59.75 37.68a3 3 0 1 1 6 0a3 3 0 1 1 -6 0Z" fill="rgb(122,212,250)" fill-opacity="1"/>
-<path d="M59.75 37.68a3 3 0 1 1 6 0a3 3 0 1 1 -6 0Z" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="1.5" stroke-linejoin="round"/>
-<text x="74" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">A</text>
+<path d="M7 47L11.6 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M11.6 47L15.25 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M15.25 47L19.85 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M19.85 47L23.5 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M23.5 28.33L54.5 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M54.5 28.33L64.75 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M64.75 42.33L69.35 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<text x="74" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">C</text>
 <path d="M70.5 5h1v44h-1Z" fill="rgb(18,28,26)" fill-opacity="0.25"/>
-<path d="M73 47L75 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M75 47L77.13 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M77.13 47L81.72 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M81.72 47L85.38 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M85.38 23.68L96.58 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M96.58 23.68L101.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M101.88 42.32L103.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<text x="107" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">C</text>
-<path d="M103.5 5h1v44h-1Z" fill="rgb(18,28,26)" fill-opacity="0.25"/>
-<path d="M106 47L108 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M108 47L110.13 28.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M110.13 28.32L112.13 28.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M112.13 28.32L114.25 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M114.25 23.68L128.75 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M124.75 23.68a4 4 0 1 1 8 0a4 4 0 1 1 -8 0Z" fill="rgb(18,28,26)" fill-opacity="1"/></g>
+<path d="M73 47L77.6 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M77.6 47L81.25 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M81.25 42.33L85.85 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M85.85 42.33L89.5 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M89.5 28.33L100.7 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M100.7 28.33L106 23.67" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M106 23.67L120.5 23.67" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M116.5 23.67a4 4 0 1 1 8 0a4 4 0 1 1 -8 0Z" fill="rgb(18,28,26)" fill-opacity="1"/></g>
 <text x="6" y="91.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Contour</text>
 <text x="6" y="107.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Range</text>
 <text x="6" y="123.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Leaps</text>
@@ -92,39 +60,23 @@
 <g transform="translate(336 0)"><rect x="0" y="0" width="152" height="147" rx="0" fill="rgba(223,228,226,1)"/>
 <g transform="translate(4 4)"><path d="M4 0h136a4 4 0 0 1 4 4v46a4 4 0 0 1 -4 4h-136a4 4 0 0 1 -4 -4v-46a4 4 0 0 1 4 -4Z" fill="rgb(122,212,250)" fill-opacity="1"/>
 <text x="8" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">A</text>
-<path d="M7 47L9 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M9 47L11.13 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M11.13 47L15.73 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M15.73 47L19.38 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M19.38 23.68L30.58 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M30.58 23.68L35.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M35.88 42.32L37.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<text x="41" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">B</text>
-<path d="M37.5 5h1v44h-1Z" fill="rgb(18,28,26)" fill-opacity="0.25"/>
-<path d="M40 47L42 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M42 47L44.13 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M44.13 42.32L46.13 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M46.13 42.32L48.25 37.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M48.25 37.68L62.75 37.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M59.75 37.68a3 3 0 1 1 6 0a3 3 0 1 1 -6 0Z" fill="rgb(122,212,250)" fill-opacity="1"/>
-<path d="M59.75 37.68a3 3 0 1 1 6 0a3 3 0 1 1 -6 0Z" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="1.5" stroke-linejoin="round"/>
-<text x="74" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">A</text>
+<path d="M7 47L11.6 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M11.6 47L15.25 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M15.25 47L19.85 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M19.85 47L23.5 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M23.5 28.33L54.5 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M54.5 28.33L64.75 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M64.75 42.33L69.35 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<text x="74" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">C</text>
 <path d="M70.5 5h1v44h-1Z" fill="rgb(18,28,26)" fill-opacity="0.25"/>
-<path d="M73 47L75 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M75 47L77.13 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M77.13 47L81.72 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M81.72 47L85.38 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M85.38 23.68L96.58 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M96.58 23.68L101.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M101.88 42.32L103.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<text x="107" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">C</text>
-<path d="M103.5 5h1v44h-1Z" fill="rgb(18,28,26)" fill-opacity="0.25"/>
-<path d="M106 47L108 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M108 47L110.13 28.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M110.13 28.32L112.13 28.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M112.13 28.32L114.25 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M114.25 23.68L128.75 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M124.75 23.68a4 4 0 1 1 8 0a4 4 0 1 1 -8 0Z" fill="rgb(18,28,26)" fill-opacity="1"/></g>
+<path d="M73 47L77.6 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M77.6 47L81.25 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M81.25 42.33L85.85 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M85.85 42.33L89.5 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M89.5 28.33L100.7 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M100.7 28.33L106 23.67" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M106 23.67L120.5 23.67" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M116.5 23.67a4 4 0 1 1 8 0a4 4 0 1 1 -8 0Z" fill="rgb(18,28,26)" fill-opacity="1"/></g>
 <text x="6" y="91.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Offbeat</text>
 <text x="6" y="107.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Step</text>
 <text x="6" y="123.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Part</text>
@@ -137,39 +89,23 @@
 <g transform="translate(504 0)"><rect x="0" y="0" width="152" height="147" rx="0" fill="rgba(223,228,226,1)"/>
 <g transform="translate(4 4)"><path d="M4 0h136a4 4 0 0 1 4 4v46a4 4 0 0 1 -4 4h-136a4 4 0 0 1 -4 -4v-46a4 4 0 0 1 4 -4Z" fill="rgb(122,212,250)" fill-opacity="1"/>
 <text x="8" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">A</text>
-<path d="M7 47L9 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M9 47L11.13 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M11.13 47L15.73 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M15.73 47L19.38 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M19.38 23.68L30.58 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M30.58 23.68L35.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M35.88 42.32L37.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<text x="41" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">B</text>
-<path d="M37.5 5h1v44h-1Z" fill="rgb(18,28,26)" fill-opacity="0.25"/>
-<path d="M40 47L42 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M42 47L44.13 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M44.13 42.32L46.13 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M46.13 42.32L48.25 37.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M48.25 37.68L62.75 37.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M59.75 37.68a3 3 0 1 1 6 0a3 3 0 1 1 -6 0Z" fill="rgb(122,212,250)" fill-opacity="1"/>
-<path d="M59.75 37.68a3 3 0 1 1 6 0a3 3 0 1 1 -6 0Z" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="1.5" stroke-linejoin="round"/>
-<text x="74" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">A</text>
+<path d="M7 47L11.6 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M11.6 47L15.25 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M15.25 47L19.85 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M19.85 47L23.5 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M23.5 28.33L54.5 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M54.5 28.33L64.75 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M64.75 42.33L69.35 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<text x="74" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">C</text>
 <path d="M70.5 5h1v44h-1Z" fill="rgb(18,28,26)" fill-opacity="0.25"/>
-<path d="M73 47L75 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M75 47L77.13 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M77.13 47L81.72 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M81.72 47L85.38 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M85.38 23.68L96.58 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M96.58 23.68L101.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M101.88 42.32L103.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<text x="107" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">C</text>
-<path d="M103.5 5h1v44h-1Z" fill="rgb(18,28,26)" fill-opacity="0.25"/>
-<path d="M106 47L108 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M108 47L110.13 28.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M110.13 28.32L112.13 28.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M112.13 28.32L114.25 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M114.25 23.68L128.75 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M124.75 23.68a4 4 0 1 1 8 0a4 4 0 1 1 -8 0Z" fill="rgb(18,28,26)" fill-opacity="1"/></g>
+<path d="M73 47L77.6 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M77.6 47L81.25 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M81.25 42.33L85.85 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M85.85 42.33L89.5 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M89.5 28.33L100.7 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M100.7 28.33L106 23.67" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M106 23.67L120.5 23.67" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M116.5 23.67a4 4 0 1 1 8 0a4 4 0 1 1 -8 0Z" fill="rgb(18,28,26)" fill-opacity="1"/></g>
 <text x="6" y="91.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Gate</text>
 <text x="6" y="107.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Accent</text>
 <text x="6" y="123.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Velocity</text>
@@ -182,39 +118,23 @@
 <g transform="translate(672 0)"><rect x="0" y="0" width="152" height="147" rx="0" fill="rgba(223,228,226,1)"/>
 <g transform="translate(4 4)"><path d="M4 0h136a4 4 0 0 1 4 4v46a4 4 0 0 1 -4 4h-136a4 4 0 0 1 -4 -4v-46a4 4 0 0 1 4 -4Z" fill="rgb(122,212,250)" fill-opacity="1"/>
 <text x="8" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">A</text>
-<path d="M7 47L9 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M9 47L11.13 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M11.13 47L15.73 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M15.73 47L19.38 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M19.38 23.68L30.58 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M30.58 23.68L35.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M35.88 42.32L37.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<text x="41" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">B</text>
-<path d="M37.5 5h1v44h-1Z" fill="rgb(18,28,26)" fill-opacity="0.25"/>
-<path d="M40 47L42 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M42 47L44.13 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M44.13 42.32L46.13 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M46.13 42.32L48.25 37.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M48.25 37.68L62.75 37.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M59.75 37.68a3 3 0 1 1 6 0a3 3 0 1 1 -6 0Z" fill="rgb(122,212,250)" fill-opacity="1"/>
-<path d="M59.75 37.68a3 3 0 1 1 6 0a3 3 0 1 1 -6 0Z" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="1.5" stroke-linejoin="round"/>
-<text x="74" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">A</text>
+<path d="M7 47L11.6 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M11.6 47L15.25 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M15.25 47L19.85 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M19.85 47L23.5 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M23.5 28.33L54.5 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M54.5 28.33L64.75 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M64.75 42.33L69.35 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<text x="74" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">C</text>
 <path d="M70.5 5h1v44h-1Z" fill="rgb(18,28,26)" fill-opacity="0.25"/>
-<path d="M73 47L75 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M75 47L77.13 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M77.13 47L81.72 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M81.72 47L85.38 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M85.38 23.68L96.58 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M96.58 23.68L101.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M101.88 42.32L103.88 42.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<text x="107" y="13" font-size="12" fill="rgb(18,28,26)" fill-opacity="1">C</text>
-<path d="M103.5 5h1v44h-1Z" fill="rgb(18,28,26)" fill-opacity="0.25"/>
-<path d="M106 47L108 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M108 47L110.13 28.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M110.13 28.32L112.13 28.32" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M112.13 28.32L114.25 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
-<path d="M114.25 23.68L128.75 23.68" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
-<path d="M124.75 23.68a4 4 0 1 1 8 0a4 4 0 1 1 -8 0Z" fill="rgb(18,28,26)" fill-opacity="1"/></g>
+<path d="M73 47L77.6 47" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M77.6 47L81.25 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M81.25 42.33L85.85 42.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M85.85 42.33L89.5 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M89.5 28.33L100.7 28.33" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M100.7 28.33L106 23.67" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.35" stroke-width="1" stroke-linejoin="round"/>
+<path d="M106 23.67L120.5 23.67" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="3" stroke-linejoin="round"/>
+<path d="M116.5 23.67a4 4 0 1 1 8 0a4 4 0 1 1 -8 0Z" fill="rgb(18,28,26)" fill-opacity="1"/></g>
 <text x="6" y="91.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Key</text>
 <text x="6" y="107.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Scale</text>
 <text x="6" y="123.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Centre</text>

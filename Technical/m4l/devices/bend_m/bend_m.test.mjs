@@ -89,6 +89,10 @@ test('Width puts line A left and line B right without changing the mono sum', ()
   const f = [hz(57), hz(64)], y = spread => voiceOf({ ...plain, interval: 7, balance: 50, spread }).on(57).run(1), [l, r] = y(100), amp = (z, h) => M.tone(z, h, { from: 24000 }).amp; assert.ok(amp(l, f[1]) < 1e-3 * amp(l, f[0])); assert.ok(amp(r, f[0]) < 1e-3 * amp(r, f[1]))
   const o = y(0)[0]; let e = 0; o.forEach((v, i) => { e = Math.max(e, Math.abs(v - (l[i] + r[i]) / 2)) }); assert.ok(e < 1e-9, `${e}`)
 })
+test('in the patch: a held note that has died away gives its voice back, and takes it again when Sustain is turned up', () => {
+  const p = new Patch('bend_m'), busy = () => p.poly.voices.filter(v => v.active).length, rest = () => p.poly.voices.filter(v => v.muted).length; p.set('sustain', 0); p.set('decay', 100); p.note(60, 100); p.process([], 4800); assert.equal(busy(), 1)
+  p.process([], 96000); assert.equal(busy(), 0); assert.equal(rest(), 8); p.set('sustain', 80); assert.ok(M.peak(p.process([], 48000)[0]) > 0.01); assert.equal(busy(), 1); assert.equal(rest(), 7)
+})
 test('in the patch: equal notes sound equal, eight voices, release frees them, a ninth note steals, silence before the first note', () => {
   const p = new Patch('bend_m'); assert.equal(p.poly.voices.length, 8); assert.equal(M.peak(p.process([], 4800)[0]), 0); p.set('fall', 100); p.note(60, 100); const a = p.process([], 4800)[0]; p.note(60, 0); p.process([], 24000); p.note(60, 100); const b = p.process([], 4800)[0]; let e = 0; a.forEach((v, i) => { e = Math.max(e, Math.abs(v - b[i])) }); assert.ok(e < 1e-6, `${e}`)
   for (let k = 0; k < 9; k++) p.note(48 + k, 100); p.process([], 4800); assert.equal(p.poly.voices.filter(v => v.active).length, 8); for (const k of [60, ...Array.from({ length: 9 }, (_, i) => 48 + i)]) p.note(k, 0); p.process([], 24000); assert.equal(p.poly.voices.filter(v => v.active).length, 0); assert.ok(M.peak(p.process([], 4800)[0]) < 1e-5)

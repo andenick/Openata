@@ -6,8 +6,6 @@ var SLOTS = 8, STALE = 500, TICK = 15, RAMP = 20, SETTLE = 45, FRESH = 20000;
 var seen = [], stamp = [], heard = -1e9, live = false, ever = false, last = 0, started = false, slot = [null];
 while (slot.length <= SLOTS) slot.push({ want: 0, kept: "", id: 0, on: 0, state: "free", label: "-" });
 
-function now() { return typeof max.time === "number" ? max.time : Date.now(); }
-function limit(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
 function say(list) { outlet(1, list); }
 
 // ---- the camera
@@ -18,7 +16,7 @@ function anything(v) {
   speed = stamp[c] === undefined ? 0 : (v - seen[c]) / Math.max(10, t - stamp[c]);
   seen[c] = v; stamp[c] = t; heard = t;
   if (!live) { live = ever = true; pause = 2000; }
-  if (c === P.play_from) { pinched(v, speed); steady(v, t); }
+  if (c === P.play_from && awake) { pinched(v, speed); steady(v, t); }
 }
 function lose() { live = false; retry = now() + pause; primed = false; if (!P.freeze) letGo(); }
 
@@ -72,6 +70,13 @@ function letGo() {
   held = null;
 }
 
+// Switched off, deleted or on again: the prelude has ended the note, and the parameters go back to the user where they stand.
+function forget() {
+  if (held && held.cc !== undefined) say(["cc", 176, held.cc, 0]);
+  held = null; primed = false;
+  for (var i = 1; i <= SLOTS; i++) letFree(i);
+}
+
 // ---- moving the eight parameters
 function shape(i, v) {
   var a = P["low_" + i], b = P["high_" + i];
@@ -79,7 +84,7 @@ function shape(i, v) {
 }
 function steer(i, dt, t) {
   var s = slot[i], aim, out, ms = P["smooth_" + i];
-  if (!s.id || P.freeze) return;
+  if (!s.id || P.freeze || !awake) return;
   if (live) { aim = seen[P["source_" + i]]; if (aim === undefined) return; aim = shape(i, aim); }
   else if (s.on && P.lost === 1) { aim = s.rest; ms = Math.max(100, ms); }
   else return;

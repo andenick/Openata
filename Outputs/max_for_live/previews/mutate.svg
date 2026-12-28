@@ -2,31 +2,35 @@
 <g transform="translate(0 0)"><rect x="0" y="0" width="152" height="147" rx="0" fill="rgba(223,228,226,1)"/>
 <g transform="translate(4 4)"><path d="M4 0h136a4 4 0 0 1 4 4v30a4 4 0 0 1 -4 4h-136a4 4 0 0 1 -4 -4v-30a4 4 0 0 1 4 -4Z" fill="rgb(122,212,250)" fill-opacity="1"/>
 <path d="M6.5 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.3"/>
+<path d="M22.75 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
 <path d="M39 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
-<path d="M71.5 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
+<path d="M55.25 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
+<path d="M71.5 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.3"/>
+<path d="M87.75 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
 <path d="M104 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
+<path d="M120.25 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
 <path d="M136.5 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.3"/>
-<path d="M23.25 22.56L28.75 22.56L28.75 25.44L23.25 25.44L23.25 22.56" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.5" stroke-width="0.8" stroke-linejoin="round"/>
-<path d="M120.75 22.56L126.25 22.56L126.25 25.44L120.75 25.44L120.75 22.56" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.5" stroke-width="0.8" stroke-linejoin="round"/>
-<path d="M7 23h5.5v2h-5.5Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M5.1 24a2.4 2.4 0 1 1 4.8 0a2.4 2.4 0 1 1 -4.8 0Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M15.13 23h13.63v2h-13.63Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M31.38 23h5.5v2h-5.5Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M39.5 23h5.5v2h-5.5Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M47.63 23h5.5v2h-5.5Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M55.75 23h5.5v2h-5.5Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M63.88 23h5.5v2h-5.5Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M72 23h5.5v2h-5.5Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M80.13 23h5.5v2h-5.5Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M88.25 23h3.06v2h-3.06Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M92.31 22.16h2.5v3.68h-2.5Z" fill="rgb(18,28,26)" fill-opacity="1"/>
-<path d="M96.38 23h3.06v2h-3.06Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M100.44 22.16h2.5v3.68h-2.5Z" fill="rgb(18,28,26)" fill-opacity="1"/>
-<path d="M104.5 23h5.5v2h-5.5Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M112.63 23h13.63v2h-13.63Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M128.88 23h3.06v2h-3.06Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M132.94 22.16h2.5v3.68h-2.5Z" fill="rgb(18,28,26)" fill-opacity="1"/>
-<text x="7" y="11" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Changed 5 of 15</text></g>
+<path d="M19.19 19.55L30.38 19.55L30.38 21.45L19.19 21.45L19.19 19.55" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.5" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M112.63 21.88L115.69 21.88L115.69 23.78L112.63 23.78L112.63 21.88" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.5" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M116.69 25.38L131.94 25.38L131.94 27.28L116.69 27.28L116.69 25.38" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.5" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M7 25.33h7.13v2h-7.13Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M5.1 26.33a2.4 2.4 0 1 1 4.8 0a2.4 2.4 0 1 1 -4.8 0Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M15.13 21.83h3.06v2h-3.06Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M19.19 16.82h11.19v2.7h-11.19Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M31.38 21.83h7.13v2h-7.13Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M39.5 27.67h7.13v2h-7.13Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M47.63 25.33h3.06v2h-3.06Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M51.69 30h15.25v2h-15.25Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M72 25.33h7.13v2h-7.13Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M70.1 26.33a2.4 2.4 0 1 1 4.8 0a2.4 2.4 0 1 1 -4.8 0Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M80.13 21.83h3.06v2h-3.06Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M84.19 16h11.19v2h-11.19Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M96.38 17.17h7.13v2h-7.13Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M104.5 19.5h3.06v2h-3.06Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M108.56 16.82h3.06v2.7h-3.06Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M112.63 19.15h3.06v2.7h-3.06Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M116.69 23.82h15.25v2.7h-15.25Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<text x="7" y="11" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Changed 4 of 12</text></g>
 <text x="6" y="75.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Distance</text>
 <text x="6" y="91.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Reach</text>
 <text x="6" y="107.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Rhythm</text>
@@ -41,31 +45,35 @@
 <g transform="translate(168 0)"><rect x="0" y="0" width="152" height="147" rx="0" fill="rgba(223,228,226,1)"/>
 <g transform="translate(4 4)"><path d="M4 0h136a4 4 0 0 1 4 4v30a4 4 0 0 1 -4 4h-136a4 4 0 0 1 -4 -4v-30a4 4 0 0 1 4 -4Z" fill="rgb(122,212,250)" fill-opacity="1"/>
 <path d="M6.5 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.3"/>
+<path d="M22.75 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
 <path d="M39 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
-<path d="M71.5 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
+<path d="M55.25 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
+<path d="M71.5 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.3"/>
+<path d="M87.75 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
 <path d="M104 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
+<path d="M120.25 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
 <path d="M136.5 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.3"/>
-<path d="M23.25 22.56L28.75 22.56L28.75 25.44L23.25 25.44L23.25 22.56" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.5" stroke-width="0.8" stroke-linejoin="round"/>
-<path d="M120.75 22.56L126.25 22.56L126.25 25.44L120.75 25.44L120.75 22.56" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.5" stroke-width="0.8" stroke-linejoin="round"/>
-<path d="M7 23h5.5v2h-5.5Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M5.1 24a2.4 2.4 0 1 1 4.8 0a2.4 2.4 0 1 1 -4.8 0Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M15.13 23h13.63v2h-13.63Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M31.38 23h5.5v2h-5.5Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M39.5 23h5.5v2h-5.5Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M47.63 23h5.5v2h-5.5Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M55.75 23h5.5v2h-5.5Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M63.88 23h5.5v2h-5.5Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M72 23h5.5v2h-5.5Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M80.13 23h5.5v2h-5.5Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M88.25 23h3.06v2h-3.06Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M92.31 22.16h2.5v3.68h-2.5Z" fill="rgb(18,28,26)" fill-opacity="1"/>
-<path d="M96.38 23h3.06v2h-3.06Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M100.44 22.16h2.5v3.68h-2.5Z" fill="rgb(18,28,26)" fill-opacity="1"/>
-<path d="M104.5 23h5.5v2h-5.5Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M112.63 23h13.63v2h-13.63Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M128.88 23h3.06v2h-3.06Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
-<path d="M132.94 22.16h2.5v3.68h-2.5Z" fill="rgb(18,28,26)" fill-opacity="1"/>
-<text x="7" y="11" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Changed 5 of 15</text></g>
+<path d="M19.19 19.55L30.38 19.55L30.38 21.45L19.19 21.45L19.19 19.55" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.5" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M112.63 21.88L115.69 21.88L115.69 23.78L112.63 23.78L112.63 21.88" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.5" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M116.69 25.38L131.94 25.38L131.94 27.28L116.69 27.28L116.69 25.38" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.5" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M7 25.33h7.13v2h-7.13Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M5.1 26.33a2.4 2.4 0 1 1 4.8 0a2.4 2.4 0 1 1 -4.8 0Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M15.13 21.83h3.06v2h-3.06Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M19.19 16.82h11.19v2.7h-11.19Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M31.38 21.83h7.13v2h-7.13Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M39.5 27.67h7.13v2h-7.13Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M47.63 25.33h3.06v2h-3.06Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M51.69 30h15.25v2h-15.25Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M72 25.33h7.13v2h-7.13Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M70.1 26.33a2.4 2.4 0 1 1 4.8 0a2.4 2.4 0 1 1 -4.8 0Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M80.13 21.83h3.06v2h-3.06Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M84.19 16h11.19v2h-11.19Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M96.38 17.17h7.13v2h-7.13Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M104.5 19.5h3.06v2h-3.06Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M108.56 16.82h3.06v2.7h-3.06Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M112.63 19.15h3.06v2.7h-3.06Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M116.69 23.82h15.25v2.7h-15.25Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<text x="7" y="11" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Changed 4 of 12</text></g>
 <text x="6" y="75.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Anchor</text>
 <text x="6" y="91.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Shape</text>
 <text x="6" y="107.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Notes</text>

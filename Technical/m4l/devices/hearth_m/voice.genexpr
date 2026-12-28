@@ -45,6 +45,7 @@ turn(x, g) {
 quirk(n) {
 	return 2 * fract(abs(sin(n * 12.9898 + 4.1) * 43758.5453)) - 1;
 }
+// in1 to in4 come from shared.genexpr.
 // @params
 Delay line(samplerate * 0.03);
 History p(0);
@@ -65,9 +66,9 @@ env = env + (goal - env) * (1 - exp(-1000 / (samplerate * (goal > env ? attack /
 // The drift counts from the start of the device, not of the note, so that it is the same in every voice.
 degree = key % 12;
 error = struck ? 0.14 * quirk(degree) : error;
-pace = struck ? (0.11 + 0.05 * quirk(degree + 20)) / samplerate : pace;
+pace = struck ? 0.11 + 0.05 * quirk(degree + 20) : pace;
 worn = smooth(age, 50) * 0.01;
-hz = mtof(key + smooth(bend, 5) + worn * (error + 0.06 * sin(twopi * fract(elapsed * pace) + degree)));
+hz = mtof(key + smooth(bend, 5) + worn * (error + 0.06 * sin(twopi * fract(in4 * pace) + degree)));
 
 // Registers, faded out where they would leave the audible range.
 r = smooth(stops, 30) * 0.02;
@@ -84,7 +85,7 @@ dark, b1, h1 = svf(x, smooth(tone, 20), 0.75);
 x = lowpass(dark, 15000 - 10000 * worn) * env;
 
 // Phaser: four allpass stages, 0.16 Hz.
-sweep = tan(pi * 750 * exp2(1.5 * sin(twopi * phasor(0.16))) / samplerate);
+sweep = tan(pi * 750 * exp2(1.5 * in1) / samplerate);
 amount = smooth(phaser, 30) * 0.01;
 back = turn(turn(turn(turn(x + 0.45 * amount * back, sweep), sweep), sweep), sweep);
 x = (x + amount * back) / (1 + 0.4 * amount);
@@ -92,11 +93,8 @@ x = (x + amount * back) / (1 + 0.4 * amount);
 // Ensemble. Each line swings slowly and shimmers fast, a third of a turn after the one before.
 line.write(x);
 swing = smooth(depth, 50) * 0.01;
-slow = twopi * phasor(speed);
-fast = twopi * phasor(7.7 * sqrt(speed));
-// sin(x +- 120 degrees) = -sin(x) / 2 +- cos(x) sqrt(3) / 2.
-main = 2.6 * sin(slow) + 0.2 * sin(fast);
-quad = 0.8660254 * (2.6 * cos(slow) + 0.2 * cos(fast));
+main = in2;
+quad = in3;
 t1 = line.read(mstosamps(9 + swing * main), interp="spline");
 t2 = line.read(mstosamps(9 + swing * (quad - 0.5 * main)), interp="spline");
 t3 = line.read(mstosamps(9 - swing * (quad + 0.5 * main)), interp="spline");

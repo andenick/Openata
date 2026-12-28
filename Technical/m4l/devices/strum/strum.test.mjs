@@ -118,6 +118,6 @@ test('2,000 notes, a repeated note-on, an unknown note-off and a clock set back 
   chord(q, C); q.clock.advance(300); shift = 0; C.forEach(n => q.note(n, 0)); q.clock.advance(300); chord(q, C); q.clock.advance(300); C.forEach(n => q.note(n, 0)); q.clock.advance(300); const l = take(q); balanced(l); assert.equal(ons(l).length, 8)
 })
 test('deleting the device ends what sounds; the display draws in every mode', () => {
-  const p = make({ sweep: 300 }); chord(p, C); p.clock.advance(100); p.find('v8.codebox').find(n => n.box.varname === 'script').script.g.notifydeleted(); p.clock.advance(1000); balanced(take(p))
+  const p = make({ sweep: 300 }); chord(p, C); p.clock.advance(100); p.free(); p.clock.advance(1000); balanced(take(p))
   for (const play of [0, 1, 2]) for (const way of [0, 2]) { p.set('play', play).set('way', way); assert.match(p.hero.paint(), /Down|Up/) }
 })

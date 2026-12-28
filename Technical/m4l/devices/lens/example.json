@@ -1,0 +1,6 @@
+{
+  "about": "What the preview shows: values as the camera program sends them.",
+  "osc": [
+    ["/ct/right_height", 0.72], ["/ct/right_side", 0.4], ["/ct/right_open", 0.85], ["/ct/right_pinch", 0.1], ["/ct/right_tilt", 0.55], ["/ct/right_near", 0.6], ["/ct/left_height", 0.35], ["/ct/left_side", 0.62], ["/ct/left_open", 0.3], ["/ct/left_pinch", 0.8], ["/ct/left_tilt", 0.45], ["/ct/left_near", 0.5]
+  ]
+}

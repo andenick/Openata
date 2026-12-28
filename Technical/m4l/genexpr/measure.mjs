@@ -54,3 +54,5 @@ export function extremes(make, { seconds = 0.5, amp = 1, corners = 24, limit = 8
 }
 /** Largest sample-to-sample step, for finding clicks after a parameter jump. */
 export const maxStep = (x, a = 1, b = x.length) => { let m = 0; for (let i = Math.max(1, a); i < b; i++) m = Math.max(m, Math.abs(x[i] - x[i - 1])); return m }
+/** Largest step in `after`, the one from the end of `before` into it included. A control or a note changes something exactly on that seam, so maxStep(after) alone misses the click. */
+export const seam = (before, after) => maxStep(concat(before.subarray(-1), after))

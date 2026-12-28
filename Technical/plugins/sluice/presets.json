@@ -46,7 +46,7 @@
   {"name": "Keys in a tin mouth", "group": "Guitar & keys",
    "desc": "A nasal vowel sits on electric piano or organ and shifts as you play harder",
    "tags": ["keys", "vowel", "character", "lofi"],
-   "values": {"envelope": 0.3, "lfo_depth": 0, "type_a": "Vowel", "type_b": "Low-pass 12", "morph": 0.2, "cutoff": 420, "resonance": 0.4, "env_attack": 10, "env_release": 300, "mix": 0.88, "drive": 10, "output": 9}},
+   "values": {"envelope": 0.3, "lfo_depth": 0, "type_a": "Vowel", "type_b": "Low-pass 12", "morph": 0.2, "cutoff": 420, "resonance": 0.4, "env_attack": 10, "env_release": 300, "mix": 0.88, "drive": 10, "output": 11}},
   {"name": "Pad follows the drums", "group": "Pads",
    "desc": "Sidechain drums into this: the pad speaks in their rhythm and rests between hits",
    "tags": ["pad", "sidechain", "rhythmic", "house"],

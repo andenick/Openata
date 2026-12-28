@@ -79,7 +79,7 @@ even = h_even;
 down = h_down;
 press = h_press;
 gain = h_gain;
-rate = ease((1 - freeze) / decay, fast);
+losing = ease((1 - freeze) / decay, fast);
 dark = ease(damping * 0.01, fast);
 low = ease(low_cut, fast);
 
@@ -104,10 +104,10 @@ if (count == 0) {
 	poke(span, round(43.1 * ms), 7);
 	// A line of m samples loses its share of the 60 dB: gain = 10^(-3 m / (rate T60)). Treble has a shorter T60.
 	per = -6.907755 / samplerate;
-	extra = rate * (pow(16, dark) - 1);
+	extra = losing * (pow(16, dark) - 1);
 	for (i = 0; i < 8; i += 1) {
 		m = peek(span, i);
-		poke(loss, exp(per * m * rate), i);
+		poke(loss, exp(per * m * losing), i);
 		poke(treble, exp(per * m * extra), i);
 	}
 	// Long tails store more energy. Give back most of the difference, so Decay is not a volume control.

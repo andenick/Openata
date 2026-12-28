@@ -479,6 +479,24 @@
 			{
 				"box": {
 					"id": "obj-9",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						420,
+						190,
+						103,
+						22
+					],
+					"text": "prepend tempo"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-10",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -496,7 +514,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-10",
+					"id": "obj-11",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -516,7 +534,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-11",
+					"id": "obj-12",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -535,7 +553,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-12",
+					"id": "obj-13",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -553,7 +571,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-13",
+					"id": "obj-14",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 2,
@@ -571,24 +589,6 @@
 					"saved_object_attributes": {
 						"_persistence": 0
 					}
-				}
-			},
-			{
-				"box": {
-					"id": "obj-14",
-					"maxclass": "newobj",
-					"numinlets": 1,
-					"numoutlets": 1,
-					"outlettype": [
-						""
-					],
-					"patching_rect": [
-						420,
-						190,
-						103,
-						22
-					],
-					"text": "prepend tempo"
 				}
 			},
 			{
@@ -2280,7 +2280,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-14",
+						"obj-9",
 						0
 					],
 					"destination": [
@@ -2296,18 +2296,6 @@
 						0
 					],
 					"destination": [
-						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-9",
-						0
-					],
-					"destination": [
 						"obj-10",
 						0
 					]
@@ -2364,11 +2352,23 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-11",
+						"obj-14",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-12",
 						1
 					],
 					"destination": [
-						"obj-13",
+						"obj-14",
 						1
 					]
 				}

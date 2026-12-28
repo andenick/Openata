@@ -219,7 +219,7 @@
 						420,
 						120
 					],
-					"code": "// Rake, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.\nvar P = {\"play\": 0, \"sweep\": 90, \"way\": 0, \"fade\": -25, \"curve\": 25, \"loose\": 20, \"strokes\": 6, \"rate\": 1, \"shift\": 0, \"swing\": 50, \"up_notes\": 3, \"up_level\": 80, \"split\": 48, \"wait\": 15, \"seed\": 1};\nfunction param(id, value) { P[id] = value; if (typeof changed === \"function\") changed(id, value); }\n// MIDI effect prelude. The device defines onNote(pitch, velocity) and, if it has a clock, tick(beats).\ninlets = 1; outlets = 2;\nvar sounding = {};\nfunction note(pitch, velocity) { onNote(pitch, velocity); }\nnote.immediate = 1;               // run in the MIDI thread where Max allows it; otherwise timing jitters\nfunction send(pitch, velocity, delayMs) { outlet(0, [Math.round(pitch), Math.round(velocity), delayMs || 0]); }\nfunction show(name, list) { outlet(1, [\"show\", name].concat(list)); }\n// Plays `pitches` for one held input note and releases exactly those, even if a control moved in between.\nfunction follow(input, velocity, pitches) {\n  var old = sounding[input], i;\n  if (old) { for (i = 0; i < old.length; i++) send(old[i], 0); delete sounding[input]; }\n  if (velocity > 0) { for (i = 0; i < pitches.length; i++) send(pitches[i], velocity); sounding[input] = pitches; }\n}\n// Strokes are spread evenly over 8 hand movements: Toussaint, \"The Euclidean Algorithm Generates Traditional Musical Rhythms\" (2005).\n// Variations: Jenkins' one-at-a-time hash of seed, stroke and string (Dr. Dobb's Journal, 1997), so nothing depends on history.\n//\n// No stuck notes: what is in [pipe] cannot be taken back. So `out` keeps the time of the last message sent for each pitch,\n// and every later message for that pitch is placed after it. Each note-on is therefore followed by its own note-off.\nvar held = {}, pads = {}, out = {}, fresh = [], fromFirst = 0, firstAt = -1e9, flushedAt = -1e9;\nvar swaps = 0, strokeAt = -1e9, count = 0, lastTick = -1e9, lastBeats = 0, anchor = [0, 0], beatMs = 500, next = null, latest = null;\nvar SHORTEST = 100, LATE = 90, STRAGGLER = 40, SIZE = [4, 2, 1];\nvar gather = new Task(flush), hand = new Task(swingHand);        // tasks run in Max's low priority queue; times are planned, so only real lateness is heard\n\nfunction now() { var t = max.time; return typeof t === \"number\" && t === t ? t : new Date().getTime(); }\nfunction limit(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }\nfunction chance(a, b) {\n  var bytes = [P.seed, a & 255, a >> 8 & 255, b & 255], h = 0, i;\n  for (i = 0; i < 4; i++) { h = h + bytes[i] | 0; h = h + (h << 10) | 0; h ^= h >>> 6; }\n  h = h + (h << 3) | 0; h ^= h >>> 11; h = h + (h << 15) | 0;\n  return (h >>> 0) / 4294967296;\n}\n\n// ---- sending\nfunction slot(p) { var o = out[p] || (out[p] = { on: 0, at: -1e9 }), n = now(); if (o.at > n + 5000) o.at = n; return o; }   // the clock was set back\nfunction post(p, v, t) { var o = slot(p), n = now(); t = Math.max(t, n, o.at + 1); send(p, v, t - n); o.at = t; o.on = v; }\nfunction strike(p, v, t) { var o = slot(p); if (o.on) { t = Math.max(t, o.at + 12, now() + 1); post(p, 0, t - 1); } post(p, v, t); }\n// A key let go during its own strum still gives its note the length it was held, up to 100 ms, instead of a click.\nfunction mute(p, length) { var o = slot(p); if (o.on) post(p, 0, Math.max(now(), o.at + Math.min(length, SHORTEST))); }\n\n// ---- one stroke over the given pitches. `loud` replaces the velocity they were played with.\nfunction stroke(pitches, up, t, longest, loud, reach) {\n  pitches = pitches.slice().sort(function (a, b) { return up ? b - a : a - b; });\n  var all = pitches.length, i, view = [up ? 1 : 0, all];\n  if (up && reach) pitches = pitches.slice(0, reach);\n  var n = pitches.length, sweep = Math.min(P.sweep, longest), gap = n > 1 ? sweep / (n - 1) : 0;\n  t += chance(count, 99) * P.loose / 100 * 8;\n  for (i = 0; i < n; i++) {\n    var x = n > 1 ? i / (n - 1) : 0, d = sweep * bend(x), p = pitches[i];\n    d = Math.max(0, d + (chance(count, i) - 0.5) * Math.min(gap, 24) * P.loose / 100);\n    var v = velocityAt(x, loud || held[p].v, up, chance(count, 40 + i));\n    strike(p, v, t + d);\n    view.push(up ? all - 1 - i : i, d, v);\n  }\n  count++; strokeAt = now();\n  if (n) show(\"stroke\", view);\n}\nfunction bend(x) { return Math.pow(x, Math.pow(2, -P.curve / 50)); }\nfunction velocityAt(x, v, up, r) {\n  v *= 1 - Math.abs(P.fade) / 100 * 0.7 * (P.fade < 0 ? x : 1 - x);\n  return limit(Math.round(v * (up ? P.up_level / 100 : 1) * (1 + (r - 0.5) * 0.4 * P.loose / 100)), 1, 127);\n}\nfunction goesUp(alternate) {\n  if (P.way === 1 || P.way === 2) return P.way === 2;\n  if (!alternate && P.way === 0) return false;\n  if (now() - strokeAt > 1000) swaps = 0;                          // after a rest the hand starts down again\n  return swaps++ % 2 === 1;\n}\n\n// ---- keys\nfunction onNote(p, v) {\n  var n = now(), h = held[p];\n  if (v > 0) {\n    if (P.play === 2 && p < P.split) { if (h) release(p); pads[p] = 1; stroke(heldNotes(), goesUp(true), n, 1e9, v, P.up_notes); return; }\n    delete pads[p]; held[p] = { v: v, at: n };\n    if (P.play !== 2) arrive(p, n);\n  } else if (pads[p]) delete pads[p]; else if (h) release(p);\n}\nfunction release(p) {\n  if (fresh.indexOf(p) >= 0) flush();                              // shorter than Wait: strum it now rather than never\n  mute(p, now() - held[p].at); delete held[p];\n}\nfunction heldNotes() { var l = [], k; for (k in held) l.push(+k); return l; }\nfunction arrive(p, n) {\n  if (fresh.indexOf(p) >= 0) return;\n  if (P.wait <= 0 && !following()) {                               // no waiting: the place in the strum is the order of arrival\n    if (n - firstAt > 60) { firstAt = n; fromFirst = 0; swaps = 0; } else fromFirst++;\n    var x = Math.min(fromFirst, 5) / 5; strike(p, velocityAt(x, held[p].v, false, chance(count, fromFirst)), firstAt + P.sweep * bend(x));\n    if (!fromFirst) count++;\n    return;\n  }\n  if (!fresh.length && n - flushedAt < STRAGGLER && !following()) return strike(p, held[p].v, n);\n  if (!fresh.length) { firstAt = n; gather.schedule(P.wait); }\n  fresh.push(p);\n}\nfunction flush() {\n  var list = fresh, n = now(), t = Math.max(n, firstAt + P.wait);\n  gather.cancel(); fresh = []; flushedAt = n;\n  if (!list.length) return;\n  if (!following()) return stroke(list, goesUp(false), t, 1e9, 0, 0);\n  // In Pattern the next stroke plays the chord. A chord that came just after a stroke still gets that stroke, late.\n  if (next || !latest || n - latest.t > LATE) return;\n  stroke(list, latest.up, n, latest.longest, 0, P.up_notes);\n}\n\n// ---- rhythm\nfunction following() { return P.play === 1 && Math.abs(now() - lastTick) < 1000; }\nfunction hits(k) { return ((k - P.shift + 8) % 8) * P.strokes % 8 < P.strokes; }\nfunction tick(beats) {\n  var n = now(), size = SIZE[P.rate], at = Math.round(beats * 4), k = at / size;\n  if (Math.abs(n - lastTick) > 1000 || beats <= lastBeats) { anchor = [beats, n]; latest = null; }\n  else { beatMs = limit((n - anchor[1]) / (beats - anchor[0]), 60, 3000); if (beats - anchor[0] >= 1) anchor = [beats, n]; }\n  lastTick = n; lastBeats = beats;\n  if (P.play !== 1 || at % size) return;\n  k = (k % 8 + 8) % 8;\n  show(\"step\", [k]);\n  if (!hits(k)) return;\n  if (next) swingHand();\n  var step = beatMs * size / 4, late = k % 2 ? (P.swing / 50 - 1) * step : 0;\n  next = { up: P.way === 1 ? false : P.way === 2 ? true : k % 2 === 1, t: n + P.wait + late, longest: step * 0.9, count: at % 64 };\n  if (P.wait > 0) hand.schedule(P.wait); else swingHand();         // Wait lets a chord change on the beat arrive before the stroke\n}\nfunction swingHand() {\n  var s = next, list = heldNotes();\n  hand.cancel(); next = null; latest = s;\n  if (!s || P.play !== 1) return;\n  count = s.count; fresh = []; gather.cancel();\n  if (list.length) stroke(list, s.up, s.t, s.longest, 0, P.up_notes);\n}\n\n// ---- controls\nfunction changed(id) {\n  if (id === \"seed\") count = 0;\n  if (id === \"play\" && fresh.length && P.play === 2) { fresh = []; gather.cancel(); }\n}\n// Max calls this when the device is deleted.\nfunction notifydeleted() { for (var p in out) if (out[p].on) send(p, 0, Math.max(0, out[p].at - now()) + 1); }\n",
+					"code": "// Rake, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.\nvar P = {\"play\": 0, \"sweep\": 90, \"way\": 0, \"fade\": -25, \"curve\": 25, \"loose\": 20, \"strokes\": 6, \"rate\": 1, \"shift\": 0, \"swing\": 50, \"up_notes\": 3, \"up_level\": 80, \"split\": 48, \"wait\": 15, \"seed\": 1};\nfunction param(id, value) { P[id] = value; if (typeof changed === \"function\") changed(id, value); }\n// MIDI effect prelude. The device defines onNote(pitch, velocity). It also defines tick(beats) if it has a clock, stopped() if\n// something must end when Live stops, and forget() if it remembers keys or notes: forget() clears that memory and sends nothing.\n// No stuck notes, whatever the script does: a [flush] after the [pipe] knows what really sounds and ends it when the device is\n// switched off or deleted (see midi_effect in device.py).\ninlets = 1; outlets = 2;\nvar awake = true, since = null, rolling = false, follows = {}, shares = {};\nnote.immediate = 1;               // run in the MIDI thread where Max allows it; otherwise timing jitters\nif (typeof tick === \"function\") tick.immediate = 1;\nfunction note(pitch, velocity) {\n  if (!awake) return;\n  // A key that went down while the device was off reached the instrument without us, so its release must get there too.\n  if (since) { if (velocity > 0) since[pitch] = 1; else if (!since[pitch]) { outlet(0, [pitch, 0, 0]); return; } }\n  onNote(pitch, velocity);\n}\nfunction send(pitch, velocity, delayMs) { if (awake) outlet(0, [Math.round(pitch), Math.round(velocity), delayMs || 0]); }\nfunction show(name, list) { outlet(1, [\"show\", name].concat(list)); }\n// 0 when the device is switched off or about to be deleted, 1 when it is on again. Releases do not reach a device that is off.\nfunction power(on) {\n  on = !!on;\n  if (on === awake) return;\n  awake = on; follows = {}; shares = {};\n  if (on) since = {};\n  if (typeof forget === \"function\") forget();\n}\n// Live's transport. The clock's own watchdog would notice too, but later.\nfunction playing(on) { var was = rolling; rolling = !!on; if (was && !rolling && typeof stopped === \"function\") stopped(); }\nfunction now() { var t = max.time; return typeof t === \"number\" && t === t ? t : new Date().getTime(); }     // ms, on the clock that [pipe] and Task use\nfunction limit(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }\nfunction mod(a, b) { return ((a % b) + b) % b; }\n// Plays `pitches` for one held input note and releases exactly those, even if a control moved in between. A pitch that several\n// keys share sounds until the last of them is up, and is struck again by each.\nfunction follow(input, velocity, pitches) {\n  var old = follows[input] || [], list = [], i, p;\n  delete follows[input];\n  for (i = 0; i < old.length; i++) if (!--shares[old[i]]) { delete shares[old[i]]; send(old[i], 0); }\n  if (!(velocity > 0)) return;\n  for (i = 0; i < pitches.length; i++) {\n    p = Math.round(pitches[i]); if (p < 0 || p > 127 || list.indexOf(p) >= 0) continue;\n    if (shares[p]) send(p, 0);\n    shares[p] = (shares[p] || 0) + 1; list.push(p); send(p, velocity);\n  }\n  follows[input] = list;\n}\n// 0 to 1 from P.seed and two whole numbers: Jenkins' one-at-a-time hash (Dr. Dobb's Journal, 1997).\nfunction chance(a, b) {\n  var bytes = [P.seed, a & 255, a >> 8 & 255, b & 255], h = 0, i;\n  for (i = 0; i < 4; i++) { h = h + bytes[i] | 0; h = h + (h << 10) | 0; h ^= h >>> 6; }\n  h = h + (h << 3) | 0; h ^= h >>> 11; h = h + (h << 15) | 0;\n  return (h >>> 0) / 4294967296;\n}\n// Strokes are spread evenly over 8 hand movements: Toussaint, \"The Euclidean Algorithm Generates Traditional Musical Rhythms\" (2005).\n// Variations: Jenkins' one-at-a-time hash of seed, stroke and string (Dr. Dobb's Journal, 1997), so nothing depends on history.\n//\n// No stuck notes: what is in [pipe] cannot be taken back. So `out` keeps the time of the last message sent for each pitch,\n// and every later message for that pitch is placed after it. Each note-on is therefore followed by its own note-off.\nvar held = {}, pads = {}, out = {}, fresh = [], fromFirst = 0, firstAt = -1e9, flushedAt = -1e9;\nvar swaps = 0, strokeAt = -1e9, count = 0, lastTick = -1e9, lastBeats = 0, anchor = [0, 0], beatMs = 500, next = null, latest = null;\nvar SHORTEST = 100, LATE = 90, STRAGGLER = 40, SIZE = [4, 2, 1];\nvar gather = new Task(flush), hand = new Task(swingHand);        // tasks run in Max's low priority queue; times are planned, so only real lateness is heard\n\n// ---- sending\nfunction slot(p) { var o = out[p] || (out[p] = { on: 0, at: -1e9 }), n = now(); if (o.at > n + 5000) o.at = n; return o; }   // the clock was set back\nfunction post(p, v, t) { var o = slot(p), n = now(); t = Math.max(t, n, o.at + 1); send(p, v, t - n); o.at = t; o.on = v; }\nfunction strike(p, v, t) { var o = slot(p); if (o.on) { t = Math.max(t, o.at + 12, now() + 1); post(p, 0, t - 1); } post(p, v, t); }\n// A key let go during its own strum still gives its note the length it was held, up to 100 ms, instead of a click.\nfunction mute(p, length) { var o = slot(p); if (o.on) post(p, 0, Math.max(now(), o.at + Math.min(length, SHORTEST))); }\n\n// ---- one stroke over the given pitches. `loud` replaces the velocity they were played with.\nfunction stroke(pitches, up, t, longest, loud, reach) {\n  pitches = pitches.slice().sort(function (a, b) { return up ? b - a : a - b; });\n  var all = pitches.length, i, view = [up ? 1 : 0, all];\n  if (up && reach) pitches = pitches.slice(0, reach);\n  var n = pitches.length, sweep = Math.min(P.sweep, longest), gap = n > 1 ? sweep / (n - 1) : 0;\n  t += chance(count, 99) * P.loose / 100 * 8;\n  for (i = 0; i < n; i++) {\n    var x = n > 1 ? i / (n - 1) : 0, d = sweep * bend(x), p = pitches[i];\n    d = Math.max(0, d + (chance(count, i) - 0.5) * Math.min(gap, 24) * P.loose / 100);\n    var v = velocityAt(x, loud || held[p].v, up, chance(count, 40 + i));\n    strike(p, v, t + d);\n    view.push(up ? all - 1 - i : i, d, v);\n  }\n  count++; strokeAt = now();\n  if (n) show(\"stroke\", view);\n}\nfunction bend(x) { return Math.pow(x, Math.pow(2, -P.curve / 50)); }\nfunction velocityAt(x, v, up, r) {\n  v *= 1 - Math.abs(P.fade) / 100 * 0.7 * (P.fade < 0 ? x : 1 - x);\n  return limit(Math.round(v * (up ? P.up_level / 100 : 1) * (1 + (r - 0.5) * 0.4 * P.loose / 100)), 1, 127);\n}\nfunction goesUp(alternate) {\n  if (P.way === 1 || P.way === 2) return P.way === 2;\n  if (!alternate && P.way === 0) return false;\n  if (now() - strokeAt > 1000) swaps = 0;                          // after a rest the hand starts down again\n  return swaps++ % 2 === 1;\n}\n\n// ---- keys\nfunction onNote(p, v) {\n  var n = now(), h = held[p];\n  if (v > 0) {\n    if (P.play === 2 && p < P.split) { if (h) release(p); pads[p] = 1; stroke(heldNotes(), goesUp(true), n, 1e9, v, P.up_notes); return; }\n    delete pads[p]; held[p] = { v: v, at: n };\n    if (P.play !== 2) arrive(p, n);\n  } else if (pads[p]) delete pads[p]; else if (h) release(p);\n}\nfunction release(p) {\n  if (fresh.indexOf(p) >= 0) flush();                              // shorter than Wait: strum it now rather than never\n  mute(p, now() - held[p].at); delete held[p];\n}\nfunction heldNotes() { var l = [], k; for (k in held) l.push(+k); return l; }\nfunction arrive(p, n) {\n  if (fresh.indexOf(p) >= 0) return;\n  if (P.wait <= 0 && !following()) {                               // no waiting: the place in the strum is the order of arrival\n    if (n - firstAt > 60) { firstAt = n; fromFirst = 0; swaps = 0; } else fromFirst++;\n    var x = Math.min(fromFirst, 5) / 5; strike(p, velocityAt(x, held[p].v, false, chance(count, fromFirst)), firstAt + P.sweep * bend(x));\n    if (!fromFirst) count++;\n    return;\n  }\n  if (!fresh.length && n - flushedAt < STRAGGLER && !following()) return strike(p, held[p].v, n);\n  if (!fresh.length) { firstAt = n; gather.schedule(P.wait); }\n  fresh.push(p);\n}\nfunction flush() {\n  var list = fresh, n = now(), t = Math.max(n, firstAt + P.wait);\n  gather.cancel(); fresh = []; flushedAt = n;\n  if (!list.length) return;\n  if (!following()) return stroke(list, goesUp(false), t, 1e9, 0, 0);\n  // In Pattern the next stroke plays the chord. A chord that came just after a stroke still gets that stroke, late.\n  if (next || !latest || n - latest.t > LATE) return;\n  stroke(list, latest.up, n, latest.longest, 0, P.up_notes);\n}\n\n// ---- rhythm\nfunction following() { return P.play === 1 && Math.abs(now() - lastTick) < 1000; }\nfunction hits(k) { return ((k - P.shift + 8) % 8) * P.strokes % 8 < P.strokes; }\nfunction tick(beats) {\n  var n = now(), size = SIZE[P.rate], at = Math.round(beats * 4), k = at / size;\n  if (Math.abs(n - lastTick) > 1000 || beats <= lastBeats) { anchor = [beats, n]; latest = null; }\n  else { beatMs = limit((n - anchor[1]) / (beats - anchor[0]), 60, 3000); if (beats - anchor[0] >= 1) anchor = [beats, n]; }\n  lastTick = n; lastBeats = beats;\n  if (P.play !== 1 || at % size) return;\n  k = (k % 8 + 8) % 8;\n  show(\"step\", [k]);\n  if (!hits(k)) return;\n  if (next) swingHand();\n  var step = beatMs * size / 4, late = k % 2 ? (P.swing / 50 - 1) * step : 0;\n  next = { up: P.way === 1 ? false : P.way === 2 ? true : k % 2 === 1, t: n + P.wait + late, longest: step * 0.9, count: at % 64 };\n  if (P.wait > 0) hand.schedule(P.wait); else swingHand();         // Wait lets a chord change on the beat arrive before the stroke\n}\nfunction swingHand() {\n  var s = next, list = heldNotes();\n  hand.cancel(); next = null; latest = s;\n  if (!s || P.play !== 1) return;\n  count = s.count; fresh = []; gather.cancel();\n  if (list.length) stroke(list, s.up, s.t, s.longest, 0, P.up_notes);\n}\n\n// ---- controls\nfunction changed(id) {\n  if (id === \"seed\") count = 0;\n  if (id === \"play\" && fresh.length && P.play === 2) { fresh = []; gather.cancel(); }\n}\nfunction forget() { held = {}; pads = {}; out = {}; fresh = []; next = latest = null; gather.cancel(); hand.cancel(); }\n",
 					"filename": "none",
 					"fontface": 0,
 					"fontname": "<Monospaced>",
@@ -260,7 +260,7 @@
 					],
 					"patching_rect": [
 						20,
-						640,
+						585,
 						89,
 						22
 					],
@@ -272,13 +272,32 @@
 					"id": "obj-12",
 					"maxclass": "newobj",
 					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"int",
+						"int"
+					],
+					"patching_rect": [
+						20,
+						615,
+						47,
+						22
+					],
+					"text": "flush"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-13",
+					"maxclass": "newobj",
+					"numinlets": 2,
 					"numoutlets": 1,
 					"outlettype": [
 						""
 					],
 					"patching_rect": [
-						140,
-						640,
+						20,
+						645,
 						68,
 						22
 					],
@@ -287,7 +306,136 @@
 			},
 			{
 				"box": {
-					"id": "obj-13",
+					"id": "obj-14",
+					"maxclass": "newobj",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						""
+					],
+					"patching_rect": [
+						240,
+						540,
+						47,
+						22
+					],
+					"text": "sel 0"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-15",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						"bang"
+					],
+					"patching_rect": [
+						240,
+						565,
+						47,
+						22
+					],
+					"text": "t b b"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-16",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						140,
+						560,
+						47,
+						22
+					],
+					"text": "clear"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-17",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"int",
+						"int"
+					],
+					"patching_rect": [
+						240,
+						460,
+						47,
+						22
+					],
+					"text": "t i i"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-18",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						340,
+						430,
+						40,
+						22
+					],
+					"text": "0"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-19",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						300,
+						490,
+						103,
+						22
+					],
+					"text": "prepend power"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-20",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						"bang"
+					],
+					"patching_rect": [
+						340,
+						400,
+						68,
+						22
+					],
+					"text": "freebang"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-21",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -305,7 +453,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-14",
+					"id": "obj-22",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 9,
@@ -331,7 +479,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-15",
+					"id": "obj-23",
 					"maxclass": "newobj",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -349,7 +497,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-16",
+					"id": "obj-24",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -367,7 +515,122 @@
 			},
 			{
 				"box": {
-					"id": "obj-17",
+					"id": "obj-25",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						640,
+						340,
+						117,
+						22
+					],
+					"text": "prepend playing"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-26",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						640,
+						40,
+						103,
+						22
+					],
+					"text": "path live_set"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-27",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						640,
+						70,
+						75,
+						22
+					],
+					"text": "live.path"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-28",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						""
+					],
+					"patching_rect": [
+						640,
+						100,
+						47,
+						22
+					],
+					"text": "t b l"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-29",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						640,
+						130,
+						145,
+						22
+					],
+					"text": "property is_playing"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-30",
+					"maxclass": "newobj",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						640,
+						160,
+						103,
+						22
+					],
+					"text": "live.observer",
+					"saved_object_attributes": {
+						"_persistence": 0
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-31",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -400,7 +663,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-18",
+					"id": "obj-32",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -433,7 +696,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-19",
+					"id": "obj-33",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -466,7 +729,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-20",
+					"id": "obj-34",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -499,7 +762,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-21",
+					"id": "obj-35",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -532,7 +795,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-22",
+					"id": "obj-36",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -564,7 +827,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-23",
+					"id": "obj-37",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -597,7 +860,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-24",
+					"id": "obj-38",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -630,7 +893,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-25",
+					"id": "obj-39",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -662,7 +925,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-26",
+					"id": "obj-40",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -695,7 +958,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-27",
+					"id": "obj-41",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -727,7 +990,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-28",
+					"id": "obj-42",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -759,7 +1022,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-29",
+					"id": "obj-43",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -792,7 +1055,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-30",
+					"id": "obj-44",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -825,7 +1088,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-31",
+					"id": "obj-45",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -858,7 +1121,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-32",
+					"id": "obj-46",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -947,7 +1210,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-33",
+					"id": "obj-47",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -965,7 +1228,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-34",
+					"id": "obj-48",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1051,7 +1314,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-35",
+					"id": "obj-49",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1069,7 +1332,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-36",
+					"id": "obj-50",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1159,7 +1422,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-37",
+					"id": "obj-51",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1177,7 +1440,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-38",
+					"id": "obj-52",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1262,7 +1525,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-39",
+					"id": "obj-53",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1280,7 +1543,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-40",
+					"id": "obj-54",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1365,7 +1628,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-41",
+					"id": "obj-55",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1383,7 +1646,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-42",
+					"id": "obj-56",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1468,7 +1731,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-43",
+					"id": "obj-57",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1486,7 +1749,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-44",
+					"id": "obj-58",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1571,7 +1834,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-45",
+					"id": "obj-59",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1589,7 +1852,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-46",
+					"id": "obj-60",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1678,7 +1941,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-47",
+					"id": "obj-61",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1696,7 +1959,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-48",
+					"id": "obj-62",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1781,7 +2044,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-49",
+					"id": "obj-63",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1799,7 +2062,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-50",
+					"id": "obj-64",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1884,7 +2147,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-51",
+					"id": "obj-65",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1902,7 +2165,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-52",
+					"id": "obj-66",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1987,7 +2250,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-53",
+					"id": "obj-67",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2005,7 +2268,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-54",
+					"id": "obj-68",
 					"maxclass": "live.dial",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2090,7 +2353,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-55",
+					"id": "obj-69",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2108,7 +2371,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-56",
+					"id": "obj-70",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2188,7 +2451,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-57",
+					"id": "obj-71",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2206,7 +2469,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-58",
+					"id": "obj-72",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2286,7 +2549,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-59",
+					"id": "obj-73",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2304,7 +2567,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-60",
+					"id": "obj-74",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -2384,7 +2647,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-61",
+					"id": "obj-75",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -2553,6 +2816,18 @@
 						0
 					],
 					"destination": [
+						"obj-13",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-13",
+						0
+					],
+					"destination": [
 						"obj-7",
 						0
 					]
@@ -2573,6 +2848,138 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-12",
+						1
+					],
+					"destination": [
+						"obj-13",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-2",
+						1
+					],
+					"destination": [
+						"obj-17",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-20",
+						0
+					],
+					"destination": [
+						"obj-18",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-18",
+						0
+					],
+					"destination": [
+						"obj-17",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-17",
+						1
+					],
+					"destination": [
+						"obj-19",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-17",
+						0
+					],
+					"destination": [
+						"obj-14",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-14",
+						0
+					],
+					"destination": [
+						"obj-15",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-15",
+						0
+					],
+					"destination": [
+						"obj-12",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-15",
+						1
+					],
+					"destination": [
+						"obj-16",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-16",
+						0
+					],
+					"destination": [
+						"obj-11",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-19",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
 						"obj-9",
 						1
 					],
@@ -2585,11 +2992,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-13",
+						"obj-21",
 						0
 					],
 					"destination": [
-						"obj-14",
+						"obj-22",
 						0
 					]
 				}
@@ -2597,11 +3004,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-14",
+						"obj-22",
 						7
 					],
 					"destination": [
-						"obj-15",
+						"obj-23",
 						0
 					]
 				}
@@ -2609,11 +3016,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-15",
+						"obj-23",
 						0
 					],
 					"destination": [
-						"obj-16",
+						"obj-24",
 						0
 					]
 				}
@@ -2621,31 +3028,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-16",
-						0
-					],
-					"destination": [
-						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-32",
-						0
-					],
-					"destination": [
-						"obj-33",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-33",
+						"obj-24",
 						0
 					],
 					"destination": [
@@ -2657,11 +3040,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-33",
+						"obj-2",
 						0
 					],
 					"destination": [
-						"obj-4",
+						"obj-26",
 						0
 					]
 				}
@@ -2669,11 +3052,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-34",
+						"obj-26",
 						0
 					],
 					"destination": [
-						"obj-35",
+						"obj-27",
 						0
 					]
 				}
@@ -2681,203 +3064,71 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-35",
+						"obj-27",
+						0
+					],
+					"destination": [
+						"obj-28",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-28",
+						0
+					],
+					"destination": [
+						"obj-29",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-29",
+						0
+					],
+					"destination": [
+						"obj-30",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-30",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-28",
+						1
+					],
+					"destination": [
+						"obj-30",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-25",
 						0
 					],
 					"destination": [
 						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-35",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-36",
-						0
-					],
-					"destination": [
-						"obj-37",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-37",
-						0
-					],
-					"destination": [
-						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-37",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-38",
-						0
-					],
-					"destination": [
-						"obj-39",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-40",
-						0
-					],
-					"destination": [
-						"obj-41",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-41",
-						0
-					],
-					"destination": [
-						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-41",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-42",
-						0
-					],
-					"destination": [
-						"obj-43",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-43",
-						0
-					],
-					"destination": [
-						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-43",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-44",
-						0
-					],
-					"destination": [
-						"obj-45",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-45",
-						0
-					],
-					"destination": [
-						"obj-9",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-45",
-						0
-					],
-					"destination": [
-						"obj-4",
 						0
 					]
 				}
@@ -3169,80 +3420,332 @@
 						0
 					]
 				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-62",
+						0
+					],
+					"destination": [
+						"obj-63",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-63",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-63",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-64",
+						0
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-65",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-65",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-66",
+						0
+					],
+					"destination": [
+						"obj-67",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-67",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-67",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-68",
+						0
+					],
+					"destination": [
+						"obj-69",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-69",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-69",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-70",
+						0
+					],
+					"destination": [
+						"obj-71",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-71",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-71",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-72",
+						0
+					],
+					"destination": [
+						"obj-73",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-73",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-73",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						0
+					],
+					"destination": [
+						"obj-75",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-9",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
 			}
 		],
 		"parameters": {
-			"obj-32": [
+			"obj-46": [
 				"Play",
 				"Play",
 				0
 			],
-			"obj-34": [
+			"obj-48": [
 				"Sweep ms",
 				"Sweep",
 				0
 			],
-			"obj-36": [
+			"obj-50": [
 				"Direction",
 				"Way",
 				0
 			],
-			"obj-38": [
+			"obj-52": [
 				"Fade %",
 				"Fade",
 				0
 			],
-			"obj-40": [
+			"obj-54": [
 				"Curve %",
 				"Curve",
 				0
 			],
-			"obj-42": [
+			"obj-56": [
 				"Loose %",
 				"Loose",
 				0
 			],
-			"obj-44": [
+			"obj-58": [
 				"Strokes",
 				"Strokes",
 				0
 			],
-			"obj-46": [
+			"obj-60": [
 				"Rate",
 				"Rate",
 				0
 			],
-			"obj-48": [
+			"obj-62": [
 				"Shift",
 				"Shift",
 				0
 			],
-			"obj-50": [
+			"obj-64": [
 				"Swing %",
 				"Swing",
 				0
 			],
-			"obj-52": [
+			"obj-66": [
 				"Up Notes",
 				"Up Notes",
 				0
 			],
-			"obj-54": [
+			"obj-68": [
 				"Up Level %",
 				"Up Level",
 				0
 			],
-			"obj-56": [
+			"obj-70": [
 				"Split Note",
 				"Split",
 				0
 			],
-			"obj-58": [
+			"obj-72": [
 				"Wait ms",
 				"Wait",
 				0
 			],
-			"obj-60": [
+			"obj-74": [
 				"Seed",
 				"Seed",
 				0

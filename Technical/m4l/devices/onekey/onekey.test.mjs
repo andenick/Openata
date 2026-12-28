@@ -96,5 +96,5 @@ for (const clock of ['max', 'still']) test(`no order of events leaves a note on 
 })
 test('2,000 notes are fast enough; deleting the device ends the chord; the display draws all sizes', () => {
   const p = make({ notes: 6, width: 36 }), t = process.cpuUsage(); for (let i = 0; i < 2000; i++) { p.note(36 + i * 5 % 48, 90); if (i % 2) p.note(36 + i * 5 % 48, 0); p.clock.advance(5) } const each = (process.cpuUsage(t).user) / 2e6; assert.ok(each < 3, `${each} ms a chord`); console.log(`largest chord: ${each.toFixed(2)} ms`)
-  p.note(60, 90); script(p).notifydeleted(); balanced(take(p)); assert.match(p.hero.paint(), /<path/); for (let i = 2; i < 7; i++) { p.set('notes', i); p.note(60 + i, 90); p.hero.paint() }
+  p.note(60, 90); p.free(); balanced(take(p)); assert.match(p.hero.paint(), /<path/); for (let i = 2; i < 7; i++) { p.set('notes', i); p.note(60 + i, 90); p.hero.paint() }
 })

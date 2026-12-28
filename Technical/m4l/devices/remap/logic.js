@@ -1,4 +1,5 @@
 // Notes are read as scale degree, octave and distance above the degree, and written with the same three in the new scale
+// @use key single
 // (diatonic transposition and change of mode, as in any harmony textbook). The key guess correlates how long each pitch
 // class sounds with a profile per key, after Krumhansl and Schmuckler (Krumhansl, "Cognitive Foundations of Musical
 // Pitch", 1990); the profile is our own plain ranking of tonic, fifth, third, other scale notes, outside notes.
@@ -6,26 +7,7 @@ var SCALES = [
   [0, 2, 4, 5, 7, 9, 11], [0, 2, 3, 5, 7, 8, 10], [0, 2, 3, 5, 7, 9, 10], [0, 1, 3, 5, 7, 8, 10], [0, 2, 4, 6, 7, 9, 11], [0, 2, 4, 5, 7, 9, 10], [0, 1, 3, 5, 6, 8, 10],
   [0, 2, 3, 5, 7, 8, 11], [0, 2, 3, 5, 7, 9, 11], [0, 2, 4, 7, 9], [0, 3, 5, 7, 10], [0, 3, 5, 6, 7, 10], [0, 2, 4, 6, 8, 10], [0, 2, 3, 5, 6, 8, 9, 11]
 ];
-var MAJOR = [6, 0, 2.5, 0, 4, 2.5, 0, 5, 0, 2.5, 0, 2.5], MINOR = [6, 0, 2.5, 4, 0, 2.5, 0, 5, 2.5, 0, 2.5, 1.5];
 
-function pc(v) { return ((v % 12) + 12) % 12; }
-function byStart(a, b) { return a.start_time - b.start_time || a.pitch - b.pitch; }
-// [root, scale index] of the best of 24 keys, or null if there are fewer than three pitch classes. `notes` are in order.
-function guessKey(notes) {
-  var w = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], sum = 0, best = null, top = -2, i, k, m, r;
-  for (i = 0; i < notes.length; i++) { var d = Math.min(4, notes[i].duration); w[pc(notes[i].pitch)] += d; sum += d; }
-  if (w.filter(function (x) { return x > 0; }).length < 3) return null;
-  for (i = notes.length - 1; i > 0 && notes[i].start_time - notes[i - 1].start_time < 0.06; i--);
-  w[pc(notes[0].pitch)] += sum / 24; w[pc(notes[i].pitch)] += sum / 12;                 // the first and last lowest note hint at the tonic
-  for (m = 0; m < 2; m++) for (r = 0; r < 12; r++) {
-    var p = m ? MINOR : MAJOR, a = 0, b = 0, ab = 0, aa = 0, bb = 0;
-    for (k = 0; k < 12; k++) { a += w[k] / 12; b += p[k] / 12; }
-    for (k = 0; k < 12; k++) { var x = w[k] - a, y = p[pc(k - r)] - b; ab += x * y; aa += x * x; bb += y * y; }
-    var score = aa > 0 ? ab / Math.sqrt(aa * bb) : 0;
-    if (score > top + 1e-9) { top = score; best = [r, m]; }
-  }
-  return best;
-}
 // Where each degree of `a` goes in `b`. Equal sizes: first to first, second to second. More notes: the nearest one, ties down.
 // Fewer notes: the choice of different, rising degrees with the smallest total distance, by dynamic programming.
 function degrees(a, b) {
@@ -63,7 +45,7 @@ function mapping(a, b, P) {
 function run(notes, ctx, P) {
   notes.sort(byStart);
   var awake = notes.filter(function (n) { return !n.mute; }), live = ctx.scaleOn && ctx.intervals.length > 1, moved = 0, i, n;
-  var known = P.from_scale === 0 ? guessKey(awake) || [awake.length ? pc(awake[0].pitch) : 0, 0] : P.from_scale === 1 ? [live ? ctx.root : 0, live ? -1 : 0] : [P.from_root, P.from_scale - 2];
+  var guess = P.from_scale === 0 ? guessKey(awake) : null, known = P.from_scale === 0 ? guess ? [guess.root, guess.minor] : [awake.length ? pc(awake[0].pitch) : 0, 0] : P.from_scale === 1 ? [live ? ctx.root : 0, live ? -1 : 0] : [P.from_root, P.from_scale - 2];
   var a = known[1] < 0 ? ctx.intervals.slice().sort(function (x, y) { return x - y; }) : SCALES[known[1]];
   var goal = P.to_scale === 0 ? [known[0], a.indexOf(3) >= 0 && a.indexOf(4) < 0 ? 0 : 1] : P.to_scale === 1 ? (live ? [ctx.root, -1] : known.slice()) : [known[0], P.to_scale - 2];
   if (P.to_scale !== 1 && P.to_root) goal[0] = P.to_root - 1;
@@ -82,15 +64,4 @@ function run(notes, ctx, P) {
   show("keys", [known[0], known[1], goal[0], goal[1], awake.length ? 1 : 0, moved, awake.length, P.to_scale === 1 && !live ? 1 : 0]);
   show("map", [].concat.apply([], a.map(function (v) { return [v, to(v), used[v]]; })));
   return single(notes);
-}
-// Two notes that land on one pitch at the same time become one, and each note ends before its pitch starts again.
-function single(notes) {
-  var last = {}, gone = [];
-  notes.forEach(function (n, i) {
-    var p = n.mute ? null : last[n.pitch];
-    if (p && n.start_time - p.start_time < 1 / 64) { p.duration = Math.max(p.duration, n.duration); p.velocity = Math.max(p.velocity, n.velocity); gone[i] = true; return; }
-    if (p && p.start_time + p.duration > n.start_time) p.duration = n.start_time - p.start_time;
-    if (!n.mute) last[n.pitch] = n;
-  });
-  return notes.filter(function (n, i) { return !gone[i]; });
 }

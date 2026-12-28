@@ -14,11 +14,26 @@ export class Dict {
   getkeys() { const k = Object.keys(this.value); return k.length ? k : null }
   clear() { dicts.set(this.name, {}) } freepeer() {}
 }
-/** Virtual time shared by Task, qlim, pipe and metro. */
+/** Virtual time shared by Task, qlim, delay, pipe and metro. A heap, ordered by time and then by who asked first. */
 export class Clock {
-  constructor() { this.now = 0; this.q = [] }
-  at(ms, f) { const e = { t: this.now + Math.max(0, ms), f }; this.q.push(e); return e }
-  advance(ms) { const end = this.now + ms; for (;;) { this.q.sort((a, b) => a.t - b.t); if (!this.q.length || this.q[0].t > end) break; const e = this.q.shift(); this.now = e.t; if (!e.off) e.f() } this.now = end }
+  constructor() { this.now = 0; this.q = []; this.n = 0 }
+  at(ms, f) {
+    const e = { t: this.now + Math.max(0, ms), i: this.n++, f }, q = this.q; let k = q.push(e) - 1
+    for (; k; ) { const up = k - 1 >> 1; if (before(q[up], e)) break; q[k] = q[up]; k = up } q[k] = e
+    return e
+  }
+  next() {
+    const q = this.q, top = q[0], e = q.pop(); if (!q.length) return top
+    let k = 0; for (;;) { let c = 2 * k + 1; if (c >= q.length) break; if (c + 1 < q.length && before(q[c + 1], q[c])) c++; if (before(e, q[c])) break; q[k] = q[c]; k = c } q[k] = e
+    return top
+  }
+  advance(ms) { const end = this.now + ms; while (this.q.length && this.q[0].t <= end) { const e = this.next(); this.now = e.t; if (!e.off) e.f() } this.now = end }
+}
+const before = (a, b) => a.t < b.t || (a.t === b.t && a.i < b.i)
+/** Live's objects for LiveAPI: path -> properties. A change through set() reaches every observer, in every device that shares it. */
+export class Live {
+  constructor(objects = {}) { this.objects = objects; this.watchers = [] }
+  set(path, k, v) { (this.objects[path] ??= {})[k] = v; for (const w of [...this.watchers]) if (w.path === path && w.p === k) w.tell() }
 }
 /** mgraphics that records drawing as SVG. */
 export class Canvas {
@@ -40,18 +55,18 @@ export class Canvas {
 }
 
 export class Script {
-  /** emit(outlet, atoms) receives output. Options: clock, size [w, h] for v8ui, live (path -> object) for LiveAPI, patcher. */
+  /** emit(outlet, atoms) receives output. Options: clock, size [w, h] for v8ui, live (a Live, or path -> object) for LiveAPI, patcher. max.time is the clock. */
   constructor(code, emit = () => {}, { clock = new Clock(), size, live = {}, patcher, name = 'script.js' } = {}) {
-    const self = this; this.posts = []; this.errors = []
+    const self = this, set = live instanceof Live ? live : new Live(live); this.posts = []; this.errors = []; live = set.objects
     this.canvas = size && new Canvas(...size)
     const flat = a => a.flatMap(x => Array.isArray(x) || x?.constructor?.name === 'Array' ? [...x] : [x])
     class Task { constructor(f, obj, ...a) { this.f = f; this.o = obj; this.a = a; this.interval = 500; this.running = false }
       schedule(ms = 0) { this.cancel(); this.running = true; this.e = clock.at(ms, () => { this.running = false; this.f.apply(this.o, this.a) }) }
       repeat(n = Infinity, ms = 0) { this.cancel(); this.running = true; const step = () => { if (n-- <= 0) return this.running = false; this.e = clock.at(this.interval, step); this.f.apply(this.o, this.a) }; this.e = clock.at(ms, step) }
       execute() { this.f.apply(this.o, this.a) } cancel() { if (this.e) this.e.off = true; this.running = false } freepeer() { this.cancel() } }
-    class LiveAPI { constructor(cb, p) { if (typeof cb === 'string') p = cb; else this.cb = cb; this.path = p; this.id = live[p] ? 1 : 0 } goto(p) { this.path = p; this.id = live[p] ? 1 : 0 } get(k) { return [].concat(live[this.path]?.[k] ?? []) } set(k, v) { (live[this.path] ??= {})[k] = v } call() {} set property(k) { this.p = k; this.cb?.([k, ...this.get(k)]) } get property() { return this.p } }
+    class LiveAPI { constructor(cb, p) { if (typeof cb === 'string') p = cb; else this.cb = cb; this.path = p; this.id = live[p] ? 1 : 0 } goto(p) { this.path = p; this.id = live[p] ? 1 : 0 } get(k) { return [].concat(live[this.path]?.[k] ?? []) } set(k, v) { set.set(this.path, k, v) } call() {} tell() { this.cb?.([this.p, ...this.get(this.p)]) } set property(k) { this.p = k; if (k && !set.watchers.includes(this)) set.watchers.push(this); if (k) this.tell() } get property() { return this.p } }
     this.g = vm.createContext({
-      inlets: 1, outlets: 1, inlet: 0, autowatch: 0, jsarguments: [name], messagename: '', Dict, Task, LiveAPI, max: { version: 919 }, patcher, console,
+      inlets: 1, outlets: 1, inlet: 0, autowatch: 0, jsarguments: [name], messagename: '', Dict, Task, LiveAPI, max: Object.defineProperty({ version: 919 }, 'time', { get: () => clock.now, configurable: true, enumerable: true }), patcher, console,
       outlet(i, ...a) { if (!(i < self.g.outlets)) throw new Error(`outlet ${i} does not exist`); a = flat(a); if (a.some(x => x === undefined || (typeof x === 'object' && x !== null))) throw new Error(`outlet ${i} sent ${JSON.stringify(a)}: only numbers and strings can leave a script`); if (a.some(x => typeof x === 'number' && !Number.isFinite(x))) throw new Error(`outlet ${i} sent a number that is not finite`); emit(i, a) },
       post: (...a) => self.posts.push(a.join(' ')), error: (...a) => self.errors.push(a.join(' ')), arrayfromargs: (...a) => a.flatMap(x => Object.prototype.toString.call(x) === '[object Arguments]' ? [...x] : [x]), setinletassist() {}, setoutletassist() {}, messnamed() {}, notifyclients() {},
       ...(this.canvas ? { mgraphics: this.canvas, box: { rect: [0, 0, ...size] } } : {}),

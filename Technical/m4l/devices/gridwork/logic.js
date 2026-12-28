@@ -6,10 +6,7 @@ var RATE = [1, 0.5, 1 / 3, 0.25, 1 / 6, 0.125], CLOCK = 1 / 16, FINE = 1 / 32, M
 var lanes, notes, touched = false, form = 0, stash = null, last = {};
 var saver = new Task(save, this), knobber = new Task(knobs, this);
 
-function now() { return typeof max.time === "number" ? max.time : Date.now(); }
 function ms(beats) { return beats * 60000 / bpm; }
-function mod(a, b) { return ((a % b) + b) % b; }
-function limit(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
 function lane() { return P.kind ? MELODY : P.lane - 1; }
 function fresh(v, p) { return { v: v, c: 100, r: 1, l: 4, p: p, k: null, skip: null, until: 0 }; }
 function used(i) { for (var s = 0; s < 64; s++) if (lanes[i][s]) return true; return false; }
@@ -193,7 +190,6 @@ function dice(i, slot, round) {
 function snap(p) { for (var d = 0; d < 12; d++) for (var s = -1; s <= 1; s += 2) if (songScale.indexOf(mod(p + s * d - songRoot, 12)) >= 0 && p + s * d >= 0 && p + s * d < 128) return p + s * d; return p; }
 function pitchOf(i, x) { return i < MELODY ? notes[i] : P.inkey ? snap(x.p) : x.p; }
 
-tick.immediate = 1;
 function tick(beats) { running = true; dog.cancel(); dog.schedule(Math.max(250, 3 * ms(CLOCK))); here = beats; hereAt = now(); advance(beats); }
 function advance(beat) {
   var from = until === null || beat < until - CLOCK / 2 || beat > until + 0.5 ? beat - 0.001 : until, size = RATE[P.rate], n, i, j, a, span, slot, x, at, first = P.kind ? MELODY : 0, end = P.kind ? 9 : 8;
@@ -342,7 +338,11 @@ function paint() {
   brush.schedule(30);
 }
 // Max calls this when the device is deleted. Live also frees the pads of a deleted device by itself.
-function notifydeleted() { letGo(); silence(); }
+function notifydeleted() { letGo(); }
+function forget() {                                                                  // the prelude ends the notes
+  for (var k in sent) if (sent[k]) { if ((k >> 7 & 240) === 208) put(k >> 7, 0, 0); else put(k >> 7, k & 127, 0); }
+  voices = []; sent = {}; sentAt = {}; ends = {}; recs = []; down = {}; entered = 0; running = false; until = null; slotNow = -1; dog.cancel(); show("at", [-1]);
+}
 
 // ---- the display: one text per lane, five letters per step: velocity, pressure, ratchet, chance, length. "." is empty.
 function picture() {

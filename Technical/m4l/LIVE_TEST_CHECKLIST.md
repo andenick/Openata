@@ -1,72 +1,118 @@
-# Checking the devices in Live: about 15 minutes
+# Checking the devices in Live
 
-No device has been opened in Max or Live yet. This list finds out whether they work. You need Live 12.2 or later with Max for Live. Push is optional.
+45 devices, none of which has been opened in Max, in Live or on a Push. Everything we know comes from a simulator that follows Max's documentation. This list finds out what is true. It starts with what could break many devices at once, so **if you only have 20 minutes, do part 1 and send what you wrote down**.
 
-Write down for each line: works, fails, or not tried. For a failure, copy the red text from the Max console. Your Live and Max versions belong at the top.
+You need Live 12.2 or later with Max for Live. Push is optional until part 3. Write for each line: works, fails, or not tried. For a failure, copy the red text from the Max console. Your Live, Max and system versions belong at the top. Use a new Set, not one you care about.
 
-## Before you start (2 minutes)
+## Before you start
 
 1. Take the files from `Outputs/max_for_live`.
-2. Copy `MIDI Generators/Spokes.amxd` to `User Library/MIDI Tools/Max Generators`.
-3. Copy `MIDI Transformations/Pocket.amxd` to `User Library/MIDI Tools/Max Transformations`.
-   If these folders do not exist, search Live's manual for "MIDI Tools" and note where they are.
-4. Open a new Set at 120 BPM. Turn your speakers down.
-5. Right-click the title bar of any Max device and open the Max window (the console). Keep it visible.
+2. Copy `MIDI Generators/Spokes.amxd` to `User Library/MIDI Tools/Max Generators` and `MIDI Transformations/Pocket.amxd` to `User Library/MIDI Tools/Max Transformations`. If these folders do not exist, search Live's manual for "MIDI Tools" and note where they are.
+3. Open a new Set at 120 BPM. Turn your speakers down.
+4. Right-click the title bar of any Max device and open the Max window (the console). Keep it visible.
 
-## Ebb, the audio effect (6 minutes)
+## 1. What could break many devices at once
 
-| Do this | It should |
-|---|---|
-| Drag `Audio Effects/Ebb.amxd` onto an audio track | Load with no red text in the console |
-| Compare it with `previews/ebb.svg` | Have the same controls in the same places. Nothing cut off. Fonts may differ |
-| Hover over a dial with Info View open | Show a sentence with range and default |
-| Play a drum loop | Give echoes of 380 ms that dip while the drums are loud |
-| Set Mix to 0 | Sound exactly like the loop with the device off |
-| Set Mix to 100, Sync to 1/4, then the tempo to 60 | Put echoes on the beat, then slow down with the tempo |
-| Turn Time while it plays (Sync on Free) | Bend the pitch, without clicks |
-| Set Feedback to 110 for 20 seconds, then to 0 | Grow to a steady level and then fade. **Volume down first** |
-| Watch the blue field | Move its bars with Time and Feedback, and its level with the echoes |
-| Automate High Cut, press Undo a few times | Follow the automation. Undo steps are your actions only |
-| Save, close and reopen the Set | Come back with the same values and the blue field drawn |
-| Put 8 copies on tracks | Leave Live's processor meter comfortable. Write the number down |
+| | Do this | It should | If not, this is the cause and it affects |
+|---|---|---|---|
+| 1 | Put `MIDI Effects/One Key.amxd` in front of a synth and play a key | Play a chord. Letting go ends it | All 11 MIDI effects start silent if `live.thisdevice` says "off" where we expect "on" (its middle outlet, 1 when the device is on). Say whether switching the device off and on brings the sound |
+| 2 | Hold a key and switch One Key off with its power button. Again, and delete it instead | End the chord at once, both times | Notes hang. The device sends the ends itself, but Live may not take MIDI from a device that is off or being deleted. All 11 MIDI effects |
+| 3 | One Key off, press a key, switch it on, let the key go | End the plain note | Same |
+| 4 | Put `Audio Effects/Ebb.amxd` on a track and play a loop | Sound, no red text. The display looks like `previews/ebb.svg`; fonts may differ | gen~ does not compile our code: open the device, double-click `gen~`, copy the error. All 18 sound devices |
+| 5 | Put `Instruments/Bend M.amxd` on a track. Play a chord, wait 5 seconds, play again. Turn dials while it is silent, then play | Sound every time, with the dials where you left them | A silent voice is switched off (`mute 1` to `thispoly~`) and must wake up again for a note or a dial. All 7 instruments |
+| 6 | Bend M with 8 notes held, then none. Watch Live's processor meter | Fall clearly a second after the last note has faded | Muting does not work. No harm to the sound, but Push has less room. All 7 instruments |
+| 7 | Bend M: turn a dial while four notes sound | Change all four | Dials reach one voice only. All 7 instruments |
+| 8 | Make an empty 1-bar MIDI clip on a Drum Rack, open the Generate tab | List Spokes. Applying it writes notes, C1 on every beat | Live does not accept our Generator files. All 7 generators |
+| 9 | Fill a bar with 1/16 hi-hats, open the Transform tab, choose Pocket, turn Swing | Move every second note late. Nothing in the console about "asynchronously" or "in time" | The script answers too late. All 15 MIDI Tools. `engine="js"` in `device.py` is the way out |
+| 10 | Click the tabs in Spokes | Change the rows below | Tabs do not hide controls. All MIDI Tools with tabs |
+| 11 | Put `MIDI Effects/Rungs.amxd` before a synth, hold a chord, press Play. Stop while holding. 20 times | Run on 1/16 notes in time with a metronome, and end with Stop | `metro` with quantize does not follow Live, or `is_playing` does not arrive. Deja, Rungs, Rake, Hocket, Roots, Dig, Gridwork, Condition, Ripple |
+| 12 | Put `MIDI Effects/Dig.amxd` before an instrument and play lightly | Sound as without Dig | Raw MIDI does not pass through a script in a device marked MPE. Dig and Gridwork are useless then; the others are not affected |
+| 13 | Save, close and open the Set with all of these | Come back with the same values and displays, no console messages | |
 
-If there is no sound at all, open the device in Max, double-click `gen~`, and copy any error.
+## 2. Data that could be lost, or things that could be left behind
 
-## Spokes, the MIDI Generator (3 minutes)
+These four devices have their own lists, already sorted by risk. Do at least the lines named here.
 
-| Do this | It should |
-|---|---|
-| Make an empty 1-bar MIDI clip on a Drum Rack, open the Generate tab | List Spokes. **If it is missing, stop here and write that down: it is our least certain point** |
-| Choose Spokes | Show four wheels, tabs A, B, C, D, All, and five rows |
-| Press Apply, or turn a control | Write notes: C1 on every beat, and three other lanes |
-| Turn Hits on tab A | Change the notes at once |
-| Click tabs B and All | Change the five rows below. The notes stay |
-| Set Steps on tab A to 12 | Move lane A against the others |
-| Select only beats 2 and 3, then turn a control | Write notes inside the selection only |
-| Look at the console | Say nothing about "asynchronously" or "in time" |
+| Device | List | First |
+|---|---|---|
+| Gridwork | `devices/gridwork/CHECKS.md` | Line 2: write your own steps, save, close Live, open again. **The pattern may be lost.** Then line 5: the Push pads must come back every time |
+| Dig | `devices/dig/CHECKS.md` | Line 4: 20 rounds of pressing, letting go and Stop without a hanging note. Lines 5 and 6: held notes when Dig is deleted or switched off |
+| Lens | `devices/lens/CHECKS.md` | Map one parameter, move it, switch Map off, delete Lens. The parameter must be free again. `live.remote~` was written from memory |
+| Bridge | `devices/bridge/CHECKS.md` | Does it start at all, does the Set always open with Access Off, does no `node` process stay behind |
 
-## Pocket, the MIDI Transformation (2 minutes)
-
-| Do this | It should |
-|---|---|
-| Fill a bar with 1/16 hi-hats, open the Transform tab, choose Pocket | List it and show a field with dots |
-| Set Swing to 67 and Loose to 0 | Move every second note late, evenly |
-| Set Swing to 50, Loose to 100 | Shift notes a little, differently each time |
-| Change Seed and change it back | Give another performance, then exactly the first one again |
-| Open the Touch tab, add a chord, set Strum to 100 | Spread the chord from the lowest note up |
-
-## Push (2 minutes, optional)
+## 3. Push
 
 | Do this | It should |
 |---|---|
 | Select Ebb with Push connected | Show a bank "Main": Time, Feedback, Low Cut, High Cut, Drive, Wobble, Duck, Mix |
 | Move to the next banks | Show the other controls with readable names |
-| Push 3 standalone: send over a Set with Ebb | Load and sound the same. The blue field may stay empty |
+| Play Dig, Rungs, One Key and Roots with the pads | Follow. In Dig, pressure moves a dot and the repeats |
+| Push 3 standalone: send over a Set with Ebb, Bend M and Rungs | Load and sound the same. The blue fields may stay empty |
+| Push 3 standalone: one instance of each instrument, eight notes held, then silence | Write down the processor load, playing and silent. We only counted operations. Hearth M and Bend M are the heaviest with eight voices, then Weather M |
+| Push 3 standalone: One Key, Deja and Rungs with a scale set in the Set | Stay in the scale. They read it through the Live API, which nobody has tried there |
 | Push 3 standalone: look for Spokes and Pocket | Probably not appear. Write down which it is |
+
+## 4. Every device once (two or three minutes each)
+
+For each: load it, no red text, compare with its picture in `previews`, turn every control once, save and reopen.
+
+### MIDI effects
+
+Play, let go, switch off while notes sound, delete while notes sound, Stop while notes sound. No note may stay.
+
+| Device | Also |
+|---|---|
+| Condition | Chance at 50 with a fixed Seed: the same clip gives the same gaps each time it starts. Two keys on the same beat both count |
+| Deja | Lock at 100: a loop. Lock at 0: always new. Change the scale of the Set while it runs |
+| Rungs | Write an order with the step dials. Accents drift when their length differs from the pattern |
+| Rake | Strum a chord, then Pattern. Two chords quickly after each other: no note cut short or left |
+| Hocket | Six parts by chance. Ring up: a part ends its note when the next one comes |
+| One Key | Chords move in small steps. The display names them |
+| Roots | Latch a chord, press Stop. Live Stop on: it ends. Off: it goes on, and ends when the device is switched off |
+| Ripple | Long feedback, then Stop: the trail of echoes plays out and ends. Switched off: it ends at once |
+
+### Audio effects
+
+Put Mix at 0 where there is one: exactly the dry sound. Turn each control quickly on a held tone: no clicks. Automate one.
+
+| Device | Also |
+|---|---|
+| Pump M, Steps M | **The beat signal (`plugphasor~`) is written from memory and is in no real file we have.** Check that both start on the beat, follow a tempo change and run on at the tempo when Live is stopped. If not, their Tempo mode should still work |
+| Clearing M, Cloud M, Sympathy M | They write to memory inside conditions, which only Max can confirm. If one is silent or loud, note which. Freeze must hold for minutes |
+| Ember M | Same loudness at Drive 0 and 100 |
+| Keepsake M, Ebb | Drive at 100 on bright material: dull and warm, not harsh. The saturation was corrected after a fault that let treble through |
+| Snap M | Loud drums can peak above 0 dBFS. Is the default level right? |
+| Skew M, Spiral M | Leave them running for ten minutes at high feedback |
+| Ebb | Feedback 110 for 20 seconds, volume down first: grows to a steady level. Put 8 on tracks and write down the load |
+
+### Instruments
+
+Equal notes sound equal. Steal voices with more notes than it has. No click at a note, a steal or a dial.
+
+| Device | Also |
+|---|---|
+| Hearth M | After ten silent seconds, a new note joins an ensemble that kept moving. Two keys an octave apart stay locked. Its common part runs outside `poly~` and enters through a second inlet, which no other device does |
+| Nettle M, Thud M | Slides: overlapping notes slide, separate ones do not. Notes that touch exactly cannot be told apart |
+| Hollow M | Hold off after a long drone: fades, and the load falls |
+| Weather M, Anvil M, Bend M | Hold eight notes for a minute |
+
+### MIDI Tools
+
+Turning a control rewrites the notes at once. Undo gives the original back. Select only part of a clip: nothing outside changes. Change Seed and back: the same result.
+
+| Device | Also |
+|---|---|
+| Walker | It should read the chords you select. **We do not know whether Live gives a Generator the selected notes, or keeps them when it writes** |
+| Progress | A diminished chord shows the signs ° and ø |
+| Doctor, Remap, Motif, Voicelead | Use a real clip with chords. Remap names the key it guessed |
+| Mutation, Learner, Ghost, Pocket | With Seed at 0 or automatic, each use gives another result |
+| Hook, Acidline, Automaton, Beatmap, Spokes | Selection of one bar in a longer clip |
+
+## 5. Claims to compare
+
+The one-sentence summaries say what Live's own devices cannot do. Those statements come from research notes and general knowledge, not from trying. While you are in Live, read the summary in `index.json` for each device and strike what is wrong. Most doubtful: Condition (clip chance), Ripple (Note Echo), Remap (Fit to Scale), Motif (Invert, Reverse), One Key (Expressive Chords), Anvil M (Collision), and every "no such instrument in Live".
 
 ## Afterwards
 
 - All of a device's lines work: write your Live version and the date into `opened_in_live` in its `device.py`, and build again.
 - Something fails: give the notes to whoever maintains `Technical/m4l`. The table "Differences from real devices" in `DEVICE_GUIDE.md` names the likely cause for most failures.
-
-Instruments, MIDI effects and the `js` engine have only test fixtures so far. The first real device of each kind needs the same treatment before more are built on it.

@@ -8,18 +8,35 @@ from builder import container, theme
 
 HERE = Path(__file__).parent
 ROOT_KEYS = "fileversion appversion classnamespace rect openrect openinpresentation boxes lines parameters project latency minimum_live_version".split()
-# object: (inlets, outlets). None means "depends on the arguments", see ports().
+# object: (inlets, outlets). Counted in real devices and patches of Ableton, Cycling '74, CNMAT and others (2026-12), except
+# those marked "memory", which no file at hand contains. Objects whose ports depend on their arguments are in ports().
 PORTS = {
+    # controls and Live
     "comment": (1, 0), "panel": (1, 0), "live.comment": (1, 0), "live.dial": (1, 2), "live.numbox": (1, 2), "live.menu": (1, 3), "live.tab": (1, 3), "live.text": (1, 2), "message": (2, 1),
-    "live.thisdevice": (1, 3), "live.banks": (1, 1), "live.path": (1, 3), "live.observer": (2, 2), "live.miditool.in": (1, 2), "live.miditool.out": (1, 0), "plugin~": (2, 2), "plugout~": (2, 2), "plugphasor~": (1, 1),
-    "midiin": (1, 1), "midiout": (1, 0), "midiparse": (1, 8), "midiformat": (7, 2), "prepend": (1, 1), "qlim": (2, 1), "snapshot~": (2, 1), "metro": (2, 1), "transport": (2, 9), "/": (2, 1), ">": (2, 1),
-    "expr": (1, 1), "change": (1, 3), "counter": (5, 4), "thispoly~": (1, 3), "in": (0, 1), "out~": (1, 0),
+    "live.thisdevice": (1, 3), "live.banks": (1, 1), "live.path": (1, 3), "live.observer": (2, 2), "live.miditool.in": (1, 2), "live.miditool.out": (1, 0),
+    "live.remote~": (2, 1),                                # memory
+    "pattr": (1, 3), "node.script": (1, 2),
+    # MIDI and messages
+    "midiin": (1, 1), "midiout": (1, 0), "midiparse": (1, 8), "midiformat": (7, 2), "flush": (2, 2), "prepend": (1, 1), "qlim": (2, 1), "delay": (2, 1), "metro": (2, 1), "transport": (2, 9),
+    "/": (2, 1), ">": (2, 1), "expr": (1, 1), "change": (1, 3), "counter": (5, 4), "iter": (1, 1), "s": (1, 0), "r": (0, 1), "udpreceive": (1, 1), "freebang": (1, 1),
+    # signals
+    "plugin~": (2, 2), "plugout~": (2, 2), "plugphasor~": (1, 1), "snapshot~": (2, 1), "line~": (2, 2), "thispoly~": (1, 3), "in": (0, 1), "in~": (1, 1), "out~": (1, 0),
 }
 
 
 def ports(name, args):
     n = len(args)
     return {"t": (1, n), "pipe": (max(n, 2), max(n - 1, 1)), "pack": (n, 1), "unpack": (1, n), "sel": (n + 1, n + 1), "route": (n + 1, n + 1)}.get(name) or PORTS.get(name)
+
+
+def program(name, code, bad):
+    """The program of a node.script. Only Node's own modules and max-api travel with Max."""
+    r = subprocess.run(["node", "--check", "-"], input=code, capture_output=True, text=True)
+    if r.returncode:
+        bad.append(f"{name}: {r.stderr[-300:]}")
+    needs = set(re.findall(r"""require\(['"]([^'"]+)['"]\)""", code)) - {"max-api", "net", "fs", "path", "os", "crypto"}
+    if needs:
+        bad.append(f"{name} needs {sorted(needs)}, which do not travel with the device")
 
 
 def walk(patcher, where, bad, seen, files):
@@ -52,10 +69,18 @@ def walk(patcher, where, bad, seen, files):
             else:
                 seen["js"].append((f, files[f], "v8" if name == "v8ui" else "js", have))
             want = have
+        elif name == "node.script":
+            want = PORTS[name]
+            if not args or args[0] not in files:
+                bad.append(f"{where}: the program of node.script is not inside the device")
+            else:
+                program(args[0], files[args[0]], bad)
+            if b.get("saved_object_attributes", {}).get("autostart", 1):
+                bad.append(f"{where}: node.script must not start by itself")
         elif name == "poly~":
             if args[0] not in files:
                 bad.append(f"{where}: {args[0]} is not inside the device")
-            want = (1, 2)
+            want = (max([1] + [int(x["box"]["text"].split(" ")[1]) for x in json.loads(files.get(args[0], '{"patcher": {"boxes": []}}'))["patcher"]["boxes"] if x["box"].get("text", "").startswith("in~ ")]), 2)
         if want is None:
             bad.append(f"{where}: unknown object '{name}'. Add its ports to check/validate.py after checking them in a real device")
         elif want != have:
@@ -162,15 +187,18 @@ def validate(data, kind, name):
         bad.append(f"meta is {u['meta']}")
     if not u["main"].endswith(b"\0"):
         bad.append("the patcher does not end with a zero byte")
+    programs = {b["box"]["text"].split(" ")[1] for b in u["doc"]["patcher"].get("boxes", []) if b["box"].get("text", "").startswith("node.script ")}
     if u["files"]:
         at = 16
         for i, f in enumerate(u["files"]):
-            if f["offset"] != at or f["flag"] != (0x11 if i == 0 else 0):
+            # 8 marks the program of a node.script, as in real devices (Inputs/research/05, section 2.3).
+            if f["offset"] != at or f["flag"] != (0x11 if i == 0 else 8 if f["name"] in programs else 0):
                 bad.append(f"file entry {f['name']} is wrong")
             at += len(f["data"])
         if u["files"][0]["name"] != name + ".amxd":
             bad.append("the first file is not the device")
-    if container.pack(u["kind"], name, u["doc"], [(f["name"], f["type"], f["data"]) for f in u["files"][1:]]) != data:
+    again = container.pack(u["kind"], name, u["doc"], [(f["name"], f["type"], f["data"], f["flag"]) for f in u["files"][1:]])
+    if again != data:
         bad.append("container does not survive a round trip")
     p, files = u["doc"]["patcher"], {f["name"]: f["data"].decode() for f in u["files"][1:]}
     bad += [f"root key '{k}' missing" for k in ROOT_KEYS if k not in p]

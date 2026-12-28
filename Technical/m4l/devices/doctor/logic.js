@@ -1,36 +1,11 @@
 // Key finding follows the idea of Krumhansl and Schmuckler (Krumhansl, "Cognitive Foundations of Musical Pitch", 1990):
+// @use key
 // correlate how long each pitch class sounds with a profile per key. The profile here is our own plain ranking of
 // tonic, fifth, third, other scale notes, outside notes. The hand test splits a chord into neighbours for each hand.
-var MAJOR = [6, 0, 2.5, 0, 4, 2.5, 0, 5, 0, 2.5, 0, 2.5], MINOR = [6, 0, 2.5, 4, 0, 2.5, 0, 5, 2.5, 0, 2.5, 1.5];
 var OVERLAP = 0, STUCK = 1, SHORT = 2, WIDE = 3, OFF = 4;
-var TOGETHER = 0.06, SAME = 1 / 64, EPS = 1e-6;      // beats: a played chord, one note written twice, rounding
+var SAME = 1 / 64, EPS = 1e-6;                       // beats: one note written twice, rounding
 
-function pc(v) { return ((v % 12) + 12) % 12; }
-function byStart(a, b) { return a.start_time - b.start_time || a.pitch - b.pitch; }
 function median(list) { var s = list.slice().sort(function (a, b) { return a - b; }); return s.length ? s[s.length >> 1] : 1; }
-// Notes that start together, in order of time.
-function chords(notes) {
-  var out = [], i, g;
-  for (i = 0; i < notes.length; i++) { g = out[out.length - 1]; if (g && notes[i].start_time - g[0].start_time < TOGETHER) g.push(notes[i]); else out.push([notes[i]]); }
-  return out;
-}
-// Returns { root, minor, inside[12] }, or null if there are fewer than three pitch classes.
-function guessKey(groups) {
-  var w = [], best = null, k, m, r, i, j, total = 0;
-  for (k = 0; k < 12; k++) w.push(0);
-  for (i = 0; i < groups.length; i++) for (j = 0; j < groups[i].length; j++) { var d = Math.min(4, groups[i][j].duration); w[pc(groups[i][j].pitch)] += d; total += d; }
-  if (w.filter(function (x) { return x > 0; }).length < 3) return null;
-  w[pc(groups[0][0].pitch)] += total / 24; w[pc(groups[groups.length - 1][0].pitch)] += total / 12;     // the first and last lowest note hint at the tonic
-  for (m = 0; m < 2; m++) for (r = 0; r < 12; r++) {
-    var p = m ? MINOR : MAJOR, a = 0, b = 0, ab = 0, aa = 0, bb = 0;
-    for (k = 0; k < 12; k++) { a += w[k] / 12; b += p[k] / 12; }
-    for (k = 0; k < 12; k++) { var x = w[k] - a, y = p[pc(k - r)] - b; ab += x * y; aa += x * x; bb += y * y; }
-    var score = aa > 0 ? ab / Math.sqrt(aa * bb) : 0;
-    if (!best || score > best.score + 1e-9) best = { root: r, minor: m, score: score };
-  }
-  best.inside = (best.minor ? [0, 2, 3, 5, 7, 8, 9, 10, 11] : [0, 2, 4, 5, 7, 9, 11]).map(function (v) { return pc(v + best.root); });
-  return best;
-}
 // How many semitones a chord is beyond the reach of one or two hands. `p` is sorted.
 function excess(p, hands, reach) {
   var over = function (a, b) { return Math.max(0, p[b] - p[a] - reach); }, n = p.length, best = over(0, n - 1), i;
@@ -108,7 +83,7 @@ function run(notes, ctx, P) {
   var twin = function (n, i) { return { pitch: n.pitch, start_time: n.start_time, duration: n.duration, velocity: n.velocity, at: i }; }, a = awake.map(twin), b = awake.map(twin);
   var count = [0, 0, 0, 0, 0], sick = {}, left = {}, last = -1;
   var mark = function (n, kind, fixed, chord) { sick[n.at] = true; if (!fixed) left[n.at] = true; if (chord === undefined || chord !== last) count[kind]++; if (chord !== undefined) last = chord; };
-  var guess = a.length ? guessKey(chords(a)) : null, live = ctx.scaleOn ? ctx.intervals.map(function (v) { return pc(v + ctx.root); }) : null;
+  var guess = a.length ? guessKey(a) : null, live = ctx.scaleOn ? ctx.intervals.map(function (v) { return pc(v + ctx.root); }) : null;
   repair(a, P.scale === 1 ? live : P.scale === 2 && guess ? guess.inside : null, P, mark);
   for (i = 0; i < a.length; i++) b[i].duration = a[i].duration;
   fit(b, ctx.end, P, mark);                                   // counts what was wrong with the notes as written

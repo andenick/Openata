@@ -7,10 +7,7 @@ var RATE = [1, 0.5, 1 / 3, 0.25, 1 / 6, 0.125, 1 / 12], CLOCK = 1 / 32;
 var pads = [], held = [], byKey = {}, byChannel = [], sent = {}, turnOf = 0, presses = [], learning = false, shownAt = -1e9;
 var glider = new Task(glide, this), painter = new Task(picture, this);
 
-function now() { return typeof max.time === "number" ? max.time : Date.now(); }
 function ms(beats) { return beats * 60000 / bpm; }
-function mod(a, b) { return ((a % b) + b) % b; }
-function limit(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
 
 // ---- the hand: from raw pressure to 0..1, then smoothed towards that
 function shape(raw) { return raw <= P.soft ? 0 : Math.pow(Math.min(1, (raw - P.soft) / Math.max(1, P.firm - P.soft)), Math.pow(2, -P.curve / 50)); }
@@ -142,6 +139,11 @@ function release(all) {
   if (all) { while (pads.length) end(pads.pop(), 0); byKey = {}; byChannel = []; rest(); }
 }
 
+function forget() {                                                                  // the prelude ends the notes
+  rest(); pads = []; held = []; byKey = {}; byChannel = []; ends = {}; running = freeing = false; until = null;
+  dog.cancel(); freer.cancel(); glider.cancel(); moved();
+}
+
 // ---- Roll: the next stretch of repeats, exact to the beat although the ticks are not
 function advance(beat, lag) {
   var from = until === null || beat < until - CLOCK / 2 || beat > until + 0.5 ? beat - 0.001 : until, i, j, p, size, x, n, at, delay, list;
@@ -169,7 +171,6 @@ function advance(beat, lag) {
 // ---- time: Live's beat, or our own while Live stands still and a pad is held
 var bpm = 120, watching = null, running = false, freeing = false, freeBeat = 0, freeDue = 0, until = null, tries = 0;
 var dog = new Task(stopped, this), freer = new Task(freeStep, this), asker = new Task(ask, this);
-tick.immediate = 1;
 function tick(beats) {
   if (freeing) { freer.cancel(); freeing = false; until = null; }
   running = true; dog.cancel(); dog.schedule(Math.max(250, 3 * ms(CLOCK)));
@@ -217,8 +218,6 @@ function learnt(peak) {
   if (high !== P.firm) { turn("firm", high); last.firm = high; }
   reshape();
 }
-// Max calls this when the device is deleted.
-function notifydeleted() { release(true); }
 
 // ---- the display: hand settings, whether Learn is on and what it has, then each pad as pressure, result and state
 function picture() {

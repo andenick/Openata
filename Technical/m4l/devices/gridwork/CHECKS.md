@@ -21,7 +21,7 @@ You need Live 12.2 or later, a Push and a Drum Rack. Keep the Max window open (r
 
 ## Storing
 
-The script itself is the stored parameter ("Pattern", type Blob), so Live asks it for the pattern and hands it back. Max documents both halves of this, but no real device we have read stores a `v8.codebox` this way. Real devices use a `pattr` object. If line 2 fails, that is the fix: the script already offers `getvalueof` and `setvalueof`, which `pattr` with `@bindto` uses too. It was not built that way because `check/validate.py` does not know `pattr`.
+The script itself is the stored parameter ("Pattern", type Blob), so Live asks it for the pattern and hands it back. Max documents both halves of this, but no real device we have read stores a `v8.codebox` this way. Real devices use a `pattr` object. If line 2 fails, that is the fix: the script already offers `getvalueof` and `setvalueof`, which `pattr` with `@bindto` uses too. `check/validate.py` knows `pattr`, so the change is small.
 
 ## Pads
 

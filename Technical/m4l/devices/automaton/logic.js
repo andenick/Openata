@@ -1,4 +1,5 @@
 // Notes from an elementary cellular automaton: a ring of cells, each alive or dead, where a cell's next state depends on
+// @use stack
 // itself and its two neighbours. The 8 cases are the 8 bits of Rule. S. Wolfram, "Statistical mechanics of cellular automata",
 // Reviews of Modern Physics 55 (1983), 601-644. How the cells become notes is our own.
 var STEP = [0, 0.125, 1 / 6, 0.25, 1 / 3, 0.5, 1], ALIVE = [0, 0.25, 0.5, 0.75], STILL = 4;
@@ -62,17 +63,5 @@ function run(notes, ctx, P) {
   var view = [], wide = Math.min(plan.length, round > 16 ? 32 : 16);
   for (t = 0; t < wide; t++) view.push("c" + plan[t].join(""));
   show("cells", view);
-  return noOverlap(out);
-}
-// High cells can fold down onto a pitch that is already sounding.
-function noOverlap(list) {
-  var last = {}, out = [];
-  list.sort(function (a, b) { return a.start_time - b.start_time || b.duration - a.duration; });
-  for (var i = 0; i < list.length; i++) {
-    var n = list[i], p = last[n.pitch];
-    if (p && n.start_time - p.start_time < 1e-6) continue;
-    if (p) p.duration = Math.min(p.duration, n.start_time - p.start_time);
-    last[n.pitch] = n; out.push(n);
-  }
-  return out;
+  return noOverlap(out, "duration");    // High cells can fold down onto a pitch that is already sounding.
 }

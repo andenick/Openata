@@ -12,21 +12,27 @@
 <path d="M119.5 13h1v12h-1Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
 <path d="M135.5 5h1v28h-1Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
 <path d="M8 19L8.08 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
-<path d="M1.93 19a6.15 6.15 0 1 1 12.3 0a6.15 6.15 0 1 1 -12.3 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M1.85 19a6.23 6.23 0 1 1 12.46 0a6.23 6.23 0 1 1 -12.46 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M8 19L8.08 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
+<path d="M2.19 19a5.89 5.89 0 1 1 11.78 0a5.89 5.89 0 1 1 -11.78 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
 <path d="M24 19L26.37 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
-<path d="M21.97 19a4.4 4.4 0 1 1 8.8 0a4.4 4.4 0 1 1 -8.8 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M22.35 19a4.02 4.02 0 1 1 8.04 0a4.02 4.02 0 1 1 -8.04 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
 <path d="M40 19L39.71 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
-<path d="M35.19 19a4.53 4.53 0 1 1 9.06 0a4.53 4.53 0 1 1 -9.06 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M34.88 19a4.84 4.84 0 1 1 9.68 0a4.84 4.84 0 1 1 -9.68 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
 <path d="M56 19L57.89 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
-<path d="M53.46 19a4.43 4.43 0 1 1 8.86 0a4.43 4.43 0 1 1 -8.86 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M53.83 19a4.06 4.06 0 1 1 8.12 0a4.06 4.06 0 1 1 -8.12 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
 <path d="M72 19L71.74 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
 <path d="M65.73 19a6 6 0 1 1 12 0a6 6 0 1 1 -12 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M72 19L71.74 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
+<path d="M65.98 19a5.76 5.76 0 1 1 11.52 0a5.76 5.76 0 1 1 -11.52 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
 <path d="M88 19L89.69 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
-<path d="M85.24 19a4.45 4.45 0 1 1 8.9 0a4.45 4.45 0 1 1 -8.9 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M85.61 19a4.08 4.08 0 1 1 8.16 0a4.08 4.08 0 1 1 -8.16 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
 <path d="M104 19L103.06 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
-<path d="M98.31 19a4.75 4.75 0 1 1 9.5 0a4.75 4.75 0 1 1 -9.5 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M98 19a5.06 5.06 0 1 1 10.12 0a5.06 5.06 0 1 1 -10.12 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
 <path d="M120 19L121.86 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
-<path d="M117.37 19a4.49 4.49 0 1 1 8.98 0a4.49 4.49 0 1 1 -8.98 0Z" fill="rgb(18,28,26)" fill-opacity="1"/></g>
+<path d="M116.77 19a5.09 5.09 0 1 1 10.18 0a5.09 5.09 0 1 1 -10.18 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M120 19L121.86 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
+<path d="M117.74 19a4.12 4.12 0 1 1 8.24 0a4.12 4.12 0 1 1 -8.24 0Z" fill="rgb(18,28,26)" fill-opacity="1"/></g>
 <text x="6" y="75.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Swing</text>
 <text x="6" y="91.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Grid</text>
 <text x="6" y="107.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Lean</text>
@@ -51,21 +57,27 @@
 <path d="M119.5 13h1v12h-1Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
 <path d="M135.5 5h1v28h-1Z" fill="rgb(18,28,26)" fill-opacity="0.35"/>
 <path d="M8 19L8.08 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
-<path d="M1.93 19a6.15 6.15 0 1 1 12.3 0a6.15 6.15 0 1 1 -12.3 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M1.85 19a6.23 6.23 0 1 1 12.46 0a6.23 6.23 0 1 1 -12.46 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M8 19L8.08 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
+<path d="M2.19 19a5.89 5.89 0 1 1 11.78 0a5.89 5.89 0 1 1 -11.78 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
 <path d="M24 19L26.37 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
-<path d="M21.97 19a4.4 4.4 0 1 1 8.8 0a4.4 4.4 0 1 1 -8.8 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M22.35 19a4.02 4.02 0 1 1 8.04 0a4.02 4.02 0 1 1 -8.04 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
 <path d="M40 19L39.71 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
-<path d="M35.19 19a4.53 4.53 0 1 1 9.06 0a4.53 4.53 0 1 1 -9.06 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M34.88 19a4.84 4.84 0 1 1 9.68 0a4.84 4.84 0 1 1 -9.68 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
 <path d="M56 19L57.89 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
-<path d="M53.46 19a4.43 4.43 0 1 1 8.86 0a4.43 4.43 0 1 1 -8.86 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M53.83 19a4.06 4.06 0 1 1 8.12 0a4.06 4.06 0 1 1 -8.12 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
 <path d="M72 19L71.74 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
 <path d="M65.73 19a6 6 0 1 1 12 0a6 6 0 1 1 -12 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M72 19L71.74 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
+<path d="M65.98 19a5.76 5.76 0 1 1 11.52 0a5.76 5.76 0 1 1 -11.52 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
 <path d="M88 19L89.69 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
-<path d="M85.24 19a4.45 4.45 0 1 1 8.9 0a4.45 4.45 0 1 1 -8.9 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M85.61 19a4.08 4.08 0 1 1 8.16 0a4.08 4.08 0 1 1 -8.16 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
 <path d="M104 19L103.06 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
-<path d="M98.31 19a4.75 4.75 0 1 1 9.5 0a4.75 4.75 0 1 1 -9.5 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M98 19a5.06 5.06 0 1 1 10.12 0a5.06 5.06 0 1 1 -10.12 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
 <path d="M120 19L121.86 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
-<path d="M117.37 19a4.49 4.49 0 1 1 8.98 0a4.49 4.49 0 1 1 -8.98 0Z" fill="rgb(18,28,26)" fill-opacity="1"/></g>
+<path d="M116.77 19a5.09 5.09 0 1 1 10.18 0a5.09 5.09 0 1 1 -10.18 0Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M120 19L121.86 19" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.8" stroke-width="3" stroke-linejoin="round"/>
+<path d="M117.74 19a4.12 4.12 0 1 1 8.24 0a4.12 4.12 0 1 1 -8.24 0Z" fill="rgb(18,28,26)" fill-opacity="1"/></g>
 <text x="6" y="75.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Accent</text>
 <text x="6" y="91.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Touch</text>
 <text x="6" y="107.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Strum</text>

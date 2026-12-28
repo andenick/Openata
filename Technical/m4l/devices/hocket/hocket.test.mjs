@@ -104,6 +104,6 @@ for (const clock of ['max', 'date', 'still']) test(`no order of events leaves a 
 })
 test('2,000 notes work, deleting the device ends what sounds, the display draws every state', () => {
   const p = make({ double: 50, ring: 300 }); for (let i = 0; i < 2000; i++) tap(p, 36 + i % 48, 90, 2); p.note(60, 0); p.clock.advance(1000); balanced(take(p))
-  p.note(60, 90); tap(p, 64); script(p).notifydeleted(); const l = take(p); balanced(l); assert.ok(ons(l).length >= 2)
+  p.note(60, 90); tap(p, 64); p.free(); const l = take(p); balanced(l); assert.ok(ons(l).length >= 2)
   const q = make(); for (const n of [2, 6]) for (const part of [0, 1, 6]) for (const turn of [0, 1, 2, 3]) { q.set('parts', n).set('part', part).set('turn', turn); assert.match(q.hero.paint(), /part/i) } p.set('parts', 2); p.hero.paint()
 })

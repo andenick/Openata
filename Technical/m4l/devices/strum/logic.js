@@ -7,15 +7,7 @@ var held = {}, pads = {}, out = {}, fresh = [], fromFirst = 0, firstAt = -1e9, f
 var swaps = 0, strokeAt = -1e9, count = 0, lastTick = -1e9, lastBeats = 0, anchor = [0, 0], beatMs = 500, next = null, latest = null;
 var SHORTEST = 100, LATE = 90, STRAGGLER = 40, SIZE = [4, 2, 1];
 var gather = new Task(flush), hand = new Task(swingHand);        // tasks run in Max's low priority queue; times are planned, so only real lateness is heard
-
-function now() { var t = max.time; return typeof t === "number" && t === t ? t : new Date().getTime(); }
-function limit(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
-function chance(a, b) {
-  var bytes = [P.seed, a & 255, a >> 8 & 255, b & 255], h = 0, i;
-  for (i = 0; i < 4; i++) { h = h + bytes[i] | 0; h = h + (h << 10) | 0; h ^= h >>> 6; }
-  h = h + (h << 3) | 0; h ^= h >>> 11; h = h + (h << 15) | 0;
-  return (h >>> 0) / 4294967296;
-}
+// @use chance
 
 // ---- sending
 function slot(p) { var o = out[p] || (out[p] = { on: 0, at: -1e9 }), n = now(); if (o.at > n + 5000) o.at = n; return o; }   // the clock was set back
@@ -119,5 +111,4 @@ function changed(id) {
   if (id === "seed") count = 0;
   if (id === "play" && fresh.length && P.play === 2) { fresh = []; gather.cancel(); }
 }
-// Max calls this when the device is deleted.
-function notifydeleted() { for (var p in out) if (out[p].on) send(p, 0, Math.max(0, out[p].at - now()) + 1); }
+function forget() { held = {}; pads = {}; out = {}; fresh = []; next = latest = null; gather.cancel(); hand.cancel(); }

@@ -8,9 +8,6 @@ var STACKS = [[0, 2, 4, 6, 8, 10], [0, 3, 6, 9, 12, 15], [0, 1, 4, 6, 10, 12], [
 var FLOORS = [0, 48, 36, 24], NAMES = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"], ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 var live = { root: 0, steps: SCALES[1] }, now_ = null, last = null, endedAt = -1e9, history = [];
 
-function clockMs() { var t = max.time; return typeof t === "number" && t === t ? t : new Date().getTime(); }
-function limit(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
-function mod(a, b) { return ((a % b) + b) % b; }
 function up(a, b) { return a - b; }
 
 // ---- the Set's scale. LiveAPI only works in Max's low priority queue once the device has loaded, so a task starts it and tries again if needed.
@@ -91,8 +88,8 @@ function legal(v) {                                                // inside the
 
 // ---- playing
 function onNote(p, v) {
-  if (v <= 0) { if (now_ && now_.key === p) { stop([]); now_ = null; endedAt = clockMs(); } return; }
-  if (!now_ && Math.abs(clockMs() - endedAt) > 2000) last = null;          // after a rest the next chord does not depend on what came before
+  if (v <= 0) { if (now_ && now_.key === p) { stop([]); now_ = null; endedAt = now(); } return; }
+  if (!now_ && Math.abs(now() - endedAt) > 2000) last = null;          // after a rest the next chord does not depend on what came before
   var chord = chordOf(p, Math.min(6, hits(v))), voices, outs, i, b, loud = [];
   voices = legal(P.voicing === 0 ? smooth(chord.notes, last) : P.voicing === 1 ? below(chord.notes, chord.key) : chord.notes);
   last = voices; outs = voices.slice();
@@ -124,5 +121,4 @@ function draw_(chord, voices, bass) {
   show("name", [named(chord), r ? (minor ? r.toLowerCase() + (dim ? "o" : "") : r) : "V of next"]);
   show("lines", l);
 }
-// Max calls this when the device is deleted.
-function notifydeleted() { stop([]); now_ = null; }
+function forget() { now_ = null; }

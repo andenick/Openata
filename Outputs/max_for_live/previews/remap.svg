@@ -2,27 +2,27 @@
 <g transform="translate(0 0)"><rect x="0" y="0" width="152" height="147" rx="0" fill="rgba(223,228,226,1)"/>
 <g transform="translate(4 4)"><path d="M4 0h136a4 4 0 0 1 4 4v46a4 4 0 0 1 -4 4h-136a4 4 0 0 1 -4 -4v-46a4 4 0 0 1 4 -4Z" fill="rgb(122,212,250)" fill-opacity="1"/>
 <path d="M11 15L11 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="2" stroke-linejoin="round"/>
-<text x="4.75" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">F#</text>
-<text x="4.75" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">F#</text>
-<path d="M33.18 15L31.98 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>
-<text x="26.93" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">G#</text>
-<text x="25.73" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">G#</text>
-<path d="M54.16 15L45.48 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>
-<text x="47.91" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">A#</text>
-<text x="42.08" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">A</text>
-<path d="M67.66 15L66.45 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>
-<text x="64.26" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">B</text>
-<text x="63.05" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">B</text>
-<path d="M88.64 15L87.43 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>
-<text x="82.39" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">C#</text>
-<text x="81.18" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">C#</text>
-<path d="M110.82 15L100.93 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>
-<text x="104.57" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">D#</text>
-<text x="97.53" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">D</text>
-<path d="M133 15L121.91 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>
-<text x="129.6" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">F</text>
-<text x="118.51" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">E</text>
-<text x="7" y="50" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Major to Minor</text></g>
+<text x="7.6" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">A</text>
+<text x="7.6" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">A</text>
+<path d="M33.18 15L33.18 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="2" stroke-linejoin="round"/>
+<text x="29.78" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">B</text>
+<text x="29.78" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">B</text>
+<path d="M44.27 15L54.16 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="2" stroke-linejoin="round"/>
+<text x="40.87" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">C</text>
+<text x="47.91" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">C#</text>
+<path d="M66.45 15L67.66 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="2" stroke-linejoin="round"/>
+<text x="63.05" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">D</text>
+<text x="64.26" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">D</text>
+<path d="M88.64 15L88.64 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="2" stroke-linejoin="round"/>
+<text x="85.24" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">E</text>
+<text x="85.24" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">E</text>
+<path d="M99.73 15L110.82 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>
+<text x="96.33" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">F</text>
+<text x="104.57" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">F#</text>
+<path d="M121.91 15L133 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="2" stroke-linejoin="round"/>
+<text x="118.51" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">G</text>
+<text x="126.75" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">G#</text>
+<text x="7" y="50" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Minor to Major</text></g>
 <text x="6" y="91.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">To Scale</text>
 <text x="6" y="107.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">To Root</text>
 <text x="6" y="123.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">From Scale</text>
@@ -35,27 +35,27 @@
 <g transform="translate(168 0)"><rect x="0" y="0" width="152" height="147" rx="0" fill="rgba(223,228,226,1)"/>
 <g transform="translate(4 4)"><path d="M4 0h136a4 4 0 0 1 4 4v46a4 4 0 0 1 -4 4h-136a4 4 0 0 1 -4 -4v-46a4 4 0 0 1 4 -4Z" fill="rgb(122,212,250)" fill-opacity="1"/>
 <path d="M11 15L11 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="2" stroke-linejoin="round"/>
-<text x="4.75" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">F#</text>
-<text x="4.75" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">F#</text>
-<path d="M33.18 15L31.98 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>
-<text x="26.93" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">G#</text>
-<text x="25.73" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">G#</text>
-<path d="M54.16 15L45.48 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>
-<text x="47.91" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">A#</text>
-<text x="42.08" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">A</text>
-<path d="M67.66 15L66.45 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>
-<text x="64.26" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">B</text>
-<text x="63.05" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">B</text>
-<path d="M88.64 15L87.43 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>
-<text x="82.39" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">C#</text>
-<text x="81.18" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">C#</text>
-<path d="M110.82 15L100.93 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>
-<text x="104.57" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">D#</text>
-<text x="97.53" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">D</text>
-<path d="M133 15L121.91 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>
-<text x="129.6" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">F</text>
-<text x="118.51" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">E</text>
-<text x="7" y="50" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Major to Minor</text></g>
+<text x="7.6" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">A</text>
+<text x="7.6" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">A</text>
+<path d="M33.18 15L33.18 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="2" stroke-linejoin="round"/>
+<text x="29.78" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">B</text>
+<text x="29.78" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">B</text>
+<path d="M44.27 15L54.16 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="2" stroke-linejoin="round"/>
+<text x="40.87" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">C</text>
+<text x="47.91" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">C#</text>
+<path d="M66.45 15L67.66 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="2" stroke-linejoin="round"/>
+<text x="63.05" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">D</text>
+<text x="64.26" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">D</text>
+<path d="M88.64 15L88.64 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="2" stroke-linejoin="round"/>
+<text x="85.24" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">E</text>
+<text x="85.24" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">E</text>
+<path d="M99.73 15L110.82 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.6" stroke-width="1" stroke-linejoin="round"/>
+<text x="96.33" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">F</text>
+<text x="104.57" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="0.6">F#</text>
+<path d="M121.91 15L133 27" fill="none" stroke="rgb(18,28,26)" stroke-opacity="1" stroke-width="2" stroke-linejoin="round"/>
+<text x="118.51" y="12" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">G</text>
+<text x="126.75" y="37" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">G#</text>
+<text x="7" y="50" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Minor to Major</text></g>
 <text x="6" y="91.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Leave</text>
 <text x="6" y="107.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Between</text>
 <text x="6" y="123.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Rule</text>

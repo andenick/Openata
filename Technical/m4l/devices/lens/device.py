@@ -1,13 +1,10 @@
 from builder import Choice, Device, Float, Group, Int, Toggle
-from check.validate import PORTS
 
 PORT = 9010                                  # the camera program's default
 BUS = f"ct-camera-{PORT}"                    # a name all Max devices in Live share, because only one of them can hold the port
 SEEN = ("R High", "R Side", "R Open", "R Pinch", "R Tilt", "R Near", "L High", "L Side", "L Open", "L Pinch", "L Tilt", "L Near", "Apart", "Motion", "Mv Side", "Mv High", "Light", "Warmth")
 FIRST = (0, 1, 2, 6, 7, 8, 12, 13)           # what the eight slots follow at first
 SLOTS = range(1, 9)
-# Ports of the objects only this device uses. All but live.remote~ were compared with real devices; live.remote~ is from memory, see CHECKS.md.
-PORTS.update({"udpreceive": (1, 1), "s": (1, 0), "r": (0, 1), "line~": (2, 2), "iter": (1, 1), "pattr": (1, 3), "live.remote~": (2, 1)})
 
 
 def camera(p):

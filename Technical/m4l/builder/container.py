@@ -27,10 +27,10 @@ def _wrap(kind, meta, payload):
 
 
 def pack(kind, name, doc, files=()):
-    """files: [(file name, 4-byte type, bytes)]. Without files the device is unfrozen, plain JSON."""
+    """files: [(file name, 4-byte type, bytes[, flag])]. Without files the device is unfrozen, plain JSON."""
     if not files:
         return _wrap(kind, 0, patcher_bytes(doc))
-    return frozen(kind, [(name + ".amxd", b"JSON", patcher_bytes(doc), 0x11, FIXED_TIME), *[(*f, 0, FIXED_TIME) for f in files]])
+    return frozen(kind, [(name + ".amxd", b"JSON", patcher_bytes(doc), 0x11, FIXED_TIME), *[(*f[:3], f[3] if len(f) > 3 else 0, FIXED_TIME) for f in files]])
 
 
 def frozen(kind, files, meta=7):

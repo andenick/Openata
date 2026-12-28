@@ -39,7 +39,14 @@ function draw(b, patch) {
 function render(slug) {
   const dev = open(slug), p = dev.doc.patcher, [, , W, H] = p.openrect, ui = boxes(p).filter(b => b.presentation)
   const tab = ui.find(b => b.maxclass === 'live.tab'), pages = tab?.saved_attribute_attributes.valueof.parameter_enum ?? [''], patch = new Patch(dev), gap = 16, wide = Math.max(pages.length * (W + gap) - gap, 360)
-  if (dev.entry.type === 'midi_transformation') patch.apply(Array.from({ length: 16 }, (_, i) => ({ note_id: i + 1, pitch: 42, start_time: i * 0.25, duration: 0.2, velocity: i % 4 ? 80 : 110 })))
+const file = path.join(process.env.CT_DEVICES ?? path.join(import.meta.dirname, '../devices'), slug, 'example.json'), ex = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}
+  // MIDI Tools really run, on the device's own example if it has one, so the display shows a true result. A generator starts from an empty clip.
+  if (dev.entry.type === 'midi_transformation') patch.apply((ex.notes ?? Array.from({ length: 16 }, (_, i) => [42, i * 0.25, 0.2, i % 4 ? 80 : 110])).map(([pitch, start_time, duration, velocity], i) => ({ note_id: i + 1, pitch, start_time, duration, velocity })), ex.context)
+  if (dev.entry.type === 'midi_generator') patch.apply([], ex.context)
+  for (const m of ex.send ?? []) patch.send(...m)
+  for (const m of ex.osc ?? []) patch.emit(patch.udp, 0, m)
+  if (ex.send || ex.osc) patch.clock.advance(200)
+  if (patch.errors().length) throw new Error(`${slug}: ${patch.errors().join('; ')}`)
   const maps = pager => pager ? JSON.parse(/var PAGES = (.*);/.exec(pager.code)[1]) : []
   const names = maps(boxes(p).find(b => b.varname === 'pager'))
   if (patch.hero && dev.entry.type === 'audio_effect') Object.assign(patch.hero.g.M, { echo: 0.35, level: 0.35 })

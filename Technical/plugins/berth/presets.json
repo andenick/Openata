@@ -1,6 +1,6 @@
 {"presets": [
   {"name": "Sub waits for the kick", "group": "Bass",
-   "desc": "Only below 110 Hz, deep and quick: sub bass steps out for the kick and is back at once",
+   "desc": "Only below 110 Hz, deep and back at once. Send the kick alone to the sidechain, not the whole kit",
    "tags": ["bass", "sub", "kick", "techno"],
    "values": {"depth": 18, "precision": 0.2, "attack": 1, "release": 75, "high": 110, "threshold": -22, "resolution": "Fast"}},
   {"name": "Long kick, long bow", "group": "Bass",

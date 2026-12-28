@@ -87,7 +87,7 @@ test('two hits are identical, whatever came before', () => {
 })
 test('a hit during the tail does not click, and no hit is swallowed', () => {
   const p = { ...plain, tune: 40 }; let worst = 0
-  for (const gap of [0.1, 0.1063, 0.1131, 0.12]) { const d = voiceOf(p); d.on(36); const steady = M.maxStep(d.run(gap)[0], 500); d.off(); const y = d.on(36).run(0.05)[0]; worst = Math.max(worst, M.maxStep(y) / steady) }
+  for (const gap of [0.1, 0.1063, 0.1131, 0.12]) { const d = voiceOf(p); d.on(36); const was = d.run(gap)[0], steady = M.maxStep(was, 500); d.off(); worst = Math.max(worst, M.seam(was, d.on(36).run(0.05)[0]) / steady) }
   assert.ok(worst < 12, `step ${worst}`)
   const d = voiceOf({ bind: 1 }), one = M.rms(d.on(36).run(0.1)[0]); d.run(0.4); near(M.rms(d.off().on(36).run(0.1)[0]) / one, 1, 0.05, 'same key with Slide on')
 })

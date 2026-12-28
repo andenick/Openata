@@ -192,6 +192,13 @@ const ENV = new Set(['samplerate', 'SAMPLERATE', 'vectorsize', 'elapsed', 'mc_ch
 const arityOf = n => pure[n] ? PURE_ARITY[n] ?? [pure[n].length, pure[n].length] : stateful[n] ?? special[n]
 export const SUPPORTED = [...Object.keys(pure), ...Object.keys(stateful), ...Object.keys(special)].sort()
 const PORT = /^(in|out)(\d+)$/
+// Names of gen~ operators that this file does not run, and words of the language. As the name of a variable they may mean something else in Max than here, so
+// they are refused. The list is put together from the gen~ operator reference as remembered, not read from Max. A name too many costs a rename, nothing else.
+// "out" is allowed: a published device's codebox has a variable of that name.
+const RESERVED = new Set(`absdiff accum acosh and asinh atanh bangbang bool buffer cartopol constant counter cubic cycle data declare degrees delay div else eq eqp expr f2i for
+  function gate gen gt gte gteq history i2f if in interp latch lookup lt lte lteq mod modulo mulequals nearest neq neqp not or param phasewrap pass plusequals poltocar polysin
+  radians rate rdiv receive return rmod rsub sample selector send setparam sinusoid smoothstep splat step subgraph swiz t60 t60time train triangle vec voice while wave xor`.split(/\s+/))
+const taken = n => arityOf(n) || n in CONST || ENV.has(n) || PORT.test(n) || RESERVED.has(n)
 
 // ---------------------------------------------------------------- strict checker
 /** House rules. Returns { errors, warnings, inputs, outputs }. A device with errors does not build. */
@@ -200,7 +207,11 @@ export function check(ast) {
   ast.order.forEach(([m, pos]) => err(m, { pos }))
   const funcs = new Map(ast.funcs.map(x => [x.name, x]))
   if (funcs.size !== ast.funcs.length) err('a function is defined twice')
-  for (const fn of ast.funcs) if (arityOf(fn.name)) err(`function "${fn.name}" hides a gen operator`, fn)
+  for (const fn of ast.funcs) {
+    if (arityOf(fn.name) || RESERVED.has(fn.name)) err(`function "${fn.name}" hides a gen operator`, fn)
+    // An argument called e would be read as 2.718.
+    for (const [i, n] of fn.params.entries()) { if (taken(n)) err(`argument "${n}" of ${fn.name} is a reserved name`, fn); if (fn.params.indexOf(n) !== i) err(`argument "${n}" of ${fn.name} is there twice`, fn) }
+  }
   let inputs = 0, outputs = 0
   const uses = new Set(), usesState = fn => fn.state ??= (fn.state = false, fn.decls.length > 0 || some(fn.body, n => n.k === 'call' && (stateful[n.name] || (funcs.has(n.name) && funcs.get(n.name) !== fn && usesState(funcs.get(n.name))))))
   const constant = n => !some([n], x => x.k === 'method' || (x.k === 'call' && !pure[x.name] && x.name !== 'mstosamps') || (x.k === 'id' && !(x.name in CONST) && !/^samplerate$/i.test(x.name)))
@@ -209,7 +220,7 @@ export function check(ast) {
     const kinds = new Map(); let assignedNames = new Set(params)
     for (const d of decls) {
       if (kinds.has(d.name) || assignedNames.has(d.name)) err(`"${d.name}" is declared twice`, d)
-      if (arityOf(d.name) || d.name in CONST || ENV.has(d.name) || PORT.test(d.name)) err(`"${d.name}" is a reserved name`, d)
+      if (taken(d.name)) err(`"${d.name}" is a reserved name`, d)
       if (d.kind === 'Param' && where) err('Param is only allowed at the top level', d)
       if (d.kind === 'Buffer') warnings.push(`Buffer "${d.name}" needs a buffer~ in the patch, which the builder does not make`)
       if (d.kind === 'Param' && (d.args.length !== 1 || Object.keys(d.named).some(k => !['min', 'max'].includes(k)))) err(`Param "${d.name}" must be written name(default, min=a, max=b)`, d)
@@ -272,7 +283,7 @@ export function check(ast) {
             if (port?.[1] === 'in') err(`cannot assign to ${name}`, s)
             else if (port) { if (where) err(`${name} cannot be set inside a function`, s); outputs = f.max(outputs, +port[2]) }
             else if (kind && kind !== 'History') err(`cannot assign to ${kind} "${name}"`, s)
-            else if (name in CONST || ENV.has(name) || arityOf(name) || funcs.has(name)) err(`"${name}" is a reserved or function name`, s)
+            else if (taken(name) || funcs.has(name)) err(`"${name}" is a reserved or function name`, s)
             set.add(name)
           }
           return

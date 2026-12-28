@@ -91,14 +91,14 @@ slew = fresh || glide == 0 ? 1 : 1 - exp(-3 / (glide * samplerate));
 from = stack * 6;
 far = smooth(drift * 0.01, 50);
 pull = smooth(detune, 50) / 1200;
-rate = 1 / pace;
+roam = 1 / pace;
 number = 1 + seed * 7919;
-r1 = wander(rate * 0.71, number, fresh);
-r2 = wander(rate * 1.13, number + 104729, fresh);
-r3 = wander(rate * 0.89, number + 209458, fresh);
-r4 = wander(rate * 1.37, number + 314187, fresh);
-r5 = wander(rate, number + 418916, fresh);
-r6 = wander(rate * 1.49, number + 523645, fresh);
+r1 = wander(roam * 0.71, number, fresh);
+r2 = wander(roam * 1.13, number + 104729, fresh);
+r3 = wander(roam * 0.89, number + 209458, fresh);
+r4 = wander(roam * 1.37, number + 314187, fresh);
+r5 = wander(roam, number + 418916, fresh);
+r6 = wander(roam * 1.49, number + 523645, fresh);
 wobble = far * 0.0125;
 
 // The ring. Cross follows a curve, so that the soft half of the dial is wide. It reaches 3 radians.
