@@ -18,6 +18,8 @@ Research date 2026-12-28. Builds on 08 to 17 and does not repeat them. The synth
 
 Nothing was built. Nothing was judged by ear.
 
+**Checked on 28 December 2026** by a second reader: every licence file named in 5.1 and most in 5.2 opened again, plus the READMEs beside them. Changes carry `CORRECTED:`. The one that matters is at the top of 5.1: most sets of one author need his word before we pass them on.
+
 ---
 
 ## 1. Conclusions first
@@ -32,7 +34,7 @@ Nothing was built. Nothing was judged by ear.
 8. **Refuse three things:** a full orchestra with recorded legato, a choir that sings words, and packs of traditional instruments made without the players.
 9. **Free recordings are good enough for a start, but not as they come.** In 35 files I measured, notes were up to about 25 cents out, no file carried a loop mark, and soft violin notes took 1 to 2 seconds to swell to half their peak [measured]. Every pack needs a conversion step that tunes, levels, trims and loops.
 10. **Recordings never go into Git.** They are files on a release page, listed in a small index with size, licence and SHA-256. The release page has no limit on total size or traffic [read, H1]; Git's large file storage counts every download against the owner [read, H2].
-11. **This is a good moment for an open alternative.** The maker entered preliminary insolvency in January 2026, and a buyer signed in May 2026 [snippet, S4]. Content that nobody can switch off is a real argument. Say it without gloating.
+11. **This is a good moment for an open alternative.** The maker entered preliminary insolvency in January 2026, and a buyer signed in May 2026 [snippet, S4]. CORRECTED (brought up to date): the sale to inMusic closed on 30 June 2026; iZotope went to Boris FX on 2 July, Brainworx and Plugin Alliance back to their founder on 15 July [snippet, links in 18, N3]. Content that nobody can switch off is a real argument. Say it without gloating.
 
 ### 1.1 Ranked build list
 
@@ -217,13 +219,15 @@ So a general open sampler exists twice. **A third would be wasted work.**
 
 ### 4.5 Free code we may use
 
-Licences checked in the crate register [read, F5]: `claxon` (FLAC, Apache-2.0), `hound` (WAV, Apache-2.0), `rubato` (resampling, MIT or Apache), `creek` (real-time disk streaming, MIT or Apache), `sofiza` (SFZ reader, MIT or Apache, last release 2022), `sha2`, `ureq`, `zip`, `memmap2` (MIT or Apache). `symphonia` is MPL-2.0: usable, but its own files stay under that licence. Prefer `claxon` and `hound`.
+Licences checked in the crate register [read, F5]: `claxon` (FLAC, Apache-2.0), `hound` (WAV, Apache-2.0), `rubato` (resampling, MIT or Apache), `creek` (real-time disk streaming, MIT or Apache), `sofiza` (SFZ reader, MIT or Apache, last release 2022), `sha2`, `ureq`, `memmap2` (MIT or Apache), `zip` (CORRECTED: MIT only). All read again in the register on 28 December 2026. `symphonia` is MPL-2.0: usable, but its own files stay under that licence. Prefer `claxon` and `hound`.
 
 ---
 
 ## 5. Recordings that may really be passed on
 
 ### 5.1 Safe: CC0, licence file opened at the source [read]
+
+**CORRECTED (28 December 2026): one letter is needed before the first shelf.** This section said that only two Karoryfer sets carry a contrary sentence. I opened the READMEs of 20 Karoryfer sets: **18 of them say "Royalty-free for all commercial and non-commercial use. Copyright (year) Karoryfer Lecolds"** beside a licence file that is plain CC0. They are Growlybass, Fashionbass, Swagbass, Meatbass, Black and Green Guitars, Shinyguitar, Emilyguitar, War Tuba, Bear Sax, Weresax, Gogodze I and II, String Cyborgs, Caveman Cosmonaut, Cowsynth, 272 Merry Orks, Horse Pulse and Squidpipes. (Big Rusty Drums and Unruly Drums have no README at the usual place; their licence files are CC0. Weresax adds that it is open source and that reuse is welcome.) The licence file is the stronger text, and it is probably an older sentence left standing. Still, two texts disagree, and we would pass the files on in another format. **Write to the author once, name all sets, ask for one sentence that CC0 is meant.** Without an answer, start with the clean ones: **Sneakybass** (README says CC0), **Pastabass** (README allows conversion to other formats and redistribution inside larger libraries), VSCO 2 CE, VCSL and Virtuosity Drums.
 
 | Set | Content | Size | Quality | Link |
 |---|---|---|---|---|
@@ -233,11 +237,11 @@ Licences checked in the crate register [read, F5]: `claxon` (FLAC, Apache-2.0), 
 | **Big Rusty Drums, Unruly Drums, Gogodze Phu II** | Oversized Polish kit of the 1980s; a kit where every drum is a snare; a kit from lo-fi to hi-fi with several microphones | 2.3 GB, 2 GB, 140 MB | Up to 8 layers and 4 takes in the first [snippet]; the third is 16 bit [measured] | https://github.com/sfzinstruments (`karoryfer.big-rusty-drums`, `.unruly-drums`, `.gogodze-phu-vol-ii`) |
 | **Growlybass, Fashionbass, Pastabass, Swagbass** | Electric basses; the third is a six-string bass | 167, 316, 301, 138 MB | Growlybass: 24 bit mono, four dynamics, four takes, release noises [measured] | same place, `karoryfer.*` |
 | **Meatbass, Sneakybass** | Double basses; the second plucked very quietly | not noted, 340 MB | Not checked. One web page shows CC BY 4.0 for Meatbass [snippet]; its licence file says CC0 [read] | same place |
-| **Black and Green Guitars, Shinyguitar, Emilyguitar, Ganjo** | Two hollowbody electrics, an archtop, a general guitar, a six-string banjo | 482 MB, 352 MB, not noted, 23 MB | First one: 24 bit mono, several dynamics and four takes [measured] | same place |
+| **Black and Green Guitars, Shinyguitar, Emilyguitar, Ganjo** | Two hollowbody electrics, an archtop, a general guitar, a six-string banjo | 482 MB, 352 MB, not noted, 23 MB | First one: 24 bit mono, several dynamics and four takes [measured] | same place. CORRECTED: Ganjo is by another author ("itsclipping") in `sfzinstruments/Ganjo`; its `LICENSE.md` is CC0 |
 | **War Tuba, Bear Sax, Weresax** | Tuba, baritone and alto saxophone | 109 MB, rest not noted | 1,443 files in the tuba | same place |
 | **Gogodze Phu I** | Five bobobo drums from Ghana and a cajon | not noted | Not checked. The only West African instruments I found under CC0 | same place |
-| **Horsepulse, Squidpipes** | A plucked bass tagelharpa; a joke bagpipe | 148 MB, not noted | Licence file says CC0, but both READMEs say "Copyright, royalty-free". Ask the author first | `Karoryfer.HorsePulse`, `karoryfer.squidpipes` |
-| **String Cyborgs, 272 Merry Orks, Caveman Cosmonaut, Cowsynth, Scarypiano** | Half violin, half machine; growled female voices; a 1983 transistor organ; bagpipes as oscillators; an odd piano | not noted | Colour, not basics | same place |
+| **Horsepulse, Squidpipes** | A plucked bass tagelharpa; a joke bagpipe | 180 MB (CORRECTED: said 148), not noted | Licence file says CC0, README says "Copyright, royalty-free", as most of these sets do: see above | `Karoryfer.HorsePulse`, `karoryfer.squidpipes` |
+| **String Cyborgs, 272 Merry Orks, Caveman Cosmonaut, Cowsynth** | Double bass and cello notes used as oscillators (CORRECTED: said violin); growled female voices; a 1983 transistor organ; bagpipes as oscillators. CORRECTED: **Scarypiano moved to 5.3** | not noted | Colour, not basics | same place |
 
 Contents are from the public catalogue [read, R1]; "not noted" means the catalogue gives no size.
 
@@ -262,7 +266,9 @@ CC BY allows this if a credits file goes with the pack and the panel shows the n
 | Set | Why |
 |---|---|
 | University of Iowa instrument samples | "May be downloaded and used for any projects, without restrictions", but no formal licence [snippet, R5]. Fine for measuring. Ask for one written sentence before we pass them on |
-| Splendid Grand Piano, Ethan Winer's collection | Public domain only by a sentence in a README [read] |
+| Splendid Grand Piano, Ethan Winer's collection | Public domain only by a sentence in a README [read]. The first names its source: samples by Akai, released as public domain by the company around 2000 |
+| **Scarypiano** (CORRECTED: stood under "safe") | CC0 file, but its README says it is made from the University of Iowa piano, run through a commercial voice effect [read]. So it stands or falls with the Iowa row above |
+| The Karoryfer sets named in 5.1 | One sentence for all of them |
 | Swirly Drums, Black and Blue Basses, Frankensnare, D. Smolken double bass, Bigcat Cello, Etherealwinds Harp II CE | Listed as CC0 in the catalogue [read, R1]; I did not find the licence file itself |
 | Casa da Musica Javanese gamelan | Artistic License 2.0 in the repository [read], CC BY on another site [snippet] |
 
@@ -291,7 +297,7 @@ Own cut, FLAC, two or three dynamics. Sizes are targets, not results [judgement]
 | Grand | VCSL, or the 88-key set from report 11 | 120 MB |
 | Sketch orchestra | VSCO 2 CE | 150 MB |
 | Room kit | Virtuosity Drums | 200 MB |
-| Bass pair | Growlybass, one more | 90 MB |
+| Bass pair | Growlybass, one more. CORRECTED: start with Pastabass and Sneakybass, whose terms are clean today; Growlybass, the electric guitar and the low brass wait for the author's answer (5.1) | 90 MB |
 | Electric guitar | Black and Green Guitars | 120 MB |
 | Mallets and small keys | VCSL | 80 MB |
 | Low brass | War Tuba | 40 MB |
@@ -587,6 +593,7 @@ The third and fourth limits are proposals [judgement]. Good reference recordings
 - **Name checks for the owner.** One current Play Series title is the same word as our **Sway**. One drum title is one letter longer than our **Rudiment**. A third-party choir plugin called "Vesper" exists [snippet, R9]. These are risks to check, not legal findings.
 - **Morph filter.** I found no patent on the spectral morphing filter of the big sampler, but I could not reach the patent sites. Our method is different: one recording, one stored curve, one filter.
 - **Recordings.** CC0 frees the author's rights in the recording. It says nothing about makers' trademarks or about the players' wishes.
+- **The full list** of what we may write and what must never appear is in report 18, section 9.1.
 - **Imitated people.** No artist names, no "in the style of" a living player in preset names.
 - **AGPL.** Do not open the `libs` folder of Shortcircuit XT. DecentSampler is closed: do not probe it.
 
@@ -594,7 +601,7 @@ The third and fourth limits are proposals [judgement]. Good reference recordings
 
 ## 10. Evidence behind the main claims
 
-- **The bundle.** Komplete 26 appeared in May 2026 [snippet, S3]. The maker's own pages disagree on its size: more than 190 or more than 340 instruments and effects [snippet, S1].
+- **The bundle.** Komplete 26 appeared in May 2026 [snippet, S3]. The maker's own pages disagree on its size: more than 190 or more than 340 instruments and effects [snippet, S1]. CORRECTED: mostly no contradiction, the counts belong to different editions; shop texts give about 180 for Standard, 280 for Ultimate and 340 for the Collector's Edition [snippet].
 - **The sampler.** Its brightness morph dates from version 4 and analyses several dynamics of one note, then filters between them [snippet, S6]. Version 8.10 added a tool that makes pressure for each note [snippet, S5]: a sign that players want it.
 - **Guitarists.** One magazine asked how to stop the pattern; users ask for editing, triplets and waltz time. Newer titles let you drag MIDI out [snippet, S7]. I found no sign that patterns can be *drawn* in the instrument, but could not open a manual.
 - **Drums by modelling.** A rival's drum modeller holds more than 6 GB of cymbal and percussion samples [snippet, S17].
@@ -647,7 +654,7 @@ The third and fourth limits are proposals [judgement]. Good reference recordings
 
 **Recordings**
 
-- R1 https://github.com/sfzinstruments/sfzinstruments.github.io (catalogue `data/sfz/instruments.yml`, 151 entries, 37 marked CC0) [read]
+- R1 https://github.com/sfzinstruments/sfzinstruments.github.io (catalogue `data/sfz/instruments.yml`, 148 entries (CORRECTED: said 151), 37 marked CC0) [read]
 - R2 Licence files in the repositories linked in 5.1 and 5.2 [read]
 - R3 https://github.com/peastman/sso [read]
 - R4 https://philharmonia.co.uk/resources/sound-samples/ [snippet, several secondary sources]
@@ -672,6 +679,6 @@ The third and fourth limits are proposals [judgement]. Good reference recordings
 - **Patents** on spectral morphing between dynamics, and on phrase players.
 - **Sampler and racks on Push 3 standalone:** sources disagree. Only the device can answer.
 - **How the free sets sound.** I measured 35 files. Nobody listened.
-- **Whether the authors mind.** CC0 does not require asking. It would be kind to write to them, and it could bring better originals.
+- **Whether the authors mind.** CC0 does not require asking, but see the correction in 5.1: for most Karoryfer sets we should. It would be kind to write to them, and it could bring better originals.
 
 **To check this properly, the network would need:** `www.native-instruments.com`, `www.soundonsound.com`, `zenodo.org`, `theremin.music.uiowa.edu`, `philharmonia.co.uk`, `freesound.org` and a patent site.

@@ -26,7 +26,7 @@ Legends are named here so that we know what we are talking about. None of these 
 1. **The biggest hole in the suite is the acoustic piano.** We have none, and reports 09 and 13 say the same. It can be modelled without samples: two MIT-licensed projects do it, and one reports how far it is from a recorded Steinway: 0.31 on seven notes, where a second real piano scores 0.29 on the same scale (0.32 to 0.34 over its ten test notes) [read, K2; its own test, not checked by me]. The risks are the attack and the top two octaves. Start with a felt upright, the most forgiving kind and the one people ask for in quiet music [judgement].
 2. **The cheapest big win is Tine.** Its overtones, decay and pickup were set without recordings. Measured against real ones, the bell sits at the wrong pitch (6.27 times the note, real instruments 7.2 to 7.4), notes in the lower half ring only a third to a half as long as they should, and the reed type lacks its strongest trait, a third harmonic as loud as the second. These are mostly tables, not new code.
 3. **One missing family deserves its own plugin: keys that touch strings directly.** The Clavinet (a rubber tip hits the string and stays there) and the harpsichord (a quill plucks it) share a string, a damper and a register switch. Nothing we have covers either.
-4. **Drawbar's Vibrato is too clean, and its middle setting is probably too deep.** With the published coil values, the real line gives delays of 0.35, 0.48 and 0.79 ms [calc]. Ours uses 0.35, 0.7 and 1.1 ms [repo]. The real line also stops everything above about 7.1 kHz and has moving peaks and dips of up to 6 dB, which a plain delay cannot give. This is the part players know best.
+4. **Drawbar's Vibrato is too clean, and its middle setting is probably too deep.** With the published coil values, the real line gives delays of 0.36, 0.54 and 0.80 ms [calc; CORRECTED 28 Dec 2026: the middle one was given as 0.48 ms]. Ours uses 0.35, 0.7 and 1.1 ms [repo]. The real line also stops everything above about 7.1 kHz and has moving peaks and dips of up to 6 dB, which a plain delay cannot give. This is the part players know best.
 5. **A combo organ is Drawbar with another generator.** Twelve oscillators divided down, the same nine bars, a different wave, vibrato on the oscillators. That is one new choice in Drawbar, not a plugin.
 6. **Pipe organ, accordion and harmonium are one plugin.** All three are rows of steady sources on a shared wind supply. The wind is what pressure should play.
 7. **A tape-replay keyboard is possible without anybody's recordings,** because its charm is a rule, not a recording: every key always plays *the same* performance from the start, runs out after eight seconds, and has its own small speed fault. We can compute a fixed performance for each key. The original recordings are claimed by their owners; ship none.
@@ -44,7 +44,7 @@ Value is what working musicians gain, effort is for this code base, both 1 to 10
 | 3 | **Drawbar**: real vibrato line, percussion that takes its share | extend | tonewheel organ | 7 | 3 |
 | 4 | **Quill** (working name): struck and plucked keyed strings | new | Clavinet, clavichord, harpsichord, lute stop | 9 | 6 |
 | 5 | **Bellows** (working name): ranks on a shared wind | new | pipe organ, accordion, harmonium, harmonica | 8 | 6 |
-| 6 | **Spool** (working name): one tape for each key | new | Mellotron, Chamberlin | 8 | 6 |
+| 6 | **Spool** (working name; taken by a free sampler plugin, choose another, see report 15, section 9.7): one tape for each key | new | Mellotron, Chamberlin | 8 | 6 |
 | 7 | **Drawbar**: transistor generator | extend | Vox, Farfisa | 6 | 3 |
 | 8 | **Anvil**: clamped rod, celesta bar with box | extend | toy piano, celesta | 5 | 2 |
 | 9 | **Whirl** and Drawbar: rotor weight | extend | Leslie | 5 | 2 |
@@ -115,12 +115,12 @@ Everything in this table is a change to constants in `Technical/plugins/tine/src
 
 | Mode | Taps | Total delay [calc] | Ours now [repo] |
 |---|---|---|---|
-| 1 | 1 2 3 4 5 6 7 8 9 | 0.35 ms | 0.35 ms |
-| 2 | 1 2 3 5 7 9 11 12 13 | **0.48 ms** | 0.7 ms |
-| 3 | 1 2 4 7 10 13 16 18 19 | **0.79 ms** | 1.1 ms |
+| 1 | 1 2 3 4 5 6 7 8 9 | 0.36 ms | 0.35 ms |
+| 2 | 1 2 3 5 7 9 11 12 13 | **0.54 ms** [CORRECTED 28 Dec 2026: was 0.48. Tap 13 lies 12 sections of 44.7 µs down the line] | 0.7 ms |
+| 3 | 1 2 4 7 10 13 16 18 19 | **0.80 ms** | 1.1 ms |
 
 - The rotor fades between neighbouring taps in a straight line. Do not use a smooth delay reader: the small notches in between are part of the sound [read, second hand].
-- Taps are uneven, so the pitch moves unevenly: in mode 3 between ±0.4 % at the ends and ±2.2 % in the middle, ±1.1 % on average, about 19 cents [calc]. The patent speaks of about 1.5 %, and the MIT project measures ±1.5 % in its own circuit model, because reflections in the line add to the sweep [read, second hand]. Our mode 3 averages 1.5 % [calc], so its depth may be right for the wrong reason. Build the circuit and let the depth follow; do not tune it by the delay times alone.
+- Taps are uneven, so the pitch moves unevenly: in mode 3 about ±0.5 % at the ends and ±1.5 % in the middle, ±1.1 % on average, about 19 cents [calc; CORRECTED 28 Dec 2026: was ±0.4 % and ±2.2 %. One to three sections of 44.7 µs per step of 9.1 ms cannot give more than 1.5 %]. The patent speaks of about 1.5 %, and the MIT project measures ±1.5 % in its own circuit model, because reflections in the line add to the sweep [read, second hand]. Our mode 3 averages 1.5 % [calc], so its depth may be right for the wrong reason. Build the circuit and let the depth follow; do not tune it by the delay times alone.
 - Above 7.1 kHz the line is closed: -34 dB at tap 5 for 8 kHz. Below it, level differs by up to 6 dB from tap to tap and moves with the sweep [calc].
 - The first six taps are 2.9, 2.8, 2.0, 1.5, 0.8 and 0.6 dB quieter: a slight tremolo [read, second hand].
 - Fundamentals under about 80 Hz go round the line [read, second hand].
@@ -137,7 +137,7 @@ Everything in this table is a change to constants in `Technical/plugins/tine/src
 - Rotor to Brake by default, percussion off, key click shorter and harder.
 - Accept when: all octaves of a note keep a fixed phase for 10 minutes; loudest alias of C8 below -80 dB; load under Drawbar's present figure.
 
-**Rights.** The organ patents date from 1934 to 1945 and are long expired. One newer patent, US 10199024 B1, covers turning *any audio input* into tonewheel-like tones with modal filters [snippet, S5]. We synthesise from keys, so stay with that, and do not build such an effect.
+**Rights.** The organ patents date from 1934 to 1945 and are long expired. One newer patent, US 10199024 B1, covers turning *any audio input* into tonewheel-like tones with modal filters [snippet, S5]. We synthesise from keys, so stay with that, and do not build such an effect. [CORRECTED 28 Dec 2026, added: it was granted on 5 February 2019 with a priority date of 1 June 2016, so it could run until about June 2037 [snippet; calc]. Its abstract also names vibrato and chorus processing and pickup distortion. The circuits of the 1930s and 1940s are older and free, but somebody should read the claims before we release a new vibrato line in Drawbar.]
 
 ### 3.3 Rotor weight, for Whirl and Drawbar
 
@@ -312,7 +312,7 @@ free reeds: 1 to 3 per key, tuned apart -> box or swell shutter -> room
 
 **Presets.** Small chapel flute; full organ in a big room; positive with chiff; musette waltz; dry tango reeds, one row; folk squeeze with key clicks; devotional drone with pressure; tired harmonium; harmonica lead; slow film swell.
 
-**Rights.** An accordion patent, US 6946594, dates from 2005 and concerns samples and bellows data ([snippet](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6946594); probably expired [memory]). Do not open Aeolus code.
+**Rights.** An accordion patent, US 6946594, dates from 2005 and concerns samples and bellows data ([snippet](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6946594); probably expired [memory]). [CORRECTED 28 Dec 2026: a second search could not find this patent, so neither the subject nor the expiry is confirmed. Look it up before Bellows is released.] Do not open Aeolus code.
 
 ### 4.4 Spool: one tape for each key (row 6)
 
@@ -504,3 +504,23 @@ ffmpeg to 48 kHz mono; Blackman window of 1.2 to 2.5 s; peaks refined by a parab
 8. **Patents.** I could not open a register. Everything about expiry is by age or memory.
 9. **What players want.** I found no poll or sales figures. The value column is judgement.
 10. **By ear.** Nothing was listened to. Each table above needs a listening check after it is built.
+
+---
+
+## 12. Fact-check notes, 28 December 2026
+
+A second reader tried to refute the claims that builders will rely on. **Opened** means the source itself was read or the number recalculated. **Searched** means only a search digest was seen. Changes in the text above are marked `CORRECTED` or `added`.
+
+| Result | Claim | Source |
+|---|---|---|
+| Holds, opened | Coil and capacitor values, tap lists, 412 rpm, edge near 7.1 kHz, percussion ratios | tonewheel91 (MIT) |
+| Corrected | Middle vibrato setting: 0.54 ms, not 0.48 ms | 12 sections of 44.7 µs, recalculated |
+| Corrected | Speed error in mode 3: ±0.5 to ±1.5 %, not ±0.4 to ±2.2 %. The average of ±1.1 % was right | recalculated |
+| Holds, opened | Piano score of 0.31 against 0.29 for a second real piano, as that project's own test | pianny (MIT) |
+| Holds, opened | Licences: jRhodes3d CC BY 4.0, VCSL CC0, Greg Sullivan's pianos CC BY 3.0 | licence files |
+| Added, searched | US 10199024 B1 may run until about June 2037 | Justia and Google Patents digests |
+| Not found | US 6,946,594 (accordion) | search gave nothing |
+
+The three nominal delays are sections times 44.7 µs. The full circuit, with its end resistors, averages 0.37, 0.55 and 0.81 ms. Build the line from the parts and let these numbers be the check.
+
+**Still open:** the CC0 licence of the accordion set was not confirmed. Read its licence page before measuring from it, and do not ship from it.

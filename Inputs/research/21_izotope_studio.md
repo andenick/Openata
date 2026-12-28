@@ -6,18 +6,20 @@ Research date 2026-12-28. Field: Ozone 12, Neutron 5, Nectar 5, RX 12, Insight 2
 
 **What we do and do not do.** We write our own versions of what a product does, from published techniques. We copy no code, presets, target curves, models, texts or layouts, and open no protected software. Product names stand here only for comparison. All new names are working names and are not trademark-checked.
 
+**Checked on 28 December 2026** by a second reader: licences, model files and the bench at the source; patents only as search extracts, because the patent sites are refused here. Changes carry `CORRECTED:`. The largest are in section 7: two patents were missing and one was misread. What we may write and what must never appear: report 18, section 9.1.
+
 ---
 
 ## 1. Conclusions
 
-1. **Three quarters of this catalogue is already covered or is a small extension.** Of 77 rows in section 2, only 10 lead to something new, and those 10 share five designs. The rest is: extend a plugin, write presets, or leave it.
+1. **Three quarters of this catalogue is already covered or is a small extension.** Section 2 has 65 rows. 17 of them lead to something new, and those 17 share only five designs. The other 48 are: covered, extend a plugin, write presets, or leave it.
 2. **The biggest gain is not a plugin. It is an assistant that shows its work.** The closed assistants listen, set modules and leave you with a result. Ours can already measure, try four versions at equal loudness on your own recording, give a reason and take each step back (nine agent tools exist today). What is missing: a written plan with evidence, a readable rule book, and instances that can see each other. Section 4 and brief 5.1.
 3. **One engine replaces seven of their modules.** Stabilizer, Clarity, Spectral Shaper, Sculptor, Vocal Stabilizer, Match EQ and the "Shape" of VEA all do the same: compare the sound's spectrum with a target many times a second and correct the difference. Balm already has the hard half (240 bands, 1.8 % CPU, no musical noise) but only cuts and has no target. Brief 5.2.
 4. **Repair is our real gap.** We have nothing for clicks, crackle, clipping or tracked hum. The methods are from 1986 to 2021, published and small. An MIT-licensed project reports beating RX 12 with them on its own test bench, for example 31.4 dB against 14.8 dB of click error removed [1, read; the maker's own bench, not independent]. Brief 5.3.
-5. **For speech a clean learned model exists; for music separation none does.** DeepFilterNet (MIT or Apache-2.0, written in Rust, 8 MB) and DPDFNet (Apache-2.0, 10 MB) can be shipped. Every public music separator I checked rests on MUSDB18, whose terms say educational use only, or has non-commercial weights. **Refuse** learned Stem EQ, Stem Focus, Music Rebalance and Unlimiter for now. Live 12.3 already separates stems offline (report 02).
+5. **For speech a learned model with a clear licence exists; for music separation none has both a permissive licence and known clean training data.** CORRECTED: said "none does". Separators whose weights carry an MIT label do exist (Open-Unmix `umxhq`, SCNet), but they learned from MUSDB18-HQ. And "clean" was too strong for speech: see 3.1. DeepFilterNet (MIT or Apache-2.0, written in Rust, 8 MB) and DPDFNet (Apache-2.0, 10 MB) can be shipped. Every public music separator I checked rests on MUSDB18, whose terms say educational use only, or has non-commercial weights. **Refuse** learned Stem EQ, Stem Focus, Music Rebalance and Unlimiter for now. Live 12.3 already separates stems offline (report 02).
 6. **A small framework change unlocks a lot:** let a plugin save a few curves with the Set. Today only knobs and movement are saved, so Sieve cannot learn a noise print and Yardstick forgets its references. Movement is already stored as extra JSON, so the place for it exists. V 9, E 3. Do this first.
 7. **Fix before adding.** Three known faults make us lose any comparison in this field: the level match in Squeeze and Press restarts on every change, Berth hardly ducks when keyed by a whole drum bus, and the shared true-peak detector is too short.
-8. **Patents: mostly free ground, with five fences** until about 2031 to 2038: masking measured as "loudness loss", choosing limiter envelopes by a masking score, matching level histograms, choosing settings from an audio classifier's label, and automatic mixing by rules across several tracks. The last two bear directly on an assistant. Our design avoids them on purpose (section 7), but **a patent lawyer should read this before the assistant sets anything across tracks by itself.**
+8. **Patents: mostly free ground, with seven fences** until about 2031 to 2038 (CORRECTED: said five; the two new ones are smoothing a spectrum and turning it into a minimum-phase filter, which bears on Hedge, and removing noise and room together, which bears on Booth): masking measured as "loudness loss", choosing limiter envelopes by a masking score, matching level histograms, choosing settings from an audio classifier's label, and automatic mixing by rules across several tracks. The last two bear directly on an assistant. Our design avoids them on purpose (section 7), but **a patent lawyer should read this before the assistant sets anything across tracks by itself.**
 9. **Two of the products are gone:** Dialogue Match (maintenance ended 24 September 2026) and Audiolens (ends 18 March 2027). Boris FX bought iZotope in July 2026 [2, 3, 4, snippet].
 
 ### What to do, in order
@@ -30,7 +32,7 @@ Research date 2026-12-28. Field: Ozone 12, Neutron 5, Nectar 5, RX 12, Insight 2
 | 4 | **Yardstick: saved references and open target ranges** | extend plugin | 8 | 3 | Gives item 5 its target |
 | 5 | **Hedge**: equaliser that follows a target, cuts and fills | new plugin | 9 | 5 | One engine for seven of their modules |
 | 6 | **Mend**: clicks, crackle, clipping, hum; also as a command for files | new plugin | 8 | 7 | Real gap, published methods |
-| 7 | **Booth**: voice, room and noise as three faders | new plugin | 8 | 6 | Only learned function with clean rights |
+| 7 | **Booth**: voice, room and noise as three faders | new plugin | 8 | 6 | The one big learned function with clean rights |
 | 8 | **Footing: low-end contrast** and a held/struck balance below 300 Hz | extend plugin | 7 | 4 | Low End Focus and Bass Control in one place |
 | 9 | **Ceiling: four-band stage and a low-latency mode** | extend plugin | 7 | 5 | Their headline limiter feature |
 | 10 | **Sieve: learned noise print** | extend plugin | 7 | 3 | After 1 |
@@ -46,7 +48,7 @@ Research date 2026-12-28. Field: Ozone 12, Neutron 5, Nectar 5, RX 12, Insight 2
 
 ## 2. Every product and module
 
-Near-identical modules stand in one row and are all named. "Loved / complained" is given where I found an opinion; "no opinion found" means exactly that.
+Near-identical modules stand in one row and are all named. "Loved / complained" with a tag comes from a source; without a tag it is my [judgement] from what the module promises; "no opinion found" means exactly that. "Technique" is [judgement] too: the makers do not publish their methods, so it names the published method that gives this result. "What we have" is [read] in our own notes.
 
 ### 2.1 Ozone 12 (Elements $55, Standard $219, Advanced $499) [5, 6, 7, snippet]
 
@@ -105,15 +107,15 @@ RX is loved because it saves recordings that would otherwise be lost. Users comp
 
 | Module | What it does | Technique and MIT bench | What we have | Do | V | E |
 |---|---|---|---|---|---|---|
-| **Repair Assistant** | Finds faults, proposes a chain | Speech PESQ 2.96 against 2.56 | Nothing | Walkthrough with a repair rule book, on Mend, Booth, Sieve | 8 | in 5.1 |
+| **Repair Assistant** | Finds faults, proposes a chain | Speech PESQ 2.96 against 2.56. CORRECTED (omission): RX's own analysis could not be run on that bench; its modules were switched by hand from the known fault. RX leads on clean music | Nothing | Walkthrough with a repair rule book, on Mend, Booth, Sieve | 8 | in 5.1 |
 | **De-click, Mouth De-click, De-crackle** | Removes clicks and ticks | Linear prediction. 31.4 against 14.8 dB (clicks); 18.1 against 16.7 (mouth); 32.8 against 21.0 dB SDR (crackle) | Nothing | new plugin: Mend | 8 | 7 |
 | **De-clip** | Rebuilds cut peaks | Prediction or sparse rebuild. SDR +16.7 against +9.7 dB | Nothing | in Mend | - | - |
 | **De-hum** | Removes mains hum, static or tracking | Tracked sines. SDR 34.9 against 25.4 dB | Contour by hand | in Mend | - | - |
-| **Dialogue Isolate, Voice De-noise** | Voice, room and noise as three gains; "real-time" and "offline" quality | DeepFilterNet3 PESQ 2.90 against 2.73. RX is ahead with a loud music bed and with room plus noise. Classical method 2.36 against 2.37 | Sieve for steady hiss only | new plugin: Booth | 8 | 6 |
-| **De-reverb** | Less room | Learned model 2.65 against 1.45, but with **GPL weights we cannot use**. Classical WPE 1.53, about 6 dB off the late tail | Nothing | in Booth, classical part | - | - |
+| **Dialogue Isolate, Voice De-noise** | Voice, room and noise as three gains; "real-time" and "offline" quality | DeepFilterNet3 PESQ 2.90 against 2.73. RX is ahead with a loud music bed and with room plus noise. Classical method 2.36 against 2.37. CORRECTED (omission): with RX's settings tuned its noise remover reaches 2.50 against 2.47 | Sieve for steady hiss only | new plugin: Booth | 8 | 6 |
+| **De-reverb** | Less room | Learned model 2.65 against 1.45, but with **GPL weights we cannot use**. Classical 1.53, about 6 dB off the late tail. CORRECTED (omission): RX's better road is Dialogue Isolate with its reverb fader down: 1.79 and 8.3 dB off the tail, at the price of 3.2 dB of voice. That beats the open classical method | Nothing | in Booth, classical part | - | - |
 | **Spectral De-noise** | Learned noise print | Spectral subtraction. SDR 20.9 against 20.2 dB | Sieve: hiss 13.7 dB down, no learning | extend Sieve | 7 | 3 |
 | **De-ess, De-plosive** | Sibilants and pops | 12.5 against 12.1 dB; 22.5 against 21.9 dB | Hush; no pop remover | extend Hush: Pops | 5 | 2 |
-| **De-bleed** | Removes another microphone. New: learned, without reference | With reference: SI-SDR 7.8 to 37.1 against 1.1 to 35.3 dB | Berth ducks, does not subtract | later: "Subtract" in Berth (adaptive filter from the sidechain) | 6 | 5 |
+| **De-bleed** | Removes another microphone. New: learned, without reference | With reference: SI-SDR 7.8 to 37.1 against 1.1 to 35.3 dB. CORRECTED (omission): not like for like. Ours-to-be hears the other microphone; RX was given one microphone alone | Berth ducks, does not subtract | later: "Subtract" in Berth (adaptive filter from the sidechain) | 6 | 5 |
 | **Breath Control** | see Nectar | 92 % of breaths found and 0.76 % of speech touched, against 88 % and 1.96 % | | extend Ride | - | - |
 | **Guitar De-noise** (squeak, amp hiss, amp buzz) | Cleans guitar | 12.8 against 13.5 dB on squeaks | Mend, Sieve | presets only | 4 | 1 |
 | **De-wind, De-rustle** | Outdoor sound | PESQ 1.21 to 2.13 (rustle) | | leave to Booth; film work | 2 | 4 |
@@ -148,18 +150,20 @@ RX is loved because it saves recordings that would otherwise be lost. Users comp
 
 | Model | For | Licence of code and weights | Size | Speed | Verdict |
 |---|---|---|---|---|---|
-| **DeepFilterNet 2 / 3** [40, read] | voice from noise, 48 kHz | MIT or Apache-2.0, both | 8.6 / 8.0 MB | Real-time factor 0.19 (first version) and 0.04 (version 2) on a 2017 notebook i5-8250U [41, snippet]; at least 20 ms latency | **Use.** In Rust; runs on `tract`, which our camera program already uses |
+| **DeepFilterNet 2 / 3** [40, read] | voice from noise, 48 kHz | MIT or Apache-2.0, both | 8.6 / 8.0 MB. CORRECTED (omission): the **low-latency** files are 8.6 MB (version 2) and **36.4 MB** (version 3, `DeepFilterNet3_ll_onnx.tar.gz`) [read] | Real-time factor 0.19 (first version) and 0.04 (version 2) on a 2017 notebook i5-8250U [41, snippet]; at least 20 ms latency | **Use.** Written in Rust and run by its makers with `tract` [41, snippet]. Our camera program already uses `tract`, for another model format |
 | **DPDFNet** [42, read] | same, newer | Apache-2.0, 48 kHz model in the repo | 2.58 M weights, 10 MB | 2.42 G operations per second; 10 ms blocks | **Compare** with the first before choosing |
 | **RNNoise** [43, read] | same, tiny | BSD type; trained on public data only | a fraction of the others | 10 ms frames | Fallback for weak machines |
-| **GTCRN** [44, read] | same, tiny | MIT | 48,200 weights | 33 M operations per second; factor 0.07 on an i5-12400 | 16 kHz only [memory]: too dull for music |
+| **GTCRN** [44, read] | same, tiny | MIT | 48,200 weights | 33 M operations per second; factor 0.07 on an i5-12400 | 16 kHz only (its `infer.py` insists on it [read; was memory]): too dull for music |
 | **Respiro-en** [45, read] | finds breaths | MIT | small | per frame | Only if rules are not good enough |
+
+**CORRECTED (omission): what these models learned from.** A licence on weights does not say who made the training sound. DeepFilterNet names the noise-suppression challenge set of Microsoft (fourth edition), PTDB (database licence ODbL) and VCTK (attribution). By Microsoft's own list the challenge set mixes CC BY, CC BY-SA, CC0, Apache-2.0 and one set with its own terms, and part of it comes from videos whose owners keep their rights [read]. DPDFNet's page does not say what it was trained on. So these are much lighter cases than MUSDB18, which says "educational purposes only", but not spotless. Say in the manual which model is used and what it was trained on, keep it an optional download, and ask DPDFNet's makers before choosing it.
 
 ### 3.2 What may not, or not clearly
 
 | Model | Problem |
 |---|---|
 | Demucs v4 [46, read] | Code MIT. Its author: "The license of the weights is not clear: MusDB contains some data that were only usable for research purpose" |
-| SCNet, HS-TasNet, RT-STT, Band-SCNet, BS-RoFormer [47, 48, read] | Trained on MUSDB18, or no weights published. The set's terms: educational purposes only; 46 of its tracks are CC BY-NC-SA [49, snippet]. Whether that reaches the weights is not settled in law; we should not be the test case |
+| SCNet, HS-TasNet, RT-STT, Band-SCNet, BS-RoFormer [47, 48, read]; CORRECTED (omission): also Open-Unmix `umxhq` | Trained on MUSDB18, or no weights published. An MIT label on such weights (SCNet, `umxhq`) does not change what they were trained on. The set's terms: educational purposes only; 46 of its tracks are CC BY-NC-SA [49, snippet]. Whether that reaches the weights is not settled in law; we should not be the test case |
 | Open-Unmix `umxl` [50, read], StemgenRT-5.8 [51, read] | Weights CC BY-NC-SA: non-commercial |
 | De-limiter [17, read] | MIT, 9 MB, but trained on MUSDB18-HQ **and on the output of a commercial maximizer** |
 | anvuew de-reverb [1, read, second hand], Matchering 2 [52, read] | GPL-3.0. Not opened |
@@ -174,7 +178,7 @@ A warning from 2026: a study of learned real-time cleaners on **music** found th
 | Function | Classical method | Result | Learned result | Share, in words |
 |---|---|---|---|---|
 | Voice from noise | OM-LSA (statistical gain) | PESQ 2.36 [1] | 2.90 [1] | Untreated is about 1.97 [memory], so roughly 40 % of the gain |
-| De-reverb | WPE (linear prediction) plus late-tail gain | PESQ 1.53, tail about -6 dB [1] | 2.65, tail -15.6 dB (GPL) [1] | A small, safe part |
+| De-reverb | WPE (linear prediction) plus late-tail gain. CORRECTED (omission): fitted over the **whole take at once**; WPE alone takes off "a dB or two" [1] | PESQ 1.53, tail about -6 dB [1], **offline** | 2.65, tail -15.6 dB (GPL) [1] | A small, safe part |
 | Clicks, crackle, clipping, hum | Prediction, tracked sines | Above RX in the maker's own bench [1] | not needed | All of it |
 | Breaths | Rules on voicing, length, level | 92 % found [1] | RX's learned one: 88 % | All of it |
 | Steady hiss | Noise print | 20.9 dB SDR [1] | - | All of it |
@@ -249,7 +253,7 @@ Effects in our suite receive no notes. "Pressure" and "slide" below reach an eff
 2. Target, one of four: **Slope** (dB per octave), **Itself** (its own average of the last 3 to 60 s: evens out changes only), **Captured** (curve saved from Yardstick or from any Common Tone instance), **Range** (10 to 90 % band of an open collection; nothing happens inside the band).
 3. Difference, minus its own mean so loudness stays; smoothed across frequency (from 3 broad to 60 fine shapes); time constants for fill and trim; held during hits.
 4. Guards: filling stops where a band lies 30 dB or more under its neighbours (that is noise, not tone); fill and trim have own limits; no filling below the lowest or above the highest band that carries sound.
-5. Application: **Fine** (spectral, 43 or 85 ms, reported to Live) or **Now** (32 minimum-phase filters, no latency, for playing).
+5. Application: **Fine** (spectral, 43 or 85 ms, reported to Live) or **Now** (32 minimum-phase filters, no latency, for playing). CORRECTED (omission): "Now" must be 32 ordinary recursive bell and shelf filters whose gains move. **Never compute an impulse response from the smoothed spectrum with a Hilbert transform and convolve with it:** that is the subject of US 10,587,238 (section 7).
 6. Loudness trim, mix, delta.
 
 **Eight macros**: Amount, Slope, Detail, Speed, Fill (largest boost), Trim (largest cut), Hold hits, Mix.
@@ -303,7 +307,7 @@ Latency: Quick 12 ms (order 64), Full 60 ms.
 **Signal path**
 1. Resample to 48 kHz if needed; pop remover below 120 Hz (subtracts the uneven low pulse, linear phase).
 2. **Learned mask** (DeepFilterNet low-latency form or DPDFNet, chosen by our own test) gives the voice; input minus voice gives the noise.
-3. **Room**: late tail estimated from the voice's own decay (Lebart 2001, Habets 2010), as a second gain. Modest by nature: aim for 6 dB.
+3. **Room**: late tail estimated from the voice's own decay (Lebart 2001, Habets 2010), as a second gain. Modest by nature: aim for 6 dB. CORRECTED: the 6 dB on the bench were reached with the whole take known in advance. A live version has not been shown to reach it. Test it by itself first; if it gives 3 dB, promise 3 dB.
 4. Three faders put the parts together again: Voice, Room, Noise. At 0 dB each, the output is the delayed input, exactly.
 5. **Care**: when the input is already clean or is not a voice, the mask fades to "pass". Shown in words: "Leaving this alone".
 6. Floor: noise never falls by more than set (default 16 dB), so word endings survive.
@@ -321,7 +325,7 @@ Latency about 30 to 40 ms: for recorded tracks, not for singers on headphones. T
 - Under 8 % of one core; no allocation or lock on the audio thread; stable for an hour.
 - 0, 0, 0 dB: null against the delayed input better than -90 dB.
 
-**Rights.** Weights MIT or Apache-2.0, credited. **De-reverb patents of Accusonus, now Meta, run until 2033**: their claim estimates late *and* early reverberation and corrects one with the other. Use the older published single estimate. The model adds 8 to 10 MB to a download of a few megabytes: offer it as an optional part of the installer.
+**Rights.** Weights MIT or Apache-2.0, credited. **De-reverb patents of Accusonus, now Meta, run until 2033**: their claim estimates late *and* early reverberation and corrects one with the other. Use the older published single estimate. CORRECTED (omission): **a further patent of the same family of owners, US 10,354,634, is about removing noise and room together**, listed as active until 13 March 2033 [snippet]. That is what Booth does. I did not see its claims. **A lawyer reads it before Booth is built, not after;** until then plan Noise and Room as two separate, independent stages that can also ship apart. The model adds 8 to 10 MB (CORRECTED: 36 MB for the low-latency form of version 3) to a download of a few megabytes: offer it as an optional part of the installer.
 
 **Picture.** A singer's booth in cross-section. The room is the singer's outline repeated behind, fainter each time; the street outside is noise, moving ink. The door is the cleaning: its angle shows how much is done, and it stands open when nothing needs doing.
 
@@ -354,7 +358,7 @@ The part of "stem rebalance" that needs no model. It does not make stems and mus
 | **Framework** | Up to 4 saved curves of 240 values per plugin | Extra field beside `movement` in the saved JSON, values as small integers in text form, about 1 KB; unknown fields ignored by old versions | Save, load, old session, foreign curve |
 | **Framework** | "Work on": all, hits, tails, middle, sides | Split and sum around the plugin, using Snap's splitter | Null at neutral |
 | **Yardstick** | Saved references; load a file; open ranges with their origin | Needs the first row. Ranges computed by us | Same curve after reopening |
-| **Berth** | Works with a drum bus; "Subtract" later | Key from each band's rise above its own slow average, not from its absolute share. **Still no comparison with the ducked signal** | 12 dB asked, at least 9 dB reached with a full kit |
+| **Berth** | Works with a drum bus; "Subtract" later | First guess [judgement, cause not examined]: key from each band's rise above its own slow average, not from its share of the whole. **Still no comparison with the ducked signal** | 12 dB asked, at least 9 dB reached with a full kit |
 | **Footing** | Contrast (20 to 300 Hz, bipolar), Punch, Tail, align any two tracks | Level of 6 bands against their 1 s average; gain = contrast times difference, limited to ±6 dB | Steady tone unchanged; loud/quiet difference 6 to 9 dB at +50 % |
 | **Ceiling** | Four bands before the final stage; "Quick" of 64 samples | Own envelope per band, linked by a knob; the final stage keeps the ceiling. Release from a **fixed rule** (crest and band), never several candidates scored by a masking model | Overshoot 0.0 dB; less low-frequency distortion at equal loudness; load per mode published |
 | **Snap** | Life per band; Lift | Fast against slow envelope per band; Lift only at onsets, limited, reports added peak | Fix the Clip fault first |
@@ -366,26 +370,37 @@ The part of "stem rebalance" that needs no model. It does not make stems and mus
 
 **Kits (presets only, E 2):** Gentle master (Hedge, Press, Ceiling), Loud master (Footing, Shear, Ceiling), Voice in three steps (Ride, Squeeze, Squeeze, Hush, Ceiling), Spoken voice (Booth, Hedge, Ride, Ceiling), Drum bus (Snap, Squeeze, Shear), Bass that translates (Footing, Ember), Old record (Mend, Sieve, Hedge), Room for the voice (Berth on the band).
 
+### How to judge the result against the four questions that were asked
+
+| Question | Measure here |
+|---|---|
+| Quality of sound | Null at neutral; musical noise (kurtosis); PESQ or SDR against the published figures; damage to **clean** material, which counts as much as the repair |
+| Consistency | Same input gives the same output and the same plan; loudness within 0.3 LU across all presets; same words for the same thing in every plugin |
+| Usefulness | Planted faults found and fixed; how often "nothing needed" is right; a blind test with people, which no agent can replace |
+| Accuracy of the simulation and of modulation | For repair: distance to the undamaged original. For moving knobs: no step above -60 dB, no restart of any level match while a knob moves (Squeeze and Press fail this today) |
+
 ---
 
 ## 7. Patents that might still run
 
-Not legal advice. All [snippet]: I saw register pages only as search extracts. "Google" = date shown there, which Google itself calls an assumption. "Calculated" = 20 years from the first full filing, without extensions. Fees and transfers were not checked. iZotope's assignments show a change of name to Native Instruments USA in 2023.
+Not legal advice. All [snippet]: I saw register pages only as search extracts. "Google" = date shown there, which Google itself calls an assumption. "Calculated" = 20 years from the first full filing, without extensions. Fees and transfers were not checked, except where a row says so. iZotope's assignments show a change of name to Native Instruments USA in 2023.
 
 | Number | Holder | Subject | Until | What we do |
 |---|---|---|---|---|
 | US 10,396,744; 10,763,812; 10,972,065; 11,469,731 | iZotope | Masking as "loudness loss" of one stem through others, shown or treated with EQ [57] | 24 May 2038 (Google, last one) | Berth and Walkthrough never compute partial loudness or loudness loss. They show levels in dB side by side |
-| US 10,635,389 | iZotope | Changing how a stored template for a sound source is applied to a track [58] | about 2038 (calculated) | We propose measured steps, not templates per source. **Claims not seen; lawyer** |
-| US 9,225,310 | iZotope | Limiter: several gain envelopes, a masking model scores each, the best is used [59] | about November 2033 (calculated) | Ceiling's envelopes follow a fixed rule |
+| US 10,635,389 | iZotope | Changing how a stored template for a sound source is applied to a track [58] | about 2038 (calculated from 21 September 2018; granted 28 April 2020) | CORRECTED: this said "We propose measured steps, not templates per source", as if that were a way round. The extracts show more: settings that follow from the measured spectrum and dynamics of a track, and one claim about a different compression ratio inside a frequency range than outside it. **Bears on Walkthrough and on any multiband step it sets by itself. Lawyer** |
+| US 9,225,310 | iZotope | Limiter: several gain envelopes, a masking model scores each, the best is used [59] | 27 June 2034 (Google; CORRECTED: said about November 2033) | Ceiling's envelopes follow a fixed rule |
 | US 9,350,312 | iZotope | Matching the histogram of levels to a target [60] | about September 2034 (calculated) | Dynamics matched by one or two numbers (crest, range) and a normal compressor |
 | US 9,031,243 | iZotope | Multi-stage audio recognition whose label sets processing or picks a preset [61] | 9 October 2031 (Google) | The user states the role. No classifier |
-| US 9,654,869 | LANDR, Queen Mary | Automatic mixing: features from tracks, processing set by rules, at least one for a single track and one across several [62] | about May 2033 (calculated) | **The closest fence to Walkthrough.** Steps are proposed and accepted singly; no automatic cross-track control |
+| US 9,654,869 | LANDR Audio (from Queen Mary by way of MixGenius) | Automatic mixing: features from tracks, processing set by rules, at least one for a single track and one across several [62] | 10 October 2033 (Google; fees shown as paid in 2020 and 2024; CORRECTED: said about May 2033) | **The closest fence to Walkthrough.** Steps are proposed and accepted singly; no automatic cross-track control |
 | US 9,060,052; 10,891,931 | Accusonus, now Meta | De-reverb: early and late estimates refining each other [63] | 19 December 2033; 13 March 2033 (Google) | Booth uses the older single late estimate |
+| US 10,354,634 (parent 9,799,318). CORRECTED (omission) | Accusonus, now Meta | Removing noise **and** reverberation in multimedia systems [68] | 13 March 2033 (Google) | **The closest fence to Booth. Claims not seen; lawyer first** |
 | US 10,366,705; 10,468,036 | Accusonus | Signal decomposition with extended transforms; mixing with it | 31 October 2033 (Google, first one); second not confirmed | Shares uses plain median filters from 2010 |
-| US 2024/0194218, EP 4380049 | Oeksound | "Signal processing method" for resonances, priority 2 December 2022 [64] | about 2043 if granted; **grant unknown** | Balm and Hedge use one plain transform, no sub-sampled bands. Look again every six months |
+| US 2024/0194218, EP 4380049 | Oeksound | "Signal processing method" for resonances, priority 2 December 2022 [64] | about 2043. CORRECTED: said "grant unknown". **Granted in the USA as US 12,682,914**, "Processing resonances in a digital sound signal using sub-band sub-sampling"; the patent office's gazette index names Oeksound Oy [68]. Europe: still unknown | Balm and Hedge use one plain transform, no sub-sampled bands. **Keep it so in writing:** never split into bands and lower their rate before looking for resonances |
+| US 10,587,238. CORRECTED (omission) | Oeksound | "Sound processing method": magnitude spectrum, smooth outline, Hilbert transform, minimum-phase impulse response, convolution with the sound [68] | about October 2037 (calculated; granted 10 March 2020) | Balm multiplies the bins of its transform and builds no such filter [repo, `plugins/balm/src/lib.rs`]. Hedge: see the rule in 5.2 |
 | US 9,391,579 | DTS | Correcting tone with equal-loudness curves for the playback level [65] | about September 2031 (calculated) | No playback-level feature in Hedge |
 | US 11,079,418; 12,739,583 | Zynaptiq | Finer time-frequency transform; stereo to surround [66] | 2036; 2043 (calculated) | Not used |
-| US 7,978,862 | CEDAR | Repairing a marked region in a spectrogram; was enforced in 2014 [67] | Listed as expired, about February 2023 | Free now, but we do not build an editor |
+| US 7,978,862 | CEDAR | Repairing a marked region in a spectrogram; was enforced in 2014 [67] | Listed as expired, 5 December 2023 (CORRECTED: said about February 2023). A later application, US 2011/0235823, was not followed up | Free now, but we do not build an editor |
 
 Also open: centre extraction from stereo had patents by Creative Technology and others from about 2002 to 2004 [memory], probably expired or close to it; check before Shares ships.
 
@@ -397,9 +412,10 @@ Also open: centre extraction from stereo had patents by Creative Technology and 
 - **Nothing was heard or measured.** No plugin of theirs was run. All judgements on sound come from other people.
 - **The one hard comparison with RX is by the author of a competing open project.** He publishes his method and also lists where RX wins, but nobody else has repeated it as far as I found.
 - **Few honest opinions on the newest versions.** Nectar 5 is a month old; what exists is mostly shop text.
-- **Patent claims** were seen in fragments at best. For US 10,635,389, EP 4380049 and US 10,468,036 not at all. I found no granted iZotope patent from 2022 or later beside the masking family, and no sonible patent; that does not mean there are none. European counterparts were not searched.
+- **Patent claims** were seen in fragments at best. For US 10,354,634, EP 4380049 and US 10,468,036 not at all, for US 10,635,389 one fragment. The end dates of 9,391,579 and 9,350,312 were not confirmed in the second check either. I found no granted iZotope patent from 2022 or later beside the masking family, and no sonible patent; that does not mean there are none. European counterparts were not searched.
 - **DeepFilterNet's speed on today's machines and through our version of `tract`** is unknown; so is how it treats singing. Both decide on Booth. Measure this first: one day of work.
-- Whether a third version of its low-latency file exists (one address gave nothing).
+- CORRECTED: the low-latency file of version 3 exists (36.4 MB, section 3.1). Open is whether it is worth four times the size: compare it with version 2's 8.6 MB.
+- What DPDFNet was trained on.
 - Whether Moments (word-by-word effects) runs in Live: sources contradict each other.
 - CPU numbers for our own proposals are targets, not measurements. No code was compiled for this report.
 
@@ -476,7 +492,8 @@ R = opened, S = search extract only.
 65. S. https://patents.justia.com/patent/9391579
 66. S. https://patents.justia.com/assignee/zynaptiq-gmbh
 67. S. https://patents.google.com/patent/US20050123150A1/en , https://www.cedar-audio.com/news/dcp19may14.shtml
+68. S. Added by the check: https://patents.google.com/patent/US10587238B2/en , https://patents.google.com/patent/US10354634B2/en , https://patentsgazette.uspto.gov/week28/OG/patentee/alphaK_Utility.html
 
 Published methods named in the briefs, as described in source 1 and not opened by me: Janssen, Veldhuis and Vries 1986; Vaseghi and Rayner 1990; Godsill and Rayner 1998; Lebart 2001; Ruinskiy and Lavner 2007; Fitzgerald 2010; Nakatani 2010; Habets 2010; Driedger, Müller and Disch 2014; Kitić 2015 (A-SPADE).
 
-Own repository, read: `README.md`, `Technical/docs/AGENTS_GUIDE.md`, `DECISIONS.md`, `KNOWN_FAULTS.md`, `ROSTER.md`, the notes of 21 plugins, `ct-core/src/def.rs` (what is saved), `ct-core/src/camera.rs` (shared bus), `ct-camera/src/nets.rs` (`tract`), and reports 00 to 17.
+Own repository, read: `README.md`, `Technical/docs/AGENTS_GUIDE.md`, `DECISIONS.md`, `KNOWN_FAULTS.md`, `ROSTER.md`, the notes of 21 plugins, `ct-core/src/def.rs` (what is saved), `ct-core/src/camera.rs` (shared bus), `ct-camera/src/nets.rs` (`tract`). The other research reports were searched for this field, not read in full.

@@ -99,7 +99,7 @@ Groups cut by a page edge today: anvil (Body, Touch); backline (Microphone); ben
 | Format | Can we write it without Live? | Evidence |
 |---|---|---|
 | `.vstpreset` | Yes. 48-byte header with the class id as text, then the state, then a small index | [read] Steinberg's `vstpresetfile`, MIT, https://github.com/steinbergmedia/vst3_public_sdk |
-| `.adg` with a VST3 inside | Yes for instruments. Loaded in Live with u-he and Vital plugins; needs the right class id and the real saved state. Effects not tried by that project | [read] https://github.com/yanwhite73/ableton-vst-presets (MIT) |
+| `.adg` with a VST3 inside | Yes for instruments. Loaded in Live with u-he and Vital plugins; needs the right class id and the real saved state. The project says that effects are not supported yet [CORRECTED 28 Dec 2026: was "not tried"]. Its empty Rack files carry `MpeEnabled` = 1 and `MpePitchBendUsesTuning` = true, which supports test 5 | [read] https://github.com/yanwhite73/ableton-vst-presets (MIT) |
 | Macros, ranges, variations, nested Racks, sidechain, whole Sets | Yes. Tested in Live 12.4.3 by its author, for Live's own devices; no VST in its notes | [read] https://github.com/alienmind/patchbay (MIT) |
 | Program list in the host's menu | Yes. The wrapper builds one from CLAP preset discovery, and `clack-extensions` 0.2.0 has the needed parts, switched off in our build | [read] wrapper source, [ours] `Cargo.toml` |
 
@@ -175,7 +175,7 @@ Lessons for us:
 
 **Path.** Live's `root_note`, `scale_name`, `scale_intervals`, `scale_mode` and tuning → device → a small JSON file in the Common Tone folder → each plugin's main thread reads it 4 times a second when it has changed → an atomic value for the audio thread. A normal file, not the camera's shared memory: Windows does not promise that a memory map sees ordinary file writes at once [memory]. Read the values on a slow timer as well as by observer, because one maker reports missed events ([snippet] https://github.com/adriank1410/harmonia-m4l).
 
-**In the plugins.** Add "Follow Live" as the last scale choice, before release, because adding it later moves saved automation. The plugin shows the note names it received and since when. If the file is older than the Set or absent, keep the last scale and say so. Unknown scales arrive as intervals, not names, so user scales work.
+**In the plugins.** Add "Follow Live" as the last scale choice, before release, because adding it later moves saved automation, even at the end of the list [CORRECTED 28 Dec 2026, confirmed in the wrapper: VST3 values are position ÷ (entries - 1)]. The plugin shows the note names it received and since when. If the file is older than the Set or absent, keep the last scale and say so. Unknown scales arrive as intervals, not names, so user scales work.
 
 **Targets.** Scale change heard within 300 ms. No CPU when nothing changes. Two copies of the device: the newest wins and the other says "resting". Correct for all scales in Live's list.
 
@@ -225,7 +225,7 @@ Twelve Racks, chosen by what people reach for first: a deep keys sound, a bass, 
 
 - MIT or ISC code I read: clap-wrapper, Six Sines, nih-plug, Steinberg's VST3 public SDK, ableton-vst-presets, PatchBay, push3-max-lab-live13 (its text is CC BY 4.0). iPlug2 has its own permissive licence. If a patch or the preset writer follows their code, add them to the credits.
 - The `.adg` and `.als` formats are undocumented. Generate our own files. Do not ship Ableton's devices' presets, Pack content or a skeleton copied from a factory Rack.
-- "Works with Ableton Live" is a plain statement of fact. The Ableton logo and Push pictures need permission. [memory]
+- [CORRECTED 28 Dec 2026: was "Works with Ableton Live" from memory.] Ableton's guidelines allow its names in a phrase that states compatibility, with the examples "runs on", "for use with", "for" and "compatible with". They forbid its names as part of a product or company name, shortened names, and the logo; Ableton's own photographs need permission [snippet, https://www.ableton.com/en/legal/branding-trademark-guidelines/]. Write "for Ableton Live" or "compatible with Ableton Live". Details in report 15, section 9.6.
 - I found no patent question in this field, but I did not search patent databases. Tuning by MPE bend is a public MIDI method. [memory]
 - Not opened: decompiled Live scripts used by `01_platform.md`. Their repository has no licence.
 
@@ -264,3 +264,23 @@ Summaries:
 Search digests: linked where used.
 
 Measured here: parameter audit of 70 plugins (1,444 parameters), presets counted (1,689), load from `Outputs/performance/load.csv` (42 plugins).
+
+---
+
+## 12. Fact-check notes, 28 December 2026
+
+A second reader tried to refute the claims that builders will rely on. **Opened** means the source itself was read or the number recalculated. **Searched** means only a search digest was seen. Changes in the text above are marked `CORRECTED` or `added`.
+
+| Result | Claim | Source |
+|---|---|---|
+| Holds, opened | With one MIDI channel, channels 2 to 16 answer with parameter 0, our first macro. True in clap-wrapper 0.18.0 and in its `main` and `next` branches | `wrapasvst3.cpp`, `getMidiControllerAssignment` |
+| Holds, opened | 131 helper parameters per channel from id 0xB00000; the last automation point of a block wins; sleep is not used | same project |
+| Holds, opened | nih-plug checks the channel and hides these parameters; Six Sines returns 16 channels | both repositories |
+| Holds, opened | 48-byte header of `.vstpreset`; Steinberg's public SDK is MIT | vst3_public_sdk |
+| Holds, opened | `.adg` files can hold a VST3 instrument. Effects are not supported there yet | ableton-vst-presets, patchbay (both MIT) |
+| Holds, searched | Panel fills itself up to 64 parameters; recognised MPE plugins are on Ableton's list; Live 12.4 on 5 May 2026; Live 13 in public beta with up to 32 Macros | Ableton pages by digest |
+| Corrected | Wording about Ableton's name | Ableton's guidelines by digest |
+
+**One more reason for 16 channels.** The wrapper also announces the event input with the plugin's number of channels. So with 1, a host may never send channels 2 to 16 at all.
+
+**Still open, needs Live:** which event arrives for a bent MPE note; banks of eight on Push 3; per-note range by RPN 6; slide as CC 74; whether the title bar swaps our presets.

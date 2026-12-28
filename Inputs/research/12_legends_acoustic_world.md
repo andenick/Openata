@@ -22,12 +22,12 @@ Nothing here was built, heard or measured.
 ## 1. Conclusions first
 
 1. **Fix one thing before any new instrument: per-note bend and slide may not reach our VST3 instruments in Live.** Ableton's developer page says MPE slide and bend arrive on the *note channels*, that Live signals MPE mode with RPN 6, and that VST3 plugins are only recognised automatically if they are on Ableton's list, which developers can ask to join [snippet, S1]. Our VST3 build declares **one** MIDI channel [repo, `crates/ct-plugin/src/main_thread.rs`, `num_midi_channels`]. Report 01 already called this "the most important Live test for instruments". If Live does not use VST3 note expressions, then meend, slides, Push slide and **all of Live's tuning systems** are lost in every instrument. That is an inference, not a test. Item 5 of LIVE_CHECKLIST decides it.
-2. **Tuning is the biggest musical gap in this field.** Live 12 retunes VST3 and AU plugins only if they are in MPE mode with a per-note range of ±48 semitones [snippet, S2]. Our decoder already uses 48 [repo]. What does not follow a tuning is everything we derive from a scale inside the plugin: Zither's sympathetic strings, Wand's Snap and Harmony, the Sympathy effect [repo].
+2. **Tuning is the biggest musical gap in this field.** Live 12 retunes VST2, VST3 and AU plugins [CORRECTED 28 Dec 2026: VST2 was missing] only if they are in MPE mode with a per-note range of ±48 semitones [snippet, S2]. Our decoder already uses 48 [repo]. What does not follow a tuning is everything we derive from a scale inside the plugin: Zither's sympathetic strings, Wand's Snap and Harmony, the Sympathy effect [repo].
 3. **Most legends here need an extension, not a plugin.** Anvil, Zither, Palm, Vowel, Wand, Bowl, Reed and Hearth have 23 to 28 parameters each [repo], so there is room below 64.
 4. **Four gaps deserve new plugins,** in this order: *Dimple* (steelpan, handpan, gongs), *Undertow* (Trautonium), *Fret* (guitar, bass, slide, oud), *Crank* (hurdy-gurdy).
 5. **The three best effects per hour of work:** real mode tables plus paired tuning in Anvil; a colliding bridge with a movable thread in Zither; a second head, sticks and a resting finger in Palm.
 6. **One solver serves three instruments.** The published tanpura bridge is a one-sided spring solved in closed form, without iteration [read, S3]. The same few lines give the sitar, the shamisen's sawari and the hurdy-gurdy's buzzing bridge. Put it in `ct-dsp`.
-7. **Do not draw a handpan.** Swiss and French courts have treated the shape of the Hang as a protected work, according to its maker [snippet, S4]. Our picture must be something else, and the name must not appear.
+7. **Do not draw a handpan.** Swiss and French courts have treated the shape of the Hang as a protected work, according to its maker and, for the Bern decision of July 2024, also to a Swiss law firm [snippet, S4]. Our picture must be something else, and the name must not appear.
 
 ### 1.1 Ranked build list
 
@@ -92,7 +92,7 @@ Today: 32 modes, five bodies from string to bell, one strike-weight formula `sin
 
 Today: 12 skin modes and one air mode at half the pitch; tabla tuning at exactly 1, 2, 3 and so on [repo].
 
-1. **Tabla ratios.** With a realistic paste patch the modes come out at **1.07** : 2 : 3 : 4 : 5, so the lowest one is about a semitone sharp [read, S11]. Set `TUNED[0]` to 1.07 and keep the *played note* at half the second mode.
+1. **Tabla ratios.** With a realistic paste patch the modes come out at **1.07** : 2 : 3 : 4 : 5, so the lowest one is about a semitone sharp [read, S11; 1.07 is that paper's smooth-paste model, its model of stepped rings gives 1.00, so make it a start value, not a law]. Set `TUNED[0]` to 1.07 and keep the *played note* at half the second mode.
 2. **Resting finger.** Na/Ta: index finger strikes the rim while the ring finger rests on the skin [read, S12]. In the model: extra losses for the modes that move under that finger, which removes the fundamental. New stroke zone "Ringing rim".
 3. **Second head.** Two heads joined by the air inside give two resonances from one: in phase, lower; out of phase, higher. The published example is 48 cm across and 50 cm long [snippet, S13]. Parameters: `Second skin` (0 to 100 %) and `Skin offset` (heads are mistuned on purpose [snippet, S13]).
 4. **Sticks.** `Strike with`: Hand, Fingertip, Soft beater, Wooden stick, Thin switch. Stiffness and mass set the contact time.
@@ -144,7 +144,7 @@ pad -> contact (mass, stiffness: finger, hand, rubber stick, soft beater)
 
 Equations [read, S16]: `q1'' + w1² q1 = -2 m1 q1' - a1 q1 q2 - a2 q1 q3 + F`, `q2'' + w2² q2 = -2 m2 q2' - a3 q1²`, `q3'' + w3² q3 = -2 m3 q3' - a4 q1²`.
 
-**Danger:** with quadratic coupling alone the energy has no lower limit, so hard strikes can run away. If all coupling comes from one potential `b q1² q2`, adding `b² q1⁴ / (2 w2²)` for each coupled mode makes the total energy a sum of squares, hence never negative [calc]. That also removes part of the softening. Use it as the safe start, then try an explicit energy-stable scheme as in the published real-time gong [snippet, S20]. A full plate model costs N·M² per sample and reaches about 100 modes in real time for one plate [read, S21], so it is not for eight voices.
+**Danger:** with quadratic coupling alone the energy has no lower limit, so hard strikes can run away. If all coupling comes from one potential `b q1² q2`, adding `b² q1⁴ / (2 w2²)` for each coupled mode makes the total energy a sum of squares, hence never negative [calc]. That also removes part of the softening. Use it as the safe start, then try an explicit energy-stable scheme as in the published real-time gong [snippet, S20]. A full plate model costs N·M² per sample and reaches about 100 modes in real time for one plate [read, S21], so it is not for eight voices. [CORRECTED 28 Dec 2026, added: its authors warn that a strong enough hit can make their explicit scheme unstable.]
 
 **Eight macros:** Touch (finger to stick) · Bloom (coupling) · Place (middle to rim) · Decay · Neighbours · Air · Glide (down, none, up) · Room
 **Groups:** Shell (Pan, Hand shell, Flat gong, Domed gong, Pot gong), third partial (3 or 4), Pair in hertz, Dirt (rattle), Tune, Touch, Output.
@@ -234,7 +234,7 @@ string assigner (6, 4, or 6 double courses; one note per string, new note on the
 
 | Plugin | Add | Targets and start values |
 |---|---|---|
-| **Vowel** | `Overtone` (amount), `Which` (4 to 14), `Deep` (false folds). Press to Overtone, Slide to Which | Second and third formants merge at 1 to 2 kHz. Constriction at the gum ridge, 12.5 to 13.5 cm from the folds, area down to 0.09 cm²; a second one at 6 to 8.5 cm picks the overtone. Chosen overtone 15 to 35 dB above its neighbours. Move between overtones in 40 to 60 ms [read, S28]. Place 20 control points along the tract, since a two-knob tongue misses the peak by over 200 Hz [read, S29]. `Deep`: false folds close on every second cycle, one octave below [snippet, S30]; do not add it to sygyt, which has no such tone [read, S28] |
+| **Vowel** | `Overtone` (amount), `Which` (4 to 14), `Deep` (false folds). Press to Overtone, Slide to Which | Second and third formants merge at 1 to 2 kHz. Constriction at the gum ridge, 12.5 to 13.5 cm from the folds, area down to 0.09 cm²; a second one at 6 to 8.5 cm picks the overtone. Chosen overtone 15 to 35 dB above its neighbours. The jump from normal singing into the whistle takes 40 to 60 ms, moves between overtones are shorter still [CORRECTED 28 Dec 2026: the text gave 40 to 60 ms for the moves; read, S28]. Place 20 control points along the tract, since a two-knob tongue misses the peak by over 200 Hz [read, S29]. `Deep`: false folds close on every second cycle, one octave below [snippet, S30]; do not add it to sygyt, which has no such tone [read, S28] |
 | **Wand** | Tone "Ondes"; Press target `Key`; `Speaker` (Plain, Springs, Gong, Strings) | The instrument mixes two radio tones and detects their envelope [read, S31]. Closed form: `sqrt(1 + a² + 2a cos x)`. Second harmonic -32 dB at a = 0.1, -20 at 0.4, -14 at 1.0 [calc]. Speakers: springs, a gong, or sympathetic strings [snippet, S32]. Run at 48 kHz without simulating radio frequencies; the authors' full circuit used 85 % of a processor core [read, S31] |
 | **Bowl** | Water to 4.5 semitones; bodies `Rods and cone`, `Water pan`; `Spin` | Water lowered two real bowls by 3.9 and 4.5 semitones [read, S33, calc]; ours stops at 2 [repo]. A finger going round gives 4 to 8 beats a second [snippet, S34]. Cristal Baschet: finger speed and force are the two controls, friction drives rods, metal panels radiate [snippet, S35]. Waterphone: bow position on the rod picks the overtone, swirling water bends it [snippet, S36] |
 | **Hearth** | `Fall` (each key dies away while held, 50 ms to 20 s, or never), three slightly different vibratos | Novachord: 12 oscillators, five dividers each, an envelope for all 72 keys, seven envelope shapes, three resonant filters, six vibrato channels near 7 Hz that differ slightly [snippet, S37]. Hearth has only attack and release [repo] |
@@ -244,7 +244,7 @@ string assigner (6, 4, or 6 double courses; one note per string, new note on the
 
 | Legend | Plugin | How |
 |---|---|---|
-| Choir | Vowel | Four real singers differ by about 20 cents on average, 0 to 50 in all, and start and stop about 0.1 s apart. **Both are needed**; different voices matter less [read, S39]. Check Looseness against this |
+| Choir | Vowel | Four real singers differ by about 20 cents on average, 0 to 50 in all, and start and stop about 0.1 s apart. **Both are needed**; different voices matter less [read, S39]. Check Looseness against this. [CORRECTED 28 Dec 2026, limit added: the 20 cents are the *moment-to-moment* difference between two singers, vibrato and glides included. They are not a fixed detuning. The same paper quotes an older test in which listeners preferred a *steady* spread of 0 to 5 cents and accepted at most 5 to 14. The authors also used only 40 ms in their own synthesis, since more spoiled the sound. So: about 5 cents fixed, the rest as slow wandering, and 40 ms as a start] |
 | Violin family | Rosin | Sections, spiccato, tremolo exist. Missing: natural harmonics and pizzicato; use Zither for the pluck |
 | Winds and brass | Reed | 29 presets exist [repo]; add a horn section for the kits. A brass model with overblowing is a project of its own and serves few |
 | Koto, guzheng | Zither | Tunings hirajoshi and kumoijoshi [snippet, S40]; pressure behind the bridge raises the note, as now |
@@ -336,10 +336,10 @@ string assigner (6, 4, or 6 double courses; one note per string, new note on the
 
 | Subject | State |
 |---|---|
-| Hang and handpan shape | The maker reports: Bern, 2 July 2024, design protected; Swiss Federal Court dismissed an appeal, 27 Feb 2025; Colmar, France, 4 Dec 2024, confirmed; a further Bern decision on 16 June 2026 whose content I could not see [snippet, S4]. The other side disputes the scope. This concerns the *object's look*. I saw nothing about sound. Avoid name and shape |
+| Hang and handpan shape | The maker reports: Bern, 2 July 2024, design protected; Swiss Federal Court dismissed an appeal, 27 Feb 2025; Colmar, France, 4 Dec 2024, confirmed; a further Bern decision on 16 June 2026 whose content I could not see [snippet, S4]. [CORRECTED 28 Dec 2026, added: by the maker's summary that decision confirms the protection again, after looking at newer European and German rulings, and could still be appealed until the end of August 2026. A critic's blog says that some shapes were called borderline. The first decision covered Swiss, German and Dutch law [snippet].] The other side disputes the scope. This concerns the *object's look*. I saw nothing about sound. Avoid name and shape |
 | Digital waveguides | US 4,984,276 goes back to 1986 and was granted in 1991 [snippet, S52]; 17 years from grant ended in 2008 [calc]. A review says many early patents have expired [snippet, S52] |
 | Commuted synthesis | US 5,500,486: number from memory, status **not verified**. Not needed; none of the briefs uses it |
-| Waterphone | US 3,896,696 of 1975, listed as expired [snippet, S36]. The word may be a trademark [memory] |
+| Waterphone | US 3,896,696 of 1975, listed as expired [snippet, S36]. The word was a US trademark, no. 965,592, also listed as expired [snippet, added 28 Dec 2026; https://trademark.justia.com/724/06/waterphone-72406941.html]. Newer rights were not ruled out, so describe it and do not use it as a name |
 | Trautonium, ondes Martenot | Patents of the 1930s to 1950s, long over [memory]. Names may be in use by today's makers: do not use them as product names |
 | Code | STK is MIT-style. The licence header of Faust's `physmodels.lib` was **not** confirmed [snippet, S53]. `nlm` and `jaxdiffmodal` are on GitHub; licences not checked, code not opened |
 | Factory sounds | None used, none described |
@@ -418,3 +418,22 @@ S53 https://faustlibraries.grame.fr/libs/physmodels · https://tracker.debian.or
 10. How any of this sounds. Players of each tradition should hear the kits before they are published.
 
 **Hosts to allow** in the session's network settings if someone continues: `ableton.github.io`, `help.ableton.com`, `www.ableton.com`, `dafx.de`, `www.jstage.jst.go.jp`, `acta-acustica.edpsciences.org`, `www.phys.unsw.edu.au`, `core.ac.uk`, `www.deutsches-museum.de`, `physicstoday.aip.org`, `etheses.whiterose.ac.uk`, `hal.archives-ouvertes.fr`, `physics.byu.edu`, `doepfer.de`.
+
+---
+
+## 6. Fact-check notes, 28 December 2026
+
+A second reader tried to refute the claims that builders will rely on. **Opened** means the source itself was read or the number recalculated. **Searched** means only a search digest was seen. Changes in the text above are marked `CORRECTED` or `added`.
+
+| Result | Claim | Source |
+|---|---|---|
+| Holds, opened | Balinese scales and beats of 2 to 4 Hz | arXiv 2409.03713 |
+| Holds, opened | Singing bowls: water lowers the pitch by about 4 semitones; rubbing gives the lowest mode and exact harmonics | arXiv 1106.6348 |
+| Holds, opened | Gong plate: about 100 modes in real time | arXiv 2603.10240. Its warning about strong hits was added |
+| Holds, opened | Marimba scales by Miñana: mean octave about 1147 cents | arXiv 1802.10162 |
+| Limited | Tabla first mode at 1.07: one of two models in the paper | math-ph/0001030 |
+| Corrected | 40 to 60 ms is the jump *into* overtone singing, not the move between overtones | bioRxiv 725267 |
+| Limited | Choir spread of 20 cents is moment to moment, not a fixed detuning | arXiv 2009.09875 |
+| Updated, searched | Hang cases; tuning applies to VST2 as well | maker's site, one law firm, Ableton digest |
+
+**Still open:** whether per-note bend reaches our VST3 in Live. This decides brief 2.1, and only a test in Live can answer it.

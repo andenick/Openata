@@ -2,7 +2,7 @@
 
 Research report 15, written 28 December 2026. Two questions: how should the suite show its sounds and controls, and how do few people and many agents keep 70 to 100 plugins and 45 devices consistent for years.
 
-**Marks.** [read] = I read the source itself. [snippet] = I only saw a search result about it. [memory] = I know it but did not check. [measured] = I counted or saw it in this repository. [proposal] = my own suggestion, no source. Links are in the last section but one, by number.
+**Marks.** [read] = I read the source itself. [snippet] = I only saw a search result about it. [memory] = I know it but did not check. [measured] = I counted or saw it in this repository. [proposal] = my own suggestion, no source. Links are in section 7, by number.
 
 Report 14 (Live integration) and report 16 (installers) were written at the same time. Where they went deeper I follow them and say so.
 
@@ -110,7 +110,7 @@ What this means for a player:
 - **One sound in eight is a camera sound** in the main list. Without a camera they are ordinary sounds with an odd name.
 - **Next and previous** walk through all sounds, not those you filtered.
 - **Poetic names are fine if the use is visible beside them.** The name should not have to carry both. Steinberg gives the same advice: do not repeat "bass" or "pad" in the name when the category says it [snippet 20].
-- **"808" (21 times), "Suitcase keys" (Tide) and "Suitcase ballad" (Tine)** lean on product names. Use "Long boom", "Travelling keys", "Slow ballad". Whether "808" may stay as a hidden search word is the owner's decision.
+- **"808" (21 times), "Suitcase keys" (Tide) and "Suitcase ballad" (Tine)** lean on product names. Use "Long boom", "Travelling keys", "Slow ballad". Whether "808" may stay as a hidden search word is the owner's decision. [Added 28 Dec 2026: TR-808 is a registered US mark for plug-in software, so my advice is no; see 9.4.]
 - **Saving your own preset** keeps only a name, and saving over an old one gives no warning.
 
 ### 2.5 Faults in how sounds are kept
@@ -120,7 +120,7 @@ Read in the code, 28 December 2026:
 | Fact | Why it matters |
 |---|---|
 | The number a host uses for a knob is its position in the list (`ct-plugin/src/main_thread.rs`, lines 196 and 222). A comment says new ones go at the end; no test checks it | CLAP: "Stable parameter identifier, it must never change" [read 5]. Steinberg: same meaning, same ID, else a new ID [snippet 23]. One insertion in the middle silently moves all automation |
-| Choices are stored in automation by position too | A new filter type in the middle changes old songs |
+| Choices are stored in automation by position too | A new filter type in the middle changes old songs. [CORRECTED 28 Dec 2026: in VST3, so in Live, **a new type at the end does too**. The wrapper sends position ÷ (entries - 1): third of four is 0.67, third of five is 0.5] |
 | The saved state has `format`, `plugin`, `params`, `movement`, and no version of plugin or sound (`ct-core/src/def.rs`, line 109) | We could never tell which sets need the old sound |
 | A knob missing from an old set gets today's default | A new knob whose default is not "no effect" changes every old set |
 | Presets store only what differs from the default | Changing one default changes many presets, unnoticed |
@@ -146,9 +146,9 @@ Read in the code, 28 December 2026:
 
 | Source | Finding | Lesson |
 |---|---|---|
-| LoopLens, 16 people, 2026 [read 8] | Experts used about 0.97 filters per search, novices 0.10. Novices lacked the words and simply played many sounds; experts placed their first sound after 39 s, novices after 243 s. Most still judged by ear | Offer both: filters, and very fast trying in a row |
+| LoopLens, 16 people, 2026 [read 8] | Experts used about 0.97 filters per search, novices 0.10 (medians; nine and seven people, all from one company, so a hint and not a law). Novices lacked the words and simply played many sounds; experts placed their first sound after 39 s, novices after 243 s. Most still judged by ear | Offer both: filters, and very fast trying in a row |
 | Same study | Some people bookmarked candidates first and chose later; the authors suggest an "already heard" mark | Favourites, and a small dot on sounds already tried |
-| SocialEQ, 481 people, 324 words [read 9] | Agreement was highest for "tinny"; "warm" came tenth, and the authors class it as agreed within groups but not between them | Do not build the browser on "warm". Use measured qualities first, mood words second |
+| SocialEQ, 481 people, 324 words [read 9; a search on 28 Dec 2026 confirmed 324 words in 731 sessions, not the 481] | Agreement was highest for "tinny"; "warm" came tenth, and the authors class it as agreed within groups but not between them | Do not build the browser on "warm". Use measured qualities first, mood words second |
 | Audealize, 432 non-experts [snippet 10] | Preferred a map of words to classic controls | Words matter to beginners |
 | u-he forum thread, 2017 [snippet 14] | Top level should say what a sound is for, the next level how it sounds; users disliked the same word in two lists and wanted Brass, Strings, Plucks and FX at the top | One use, then character. No word in two lists |
 | Serum 2 [snippet 15] | Play buttons in the list; the standard phrase gets monotonous, so authors can attach their own | One phrase per use, not one for all |
@@ -188,7 +188,7 @@ Read in the code, 28 December 2026:
 | Part | Rule | Check |
 |---|---|---|
 | Knob numbers | Numbers as report 14 proposes: 1000 for the first macro, then steps of 10. `ids.lock` in each plugin folder records number, id, range, curve, unit and choices. Numbers are never reused | A test fails if a locked line changes or disappears |
-| Choices | New ones only at the end of the stored list; the window may show another order | Same test |
+| Choices | [CORRECTED 28 Dec 2026] After 1.0.0 the *number* of entries is locked too. Before release, give every list that may grow a few spare entries, hidden in the window and shown as "reserved", which sound like the default. Later a new type takes a spare place. If no place is left, add a new knob. "New ones at the end" protects saved sets and CLAP, but not VST3 automation in Live | Same test, and it also fails when the number of entries changes |
 | Sound revision | A whole number per plugin. It goes up when a reference render changes beyond the limits below, and never for a fix of clicks, silence, broken numbers or overload | Render test |
 | Old sets | Open with their old revision and show one line: "Made with an earlier sound. Compare / Update". Undo brings it back | One saved set per released revision stays in the tests for good |
 | Limits | At most two revisions inside one plugin. A larger change becomes a new plugin; the old one is hidden from lists but still loads, with "Replaced by ..." | Catalogue field `replaced_by` |
@@ -408,12 +408,12 @@ Report 14 covers the formats: `.vstpreset` files can be written without Live, an
 |---|---|---|
 | Is this sound worth keeping? | One listener at a time, own headphones, equal loudness, keep / maybe / drop and one word why | Five musicians per plugin |
 | Which of several versions is better? | Pairs, blind, order mixed. A Swiss tournament needs about log2(n) + 2 rounds [read 37]: 8 versions take 20 comparisons instead of 28, 16 take 48 instead of 120 | Five to ten people |
-| Does new sound differ from old? | Guess which of two is the old one | For someone who is right 90 % of the time 11 trials are enough (9 correct), at 80 % 18 (13), at 75 % 28 (19), at 70 % 42 (27). My calculation: one-sided, 5 % error, at least 80 % power |
+| Does new sound differ from old? | Guess which of two is the old one | For someone who is right 90 % of the time 11 trials are enough (9 correct), at 80 % 18 (13), at 75 % 28 (19), at 70 % 42 (27). My calculation: one-sided, 5 % error, at least 80 % power. [Recalculated 28 Dec 2026: right, and on the safe side. The smallest numbers that reach the same are 8 (7), 18 (13), 23 (16) and 37 (24)] |
 | Claim about quality in public | ITU method for medium (BS.1534) or small (BS.1116) differences, with hidden reference [snippet 38] | Trained listeners |
 
 - **Equal loudness always**, by measured LUFS within 0.2 LU [proposal]; the claim that louder wins is common, but I found only sellers of tools saying it, no study.
 - **Tests over the internet:** checks during and after the test (hidden original, trap questions, order of anchors) brought results close to the laboratory; a test beforehand did not help. Plan for three to five times as many people as you need [read 39].
-- **Tool:** a small static page of our own. webMUSHRA has its own licence, not MIT, so read it before use [read 40].
+- **Tool:** a small static page of our own. webMUSHRA has its own licence, not MIT, so read it before use [read 40]. It grants no patent licence and says that one may be needed [read, 28 Dec 2026].
 - **Never claim more than was done:** "five people kept these 14 of 24 sounds" is a good sentence for a manual.
 
 ### 4.14 Yardstick, blind switch (value 5, effort 3)
@@ -518,3 +518,189 @@ Seen only as search results:
 - **Whether presets are protected by copyright.** Only forum opinions, which disagree. Writing our own from scratch avoids the question.
 - **Live 13 details:** whether its new preset switching shows VST3 presets from our file, and what it does with sets that miss a plugin.
 - **Exact counts for two plugins.** My script missed Contour's knobs and part of Backline's, so 637 names is slightly low. Report 14 counts 1,444 knobs, my script 1,381.
+
+---
+
+## 9. Names and rights
+
+**This is not legal advice.** It is a working rule written by an AI research agent, not by a lawyer, from search digests and a few opened files. No trademark or patent register could be opened here. Before a public release, or if anybody complains, ask a lawyer. Written 28 December 2026.
+
+### 9.1 The rule in short
+
+**We may talk about a legend and rebuild its technique. We may never look like one, or sign ourselves with its name.**
+
+- A real product name may stand in running text when it is the only clear way to say what we studied or what a player is looking for. Lawyers call this *nominative* or *referential* use.
+- It may never be a name, label, tag, picture or headline of ours.
+
+What the law asks, as far as I could see:
+
+| Where | Condition |
+|---|---|
+| United States | Three tests from *New Kids on the Block v. News America* (1992): the thing cannot easily be named without the mark; we use only as much of the mark as we need; nothing suggests that the owner supports us [[snippet](https://www.thefashionlaw.com/new-kids-on-the-block-v-new-america-publishing-inc/)] |
+| European Union | Referring to the owner's own goods is allowed if it follows "honest practices", Article 14(1)(c) of the EU trade mark regulation. In *Gillette* (C-228/03, 2005) a use that suggests a business link was not honest. In *Audi v GQ* (2024) copying the *logo* went beyond a mere reference [snippet] |
+| United Kingdom | Section 11(2)(c) of the Trade Marks Act 1994 has a similar rule. Whether it is as wide as the EU text was not settled [snippet] |
+
+"Free and open source" does not change this. A free product can still infringe a mark [memory].
+
+### 9.2 Where a real name may stand
+
+| Place | Real names? | Why |
+|---|---|---|
+| Research files in `Inputs/` | Yes | Study and sources |
+| Credits and NOTICE.md | Yes | Needed for licences and for saying whose mark it is |
+| One documentation page, "If you are looking for ..." | Yes, in running text and table cells [proposal, **owner decides**] | People search by legend, and there is no other clear word |
+| The same data for the agent interface | Yes, in a field `reference`, never in `name` or `tags` [proposal] | Agents need the link, players do not see it |
+| Plugin, device, kit, macro, preset and preset-group names | **Never** | This is use as a sign |
+| Tags and hidden search words in the browser | **Never** | They ship with the product and sort it under somebody's mark |
+| Preset descriptions | **No** | They appear beside our name. Describe the technique |
+| Web shop text, headlines, link addresses, video titles, search keywords | **Never** | Reads as advertising with their name |
+| File and folder names that ship | **Never** | Live shows them |
+
+This settles a difference between the reports. Report 09 wants real names on the page; report 13 wanted "electric piano of 1983"; report 08 keeps names out of everything that ships. The rule above keeps one page and bans the rest. If the owner prefers no real names at all, use the plain descriptions of report 13.
+
+### 9.3 How to write it
+
+Model text for the top of that page [proposal]:
+
+> Common Tone is independent. It is not made, approved or supported by any company named on this page. The names belong to their owners. We use them only to say which instrument a technique comes from. We used no code, samples, presets or artwork from these products.
+
+| Write | Do not write |
+|---|---|
+| "If you like the slow chorus of the Juno-60, try *Sway*, sound *Two slow lines*." | "Juno chorus", "Sway 60" |
+| "A bass drum built from one ringing filter, a technique known from the Roland TR-808." | "808 kick", "our 808", "authentic 808" |
+| "Based on published measurements of ..." | "Exact clone of ...", "indistinguishable from ..." |
+| Plain letters, once per entry | Their logo, lettering, colours or slogan |
+
+Do not say "sounds exactly like". It invites a comparison, and nobody has listened yet. The preset name in the first example is invented.
+
+### 9.4 Words that never name anything of ours
+
+Status is from search digests and may be out of date. "Not found" means that I found no register entry, **not** that the word is free.
+
+| Word | Status |
+|---|---|
+| TR-808 | US registration 6,082,363 of 23 June 2020, Roland, **for plug-in software that plays instruments** [[snippet](https://trademark.justia.com/792/62/tr-79262957.html)] |
+| TR-909, TB-303 | Filed the same day for similar goods; outcome not seen [snippet] |
+| Minimoog | US 2,487,737, live, inMusic [[snippet](https://trademarks.justia.com/750/41/minimoog-75041395.html)]. "Moog" is in the same portfolio |
+| Mellotron | Live US registrations, one of them for music software (5,332,462) [[snippet](https://markinton.com/trademark/mellotron-87831048)] |
+| Harmonizer | US 1,147,075, Eventide, renewed 2020 [[snippet](https://trademarks.justia.com/731/06/harmonizer-73106071.html)]. Say "pitch shifter" |
+| Buchla | US 7,282,931 of January 2024, Buchla USA, software and instruments [[snippet](https://trademarkdir.com/trademark/buchla-97141137)] |
+| Oberheim, OB-Xa | Registered in the EU by Music Tribe; a US "Behringer Oberheim" was refused because it falsely suggested a link with Tom Oberheim [[snippet](https://www.synthtopia.com/content/2021/03/05/behringer-oberheim-trademark-registration-refused-because-it-falsely-suggests-a-connection-with-tom-oberheim/)] |
+| Rhodes | An old CBS registration has expired, another from 1999 is listed as live under a different owner. Unclear who holds what [snippet] |
+| Waterphone | US 965,592, expired [snippet]. Still a maker's own word |
+| Hang | See report 12: the *shape* is protected as a work in several countries |
+| Super Saw, HyperSaw, Transwave, Leslie, Clavinet, Space Echo, Juno, Jupiter | Not found; treat as taken |
+| Hammond, Wurlitzer, Taurus, ARP, Prophet, Korg, EMS, Music Easel, Uni-Vibe, Pultec, Dimension D, Echoplex, Fairlight, Synclavier, Linn, Simmons, MPC, SP-1200, DX7, D-50, CS-80, THX | Not checked one by one; treat as taken |
+| Names of artists, bands, songs, producers and studios | Never. This is also a question of personal rights [memory] |
+
+**An old name is not a free name.** Behringer's parent has filed for many names of vanished synthesizers, among them Synthex, Wasp, Kobol, Polivoks and Quadra [[snippet](https://www.production-expert.com/production-expert-1/2019/11/26/behringer-grabbing-synths-names-as-registered-trademarks)].
+
+**No near-misses.** No "Joono", "Eight-O-Eight", "T-Bass 3O3", no model numbers, no "-80" or "-101" endings. A joke on a mark still points at the mark.
+
+Free words describe what is heard or done: *long boom, two slow lines, seven saws, tape keys, drawbars, struck reed, spring, bucket line*. "Theremin", "vocoder", "electric piano", "tape echo" and "supersaw" are used as ordinary words for a kind of thing [judgement]. For the last one "seven saws" is safer.
+
+### 9.5 Pictures and sounds
+
+**Never in a picture, icon, film or screenshot of ours:**
+
+| Do not show | Because |
+|---|---|
+| Sixteen buttons running red, orange, yellow, white; a silver box with a small row of keys | Roland filed for the *look* of the TR-808 and TB-303 in Germany in 2019 [[snippet](https://cdm.link/roland-303-808-trademarks/)] |
+| A steel dome with a ring of dents, seen from above or the side | Courts in Bern and Colmar treated the Hang's shape as protected [snippet, report 12] |
+| Hexagonal drum pads; coloured lever rows; a coloured pin field; four square buttons in a row; twin blue knobs; a twelve-way echo dial or green panel with a red window; organ tabs in the makers' colours | These are signatures of one product each. No register entry found; keep clear anyway [judgement] |
+| Wooden cheeks together with a tilted black panel, or a maker's lettering | Reads as one known synthesizer [judgement] |
+| Photographs of hardware, of Live or of Push from the makers' sites | Somebody's copyright. Ableton's own photographs need permission [snippet] |
+
+Show the *working part* instead: a ring that swings, a folded wave, a row of buckets, a wheel with bumps. That is what the suite does already.
+
+**Never in a sound:** samples, ROM waves, factory presets or tape recordings of any product; a rebuilt famous hit, break or recording; a chord that gathers from many voices into the well-known cinema chord, which is a registered *sound* mark, US 1,872,866 [[snippet](https://trademarks.justia.com/743/09/n-74309951.html)]. Measuring an openly licensed recording is fine if its licence allows it.
+
+### 9.6 Ableton, Push, Max and VST
+
+| Rule | Source |
+|---|---|
+| We may write "for Ableton Live", "for use with ...", "runs on ..." or "compatible with ...". "Works with" is not among the listed examples, so prefer these | [snippet: Ableton's guidelines](https://www.ableton.com/en/legal/branding-trademark-guidelines/) |
+| Ableton's names may not be **part of a product or company name**, may not be shortened, and must be less prominent than ours | same |
+| No Ableton logo, no Live icon, no imitation of their typeface or packaging | same |
+| Add: "Ableton, Live and Push are trademarks of Ableton AG." NOTICE.md has it already | same; [trademark list](https://www.ableton.com/en/legal/trademark-list/) |
+| The VST3 SDK is under MIT since October 2025. Using the VST name or logo is optional; if we use it, Steinberg's usage guide applies | [snippet: Steinberg](https://steinbergmedia.github.io/vst3_dev_portal/pages/VST+3+Licensing/Usage+guidelines.html) |
+| "Max for Live" only as a description of what a device needs | [proposal] |
+
+**For the owner: the project folder is called `open-source-ableton-plugin-suite`.** If this becomes the name of the public repository or a web address, it may break the first two rules, because it puts Ableton's name inside a product name. I did not see what the guidelines say about repository names. Safe: call it `common-tone` and describe it as "Free effects and instruments, compatible with Ableton Live and other hosts".
+
+### 9.7 Our own working names
+
+Search digests only, no register. "No hit" is weak evidence.
+
+| Name | Report | Found | Advice |
+|---|---|---|---|
+| Pegboard | 08 | A [synthesizer plugin by Semitune](https://www.kvraudio.com/product/pegboard-by-semitune) | **Rename** |
+| Spool | 11 | A free, open [sampler plugin](https://itselliott.github.io/spool); also "Bent Spool", a tape effect | **Rename** |
+| Flint | 09 | A [tremolo and reverb pedal by Strymon](https://www.strymon.net/product/flint/) | **Rename** |
+| Loom | in the suite today | [Loom II](https://www.pluginboutique.com/products/3854-Loom-II), a synthesizer | Clash in the same field. **Owner decides before release**, because the name is part of saved sets |
+| Relay | 09 | Relayer, a delay by UVI | Near; choose another if easy |
+| Throw | 13 | ThrowDelide, a delay | Near; choose another if easy |
+| Burnish, Stoke, Pleat, Parlour, Quill, Bellows, Undertow, Crank, Offcut | 08 to 13 | No hit | Go on; look in registers before release |
+| Snapshot, Fret, Dimple, Shared Key | 09 to 14 | Not searched | Search first |
+| The other names in the suite | - | Not searched. ROSTER.md says so too | Search all once before 1.0.0 |
+
+### 9.8 Patents that may still run
+
+A patent usually ends 20 years after filing. Original circuits up to about 1990 are therefore free by age. No patent register was opened, so this is reasoning from dates.
+
+| Subject | Risk | Advice |
+|---|---|---|
+| Tonewheel-like tones made from audio, with vibrato and pickup distortion: US 10199024 B1 | Priority 1 June 2016, so perhaps until June 2037 [snippet; calc] | A person reads the claims before Drawbar's new vibrato is released. Do not build an effect that turns any audio into an organ |
+| Separate lanes per value in a wave sequence | A maker's method of 2020; nothing found, **not proved absent** | Leave out, or look it up first |
+| Makers' own digital modelling from the 2000s and 2010s | Likely to exist [memory] | Use published academic methods and textbook parts only |
+| Automatic slicing, stem separation, neural models of hardware | Active field [memory] | Not proposed; check before anyone starts |
+| Accordion method US 6,946,594 | Not found again | Look it up before Bellows |
+| webMUSHRA | Its licence grants no patent rights [read] | Use our own small listening page |
+
+### 9.9 Code and recordings
+
+- **May be opened, must be credited:** MIT, BSD, Apache, ISC, zlib, CC0. Credit in NOTICE.md as soon as code, a table or a constant is taken over, with the project's name, licence and link.
+- **Do not open:** GPL, LGPL, AGPL, noncommercial, or no licence. Found so far: Surge XT, OB-Xf, Vital, Odin 2, Cardinal, setBfree, Aeolus, munt, WvTable-logue, the JP-8000 emulator. MAME is mixed: read the header of *each file* first.
+- **Recordings:** CC0 may be measured and shipped. CC BY needs credit. Sets marked "noncommercial" or "royalty-free for music only" may not be shipped.
+- **A number is not code.** A resistor value or a measured frequency is a fact. A long table of tuned constants may be more than that, so take it only from permissive sources [judgement].
+
+### 9.10 What breaks these rules today
+
+Counted in the repository on 28 December 2026 [measured]. I changed none of it.
+
+| Word | Where | Suggestion |
+|---|---|---|
+| 808 | Names "808 stays clean" (Ceiling), "808 heard on phones" and "808 bass" (Thud), "808 without buzz" (Shear); group "808 & bass" (Thud, 4 sounds); 8 tags; 5 descriptions; track "808" in one kit of `kits.json` | "Long boom", "Boom heard on phones"; group "Boom & bass"; tag "boom" |
+| Suitcase | "Suitcase keys" (Tide), "Suitcase ballad" (Tine), one kit | "Travelling keys", "Slow ballad" |
+| Clavinet | "Bark clavinet" (Thicket), one tag (Tine), three descriptions | "Bark and pluck", tag "funk keys" |
+| Reese | Three names (Ember, Keel, Sluice), two tags | An artist's project that became a word for a style. "Two saws, slowly beating" is clearer. Owner decides |
+| Supersaw | One tag (Mosaic) | "seven saws" |
+
+Renaming a preset also means changing the kits that point to it, or they lose the sound.
+
+**Make it a test** [proposal]. A word list `Technical/docs/reserved_words.txt`, and a check in the same run as the preset checks. It reads names, groups, tags, descriptions, kits, device files and window text, and fails on a hit. Real names stay possible in `Inputs/`, NOTICE.md and the one documentation page.
+
+### 9.11 Decisions for the owner
+
+1. Public repository name without "ableton"? (I advise yes.)
+2. One page with real names, or none? (I advise one.)
+3. "808" and "Reese" as tags? (I advise no for "808".)
+4. Keep or rename *Loom*?
+5. Who looks up the names, the lanes patent and US 10199024 B1 in the registers before 1.0.0?
+
+---
+
+## 10. Fact-check notes, 28 December 2026
+
+A second reader tried to refute the claims that builders will rely on. **Opened** means the source itself was read or the number recalculated. **Searched** means only a search digest was seen. Changes in the text above are marked `CORRECTED` or `added`.
+
+| Result | Claim | Source |
+|---|---|---|
+| Corrected | "New choices at the end of the list are safe": not for VST3 automation, so not in Live | clap-wrapper 0.18.0, `detail/vst3/parameter.h` |
+| Holds, opened | "Stable parameter identifier, it must never change"; `IRemapParamID` exists and is optional | CLAP `params.h`, VST3 SDK |
+| Holds, recalculated | Listening-test numbers. They are on the safe side | exact binomial sums |
+| Limited | LoopLens: 16 people from one company, 331 loops | arXiv 2603.08571 |
+| Partly confirmed, searched | SocialEQ: 324 words, but in 731 sessions. The 481 people were not found again | search digest |
+| Holds, opened | Four quality levels at Home Assistant; LLVM's rule that a person answers for generated code; Ableton's Max device guidelines; the webMUSHRA licence | official GitHub copies |
+
+**Still open:** this check changed no code and no preset. Section 9.10 lists what in the repository breaks the naming rules.

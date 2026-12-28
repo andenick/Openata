@@ -331,14 +331,14 @@ I am not a lawyer, and I read no patent in full. Everything in 6.1 and 6.2 is `[
 
 ### 6.1 Gestures over repeated slices: US 8,145,496
 
-- **What it seems to protect.** "Time varying processing of repeated digital audio samples in accordance with a user defined effect": a set of effects acts on a repeated piece of sound over a set length, and each parameter follows a curve the user defined. Filed with priority of May 2006, granted March 2012, shown as **active, adjusted expiry 23 October 2030**. A related one, US 8,452,432, is shown as active until June 2028 [S20].
+- **What it seems to protect.** "Time varying processing of repeated digital audio samples in accordance with a user defined effect": a set of effects acts on a repeated piece of sound over a set length, and each parameter follows a curve the user defined. Filed with priority of May 2006, granted March 2012, shown as **active, adjusted expiry 23 October 2030**. A related one, US 8,452,432, is shown as active until June 2028 [S20]. Checked again on 28 December 2026 [snippet]: filed 25 May 2007, granted 27 March 2012, first applicant Sonik Architects, a later record names Brian Transeau; the date of 2030 holds. The second number could not be confirmed. Who owns both today is unknown to us, so "ask iZotope" may be the wrong door.
 - **Handful** has no stored curves and no set length; the finger decides. That is a real difference in design. Still show it to a specialist.
 - **Scatter needs the same look, and it is in the product today.** Its notes say that neighbouring steps join into one gesture and "a rising row of Amounts makes a roll that speeds up" `[ours]`. That is a repeated slice whose rate changes along a user-made course. The built-in movement can also draw one.
 - **If the answer is bad:** let every step keep one constant rate (switch *Join* off for Repeat), and do not let recorded movement reach Amount. Older products with similar functions are named in forums as prior art. That is a claim, not a defence.
 
 ### 6.2 Masking: the iZotope family
 
-- US 10,396,744, 10,763,812, 10,972,065 and 11,469,731 deal with finding where one recording masks another and correcting it. Priority about May 2018, so about 2038 `[estimate]` [S21]. They now belong to whoever holds iZotope's rights after its sale to Boris FX.
+- US 10,396,744, 10,763,812, 10,972,065 and 11,469,731 deal with finding where one recording masks another and correcting it. CORRECTED: this said "about 2038, estimate"; Google shows 24 May 2038 for the last one, and the first was granted on 27 August 2019 `[snippet]` [S21]. They now belong to whoever holds iZotope's rights after its sale to Boris FX.
 - `[ours]` **Berth** was designed never to compare two signals. **Clearing** compares source and tail in four bands, **Orchard** and **Lantern** compare source and echo. The caution is not applied evenly. Whether a reverb and its own source count as two recordings is a question for a specialist.
 - **A way round that costs little:** let only the loudness of the *source* move the gain, band by band, with a fixed depth. It sounds nearly the same for steady tails. It gives up one feature: easing off when the tail is already quiet.
 
@@ -347,7 +347,7 @@ I am not a lawyer, and I read no patent in full. Everything in 6.1 and 6.2 is `[
 | Topic | Position |
 |---|---|
 | Zero-delay convolution (Reflektor, "patent pending" in 2010) | No number found. Ours follows Gardner's published partitioning of 1995 `[ours]` |
-| Drawing on a spectrogram | US 7,978,862 (application published in 2005) is about picking a region and repairing it `[snippet]`. Its age suggests that it has ended or soon will. Not checked. Look before Posy ships |
+| Drawing on a spectrogram | US 7,978,862 (application published in 2005) is about picking a region and repairing it `[snippet]`. CORRECTED (said "not checked"): Google lists it as **expired, end of term 5 December 2023** `[snippet]`. A follow-up application, US 2011/0235823, exists; I did not see what became of it. One look at that is left before Posy ships |
 | Drawn distortion curves | No patent found, one search |
 | Rooms, amp models, bodies | Never ship or copy impulse responses, captures or trained models from a product. Whittle and Cloister compute their own. Loading files is for files people own |
 | Names and looks | No product or company name in names, tags, pictures, code or repository titles. My searches returned GitHub pages that pose as installers of these very products. Our public repository must not look like one of them |
@@ -398,6 +398,7 @@ I am not a lawyer, and I read no patent in full. Everything in 6.1 and 6.2 is `[
 - **S18** Catalyst series: https://soundforgepro.com/izotope-catalyst-series/ , https://magneticmag.com/2024/09/izotope-plasma-review-a-tool-for-detailed-audio-shaping-but-how-noticable-is-it/ , https://soundforgepro.com/izotope-aurora-review/ , https://www.soundonsound.com/reviews/izotope-cascadia , https://www.soundonsound.com/reviews/izotope-velvet , https://www.musicradar.com/music-tech/fx/izotope-fxeq-review , https://musictech.com/reviews/plug-ins/izotope-fxeq-review/
 - **S19** Reverbs: https://www.izotope.com/en/learn/introducing-equinox-reverb , https://www.soundonsound.com/reviews/izotope-neoverb , https://www.musicradar.com/reviews/tech/exponential-audio-nimbus-645372 , https://vi-control.net/community/threads/great-info-on-exponential-audio-reverbs-r2-r4-symphony-phoenixverb-nimbus-stratus-from-the-developer.139608/
 - **S20** Gesture patents: https://patents.google.com/patent/US20090281793 , https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8145496 , https://patents.google.com/patent/US8452432 . Forum on prior art: https://forum.renoise.com/t/bts-questionable-patent/31990
+- Added by the check of 28 December 2026: names and rights for all five reports are in 18, section 9.1.
 - **S21** Masking patents: https://patents.google.com/patent/US11469731B2/en , https://patents.justia.com/patent/10972065 . Spectrogram: https://patents.google.com/patent/US7978862B2/en
 - **S22** Notes into effects, yes: https://forum.ableton.com/viewtopic.php?t=242714 , https://forum.ableton.com/viewtopic.php?t=200667
 - **S23** Notes into effects, no: https://forum.ableton.com/viewtopic.php?f=1&t=158883&view=next

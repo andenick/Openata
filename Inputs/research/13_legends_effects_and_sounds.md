@@ -39,7 +39,7 @@ Value is what a working musician would gain, effort is for this code base, both 
 | 12 | **Triggers in Sluice** | extend | Sherman type filter box | 5 | 5 | Do it together with the "howling pair" of 08, 5.3 |
 | - | Anything for the machines in conclusion 6 | skip | - | - | - | Covered |
 
-**Order inside the code.** Rows 1 to 3 change no plugin's sound. Do every new parameter before the first public release: a choice list stores its position for the host, so adding an entry later shifts old automation [R8]. None of my briefs adds an entry to an existing list; they add new parameters only.
+**Order inside the code.** Rows 1 to 3 change no plugin's sound. Do every new parameter before the first public release: a choice list stores its position for the host, so adding an entry later shifts old automation [R8], in VST3 even at the end of the list [CORRECTED 28 Dec 2026]. None of my briefs adds an entry to an existing list; they add new parameters only.
 
 ---
 
@@ -69,7 +69,7 @@ Value is what a working musician would gain, effort is for this code base, both 
 | **Pultec EQP-1A** | Boost and cut the same low note: fuller and tighter | 20, 30, 60, 100 Hz; boost to 13.5 dB, cut to 17.5 dB. The two curves are not mirror images, so together they lift the bass and dip just above it [S42] | Contour draws that sum with two bands (3.2) | preset |
 | **Neve 1073** | Drums and voices step forward with coarse settings | Low shelf 35, 60, 110, 220 Hz, ±16 dB; middle 360 Hz to 7.2 kHz, ±18 dB, fixed width; high shelf 12 kHz; high-pass 18 dB per octave. Second and third harmonic about equal [S43] | Contour (cuts are 12 or 24 dB) into Ember Iron | preset |
 | **Culture Vulture** | From warmth to ruin on one knob | Bias of the second valve set by hand, a switch for even or odd harmonics; starved is thin, over-fed is fat [S44] | Ember Tube with Bias | preset |
-| **Tape machines** | Round peaks, firm lows, small instability | Hysteresis, then a moving delay, then noise. At 7.5 inches per second the delay moves by only 0.25 to 1 ms, with energy from 1 to 50 Hz, partly regular, partly random. Much of the distortion comes from the amplifiers, not the tape [P8] | Reel. Its default rates (0.7 and 9 Hz) lie inside that range | preset |
+| **Tape machines** | Round peaks, firm lows, small instability | Hysteresis, then a moving delay, then noise. At 7.5 inches per second the delay moves by only 0.25 to 1 ms, partly regular, partly random. Much of the distortion comes from the amplifiers, not the tape [P8]. [CORRECTED 28 Dec 2026, limits added: these figures are read off graphs of *one* home machine, an Akai 4000D. "1 to 50 Hz" is the width of the graph, set by 100 measurements a second, not a finding about where the wobble ends] | Reel. Its flutter rate (9 Hz) lies inside the measured range; its wow rate (0.7 Hz) lies just below it, so the paper neither supports nor contradicts it [CORRECTED 28 Dec 2026: was "both lie inside"] | preset |
 | **Talk box** | A synth that sings with a real mouth | A driver pushes the sound through a tube into the mouth; a microphone picks it up. From 1939 with throat microphones, in its present form since about 1964 and 1971 to 1973 [S21] | Graft with 40 bands is close; it lacks the few strong, narrow mouth resonances | Mouth in Graft |
 | **Sherman Filterbank** | Any loop becomes an animal | Two filters from series to parallel in one turn, modulated at audio rate by the input or another signal, ring modulation, envelopes that trigger from the input, eleven fixed harmonic ratios between the filters, pitch tracking [S45] | Sluice: two filters, drive, sidechain follower, LFO to 20 Hz. **Missing:** audio rate, triggered envelope, ratios, tracking | Triggers in Sluice |
 | **Dub desks** | The mixer as an instrument | King Tubby's "big knob": a passive high-pass, 18 dB per octave, ten or eleven steps from 70 Hz to 7.5 kHz. Mutes, throws into tape echo and spring. Lee Perry: echo unit, spring, phaser, and tape bounced over and over; the echo unit also served as a plain preamp [S11] | Echo and spring as presets and as the kit "Echo yard". No throw, no stepped high-pass, no motor | Throw |
@@ -403,12 +403,12 @@ One parameter to add to the list in 08, 5.1, not a plugin. `gather`, 0 to 100 %:
 
 | Topic | Position |
 |---|---|
-| Names | Space Echo, Echoplex, Echorec, Dimension D, Harmonizer, Uni-Vibe, Mu-Tron, Pultec, Leslie and the rest appear here for study only. Several are live trademarks [memory]. None may appear in a plugin, preset, tag, picture or file that we ship. An index of "known as" entries should say "electric piano of 1983", not the model |
+| Names | Space Echo, Echoplex, Echorec, Dimension D, Harmonizer, Uni-Vibe, Mu-Tron, Pultec, Leslie and the rest appear here for study only. Several are live trademarks [memory]. None may appear in a plugin, preset, tag, picture or file that we ship. An index of "known as" entries should say "electric piano of 1983", not the model. [CORRECTED 28 Dec 2026, settled with report 09: one page in the documentation may use the real names as plain description, nothing else may. See report 15, section 9.] |
 | Pictures | Do not echo panel layouts: twelve-way dial, four square buttons, twin blue knobs, green window |
 | Patents on the hardware | Nearly all designs here appeared between 1939 and 1990; the valve distortion unit and the Sherman filter box came in the 1990s [memory]. A patent lasts about 20 years from filing, so all have ended [inference from age, no register opened]. Report 09 found none for the seven-saw oscillator and puts any possible end near 2018 |
 | Newer methods | Dark velvet noise for gated reverb (2024 paper, P2): I did not check for a patent. We do not need it, Places already does the job. Neural models of compressors and tape are not proposed |
 | Pitch correction, masking | See 02, section 2.3. Nothing here touches them |
-| Gathering chord | Registered as a *sound* mark, D chord over three octaves from voices that start between 200 and 400 Hz [S20]. Use a minor or stacked-fifth chord, other registers, about 5 s, and a plain name |
+| Gathering chord | Registered as a *sound* mark, D chord over three octaves from voices that start between 200 and 400 Hz [S20]. US registration 1,872,866 of 10 January 1995, for thirty voices that start narrow and spread over three octaves [snippet, added 28 Dec 2026; https://trademarks.justia.com/743/09/n-74309951.html]. Use a minor or stacked-fifth chord, other registers, about 5 s, and a plain name |
 | Orchestra hit, breaks, tape choirs, workstation pianos | All famous examples are recordings somebody owns. We render our own from models and never compare by ear against a ripped sample inside the repository |
 | Code | JP-8000 emulator sources that appeared in 2026 are GPL and were **not** opened. No third-party code was read for this report |
 
@@ -491,3 +491,23 @@ One parameter to add to the list in 08, 5.1, not a plugin. `gather`, 0 to 100 %:
 - **Dark spots in our own plugins:** whether Squeeze's Auto release has a slow second stage; how close Reel comes to a real machine; how any of these recipes sound. The suite's notes say that its echo was judged by measurement only and never heard [R, orchard/NOTES.md].
 - **Preset counts and search results** come from the files as they were on 28 December 2026 (1,689 presets in `presets.json` files, 587 in code). Other people are editing them. The match of preset to sound rests on reading its description, not on hearing it.
 - **Not covered:** guitar amplifiers and fuzz boxes, wah pedals, ring modulators, exciters, stereo wideners after 1990, mastering limiters, and sample libraries.
+
+---
+
+## 9. Fact-check notes, 28 December 2026
+
+A second reader tried to refute the claims that builders will rely on. **Opened** means the source itself was read or the number recalculated. **Searched** means only a search digest was seen. Changes in the text above are marked `CORRECTED` or `added`.
+
+| Result | Claim | Source |
+|---|---|---|
+| Holds, opened | Phaser rates that fall and deepen when colour is on | arXiv 2306.01332 |
+| Holds, opened | Two-stage release of the light-cell leveller: 60 ms, then 0.5 to 5 s | arXiv 2408.12549 |
+| Holds, opened | Velvet noise: smooth from 1,500 to 2,000 pulses a second; gating by cutting off | arXiv 2403.20090 |
+| Holds, recalculated | Four corner frequencies of the lamp phaser; 130 % feedback is 2.28 dB per pass | from the values printed here |
+| Holds, opened | `Touch::bend` is shared; exactly eight note plugins have a `tune` control | this repository |
+| Corrected | Tape wobble: one home machine, read off graphs. Reel's 0.7 Hz lies *below* the measured range | arXiv 2305.16862 |
+| Added, searched | The gathering chord is US registration 1,872,866 | Justia digest |
+
+*Throw* has a near neighbour: a delay plugin called ThrowDelide. See report 15, section 9.7.
+
+**Still open:** no hardware manual was opened, so every compressor and Echorec figure marked [snippet] is still a snippet.

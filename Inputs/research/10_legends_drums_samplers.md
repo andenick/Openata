@@ -77,7 +77,7 @@ Leave out: a new pocket machine, a stand-alone "808 plugin", a jitter model, a n
 ### 1.5 Rights
 
 - **Patents.** These machines date from 1978 to 1989. Patents last at most about 20 years from filing [memory], so any on the original circuits have ended. I could not open a patent database, so this rests on dates and not on a search. Two areas might still have live patents and we avoid both: Roland's own modelling method from the 2010s [memory], and recent automatic slicing or stem-separation methods. Our designs use textbook parts: two-pole resonators, square oscillators, companding, sample-and-hold, onset detection by energy change.
-- **Trade marks and look.** Roland has filed for the *look* of the 808 and 303, including the row of coloured buttons, in Germany and the United States. One outlet reports the German ones as registered; the state of the US filings in 2026 is unknown [snippet, musicradar.com, 5mag.net, synthanatomy.com]. **Our pictures must not show sixteen buttons running red, orange, yellow, white, nor hexagonal pads in the Simmons style.**
+- **Trade marks and look.** Roland has filed for the *look* of the 808 and 303, including the row of coloured buttons, in Germany and the United States. One outlet reports the German ones as registered; the state of the US filings for the look in 2026 is unknown [snippet, musicradar.com, 5mag.net, synthanatomy.com]. [CORRECTED 28 Dec 2026, added: the *name* TR-808 is a registered US mark for plug-in software that plays virtual instruments, no. 6,082,363, registered 23 June 2020; TR-909 and TB-303 were filed on the same day for similar goods [snippet, https://trademark.justia.com/792/62/tr-79262957.html]. That is exactly our field, so the name stays out of plugins, presets and tags.] **Our pictures must not show sixteen buttons running red, orange, yellow, white, nor hexagonal pads in the Simmons style.**
 - **Code.** Read for facts: gf180-monosynth (Apache-2.0), single MAME files headed BSD-3-Clause. If numbers from them reach our code, credit both in the notices. The Replicant909 project (MIT) was read only for its README and contradicts the service notes in places, so it is not a reference. One AGPL project appeared in searches and was not opened.
 - **The MPC60 filter numbers in 2.4** come from a MAME file that says it follows the machine code of a later machine. I use only the resulting frequency response, which is a measurable fact, and the engineer should design a filter to that response and not copy the integers.
 
@@ -94,8 +94,8 @@ Main source: *tr808-reference.md* in gf180-monosynth [read, S1]. It works from t
 | Voice | Source of tone | Numbers |
 |---|---|---|
 | Kick | One bridged-T resonator that keeps ringing between hits | Rest 49.4 Hz. Decay knob is feedback: Q 2.3 to 84, time constant 15 to 544 ms. Pitch does not move with decay. First 4 to 6 ms near 130 Hz. Then a small sigh down over some hundred ms, larger for harder hits. Tone is one low-pass pole, 305 Hz to 7.2 kHz, over body and click |
-| Snare | Two resonators, the high one driven by the low one, plus noise | 238 and 476 Hz (1981 parts) or about 173 and 336 Hz (later parts). Time constants 30 and 9.4 ms. Noise band-pass 2.75 kHz, Q 0.7, time constant about 30 ms. Snappy changes noise level only |
-| Toms, congas | One resonator, toms with low noise | Toms 90, 135, 185 Hz, Q about 25, time constants 92, 58, 44 ms. Congas 185, 280, 400 Hz, Q 38 to 56. Pitch starts 6 to 24 % high (at most 34 %). Toms add pink noise below 400 Hz, time constant 85 ms |
+| Snare | Two resonators, the high one driven by the low one, plus noise | 238 and 476 Hz (1981 parts) with time constants of about 22 and 6.8 ms, or about 173 and 336 Hz (later parts) with 30 and 9.4 ms. [CORRECTED 28 Dec 2026: the text gave 30 and 9.4 ms for both.] Noise band-pass 2.75 kHz, Q 0.7, time constant about 30 ms. Snappy changes noise level only |
+| Toms, congas | One resonator, toms with low noise | Toms 90, 135, 185 Hz, Q about 25, time constants 92, 58, 44 ms. Congas 185, 280, 400 Hz, Q 38 to 56. Tom pitch starts 6 to 24 % high (at most 34 %), more with accent and depending on tuning. [CORRECTED 28 Dec 2026: measured on the toms only. The source says that a conga without accent does not sweep at all, because a threshold is not reached.] Toms add pink noise below 400 Hz, time constant 85 ms |
 | Rim | Two resonators into a one-sided VCA | 455 and about 1700 Hz, Q 6.7 and 13.5, gate 22 ms |
 | Claves | One resonator | 2500 Hz, Q at least 100, gated 22 to 25 ms |
 | Clap | White noise, band-pass, two paths | Band-pass 1.07 kHz, Q 1.6. Path one: three bursts 10 to 12 ms apart inside 30 ms. Path two: separate tail, time constant about 47 ms |
@@ -110,7 +110,7 @@ Main source: *tr808-reference.md* in gf180-monosynth [read, S1]. It works from t
 
 **Tells of a poor copy**, from the same source: noise in the hats; every hit identical; accent as plain volume; a kick without its two pitch effects; square tunings copied from Plaits (only 540 and 800 match); a clap with one burst; a linear VCA.
 
-**As a bass note.** A 2025 study confirms the resting pitch near 49.5 Hz and finds that tuning far from it costs loudness: five semitones down loses about 11.8 dB as heard [read, S3]. A Thud preset an octave lower needs help from drive.
+**As a bass note.** A 2025 study confirms the resting pitch near 49.5 Hz and finds that tuning far from it costs loudness: five semitones down loses about 11.8 dB as heard [read, S3]. [CORRECTED 28 Dec 2026, condition added: 11.8 dB is for the bare fundamental on near-field speakers, 6.3 dB from the speaker and 5.5 dB from the ear. A driven kick with overtones loses only 4.5 dB in the same study.] A Thud preset an octave lower needs help from drive.
 
 ### 2.2 TR-606, CR-78, Simmons SDS-V
 
@@ -149,7 +149,7 @@ Main source: *tr808-reference.md* in gf180-monosynth [read, S1]. It works from t
 | SP-1200 | 12 bit linear | 26.04 kHz. Pitch by skipping or repeating samples | Outputs 1 and 2: SSM2044 that moves with the sound. 3 to 6: fixed. 7 and 8: none. The reissue sets 3 and 4 lower than 5 and 6 | [snippet, S9] |
 | SP-12 | 12 bit linear | 27.5 kHz in the study by Yeh, Nolting and Smith; 26.04 on other pages | One group of outputs is the bare staircase | [snippet, S10] |
 | MPC60 | 12 bit "non-linear" | 40.0 kHz fixed. The emulator steps through samples without interpolation | A gentle roll-off belonging to the store, see below. Ten outputs | [read, S11] |
-| S900, S950 | 12 bit linear | 7.5 to 40 kHz, S950 to 48 [snippet]. **Pitch by changing the voice's own clock** | One steep switched-capacitor low-pass per voice with its own clock. Sixth order, 36 dB per octave in most sources; one says two poles | [read, S12, for clocks and chip; order snippet] |
+| S900, S950 | 12 bit linear | 7.5 to 40 kHz, S950 to 48 [snippet]. **Pitch by changing the voice's own clock** | One steep switched-capacitor low-pass per voice with its own clock. [CORRECTED 28 Dec 2026, settled for the S900: the source lists nine MF6-50 chips. That chip is a sixth-order Butterworth low-pass, 36 dB per octave, with its corner at clock ÷ 50 [snippet, datasheet]. "Two poles" is wrong for this machine. The S950 is still unproved.] | [read, S12, for clocks and chip; chip data snippet] |
 
 **Companded 8 bit against linear 12 bit.** I calculated the signal-to-noise ratio of a sine from the DAC table in MAME's dac76 file:
 
@@ -262,7 +262,7 @@ One new choice, **Machine**: Drawn (today's sound and the default, so old sets d
 |---|---|
 | Kick | Pulse of 1 ms, height 4 to 14 V from velocity → resonator at 49.4 Hz. While its drive is above a threshold (4 to 6 ms) the frequency factor is 2.6 and Q is about 6. After that a sigh of a few percent, scaled by level → one-pole Tone → output |
 | Snare | Pulse → low resonator → high resonator, plus noise through the band-pass at 2.75 kHz. Wires sets noise level only |
-| Toms | Resonator with pitch `f0 (1 + e · exp(-t / 20 ms))`, `e` from 0.06 soft to 0.34 hard; low noise added. The source writes the exponent as 3t / 60 ms |
+| Toms | Resonator with pitch `f0 (1 + e · exp(-t / 20 ms))`, `e` from 0.06 soft to 0.34 hard; for congas `e` = 0 without accent [CORRECTED 28 Dec 2026]; low noise added on toms. The source writes the exponent as 3t / 60 ms |
 | Rim | Two resonators → one-sided VCA |
 | Clap | Noise → band-pass 1.07 kHz → three bursts, plus a separate tail |
 | Hats, cymbal | Metal bank → band-passes → one-sided VCAs → high-passes, as in 2.1 |
@@ -441,10 +441,10 @@ Eight to twelve presets each, under plain names:
 3. Whether the SDS-V oscillator is a triangle or a sawtooth. Below its 339 Hz low-pass the difference is small.
 4. Cut-off frequencies of the SP-1200's fixed outputs. An MIT tool uses 7.5 and 10 kHz [read]; I found no measurement.
 5. What "non-linear" means in the MPC60. My de-emphasis reading in 2.4 is an inference.
-6. The S950's filter order, and whether any of these samplers interpolated in the chip itself. The emulator does not interpolate; it is not proof.
+6. The S950's filter order (the S900's is settled, see 2.4), and whether any of these samplers interpolated in the chip itself. The emulator does not interpolate; it is not proof.
 7. Whether the Drumulator stored 8 or 12 bits.
 8. Patent status, by search. No patent text was opened.
-9. Roland's US design marks in 2026.
+9. Roland's US design marks in 2026, and whether the US registrations for TR-909 and TB-303 went through.
 10. Which editions of Live 13 get Drum Synth.
 
 **Needs a machine with Live and a Push**
@@ -455,3 +455,24 @@ Eight to twelve presets each, under plain names:
 - Do our extra outputs keep their names in "Audio From" for VST3 and AU?
 
 **Not done.** No listening tests, no recordings of real machines, and no code. The targets in section 3 come from published numbers, not from my own measurements.
+
+---
+
+## 6. Fact-check notes, 28 December 2026
+
+A second reader tried to refute the claims that builders will rely on. **Opened** means the source itself was read or the number recalculated. **Searched** means only a search digest was seen. Changes in the text above are marked `CORRECTED` or `added`.
+
+| Result | Claim | Source |
+|---|---|---|
+| Holds, opened | 808 kick, claves, hats, metal bank, one-sided VCA | tr808-reference.md in gf180-monosynth (Apache-2.0) |
+| Corrected | Snare ring times: 22 and 6.8 ms for the 1981 parts, 30 and 9.4 ms for the later ones | same file |
+| Corrected | The pitch drop was measured on toms. A conga without accent has none | same file |
+| Limited | "11.8 dB quieter five semitones down" is for a bare fundamental; 4.5 dB with drive | arXiv 2502.07524 |
+| Holds, opened | LinnDrum, DMX, TR-707, RZ-1, MPC60 store and clocks; DAC table | single MAME files (BSD-3) |
+| Settled for the S900 | Filter is sixth order: nine MF6-50 chips | MAME s900.cpp opened; chip datasheet searched |
+| Holds, opened | Swing findings | arXiv 1904.03442 and 2411.06892 |
+| Added, searched | TR-808 is a registered US mark for plug-in software | Justia digest |
+
+**A trap in the 808 source.** It corrects itself in several places after new measurements in September 2026. An older copy gives a tom drop of 1.7 times, which none of 99 recordings of a real machine shows. Use the amended numbers.
+
+**Still open:** the S950 filter, everything about the 909 beyond the store, and all design registers.

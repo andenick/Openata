@@ -17,7 +17,7 @@ Written December 2026. Field: DX7 and FM, D-50, M1, PPG Wave, Prophet VS, Wavest
 4. **The old character comes from four small rules, not from circuits.** Coarse numbers (8, 9 or 12 bits), held samples, hard steps between stored waves, and pitch by changing the reading speed. They can live in one shared module, `ct_dsp::grain`, and mean the same thing in five plugins. For periodic waves they cost nothing at run time (section 2.4).
 5. **Single-cycle waves read at variable speed alias gently.** All leftovers of a held, pitch-locked cycle fall on harmonics of the note. We can have that brilliance with no foreign tones, so the suite's -80 dB rule stays intact. For longer recordings the leftovers are not harmonic, but they move with the pitch, which is why they sound like part of the instrument.
 6. **No patent I found is likely to be in force for these methods, but I could not open a patent register.** One item needs a check before use: independent lanes with separate loop points as in the 2020 wave-sequencing products. The brief for Relay avoids it.
-7. **Do the extensions before the first public release.** Adding an entry to a choice parameter shifts existing Live automation of that parameter, because the host stores it as position divided by number of choices minus one [read in `Technical/crates/ct-core/src/param.rs`]. Report 08 also proposes additions to Vesper: do both sets together, and count to 64 first.
+7. **Do the extensions before the first public release.** Adding an entry to a choice parameter shifts existing Live automation of that parameter, because the host stores it as position divided by number of choices minus one [read in `Technical/crates/ct-core/src/param.rs`]. [CORRECTED 28 Dec 2026: this holds for VST3, so for Live, **even when the entry is added at the end**. CLAP hosts get the whole number. See the notes at the end of this file.] Report 08 also proposes additions to Vesper: do both sets together, and count to 64 first.
 
 ### 1.1 Ranking
 
@@ -123,7 +123,7 @@ Consequences I checked [own check]:
 
 | Chip | Facts | Mark |
 |---|---|---|
-| SID | 3 voices. 24-bit counter, 12-bit waves and pulse width. Triangle, saw, pulse, 23-bit noise. Two waves at once give roughly a bitwise AND. Ring: the triangle flips with the neighbour's top bit. Sync from the neighbour. Fall in six straight pieces (rate divided by 1, 2, 4, 8, 16, 30). Filter: 11-bit cutoff to about 12 kHz, Q 0.7 to about 2.6, low, band and high can be added | [read] C1 |
+| SID | 3 voices. 24-bit counter, 12-bit waves and pulse width. Triangle, saw, pulse, 23-bit noise. Two waves at once give roughly a bitwise AND. Ring: the triangle flips with the neighbour's top bit. Sync from the neighbour. Fall in six straight pieces (rate divided by 1, 2, 4, 8, 16, 30). Filter: 11-bit cutoff to about 11.3 kHz [CORRECTED 28 Dec 2026: was "about 12 kHz"; the table in the source ends there], Q 0.7 to about 2.6, low, band and high can be added | [read] C1 |
 | SID versions | 6581: cutoff bent and different from chip to chip, distorts with level. 8580: close to straight and clean. Both waves-at-once and the filter differ | [snippet] S26, S27 |
 | AY-3-8910 | 3 squares, 1 noise, 16 levels on a log curve, one envelope with 16 shapes that can repeat at audio rate and act as a saw or triangle bass | [read] C2 |
 | NES | pulse of 8 steps, triangle of 32 steps at 4 bits, noise of 15 bits with a short loop of 93 or 31, 1-bit delta samples, and a mixer that is not linear: `95.88 / (8128/(p1+p2) + 100)` for the pulses | [snippet] S28 |
@@ -328,7 +328,7 @@ The high-pass gains only 2 to 6 dB on foreign tones below the note. Its larger e
 | Vector and wave rows, 1986 and 1990 | none found; one article argues they cannot be patented [snippet] S46 | free by age |
 | Separate lanes per value, 2020 | searched, not found, **not proved absent** | leave out until checked |
 | Formant FM, 1998 | not searched beyond one query | not built |
-| Names | "Super Saw", "HyperSaw", "Transwave", "Wave Sequencing", product names | use only as description in the docs, never as a name |
+| Names | "Super Saw", "HyperSaw", "Transwave", "Wave Sequencing", product names. A search on 28 December 2026 showed makers using these words but no register entry, so their status is open [snippet] | use only as description in the docs, never as a name. Rules in report 15, section 9 |
 | Sound content | factory presets, ROM recordings, wave ROMs, chip instrument tables (for example the 15 preset instruments of the YM2413), panel art | not copied, not needed |
 
 US patents run 20 years from filing [memory]. A person should look up the lanes and the names in a register before any release text claims freedom.
@@ -429,3 +429,23 @@ US patents run 20 years from filing [memory]. A person should look up the lanes 
 - SID 6581: a permissive, measured model of the distorting filter. The best-known ones are GPL. Our "Dirt" has to be our own curve.
 - Whether Korg holds a patent on independent lanes, and whether any of the names in section 7 are registered marks.
 - How any of this sounds. All judgements of value are mine, from the evidence in 2.8.
+
+---
+
+## 11. Fact-check notes, 28 December 2026
+
+A second reader tried to refute the claims that builders will rely on. **Opened** means the source itself was read or the number recalculated. **Searched** means only a search digest was seen. Changes in the text above are marked `CORRECTED` or `added`.
+
+| Result | Claim | Source |
+|---|---|---|
+| Holds, opened | Seven-saw spread and mix curves | ubersaw (MIT) |
+| Holds, opened | YM2612 step at zero | ymfm (BSD-3) |
+| Holds, opened | CZ rate of 40 kHz; Fairlight, D-50 and JD-800 clocks; Amiga playback | single MAME files (BSD-3), pt2-clone (BSD-3) |
+| Holds, opened | DX7 rate of 49,096 Hz and its envelope steps | music-synthesizer-for-android (Apache-2.0) |
+| Holds, opened | SID resonance values | floooh/chips (zlib) |
+| Corrected | SID cutoff ends near 11.3 kHz, not 12 kHz | same table |
+| Corrected | A new entry at the end of a choice list also moves automation in VST3 | clap-wrapper 0.18.0 |
+
+**What to do about choice lists.** Settle every list before the first release. If a list may grow, give it spare entries now, or add a separate knob later. Report 15, section 4.1, has the rule.
+
+**Still open:** whether Korg holds a patent on independent lanes. Another search found product pages only. Leave the lanes out of *Relay* until a person has looked in a register, or accept the risk knowingly. *Flint* and *Relay* also have name problems: see report 15, section 9.7.

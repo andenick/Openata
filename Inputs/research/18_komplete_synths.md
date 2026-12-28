@@ -17,6 +17,8 @@ Products are named so that we know what we are talking about. None of these name
 
 **Access.** The session's network refused `www.native-instruments.com` and `synthanatomy.com`, and I stopped there. Everything about the products comes from search extracts, including the official contents list. Nothing here was installed, heard or measured on the real products.
 
+**Checked on 28 December 2026** by a second reader: licences and papers at the source, patents and catalogue facts as search extracts only. Changes carry `CORRECTED:`; section 9.2 lists them.
+
 ---
 
 ## 1. Conclusions
@@ -282,7 +284,7 @@ OUT:    one stereo pair; kick and bass apart when the framework has separate out
 ```
 
 - **Kick over a held bass.** The sub must not jump. Absorb the phase error in the pitch fall: a fall from 280 to 50 Hz with an 18 ms time constant runs through 4.1 extra cycles, so a change of at most 12 % in the starting height corrects half a cycle [calc]. The knock then stays the same from hit to hit.
-- **Levelling by ear.** An 808-type kick moved a fourth down, from 49.5 to 37 Hz, loses 11.8 dB as a bare tone but 4.5 dB with its overtones [read, S2]. So do not only raise the level: below 55 Hz lift partials 2 to 4 (*Speak*), and add at most 3 dB of level.
+- **Levelling by ear.** An 808-type kick moved a fourth down, from 49.5 to 37 Hz, loses 11.8 dB as a bare tone but 4.5 dB with its overtones [read, S2]. CORRECTED (omission): both are calculations, not listening results. They add the median response of 36 near-field speakers (6.3 dB) to the ear's curve at 60 phon (5.5 dB); the second uses the five partials of one overdriven sample. On large speakers or headphones the loss is smaller, so test on both. So do not only raise the level: below 55 Hz lift partials 2 to 4 (*Speak*), and add at most 3 dB of level.
 - Reuse the kick of Thud and the filter of Nettle.
 
 **Targets**
@@ -326,7 +328,7 @@ SOURCE A, B: amplitude and phase per partial n = 1..N, N = min(256, 16 kHz / f0)
  -> sine bank
 ```
 
-- **Sync without alias.** The formula from Roth and others (2026) [read, S3]. I checked it against a direct analysis: error -147 to -159 dB for 128 source partials at ratios 1.3 to 4.8 [calc, 8.2]. Because sinc(n - kP) = +-sin(pi k P) / (pi (n - kP)), one sine per k is enough. 128 by 128 is 16,000 multiply-adds; update when the ratio changes, at most 375 times a second per voice, in turns. The authors warn that ratios below 1 are poor, so allow 1 to 8.
+- **Sync without alias.** The formula from Roth and others (2026) [read, S3]. I checked it against a direct analysis: error -147 to -159 dB for 128 source partials at ratios 1.3 to 4.8 [calc, 8.2]. Because sinc(n - kP) = +-sin(pi k P) / (pi (n - kP)), one sine per k is enough. 128 by 128 is 16,000 multiply-adds; update when the ratio changes, at most 375 times a second per voice, in turns. The authors warn that ratios below 1 are poor, so allow 1 to 8. CORRECTED (omission): they also warn that a fast-moving ratio can produce artefacts at each recalculation, and name 172 to 370 updates a second as a rate where that may be heard [read, S3]. Our 375 is no better. So never switch amplitudes: glide each partial from the old value to the new one, and test with a sweep. Their example code is on GitHub; I saw no licence and did not open it.
 - **Low notes make stairs.** Partials 2 and 3 are 702 cents apart, 8 and 9 204 cents, 32 and 33 53 cents [calc]. A wall swept through a low note is heard as single overtones stepping. That is a feature; offer *Smooth* as well, which widens the slope to at least one partial.
 - **Voices.** Partials uses 7.6 % for up to 960 partials [repo]. Scaled, 1,400 live partials cost about 11 % [calc], more if that test did not use all 960. Measure this first. Share a budget of 1,400: a 55 Hz note takes 256, a 440 Hz note 36. When it runs out, drop the quietest *tail* partials first.
 - **Crest:** starting phases from aligned (sharp, high peaks) to spread (softer, lower peaks). It gains headroom without a limiter.
@@ -401,7 +403,7 @@ B = sin( pB + Ia'*A1       + 1.5*K*F1 )              B may be a pulse, with sync
 
 **Picture.** Two strands twisted into a tendon between two points. Twist follows the modulation, tightness follows Strain. Frayed fibres show 1 minus the likeness the Leash really measures. When the drawing frays, the pitch frays.
 
-**About 44 parameters. Rights:** the feedback-FM patent of 1979 that the paper cites (US 4,249,447) has expired by age [read for the number, S1; calc for the date]. The hardware successor's code is GPL [memory]: **not opened, do not open it**.
+**About 44 parameters. Rights:** the feedback-FM patent that the paper cites (US 4,249,447; Nippon Gakki, first filed in June 1978, granted 10 February 1981 [snippet, N1]) has expired by age [read for the number, S1; calc]. CORRECTED: said "of 1979". The hardware successor's code is GPL [memory]: **not opened, do not open it**.
 
 ### 7.4 Passage: every note is a journey
 
@@ -511,8 +513,51 @@ An earlier version that simply faded the kick out while the bass faded in left a
 - **Content.** No wavetables, samples, presets, patterns or cartridge sounds from any product. Our tables stay computed.
 - **Software.** Protected products are not opened, decompiled or probed. A third-party project that reads FM8's compiled code turned up in the search; I did not open it and nobody should.
 - **Code licences.** Most free synths near this field (Vital, Surge XT) are GPL [snippet, X8]. Not opened. Mutable Instruments' MIT code is already our reference [repo].
-- **Patents.** No register opened. Known caution: wave-sequence lanes (09). Known expired: feedback FM.
-- **Open point:** the sale of NI changes who owns these names, not that they are owned.
+- **Patents.** No register opened. Known caution: wave-sequence lanes (09); a second search found no number for them. Expired by age: feedback FM.
+- CORRECTED (omission): **Native Instruments holds patents of its own** [snippet, N2]. US 10,430,069 is about touching a marked region in a picture of a sound so that it plays from that marker. US 9,336,762 and 9,552,801 are about touch-sensitive hardware instruments. I saw fragments of claims only, and the dates disagree between sources. Until somebody has read the first one, let a touch in Traverse, Snapshot, Offcut and Attic play from the place under the finger, not from a stored marker that the touch selects.
+- **Open point:** the sale of NI changes who owns these names, not that they are owned. Since July 2026 there are three owners: inMusic (Native Instruments, closed 30 June), Boris FX (iZotope, announced 2 July), and the founder's own company (Brainworx and Plugin Alliance, 15 July) [snippet, N3].
+
+### 9.1 Names and rights
+
+For reports 18 to 22 and everything built from them. Report 15 has no section of this name; this one follows its rules (2.4 on product words in presets, 4.2 on wording, 4.8 on names and licences). **This is not legal advice.** It is a careful habit, and it does not replace a trademark search or a lawyer.
+
+**What we may write**
+
+| Where | Allowed | Example |
+|---|---|---|
+| Documentation, never in the product | A product's name, once, in plain type, to say what ours is comparable to, together with "independent of" | "Loom is a wavetable synthesizer, comparable in kind to Massive. Common Tone is independent of Native Instruments." |
+| Anywhere | The common word for a kind of sound or method | wavetable, phase modulation, ladder filter, tonewheel organ, drawbar, spring, gated, de-esser |
+| Anywhere | Our own measurements, with the method | "Side bands within 0.05 dB of theory" |
+| Anywhere | A fact measured from one instrument, credited | "Decay follows one electric piano we measured" |
+| Credits | Exactly what the author asks for: name, licence, link, changes made | "Salamander Grand Piano, CC BY 3.0, shortened and levelled" |
+
+**What must never appear**
+
+- **In names, tags, search words, file names, pictures, code, commit titles, repository titles or topics:** a product, company, artist, studio or model name, a joke on one, or a number that stands for one. "808" in presets goes; whether it stays as a hidden search word is the owner's decision (15, section 2.4).
+- **Claims we cannot prove:** "sounds like", "the same as", "clone", "replacement for", "better than" next to a product name without a listening test behind it. Also "authentic", "official", "compatible with" unless tested.
+- **People:** no artist names and no "in the style of" a player, producer or singer.
+- **Their work in any form:** samples, presets, wavetables, impulse responses, trained models, patterns, text, artwork, panel layout or colours that mark one maker. Known marks from earlier reports: drum buttons running red, orange, yellow, white and hexagonal pads (10); coloured lever panels (08); a green panel with a red window and a twelve-position dial (13). Also no preset built from a narrow low cluster that spreads into a wide held major chord: that cinema sound is a registered sound mark (13).
+- **Anything learned by opening a protected product.** Also no code under GPL, AGPL, noncommercial or no licence, not even to look.
+- **A page that looks like theirs.** Searches for these products lead to GitHub pages posing as their installers (20, section 6.3). Our repository and installer say "Common Tone" first and carry no product name in title, description or topics.
+
+**To check before a release**
+
+| Names | Why |
+|---|---|
+| **Sway**, **Rudiment**, **Vesper** (exist today) | A Play Series title is also Sway; a drum title of the same maker is Rudiments; a choir plugin is called Vesper [snippet]. Same trade, so look here first |
+| Corners, Ballast, Splinter, Sinew, Passage, Traverse, Attic, Accomplice, Backroom, Throng, Landfall, Handful, Whittle, Understudy, Posy, Cloister, Walkthrough, Hedge, Mend, Booth, Shares | Working names. **None was looked up in a register.** Search the EU and US registers in class 9 (software) and class 15 (instruments), and the plugin shops |
+
+**Marks we do name** in documentation belong in the "Names" section of `NOTICE.md`. Before the first page that names them goes public, add Native Instruments, Komplete, Kontakt, Massive, Reaktor, Maschine, iZotope, Ozone, RX, Neutron and Nectar there, each with its owner on that day. Owners changed in 2026.
+
+### 9.2 What the check changed
+
+| Where | Before | Now |
+|---|---|---|
+| 7.1 (levelling) | 11.8 and 4.5 dB given as if heard | Calculated for median near-field speakers at 60 phon |
+| 7.2 (sync) | 375 updates a second, no caution | Glide amplitudes; the paper warns about this rate |
+| 7.3 | Patent "of 1979" | First filed 1978, granted 1981 |
+| 9 | No patents of the maker named | Three found, one of them near our touch gestures |
+| Held up | Komplete 26 of 5 May 2026; Massive XL of 27 October 2026 at $199 (introductory $99 to 31 December) [snippet]; the sync formula and its limit [read]; phase against frequency modulation. **Not confirmed again:** the counts 19, 19 and 28 | |
 
 ## 10. What I could not find out
 
@@ -534,6 +579,11 @@ Papers were opened [read]; everything else was seen as an extract [snippet].
 - S1 Lazzarini and Timoney, Higher-Order FM Synthesis: https://www.alphaxiv.org/abs/2305.07909
 - S2 Deruty, Harmonic and Transposition Constraints Arising from the Use of the Roland TR-808 Bass Drum (ISMIR 2024): https://www.alphaxiv.org/abs/2502.07524
 - S3 Roth and others, Alias-Free Oscillator Synchronization via Additive Synthesis (DAFx26, CC BY 4.0): https://www.alphaxiv.org/abs/2608.27648
+
+**Added by the check, all [snippet]**
+- N1 https://patents.google.com/patent/US4249447A/en
+- N2 https://patents.justia.com/assignee/native-instruments-gmbh , https://patents.google.com/patent/US9552801
+- N3 https://borisfx.com/press/boris-fx-acquires-izotope-the-award-winning-leader-in-intelligent-audio-technology/ , https://bedroomproducersblog.com/2026/07/17/dirk-ulrich-plugin-alliance , https://cdm.link/ni-after-ni-which-brand-is-where-and-who-owns-whom/
 
 **Edition and company**
 - K1 https://blog.native-instruments.com/komplete-26/ and https://bedroomproducersblog.com/2026/05/05/native-instruments-komplete-26/ and https://www.soundonsound.com/news/native-instruments-release-komplete-26

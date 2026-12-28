@@ -23,7 +23,7 @@ Research date 2026-12-28. Question from the owner: which legendary analogue inst
    - *"Envelope curves differ a lot between makers."* An attack that aims 1.3 times above its goal (CEM chip, Vesper) and one that aims 1.58 times above (Juno-60) differ by at most 1.6 dB, and that at the very start [computed]. Leave Vesper's as it is.
    - *"Voice drift is random."* Reports about the Prophet-5 describe offsets that are stable per voice, with pitch errors growing up the keyboard. Vesper already has the first; add the second.
 6. **Legends are mostly settings.** Once Vesper is extended and the mono exists, about 40 presets grouped by *playing technique* (sync lead, brass that opens under the finger, delayed sixteenth bass) will give more pleasure than two further engines.
-7. **Do the parameter changes before the first public release.** A choice parameter is stored for the host as position divided by number of choices minus one (`Range::Choice` in `Technical/crates/ct-core/src/param.rs` [repo]). Adding a wave or a filter type later would shift every value that a host has automated.
+7. **Do the parameter changes before the first public release.** A choice parameter is stored for the host as position divided by number of choices minus one (`Range::Choice` in `Technical/crates/ct-core/src/param.rs` [repo]). Adding a wave or a filter type later would shift every value that a host has automated. [CORRECTED 28 Dec 2026: this is true of VST3, so of Live, and **also when the new entry goes at the end of the list**: the wrapper sends `position ÷ (entries - 1)`, read in clap-wrapper 0.18.0, `detail/vst3/parameter.h`. CLAP hosts get the whole number, and our own saved state keeps plain values, so those two are safe with an entry at the end.]
 
 ---
 
@@ -48,7 +48,7 @@ Value: how much musicians gain (10 is most). Effort: 10 is hardest. Order is by 
 | 13 | Full set of 15 pole-mixed filter modes | Matrix-12, Xpander | later, if missed after 1 | 3 | 3 |
 | 14 | Another 303, another string machine, Polivoks, Wasp, OSCar as plugins of their own | | skip | 2 | 5 |
 
-Names are working names. They do not clash with a plugin in the suite today; they are not trademark-checked.
+Names are working names. They do not clash with a plugin in the suite today; they are not trademark-checked. [Added 28 Dec 2026: *Pegboard* is already the name of a synthesizer plugin by Semitune, so choose another. See report 15, section 9.7.]
 
 ---
 
@@ -99,7 +99,7 @@ x3' = w0 * ( -tanh(x3) + tanh(x2) )
 x4' = w0 * ( -tanh(x4) + tanh(x3) )
 ```
 
-The paper writes k as the fourth power of alpha, alpha = sqrt(2) times r to the power 1/4, r from 0 to 1, and proves the filter globally stable over that range. The input term is my addition for clarity.
+The paper writes k as the fourth power of alpha, alpha = sqrt(2) times r to the power 1/4, r from 0 to 1, and proves the filter globally stable over that range. [CORRECTED 28 Dec 2026, limit added: the proof is for the continuous circuit with no input and with cutoff and resonance held still. It does not cover fast modulation or a digital solver, so test those separately.] The input term is my addition for clarity.
 
 Does it matter? I compared it with one saturator at the summing point, which is Vesper's structure (not Vesper's code) [measured: 100 Hz saw, cutoff 500 Hz, Runge-Kutta at 192 kHz; harmonics relative to the fundamental]:
 
@@ -230,7 +230,7 @@ Oscillators start at 0, -1.5 and -3 dB relative to each other (the Taurus trick;
 
 **Picture.** The mixer's real waveform, one cycle, in a box whose lid is the clipping level. The clipped tops are filled in. A return pipe from the end to the start is as thick as the feedback is loud. It answers: how hard am I pushing it?
 
-**Rights.** Ladder patents US 3,475,623 (1969) and US 3,974,461 (1976) [snippet](https://till.com/articles/moog/patents.html), long expired [memory: 20-year term]. "Moog", "Minimoog" and "Taurus" are live trademarks [memory]: do not use them.
+**Rights.** The ladder patent is US 3,475,623, filed 1966, issued 28 October 1969 [snippet](https://till.com/articles/moog/patents.html). [CORRECTED 28 Dec 2026: US 3,974,461 is not the same circuit. It is David Luce's later wide-range version for Moog Music that switches the ladder with pulses, filed 1974, issued 10 August 1976 [snippet, same page].] Both are long expired [memory: term of the time]. "Moog", "Minimoog" and "Taurus" are live trademarks [memory]: do not use them.
 
 ### 4.4 Pleat: folds and a gate of light
 
@@ -265,7 +265,7 @@ What it does to a sine [measured with the formula above; odd harmonics relative 
 | 6 | 2.11 | 0 | -4 | -14 | -11 | -6 | -24 | -4 | -4 |
 | 8 | 1.58 | -6 | -3 | 0 | -33 | -5 | -26 | -5 | -11 |
 
-Two lessons. The level stays between 1.5 and 2.1 V while the brightness climbs, so folding is a pure tone control. And the harmonics rise and fall in turn instead of all at once: that is the vowel-like movement a plain sine folder lacks. An offset of half a volt brings in the even harmonics.
+Two lessons. The level stays between about 1.4 and 2.2 V while the brightness climbs, so folding is almost a pure tone control. [CORRECTED 28 Dec 2026: was "between 1.5 and 2.1 V", which holds only for the six rows above. A sweep from 0.5 to 9 V gives 1.42 to 2.19 V, a change of 3.8 dB. Below 0.6 V nothing folds and the level simply follows the input.] And the harmonics rise and fall in turn instead of all at once: that is the vowel-like movement a plain sine folder lacks. An offset of half a volt brings in the even harmonics.
 
 The gate: section 4.1. Easel facts: fold on the sine only; the second oscillator can bend pitch, loudness or ring; three gate modes [snippet](https://www.perfectcircuit.com/buchla-music-easel-modern-edition.html), [snippet](http://fluxmonkey.com/historicBuchla/208-programsource.htm).
 
@@ -475,3 +475,23 @@ Opened and read:
 Seen as search extracts only: every link marked `[snippet]` above.
 
 Own calculations: folder harmonics and ladder comparison were made with short numpy scripts from the formulas printed in 4.1 and 4.4; the conditions stand beside the tables, so they can be repeated.
+
+---
+
+## 11. Fact-check notes, 28 December 2026
+
+A second reader tried to refute the claims that builders will rely on. **Opened** means the source itself was read or the number recalculated. **Searched** means only a search digest was seen. Changes in the text above are marked `CORRECTED` or `added`.
+
+| Result | Claim | Source |
+|---|---|---|
+| Holds, opened | Buchla folding cells and the 1.3 kHz filter after them | rgeissen/schwung-fivefold |
+| Holds, opened | Juno-60 envelope, filter and chorus figures | pendragon-andyh/Juno60 |
+| Holds, opened | Ladder equations, resonance k = 4r | Bilbao, 2104.04376 |
+| Holds, opened | Slide of 60 ms and the 150 Hz high-pass in the feedback path | maddanio/open303 |
+| Holds, opened | Later MS-20 filter: diodes sit in the resonance path; aliasing figures | acobley/FilterDrum-VSTi |
+| Corrected | "Level stays between 1.5 and 2.1 V" in the folder: it is 1.42 to 2.19 V over a full sweep | recalculated from the formula in 4.4 |
+| Limited | The stability proof covers a still circuit without input, not fast modulation | same paper |
+| Corrected | A new entry at the end of a choice list also moves automation in VST3 | clap-wrapper 0.18.0 |
+| Clarified, searched | US 3,974,461 is Luce's later pulse-switched filter, not the ladder patent | till.com digest |
+
+**Still open:** no patent office page could be opened. The Buchla constants were checked in the MIT project that quotes the paper, not in the paper.
