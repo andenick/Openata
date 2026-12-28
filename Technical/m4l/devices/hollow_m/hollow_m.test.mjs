@@ -206,7 +206,15 @@ test('load: one note costs a third of what it did', () => {
   console.log(`# for each sample: voice ${v.plain.toFixed(0)} simple operations, ${v.divide.toFixed(1)} divisions or roots, ${v.dear.toFixed(2)} dear ones; bus ${b.plain.toFixed(0)}`)
 })
 test('the display follows the finger on the latest note and counts what sounds', () => { const d = rig({ hold: 1 }), a = d.hero.paint(); assert.match(a, /held/); d.down(60).down(64); d.run(0.1); assert.match(d.hero.paint(), /2 notes, held/); const b = d.hero.paint(); d.press(127); d.run(0.1); assert.notEqual(d.hero.paint(), b)
-  const e = rig(); e.down(48, 100, 1).down(60, 100, 2).press(20, 1).press(127, 2); e.run(0.1); near(e.hero.g.V.finger[0], 0.45, 1e-6, 'the finger on the latest note') })
+  const e = rig(); e.down(48, 100, 1).down(60, 100, 2).press(20, 1).press(127, 2); e.run(0.1)
+  const pins = e.hero.g.V, [first, latest] = e.keys
+  assert.equal(pins.all[0], 2); assert.equal(pins.all[1], latest.i)
+  for (const [key, pressure] of [[first, 20], [latest, 127]]) {
+    const pin = pins[`v${key.i}`]
+    assert.equal(pin[0], key.pitch + 1)
+    near(pin[2], 0.5 * pressure / 127, 1e-6, `Cross on key ${key.pitch}`)
+  }
+})
 test('every gesture is heard as it opens, press grows along the whole pad and does not stand at its end too soon', () => {
   const r = gestures(() => rig()); console.log('#', say(r)); assert.ok(r.press.colour > 6 && r.press.colour < 12 && r.half.colour > 3 && r.half.colour < 0.75 * r.press.colour && r.up.colour > 3 && r.down.colour > 3 && r.wheel.colour > 3, say(r)); for (const g of ['press', 'up', 'down', 'wheel']) assert.ok(r[g].level > -3 && r[g].level < 6, `${g}: ${r[g].level} LU`)
   // The whole dial of the amount does something, and so does the last quarter of the pad.
@@ -217,13 +225,24 @@ test('in every preset press, slide up, slide down and wheel are heard, and no tw
   const least = g => Math.min(...rows.map(r => Math.max(r[g].colour, Math.abs(r[g].level)))).toFixed(1); console.log(`# the weakest of ${rows.length} presets: press ${least('press')} dB, slide up ${least('up')}, down ${least('down')}, wheel ${least('wheel')}; the two most alike are ${Math.min(...rows.map(r => r.near[1])).toFixed(1)} dB apart`)
 })
 test('a limiter turns ten hard keys down instead of bending them', () => {
-  // The same chord 18 dB quieter shows what it would be without a limit. What differs apart from the level is distortion.
+  // The same chord 24 dB quieter shows what it would be without a limit. What differs apart from the level is distortion.
   const go = level => { const d = rig({ ...still, stack: 0, level, touch: 0 }); [36, 43, 48, 52, 55, 60, 64, 67, 72, 76].forEach((k, i) => d.down(k, 127, i + 1)); d.run(1); return d.run(1)[0] }, soft = go(-12), hard = go(12), peak = M.peak(hard), e = i => { const a = hard.subarray(i, i + 480), b = soft.subarray(i, i + 480), g = a.reduce((t, x, j) => t + x * b[j], 0) / b.reduce((t, x) => t + x * x, 0); return M.rms(a.map((x, j) => x - g * b[j])) / M.rms(a) }
   const off = M.db(M.mean(Array.from({ length: 90 }, (_, i) => e(480 * i)))); below(peak, 0.98); assert.ok(peak > 0.6, `${peak}`); below(off, -30, 'distortion'); console.log(`# ten keys with Output at +12 dB: peak ${M.db(peak).toFixed(1)} dBFS, ${off.toFixed(0)} dB of distortion`)
 })
 test('a key that goes down and up in one instant still sounds, as loud as one of 20 ms', () => {
-  const go = (wait, v) => { const d = rig({ attack: 0.005, release: 0.1, space: 0 }); d.down(60, v, 1); if (wait) d.run(0.02); d.up(60, 1); const y = d.run(0.5); assert.equal(d.playing, 1); d.run(3); assert.equal(d.playing, 0); return top(y) }
-  for (const v of [30, 100]) near(M.db(go(false, v) / go(true, v)), 0, 1.5, `velocity ${v}`); const d = rig({ attack: 0.005 }); d.down(60, 100, 1).up(60, 1).down(60, 100, 1); d.run(0.3); assert.equal(d.keys.length, 1); assert.ok(top(d.run(0.1)) > 0.05)
+  const go = (wait, v) => {
+    const d = rig({ attack: 0.005, release: 0.1, space: 0 }); d.down(60, v, 1)
+    const attack = wait ? d.run(0.02) : null
+    d.up(60, 1); const tail = d.run(wait ? 0.48 : 0.5)
+    assert.equal(d.playing, 1); d.run(3); assert.equal(d.playing, 0)
+    return wait ? tail.map((channel, i) => M.concat(attack[i], channel)) : tail
+  }
+  for (const v of [30, 100]) {
+    const tap = go(false, v), held = go(true, v)
+    assert.ok(top(tap) > 0.01)
+    for (const c of [0, 1]) same(tap[c], held[c], `velocity ${v}, channel ${c}`)
+  }
+  const d = rig({ attack: 0.005 }); d.down(60, 100, 1).up(60, 1).down(60, 100, 1); d.run(0.3); assert.equal(d.keys.length, 1); assert.ok(top(d.run(0.1)) > 0.05)
 })
 test('it speaks at once: as it opens a key is within 3 dB of its level after a fifth of a second', () => { const d = rig({ drift: 0, space: 0 }); d.down(48, 100, 1); const y = d.run(1.5)[0]; assert.ok(M.db(M.rms(y, 7200, 12000) / M.rms(y, 48000, 72000)) > -3) })
 test('whatever a finger is led to, the display moves, and not only for the newest note', () => {

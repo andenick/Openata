@@ -96,8 +96,16 @@ test('the ensemble and the drift go on while no key is down, although silent voi
 })
 test('Phaser carves notches of a four-stage allpass, and 0 is off', () => {
   // Without its feedback, x + H^4 x is silent where one stage turns by 45 or 135 degrees: at tan(22.5) and tan(67.5) times the centre.
-  const behind = swap('750 * exp2(1.5 * turned(sweeping - 0.25))', '1000 * (1 + 0 * sweeping)', swap('0.45 * amount * back', '0 * back', bus)), y = q => voiceOf({ ...plain, stops: 100, phaser: q }, 48000, { behind }).on(24 + 3).run(3)[0], f0 = hz(27), z = y(100), o = y(0)
-  const g = f => { const n = Math.round(f / f0); return M.db(M.tone(z, n * f0, { from: 48000 }).amp / M.tone(o, n * f0, { from: 48000 }).amp) }; const theory = f => { const n = Math.round(f / f0) * f0; return M.db(2 / 1.4 * Math.abs(Math.cos(4 * Math.atan(Math.tan(Math.PI * n / 48000) / Math.tan(Math.PI * 1000 / 48000))))) }
+  // Register 0 plays only the 16-foot saw, one octave below the key. Check for a real dry partial before dividing.
+  const behind = swap('750 * exp2(1.5 * turned(sweeping - 0.25))', '1000 * (1 + 0 * sweeping)', swap('0.45 * amount * back', '0 * back', bus))
+  const key = 39, f0 = hz(key) / 2, y = q => voiceOf({ ...plain, stops: 0, phaser: q }, 48000, { behind }).on(key).run(3)[0], z = y(100), o = y(0)
+  const harmonic = f => Math.round(f / f0) * f0
+  const g = f => {
+    const amp = wave => M.tone(wave, harmonic(f), { from: 48000 }).amp, dry = amp(o)
+    assert.ok(dry > 1e-4, `no reference partial at ${harmonic(f)} Hz`)
+    return M.db(amp(z) / dry)
+  }
+  const theory = f => M.db(2 / 1.4 * Math.abs(Math.cos(4 * Math.atan(Math.tan(Math.PI * harmonic(f) / 48000) / Math.tan(Math.PI * 1000 / 48000)))))
   for (const f of [120, 300, 414, 700, 1000, 1600, 2414, 5000]) if (theory(f) > -30) near(g(f), theory(f), 0.3, `${f} Hz`); assert.ok(g(414) < -12)
 })
 test('Tone is a low-pass of the second order, Velocity scales the level', () => {
@@ -141,8 +149,12 @@ test('pressure opens the filter of its note, slide brings in its violins or its 
   same(hard[1], none[1], 'the other note')
   const f = hz(45) / 2, open_ = { stops: 20, slide_amt: 100, tone: 9000 }, foot = y => [1, 2, 4].map(n => line(y, n * f)), at = act => foot(settled(act, open_)[0]), rest = at(() => {}), up = at(d => d.cc(74, 127, 1)), low = foot(settled(d => d.cc(74, 0, 1), { ...open_, stops: 80 })[0]), was = foot(settled(() => {}, { ...open_, stops: 80 })[0])
   assert.ok(up[2] > rest[2] + 3, `violins ${rest} to ${up}`); assert.ok(low[0] > was[0] + 6, `cellos ${was} to ${low}`)
-  // The finger moves the dial of its own note: 60 up from 20 is Register at 80, and all the way down is Register at 0.
-  const dial = (stops, act, amt) => foot(settled(act, { ...open_, stops, slide_amt: amt })[0]), high = dial(80, () => {}, 60); dial(20, d => d.cc(74, 127, 1), 60 * 64 / 63).forEach((x, i) => near(x, high[i], 0.05, `slide up, ${[16, 8, 4][i]} foot`))
+  // CC 74 starts at 64 in settled(). Slide amount applies to the full 127 steps of travel from the landing point.
+  const dial = (stops, act, amt) => foot(settled(act, { ...open_, stops, slide_amt: amt })[0])
+  for (const [stops, cc] of [[20, 127], [80, 0]]) {
+    const expected = dial(stops + 60 * (cc - 64) / 127, () => {}, 60)
+    dial(stops, d => d.cc(74, cc, 1), 60).forEach((x, i) => near(x, expected[i], 0.05, `CC 74 at ${cc}, ${[16, 8, 4][i]} foot`))
+  }
   near(dial(20, d => d.cc(74, 0, 1), 100)[0], dial(0, () => {}, 100)[0], 0.05, 'slide down')
   for (const [act, goal] of [[d => d.bend(7, 1), [7, 0]], [d => d.bend(-2), [-2, -2]]]) settled(act).forEach((y, i) => { const g = hz([45, 64][i] + goal[i]); near(cents(pitch(y, g, 0, 0.6), g), 0, 0.5) })
 })

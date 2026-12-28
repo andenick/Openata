@@ -4,6 +4,7 @@
   python3 build.py                build, validate and preview every device
   python3 build.py ebb spokes     only these
   python3 build.py --test         also run every test
+  python3 build.py --no-png       keep the SVG previews, skip the browser screenshot
   python3 build.py --out DIR      write somewhere else
 """
 import argparse
@@ -58,14 +59,19 @@ def picture(previews):
     svgs = sorted(previews.glob("*.svg"))
     if not chrome or not svgs:
         return
-    heights = [float(s.read_text().split('height="')[1].split('"')[0]) for s in svgs]
+    drawings = [s.read_text(encoding="utf-8") for s in svgs]
+    width = max(int(s.split('width="')[1].split('"')[0]) for s in drawings) + 32
+    height = sum(int(s.split('height="')[1].split('"')[0]) + 16 for s in drawings) + 16
     with tempfile.TemporaryDirectory() as tmp:
         page = Path(tmp) / "sheet.html"
-        page.write_text('<meta charset="utf-8"><body style="margin:16px;background:#fff">' + "".join(f'<div style="margin-bottom:16px">{s.read_text()}</div>' for s in svgs))
+        page.write_text('<meta charset="utf-8"><style>body{margin:16px;background:#fff}svg{display:block;margin-bottom:16px}</style>' + "".join(drawings), encoding="utf-8")
         # The old picture would pass for a new one if this fails.
         (previews / "all.png").unlink(missing_ok=True)
-        subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", "--disable-background-networking", "--disable-component-update", "--host-resolver-rules=MAP * ~NOTFOUND", "--hide-scrollbars", f"--user-data-dir={tmp}/profile", "--force-device-scale-factor=2",
-                        f"--window-size=960,{int(sum(heights) + 20 * len(heights) + 40)}", f"--screenshot={previews / 'all.png'}", page.as_uri()], capture_output=True, timeout=240)
+        try:
+            subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", "--disable-background-networking", "--disable-component-update", "--host-resolver-rules=MAP * ~NOTFOUND", "--hide-scrollbars", f"--user-data-dir={tmp}/profile", "--force-device-scale-factor=2",
+                            f"--window-size={width},{height}", f"--screenshot={previews / 'all.png'}", page.as_uri()], capture_output=True, timeout=240)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            print(f"warning: could not render contact sheet: {exc}")
     if not (previews / "all.png").exists():
         print("warning: Chrome wrote no previews/all.png")
 
@@ -90,6 +96,7 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("devices", nargs="*")
     a.add_argument("--test", action="store_true")
+    a.add_argument("--no-png", action="store_true", help="skip the optional browser screenshot")
     a.add_argument("--out", type=Path, default=HERE.parent.parent / "Outputs" / "max_for_live")
     a.add_argument("--from", dest="folder", type=Path, default=DEVICES, help=argparse.SUPPRESS)
     a = a.parse_args()
@@ -112,7 +119,7 @@ def main():
         r = subprocess.run(["node", HERE / "preview" / "render.mjs", out / "previews", *[e["slug"] for e in good]], env=env, capture_output=True, text=True)
         if r.returncode:
             bad.append("preview: " + r.stderr.strip()[-600:])
-        else:
+        elif not a.no_png:
             picture(out / "previews")
     if a.test and good:
         # The shared tests run over what was just built. A device that does not build is reported above and does not keep the others from being tested.

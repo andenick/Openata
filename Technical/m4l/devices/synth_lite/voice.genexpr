@@ -111,7 +111,9 @@ if (alive) {
 		// Level and filter envelope. A finger on Ring makes both fall up to six times as slowly, or as fast.
 		own = 1 + 0.4 * drifting * lot3;
 		s_ring = s_ring + (ring - s_ring) * slowly;
-		long = own * exp2(2.6 * s_ring);
+		// From the centre of a pad there is only half a slide either way. Ease towards the same sixfold limit at full travel.
+		x = abs(s_ring);
+		long = own * exp2(2.6 * s_ring * (3 - x * (3 - x)));
 		stage = !down && stage > 0 ? 3 : stage;
 		x = stage == 1 ? 1.4663 / attack : 6.9078 / (stage == 2 ? decay : release);
 		env = env + (1 - exp(-x * ms / (stage == 1 ? own : long))) * ((stage == 1 ? 1.3 : stage == 2 ? 0.01 * sustain - 0.0001 : -0.0001) - env);
@@ -172,7 +174,8 @@ if (alive) {
 		x = pw + 0.4 * s_thin + 0.04 * drifting * lot2;
 		w1 = 1 - clamp(x + sway, 0.04, 0.96);
 		w2 = 1 - clamp(x - sway, 0.04, 0.96);
-		push = push + (dbtoa(clamp(drive + 36 * s_bite, 0, 42)) - push) * slowly;
+		boost = clamp(drive + 36 * s_bite, 0, 42);
+		push = push + (dbtoa(boost) - push) * slowly;
 		edge = min(3 * abs(s_thin), 1);
 		x = 0.35 * push * sqrt(1 - second);
 		saw = wave_1 == 0 ? 1 - 0.65 * edge : wave_1 == 2 ? 0.7 : 0;
@@ -215,6 +218,8 @@ if (alive) {
 		// Level. Drive makes the tone thicker, not the note louder. A note begins at Rest Level, and the finger adds to it.
 		x = (1 - 0.01 * touch * (1 - hard)) * clamp(0.01 * rest + s_swell, 0, 2) * (1 + 0.12 * drifting * lot2);
 		x = x * (wobble_to == 1 ? 1 + common : 1) * 0.25 * sqrt(1 + 10 / (push * push));
+		// A finger can drive the waves past the knob's 24 dB limit. Trim the extra level as they flatten towards a square.
+		x = x * (1 - 0.015 * max(boost - 24, 0));
 		lv = lv + (x - lv) * quick;
 		// Low notes stay in the middle, the others take fixed places left and right of it. One voice alone stands in the middle.
 		x = mode == 0 ? 0.01 * width * clamp((pitch - 40) / 20, 0, 1) * (2 * fract(pitch * 0.618034) - 1) : 0;

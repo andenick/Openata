@@ -36,6 +36,35 @@ class Container(unittest.TestCase):
 
 
 class Identity(unittest.TestCase):
+    def test_lite_instruments_follow_the_rebuild_on_push(self):
+        plan = json.loads((HERE.parents[1] / "docs/tools.json").read_text(encoding="utf-8"))
+        tools = {t["tool"]: t for t in plan["tools"] if t["kind"] == "instrument"}
+        # Host slot -> Lite control. Keep a device-specific control where there is no equivalent,
+        # e.g. Kit instead of the full Drum Kit's per-pad editing selector.
+        local = {
+            "synth_lite": dict(wave="wave_1"),
+            "bend_m": dict(wave="shape_a", cutoff="warp", resonance="shape_b", filter_env="sweep", release="fall"),
+            "nettle_m": dict(wave="form", env="env_mod", slide_time="glide"),
+            "hearth_m": dict(low="stops", middle="speed", high="phaser", release="fall", ensemble="depth", space="age"),
+            "hollow_m": dict(interval="stack", wildness="cross", feedback="again"),
+            "weather_m": dict(colour="tone", space="ring"),
+            "anvil_m": dict(material="shape", hardness="hard", brightness="material", hit="place", ring="decay", space="slack"),
+            "rudiment_m": dict(pad="kit", length="ring"),
+        }
+        for entry in plan["devices"]:
+            if entry.get("tool") not in tools:
+                continue
+            slug = entry["from"]
+            with self.subTest(slug=slug):
+                d = load(slug, DEVICES)
+                self.assertEqual(d.name, entry["name"])
+                slots = tools[entry["tool"]]["slots"][:8]
+                ids = [local.get(slug, {}).get(s["id"], s["id"]) for s in slots]
+                banks = d.build()[0]["patcher"]["parameters"]["parameterbanks"]
+                self.assertEqual(banks["0"]["parameters"], [d.by_id[i].long for i in ids])
+                banked = [n for b in banks.values() for n in b["parameters"] if n != "-"]
+                self.assertCountEqual(banked, [p.long for p in d.params])
+
     def test_colours_come_from_the_plugins_theme(self):
         self.assertEqual(len(theme.FAMILIES), 10)
         for h in [*theme.FAMILIES.values(), theme.INK, theme.PAPER, theme.GROUND, theme.LINE, theme.MUTED]:
@@ -156,7 +185,7 @@ class Paths(unittest.TestCase):
     def test_every_device_type_builds_validates_and_runs(self):
         """Fixtures cover the instrument, the MIDI effect and the js engine, which no reference device uses."""
         with tempfile.TemporaryDirectory() as tmp:
-            r = subprocess.run([sys.executable, HERE.parent / "build.py", "--from", FIX, "--out", tmp], capture_output=True, text=True)
+            r = subprocess.run([sys.executable, HERE.parent / "build.py", "--from", FIX, "--out", tmp, "--no-png"], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             names = [e["slug"] for e in json.loads((Path(tmp) / "index.json").read_text())["devices"]]
             self.assertEqual(names, slugs(FIX))

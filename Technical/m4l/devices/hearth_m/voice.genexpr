@@ -107,7 +107,10 @@ if (struck || count <= 0) {
 	goal = tan(pi * clamp(tone * exp2(4 * bright), 5, samplerate * 0.45) / samplerate);
 	g = now ? goal : g;
 	dg = (goal - g) * per;
-	goal = (1.5 - 0.5 * near + 0.25 * abs(r - 1)) * clamp(rest * 0.01 + swell, 0, 2) * (1 + 0.82 * beaten * sin(twopi * wob));
+	// As the 8-foot register fades out, the 4-foot fundamental alone approaches the filter cutoff.
+	// Restore up to 4 dB over the octave above C5. Use the struck key so pitch bends do not pump the level.
+	treble = 1 + max(0, r - 1.4) * clamp((key - 72) / 12, 0, 1);
+	goal = treble * (1.5 - 0.5 * near + 0.25 * abs(r - 1)) * clamp(rest * 0.01 + swell, 0, 2) * (1 + 0.82 * beaten * sin(twopi * wob));
 	amp = now ? goal : amp;
 	damp = (goal - amp) * (beaten > 0.001 ? 1 / block : per);
 	up = 1 - exp(-1000 / (samplerate * (attack / 3)));

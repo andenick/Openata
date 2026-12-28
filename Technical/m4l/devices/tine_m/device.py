@@ -41,8 +41,8 @@ DEVICE = Device(
     ],
     groups=[Group("Presets", ["songs", "bands", "electronic", "hiphop", "ambient"]), Group("Pickup", ["distance", "offset", "type"]), Group("Hammer", ["hardness", "bell", "action", "wear", "touch"]), Group("Ring", ["decay", "fall", "tune"]), Group("Amp", ["drive", "speaker", "tone", "chorus", "room", "level"]),
             Group("Tremolo", ["tremolo", "speed", "stereo"]), Group("Finger", ["press_amt", "slide_amt", "press_to", "slide_to"]), *PLAY.groups()],
-    macros=["type", "distance", "hardness", "bell", "drive", "tremolo", "speed", "decay"],
-    banks=[("Presets", [g for g, *_ in GROUPS]), ("Touch", ["press_to", "press_amt", "slide_to", "slide_amt", "touch", "fall", "action", "wear"]), ("Sound", ["offset", "tone", "speaker", "chorus", "room", "stereo", "tune", "level"]), ("Keys", ["chord", "spread", "strum"])],
+    macros=["type", "hardness", "distance", "bell", "decay", "drive", "tremolo", "room"],
+    banks=[("Presets", [g for g, *_ in GROUPS]), ("Touch", ["press_to", "press_amt", "slide_to", "slide_amt", "touch", "fall", "action", "wear"]), ("Sound", ["offset", "tone", "speaker", "chorus", "speed", "stereo", "tune", "level"]), ("Keys", ["chord", "spread", "strum"])],
     dsp="voice.genexpr", bus="bus.genexpr", script="logic.js", presets="presets.json", play=PLAY, voices=16,
     hero="hero.js", hero_size=236, meters=dict(swing=3, size=4),
 )

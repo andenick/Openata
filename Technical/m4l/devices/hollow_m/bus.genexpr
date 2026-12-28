@@ -24,7 +24,8 @@ if (quiet < samplerate) {
 		dwide = (goal - wide) * (1 - exp(-32 / (0.02 * samplerate))) / 32;
 		fresh = 0;
 		kup = 1 - exp(-1 / (0.001 * samplerate));
-		kfall = exp(-1 / (0.12 * samplerate));
+		// Let the peak fall over 250 ms so the gain stays steady between the crests of a chord.
+		kfall = exp(-1 / (0.25 * samplerate));
 	}
 	count = count - 1;
 	gain = gain + dgain;

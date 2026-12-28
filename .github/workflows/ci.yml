@@ -170,9 +170,15 @@ jobs:
           killall -9 AudioComponentRegistrar || true
           cargo run -q --release -p ct-suite --example list > list.json
           python3 Technical/scripts/auval.py list.json Outputs/plugins
+      - name: MIDI files and catalogue
+        if: runner.os == 'Linux'
+        run: |
+          node --test Technical/tools/studio/midi.test.cjs
+          python3 Technical/tools/studio/audit.py
+          git diff --exit-code -- Technical/docs/MIGRATION_BACKLOG.md
       - name: Max for Live devices
         if: runner.os == 'Linux'
-        run: python3 Technical/m4l/build.py && git diff --exit-code -- Outputs/max_for_live
+        run: python3 Technical/m4l/build.py --no-png && git diff --exit-code -- Outputs/max_for_live
       - if: failure() && runner.os == 'Linux'
         uses: actions/upload-artifact@v7
         with:

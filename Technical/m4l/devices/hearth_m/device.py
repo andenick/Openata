@@ -20,7 +20,7 @@ DEVICE = Device(
     params=[
         *(preset_menu(Path(__file__).with_name("presets.json"), *g) for g in GROUPS),
         Float("stops", "Register", "Mix of the three octaves: only the low one at 0 (16', cello), all three in the middle, only the high one at 100 (4', violin).", 0, 100, 45, "%"),
-        Float("tone", "Tone", "Brightness. Lower is a dark pad, higher is thin and glassy.", 200, 14000, 2000, "Hz", curve=3),
+        Float("tone", "Tone", "Brightness. Lower is a dark pad, higher is thin and glassy.", 200, 14000, 2200, "Hz", curve=3),
         Float("attack", "Attack", "How long a note takes to swell to full level. Short plays like an organ, long like a slow bow.", 2, 5000, 90, "ms", curve=3),
         Float("fall", "Release", "How long a note takes to fade by 60 dB after it is let go. Long lets chords melt into each other.", 10, 10000, 1400, "ms", curve=3),
         Float("depth", "Ensemble", "How deep the three delay lines swing. This is what turns the buzz into strings. At 0 it is one plain, mono organ.", 0, 100, 60, "%"),
@@ -35,7 +35,7 @@ DEVICE = Device(
     ],
     groups=[Group("Presets", ["songs", "bands", "electronic", "hiphop", "ambient"]), Group("Strings", ["stops", "attack", "tone", "fall"]), Group("Ensemble", ["depth", "speed", "phaser", "age"]), Group("Out", ["touch", "level", "width"]),
             Group("Fingers", ["press_amt", "slide_amt", "side_amt", "strip_amt", "wheel_amt", "press_curve", "slide_curve", "rest", "press_to", "slide_to", "side_to", "strip_to", "wheel_to"]), Group("Keys", ["strum", "chord", "spread"])],
-    macros=["stops", "tone", "attack", "fall", "depth", "speed", "phaser", "age"],
+    macros=["stops", "speed", "phaser", "tone", "attack", "fall", "depth", "age"],
     banks=[("Presets", [g for g, *_ in GROUPS]), ("Fingers", ["press_to", "press_amt", "slide_to", "slide_amt", "wheel_to", "wheel_amt", "rest", "press_curve"]),
            ("Bend & Strip", ["side_to", "side_amt", "strip_to", "strip_amt", "slide_curve"]), ("Keys & Out", ["chord", "spread", "strum", "touch", "width", "level"])],
     dsp="voice.genexpr", shared="shared.genexpr", bus="bus.genexpr", script="logic.js", presets="presets.json", play=PLAY, voices=24,

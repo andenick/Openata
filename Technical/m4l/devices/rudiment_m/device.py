@@ -205,7 +205,7 @@ DEVICE = Kit(
         Group("Play", ["touch", "human", "press", "move", "press_to", "move_to", "drum", "keys"]),
         Group("Room", ["room", "size", "width", "level"]),
     ],
-    macros=["kit", "tune", "ring", "snap", "material", "tone", "drive", "room"],
+    macros=["kit", "tune", "ring", "material", "snap", "tone", "drive", "room"],
     banks=[("Play", ["drum", "level", "touch", "human", "press", "press_to", "move", "move_to"]), *TABLE, ("Space", ["size", "width", "open_ring", "keys"])],
     dsp="voice.genexpr", script="kit.js", hero="hero.js", voices=1,
 )

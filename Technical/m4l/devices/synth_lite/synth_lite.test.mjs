@@ -119,20 +119,36 @@ test('every preset is reached from its menu, sounds, stays within 3 dB of the ot
   console.log(`# ${presets.length} presets, ${hands.size} different sets of gestures, loudness ${f1(Math.min(...l))} to ${f1(Math.max(...l))} LUFS; ten notes at 127 with full pressure peak at ${f1(Math.min(...tops))} to ${f1(Math.max(...tops))} dBFS; largest mean ${(100 * Math.max(...offsets)).toFixed(2)} % of the level`)
 })
 test('no knob position passes full scale, gets stuck or leaves an offset: 30 random settings at their ends, ten notes at 127, full pressure', () => {
-  let s = 7; const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; let most = 0
+  let s = 7; const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; let most = 0, muted = 0
   for (let i = 0; i < 30; i++) {
     const d = new Rig(); for (const [id, c] of Object.entries(d.params)) if (!menus.includes(id)) { const lo = c.spec.parameter_mmin ?? 0, hi = c.spec.parameter_enum ? c.spec.parameter_enum.length - 1 : c.spec.parameter_mmax; d.set(id, rnd() < 0.4 ? lo : rnd() < 0.7 ? hi : lo + (hi - lo) * rnd()) }
-    d.set('attack', 5); d.press(127); d.cc(74, rnd() < 0.5 ? 127 : 0); d.cc(1, rnd() < 0.5 ? 127 : 0); for (const k of TEN) d.down(k + Math.floor(rnd() * 24) - 12, 127); const y = d.run(0.4); assert.ok(M.finite(...y)); most = Math.max(most, top(y)); above(top(y), 0.00001, `setting ${i} sounds`)
-    for (const [id, v] of [['release', 60], ['echo', 0], ['echo_time', 0]]) d.set(id, v); d.press(0); d.cc(120, 0); d.run(1); assert.equal(d.playing, 0, `setting ${i}`); d.run(6); assert.equal(top(d.run(0.1)), 0, `setting ${i}`)
+    const slide = rnd() < 0.5 ? 127 : 0, wheel = rnd() < 0.5 ? 127 : 0, keys = TEN.map(k => k + Math.floor(rnd() * 24) - 12)
+    const play = () => {
+      d.press(127).slide(slide).cc(1, wheel)
+      for (const k of keys) d.down(k, 127)
+      const y = d.run(0.4); assert.ok(M.finite(...y)); return top(y)
+    }
+    d.set('attack', 5)
+    // At landing only pressure and the wheel can move Level. Check intentional silence, then play the same keys audibly.
+    const level = source => d.params[`${source}_to`].value === GOAL.Level ? d.params[`${source}_amt`].value : 0
+    if (d.params.rest.value + level('press') + (wheel ? level('wheel') : 0) <= 0) {
+      assert.equal(play(), 0, `setting ${i} mutes`); muted++
+      d.cc(120, 0); d.set('rest', 100)
+      for (const source of ['press', 'wheel']) if (level(source) < 0) d.set(`${source}_amt`, 0)
+    }
+    const peak = play(); most = Math.max(most, peak); above(peak, 0.00001, `setting ${i} sounds`)
+    for (const [id, v] of [['release', 60], ['echo', 0], ['echo_time', 0]]) d.set(id, v)
+    // Return the wheel too. When routed to Ring it can extend the release sixfold.
+    d.press(0).cc(1, 0).cc(120, 0); d.run(1); assert.equal(d.playing, 0, `setting ${i}`); d.run(6); assert.equal(top(d.run(0.1)), 0, `setting ${i}`)
   }
-  below(most, 0.98); console.log(`# highest peak ${dB(most).toFixed(2)} dBFS`)
+  assert.ok(muted > 0); below(most, 0.98); console.log(`# ${muted} muted settings also checked at full Rest Level, highest peak ${dB(most).toFixed(2)} dBFS`)
 })
 test('1, 4, 8, 16 and 24 notes, every finger with its own pressure, slide and bend: each finger moves its own note and no other', () => {
   const rows = [], KEYS = [48, 55, 60, 64, 67, 71, 74, 79, 52, 57, 62, 65, 69, 72, 76, 81, 50, 53, 59, 77, 83, 84, 86, 88]
   for (const n of [1, 4, 8, 16, 24]) {
     // Channels 2 to 16, as Push hands them out. From the 16th note on, two notes share a channel, and with it bend and slide.
     const keys = KEYS.slice(0, n), channel = i => 1 + i % 15, finger = i => ({ press: 10 + i * 37 % 110, slide: 64 + (i * 29 % 100) - 50, bend: (i * 7 % 9 - 4) / 2 })
-    const play = act => { const d = ready({ ...dry, cutoff: 900, balance: 50, wave_2: SAW, press_amt: 60, slide_amt: 60 }); keys.forEach((k, i) => d.slide(64, channel(i)).bend(0, channel(i)).press(0, channel(i)).down(k, 60 + 3 * i, channel(i))); d.run(0.1); keys.forEach((k, i) => { const f = finger(i); d.press(f.press, channel(i)).slide(f.slide, channel(i)).bend(f.bend, channel(i)) }); d.run(0.1); act?.(d); const y = d.run(0.2, { each: true }); assert.ok(M.finite(...y)); below(top(y), 0.98); return d }
+    const play = act => { const d = ready({ ...dry, cutoff: 900, balance: 50, wave_2: SAW, press_amt: 60, slide_amt: 60 }); keys.forEach((k, i) => d.slide(64, channel(i)).bend(0, channel(i)).press(0, channel(i)).down(k, Math.min(127, 60 + 3 * i), channel(i))); d.run(0.1); keys.forEach((k, i) => { const f = finger(i); d.press(f.press, channel(i)).slide(f.slide, channel(i)).bend(f.bend, channel(i)) }); d.run(0.1); act?.(d); const y = d.run(0.2, { each: true }); assert.ok(M.finite(...y)); below(top(y), 0.98); return d }
     const calm = play(); assert.equal(calm.playing, n); assert.equal(calm.of(48).dsp.told.pitch, 48, 'the lowest note is kept')
     // Every voice was told its own finger, and sounds at its own bend.
     keys.forEach((k, i) => { const v = calm.of(k); const last = keys.map((_, j) => j).filter(j => channel(j) === channel(i)).at(-1), f = finger(last), t = v.dsp.told; near(t.bright, 0.6 * f.press / 127, 0.001, `pressure of key ${k}`); near(t.peak, 0.6 * (f.slide - 64) / 127, 0.001, `slide of key ${k}`); near(t.bend ?? 0, f.bend, 0.01, `bend of key ${k}`)
@@ -318,8 +334,18 @@ test('in every preset press, slide up, slide down and wheel are heard, and no tw
   const least = g => Math.min(...rows.map(r => Math.max(r[g].colour, Math.abs(r[g].level)))).toFixed(1); console.log(`# the weakest of ${rows.length} presets: press ${least('press')} dB, slide up ${least('up')}, down ${least('down')}, wheel ${least('wheel')}; the two most alike are ${Math.min(...rows.map(r => r.near[1])).toFixed(1)} dB apart`)
 })
 test('a key that goes down and up in one instant still sounds, as loud as one of 20 ms', () => {
-  const go = (wait, v) => { const d = ready({ ...dry, touch: 100 }); d.down(60, v, 1); if (wait) d.run(0.02); d.up(60, 1); const y = d.run(0.3); d.run(1); assert.equal(d.playing, 0); return top(y) }
-  for (const v of [30, 100]) near(dB(go(false, v) / go(true, v)), 0, 1.5, `velocity ${v}`); const d = ready(dry); d.down(60, 100, 1).up(60, 1).down(60, 100, 1); d.run(0.2); assert.equal(d.playing, 1); above(top(d.run(0.1)), 0.02)
+  const go = (wait, v) => {
+    const d = ready({ ...dry, touch: 100 }); d.down(60, v, 1)
+    const attack = wait ? d.run(0.02) : null
+    d.up(60, 1); const tail = d.run(wait ? 0.28 : 0.3)
+    d.run(1); assert.equal(d.playing, 0)
+    return wait ? tail.map((channel, i) => M.concat(attack[i], channel)) : tail
+  }
+  for (const v of [30, 100]) {
+    const tap = go(false, v), held = go(true, v)
+    above(top(tap), 0.01, `velocity ${v}`); assert.deepEqual(tap, held, `velocity ${v}`)
+  }
+  const d = ready(dry); d.down(60, 100, 1).up(60, 1).down(60, 100, 1); d.run(0.2); assert.equal(d.playing, 1); above(top(d.run(0.1)), 0.02)
 })
 test('whatever a finger is led to, the display moves, and not only for the newest note; it has room for 24 notes', () => {
   for (const [name, set, act] of [['press', {}, d => d.press(90, 1)], ['slide', {}, d => d.slide(100, 1)], ['side', {}, d => d.bend(1, 1)], ['strip', {}, d => d.bend(1)], ['wheel', {}, d => d.cc(1, 90)], ...Object.keys(GOAL).slice(1).filter(g => g !== 'Wobble').map(g => [g, { wheel_to: GOAL[g], wheel_amt: 100 }, d => d.cc(1, 110)])]) {
