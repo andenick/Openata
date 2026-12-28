@@ -80,7 +80,7 @@
   {"name": "Speak through the pad", "group": "Extreme",
    "desc": "Plays only what is taken away: the sidechain's rhythm and colour, filled with your sound",
    "tags": ["vocoder", "pad", "talkbox", "robotic"],
-   "values": {"listen": "Taken", "depth": 24, "precision": 0.9, "attack": 1, "release": 60, "threshold": -44, "resolution": "Fast", "output": 3}},
+   "values": {"listen": "Taken", "depth": 24, "precision": 0.9, "attack": 1, "release": 60, "threshold": -30, "resolution": "Fast", "output": 3}},
   {"name": "Negative of the beat", "group": "Extreme",
    "desc": "The sound exists only in the gaps; each hit punches it out completely",
    "tags": ["gate", "choppy", "techno", "rhythmic"],

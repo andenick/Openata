@@ -14,7 +14,7 @@ The formulas for bubbles and mode ratios are from memory of the literature, not 
 
 **Touch.** Pressure raises wind, overtones, gust speed and rain together (Storm), or brings a silent note in (Swell), or only adds drops, or closes Focus. Slide moves Colour, Focus, Ring or the balance.
 
-The eight macros differ from the brief (row I8): Pitch focus, Density, Colour and Motion are there under plainer names; Resonance became Ring; Wind and Rain levels replace Grain and Gate because the balance between them is the first thing one wants to set.
+The macros follow row 8 of the instrument brief (Density, Pitch Focus, Resonance, Colour, Spread, Motion, Grain, Gate) with these changes. Density is called Drops, Resonance is Ring, Motion is Gusts, and Spread is Width in the Air group. Grain and Gate gave way to the levels of Wind and Rain, because the balance between them is the first thing one wants to set, and Space took the place of Spread. Dust is covered by Leaves and Embers.
 
 ## Measured
 

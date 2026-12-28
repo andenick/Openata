@@ -99,6 +99,11 @@ const HOLD: f32 = 0.8;
 const SLIDE: f32 = 0.3;
 const FALL: f32 = 0.1;
 
+/// How much faster the bow moves than it sounds.
+pub fn hurry(speed: f32) -> f32 {
+    1.0 + 0.25 / (speed.abs() + 0.1)
+}
+
 impl Bowed {
     pub fn new(seed: u64) -> Self {
         Self { neck: Box::new([0.0; LONG]), body: Box::new([0.0; LONG]), at: 0, len: 400.0, place: 0.12, speed: 0.0, force: 0.0, lp: 0.0, grips: true, ear: Ear::new(), tick: 0, rng: Rng::new(seed), noise: 0.0, out: [0.0; 2], hist: [0.0; 4], pos: 0.0, fresh: true, start: 0.0 }
@@ -122,16 +127,12 @@ impl Bowed {
     pub fn period(&self, t: f32) -> f32 {
         Self::read(&self.body, self.at, (self.len * (self.place + t)).clamp(1.0, LONG as f32 - 8.0))
     }
-    /// Cents the ear is correcting by.
-    pub fn correction(&self) -> f32 {
-        self.ear.fix * 1200.0
-    }
     /// Adds one chunk to `out`.
     pub fn run(&mut self, b: &Bow, sr: f32, out: &mut [f32]) {
         let step = RATE / sr;
         let n = 1.0 / (out.len() as f32 * step);
         let hz = b.hz.clamp(30.0, 4500.0);
-        let corner = (2200.0 * 4.5f32.powf(b.bright)).max(hz * 2.5);
+        let corner = (3000.0 * 4.0f32.powf(b.bright)).max(hz * 2.5);
         let a = (-TAU * corner / RATE).exp();
         let w = TAU * hz / RATE;
         let late = (a * w.sin()).atan2(1.0 - a * w.cos()) / w;
@@ -169,12 +170,15 @@ impl Bowed {
                 let free = left + right;
                 let white = self.rng.bipolar();
                 self.noise += 0.35 * (white - self.noise);
-                let v = self.touch(free, b.rosin);
+                // Rosin that hardly slides hardly changes its grip, and the corner washes out. So the
+                // bow never crawls: slow strokes move faster than they sound.
+                let hurry = hurry(self.speed);
+                let v = self.touch(free, 0.2 * self.speed * hurry, b.rosin);
                 self.at = (self.at + 1) & (LONG - 1);
                 self.neck[self.at] = left + v - free;
                 self.body[self.at] = right + v - free;
                 // Near the bridge the same speed makes a taller wave; a player hears it even.
-                let y = end * (0.35 + 5.0 * self.place) * 1.4;
+                let y = end * (0.35 + 5.0 * self.place) * 1.7 / hurry;
                 if self.tick & 3 == 0 {
                     self.ear.listen(y, hz);
                 }
@@ -193,8 +197,7 @@ impl Bowed {
     /// memory that real friction has: what grips goes on gripping
     /// (M. McIntyre, J. Woodhouse, "On the fundamentals of bowed-string dynamics", Acustica 1979).
     #[inline]
-    fn touch(&mut self, free: f32, rosin: f32) -> f32 {
-        let bow = 0.2 * self.speed;
+    fn touch(&mut self, free: f32, bow: f32, rosin: f32) -> f32 {
         // Schelleng's limits (JASA 1973): more force than this and the string cannot let go in
         // time. Force is a share of it, so no setting chokes the note.
         let most = (bow.abs() + 0.004) / (self.place * (HOLD - SLIDE));

@@ -12,7 +12,7 @@ A drone instrument with one shared network instead of separate voices. Six oscil
 
 **Touch.** Push drives the oscillators of the pressed key into their neighbours, opens the filter and adds feedback. Swell fades that key's oscillators in. Because the network is shared, a pressed key changes the timbre of its neighbours as soon as Cross is up. That is the point of the instrument, but it is less separate than in the others.
 
-The macros follow row I6 of the brief, with these changes: Voices moved to the Network group under the name Oscillators, and Voicing took its place, because the choice of intervals decides more. Filter is called Tone.
+The macros follow row 6 of the instrument brief, with these changes: Voices moved to the Network group under the name Oscillators, and Voicing took its place, because the choice of intervals decides more. Cross-mod is called Cross and Filter is called Tone.
 
 ## Measured
 
@@ -30,8 +30,8 @@ The macros follow row I6 of the brief, with these changes: Voices moved to the N
 | Share above 400 Hz, pressing | brighter | -12.4 to -1.7 dB at +0.4 dB level |
 | Swell with Cross at zero: pressing one of two notes | only that one | +30.6 dB, the other -0.2 dB |
 | One note at velocity 0.8, five keys | -18 to -9 dBFS | -15.1 to -10.2 dBFS |
-| Load at 48 kHz (test build) | 15 % | 5.0 % |
-| Worst block of 64 samples | 100 % | 5 % |
+| Load at 48 kHz (test build) | 15 % | 5.2 % |
+| Worst block of 64 samples | 100 % | 6 % |
 
 The test of Grit first ran with Cross at its default. It failed there: Grit added only 0.6 dB above 500 Hz, because bending already makes more overtones than it can add, and it was 4.1 dB louder. The gain was corrected and the test now uses a pure tone. At the default Cross, Grit is a subtle control.
 

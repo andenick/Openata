@@ -106,9 +106,7 @@ impl Satchel {
             }
         }
         // Allocator gains (fades of stolen voices) move over the stretch.
-        let before: [f32; VOICES] = std::array::from_fn(|v| self.keys.gain(v));
         (a..b).for_each(|_| self.keys.tick());
-        let _ = before;
         let (from, to) = (a * self.over, b * self.over);
         for (k, v) in self.voices.iter_mut().enumerate() {
             if v.is_silent() {

@@ -51,7 +51,9 @@ struct Halo {
     take: f32,
     pan: (f32, f32),
     loud: f32,
+    /// Force of the finger that strums it, and samples since.
     strum: f32,
+    age: f32,
 }
 
 struct Zither {
@@ -74,7 +76,7 @@ impl Zither {
             sr: 48_000.0,
             poly: Poly::new(),
             voices: (0..VOICES).map(|v| Voice::new(SEED + v as u64)).collect(),
-            halo: (0..HALO).map(|_| Halo { string: Loop::new(), take: 0.0, pan: (1.0, 1.0), loud: 0.0, strum: 0.0 }).collect(),
+            halo: (0..HALO).map(|_| Halo { string: Loop::new(), take: 0.0, pan: (1.0, 1.0), loud: 0.0, strum: 0.0, age: 0.0 }).collect(),
             strum: [(0, 0.0); VOICES],
             body: std::array::from_fn(|_| Svf::new()),
             room: Plate::new(),
@@ -88,9 +90,8 @@ impl Zither {
         for (i, h) in self.halo.iter_mut().enumerate() {
             let hz = midi_to_hz(halo_key(c.choice(SCALE), c.choice(ROOT), 24 + 12 * c.choice(LOW) as i32 + 12, i));
             let own = t60 * (hz / 130.81).powf(-0.25);
-            h.string.tune(self.sr, hz, own, 0.35 + 0.6 * c.get(TONE), jump);
-            // At this input gain a string in tune with a steady tone would reach nine times its level;
-            // plucked notes fade long before that.
+            h.string.tune(self.sr, hz, own, 0.22 + 0.6 * c.get(TONE), jump);
+            // Scaled by its own loss, so that short and long strings answer a steady tone alike.
             h.take = 9.0 * (1.0 - (-6.908 / (hz * own)).exp());
             let pan = c.get(WIDTH) * (i as f32 / (HALO - 1) as f32 * 2.0 - 1.0);
             h.pan = ((1.0 - pan).sqrt(), (1.0 + pan).sqrt());
@@ -109,7 +110,7 @@ fn play(c: &Ctx, f: &Finger) -> Play {
         tremolo: 1.4 * push(1).abs(),
         shimmer: 5.0 * push(2),
         mute: push(3).abs() + move_(2).abs(),
-        bow: 1.5 * push(4).abs(),
+        bow: 1.3 * push(4).abs(),
         buzz: 1.6 * move_(0),
         place: 0.5 * move_(3),
         swell: c.choice(PRESS_TO) == 4,
@@ -138,7 +139,7 @@ impl Processor for Zither {
         }
         for h in &mut self.halo {
             h.string.clear();
-            (h.loud, h.strum) = (0.0, 0.0);
+            (h.loud, h.strum, h.age) = (0.0, 0.0, 0.0);
         }
         self.strum = [(0, 0.0); VOICES];
         self.body.iter_mut().for_each(|b| b.reset());
@@ -194,7 +195,8 @@ impl Processor for Zither {
                         *seen = passed.round() as i32;
                     } else if strumming && (passed - *seen as f32).abs() > 0.75 {
                         *seen += if passed > *seen as f32 { 1 } else { -1 };
-                        halo[seen.unsigned_abs() as usize % HALO].strum = 0.5 + 0.5 * finger.pressure;
+                        let h = &mut halo[seen.unsigned_abs() as usize % HALO];
+                        (h.strum, h.age) = (0.45 + 0.55 * finger.pressure, 0.0);
                     }
                     return voice.render(&common, &p, &mut dry[from..to], &mut bridge[from..to], gain);
                 }
@@ -205,25 +207,31 @@ impl Processor for Zither {
         // The strings nobody plucks.
         let amount = c.get(SYMPATHY);
         let mut peak = dry[..n].iter().fold(0.0f32, |a, x| a.max(x.abs()));
-        let rung = c.choice(SLIDE_TO) == 1;
         for h in halo.iter_mut() {
             if peak < 1e-5 && h.loud < 1e-5 && h.strum == 0.0 {
                 continue;
             }
             let mut loud = 0.0f32;
-            // A strum is a short push; the loop turns it into a pluck.
-            let mut push = std::mem::take(&mut h.strum) * 1.6;
-            let (take, pan) = (h.take, h.pan);
+            // A fingertip leaves the string after a moment; the echo from the near end follows.
+            let (contact, near) = (0.0005 * sr, 0.17 * h.string.period());
+            let (force, mut age) = (h.strum * 0.9 * (h.string.period() / contact).sqrt(), h.age);
+            let bump = |t: f32| if t > 0.0 && t < contact { ct_dsp::util::sin_turns(0.5 * t / contact) } else { 0.0 };
+            // A string that already swings widely takes less, so a bowed note does not end in halo alone.
+            let (take, pan) = (h.take / (1.0 + (h.loud / 1.6).powi(4)), h.pan);
             h.string.run(n, |i, back| {
-                let x = bridge[i] * take * amount + push;
-                push *= -0.7;
+                let mut x = bridge[i] * take * amount;
+                if force > 0.0 {
+                    x += force * (bump(age) - bump(age - near));
+                    age += 1.0;
+                }
                 let y = back + x;
                 loud = loud.max(y.abs());
-                let y = y * if rung { 0.35 } else { 0.35 };
+                let y = 0.35 * y;
                 l[i] += y * pan.0;
                 r[i] += y * pan.1;
                 x
             });
+            (h.age, h.strum) = (age, if age > contact + near { 0.0 } else { h.strum });
             h.loud = loud.max(h.loud * (1.0 - 25.0 * n as f32 / sr).max(0.0));
             peak = peak.max(loud);
         }
@@ -240,8 +248,8 @@ impl Processor for Zither {
                     right += y * if k % 2 == 0 { 0.55 } else { 1.0 };
                 }
                 let amount = 1.5 * boxed.tick();
-                let a = 0.17 * ((dry[i] + l[i]) * (1.0 - 0.25 * amount) + left * amount);
-                let b = 0.17 * ((dry[i] + r[i]) * (1.0 - 0.25 * amount) + right * amount);
+                let a = 0.08 * ((dry[i] + l[i]) * (1.0 - 0.25 * amount) + left * amount);
+                let b = 0.08 * ((dry[i] + r[i]) * (1.0 - 0.25 * amount) + right * amount);
                 let (wl, wr) = self.room.tick(a, b);
                 let (wet, g) = (room.tick(), level.tick());
                 l[i] = soft((a * (1.0 - 0.3 * wet) + wl * wet * 1.1) * g);
@@ -272,7 +280,7 @@ impl Processor for Zither {
 /// Straight up to -3 dBFS, then rounds off, so that eight loud notes do not clip the host.
 fn soft(x: f32) -> f32 {
     let a = x.abs();
-    if a <= 0.7 { x } else { (0.7 + 0.4 * ct_dsp::util::fast_tanh((a - 0.7) / 0.4)).copysign(x) }
+    if a <= 0.7 { x } else { (0.7 + 0.28 * ct_dsp::util::fast_tanh((a - 0.7) / 0.28)).copysign(x) }
 }
 
 pub static PLUGIN: Plugin = Plugin {
@@ -286,8 +294,8 @@ pub static PLUGIN: Plugin = Plugin {
         params: PARAMS,
         presets: &[
             Preset { name: "Silk koto", desc: "Rounded, short-lived plucks over a pentatonic halo; press to bend", values: &[("pick", 0.42), ("place", 0.11), ("decay", 3600.0), ("tone", 0.42), ("sympathy", 0.4), ("scale", 6.0), ("root", 2.0), ("course", 0.0), ("twang", 0.25), ("box", 0.5), ("press", 0.6)] },
-            Preset { name: "Steel dulcimer", desc: "Bright double courses that ring into each other", values: &[("pick", 0.72), ("place", 0.13), ("decay", 9000.0), ("release", 6000.0), ("tone", 0.85), ("course", 6.0), ("sympathy", 0.5), ("room", 0.3)] },
-            Preset { name: "Morning drone", desc: "Sitar-like buzz with long sympathetic strings in Phrygian", values: &[("pick", 0.7), ("place", 0.08), ("decay", 9000.0), ("release", 4000.0), ("tone", 0.75), ("buzz", 0.7), ("sympathy", 0.75), ("scale", 7.0), ("halo", 14.0), ("low", 1.0), ("twang", 0.3), ("press", 0.8)] },
+            Preset { name: "Steel dulcimer", desc: "Bright double courses that ring into each other", values: &[("pick", 0.72), ("place", 0.13), ("decay", 9000.0), ("release", 6000.0), ("tone", 0.85), ("course", 6.0), ("sympathy", 0.5), ("room", 0.3), ("level", -2.0)] },
+            Preset { name: "Morning drone", desc: "Sitar-like buzz with long sympathetic strings in Phrygian", values: &[("pick", 0.7), ("place", 0.08), ("decay", 9000.0), ("release", 4000.0), ("tone", 0.75), ("buzz", 0.7), ("sympathy", 0.75), ("scale", 7.0), ("halo", 14.0), ("low", 1.0), ("twang", 0.3), ("press", 0.8), ("level", -4.0)] },
             Preset { name: "Open harp", desc: "Soft fingers in the middle of long strings, wide and calm", values: &[("pick", 0.22), ("place", 0.36), ("decay", 8000.0), ("release", 7000.0), ("tone", 0.58), ("course", 0.0), ("twang", 0.0), ("sympathy", 0.35), ("room", 0.45), ("box", 0.55)] },
             Preset { name: "Dry lute", desc: "Close, quick plucks without halo, for riffs", values: &[("pick", 0.6), ("place", 0.17), ("decay", 1500.0), ("release", 160.0), ("tone", 0.45), ("sympathy", 0.0), ("room", 0.06), ("box", 0.65), ("course", 1.0)] },
             Preset { name: "Played by pressure", desc: "No pluck: press the pad to bow the string and its halo", values: &[("press_to", 4.0), ("press", 0.75), ("decay", 6000.0), ("release", 2500.0), ("tone", 0.55), ("sympathy", 0.7), ("halo", 12.0), ("room", 0.45)] },

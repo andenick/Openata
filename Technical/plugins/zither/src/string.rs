@@ -51,8 +51,8 @@ impl Loop {
         self.buf.fill(0.0);
         (self.lp, self.out, self.pos) = (0.0, 0.0, 0);
     }
-    /// `t60` in seconds for the fundamental, `bright` 0..1. The pitch arrives over `glide` samples
-    /// (0 jumps there at once).
+    /// `t60` in seconds for the fundamental, `bright` 0..1. The pitch glides there over the next
+    /// `run`, or jumps.
     pub fn tune(&mut self, sr: f32, hz: f32, t60: f32, bright: f32, jump: bool) {
         let (sr, f) = (sr as f64, (hz as f64).clamp(sr as f64 / (self.mask as f64 - 12.0), 0.15 * sr as f64));
         let w = TAU * f / sr;
@@ -71,6 +71,10 @@ impl Loop {
             self.delay = self.goal;
         }
         self.fraction();
+    }
+    /// Samples per swing, about.
+    pub fn period(&self) -> f32 {
+        self.goal
     }
     #[inline]
     fn fraction(&mut self) {

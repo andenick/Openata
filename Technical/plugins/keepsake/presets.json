@@ -87,7 +87,7 @@
    "tags": ["drone", "dark", "ambient", "underwater"],
    "values": {"noise": 0.35, "wobble": 0.72, "drive": 0.2, "bits": 0, "space": 0.85, "age": 0.35, "noise_kind": "Rain", "wobble_kind": "Drift", "wobble_rate": 0.7, "spread": 1, "space_kind": "Hall", "seconds": 6, "tone": -1, "dropouts": 0, "level": -5}},
   {"name": "Station lost in static", "group": "Extreme",
-   "desc": "Radio noise as loud as the music, torn drive and long drop-outs",
+   "desc": "Radio noise nearly as loud as the music, torn drive and sudden drop-outs",
    "tags": ["noise", "radio", "broken", "breakdown"],
    "values": {"noise": 0.85, "wobble": 0.25, "drive": 0.75, "bits": 0.35, "space": 0.1, "age": 0.7, "noise_kind": "Radio", "follow": 0.2, "drive_kind": "Torn", "dropouts": 1, "level": -3}},
   {"name": "Kicked spring tank", "group": "Extreme",

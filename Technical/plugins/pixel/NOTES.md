@@ -28,7 +28,7 @@ Pitch, shape and volume are computed once per block of at most 32 samples. Pitch
 | Sweep of 24 semitones, half way in time | 6 semitones left | 6.1 |
 | Hard against soft hit (velocity 1.0, 0.3) | louder and brighter | +6.6 dB, highs a further +5.7 dB |
 | Pressing one of two held notes | other unchanged | 0.00 dB on the other |
-| Largest step while pressing | 1.1 times the held notes | 1.07 times |
+| Largest step while pressing | 1.1 times the held notes | 1.03 times |
 | Bend of 7 semitones | 1 cent | 0.00 cents |
 | Dotted eighth echo at 120 bpm | 18,000 samples | 18,000 |
 | Load at 48 kHz, worst block of 64 | 15 % | 0.6 %, 1 % (shared machine) |

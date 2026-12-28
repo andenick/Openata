@@ -30,8 +30,8 @@ At 48 kHz and 120 bpm. All by `tests/satchel.rs`.
 | Steps against the grid, swing 0 and 66 % | 40 samples | 2 and 3 samples |
 | First sound after a key between two steps | 48 samples | 2 samples |
 | Tuning of the seven pitched engines | 3 ct | within 0.1 ct, Swarm -1.3 ct (its spread) |
-| Alias at 2093 Hz with Tone and Shape full: Squelch / Fold | -45 dB | -59 / -132 dB |
-| Peak of one note across the engines | -19 to -8 dBFS | LEVELS |
+| Alias at 523 and 2093 Hz with Tone and Shape full: Squelch / Fold | -45 dB | -94 and -59 / -131 and -132 dB |
+| Peak of one note across the engines | -19 to -8 dBFS | -13.7 (Fold) to -9.2 (Kit) dBFS |
 | Stutter loop against itself two rounds later | -60 dB | -151 dB |
 | Output 80 ms after letting go, against never having pressed | -80 dB | identical |
 | Half speed against an octave down | 3 ct | 0.0 ct |

@@ -14,7 +14,7 @@ pub fn hero(h: &mut Hero) {
     let step = r.height() / HALO as f32;
     let row = |key: f32| {
         let k = sorted.iter().filter(|s| **s <= key).count();
-        let at = if k == 0 { -0.45 } else if k == HALO { HALO as f32 - 0.55 } else { (k - 1) as f32 + (key - sorted[k - 1]) / (sorted[k] - sorted[k - 1]).max(0.1) };
+        let at = if k == 0 { -0.45 } else if k == HALO { HALO as f32 - 1.0 + if key > high { 0.45 } else { 0.0 } } else { (k - 1) as f32 + (key - sorted[k - 1]) / (sorted[k] - sorted[k - 1]).max(0.1) };
         r.bottom() - (at + 0.5) * step
     };
     // The movable bridge of each string: a shorter free length for a higher note.
@@ -69,5 +69,7 @@ fn lens(h: &mut Hero, a: f32, b: f32, y: f32, swing: f32, alpha: f32) {
     for sign in [-1.0, 1.0] {
         let edge: Vec<Pos2> = (0..=48).map(|k| k as f32 / 48.0).map(|u| pos2(a + u * (b - a), y + sign * swing * (std::f32::consts::PI * u).sin())).collect();
         h.fill(&edge, y, c);
+        // Filled meshes have hard edges; a line on top smooths them.
+        h.line_a(edge, 1.0, alpha);
     }
 }

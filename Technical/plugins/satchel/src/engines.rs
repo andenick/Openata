@@ -80,7 +80,6 @@ pub struct Voice {
     hiss_by: f32,
     claps: u8,
     clap_in: u32,
-    age: u32,
     rng: Rng,
     vib: f32,
     /// Smoothed copies of what would step.
@@ -120,7 +119,6 @@ impl Voice {
             hiss_by: 0.0,
             claps: 0,
             clap_in: 0,
-            age: 0,
             rng: Rng::new(seed ^ 0x5a7c),
             vib: 0.0,
             cut: 0.0,
@@ -169,7 +167,6 @@ impl Voice {
         (self.engine, self.note, self.vel) = (engine, note as f32, vel);
         let r = self.rate;
         (self.dip, self.dip_by) = (1.0, fall(between(70.0, 1600.0, d.tail), r));
-        self.age = 0;
         match engine {
             2 => {
                 self.string.set_freq(ct_dsp::util::midi_to_hz(self.note));
@@ -434,6 +431,5 @@ impl Voice {
         if self.engine == 4 && self.ring < 1e-5 {
             self.amp.reset();
         }
-        self.age += n as u32;
     }
 }

@@ -26,7 +26,7 @@ The macros differ from the brief: Corner drift became Wander in the Path group, 
 | One-beat path: difference a beat later | 0.3 dB | below 0.01 dB |
 | Centre of the spectrum, soft, hard, soft but pressed (G2, defaults) | hard +15 %, pressed +25 % | 252, 386, 406 Hz |
 | One note at velocity 0.8; four hard, pressed notes | -18 to -9 dBFS; below 0 | -13.7; -1.8 dBFS |
-| Load, eight voices, 48 kHz (test build); worst block of 64 | 15 % | 8.8 %; 11 % |
+| Load, eight voices, 48 kHz (test build); worst block of 64 | 15 % | 8.8 to 9.1 %; 11 % |
 
 ## Limits
 

@@ -16,7 +16,7 @@ params! {
     LEVEL = P::db("level", "Level", -36.0, 6.0, -8.0).desc("Output level. A hit at full velocity peaks close to this.");
     CURVE = P::lin("curve", "Curve", 0.0, 1.0, 0.5).unit(Unit::Percent).group("Body").desc("Shape of the pitch fall. Low drops evenly, high falls fast and then settles.");
     HOLD = P::skew("hold", "Hold", 0.0, 400.0, 60.0, 20.0).unit(Unit::Ms).group("Body").desc("Keeps the body at full level before it decays. Adds weight.");
-    KEY = P::lin("key_follow", "Key follow", 0.0, 1.0, 1.0).unit(Unit::Percent).group("Body").desc("At 100 % the keyboard plays the kick in tune, with C1 (key 36) at the Tune frequency. At 0 % every key sounds the same.");
+    KEY = P::lin("key_follow", "Key follow", 0.0, 1.0, 0.0).unit(Unit::Percent).group("Body").desc("At 0 % every key sounds the same, which is right for a kick on any drum pad. At 100 % the keyboard plays in tune, with C1 (key 36) at the Tune frequency.");
     GLIDE = P::skew("glide", "Glide", 0.0, 500.0, 80.0, 0.0).unit(Unit::Ms).group("Body").desc("Slides from the last note when notes overlap, for 808 bass lines.");
     GATE = P::toggle("gate", "Stop on release", false).group("Body").desc("When on, letting go of the key ends the sound within 30 ms. Leave off for drum pads.");
     CLICK_HZ = P::hz("click_tone", "Click tone", 500.0, 12000.0, 3200.0).group("Attack").desc("Pitch of the tick. Around 1 kHz is wood, 5 kHz and up is a sharp snap.");
@@ -302,8 +302,8 @@ pub static PLUGIN: Plugin = Plugin {
         presets: &[
             Preset { name: "Club kick", desc: "Firm four-to-the-floor kick with a clear tick", values: &[("tune", 48.0), ("punch", 38.0), ("sweep", 42.0), ("decay", 320.0), ("click", 0.35), ("drive", 7.0)] },
             Preset { name: "Deep and round", desc: "Soft, low kick for house and dub; almost no attack", values: &[("tune", 43.0), ("punch", 18.0), ("sweep", 60.0), ("decay", 600.0), ("click", 0.05), ("drive", 2.0), ("tone", 1800.0)] },
-            Preset { name: "808 bass", desc: "Long tuned bass with slides; play it from the keyboard", values: &[("tune", 32.7), ("punch", 24.0), ("sweep", 26.0), ("decay", 2400.0), ("hold", 80.0), ("click", 0.12), ("drive", 12.0), ("tone", 3500.0), ("glide", 90.0), ("gate", 1.0)] },
-            Preset { name: "Drill slide", desc: "Hard-driven 808 with slow glides between notes", values: &[("tune", 41.2), ("punch", 30.0), ("sweep", 18.0), ("decay", 1500.0), ("hold", 120.0), ("drive", 21.0), ("tone", 6000.0), ("glide", 220.0), ("gate", 1.0)] },
+            Preset { name: "808 bass", desc: "Long tuned bass with slides; play it from the keyboard", values: &[("tune", 32.7), ("punch", 24.0), ("sweep", 26.0), ("decay", 2400.0), ("hold", 80.0), ("click", 0.12), ("drive", 12.0), ("tone", 3500.0), ("glide", 90.0), ("gate", 1.0), ("key_follow", 1.0), ("press_to", 2.0)] },
+            Preset { name: "Drill slide", desc: "Hard-driven 808 with slow glides between notes", values: &[("tune", 32.7), ("punch", 30.0), ("sweep", 18.0), ("decay", 1500.0), ("hold", 120.0), ("drive", 21.0), ("tone", 6000.0), ("glide", 220.0), ("gate", 1.0), ("key_follow", 1.0), ("press_to", 1.0), ("press", 1.0)] },
             Preset { name: "Techno tunnel", desc: "Distorted, dense kick that fills the bar", values: &[("tune", 46.0), ("punch", 44.0), ("sweep", 85.0), ("decay", 700.0), ("hold", 60.0), ("drive", 26.0), ("tone", 2600.0), ("click", 0.5)] },
             Preset { name: "Tight and dry", desc: "Short kick that leaves room for the bass", values: &[("tune", 55.0), ("punch", 30.0), ("sweep", 20.0), ("decay", 130.0), ("hold", 12.0), ("click", 0.45), ("drive", 3.0)] },
             Preset { name: "Wood beater", desc: "Closer to an acoustic kick, with a slappy front", values: &[("tune", 58.0), ("punch", 14.0), ("sweep", 24.0), ("decay", 260.0), ("click", 0.7), ("click_tone", 1700.0), ("click_length", 11.0), ("click_noise", 0.85), ("drive", 4.0)] },

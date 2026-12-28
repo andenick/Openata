@@ -79,6 +79,25 @@ fn rubbing_sings_in_tune() {
     assert!(worst < 6.0);
 }
 
+/// The mallet's way round the rim must not be heard as a wrong note.
+#[test]
+fn turning_does_not_detune() {
+    let mut worst = 0.0f32;
+    for (turn, swirl) in [(0.1, 0.0), (0.35, 0.25), (1.5, 0.0), (1.5, 0.25)] {
+        let mut line = String::new();
+        for (key, force) in [(45, 0.25), (45, 0.9), (64, 0.25), (64, 0.9)] {
+            let mut r = rig(&DRY);
+            r.set(&[("strike", 0.0), ("rub", 0.0), ("press", 1.0), ("beat", 0.0), ("turn", turn), ("swirl", swirl)]);
+            let y = play(&mut r, 8.0, &[on(0, key, 1.0), press(0, key, force)]).0;
+            let off = cents(partial_hz(&y[192_000..], hz(key), 1.2, SR), hz(key));
+            worst = worst.max(off.abs());
+            line += &format!("  {key} at {force}: {off:+.1}");
+        }
+        println!("turn {turn} swirl {swirl} {line} cents");
+    }
+    assert!(worst < 6.0);
+}
+
 /// Level in dB of short windows, one every 10 ms.
 fn track(x: &[f32]) -> Vec<f32> {
     x.windows(1_440).step_by(480).map(|w| db(rms(w))).collect()
@@ -213,5 +232,5 @@ fn rubbing_is_even() {
     }
     let (lo, hi) = all.iter().fold((0.0f32, -99.0f32), |a, v| (a.0.min(*v), a.1.max(*v)));
     println!("spread {:.1} dB", hi - lo);
-    assert!(hi - lo < 5.0);
+    assert!(hi - lo < 3.5);
 }

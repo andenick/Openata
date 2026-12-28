@@ -26,9 +26,10 @@ pub fn hero(h: &mut Hero) {
     let playing = h.slot(1) > 1e-3;
     // The loop: a ring of dots at rest, a band as thick as the sound inside it when it runs.
     let (feedback, inside) = (h.p(FEEDBACK), h.slot(0).min(1.0));
-    let outline: Vec<Pos2> = (0..=121)
+    let outline: Vec<Pos2> = (0..=120)
         .map(|k| {
-            let a = TAU * k as f32 / 120.0;
+            // Starts in a flat part, where the two ends meet without a corner.
+            let a = TAU * (k as f32 / 120.0 + 0.25);
             // A rounded box: between an ellipse and the edge of the field.
             let q = |v: f32| v.signum() * v.abs().powf(0.45);
             c + vec2(q(a.cos()) * (r.width() * 0.5 - 8.0), q(a.sin()) * (r.height() * 0.5 - 7.0))
@@ -97,8 +98,8 @@ pub fn hero(h: &mut Hero) {
     let pad = Rect::from_center_size(c, vec2(150.0, 64.0));
     h.line_a(vec![pad.left_bottom(), pad.right_bottom()], 1.0, 0.6);
     h.line_a(vec![pad.left_bottom(), pad.left_top()], 1.0, 0.6);
-    h.note(pad.right_bottom() + vec2(0.0, 2.0), Align2::RIGHT_TOP, "Cross");
-    h.note(pad.left_top() - vec2(0.0, 1.0), Align2::LEFT_BOTTOM, "Feedback");
+    h.note(pad.right_bottom() - vec2(0.0, 2.0), Align2::RIGHT_BOTTOM, "Cross");
+    h.note(pad.left_top() + vec2(5.0, -4.0), Align2::LEFT_TOP, "Feedback");
     let to_cross = |px: f32| (px - pad.left()) / pad.width();
     let to_feedback = |py: f32| (pad.bottom() - py) / pad.height();
     let at = pos2(pad.left() + h.p(CROSS) * pad.width(), pad.bottom() - feedback * pad.height());

@@ -94,10 +94,10 @@ pub struct Stroke {
 }
 impl Stroke {
     const ALL: [Stroke; 4] = [
-        Stroke { r: 0.08, w: 0.24, ms: 3.4, amp: 1.15, noise: 0.05, noise_ms: 6.0, air: 1.2, low: 0.8, all: 0.8, semis: 0.0 },
-        Stroke { r: 0.70, w: 0.10, ms: 1.3, amp: 1.0, noise: 0.08, noise_ms: 5.0, air: 0.25, low: 1.0, all: 1.0, semis: 0.0 },
-        Stroke { r: 0.90, w: 0.03, ms: 0.35, amp: 1.0, noise: 2.6, noise_ms: 38.0, air: 0.05, low: 0.22, all: 0.5, semis: 0.35 },
-        Stroke { r: 0.62, w: 0.15, ms: 2.2, amp: 0.75, noise: 0.13, noise_ms: 5.0, air: 0.1, low: 0.9, all: 0.14, semis: 0.5 },
+        Stroke { r: 0.08, w: 0.24, ms: 3.4, amp: 1.15, noise: 0.14, noise_ms: 6.0, air: 1.2, low: 0.8, all: 0.8, semis: 0.0 },
+        Stroke { r: 0.70, w: 0.10, ms: 1.3, amp: 1.0, noise: 0.28, noise_ms: 5.0, air: 0.25, low: 1.0, all: 1.0, semis: 0.0 },
+        Stroke { r: 0.90, w: 0.03, ms: 0.35, amp: 1.0, noise: 2.6, noise_ms: 48.0, air: 0.05, low: 0.22, all: 0.5, semis: 0.35 },
+        Stroke { r: 0.62, w: 0.15, ms: 2.2, amp: 0.75, noise: 0.30, noise_ms: 5.0, air: 0.1, low: 0.9, all: 0.14, semis: 0.5 },
     ];
     /// A mixture. Neighbouring strokes blend, so that playing across a border has no jump.
     pub fn blend(w: [f32; 4], place: f32) -> Stroke {
@@ -248,6 +248,8 @@ impl Head {
             self.push[k] = shapes.hit(k, r, s.w) * gain;
             self.rubbed[k] = shapes.hit(k, 0.62, 0.06);
         }
+        // Fingers that stop the fundamental from ringing also keep it from starting.
+        self.push[0] *= s.low;
         self.push[AIR] = s.air * air.body * 1.6 * gain;
         self.rubbed[AIR] = 0.3 * air.body;
         self.burst = s.noise * air.slap * loud * 0.9;
@@ -311,7 +313,7 @@ impl Head {
             let x = four.iter().sum::<f32>();
             self.burst *= burst_fall;
             self.burst_now += 0.12 * (self.burst - self.burst_now);
-            let mut v = x + self.crack.tick(hiss * self.burst_now * 7.0);
+            let mut v = x + self.crack.tick(hiss * self.burst_now * 2.2);
             if a.buzz > 0.0 {
                 // Jingles jump only while the skin moves far enough to throw them.
                 v += self.rattle.tick(hiss * fast_tanh((x.abs() - 0.03).max(0.0) * 3.0)) * a.buzz * 0.9;

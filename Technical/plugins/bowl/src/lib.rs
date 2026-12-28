@@ -14,7 +14,7 @@ use voices::{State, Voices};
 params! {
     BODY = P::choice("bowl", "Bowl", BOWLS, 0).desc("What the rim is made of. Bronze is rich, crystal nearly pure, glass clear and quick, tin bright, the bell almost in tune with itself.");
     STRIKE = P::pct("strike", "Strike", 0.6).desc("How hard the mallet hits at the start of a note. At zero nothing is struck and only rubbing makes sound.");
-    RUB = P::pct("rub", "Rub", 0.2).desc("How strongly the rim is rubbed while a key is held, before any pressure. At zero the note is only struck and rings out.");
+    RUB = P::pct("rub", "Rub", 0.1).desc("How strongly the rim is rubbed while a key is held, before any pressure. At zero the note is only struck and rings out.");
     HARD = P::pct("mallet", "Mallet", 0.35).desc("From soft felt to bare wood. Hard mallets bring out the high tones and more edge when rubbing.");
     RING = P::skew("ring", "Ring", 0.3, 40.0, 6.0, 9.0).unit(Unit::Sec).desc("How long the bowl rings by itself, to 60 dB down around middle C. Higher notes are shorter.");
     BEAT = P::skew("beat", "Beat", 0.0, 12.0, 1.5, 1.3).unit(Unit::Hz).desc("How often a second the ringing swells and sinks, because no bowl is perfectly round. Zero is steady.");
@@ -24,7 +24,7 @@ params! {
     BUILD = P::skew("build", "Build", 40.0, 5_000.0, 500.0, 350.0).unit(Unit::Ms).group("Rubbing").desc("How long the rim takes to sing after rubbing starts. Pressing harder makes it faster.");
     EDGE = P::pct("edge", "Edge", 0.4).group("Rubbing").desc("How much you hear the mallet stick and slip, as a reedy buzz on the note. Grows with pressure.");
     SCRAPE = P::pct("scrape", "Scrape", 0.15).group("Rubbing").desc("Rough noise of the mallet on the rim.");
-    TURN = P::skew("turn", "Turn", 0.02, 4.0, 0.5, 0.35).unit(Unit::Hz).group("Rubbing").desc("How many times a second the mallet goes round. With Swirl up, this is the speed of the pulsing.");
+    TURN = P::skew("turn", "Turn", 0.02, 4.0, 0.5, 0.35).unit(Unit::Hz).group("Rubbing").desc("How many times a second the mallet goes round when it rubs firmly; a light hand is slower. With Swirl up, this is the speed of the pulsing.");
     SWIRL = P::pct("swirl", "Swirl", 0.25).group("Rubbing").desc("How much the sound pulses as the mallet passes you. Zero is steady.");
 
     WATER = P::pct("water", "Water", 0.0).group("Note").desc("Water in the bowl: lowers the pitch by up to two semitones and lets it slosh.");
@@ -161,6 +161,8 @@ impl Processor for Bowl {
             let by_pitch = (261.6 / p.hz).powf(0.45).clamp(0.3, 2.5);
             let ring = c.get(RING) * by_pitch;
             let hand = if s.down() { 0.0 } else { c.get(DAMP) };
+            // A light hand goes round more slowly. A pattern it hardly holds could not follow it.
+            let turn = c.get(TURN) * (2.5 * to(SLIDE_TO, 3, slide)).exp2() * p.contact * (1.8 * p.rub).min(1.0);
             let hand = Hand {
                 hz: p.hz,
                 body: c.choice(BODY).min(BOWLS.len() - 1),
@@ -168,12 +170,12 @@ impl Processor for Bowl {
                 ring: ring * (0.12 / ring).min(1.0).powf(hand),
                 hard,
                 overtones: (c.get(OVERTONES) * 1.6 * (1.0 - 0.6 * soft)).min(1.6),
-                speed: 0.05 + 0.58 * p.rub * (0.35 + 0.65 * p.rub),
+                speed: 0.05 + 0.72 * p.rub * (0.35 + 0.65 * p.rub),
                 // A mallet that goes round faster has to pull the pattern along faster.
-                gather: 22.0 * p.rub * p.rub + 25.0 * p.rub * c.get(TURN),
+                gather: 22.0 * p.rub * p.rub + 80.0 * p.rub * turn,
                 contact: p.contact,
                 build: c.get(BUILD) * 0.001 * (1.6 - 1.3 * p.rub).max(0.3),
-                turn: c.get(TURN) * (2.5 * to(SLIDE_TO, 3, slide)).exp2() * p.contact,
+                turn,
                 scrape: c.get(SCRAPE),
                 edge: c.get(EDGE) * (0.1 + 2.0 * p.rub * p.rub),
                 swirl: c.get(SWIRL) * p.contact,

@@ -41,5 +41,6 @@ test('no notes, one note and extreme settings all give a valid reply', () => {
   assert.deepEqual(still().apply([]), []); const ids = Object.keys(new Patch('pocket').params).filter(k => k !== 'page')
   for (const id of ids) for (const v of [-1e9, 1e9]) { const y = still({ [id]: v }).apply(line()); assert.equal(y.length, 16); for (const n of y) assert.ok(n.velocity >= 1 && n.velocity <= 127 && n.duration > 0 && n.start_time >= 0) }
 })
-test('2,000 notes are handled well inside a frame', () => { const p = still({ loose: 50 }), x = line(2000, 0.05), t = performance.now(); p.apply(x); assert.ok(performance.now() - t < 150, `${performance.now() - t} ms`) })
+// Processor time, not clock time, so a busy machine cannot fail it. Measured: about 27 ms.
+test('2,000 notes take under 80 ms of processor time', () => { const p = still({ loose: 50 }), x = line(2000, 0.05), t = process.cpuUsage(); p.apply(x); const u = process.cpuUsage(t), ms = (u.user + u.system) / 1000; assert.ok(ms < 80, `${ms} ms`) })
 test('the display gets the written and played times', () => { const p = still({ swing: 75 }), empty = p.hero.paint(); p.apply(line(8)); assert.equal(p.hero.g.V.notes.length, 24); assert.ok(p.hero.paint().length > 100 && empty.length > 100) })

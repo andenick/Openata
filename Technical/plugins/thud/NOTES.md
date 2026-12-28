@@ -27,3 +27,7 @@ Monophonic by design. No sample layer. A roll starts with the next step of the s
 ## Borrowed code
 
 None.
+
+## Change: Key follow is off by default
+
+A Drum Rack pad sends C3 (key 60) unless it is changed, two octaves above the C1 that Tune is measured from. With Key follow on by default, the built-in kicks came out two octaves high there (Club kick 192 Hz instead of 48). Kicks now ignore the key; 808 bass, Drill slide and the melodic presets turn Key follow on themselves. Drill slide is also tuned to C now (it was a major third high), and pressing a held bass note adds drive or bends up instead of repeating the hit.

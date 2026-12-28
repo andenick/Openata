@@ -33,7 +33,7 @@ At 48 kHz. All by `tests/loom.rs`.
 | Latency | 16 samples | 4 samples |
 | Load, default patch, two chords a second | 15 % | 9.6 % of a core; worst block of 64 samples 8 % |
 | Load with 56 warped readers | none set | 22 % of a core |
-| Time to compute the tables | none set | TABLETIME |
+| Time to compute the tables | none set | 28 ms, once per host process |
 
 ## Limits
 

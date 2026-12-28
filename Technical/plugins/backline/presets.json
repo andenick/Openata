@@ -8,7 +8,7 @@
    "tags": ["guitar", "jazz", "clean", "dark"],
    "values": {"amp": "Clean", "gain": 1.5, "bass": 6, "middle": 6, "treble": 1.5, "presence": 1, "cabinet": "2x12 open", "mic": 0.9, "master": 3, "sag": 0.25, "room": 0.15, "output": -3}},
   {"name": "Hollow wall of chords", "group": "Guitar & keys",
-   "desc": "Saturated and scooped, thick below and sharp above, for layered rhythm parts",
+   "desc": "Saturated, with a dip around 300 Hz and a sharp top, for layered rhythm parts",
    "tags": ["guitar", "metal", "scooped", "heavy"],
    "values": {"amp": "Lead", "gain": 7, "bass": 6.5, "middle": 1, "treble": 7.5, "presence": 6.5, "cabinet": "4x12 closed", "tight": 110, "gate": -60, "sag": 0.2, "mic": 0.15, "master": 5.5, "room": 0}},
   {"name": "Electric piano in a combo", "group": "Guitar & keys",

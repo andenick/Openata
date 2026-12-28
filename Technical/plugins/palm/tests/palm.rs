@@ -52,7 +52,15 @@ fn play(set: &[(&str, f32)], secs: f32, notes: &[Timed]) -> Vec<f32> {
 fn hz(key: u8) -> f32 {
     440.0 * 2f32.powf((key as f32 - 69.0) / 12.0)
 }
+/// The spectrum is windowed, which would hide the first milliseconds of a hit. Silence in front
+/// puts them in the middle of the window.
+fn onset(x: &[f32]) -> Vec<f32> {
+    let mut v = vec![0.0; x.len()];
+    v.extend_from_slice(x);
+    v
+}
 fn centroid(x: &[f32]) -> f32 {
+    let x = &onset(x)[..];
     let s = ct_dsp::measure::spectrum(x);
     let bin = SR as f64 / x.len() as f64;
     let (mut a, mut b) = (0.0, 0.0);
@@ -99,13 +107,17 @@ fn overtones_are_where_the_skin_puts_them() {
 fn hand_chooses_the_stroke() {
     let run = |v: f32, s: f32| {
         let y = play(&[BARE, &[("slide", 0.5)]].concat(), 1.2, &[on(0, 48, v), slide(0, 48, s)]);
-        (centroid(&y[..9_600]), t60(&y), db(peak(&y)))
+        // Share of the first 30 ms above 1 kHz.
+        let m = ct_dsp::measure::spectrum(&onset(&y[..1_440]));
+        let bin = 1_000 * 2_880 / 48_000;
+        let sum = |x: &[f64]| x.iter().map(|v| v * v).sum::<f64>().max(1e-30);
+        (centroid(&y[..9_600]), t60(&y), db(peak(&y)), 10.0 * (sum(&m[bin..]) / sum(&m)).log10())
     };
     let (mute, open, slap, bass) = (run(0.15, 0.0), run(0.6, 0.0), run(1.0, 0.0), run(0.6, 1.0));
     for (n, s) in [("mute", mute), ("open", open), ("slap", slap), ("bass", bass)] {
-        println!("{n}: centre {:.0} Hz, rings {:.0} ms, peak {:.1} dBFS", s.0, s.1, s.2);
+        println!("{n}: centre {:.0} Hz, rings {:.0} ms, peak {:.1} dBFS, attack above 1 kHz {:.0} dB", s.0, s.1, s.2, s.3);
     }
-    assert!(mute.1 < 0.4 * open.1 && slap.0 > 1.8 * open.0 && bass.0 < 0.8 * open.0 && slap.1 < open.1);
+    assert!(mute.1 < 0.4 * open.1 && slap.0 > 1.8 * open.0 && slap.3 > open.3 + 10.0 && bass.0 < 0.8 * open.0 && slap.1 < open.1);
 }
 
 /// On the pad layout both hands play the same skin: a mute stops an open tone.

@@ -23,7 +23,7 @@ pub const MEANING: [[&str; 3]; 12] = [
     ["window", "resonance", "crunch"],
 ];
 /// Brings the engines to the same loudness, in dB. Measured by the test `engines_are_level`.
-const TRIM: [f32; 12] = [1.4, 9.4, -0.7, -2.2, 10.1, 6.8, 1.2, 6.5, 3.5, 4.6, 7.7, 0.6];
+const TRIM: [f32; 12] = [1.4, 9.4, -0.7, -2.2, 10.1, 3.9, 1.2, 6.5, 3.5, 4.6, 7.7, 0.6];
 
 const PARTIALS: usize = 16;
 const MODES: usize = 20;

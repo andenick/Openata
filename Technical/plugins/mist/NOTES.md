@@ -12,7 +12,7 @@ Clouds of grains from six sounds the plugin makes itself, so there is no sample 
 
 **Touch.** Bloom raises density, brightness and level of one note; Swell brings a silent note in. Velocity changes brightness as well as level.
 
-The macros differ from the brief in one point: Freeze is missing because Spray and Wander at zero hold the position still. Timing was added instead.
+The macros follow row 14 of the instrument brief (Source, Position, Size, Density, Pitch Scatter, Shape, Spread, Freeze) with these changes. Pitch Scatter became Sparkle, which sends some grains to an octave or fifth and stays in tune; free scatter is Detune in the Cloud group. Spread is Width in the same group. Freeze is missing, because Spray and Wander at zero hold the position still. Tone and Space took the two free places: they are what one reaches for first when a cloud has to fit under other instruments. There is no sample input.
 
 ## Measured
 

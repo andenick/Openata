@@ -118,12 +118,12 @@ fn engines_are_in_tune_and_equally_loud() {
 #[test]
 fn high_notes_do_not_alias_badly() {
     // Fold carries a sub-octave.
-    for (k, name, f0) in [(0.0, "Squelch", 2093.0), (6.0, "Fold", 1046.5)] {
+    for (k, name, f0, key) in [(0.0, "Squelch", 523.25, 72), (0.0, "Squelch", 2093.0, 96), (6.0, "Fold", 261.63, 72), (6.0, "Fold", 1046.5, 96)] {
         let mut rig = rig(k, 0.0);
         rig.set(&[("tone", 1.0), ("shape", 1.0), ("tail", 1.0)]);
-        let y = play(&mut rig, 1.5, &[on(0, 96, 1.0)]);
+        let y = play(&mut rig, 1.5, &[on(0, key, 1.0)]);
         let floor = alias_floor_db(&y[9_600..], f0, SR, 18_000.0);
-        println!("{name}: {floor:.0} dB");
+        println!("{name} at key {key}: alias {floor:.0} dB");
         assert!(floor < -45.0);
     }
 }

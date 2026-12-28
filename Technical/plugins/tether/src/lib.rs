@@ -193,7 +193,7 @@ const CURVE: usize = ct_core::viz::CURVE;
 /// Straight up to -3 dBFS, then rounds off, so that eight loud notes do not clip the host.
 fn soft(x: f32) -> f32 {
     let a = x.abs();
-    if a <= 0.7 { x } else { (0.7 + 0.4 * ct_dsp::util::fast_tanh((a - 0.7) / 0.4)).copysign(x) }
+    if a <= 0.7 { x } else { (0.7 + 0.28 * ct_dsp::util::fast_tanh((a - 0.7) / 0.28)).copysign(x) }
 }
 
 pub static PLUGIN: Plugin = Plugin {

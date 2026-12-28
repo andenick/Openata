@@ -128,9 +128,15 @@ impl Rim {
         let n = l.len() as f32;
         let (mut cos, mut sin, mut hold, mut wl, mut wr, mut wi) =
             ([0.0f32; LANES], [0.0f32; LANES], [0.0f32; LANES], [0.0f32; LANES], [0.0f32; LANES], [0.0f32; LANES]);
+        // A turning pattern, heard with one half a quarter period late, comes out lower by its turns
+        // times its lobes, like a passing car. With Swirl up it splits evenly to both sides instead.
+        // This is the balance of the two, taken back below so that Turn does not detune the note.
+        let (q, p) = (1.0 - h.swirl, h.swirl);
+        let (down, up) = ((1.0 + q).powi(2) + p * p, (1.0 - q).powi(2) + p * p);
+        let passing = h.turn * (down - up) / (down + up);
         for k in 0..MODES {
             let ratio = body.ratio[k];
-            let hz = h.hz * ratio;
+            let hz = h.hz * ratio + (k + 2) as f32 * passing;
             // Modes the ear or the converter cannot follow fade out before they would fold.
             let audible = ((0.42 * sr.min(48_000.0) - hz) / 2_000.0).clamp(0.0, 1.0);
             let decay = (-6.9 * ratio.powf(body.loss) / (h.ring * sr)).exp();
@@ -161,7 +167,7 @@ impl Rim {
             hold[k] *= along[k];
             hold[k + MODES] *= across[k];
         }
-        let gather = 0.0 * h.gather / sr;
+        let gather = h.gather / sr;
         // Friction strong enough to make up for the losses and to build within the time asked.
         // A mode cannot be driven up in a few periods without being pulled flat, so low bowls
         // answer more slowly, and once the rim swings only enough friction stays to keep it going.

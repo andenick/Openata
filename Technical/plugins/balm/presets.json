@@ -35,10 +35,10 @@
    "desc": "Finds a whistle or a howling note anywhere above 150 Hz and pins it for a second",
    "tags": ["feedback", "guitar", "live", "narrow"],
    "values": {"focus": 1600, "focus_width": 6.5, "depth": 22, "sharpness": 1.0, "selectivity": 7, "recovery": 1000, "resolution": "Fine"}},
-  {"name": "Blur travels the chord", "group": "Moving",
-   "desc": "A soft patch drifts from 300 Hz to 5 kHz and back in two bars, like slow phasing",
-   "tags": ["pad", "chords", "phaser", "slow"],
-   "values": {"focus": 1200, "focus_width": 1.8, "depth": 22, "sharpness": 0.7, "selectivity": 0.5, "recovery": 60, "match": true},
+  {"name": "Overtones light up in turn", "group": "Moving",
+   "desc": "Plays only the tones that stand out in a window that climbs and falls over two bars",
+   "tags": ["ghost", "pad", "chords", "texture"],
+   "values": {"delta": true, "focus": 1000, "focus_width": 1.6, "depth": 24, "sharpness": 0.9, "selectivity": 0, "recovery": 60, "output": 8},
    "movement": {"lfo1": {"shape": "Sine", "length": "2 bars"},
      "routes": [
       {"from": "lfo1", "to": "focus", "depth": 0.27}]}},
@@ -86,8 +86,8 @@
    "desc": "Every note is held down for over a second, so the sound turns flat, grey and still",
    "tags": ["flat", "dull", "drone", "sound-design"],
    "values": {"focus": 900, "focus_width": 10, "depth": 24, "sharpness": 0.0, "selectivity": 0, "recovery": 1500, "match": true, "output": 1}},
-  {"name": "Fundamentals erased", "group": "Extreme",
-   "desc": "Bass notes are carved out below 400 Hz, leaving an outline of their overtones",
-   "tags": ["hollow", "bass", "thin", "experimental"],
-   "values": {"focus": 130, "focus_width": 3.2, "depth": 24, "sharpness": 0.9, "selectivity": 0, "recovery": 20, "resolution": "Fine", "output": 2}}
+  {"name": "Every peak a crater", "group": "Extreme",
+   "desc": "Tones that stood out are dug below their surroundings, at once and very deep",
+   "tags": ["deep", "dull", "experimental", "fast"],
+   "values": {"focus": 1100, "focus_width": 10, "depth": 24, "sharpness": 0.75, "selectivity": 0, "recovery": 20, "resolution": "Fine", "output": 1}}
 ]}

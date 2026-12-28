@@ -17,7 +17,7 @@ fn pitch(x: &[f32]) -> f32 {
     (z.len() - 1) as f32 * SR / (z[z.len() - 1] - z[0])
 }
 fn plain(rig: &mut Rig) {
-    rig.set(&[("click", 0.0), ("drive", 0.0), ("tone", 18_000.0), ("decay", 4000.0), ("hold", 400.0)]);
+    rig.set(&[("click", 0.0), ("drive", 0.0), ("tone", 18_000.0), ("decay", 4000.0), ("hold", 400.0), ("key_follow", 1.0)]);
 }
 
 #[test]
@@ -29,6 +29,34 @@ fn rests_in_tune_and_follows_keys() {
         let cents = 1200.0 * (pitch(&y[24_000..]) / want).log2();
         println!("key {key}: {cents:+.2} cents");
         assert!(cents.abs() < 2.0);
+    }
+}
+
+/// Drum Rack pads send C3 unless told otherwise, so a kick must not depend on the key.
+#[test]
+fn kicks_sound_the_same_on_every_pad() {
+    for name in ["Club kick", "Deep and round", "Techno tunnel", "Tight and dry", "Wood beater", "Zap tom"] {
+        let hit = |key| {
+            let mut rig = Rig::new(&PLUGIN.def, SR);
+            rig.preset(name);
+            rig.note(key, 0.8, 0.1, 0.5).0
+        };
+        assert!(hit(36) == hit(60), "{name} changes with the key");
+    }
+}
+
+/// The two basses play the note of the key: C1 is 32.7 Hz, two octaves up is 130.8 Hz.
+#[test]
+fn basses_are_in_tune() {
+    for name in ["808 bass", "Drill slide"] {
+        for (key, want) in [(36, 32.703), (60, 130.813)] {
+            let mut rig = Rig::new(&PLUGIN.def, SR);
+            rig.preset(name);
+            rig.set(&[("drive", 0.0), ("click", 0.0)]);
+            let cents = 1200.0 * (pitch(&rig.note(key, 0.8, 1.0, 1.0).0[19_200..43_200]) / want).log2();
+            println!("{name} key {key}: {cents:+.1} cents");
+            assert!(cents.abs() < 5.0);
+        }
     }
 }
 

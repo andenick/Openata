@@ -40,11 +40,10 @@ pub fn hero(h: &mut Hero) {
     let (track, ink) = (h.th.ink_a(0.12), h.th.ink);
     h.block(tag, 4.0, track);
     if active {
-        // Fills from the left as the pad is pressed.
-        let full = Rect::from_min_max(tag.min, pos2(tag.left() + tag.width() * punch.clamp(0.0, 1.0), tag.bottom()));
-        h.block(full, 4.0, ink);
-        let c = if punch > 0.5 { h.th.field } else { ink };
-        h.ui.painter().text(tag.center() , Align2::CENTER_CENTER, text, ct_ui::theme::bold(12.0), c);
+        // The lower edge fills from the left as the pad is pressed; the words stay readable.
+        let full = Rect::from_min_max(pos2(tag.left(), tag.bottom() - 5.0), pos2(tag.left() + tag.width() * punch.clamp(0.0, 1.0), tag.bottom()));
+        h.block(full, 2.0, ink);
+        h.title(tag.center() - vec2(0.0, 2.0), Align2::CENTER_CENTER, text);
     } else {
         h.note(tag.center(), Align2::CENTER_CENTER, text);
     }

@@ -15,7 +15,7 @@ fn height(waves: &Shape, u: f32) -> f32 {
 }
 
 pub fn hero(h: &mut Hero) {
-    let top = Rect::from_min_max(h.rect.min + vec2(10.0, 0.0), pos2(h.rect.right() - 10.0, h.rect.top() + 112.0));
+    let top = Rect::from_min_max(h.rect.min + vec2(10.0, 0.0), pos2(h.rect.right() - 62.0, h.rect.top() + 112.0));
     let low = Rect::from_min_max(pos2(top.left(), h.rect.top() + 158.0), pos2(top.right(), h.rect.bottom()));
     let (kind, level, place, narrow) = (h.p(REST_KIND) as usize, h.p(REST_LEVEL), h.p(PLACE), h.p(HAMMER));
     let calm: Shape = (1..=WAVES).map(|k| rest(kind, k)).map(|r| (r.0 * level, r.1 * level)).collect();
@@ -24,9 +24,8 @@ pub fn hero(h: &mut Hero) {
     let live = h.slot(0) > 0.5;
     let now: Shape = if live { (0..WAVES).map(|i| (h.sh.viz.curve(0, i), h.sh.viz.curve(0, i + WAVES))).collect() } else { struck.clone() };
 
-    // One scale for both rows, chosen so that the taller of blow and present shape just fits.
-    let tall = |s: &Shape| (0..128).map(|k| height(s, k as f32 / 128.0).abs()).fold(0.7f32, f32::max);
-    let peak = tall(&struck).max(tall(&now));
+    // One scale for both rows, chosen so that the shape just fits.
+    let peak = (0..128).map(|k| height(&now, k as f32 / 128.0).abs()).fold(0.4f32, f32::max);
     let gain = 50.0 / peak;
     let mid = top.center().y + 4.0;
     let x = |u: f32| top.left() + u * top.width();
@@ -46,10 +45,6 @@ pub fn hero(h: &mut Hero) {
 
     let rest_line = line(&calm);
     h.line_a(rest_line, 1.0, 0.55);
-    if live {
-        let was = line(&struck);
-        h.line_a(was, 1.0, 0.3);
-    }
     let string = line(&now);
     h.line(string.clone(), 2.0);
     for k in (0..=256).step_by(8) {
@@ -71,7 +66,7 @@ pub fn hero(h: &mut Hero) {
     let at = pos2(x(place), floor - narrow * (floor - roof));
     h.handle(at, 8.0, Some((PLACE, &|px| (px - top.left()) / top.width())), Some((HAMMER, &|py| (floor - py) / (floor - roof))));
 
-    let names = [(h.rect.top() - 4.0, "String"), (h.rect.bottom() + 4.0, "Wave")];
-    h.note(pos2(h.rect.right(), names[0].0), Align2::RIGHT_TOP, names[0].1);
-    h.note(pos2(h.rect.right(), names[1].0), Align2::RIGHT_BOTTOM, names[1].1);
+    for (y, name) in [(mid, "String"), (low.center().y, "Wave")] {
+        h.note(pos2(h.rect.right(), y), Align2::RIGHT_CENTER, name);
+    }
 }

@@ -32,7 +32,7 @@ impl MainThreadHandler<'_> for OnMainThread {}
 impl HostTrackInfoImpl for OnMainThread {
     fn get<'a>(&'a self, w: &mut TrackInfoWriter<'_, 'a>) {
         let name: &[u8] = if self.0.renamed.load(Relaxed) { b"Sub bass" } else { b"Bass" };
-        w.set(&TrackInfo::new().with_name(name));
+        w.set(&TrackInfo::new().with_name(Some(name)));
     }
 }
 struct Daw;
