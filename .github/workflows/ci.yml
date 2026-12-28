@@ -28,6 +28,7 @@ on:
         default: false
 permissions:
   contents: read
+  actions: read # SignPath fetches the files of the run
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

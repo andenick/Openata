@@ -6,6 +6,7 @@ on:
     tags: ["v*"]
 permissions:
   contents: read
+  actions: read # ci.yml asks for it
 jobs:
   tag:
     runs-on: ubuntu-latest
