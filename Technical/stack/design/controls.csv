@@ -1,0 +1,34 @@
+id,host_name,clap_min,clap_max,clap_default,default_text,automatable,stepped,clap_page,clap_encoder,proposed_rack_macro,proposed_push_locations,proposed_pedal_control
+1000,Mix A,0,1,0.319999993,32 %,1,0,1,1,1,Main 1 / A 4,A Wet
+1010,Mix B,0,1,0.5,50 %,1,0,1,2,2,Main 2 / B 4,B Wet
+1020,Mix C,0,1,0.230000004,23 %,1,0,1,3,3,Main 3 / C 4,C Wet
+1030,Mix D,0,1,0.189999998,19 %,1,0,1,4,4,Main 4 / D 4,D Wet
+1040,Mix E,0,1,0.159999996,16 %,1,0,1,5,5,Main 5 / E 4,E Wet
+1050,Mix F,0,1,0.479999989,48 %,1,0,1,6,6,Main 6 / F 4,F Wet
+1060,Stack mix,0,1,1,100 %,1,0,1,7,7,Main 7,Stack mix
+1070,Output,0,1,0.857142866,0.0 dB,1,0,1,8,8,Main 8,Output
+1080,Signal order,0,719,0,0,0,1,2,1,,Stored only,Reorder
+1090,A Effect,0,8,0,Drive,1,1,2,2,,A 1,A Effect menu
+1100,A On,0,1,1,On,1,1,2,3,,A 5,A Footswitch
+1110,A Control 1,0,1,0.280000001,28 %,1,0,2,4,,A 2,A Left knob
+1120,A Control 2,0,1,0.75,75 %,1,0,2,5,,A 3,A Right knob
+1130,B Effect,0,8,7,Compressor,1,1,2,6,,B 1,B Effect menu
+1140,B On,0,1,1,On,1,1,2,7,,B 5,B Footswitch
+1150,B Control 1,0,1,0.449999988,45 %,1,0,2,8,,B 2,B Left knob
+1160,B Control 2,0,1,0.349999994,35 %,1,0,3,1,,B 3,B Right knob
+1170,C Effect,0,8,2,Chorus,1,1,3,2,,C 1,C Effect menu
+1180,C On,0,1,1,On,1,1,3,3,,C 5,C Footswitch
+1190,C Control 1,0,1,0.319999993,32 %,1,0,3,4,,C 2,C Left knob
+1200,C Control 2,0,1,0.5,50 %,1,0,3,5,,C 3,C Right knob
+1210,D Effect,0,8,3,Echo,1,1,3,6,,D 1,D Effect menu
+1220,D On,0,1,1,On,1,1,3,7,,D 5,D Footswitch
+1230,D Control 1,0,1,0.400000006,40 %,1,0,3,8,,D 2,D Left knob
+1240,D Control 2,0,1,0.409999996,41 %,1,0,4,1,,D 3,D Right knob
+1250,E Effect,0,8,4,Room,1,1,4,2,,E 1,E Effect menu
+1260,E On,0,1,1,On,1,1,4,3,,E 5,E Footswitch
+1270,E Control 1,0,1,0.449999988,45 %,1,0,4,4,,E 2,E Left knob
+1280,E Control 2,0,1,0.600000024,60 %,1,0,4,5,,E 3,E Right knob
+1290,F Effect,0,8,6,Width,1,1,4,6,,F 1,F Effect menu
+1300,F On,0,1,1,On,1,1,4,7,,F 5,F Footswitch
+1310,F Control 1,0,1,0.600000024,60 %,1,0,4,8,,F 2,F Left knob
+1320,F Control 2,0,1,0.5,50 %,1,0,5,1,,F 3,F Right knob

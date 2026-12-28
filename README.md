@@ -6,7 +6,7 @@ A free, open-source suite of effects, instruments and MIDI tools for Ableton Liv
 
 The [54-tool native preview](Technical/docs/NATIVE_PREVIEW.md) contains CLAP and VST3 builds with their own identities. Keep Common Tone installed for old projects. See the [installation guide](Technical/native/README.md).
 
-- Stack up to six effects in one window with the optional [Openata FX Stack](Technical/stack/README.md). Repeat, reorder, bypass and mix nine built-in effects in a separate CLAP or VST3 insert. [View the editor](Technical/stack/editor.png).
+- Stack up to six effects in one window with the optional [Openata FX Stack](Technical/stack/README.md). Repeat, reorder, bypass and mix nine built-in effects in a separate CLAP or VST3 insert. [View the current editor](Technical/stack/editor.png) or try the [silent pedalboard design study](Technical/stack/design/README.md).
 - Play the [45 Openata Max devices](Outputs/Openata%20Max/README.md) or keep the [original 48](Technical/docs/ROSTER_M4L.md).
 - Try [Song Key](Outputs/Openata%20Extras/Song%20Key/README.md) for scale changes or [Effect Pads](Outputs/Openata%20Extras/Effect%20Pads/README.md) for pressure and slide control of 16 pads.
 - Choose a [drum layout](Outputs/Openata%20Drum%20Maps/README.md) with printable pad cards and REAPER note names.
