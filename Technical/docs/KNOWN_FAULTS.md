@@ -18,6 +18,9 @@ Found by the people who built, tested and wrote presets for the plugins. "Measur
 | Sieve | Scramble builds rumble below 100 Hz | Measured: +24 to +29 dB |
 | Yardstick | A set saved with Capture on starts capturing again when opened | Read |
 | Shell | A plugin asleep after silence may not wake when movement or the camera raises the sound without a note (Wand) | Read |
+| All plugins (save and load) | A saved value can change in its last digits when loaded: 645.70898 became 645.70880. clap-validator calls the state not reproducible for 34 plugins | clap-validator, 28 December 2026: 55 failures in 2,597 checks |
+| 18 plugins | A shown value does not convert back to itself, for instance "1.00 s" becomes "1000 ms" | Same run |
+| Lantern, Stillness | Fail when the sample rate changes between runs. Cause not looked into | Same run |
 
 ## Instruments
 
