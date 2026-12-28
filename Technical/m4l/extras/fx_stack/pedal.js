@@ -3,8 +3,8 @@
 inlets = 1; outlets = 0;
 mgraphics.init(); mgraphics.relative_coords = 0; mgraphics.autofill = 0;
 var G = mgraphics, kind = 0, x = 0, y = 0, wet = 0, on = 1, bpm = 120, bar = 4, bright = 0, level = 0;
-var names = [["DRIVE", "TONE"], ["CUTOFF", "RESO"], ["RATE", "DEPTH"], ["TIME", "FEED"],
-             ["DECAY", "DAMP"], ["PERIOD", "DEPTH"], ["WIDTH", "BAL"], ["THRESH", "RATIO"], ["BITS", "HOLD"]];
+var names = [["Drive", "Tone"], ["Cutoff", "Reso"], ["Rate", "Depth"], ["Time", "Feedbk"],
+             ["Decay", "Damp"], ["Period", "Depth"], ["Width", "Bal."], ["Thresh", "Ratio"], ["Bits", "Hold"]];
 function state(k, a, b, w, active, rate, span, white) {
     kind = k; x = a; y = b; wet = w; on = active; bpm = rate; bar = span; bright = white;
     G.redraw();
@@ -17,24 +17,7 @@ function colour(a) {
     if (bright) G.set_source_rgba(0.99, 0.98, 0.95, a);
     else G.set_source_rgba(0.06, 0.09, 0.1, a);
 }
-function pct(v) { return Math.round(v * 100) + "%"; }
-function units() {
-    var d = Math.round(x * 6);
-    var div = ["1/16", "1/8", "1/8 dot", "1/4", "1/4 dot", "1/2", "Bar"][d];
-    switch (kind) {
-    case 0: return [(24.08 * x).toFixed(1) + " dB", pct(y)];
-    case 1:
-        var hz = 70 * Math.pow(225, x);
-        return [hz >= 1000 ? (hz / 1000).toFixed(2) + " k" : Math.round(hz) + " Hz", pct(y)];
-    case 2: return [(0.06 * Math.pow(64, x)).toFixed(2) + " Hz", pct(y)];
-    case 3: return [[0.25, 0.5, 0.75, 1, 1.5, 2, bar][d] * 60 > 4 * bpm ? "4s cap" : div, pct(0.70 * y)];
-    case 4: return [pct(x), pct(y)];
-    case 5: return [div, pct(y)];
-    case 6: return [pct(2 * x), (y > 0.5 ? "+" : "") + pct(y * 2 - 1)];
-    case 7: return [Math.round(-6 - 36 * x) + " dB", (1 + 11 * y).toFixed(1) + "x"];
-    default: return [String(16 - Math.round(13 * x)), 1 + Math.round(31 * y) + " smp"];
-    }
-}
+function units() { return roleValues(kind, x, y, bpm, bar); }
 function text(t, centre, baseline) {
     G.move_to(centre - G.text_measure(t)[0] / 2, baseline);
     G.show_text(t);
@@ -119,9 +102,13 @@ function paint() {
         G.rectangle(124, 22 - 2.8 * j, 11, 2); G.fill();
     }
     var vals = units();
-    colour(1); G.set_font_size(10);
+    colour(1);
     for (var i = 0; i < 3; i++) {
-        text(i < 2 ? names[kind][i] : "WET", 24 + i * 48, 38);
-        text(i < 2 ? vals[i] : pct(wet), 24 + i * 48, 51);
+        var v = i < 2 ? vals[i] : pct(wet);
+        G.set_font_size(11);
+        if (G.text_measure(v)[0] > 45) G.set_font_size(10);
+        text(v, 24 + i * 48, 37);
+        G.set_font_size(12);
+        text(i < 2 ? names[kind][i] : "Wet", 24 + i * 48, 51);
     }
 }

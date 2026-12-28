@@ -11,6 +11,8 @@ ROOT_KEYS = "fileversion appversion classnamespace rect openrect openinpresentat
 # object: (inlets, outlets). Counted in real devices and patches of Ableton, Cycling '74, CNMAT and others (2026-12), except
 # those marked "memory", which no file at hand contains. Objects whose ports depend on their arguments are in ports().
 PORTS = {
+    # Max 9 inlet.maxhelp and thispatcher.maxhelp
+    "inlet": (0, 1), "outlet": (1, 0), "thispatcher": (1, 2),
     # controls and Live
     "comment": (1, 0), "panel": (1, 0), "live.comment": (1, 0), "live.dial": (1, 2), "live.numbox": (1, 2), "live.menu": (1, 3), "live.tab": (1, 3), "live.text": (1, 2), "message": (2, 1),
     "live.thisdevice": (1, 3), "live.banks": (1, 1), "live.path": (1, 3), "live.observer": (2, 2), "live.miditool.in": (1, 2), "live.miditool.out": (1, 0),
@@ -52,7 +54,19 @@ def walk(patcher, where, bad, seen, files):
         gen = patcher.get("classnamespace") == "dsp.gen"
         want = (0, 1) if gen and name == "in" else (1, 0) if gen and name == "out" else ports(name, args)
         have = (b["numinlets"], b["numoutlets"])
-        if name == "gen~":
+        if name == "p" and "patcher" in b:
+            sub = b["patcher"]
+            child = dict(ui=[], param=[], js=[], gen=[])
+            inner = [x["box"]["maxclass"] for x in sub["boxes"]]
+            want = (inner.count("inlet"), inner.count("outlet"))
+            walk(sub, f"{where}/{text}", bad, child, files)
+            if child["param"]:
+                bad.append(f"{where}/{text}: a secondary view cannot own Live parameters")
+            if child["ui"]:
+                presentation(sub, child, bad)
+            for category in ("js", "gen"):
+                seen[category].extend(child[category])
+        elif name == "gen~":
             inner = [x["box"].get("text", "").split(" ")[0] for x in b["patcher"]["boxes"]]
             want = (max(1, inner.count("in")), inner.count("out"))
             walk(b["patcher"], f"{where}/gen~", bad, seen, files)

@@ -36,11 +36,12 @@ function render(n) {
     case 'live.text': return plate(!!value)+text(value ? b.texton : b.text,cx,base,10,rgb(value ? b.activetextoncolor : b.activetextcolor),'middle',600)
     case 'live.dial': {
       const pos = (value-spec.parameter_mmin)/(spec.parameter_mmax-spec.parameter_mmin)
-      const end = v => [cx+10*Math.cos((.75+1.5*v)*Math.PI),y+26+10*Math.sin((.75+1.5*v)*Math.PI)]
-      const arc = (v, colour) => '<path d="M'+end(0)+'A10 10 0 '+(v>2/3 ? 1 : 0)+' 1 '+end(v)+'" stroke="'+colour+'" stroke-width="2.4" fill="none"/>'
+      const r = b.showname === 0 ? 18 : 10, cy = y + h / 2 + (r === 10 ? 2 : 0)
+      const end = v => [cx+r*Math.cos((.75+1.5*v)*Math.PI),cy+r*Math.sin((.75+1.5*v)*Math.PI)]
+      const arc = (v, colour) => '<path d="M'+end(0)+'A'+r+' '+r+' 0 '+(v>2/3 ? 1 : 0)+' 1 '+end(v)+'" stroke="'+colour+'" stroke-width="2.4" fill="none"/>'
       const caption = spec.parameter_unitstyle===4 ? value.toFixed(1)+' dB' : value.toFixed(2)
-      return text(label,cx,y+10,10,ink)+arc(1,rgb(b.activefgdialcolor))+arc(pos,ink)+
-        '<path stroke="'+rgb(b.activeneedlecolor)+'" stroke-width="2" d="M'+cx+' '+(y+26)+'L'+end(pos)+'"/>'+text(caption,cx,y+47,10,ink)
+      return (b.showname === 0 ? '' : text(label,cx,y+10,10,ink))+arc(1,rgb(b.activefgdialcolor))+arc(pos,ink)+
+        '<path stroke="'+rgb(b.activeneedlecolor)+'" stroke-width="2" d="M'+cx+' '+cy+'L'+end(pos)+'"/>'+(b.shownumber === 0 ? '' : text(caption,cx,y+47,10,ink))
     }
     default: throw Error('Unexpected control '+n.kind)
   }
@@ -62,3 +63,10 @@ for (const [i,title] of rows.entries()) {
 svg += text('Openata FX Stack    /    Frozen patch layout preview. Host controls and fonts are approximate. Meter inputs are silent.',8,full-12,12,'#C7D3D1','start')
 if (p.errors().length) throw Error(p.errors().join('\n'))
 writeFileSync(join(folder,'Pedals.svg'),svg+'</svg>\n')
+
+// The larger view is painted entirely by the script in the frozen subpatch.
+ui.find(n => n.box.varname === 'expand').click()
+const surface = p.find('p')[0].patch.find('v8ui')[0].script
+const [w, h] = surface.canvas.size
+const expanded = '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" font-family="Arial, sans-serif">\n'
+writeFileSync(join(folder,'Expanded.svg'), expanded + surface.paint() + '\n</svg>\n')

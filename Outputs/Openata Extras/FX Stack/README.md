@@ -2,11 +2,21 @@
 
 Drag **Openata FX Stack.amxd** onto an audio track in a disposable Set. Start with the volume down. This separate stereo audio effect targets Live 12.2 or later with Max 9. The frozen file includes all the code it needs. It can run without the native FX Stack plug-in. The two editions have separate controls and saved state.
 
-**Test status** • The frozen device loaded on a fresh launch of Live 12.4.7 with Max 9.1.5 on Windows. Both output meters responded to stereo playback. A saved Two clocks Set reopened with D ahead of C and all 37 values exposed by Live intact. Across a four-bar loop in 7/8, Wet D followed its automation while Wet C stayed at 42%. Listening, sustained CPU load and Push still need checks. Keep a backup of your Set.
+**Test status** • In Live 12.4.16 on Windows, the expanded window opened, changed a single Drive control and recalled the saved value after a Set change. Switching Drive to Low pass changed the labels to Cutoff and Resonance. In a four-bar loop in 7/8, Wet D followed automation while Wet C stayed at 42%. Hardware controller and long-session checks are still open. Keep a backup of your Set.
 
 When testing a build, open it first after restarting Live. Reopening a Set in the same session can miss a Gen compilation error. Inspect the Max Console and check both channels. For a timing check, use a single Echo set to Bar, zero feedback and 50% Wet. Send a short quiet tap. At 120 BPM in 7/8 expect a repeat after 1.75 seconds. Switch to local 90 BPM in 4/4 and expect about 2.67 seconds even if Live changes tempo.
 
 Open **Pedals.svg** for a layout preview of the nine effects. The display scripts draw the diagrams from the frozen device. The host controls and fonts are approximate.
+
+## Open a larger editor
+
+Click **Expand** under the clock. The larger window shows the same six pedals in two rows. Read the signal path across the top row, then across the bottom row. Click an effect name to change it, or use the arrows to move that pedal earlier or later. Drag vertically on a knob to adjust it. Hold Shift for finer changes. Double-click a knob to restore its starting value. Click **Follow Live** for local timing and drag the tempo or meter fields. Click **Local** to follow Live again.
+
+The compact strip and the [large editor](Expanded.svg) show what each knob does and the resulting value. Live and Push keep the original parameter names for existing Sets, mappings and automation. For example, D Ctrl 2 changes Feedback on Echo and Depth on Chorus. Both views use that one control. Closing the editor leaves the device active.
+
+If a shortcut does nothing after closing the window, click a track header to return focus to Live before saving or undoing. Verify the saved Set before closing it.
+
+For a host check, open two FX Stack instances, expand each one and change a different pedal in each. Verify that a drag changes just one control, then test undo, automation playback, close, reopen, save and recall. Compare the order and knob values to the compact strips.
 
 ## Build a sound
 

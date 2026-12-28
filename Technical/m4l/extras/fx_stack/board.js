@@ -1,6 +1,6 @@
 // The permanent letter is always the destination of automation. Only the
 // front-panel positions and the single stored order change when moving.
-inlets = 1; outlets = 4;
+inlets = 1; outlets = 5;
 var LETTERS = "abcdef", WEIGHTS = [120, 24, 6, 2, 1, 1];
 var P = { tempo:120, live_num:4, live_den:4, follow_live:1, manual_bpm:120, manual_num:4, manual_den:4 };
 for (var key in BANK[0]) P[key] = BANK[0][key];
@@ -76,8 +76,14 @@ function refresh(tint) {
     for (var i = 0; i < 6; i++) face(LETTERS[i], tint);
 }
 function bang() { refresh(true); showPath(); }
+function expand() {
+    // A fresh snapshot also covers a Set restored while the editor was closed.
+    for (var id in P) outlet(4, "param", id, P[id]);
+    outlet(4, "front");
+}
 function param(id, value) {
     if (!isFinite(value) || !(id in P)) return;
+    outlet(4, "param", id, value);
     if (id === "order") {
         P.order = Math.max(0, Math.min(719, Math.round(value)));
         showPath();
@@ -92,6 +98,7 @@ function put(id, value) {
     P[id] = value;
     outlet(0, id, value);  // 'set' to the one real Live control
     outlet(1, id, value);  // 'set' suppresses its ordinary output
+    outlet(4, "param", id, value);
 }
 function move(c, step, pressed) {
     if (pressed === 0 || (step !== 1 && step !== -1)) return;

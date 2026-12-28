@@ -4,6 +4,10 @@ Use a short extraction path. This kit includes the Windows x64 plug-ins, seven L
 
 **Fastest test** · In a disposable Set drag [Openata FX Stack.amxd](Outputs/Openata%20Extras/FX%20Stack/Openata%20FX%20Stack.amxd) onto an audio track in Live 12.2 or later with Max 9. No installer is needed for this route. Follow the [session checklist](Outputs/Openata%20FX%20Stack/LIVE_SESSION.md). Start quietly. Use the standard device before testing the display.
 
+**Open the full editor** · On the Max device click **Expand** below the clock. See the [large view](Outputs/Openata%20Extras/FX%20Stack/Expanded.svg). In a VST3 Rack, reveal the devices and click the wrench on the plug-in to show its floating window. The Rack macros stay available in Live.
+
+For sample timing tests, use WAV. If the only source is MP3, decode a copy to PCM with a decoder that reads delay and padding information. Check its first and last transients against a known reference. A fixed offset correction can misalign files made with another encoder.
+
 ## Windows native insert
 
 In Live, check **Settings > Plug-Ins** for the VST3 folders already in use. Live may skip the installer’s default folder, `%LOCALAPPDATA%\Programs\Common\VST3`. To use an existing scanned folder, add `--vst3-dir "path to your folder"` to each `install.py` command, including `verify` and `remove`. Keep one copy of each bundle across scanned folders.

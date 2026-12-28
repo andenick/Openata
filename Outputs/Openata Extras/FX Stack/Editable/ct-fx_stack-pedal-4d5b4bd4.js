@@ -1,24 +1,6 @@
-// One non-interactive illustration per letter. Only the right hand meter is
-// measured audio. The drawings describe the current controls, even in bypass.
-inlets = 1; outlets = 0;
-mgraphics.init(); mgraphics.relative_coords = 0; mgraphics.autofill = 0;
-var G = mgraphics, kind = 0, x = 0, y = 0, wet = 0, on = 1, bpm = 120, bar = 4, bright = 0, level = 0;
-var names = [["DRIVE", "TONE"], ["CUTOFF", "RESO"], ["RATE", "DEPTH"], ["TIME", "FEED"],
-             ["DECAY", "DAMP"], ["PERIOD", "DEPTH"], ["WIDTH", "BAL"], ["THRESH", "RATIO"], ["BITS", "HOLD"]];
-function state(k, a, b, w, active, rate, span, white) {
-    kind = k; x = a; y = b; wet = w; on = active; bpm = rate; bar = span; bright = white;
-    G.redraw();
-}
-function peak(n) {
-    var next = n >= 1 ? 9 : Math.max(0, Math.min(8, Math.ceil(8 * Math.sqrt(n))));
-    if (next !== level) { level = next; G.redraw(); }
-}
-function colour(a) {
-    if (bright) G.set_source_rgba(0.99, 0.98, 0.95, a);
-    else G.set_source_rgba(0.06, 0.09, 0.1, a);
-}
+// One unit conversion for the compact face and its larger editor.
 function pct(v) { return Math.round(v * 100) + "%"; }
-function units() {
+function roleValues(kind, x, y, bpm, bar) {
     var d = Math.round(x * 6);
     var div = ["1/16", "1/8", "1/8 dot", "1/4", "1/4 dot", "1/2", "Bar"][d];
     switch (kind) {
@@ -35,6 +17,27 @@ function units() {
     default: return [String(16 - Math.round(13 * x)), 1 + Math.round(31 * y) + " smp"];
     }
 }
+
+// One non-interactive illustration per letter. Only the right hand meter is
+// measured audio. The drawings describe the current controls, even in bypass.
+inlets = 1; outlets = 0;
+mgraphics.init(); mgraphics.relative_coords = 0; mgraphics.autofill = 0;
+var G = mgraphics, kind = 0, x = 0, y = 0, wet = 0, on = 1, bpm = 120, bar = 4, bright = 0, level = 0;
+var names = [["Drive", "Tone"], ["Cutoff", "Reso"], ["Rate", "Depth"], ["Time", "Feedbk"],
+             ["Decay", "Damp"], ["Period", "Depth"], ["Width", "Bal."], ["Thresh", "Ratio"], ["Bits", "Hold"]];
+function state(k, a, b, w, active, rate, span, white) {
+    kind = k; x = a; y = b; wet = w; on = active; bpm = rate; bar = span; bright = white;
+    G.redraw();
+}
+function peak(n) {
+    var next = n >= 1 ? 9 : Math.max(0, Math.min(8, Math.ceil(8 * Math.sqrt(n))));
+    if (next !== level) { level = next; G.redraw(); }
+}
+function colour(a) {
+    if (bright) G.set_source_rgba(0.99, 0.98, 0.95, a);
+    else G.set_source_rgba(0.06, 0.09, 0.1, a);
+}
+function units() { return roleValues(kind, x, y, bpm, bar); }
 function text(t, centre, baseline) {
     G.move_to(centre - G.text_measure(t)[0] / 2, baseline);
     G.show_text(t);
@@ -119,9 +122,13 @@ function paint() {
         G.rectangle(124, 22 - 2.8 * j, 11, 2); G.fill();
     }
     var vals = units();
-    colour(1); G.set_font_size(10);
+    colour(1);
     for (var i = 0; i < 3; i++) {
-        text(i < 2 ? names[kind][i] : "WET", 24 + i * 48, 38);
-        text(i < 2 ? vals[i] : pct(wet), 24 + i * 48, 51);
+        var v = i < 2 ? vals[i] : pct(wet);
+        G.set_font_size(11);
+        if (G.text_measure(v)[0] > 45) G.set_font_size(10);
+        text(v, 24 + i * 48, 37);
+        G.set_font_size(12);
+        text(i < 2 ? names[kind][i] : "Wet", 24 + i * 48, 51);
     }
 }

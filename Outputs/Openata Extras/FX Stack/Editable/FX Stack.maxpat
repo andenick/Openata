@@ -535,8 +535,9 @@
           "id": "obj-8",
           "maxclass": "v8.codebox",
           "numinlets": 1,
-          "numoutlets": 4,
+          "numoutlets": 5,
           "outlettype": [
+            "",
             "",
             "",
             "",
@@ -548,7 +549,7 @@
             420,
             120
           ],
-          "code": "var RECTS = {\"a_paint\": [5, 5, 153, 159], \"a_base\": [9, 84, 145, 76], \"a_letter\": [13, 9, 16, 19], \"a_effect\": [31, 9, 121, 19], \"a_face\": [9, 29, 145, 54], \"a_x\": [10, 86, 47, 48], \"a_y\": [58, 86, 47, 48], \"a_mix\": [106, 86, 47, 48], \"a_on\": [57, 137, 49, 20], \"a_earlier\": [11, 137, 44, 20], \"a_later\": [108, 137, 44, 20], \"b_paint\": [162, 5, 153, 159], \"b_base\": [166, 84, 145, 76], \"b_letter\": [170, 9, 16, 19], \"b_effect\": [188, 9, 121, 19], \"b_face\": [166, 29, 145, 54], \"b_x\": [167, 86, 47, 48], \"b_y\": [215, 86, 47, 48], \"b_mix\": [263, 86, 47, 48], \"b_on\": [214, 137, 49, 20], \"b_earlier\": [168, 137, 44, 20], \"b_later\": [265, 137, 44, 20], \"c_paint\": [319, 5, 153, 159], \"c_base\": [323, 84, 145, 76], \"c_letter\": [327, 9, 16, 19], \"c_effect\": [345, 9, 121, 19], \"c_face\": [323, 29, 145, 54], \"c_x\": [324, 86, 47, 48], \"c_y\": [372, 86, 47, 48], \"c_mix\": [420, 86, 47, 48], \"c_on\": [371, 137, 49, 20], \"c_earlier\": [325, 137, 44, 20], \"c_later\": [422, 137, 44, 20], \"d_paint\": [476, 5, 153, 159], \"d_base\": [480, 84, 145, 76], \"d_letter\": [484, 9, 16, 19], \"d_effect\": [502, 9, 121, 19], \"d_face\": [480, 29, 145, 54], \"d_x\": [481, 86, 47, 48], \"d_y\": [529, 86, 47, 48], \"d_mix\": [577, 86, 47, 48], \"d_on\": [528, 137, 49, 20], \"d_earlier\": [482, 137, 44, 20], \"d_later\": [579, 137, 44, 20], \"e_paint\": [633, 5, 153, 159], \"e_base\": [637, 84, 145, 76], \"e_letter\": [641, 9, 16, 19], \"e_effect\": [659, 9, 121, 19], \"e_face\": [637, 29, 145, 54], \"e_x\": [638, 86, 47, 48], \"e_y\": [686, 86, 47, 48], \"e_mix\": [734, 86, 47, 48], \"e_on\": [685, 137, 49, 20], \"e_earlier\": [639, 137, 44, 20], \"e_later\": [736, 137, 44, 20], \"f_paint\": [790, 5, 153, 159], \"f_base\": [794, 84, 145, 76], \"f_letter\": [798, 9, 16, 19], \"f_effect\": [816, 9, 121, 19], \"f_face\": [794, 29, 145, 54], \"f_x\": [795, 86, 47, 48], \"f_y\": [843, 86, 47, 48], \"f_mix\": [891, 86, 47, 48], \"f_on\": [842, 137, 49, 20], \"f_earlier\": [796, 137, 44, 20], \"f_later\": [893, 137, 44, 20]};\nvar BANK = [{\"a_mix\": 0.3199999928474426, \"b_mix\": 0.5, \"c_mix\": 0.23000000417232513, \"d_mix\": 0.1899999976158142, \"e_mix\": 0.1599999964237213, \"f_mix\": 0.47999998927116394, \"stack_mix\": 1.0, \"output\": 0.0, \"order\": 0, \"a_effect\": 0, \"a_on\": 1, \"a_x\": 0.2800000011920929, \"a_y\": 0.75, \"b_effect\": 7, \"b_on\": 1, \"b_x\": 0.44999998807907104, \"b_y\": 0.3499999940395355, \"c_effect\": 2, \"c_on\": 1, \"c_x\": 0.3199999928474426, \"c_y\": 0.5, \"d_effect\": 3, \"d_on\": 1, \"d_x\": 0.4000000059604645, \"d_y\": 0.4099999964237213, \"e_effect\": 4, \"e_on\": 1, \"e_x\": 0.44999998807907104, \"e_y\": 0.6000000238418579, \"f_effect\": 6, \"f_on\": 1, \"f_x\": 0.6000000238418579, \"f_y\": 0.5}, {\"a_mix\": 0.3199999928474426, \"b_mix\": 0.5, \"c_mix\": 0.23000000417232513, \"d_mix\": 0.1899999976158142, \"e_mix\": 0.1599999964237213, \"f_mix\": 0.47999998927116394, \"stack_mix\": 1.0, \"output\": 0.0, \"order\": 0, \"a_effect\": 0, \"a_on\": 0, \"a_x\": 0.2800000011920929, \"a_y\": 0.75, \"b_effect\": 7, \"b_on\": 0, \"b_x\": 0.44999998807907104, \"b_y\": 0.3499999940395355, \"c_effect\": 2, \"c_on\": 0, \"c_x\": 0.3199999928474426, \"c_y\": 0.5, \"d_effect\": 3, \"d_on\": 0, \"d_x\": 0.4000000059604645, \"d_y\": 0.4099999964237213, \"e_effect\": 4, \"e_on\": 0, \"e_x\": 0.44999998807907104, \"e_y\": 0.6000000238418579, \"f_effect\": 6, \"f_on\": 0, \"f_x\": 0.6000000238418579, \"f_y\": 0.5}, {\"a_mix\": 0.3199999928474426, \"b_mix\": 0.5, \"c_mix\": 0.41999998688697815, \"d_mix\": 0.38999998569488525, \"e_mix\": 0.10000000149011612, \"f_mix\": 0.47999998927116394, \"stack_mix\": 1.0, \"output\": 0.0, \"order\": 0, \"a_effect\": 0, \"a_on\": 0, \"a_x\": 0.2800000011920929, \"a_y\": 0.75, \"b_effect\": 7, \"b_on\": 0, \"b_x\": 0.44999998807907104, \"b_y\": 0.3499999940395355, \"c_effect\": 3, \"c_on\": 1, \"c_x\": 0.20000000298023224, \"c_y\": 0.5, \"d_effect\": 3, \"d_on\": 1, \"d_x\": 0.4000000059604645, \"d_y\": 0.4099999964237213, \"e_effect\": 4, \"e_on\": 1, \"e_x\": 0.44999998807907104, \"e_y\": 0.6000000238418579, \"f_effect\": 6, \"f_on\": 1, \"f_x\": 0.6000000238418579, \"f_y\": 0.5}, {\"a_mix\": 0.800000011920929, \"b_mix\": 1.0, \"c_mix\": 0.23000000417232513, \"d_mix\": 0.1899999976158142, \"e_mix\": 0.10000000149011612, \"f_mix\": 0.47999998927116394, \"stack_mix\": 1.0, \"output\": 0.0, \"order\": 0, \"a_effect\": 8, \"a_on\": 1, \"a_x\": 0.800000011920929, \"a_y\": 0.1899999976158142, \"b_effect\": 1, \"b_on\": 1, \"b_x\": 0.6299999952316284, \"b_y\": 0.3499999940395355, \"c_effect\": 2, \"c_on\": 0, \"c_x\": 0.3199999928474426, \"c_y\": 0.5, \"d_effect\": 3, \"d_on\": 0, \"d_x\": 0.4000000059604645, \"d_y\": 0.4099999964237213, \"e_effect\": 4, \"e_on\": 1, \"e_x\": 0.44999998807907104, \"e_y\": 0.6000000238418579, \"f_effect\": 6, \"f_on\": 1, \"f_x\": 0.10000000149011612, \"f_y\": 0.5}, {\"a_mix\": 0.3199999928474426, \"b_mix\": 0.5, \"c_mix\": 0.23000000417232513, \"d_mix\": 0.1899999976158142, \"e_mix\": 0.550000011920929, \"f_mix\": 1.0, \"stack_mix\": 1.0, \"output\": 0.0, \"order\": 0, \"a_effect\": 0, \"a_on\": 0, \"a_x\": 0.2800000011920929, \"a_y\": 0.75, \"b_effect\": 7, \"b_on\": 0, \"b_x\": 0.44999998807907104, \"b_y\": 0.3499999940395355, \"c_effect\": 2, \"c_on\": 0, \"c_x\": 0.3199999928474426, \"c_y\": 0.5, \"d_effect\": 3, \"d_on\": 0, \"d_x\": 0.4000000059604645, \"d_y\": 0.4099999964237213, \"e_effect\": 4, \"e_on\": 1, \"e_x\": 0.800000011920929, \"e_y\": 0.6000000238418579, \"f_effect\": 5, \"f_on\": 1, \"f_x\": 0.5, \"f_y\": 0.9399999976158142}, {\"a_mix\": 0.3199999928474426, \"b_mix\": 0.5, \"c_mix\": 0.44999998807907104, \"d_mix\": 0.1899999976158142, \"e_mix\": 0.1599999964237213, \"f_mix\": 0.47999998927116394, \"stack_mix\": 1.0, \"output\": 0.0, \"order\": 120, \"a_effect\": 0, \"a_on\": 1, \"a_x\": 0.550000011920929, \"a_y\": 0.75, \"b_effect\": 7, \"b_on\": 1, \"b_x\": 0.44999998807907104, \"b_y\": 0.3499999940395355, \"c_effect\": 2, \"c_on\": 1, \"c_x\": 0.20999999344348907, \"c_y\": 0.5, \"d_effect\": 3, \"d_on\": 0, \"d_x\": 0.4000000059604645, \"d_y\": 0.4099999964237213, \"e_effect\": 4, \"e_on\": 1, \"e_x\": 0.44999998807907104, \"e_y\": 0.6000000238418579, \"f_effect\": 6, \"f_on\": 1, \"f_x\": 0.7300000190734863, \"f_y\": 0.5}, {\"a_mix\": 0.10000000149011612, \"b_mix\": 0.10000000149011612, \"c_mix\": 0.10000000149011612, \"d_mix\": 0.10000000149011612, \"e_mix\": 0.10000000149011612, \"f_mix\": 0.10000000149011612, \"stack_mix\": 1.0, \"output\": 0.0, \"order\": 0, \"a_effect\": 0, \"a_on\": 1, \"a_x\": 0.2800000011920929, \"a_y\": 0.75, \"b_effect\": 7, \"b_on\": 1, \"b_x\": 0.44999998807907104, \"b_y\": 0.3499999940395355, \"c_effect\": 2, \"c_on\": 1, \"c_x\": 0.3199999928474426, \"c_y\": 0.5, \"d_effect\": 3, \"d_on\": 1, \"d_x\": 0.4000000059604645, \"d_y\": 0.4099999964237213, \"e_effect\": 4, \"e_on\": 1, \"e_x\": 0.44999998807907104, \"e_y\": 0.6000000238418579, \"f_effect\": 6, \"f_on\": 1, \"f_x\": 0.6000000238418579, \"f_y\": 0.5}];\nvar PALETTE = [[1.0, 0.592157, 0.247059, 1.0], [0.690196, 0.74902, 0.45098, 1.0], [0.156863, 0.384314, 0.572549, 1.0], [0.086275, 0.372549, 0.333333, 1.0], [0.937255, 0.87451, 0.745098, 1.0], [0.976471, 0.803922, 0.286275, 1.0], [0.462745, 0.305882, 0.541176, 1.0], [0.258824, 0.298039, 0.329412, 1.0], [0.658824, 0.227451, 0.207843, 1.0]];\nvar INKS = [[0.062745, 0.090196, 0.098039, 1.0], [0.062745, 0.090196, 0.098039, 1.0], [0.988235, 0.980392, 0.952941, 1.0], [0.988235, 0.980392, 0.952941, 1.0], [0.062745, 0.090196, 0.098039, 1.0], [0.062745, 0.090196, 0.098039, 1.0], [0.988235, 0.980392, 0.952941, 1.0], [0.988235, 0.980392, 0.952941, 1.0], [0.988235, 0.980392, 0.952941, 1.0]];\nvar PITCH = 157;\n// The permanent letter is always the destination of automation. Only the\n// front-panel positions and the single stored order change when moving.\ninlets = 1; outlets = 4;\nvar LETTERS = \"abcdef\", WEIGHTS = [120, 24, 6, 2, 1, 1];\nvar P = { tempo:120, live_num:4, live_den:4, follow_live:1, manual_bpm:120, manual_num:4, manual_den:4 };\nfor (var key in BANK[0]) P[key] = BANK[0][key];\nvar homes = this.patcher, lastPath = \"\", fixed = false;\nvar layoutTask = new Task(arrange, this);\nfunction notifydeleted() { layoutTask.cancel(); }\nfunction decode(n) {\n    var rest = LETTERS.split(\"\"), row = \"\";\n    n = Math.max(0, Math.min(719, Math.round(n)));\n    for (var i = 0; i < 6; i++) {\n        row += rest.splice(Math.floor(n / WEIGHTS[i]), 1)[0];\n        n %= WEIGHTS[i];\n    }\n    return row;\n}\nfunction encode(row) {\n    var rest = LETTERS.split(\"\"), n = 0;\n    for (var i = 0; i < 6; i++) {\n        var j = rest.indexOf(row[i]);\n        if (j < 0) return -1;\n        rest.splice(j, 1);\n        n += j * WEIGHTS[i];\n    }\n    return n;\n}\nfunction positionOne(row, name) {\n    var c = name[0], target = homes.getnamed(name), rect = RECTS[name].slice();\n    rect[0] += (row.indexOf(c) - LETTERS.indexOf(c)) * PITCH;\n    if (typeof target.setattr === \"function\") {\n        target.setattr(\"presentation_rect\", rect);\n        if (typeof target.getattr === \"function\") {\n            var seen = target.getattr(\"presentation_rect\");\n            if (!seen || Math.abs(seen[0] - rect[0]) > 0.5) throw new Error(\"fixed presentation\");\n        }\n    } else {\n        // Plain boxes in the repository's Max object model.\n        target.presentation_rect = rect;\n    }\n}\nfunction arrange() {\n    var row = decode(P.order);\n    if (row === lastPath || fixed) return;\n    try {\n        for (var name in RECTS) positionOne(row, name);\n        lastPath = row;\n    } catch (err) {\n        fixed = true;\n        // A host can refuse only one box partway through an otherwise valid\n        // move. Restore every other control to its last confirmed rectangle.\n        for (var key in RECTS) {\n            try { positionOne(lastPath || LETTERS, key); } catch (ignored) {}\n        }\n    }\n}\nfunction showPath() {\n    var row = decode(P.order);\n    outlet(2, \"master\", \"path\", row.toUpperCase());\n    if (!fixed && row !== lastPath) layoutTask.schedule(0);\n}\nfunction face(c, tint) {\n    var kind = P[c + \"_effect\"], live = P.follow_live;\n    var bpm = live ? P.tempo : P.manual_bpm;\n    var bar = 4 * (live ? P.live_num : P.manual_num) / Math.max(1, live ? P.live_den : P.manual_den);\n    if (tint) {\n        var tintRGB = PALETTE[kind], inkRGB = INKS[kind];\n        outlet(3, c, \"tint\", tintRGB[0], tintRGB[1], tintRGB[2], 1);\n        outlet(3, c, \"ink\", inkRGB[0], inkRGB[1], inkRGB[2], 1);\n    }\n    outlet(2, c, \"state\", kind, P[c + \"_x\"], P[c + \"_y\"], P[c + \"_mix\"], P[c + \"_on\"],\n           bpm, Math.max(0.125, bar), INKS[kind][0] > 0.5 ? 1 : 0);\n}\nfunction refresh(tint) {\n    for (var i = 0; i < 6; i++) face(LETTERS[i], tint);\n}\nfunction bang() { refresh(true); showPath(); }\nfunction param(id, value) {\n    if (!isFinite(value) || !(id in P)) return;\n    if (id === \"order\") {\n        P.order = Math.max(0, Math.min(719, Math.round(value)));\n        showPath();\n        return;\n    }\n    if (P[id] === value) return;\n    P[id] = value;\n    if (id[1] === \"_\") face(id[0], id.slice(2) === \"effect\");\n    else if (id !== \"stack_mix\" && id !== \"output\") refresh(false);\n}\nfunction put(id, value) {\n    P[id] = value;\n    outlet(0, id, value);  // 'set' to the one real Live control\n    outlet(1, id, value);  // 'set' suppresses its ordinary output\n}\nfunction move(c, step, pressed) {\n    if (pressed === 0 || (step !== 1 && step !== -1)) return;\n    var row = decode(P.order).split(\"\"), i = row.indexOf(c);\n    if (i < 0 || i + step < 0 || i + step > 5) return;\n    row.splice(i, 1);\n    row.splice(i + step, 0, c);\n    put(\"order\", encode(row));\n    showPath();\n}\nfunction recall(n) {\n    // The menu is a command. It never re-applies a sound on project recall.\n    if (!(n > 0 && n <= BANK.length && n === Math.floor(n))) return;\n    var row = BANK[n - 1];\n    outlet(0, \"factory\", 0);\n    for (var id in row) put(id, row[id]);\n    bang();\n}\n",
+          "code": "var RECTS = {\"a_paint\": [5, 5, 153, 159], \"a_base\": [9, 84, 145, 76], \"a_letter\": [13, 9, 16, 19], \"a_effect\": [31, 9, 121, 19], \"a_face\": [9, 29, 145, 54], \"a_x\": [10, 86, 47, 48], \"a_y\": [58, 86, 47, 48], \"a_mix\": [106, 86, 47, 48], \"a_on\": [57, 137, 49, 20], \"a_earlier\": [11, 137, 44, 20], \"a_later\": [108, 137, 44, 20], \"b_paint\": [162, 5, 153, 159], \"b_base\": [166, 84, 145, 76], \"b_letter\": [170, 9, 16, 19], \"b_effect\": [188, 9, 121, 19], \"b_face\": [166, 29, 145, 54], \"b_x\": [167, 86, 47, 48], \"b_y\": [215, 86, 47, 48], \"b_mix\": [263, 86, 47, 48], \"b_on\": [214, 137, 49, 20], \"b_earlier\": [168, 137, 44, 20], \"b_later\": [265, 137, 44, 20], \"c_paint\": [319, 5, 153, 159], \"c_base\": [323, 84, 145, 76], \"c_letter\": [327, 9, 16, 19], \"c_effect\": [345, 9, 121, 19], \"c_face\": [323, 29, 145, 54], \"c_x\": [324, 86, 47, 48], \"c_y\": [372, 86, 47, 48], \"c_mix\": [420, 86, 47, 48], \"c_on\": [371, 137, 49, 20], \"c_earlier\": [325, 137, 44, 20], \"c_later\": [422, 137, 44, 20], \"d_paint\": [476, 5, 153, 159], \"d_base\": [480, 84, 145, 76], \"d_letter\": [484, 9, 16, 19], \"d_effect\": [502, 9, 121, 19], \"d_face\": [480, 29, 145, 54], \"d_x\": [481, 86, 47, 48], \"d_y\": [529, 86, 47, 48], \"d_mix\": [577, 86, 47, 48], \"d_on\": [528, 137, 49, 20], \"d_earlier\": [482, 137, 44, 20], \"d_later\": [579, 137, 44, 20], \"e_paint\": [633, 5, 153, 159], \"e_base\": [637, 84, 145, 76], \"e_letter\": [641, 9, 16, 19], \"e_effect\": [659, 9, 121, 19], \"e_face\": [637, 29, 145, 54], \"e_x\": [638, 86, 47, 48], \"e_y\": [686, 86, 47, 48], \"e_mix\": [734, 86, 47, 48], \"e_on\": [685, 137, 49, 20], \"e_earlier\": [639, 137, 44, 20], \"e_later\": [736, 137, 44, 20], \"f_paint\": [790, 5, 153, 159], \"f_base\": [794, 84, 145, 76], \"f_letter\": [798, 9, 16, 19], \"f_effect\": [816, 9, 121, 19], \"f_face\": [794, 29, 145, 54], \"f_x\": [795, 86, 47, 48], \"f_y\": [843, 86, 47, 48], \"f_mix\": [891, 86, 47, 48], \"f_on\": [842, 137, 49, 20], \"f_earlier\": [796, 137, 44, 20], \"f_later\": [893, 137, 44, 20]};\nvar BANK = [{\"a_mix\": 0.3199999928474426, \"b_mix\": 0.5, \"c_mix\": 0.23000000417232513, \"d_mix\": 0.1899999976158142, \"e_mix\": 0.1599999964237213, \"f_mix\": 0.47999998927116394, \"stack_mix\": 1.0, \"output\": 0.0, \"order\": 0, \"a_effect\": 0, \"a_on\": 1, \"a_x\": 0.2800000011920929, \"a_y\": 0.75, \"b_effect\": 7, \"b_on\": 1, \"b_x\": 0.44999998807907104, \"b_y\": 0.3499999940395355, \"c_effect\": 2, \"c_on\": 1, \"c_x\": 0.3199999928474426, \"c_y\": 0.5, \"d_effect\": 3, \"d_on\": 1, \"d_x\": 0.4000000059604645, \"d_y\": 0.4099999964237213, \"e_effect\": 4, \"e_on\": 1, \"e_x\": 0.44999998807907104, \"e_y\": 0.6000000238418579, \"f_effect\": 6, \"f_on\": 1, \"f_x\": 0.6000000238418579, \"f_y\": 0.5}, {\"a_mix\": 0.3199999928474426, \"b_mix\": 0.5, \"c_mix\": 0.23000000417232513, \"d_mix\": 0.1899999976158142, \"e_mix\": 0.1599999964237213, \"f_mix\": 0.47999998927116394, \"stack_mix\": 1.0, \"output\": 0.0, \"order\": 0, \"a_effect\": 0, \"a_on\": 0, \"a_x\": 0.2800000011920929, \"a_y\": 0.75, \"b_effect\": 7, \"b_on\": 0, \"b_x\": 0.44999998807907104, \"b_y\": 0.3499999940395355, \"c_effect\": 2, \"c_on\": 0, \"c_x\": 0.3199999928474426, \"c_y\": 0.5, \"d_effect\": 3, \"d_on\": 0, \"d_x\": 0.4000000059604645, \"d_y\": 0.4099999964237213, \"e_effect\": 4, \"e_on\": 0, \"e_x\": 0.44999998807907104, \"e_y\": 0.6000000238418579, \"f_effect\": 6, \"f_on\": 0, \"f_x\": 0.6000000238418579, \"f_y\": 0.5}, {\"a_mix\": 0.3199999928474426, \"b_mix\": 0.5, \"c_mix\": 0.41999998688697815, \"d_mix\": 0.38999998569488525, \"e_mix\": 0.10000000149011612, \"f_mix\": 0.47999998927116394, \"stack_mix\": 1.0, \"output\": 0.0, \"order\": 0, \"a_effect\": 0, \"a_on\": 0, \"a_x\": 0.2800000011920929, \"a_y\": 0.75, \"b_effect\": 7, \"b_on\": 0, \"b_x\": 0.44999998807907104, \"b_y\": 0.3499999940395355, \"c_effect\": 3, \"c_on\": 1, \"c_x\": 0.20000000298023224, \"c_y\": 0.5, \"d_effect\": 3, \"d_on\": 1, \"d_x\": 0.4000000059604645, \"d_y\": 0.4099999964237213, \"e_effect\": 4, \"e_on\": 1, \"e_x\": 0.44999998807907104, \"e_y\": 0.6000000238418579, \"f_effect\": 6, \"f_on\": 1, \"f_x\": 0.6000000238418579, \"f_y\": 0.5}, {\"a_mix\": 0.800000011920929, \"b_mix\": 1.0, \"c_mix\": 0.23000000417232513, \"d_mix\": 0.1899999976158142, \"e_mix\": 0.10000000149011612, \"f_mix\": 0.47999998927116394, \"stack_mix\": 1.0, \"output\": 0.0, \"order\": 0, \"a_effect\": 8, \"a_on\": 1, \"a_x\": 0.800000011920929, \"a_y\": 0.1899999976158142, \"b_effect\": 1, \"b_on\": 1, \"b_x\": 0.6299999952316284, \"b_y\": 0.3499999940395355, \"c_effect\": 2, \"c_on\": 0, \"c_x\": 0.3199999928474426, \"c_y\": 0.5, \"d_effect\": 3, \"d_on\": 0, \"d_x\": 0.4000000059604645, \"d_y\": 0.4099999964237213, \"e_effect\": 4, \"e_on\": 1, \"e_x\": 0.44999998807907104, \"e_y\": 0.6000000238418579, \"f_effect\": 6, \"f_on\": 1, \"f_x\": 0.10000000149011612, \"f_y\": 0.5}, {\"a_mix\": 0.3199999928474426, \"b_mix\": 0.5, \"c_mix\": 0.23000000417232513, \"d_mix\": 0.1899999976158142, \"e_mix\": 0.550000011920929, \"f_mix\": 1.0, \"stack_mix\": 1.0, \"output\": 0.0, \"order\": 0, \"a_effect\": 0, \"a_on\": 0, \"a_x\": 0.2800000011920929, \"a_y\": 0.75, \"b_effect\": 7, \"b_on\": 0, \"b_x\": 0.44999998807907104, \"b_y\": 0.3499999940395355, \"c_effect\": 2, \"c_on\": 0, \"c_x\": 0.3199999928474426, \"c_y\": 0.5, \"d_effect\": 3, \"d_on\": 0, \"d_x\": 0.4000000059604645, \"d_y\": 0.4099999964237213, \"e_effect\": 4, \"e_on\": 1, \"e_x\": 0.800000011920929, \"e_y\": 0.6000000238418579, \"f_effect\": 5, \"f_on\": 1, \"f_x\": 0.5, \"f_y\": 0.9399999976158142}, {\"a_mix\": 0.3199999928474426, \"b_mix\": 0.5, \"c_mix\": 0.44999998807907104, \"d_mix\": 0.1899999976158142, \"e_mix\": 0.1599999964237213, \"f_mix\": 0.47999998927116394, \"stack_mix\": 1.0, \"output\": 0.0, \"order\": 120, \"a_effect\": 0, \"a_on\": 1, \"a_x\": 0.550000011920929, \"a_y\": 0.75, \"b_effect\": 7, \"b_on\": 1, \"b_x\": 0.44999998807907104, \"b_y\": 0.3499999940395355, \"c_effect\": 2, \"c_on\": 1, \"c_x\": 0.20999999344348907, \"c_y\": 0.5, \"d_effect\": 3, \"d_on\": 0, \"d_x\": 0.4000000059604645, \"d_y\": 0.4099999964237213, \"e_effect\": 4, \"e_on\": 1, \"e_x\": 0.44999998807907104, \"e_y\": 0.6000000238418579, \"f_effect\": 6, \"f_on\": 1, \"f_x\": 0.7300000190734863, \"f_y\": 0.5}, {\"a_mix\": 0.10000000149011612, \"b_mix\": 0.10000000149011612, \"c_mix\": 0.10000000149011612, \"d_mix\": 0.10000000149011612, \"e_mix\": 0.10000000149011612, \"f_mix\": 0.10000000149011612, \"stack_mix\": 1.0, \"output\": 0.0, \"order\": 0, \"a_effect\": 0, \"a_on\": 1, \"a_x\": 0.2800000011920929, \"a_y\": 0.75, \"b_effect\": 7, \"b_on\": 1, \"b_x\": 0.44999998807907104, \"b_y\": 0.3499999940395355, \"c_effect\": 2, \"c_on\": 1, \"c_x\": 0.3199999928474426, \"c_y\": 0.5, \"d_effect\": 3, \"d_on\": 1, \"d_x\": 0.4000000059604645, \"d_y\": 0.4099999964237213, \"e_effect\": 4, \"e_on\": 1, \"e_x\": 0.44999998807907104, \"e_y\": 0.6000000238418579, \"f_effect\": 6, \"f_on\": 1, \"f_x\": 0.6000000238418579, \"f_y\": 0.5}];\nvar PALETTE = [[1.0, 0.592157, 0.247059, 1.0], [0.690196, 0.74902, 0.45098, 1.0], [0.156863, 0.384314, 0.572549, 1.0], [0.086275, 0.372549, 0.333333, 1.0], [0.937255, 0.87451, 0.745098, 1.0], [0.976471, 0.803922, 0.286275, 1.0], [0.462745, 0.305882, 0.541176, 1.0], [0.258824, 0.298039, 0.329412, 1.0], [0.658824, 0.227451, 0.207843, 1.0]];\nvar INKS = [[0.062745, 0.090196, 0.098039, 1.0], [0.062745, 0.090196, 0.098039, 1.0], [0.988235, 0.980392, 0.952941, 1.0], [0.988235, 0.980392, 0.952941, 1.0], [0.062745, 0.090196, 0.098039, 1.0], [0.062745, 0.090196, 0.098039, 1.0], [0.988235, 0.980392, 0.952941, 1.0], [0.988235, 0.980392, 0.952941, 1.0], [0.988235, 0.980392, 0.952941, 1.0]];\nvar PITCH = 157;\n// The permanent letter is always the destination of automation. Only the\n// front-panel positions and the single stored order change when moving.\ninlets = 1; outlets = 5;\nvar LETTERS = \"abcdef\", WEIGHTS = [120, 24, 6, 2, 1, 1];\nvar P = { tempo:120, live_num:4, live_den:4, follow_live:1, manual_bpm:120, manual_num:4, manual_den:4 };\nfor (var key in BANK[0]) P[key] = BANK[0][key];\nvar homes = this.patcher, lastPath = \"\", fixed = false;\nvar layoutTask = new Task(arrange, this);\nfunction notifydeleted() { layoutTask.cancel(); }\nfunction decode(n) {\n    var rest = LETTERS.split(\"\"), row = \"\";\n    n = Math.max(0, Math.min(719, Math.round(n)));\n    for (var i = 0; i < 6; i++) {\n        row += rest.splice(Math.floor(n / WEIGHTS[i]), 1)[0];\n        n %= WEIGHTS[i];\n    }\n    return row;\n}\nfunction encode(row) {\n    var rest = LETTERS.split(\"\"), n = 0;\n    for (var i = 0; i < 6; i++) {\n        var j = rest.indexOf(row[i]);\n        if (j < 0) return -1;\n        rest.splice(j, 1);\n        n += j * WEIGHTS[i];\n    }\n    return n;\n}\nfunction positionOne(row, name) {\n    var c = name[0], target = homes.getnamed(name), rect = RECTS[name].slice();\n    rect[0] += (row.indexOf(c) - LETTERS.indexOf(c)) * PITCH;\n    if (typeof target.setattr === \"function\") {\n        target.setattr(\"presentation_rect\", rect);\n        if (typeof target.getattr === \"function\") {\n            var seen = target.getattr(\"presentation_rect\");\n            if (!seen || Math.abs(seen[0] - rect[0]) > 0.5) throw new Error(\"fixed presentation\");\n        }\n    } else {\n        // Plain boxes in the repository's Max object model.\n        target.presentation_rect = rect;\n    }\n}\nfunction arrange() {\n    var row = decode(P.order);\n    if (row === lastPath || fixed) return;\n    try {\n        for (var name in RECTS) positionOne(row, name);\n        lastPath = row;\n    } catch (err) {\n        fixed = true;\n        // A host can refuse only one box partway through an otherwise valid\n        // move. Restore every other control to its last confirmed rectangle.\n        for (var key in RECTS) {\n            try { positionOne(lastPath || LETTERS, key); } catch (ignored) {}\n        }\n    }\n}\nfunction showPath() {\n    var row = decode(P.order);\n    outlet(2, \"master\", \"path\", row.toUpperCase());\n    if (!fixed && row !== lastPath) layoutTask.schedule(0);\n}\nfunction face(c, tint) {\n    var kind = P[c + \"_effect\"], live = P.follow_live;\n    var bpm = live ? P.tempo : P.manual_bpm;\n    var bar = 4 * (live ? P.live_num : P.manual_num) / Math.max(1, live ? P.live_den : P.manual_den);\n    if (tint) {\n        var tintRGB = PALETTE[kind], inkRGB = INKS[kind];\n        outlet(3, c, \"tint\", tintRGB[0], tintRGB[1], tintRGB[2], 1);\n        outlet(3, c, \"ink\", inkRGB[0], inkRGB[1], inkRGB[2], 1);\n    }\n    outlet(2, c, \"state\", kind, P[c + \"_x\"], P[c + \"_y\"], P[c + \"_mix\"], P[c + \"_on\"],\n           bpm, Math.max(0.125, bar), INKS[kind][0] > 0.5 ? 1 : 0);\n}\nfunction refresh(tint) {\n    for (var i = 0; i < 6; i++) face(LETTERS[i], tint);\n}\nfunction bang() { refresh(true); showPath(); }\nfunction expand() {\n    // A fresh snapshot also covers a Set restored while the editor was closed.\n    for (var id in P) outlet(4, \"param\", id, P[id]);\n    outlet(4, \"front\");\n}\nfunction param(id, value) {\n    if (!isFinite(value) || !(id in P)) return;\n    outlet(4, \"param\", id, value);\n    if (id === \"order\") {\n        P.order = Math.max(0, Math.min(719, Math.round(value)));\n        showPath();\n        return;\n    }\n    if (P[id] === value) return;\n    P[id] = value;\n    if (id[1] === \"_\") face(id[0], id.slice(2) === \"effect\");\n    else if (id !== \"stack_mix\" && id !== \"output\") refresh(false);\n}\nfunction put(id, value) {\n    P[id] = value;\n    outlet(0, id, value);  // 'set' to the one real Live control\n    outlet(1, id, value);  // 'set' suppresses its ordinary output\n    outlet(4, \"param\", id, value);\n}\nfunction move(c, step, pressed) {\n    if (pressed === 0 || (step !== 1 && step !== -1)) return;\n    var row = decode(P.order).split(\"\"), i = row.indexOf(c);\n    if (i < 0 || i + step < 0 || i + step > 5) return;\n    row.splice(i, 1);\n    row.splice(i + step, 0, c);\n    put(\"order\", encode(row));\n    showPath();\n}\nfunction recall(n) {\n    // The menu is a command. It never re-applies a sound on project recall.\n    if (!(n > 0 && n <= BANK.length && n === Math.floor(n))) return;\n    var row = BANK[n - 1];\n    outlet(0, \"factory\", 0);\n    for (var id in row) put(id, row[id]);\n    bang();\n}\n",
           "filename": "none",
           "fontface": 0,
           "fontname": "<Monospaced>",
@@ -1581,7 +1582,7 @@
             40,
             22
           ],
-          "filename": "ct-fx_stack-pedal-3ac7d042.js",
+          "filename": "ct-fx_stack-pedal-4d5b4bd4.js",
           "varname": "a_face",
           "presentation": 1,
           "presentation_rect": [
@@ -1595,7 +1596,7 @@
           "parameter_enable": 0,
           "embed": 0,
           "textfile": {
-            "filename": "ct-fx_stack-pedal-3ac7d042.js",
+            "filename": "ct-fx_stack-pedal-4d5b4bd4.js",
             "flags": 0,
             "embed": 0,
             "autowatch": 1
@@ -1720,7 +1721,9 @@
             0.956863,
             0.803922,
             1.0
-          ]
+          ],
+          "showname": 0,
+          "shownumber": 0
         }
       },
       {
@@ -1841,7 +1844,9 @@
             0.956863,
             0.803922,
             1.0
-          ]
+          ],
+          "showname": 0,
+          "shownumber": 0
         }
       },
       {
@@ -1962,7 +1967,9 @@
             0.956863,
             0.803922,
             1.0
-          ]
+          ],
+          "showname": 0,
+          "shownumber": 0
         }
       },
       {
@@ -2615,7 +2622,7 @@
             40,
             22
           ],
-          "filename": "ct-fx_stack-pedal-3ac7d042.js",
+          "filename": "ct-fx_stack-pedal-4d5b4bd4.js",
           "varname": "b_face",
           "presentation": 1,
           "presentation_rect": [
@@ -2629,7 +2636,7 @@
           "parameter_enable": 0,
           "embed": 0,
           "textfile": {
-            "filename": "ct-fx_stack-pedal-3ac7d042.js",
+            "filename": "ct-fx_stack-pedal-4d5b4bd4.js",
             "flags": 0,
             "embed": 0,
             "autowatch": 1
@@ -2754,7 +2761,9 @@
             0.956863,
             0.803922,
             1.0
-          ]
+          ],
+          "showname": 0,
+          "shownumber": 0
         }
       },
       {
@@ -2875,7 +2884,9 @@
             0.956863,
             0.803922,
             1.0
-          ]
+          ],
+          "showname": 0,
+          "shownumber": 0
         }
       },
       {
@@ -2996,7 +3007,9 @@
             0.956863,
             0.803922,
             1.0
-          ]
+          ],
+          "showname": 0,
+          "shownumber": 0
         }
       },
       {
@@ -3649,7 +3662,7 @@
             40,
             22
           ],
-          "filename": "ct-fx_stack-pedal-3ac7d042.js",
+          "filename": "ct-fx_stack-pedal-4d5b4bd4.js",
           "varname": "c_face",
           "presentation": 1,
           "presentation_rect": [
@@ -3663,7 +3676,7 @@
           "parameter_enable": 0,
           "embed": 0,
           "textfile": {
-            "filename": "ct-fx_stack-pedal-3ac7d042.js",
+            "filename": "ct-fx_stack-pedal-4d5b4bd4.js",
             "flags": 0,
             "embed": 0,
             "autowatch": 1
@@ -3788,7 +3801,9 @@
             0.956863,
             0.803922,
             1.0
-          ]
+          ],
+          "showname": 0,
+          "shownumber": 0
         }
       },
       {
@@ -3909,7 +3924,9 @@
             0.956863,
             0.803922,
             1.0
-          ]
+          ],
+          "showname": 0,
+          "shownumber": 0
         }
       },
       {
@@ -4030,7 +4047,9 @@
             0.956863,
             0.803922,
             1.0
-          ]
+          ],
+          "showname": 0,
+          "shownumber": 0
         }
       },
       {
@@ -4683,7 +4702,7 @@
             40,
             22
           ],
-          "filename": "ct-fx_stack-pedal-3ac7d042.js",
+          "filename": "ct-fx_stack-pedal-4d5b4bd4.js",
           "varname": "d_face",
           "presentation": 1,
           "presentation_rect": [
@@ -4697,7 +4716,7 @@
           "parameter_enable": 0,
           "embed": 0,
           "textfile": {
-            "filename": "ct-fx_stack-pedal-3ac7d042.js",
+            "filename": "ct-fx_stack-pedal-4d5b4bd4.js",
             "flags": 0,
             "embed": 0,
             "autowatch": 1
@@ -4822,7 +4841,9 @@
             0.956863,
             0.803922,
             1.0
-          ]
+          ],
+          "showname": 0,
+          "shownumber": 0
         }
       },
       {
@@ -4943,7 +4964,9 @@
             0.956863,
             0.803922,
             1.0
-          ]
+          ],
+          "showname": 0,
+          "shownumber": 0
         }
       },
       {
@@ -5064,7 +5087,9 @@
             0.956863,
             0.803922,
             1.0
-          ]
+          ],
+          "showname": 0,
+          "shownumber": 0
         }
       },
       {
@@ -5717,7 +5742,7 @@
             40,
             22
           ],
-          "filename": "ct-fx_stack-pedal-3ac7d042.js",
+          "filename": "ct-fx_stack-pedal-4d5b4bd4.js",
           "varname": "e_face",
           "presentation": 1,
           "presentation_rect": [
@@ -5731,7 +5756,7 @@
           "parameter_enable": 0,
           "embed": 0,
           "textfile": {
-            "filename": "ct-fx_stack-pedal-3ac7d042.js",
+            "filename": "ct-fx_stack-pedal-4d5b4bd4.js",
             "flags": 0,
             "embed": 0,
             "autowatch": 1
@@ -5856,7 +5881,9 @@
             0.956863,
             0.803922,
             1.0
-          ]
+          ],
+          "showname": 0,
+          "shownumber": 0
         }
       },
       {
@@ -5977,7 +6004,9 @@
             0.956863,
             0.803922,
             1.0
-          ]
+          ],
+          "showname": 0,
+          "shownumber": 0
         }
       },
       {
@@ -6098,7 +6127,9 @@
             0.956863,
             0.803922,
             1.0
-          ]
+          ],
+          "showname": 0,
+          "shownumber": 0
         }
       },
       {
@@ -6751,7 +6782,7 @@
             40,
             22
           ],
-          "filename": "ct-fx_stack-pedal-3ac7d042.js",
+          "filename": "ct-fx_stack-pedal-4d5b4bd4.js",
           "varname": "f_face",
           "presentation": 1,
           "presentation_rect": [
@@ -6765,7 +6796,7 @@
           "parameter_enable": 0,
           "embed": 0,
           "textfile": {
-            "filename": "ct-fx_stack-pedal-3ac7d042.js",
+            "filename": "ct-fx_stack-pedal-4d5b4bd4.js",
             "flags": 0,
             "embed": 0,
             "autowatch": 1
@@ -6890,7 +6921,9 @@
             0.956863,
             0.803922,
             1.0
-          ]
+          ],
+          "showname": 0,
+          "shownumber": 0
         }
       },
       {
@@ -7011,7 +7044,9 @@
             0.956863,
             0.803922,
             1.0
-          ]
+          ],
+          "showname": 0,
+          "shownumber": 0
         }
       },
       {
@@ -7132,7 +7167,9 @@
             0.956863,
             0.803922,
             1.0
-          ]
+          ],
+          "showname": 0,
+          "shownumber": 0
         }
       },
       {
@@ -8471,34 +8508,77 @@
       {
         "box": {
           "id": "obj-235",
-          "maxclass": "live.comment",
+          "maxclass": "live.text",
           "numinlets": 1,
-          "numoutlets": 0,
+          "numoutlets": 2,
+          "outlettype": [
+            "bang",
+            ""
+          ],
           "patching_rect": [
-            2640,
-            250,
-            138,
+            1950,
+            1510,
+            54,
             22
           ],
-          "text": "Moves keep mapping",
+          "text": "Expand",
+          "texton": "Expand",
+          "fontname": "Ableton Sans Medium",
+          "fontsize": 12.0,
+          "fontface": 1,
+          "parameter_enable": 0,
+          "mode": 0,
+          "presentation": 1,
           "presentation_rect": [
             953,
-            141,
-            126,
-            16
+            139,
+            123,
+            20
           ],
-          "presentation": 1,
-          "varname": "reminder",
-          "fontname": "Ableton Sans Medium",
-          "fontsize": 11.0,
-          "fontface": 1,
+          "varname": "expand",
+          "annotation": "Open a larger editor for this FX Stack.",
           "textcolor": [
             0.988235,
             0.980392,
             0.952941,
             1.0
           ],
-          "textjustification": 0
+          "bordercolor": [
+            0.533333,
+            0.603922,
+            0.6,
+            1.0
+          ],
+          "focusbordercolor": [
+            0.635294,
+            0.956863,
+            0.803922,
+            1.0
+          ],
+          "activebgcolor": [
+            0.113725,
+            0.145098,
+            0.14902,
+            1.0
+          ],
+          "activebgoncolor": [
+            0.635294,
+            0.956863,
+            0.803922,
+            1.0
+          ],
+          "activetextcolor": [
+            0.988235,
+            0.980392,
+            0.952941,
+            1.0
+          ],
+          "activetextoncolor": [
+            0.113725,
+            0.145098,
+            0.14902,
+            1.0
+          ]
         }
       },
       {
@@ -8616,6 +8696,334 @@
             22
           ],
           "text": "prepend set"
+        }
+      },
+      {
+        "box": {
+          "id": "obj-239",
+          "maxclass": "newobj",
+          "numinlets": 1,
+          "numoutlets": 1,
+          "outlettype": [
+            ""
+          ],
+          "patching_rect": [
+            2130,
+            1540,
+            82,
+            22
+          ],
+          "text": "p FX_Stack",
+          "patcher": {
+            "fileversion": 1,
+            "appversion": {
+              "major": 9,
+              "minor": 1,
+              "revision": 5,
+              "architecture": "x64",
+              "modernui": 1
+            },
+            "classnamespace": "box",
+            "rect": [
+              100,
+              100,
+              1020,
+              620
+            ],
+            "openrect": [
+              100,
+              100,
+              1020,
+              620
+            ],
+            "openrectmode": 0,
+            "openinpresentation": 1,
+            "bglocked": 1,
+            "toolbarvisible": 0,
+            "title": "Openata FX Stack",
+            "boxes": [
+              {
+                "box": {
+                  "id": "obj-1",
+                  "maxclass": "inlet",
+                  "numinlets": 0,
+                  "numoutlets": 1,
+                  "outlettype": [
+                    ""
+                  ],
+                  "patching_rect": [
+                    10,
+                    10,
+                    40,
+                    22
+                  ],
+                  "index": 1
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-2",
+                  "maxclass": "newobj",
+                  "numinlets": 2,
+                  "numoutlets": 2,
+                  "outlettype": [
+                    "",
+                    ""
+                  ],
+                  "patching_rect": [
+                    10,
+                    46,
+                    89,
+                    22
+                  ],
+                  "text": "route front"
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-3",
+                  "maxclass": "message",
+                  "numinlets": 2,
+                  "numoutlets": 1,
+                  "outlettype": [
+                    ""
+                  ],
+                  "patching_rect": [
+                    10,
+                    82,
+                    47,
+                    22
+                  ],
+                  "text": "front"
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-4",
+                  "maxclass": "newobj",
+                  "numinlets": 1,
+                  "numoutlets": 2,
+                  "outlettype": [
+                    "",
+                    ""
+                  ],
+                  "patching_rect": [
+                    10,
+                    118,
+                    89,
+                    22
+                  ],
+                  "text": "thispatcher"
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-5",
+                  "maxclass": "outlet",
+                  "numinlets": 1,
+                  "numoutlets": 0,
+                  "patching_rect": [
+                    140,
+                    528,
+                    40,
+                    22
+                  ],
+                  "index": 1
+                }
+              },
+              {
+                "box": {
+                  "id": "obj-6",
+                  "maxclass": "v8ui",
+                  "numinlets": 1,
+                  "numoutlets": 1,
+                  "outlettype": [
+                    ""
+                  ],
+                  "patching_rect": [
+                    140,
+                    82,
+                    714,
+                    434
+                  ],
+                  "filename": "ct-fx_stack-editor-82d07765.js",
+                  "varname": "surface",
+                  "presentation": 1,
+                  "border": 0,
+                  "presentation_rect": [
+                    0,
+                    0,
+                    1020,
+                    620
+                  ],
+                  "parameter_enable": 0,
+                  "embed": 0,
+                  "ignoreclick": 0,
+                  "textfile": {
+                    "filename": "ct-fx_stack-editor-82d07765.js",
+                    "flags": 0,
+                    "embed": 0,
+                    "autowatch": 1
+                  }
+                }
+              }
+            ],
+            "lines": [
+              {
+                "patchline": {
+                  "source": [
+                    "obj-1",
+                    0
+                  ],
+                  "destination": [
+                    "obj-2",
+                    0
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-2",
+                    0
+                  ],
+                  "destination": [
+                    "obj-3",
+                    0
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-3",
+                    0
+                  ],
+                  "destination": [
+                    "obj-4",
+                    0
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-2",
+                    1
+                  ],
+                  "destination": [
+                    "obj-6",
+                    0
+                  ]
+                }
+              },
+              {
+                "patchline": {
+                  "source": [
+                    "obj-6",
+                    0
+                  ],
+                  "destination": [
+                    "obj-5",
+                    0
+                  ]
+                }
+              }
+            ]
+          },
+          "varname": "editor"
+        }
+      },
+      {
+        "box": {
+          "id": "obj-240",
+          "maxclass": "message",
+          "numinlets": 2,
+          "numoutlets": 1,
+          "outlettype": [
+            ""
+          ],
+          "patching_rect": [
+            1950,
+            1540,
+            54,
+            22
+          ],
+          "text": "expand"
+        }
+      },
+      {
+        "box": {
+          "id": "obj-241",
+          "maxclass": "newobj",
+          "numinlets": 39,
+          "numoutlets": 39,
+          "outlettype": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "patching_rect": [
+            2130,
+            1580,
+            980,
+            22
+          ],
+          "text": "route move a_effect a_x a_y a_mix a_on b_effect b_x b_y b_mix b_on c_effect c_x c_y c_mix c_on d_effect d_x d_y d_mix d_on e_effect e_x e_y e_mix e_on f_effect f_x f_y f_mix f_on factory stack_mix output follow_live manual_bpm manual_num manual_den"
+        }
+      },
+      {
+        "box": {
+          "id": "obj-242",
+          "maxclass": "newobj",
+          "numinlets": 1,
+          "numoutlets": 1,
+          "outlettype": [
+            ""
+          ],
+          "patching_rect": [
+            2130,
+            1620,
+            96,
+            22
+          ],
+          "text": "prepend move"
         }
       }
     ],
@@ -12384,6 +12792,522 @@
           ],
           "destination": [
             "obj-236",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-235",
+            0
+          ],
+          "destination": [
+            "obj-240",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-240",
+            0
+          ],
+          "destination": [
+            "obj-8",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-8",
+            4
+          ],
+          "destination": [
+            "obj-239",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-239",
+            0
+          ],
+          "destination": [
+            "obj-241",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            0
+          ],
+          "destination": [
+            "obj-242",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-242",
+            0
+          ],
+          "destination": [
+            "obj-8",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            1
+          ],
+          "destination": [
+            "obj-50",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            2
+          ],
+          "destination": [
+            "obj-56",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            3
+          ],
+          "destination": [
+            "obj-59",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            4
+          ],
+          "destination": [
+            "obj-62",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            5
+          ],
+          "destination": [
+            "obj-65",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            6
+          ],
+          "destination": [
+            "obj-78",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            7
+          ],
+          "destination": [
+            "obj-84",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            8
+          ],
+          "destination": [
+            "obj-87",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            9
+          ],
+          "destination": [
+            "obj-90",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            10
+          ],
+          "destination": [
+            "obj-93",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            11
+          ],
+          "destination": [
+            "obj-106",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            12
+          ],
+          "destination": [
+            "obj-112",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            13
+          ],
+          "destination": [
+            "obj-115",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            14
+          ],
+          "destination": [
+            "obj-118",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            15
+          ],
+          "destination": [
+            "obj-121",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            16
+          ],
+          "destination": [
+            "obj-134",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            17
+          ],
+          "destination": [
+            "obj-140",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            18
+          ],
+          "destination": [
+            "obj-143",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            19
+          ],
+          "destination": [
+            "obj-146",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            20
+          ],
+          "destination": [
+            "obj-149",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            21
+          ],
+          "destination": [
+            "obj-162",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            22
+          ],
+          "destination": [
+            "obj-168",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            23
+          ],
+          "destination": [
+            "obj-171",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            24
+          ],
+          "destination": [
+            "obj-174",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            25
+          ],
+          "destination": [
+            "obj-177",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            26
+          ],
+          "destination": [
+            "obj-190",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            27
+          ],
+          "destination": [
+            "obj-196",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            28
+          ],
+          "destination": [
+            "obj-199",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            29
+          ],
+          "destination": [
+            "obj-202",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            30
+          ],
+          "destination": [
+            "obj-205",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            31
+          ],
+          "destination": [
+            "obj-214",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            32
+          ],
+          "destination": [
+            "obj-217",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            33
+          ],
+          "destination": [
+            "obj-220",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            34
+          ],
+          "destination": [
+            "obj-223",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            35
+          ],
+          "destination": [
+            "obj-227",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            36
+          ],
+          "destination": [
+            "obj-230",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "obj-241",
+            37
+          ],
+          "destination": [
+            "obj-233",
             0
           ]
         }

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from builder import Choice, Device, Float, Group, Int, Toggle
 from builder import container, host, theme
-from builder.device import FONT, Patch
+from builder.device import APP, FONT, Patch
 
 HERE = Path(__file__).resolve().parent
 CATALOGUE = HERE.parents[2] / 'stack/catalogue.json'
@@ -153,11 +153,48 @@ DEVICE.__post_init__()
 DEVICE.by_id['manual_bpm'].small = True
 
 
+class Editor(Patch):
+    """An embedded presentation window. The outer patch owns all parameters."""
+    WIDTH, HEIGHT = 1020, 620
+
+    def wire(self):
+        source = self.add(None, 10, 10, 0, 1, maxclass='inlet', index=1)
+        self.split = self.add('route front', 10, 46, 2, 2)
+        self.chain(source, self.split, self.add('front', 10, 82, 2, 1, maxclass='message'),
+                   self.add('thispatcher', 10, 118, 1, 2))
+        self.target = self.add(None, 140, 528, 1, 0, maxclass='outlet', index=1)
+
+    def present(self):
+        options = dict(effects=EFFECTS, colours=COLOURS, inks=FACE, presets=list(self.d.bank),
+                       defaults={p.id: p.default for p in self.d.params})
+        source = ('var OPTIONS = ' + json.dumps(options, ensure_ascii=True) + ';\n'
+                  + self.d.read('values.js') + '\n' + self.d.read('editor.js'))
+        filename = self.freeze('editor', '.js', source)
+        canvas = self.add(None, 140, 82, 1, 1, maxclass='v8ui', filename=filename,
+                          w=714, h=434, varname='surface', presentation=1, border=0,
+                          presentation_rect=[0, 0, self.WIDTH, self.HEIGHT],
+                          parameter_enable=0, embed=0, ignoreclick=0,
+                          textfile=dict(filename=filename, flags=0, embed=0, autowatch=1))
+        self.line(self.split, 1, canvas)
+        self.line(canvas, 0, self.target)
+
+    def colours(self):
+        pass
+
+    def root(self):
+        return {'patcher': dict(fileversion=1, appversion=APP, classnamespace='box',
+                                rect=[100, 100, self.WIDTH, self.HEIGHT],
+                                openrect=[100, 100, self.WIDTH, self.HEIGHT],
+                                openrectmode=0, openinpresentation=1, bglocked=1,
+                                toolbarvisible=0, title='Openata FX Stack',
+                                boxes=self.boxes, lines=self.lines)}
+
+
 class Board(Patch):
     """Only the presentation rectangles move. The control and audio wiring stays fixed."""
     def audio_effect(self):
         super().audio_effect()
-        self.logic = self.script('board', 2020, 420, 4)
+        self.logic = self.script('board', 2020, 420, 5)
         self.line(self.device, 0, self.logic)
         # 0 silently writes controls, 1 updates their Gen parameters, 2 and 3 paint.
         self.line(self.logic, 1, self.dsp)
@@ -238,6 +275,10 @@ class Board(Patch):
                 b.update(activebgcolor=grey, activeslidercolor=theme.rgba('#39524C'))
             else:
                 b.update(activedialcolor=white, activefgdialcolor=stroke, activeneedlecolor=mint)
+                if key[:1] in LETTERS and key[1:] in ('_x', '_y', '_mix'):
+                    # pedal.js shows role and physical value. Keep the original
+                    # Live parameter names and normalized automation underneath.
+                    b.update(showname=0, shownumber=0)
             if key == 'order':
                 b['presentation'] = 0
             if key == 'factory':
@@ -262,7 +303,7 @@ class Board(Patch):
             return view
 
         panel('frame', [0, 0, self.width, self.height], '#101519')
-        face_file = self.freeze('pedal', '.js', d.read('pedal.js'))
+        face_file = self.freeze('pedal', '.js', d.read('values.js') + '\n' + d.read('pedal.js'))
         for i, c in enumerate(LETTERS):
             x = MARGIN + PITCH * i
             kind = DEFAULT[c + '_effect']
@@ -304,7 +345,11 @@ class Board(Patch):
         for key, dx, label, width in [('manual_bpm', 6, 'Local BPM', 73), ('manual_num', 82, 'Beats', 47), ('manual_den', 132, 'Unit', 47)]:
             caption(key + '_label', label, [x + dx, 102, width, 13])
             knob(key, [x + dx, 116, width, 19])
-        caption('reminder', 'Moves keep mapping', [x + 6, 141, 126, 16])
+        expand = self.add('Expand', 1950, 1510, 1, 2, ['bang', ''], maxclass='live.text',
+                          texton='Expand', fontname=FONT, fontsize=12., fontface=1,
+                          parameter_enable=0, mode=0, presentation=1,
+                          presentation_rect=[x + 6, 139, 123, 20], varname='expand',
+                          annotation='Open a larger editor for this FX Stack.', **button)
         # Reserve [1082, 140, 46, 17] for the optional Push display build.
         knob('order', [0, 0, 64, 19])
         objects = [b['box'] for b in self.boxes]
@@ -312,3 +357,20 @@ class Board(Patch):
                  and b.get('varname', '')[:2] in {c + '_' for c in LETTERS}}
         program = next(b for b in objects if b['id'] == self.logic)
         program['code'] = 'var RECTS = ' + json.dumps(rects) + ';\n' + program['code']
+        self.editor(expand)
+
+    def editor(self, expand):
+        # Append wiring after the last real control to keep all original IDs.
+        view = Editor(self.d)
+        self.files.extend(view.files)
+        embedded = self.add('p FX_Stack', 2130, 1540, 1, 1, patcher=view.doc['patcher'],
+                            varname='editor')
+        self.chain(expand, self.add('expand', 1950, 1540, 2, 1, maxclass='message'), self.logic)
+        self.line(self.logic, 4, embedded)
+        # User edits go through the ordinary Live knobs. The board's return
+        # path only updates the display and cannot replay a gesture.
+        keys = [k for k in self.box_by_name if k != 'order']
+        send = self.add('route move ' + ' '.join(keys), 2130, 1580, len(keys) + 2, len(keys) + 2, w=980)
+        self.chain(embedded, send, self.add('prepend move', 2130, 1620), self.logic)
+        for i, key in enumerate(keys, 1):
+            self.line(send, i, self.box_by_name[key])

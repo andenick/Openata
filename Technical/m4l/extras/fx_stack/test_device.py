@@ -8,11 +8,28 @@ import unittest
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from builder import load
-from check.validate import parameters, presentation
+from builder import container, load
+from check.validate import parameters, presentation, walk
 
 
 class StackTests(unittest.TestCase):
+    def test_editor_owns_no_controls_and_stays_inside_its_own_view(self):
+        doc, raw = load(HERE.name, HERE.parent).build()
+        embedded = next(w['box'] for w in doc['patcher']['boxes'] if w['box'].get('varname') == 'editor')
+        canvas = next(w['box'] for w in embedded['patcher']['boxes'] if w['box']['maxclass'] == 'v8ui')
+        self.assertEqual(canvas['parameter_enable'], 0)
+        self.assertEqual(canvas['ignoreclick'], 0)
+        self.assertEqual(canvas['presentation_rect'][2:], embedded['patcher']['openrect'][2:])
+        files = {f['name']: f['data'].decode() for f in container.unpack(raw)['files'][1:]}
+        canvas['parameter_enable'] = 1
+        canvas['presentation_rect'][3] += 1
+        embedded['numinlets'] += 1
+        del files[canvas['filename']]
+        bad = []
+        walk(doc['patcher'], 'stack', bad, dict(ui=[], param=[], js=[], gen=[]), files)
+        for expected in ('cannot own Live parameters', 'leaves the', 'inlets and outlets', 'not inside'):
+            self.assertTrue(any(expected in message for message in bad), bad)
+
     def test_echo_read_outside_else_if(self):
         # Max 9.1.5 can emit an undefined peek temporary for this condition.
         code = load(HERE.name, HERE.parent).genexpr()

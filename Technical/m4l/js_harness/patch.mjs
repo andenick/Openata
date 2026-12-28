@@ -22,7 +22,7 @@ export class Patch {
     for (const n of this.nodes.values()) for (const o of n.out) o?.sort(([a], [b]) => b.box.patching_rect[0] - a.box.patching_rect[0] || b.box.patching_rect[1] - a.box.patching_rect[1])
     if (load) { for (const id of Object.keys(this.params)) this.emit(this.params[id].node, 0, [this.params[id].value]); for (const n of this.nodes.values()) if (n.kind === 'live.thisdevice') this.emit(n, 0, ['bang']); this.clock.advance(100) }
   }
-  emit(n, port, atoms) { for (const [to, inlet] of n.out[port] ?? []) to.in(atoms, inlet) }
+  emit(n, port, atoms) { for (const [to, inlet] of n.out[port] ?? []) to.in(atoms, inlet, n) }
   find(kind) { return [...this.nodes.values()].filter(n => n.kind === kind) }
 
   make(b) {
@@ -37,7 +37,35 @@ export class Patch {
     const tint = ([what, ...c]) => { const k = what === 'bgfillcolor' && kind === 'panel' ? 'bgcolor' : what; if (!/color$/.test(k) || !(k in b) || c.length !== 4 || c.some(x => !(x >= 0 && x <= 1))) fail(`${kind} ${b.varname ?? b.text ?? ''} got "${[what, ...c]}"`); b[k] = c }
     const type = kind.startsWith('live.') && b.parameter_enable ? 'control' : kind
     switch (type) {
-      case 'control': { const v = b.saved_attribute_attributes.valueof; this.params[b.varname] = { node: n, spec: v, value: v.parameter_initial[0] }; n.in = a => a[0] === 'set' ? this.params[b.varname].value = a[1] : typeof a[0] === 'string' ? tint(a) : fail(`${b.varname}: a patch may only turn a control with "set"`); break }
+      case 'control': {
+        const v = b.saved_attribute_attributes.valueof
+        this.params[b.varname] = { node: n, spec: v, value: v.parameter_initial[0] }
+        n.in = (a, inlet, source) => {
+          if (a[0] === 'set') this.params[b.varname].value = a[1]
+          else if (typeof a[0] === 'string') tint(a)
+          // An editor's routed numeric gesture, unlike 'set', emits the
+          // updated control. Keep accidental direct writes from scripts fatal.
+          else if (a.length === 1 && Number.isFinite(a[0]) && source?.kind === 'route' &&
+                   this.find('p').some(sub => sub.out.some(cords => cords.some(([to]) => to === source))))
+            this.set(b.varname, a[0])
+          else fail(`${b.varname}: unexpected control message ${a}`)
+        }
+        break
+      }
+      case 'p': {
+        // Pass messages through the embedded patch cords. Track requests to
+        // open the editor separately from actual window creation in Max.
+        const sub = n.patch = new Patch({ doc: { patcher: b.patcher }, files: this.files }, { load: false, clock })
+        const inputs = sub.find('inlet').sort((a, b) => a.box.index - b.box.index)
+        n.in = (a, i) => sub.emit(inputs[i], 0, a)
+        for (const node of sub.find('outlet')) node.in = a => out(node.box.index - 1, ...a)
+        break
+      }
+      case 'inlet': case 'outlet': break
+      case 'thispatcher':
+        n.frontRequests = 0
+        n.in = ([cmd]) => { if (cmd !== 'front') fail('unsupported thispatcher message'); n.frontRequests++ }
+        break
       case 'live.comment': case 'panel': n.in = tint; break
       case 'live.text': // Button mode without Parameter Mode. No event on load/recall.
         if (b.mode !== 0) fail('only momentary unbound live.text buttons are modelled')
@@ -126,7 +154,7 @@ export class Patch {
     return this.result()
   }
   result() { if (this.log.length) throw new Error(this.log.join('; ')); const e = this.errors(); if (e.length) throw new Error(e.join('; ')); return this.replies.at(-1) }
-  errors() { return [...this.nodes.values()].flatMap(n => n.script?.errors ?? []) }
+  errors() { return [...this.nodes.values()].flatMap(n => n.patch?.errors() ?? n.script?.errors ?? []) }
   /** Send a note into a MIDI effect or instrument. */
   note(pitch, velocity) { if (this.on) this.emit(this.midiparse, 0, [pitch, velocity]) }
   /** Send raw MIDI bytes into a device built with raw=True. What it sends back is in `bytes`. */

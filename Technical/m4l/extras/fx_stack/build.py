@@ -53,6 +53,11 @@ def check(out, presets=None, literal_delay=False):
                 actual = out / generated.relative_to(root)
                 if not actual.is_file() or actual.read_bytes() != generated.read_bytes():
                     raise SystemExit(f'Missing or stale file: {actual}')
+        # The kit includes every editable script, even an older hash that
+        # the current .amxd no longer embeds. Never remove a user's files.
+        for asset in (out / 'Editable').glob('ct-fx_stack-*.js'):
+            if not (root / 'Editable' / asset.name).is_file():
+                raise SystemExit(f'Unexpected editable script: {asset}')
     return info
 
 
