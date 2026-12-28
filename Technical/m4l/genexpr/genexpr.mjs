@@ -364,12 +364,12 @@ class Data {
 const mod = (a, b) => { b = f.abs(b); return b < 1e-300 ? 0 : a % b }
 
 // ---------------------------------------------------------------- compiler
-/**
- * Compile GenExpr. Options: sr (48000), params {name: value}, seed, buffers {name: [channel arrays]}, strict (true).
- * Returns { inputs, outputs, params, set(name, value), process([in1, in2, ...], n) -> [out1, ...] }.
- * State carries over between process() calls, so automation is: set, process, set, process.
- */
-export function compile(src, { sr = 48000, params = {}, seed = 1, buffers = {}, strict = true } = {}) {
+// A poly~ patch compiles the same source for every voice. Share only the code that makes a voice.
+const factories = new Map(), MAX_FACTORIES = 16
+const ports = n => Array.from({ length: n }, (_, i) => i)
+function factory(src, strict) {
+  const hit = factories.get(src)
+  if (hit) return hit
   const ast = parse(src), res = check(ast)
   if (strict && res.errors.length) throw new Error('GenExpr errors:\n  ' + res.errors.join('\n  '))
   const funcs = new Map(ast.funcs.map(x => [x.name, x])); let uid = 0
@@ -443,27 +443,46 @@ export function compile(src, { sr = 48000, params = {}, seed = 1, buffers = {}, 
     return { state: state + head.join(''), zero, code }
   }
 
-  const P = {}, spec = {}
+  // Defaults and limits can depend on the sample rate. Evaluate them when a voice is created.
+  const defaults = [], num = n => n === undefined ? undefined : new Function('R', 'O', unit([], [], [{ k: 'return', values: [n] }]).code)
   for (const d of ast.decls.filter(d => d.kind === 'Param')) {
-    const num = n => n === undefined ? undefined : new Function('R', 'O', 'return ' + unit([], [], [{ k: 'return', values: [n] }]).code.slice(6))({ sr, div: (a, b) => b === 0 ? 0 : a / b }, pure)
-    spec[d.name] = { default: num(d.args[0]) ?? 0, min: num(d.named.min) ?? -Infinity, max: num(d.named.max) ?? Infinity }
+    defaults.push({ name: d.name, value: num(d.args[0]), min: num(d.named.min), max: num(d.named.max) })
   }
-  const R = { sr, seed, t: 0, delays: [], Delay, Data, mod, div: (a, b) => b === 0 ? 0 : a / b, sel: (c, a, b) => c ? a : b,
-    buffer: n => { const ch = buffers[n] ?? [new Float64Array(1)], N = ch[0].length, b = new Float64Array(N * ch.length); ch.forEach((x, c) => { for (let i = 0; i < N; i++) b[i * ch.length + c] = f.fround(x[i]) }); return new Data(N, ch.length, b) } }
-  const set = (n, v) => { if (!spec[n]) throw new Error(`no Param "${n}"`); P[n] = f.min(f.max(v, spec[n].min), spec[n].max) }
-  for (const n in spec) set(n, spec[n].default)
-  for (const n in params) set(n, params[n])
   const fsrc = ast.funcs.map(fn => { const u = unit(fn.decls, fn.params, fn.body); return `F.${fn.name}=()=>{${u.state}return(${fn.params.map(x => '$' + x)})=>{${u.zero}${u.code}}};` }).join('\n')
   const m = unit(ast.decls, [], ast.body, true), nin = res.inputs, nout = res.outputs
-  const ports = n => Array.from({ length: n }, (_, i) => i)
   const js = `"use strict";const F={};${fsrc}
 ${m.state}
 return(I,N,X)=>{for(let i=0;i<N;i++){${ports(nin).map(k => `const $in${k + 1}=I[${k}]?I[${k}][i]:0;`).join('')}${m.zero}
 ${m.code}
 ${ports(nout).map(k => m.zero.includes(`$out${k + 1}=`) ? `X[${k}][i]=$out${k + 1};` : '').join('')}for(const d of R.delays)d.tick();R.t++}}`
-  const run = new Function('R', 'S', 'O', 'P', js)(R, stateful, pure, P)
+  const result = { nin, nout, defaults, warnings: res.warnings, js, create: new Function('R', 'S', 'O', 'P', js) }
+  // A permissive compile of invalid code must never let a later strict check pass.
+  if (!res.errors.length) {
+    if (factories.size >= MAX_FACTORIES) factories.delete(factories.keys().next().value)
+    factories.set(src, result)
+  }
+  return result
+}
+
+/**
+ * Compile GenExpr. Options: sr (48000), params {name: value}, seed, buffers {name: [channel arrays]}, strict (true).
+ * Returns { inputs, outputs, params, set(name, value), process([in1, in2, ...], n) -> [out1, ...] }.
+ * State carries over between process() calls, so automation is: set, process, set, process.
+ */
+export function compile(src, { sr = 48000, params = {}, seed = 1, buffers = {}, strict = true } = {}) {
+  const { nin, nout, defaults, warnings, js, create } = factory(src, strict)
+  const P = {}, spec = {}, constants = { sr, div: (a, b) => b === 0 ? 0 : a / b }
+  for (const d of defaults) {
+    spec[d.name] = { default: d.value?.(constants, pure) ?? 0, min: d.min?.(constants, pure) ?? -Infinity, max: d.max?.(constants, pure) ?? Infinity }
+  }
+  const R = { ...constants, seed, t: 0, delays: [], Delay, Data, mod, sel: (c, a, b) => c ? a : b,
+    buffer: n => { const ch = buffers[n] ?? [new Float64Array(1)], N = ch[0].length, b = new Float64Array(N * ch.length); ch.forEach((x, c) => { for (let i = 0; i < N; i++) b[i * ch.length + c] = f.fround(x[i]) }); return new Data(N, ch.length, b) } }
+  const set = (n, v) => { if (!spec[n]) throw new Error(`no Param "${n}"`); P[n] = f.min(f.max(v, spec[n].min), spec[n].max) }
+  for (const n in spec) set(n, spec[n].default)
+  for (const n in params) set(n, params[n])
+  const run = create(R, stateful, pure, P)
   return {
-    inputs: nin, outputs: nout, sr, params: spec, warnings: res.warnings, js, set,
+    inputs: nin, outputs: nout, sr, params: spec, warnings: [...warnings], js, set,
     process(ins, n = ins[0]?.length ?? 0) { const X = ports(nout).map(() => new Float64Array(n)); run(ins, n, X); return X },
   }
 }

@@ -71,6 +71,32 @@ test('Buffer reads supplied samples as 32-bit', () => near(run('Buffer b("x");\n
 test('Param defaults, limits, and changes between blocks', () => {
   const d = compile('Param g(0.5, min=0, max=2);\nout1 = in1 * g;'); near(d.process([[1]])[0][0], 0.5); d.set('g', 9); near(d.process([[1]])[0][0], 2)
 })
+test('voices compiled from the same source have their own sample rate, parameters, buffers and state', () => {
+  const src = `Param g(mstosamps(1), min=samplerate/2000, max=samplerate/500);
+    History h(0); Delay d(2); Data t(1); Buffer b("x");
+    out1 = g; out2 = h; out3 = d.read(1); out4 = peek(t, 0); out5 = peek(b, 0); out6 = elapsed; out7 = noise();
+    h = in1; d.write(in1); poke(t, in1, 0); poke(b, in1, 0);`
+  const a = compile(src, { sr: 48000, seed: 7, params: { g: 123 }, buffers: { b: [[3]] } })
+  const b = compile(src, { sr: 96000, seed: 8, buffers: { b: [[4]] } })
+  const sample = (voice, x) => voice.process([[x]]).map(y => y[0])
+  const first = sample(a, 11), other = sample(b, 22)
+  assert.deepEqual(first.slice(0, 6), [96, 0, 0, 0, 3, 0])
+  assert.deepEqual(other.slice(0, 6), [96, 0, 0, 0, 4, 0])
+  assert.notEqual(first[6], other[6])
+  a.params.g.max = 24; a.warnings.length = 0; a.set('g', 0); b.set('g', 999)
+  assert.deepEqual(sample(a, 33).slice(0, 6), [24, 11, 11, 11, 11, 1])
+  assert.deepEqual(sample(b, 44).slice(0, 6), [192, 22, 22, 22, 22, 1])
+  const c = compile(src, { seed: 7 })
+  assert.deepEqual(c.params.g, { default: 48, min: 24, max: 96 })
+  assert.deepEqual(c.warnings, b.warnings); assert.equal(c.warnings.length, 1)
+  assert.deepEqual(sample(c, 55), [48, 0, 0, 0, 0, 0, first[6]])
+})
+test('permissive compilation never bypasses later strict checks', () => {
+  const src = 'Param unused(2); out1 = 3;'
+  near(run(src, [], 1, { strict: false })[0][0], 3)
+  assert.throws(() => compile(src), /never used/)
+  near(run(src, [], 1, { strict: false })[0][0], 3)
+})
 test('runaway loops stop', () => near(run('i = 0;\nwhile (1) { i += 1; }\nout1 = i;', [], 1)[0][0], 100000))
 test('the checker refuses what gen~ would drop, misread or fail on silently', () => {
   const bad = {
