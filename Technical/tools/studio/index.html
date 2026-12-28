@@ -27,7 +27,7 @@
 </div>
 <div id="drumRows"></div>
 <p id="limits" role="status"></p>
-<small>Offset moves a drum earlier (−) or later (+) by a percentage of one beat. Drift varies the shift by up to the chosen percentage, repeating at the same position each cycle. The origin is measured from zero and also shifts the velocity curve. All channels of a row move together.</small>
+<small>Offset moves a drum earlier (−) or later (+) by a percentage of one beat. Drift varies the shift by up to the chosen percentage, repeating at the same position each cycle. Swing sets the midpoint of each beat. At 50% it stays straight, at 60% it leans back and at 66.67% it falls on the last triplet. Choose a quarter-note beat for eighth-note swing, or an eighth for sixteenths. The origin is measured from zero and also shifts the velocity curve. All channels of a row move together.</small>
 </details>
 <details id="compare">
 <summary>Compare two meters</summary>
@@ -36,6 +36,13 @@
 <p id="comparisonError" role="status"></p>
 <small>Each attack counts in its nearest cell. Occupancy includes whole cycles from the first to the last hit. A shared cell holds two or more rows. A handoff counts when a row falls silent and another row plays in the next cell. These counts describe timing, without inferring style or intent.</small>
 <div class="row"><button id="exportReport">Save comparison ↓</button></div>
+</details>
+<details id="expression">
+<summary>Inspect pressure, slide and bend</summary>
+<p>See which channels carry gestures in the original file. Shared messages arrive while several different keys are down on that channel. Check highlighted rows if one finger moves an entire chord.</p>
+<div id="gestures" class="roles"></div>
+<p><small>Counts use recorded order within each track. Slide counts CC74. Per-key pressure stays separate. Pedal tails, repeated copies of one pitch, and channel routing between tracks need a check in your DAW.</small></p>
+<button id="saveGestures" disabled>Save channel report ↓</button>
 </details>
 <div id="extensions"></div>
 <details id="step"><summary>Check a step layout for Live 13</summary>

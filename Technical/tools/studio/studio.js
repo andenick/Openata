@@ -58,6 +58,7 @@ function previewNotes() {
 }
 function openClip(clip) {
   file=clip
+  showExpression()
   drums.clear()
   lanes.clear()
   for (const n of file.notes) lanes.set(Midi.lane(n),n)
@@ -75,7 +76,7 @@ function openClip(clip) {
 function settings() {
   return {groups:Study.grouping($('#groups').value),cycle:numeric('cycle'),origin:numeric('origin'),
     unit:numeric('unit'),pitch:$('#pitch').value,track:Number($('#track').value),division:numeric('division'),
-    lanes:[...drums.values()].map(d=>({...d,offset:numeric('offset-'+d.track+'-'+d.pitch),drift:numeric('drift-'+d.track+'-'+d.pitch)})),
+    lanes:[...drums.values()].map(d=>({...d,swing:numeric('swing-'+d.track+'-'+d.pitch),offset:numeric('offset-'+d.track+'-'+d.pitch),drift:numeric('drift-'+d.track+'-'+d.pitch)})),
     ...Object.fromEntries(sliders.map(([id])=>[id,Number($('#'+id).value)]))}
 }
 function draw() {
@@ -158,7 +159,7 @@ function applyRecipe(s) {
   $('#groups').value=s.groups.join('+')
   $('#pattern').textContent=emptyPattern
   drums.clear()
-  for (const d of s.lanes) drums.set(Midi.lane(d),d)
+  for (const d of s.lanes) drums.set(Midi.lane(d),{swing:50,...d})
   drawDrums()
   s.meters.forEach((m,i)=>{
     $('#meterGroups'+i).value=m.groups.join('+')
@@ -208,7 +209,7 @@ function drawDrums(){
     const check=add(add(row,'label','Pin '),'input','')
     Object.assign(check,{type:'checkbox',checked:d.pin})
     check.onchange=()=>{d.pin=check.checked;drawDrums();update()}
-    for (const [key,text,min,max] of [['offset','Offset %',-50,50],['drift','Drift ± %',0,25]]){
+    for (const [key,text,min,max] of [['offset','Offset %',-50,50],['drift','Drift ± %',0,25],['swing','Swing %',25,75]]){
       const input=add(add(row,'label',text),'input','')
       Object.assign(input,{type:'number',step:'any',min,max,value:d[key],disabled:d.pin,id:key+suffix})
       input.oninput=()=>{if(input.validity.valid&&input.value)d[key]=+input.value;update()}
@@ -232,7 +233,7 @@ function drumStats(){
 }
 $('#addDrum').onclick=()=>{
   const id=$('#drum').value, {track,pitch}=lanes.get(id)
-  drums.set(id,{track,pitch,name:'',pin:false,offset:0,drift:0})
+  drums.set(id,{track,pitch,name:'',pin:false,offset:0,drift:0,swing:50})
   drawDrums();update()
 }
 $('#timingOnly').onclick=()=>{
@@ -300,6 +301,24 @@ function compare(){
 }
 $('#compare').ontoggle=compare
 document.addEventListener('updated',compare)
+
+function showExpression(){
+  const out=$('#gestures'), button=$('#saveGestures')
+  out.replaceChildren()
+  button.disabled=true
+  if(!$('#expression').open) return
+  const rows=Midi.expression(file)
+  if(!rows.length) {add(out,'p','Open a MIDI file to inspect its recorded channels.');return}
+  for (const r of rows.slice(0,128)) {
+    const line=add(out,'div','Track '+r.track+' · Channel '+r.channel+'  /  '+r.hits+' hits · '+r.peakKeys+' keys at once · '+
+      r.pressure+' pressure · '+r.polyPressure+' per key · '+r.slide+' slide · '+r.bend+' bend · '+r.shared+' shared')
+    if(r.shared) line.className='shared'
+  }
+  if(rows.length>128)add(out,'small','First 128 channels shown. Save the report for all channels.')
+  button.disabled=false
+  button.onclick=()=>saveJSON(basename()+' - Expression',{format:'openata-expression',version:1,rows})
+}
+$('#expression').ontoggle=showExpression
 
 // Diagnostic grid with three distinct lanes. Run it through the same pair and timing checks as a file.
 function sampleGrid(){

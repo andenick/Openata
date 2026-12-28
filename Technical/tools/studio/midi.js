@@ -91,6 +91,41 @@ const Midi = (() => {
     return {notes, bytes, ppq, tracks, chunks, controls, uncertain}
   }
 
+  // Measure the original performance per track and channel. A channel-wide message
+  // is shared only if two different keys are down at the instant it arrives.
+  function expression({chunks,bytes}) {
+    if (!chunks || !bytes) return []
+    const rows=[]
+    chunks.forEach(({events},track)=>{
+      const channels=new Map()
+      for(const e of events) {
+        const cmd=e.status>>4, channel=(e.status&15)+1
+        if(cmd===15||cmd===12) continue
+        const p=bytes[e.start+(bytes[e.start]>=128?1:0)], v=bytes[e.end-1]
+        if(cmd===11 && ![74,120,123].includes(p)) continue
+        if(!channels.has(channel)) {
+          const row={track:track+1,channel,hits:0,peakKeys:0,pressure:0,polyPressure:0,slide:0,bend:0,shared:0}
+          channels.set(channel,{row,keys:new Set()})
+          rows.push(row)
+        }
+        const {row,keys}=channels.get(channel)
+        if(cmd===8 || cmd===9) {
+          if(cmd===9 && v>0) {
+            keys.add(p)
+            row.hits++
+            row.peakKeys=Math.max(row.peakKeys,keys.size)
+          } else keys.delete(p)
+        } else if(cmd===11 && p!==74) keys.clear()
+        else if(cmd===10) row.polyPressure++
+        else {
+          row[cmd===13?'pressure':cmd===14?'bend':'slide']++
+          if(keys.size>1) row.shared++
+        }
+      }
+    })
+    return rows
+  }
+
   // Keep attacks and releases on the same side of channel expression, program and pedal changes.
   function crosses(times, tick, shift) {
     if (!times) return false
@@ -125,10 +160,14 @@ const Midi = (() => {
     }
     for (let i=0;i<notes.length;i++) {
       const n=notes[i], d=edits.get(lane(n))
-      if (!d || d.pin || !amount || !(d.offset || d.drift)) continue
+      if (!d || d.pin || !amount || !(d.offset || d.drift || (d.swing??50)!==50)) continue
       const phase = Math.round(mod(n.beat-origin,cycle)/cycle*1e6)%1e6
       const wave = Math.sin(phase*12.9898 + n.pitch*78.233 + n.track*39.425)*43758.5453
-      const delta = (d.offset+d.drift*(2*(wave-Math.floor(wave))-1))*amount*ppq*4/(unit*10000)
+      // Linearly warp each half of a beat around its midpoint. The downbeat
+      // stays fixed and existing microtiming is continuous through the turn.
+      const t=mod((n.beat-origin)*unit/4,1)
+      const swing=((d.swing??50)-50)*2*Math.min(t,1-t)
+      const delta = (swing+d.offset+d.drift*(2*(wave-Math.floor(wave))-1))*amount*ppq*4/(unit*10000)
       const shift = Math.sign(delta)*Math.round(Math.abs(delta))
       if (!Number.isFinite(shift) || Math.abs(shift)>4*ppq) throw Error('Invalid timing offset.')
       if (!shift) continue
@@ -257,6 +296,6 @@ const Midi = (() => {
     }
     return {size,steps,rows:[...rows.values()]}
   }
-  return {read,write,shape,layout,groove,lane}
+  return {read,write,shape,layout,groove,lane,expression}
 })()
 if (typeof module !== 'undefined') module.exports = Midi

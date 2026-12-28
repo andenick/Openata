@@ -89,3 +89,27 @@ test('versioned recipe round-trip including pins and labels, refusing missing la
   assert.throws(()=>study.recipe(JSON.stringify(study.serialize(s)),s.lanes,false))
   assert.equal(study.normalize('Á-é_B'),'a e b')
 })
+test('per-drum swing moves only beat interiors, blends with Mix and honours shifted origins',()=>{
+  const f=m.read(midi(track([[0,144,42,90],[30,42,0],[210,42,90],[30,42,0],[210,42,90],[30,42,0]])))
+  const o=setup(role(42,0,{swing:66.67}))
+  assert.deepEqual([...m.groove(f,o).shifts],[0,80,0])
+  assert.deepEqual([...m.groove(f,{...o,origin:.5,amount:50}).shifts],[40,0,40])
+  assert.deepEqual(edited(f,{...o,amount:0}),f.bytes)
+  const a=m.read(edited(f,o))
+  assert.equal(a.notes[1].off.tick,350)
+  assert.deepEqual(study.recipe(JSON.stringify(study.serialize(o)),f.notes),o)
+  for(const swing of [null,24.99,76,'50']) {
+    const bad=setup(role(42,0,{swing}))
+    assert.throws(()=>study.recipe(JSON.stringify(study.serialize(bad)),f.notes))
+  }
+})
+test('channel diagnostics handle running status, key pressure, shared gestures, resets and separate tracks',()=>{
+  const f=m.read(midi(track([[0,145,60,90],[0,63,90],[1,209,15],[1,80],[0,177,74,12],
+    [0,74,45],[0,161,63,127],[0,225,0,65],[1,177,123,0],[1,209,3]]),
+    track([[0,145,61,90],[0,209,22],[1,129,61,7]])))
+  const rows=m.expression(f)
+  assert.deepEqual(rows[0],{track:1,channel:2,hits:2,peakKeys:2,pressure:3,polyPressure:1,slide:2,bend:1,shared:5})
+  assert.equal(rows[1].shared,0)
+  assert.equal(rows[1].pressure,1)
+  assert.deepEqual(m.expression({notes:[]}),[])
+})

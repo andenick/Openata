@@ -21,8 +21,8 @@ const Study = (() => {
   // Validate the whole file against the open clip before altering a single control.
   function recipe(text, notes, canMove=true) {
     const item=JSON.parse(text)
-    if (!keysOK(item,['format','version','settings']) || item.format!=='openata-dynamics' || item.version!==1)
-      throw Error('Choose an Openata Dynamics recipe, version 1.')
+    if (!keysOK(item,['format','version','settings']) || item.format!=='openata-dynamics' || ![1,2].includes(item.version))
+      throw Error('Choose an Openata Dynamics recipe, version 1 or 2.')
     const s=item.settings
     if (!keysOK(s,Object.keys(defaults())) || !groupOK(s.groups) || !Number.isFinite(s.cycle) ||
         s.cycle<.25 || s.cycle>1024 || !Number.isFinite(s.origin) || Math.abs(s.origin)>1000000 ||
@@ -39,7 +39,9 @@ const Study = (() => {
       throw Error('The velocity selection in this recipe does not occur in this clip.')
     const available=new Set(notes.map(n=>n.track+'/'+n.pitch))
     for (const d of s.lanes) {
-      if (!keysOK(d,['track','pitch','name','pin','offset','drift']) || !whole(d.track,1,65535) || !whole(d.pitch,0,127) ||
+      const fields=['track','pitch','name','pin','offset','drift']
+      if (item.version===2) fields.push('swing')
+      if (!keysOK(d,fields) || (item.version===2 && (!Number.isFinite(d.swing) || d.swing<25 || d.swing>75)) || !whole(d.track,1,65535) || !whole(d.pitch,0,127) ||
           typeof d.name!=='string' || d.name.length>40 || /[\x00-\x1f]/.test(d.name) || typeof d.pin!=='boolean' ||
           !Number.isFinite(d.offset) || Math.abs(d.offset)>50 || !Number.isFinite(d.drift) || d.drift<0 || d.drift>25)
         throw Error('Invalid timing row in recipe.')
@@ -47,7 +49,11 @@ const Study = (() => {
     }
     return s
   }
-  const serialize = settings => ({format:'openata-dynamics',version:1,settings})
+  function serialize(settings) {
+    const swing=settings.lanes.some(d=>Object.hasOwn(d,'swing'))
+    if (swing) settings={...settings,lanes:settings.lanes.map(d=>({swing:50,...d}))}
+    return {format:'openata-dynamics',version:swing?2:1,settings}
+  }
 
   // Fold only for display. Coincidences and handoffs must occur in the same performance,
   // never between two unrelated hits occupying the same phase in different cycles.

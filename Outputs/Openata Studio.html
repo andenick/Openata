@@ -56,7 +56,7 @@ details p{margin:.9em 0}
 #limits:empty{display:none}
 #limits,#comparisonError{color:#ffc58a}
 #grooveStatus{font-weight:400;margin-left:4px}
-.drum{display:grid;grid-template-columns:1.25fr .55fr 1fr 1fr 1.6fr auto;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.drum{display:grid;grid-template-columns:1.25fr .55fr 1fr 1fr 1fr 1.6fr auto;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
 .drum input:not([type=checkbox]){width:100%;display:block;margin-top:5px;padding:7px 10px;color:white}
 .drum input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;vertical-align:middle}
 .drum label,.roles{font-size:13px}
@@ -72,6 +72,7 @@ details p{margin:.9em 0}
 .pulses span{background:linear-gradient(to top,#35502d var(--power),#283034 var(--power));min-width:26px;padding:12px 3px;text-align:center;border-radius:3px;flex:1;font-variant-numeric:tabular-nums}
 .pulses .edge{box-shadow:inset 0 -3px var(--accent)}
 .roles{margin-top:10px;max-height:155px;overflow:auto}
+.roles .shared{color:#ffbb8d}
 .roles div{overflow-wrap:anywhere;padding:3px 0}
 #exportReport{margin-top:12px}
 #results .star:before{content:'★ ';color:var(--accent)}
@@ -110,7 +111,7 @@ details p{margin:.9em 0}
 </div>
 <div id="drumRows"></div>
 <p id="limits" role="status"></p>
-<small>Offset moves a drum earlier (−) or later (+) by a percentage of one beat. Drift varies the shift by up to the chosen percentage, repeating at the same position each cycle. The origin is measured from zero and also shifts the velocity curve. All channels of a row move together.</small>
+<small>Offset moves a drum earlier (−) or later (+) by a percentage of one beat. Drift varies the shift by up to the chosen percentage, repeating at the same position each cycle. Swing sets the midpoint of each beat. At 50% it stays straight, at 60% it leans back and at 66.67% it falls on the last triplet. Choose a quarter-note beat for eighth-note swing, or an eighth for sixteenths. The origin is measured from zero and also shifts the velocity curve. All channels of a row move together.</small>
 </details>
 <details id="compare">
 <summary>Compare two meters</summary>
@@ -119,6 +120,13 @@ details p{margin:.9em 0}
 <p id="comparisonError" role="status"></p>
 <small>Each attack counts in its nearest cell. Occupancy includes whole cycles from the first to the last hit. A shared cell holds two or more rows. A handoff counts when a row falls silent and another row plays in the next cell. These counts describe timing, without inferring style or intent.</small>
 <div class="row"><button id="exportReport">Save comparison ↓</button></div>
+</details>
+<details id="expression">
+<summary>Inspect pressure, slide and bend</summary>
+<p>See which channels carry gestures in the original file. Shared messages arrive while several different keys are down on that channel. Check highlighted rows if one finger moves an entire chord.</p>
+<div id="gestures" class="roles"></div>
+<p><small>Counts use recorded order within each track. Slide counts CC74. Per-key pressure stays separate. Pedal tails, repeated copies of one pitch, and channel routing between tracks need a check in your DAW.</small></p>
+<button id="saveGestures" disabled>Save channel report ↓</button>
 </details>
 <div id="extensions"></div>
 <details id="step"><summary>Check a step layout for Live 13</summary>
@@ -228,6 +236,41 @@ const Midi = (() => {
     return {notes, bytes, ppq, tracks, chunks, controls, uncertain}
   }
 
+  // Measure the original performance per track and channel. A channel-wide message
+  // is shared only if two different keys are down at the instant it arrives.
+  function expression({chunks,bytes}) {
+    if (!chunks || !bytes) return []
+    const rows=[]
+    chunks.forEach(({events},track)=>{
+      const channels=new Map()
+      for(const e of events) {
+        const cmd=e.status>>4, channel=(e.status&15)+1
+        if(cmd===15||cmd===12) continue
+        const p=bytes[e.start+(bytes[e.start]>=128?1:0)], v=bytes[e.end-1]
+        if(cmd===11 && ![74,120,123].includes(p)) continue
+        if(!channels.has(channel)) {
+          const row={track:track+1,channel,hits:0,peakKeys:0,pressure:0,polyPressure:0,slide:0,bend:0,shared:0}
+          channels.set(channel,{row,keys:new Set()})
+          rows.push(row)
+        }
+        const {row,keys}=channels.get(channel)
+        if(cmd===8 || cmd===9) {
+          if(cmd===9 && v>0) {
+            keys.add(p)
+            row.hits++
+            row.peakKeys=Math.max(row.peakKeys,keys.size)
+          } else keys.delete(p)
+        } else if(cmd===11 && p!==74) keys.clear()
+        else if(cmd===10) row.polyPressure++
+        else {
+          row[cmd===13?'pressure':cmd===14?'bend':'slide']++
+          if(keys.size>1) row.shared++
+        }
+      }
+    })
+    return rows
+  }
+
   // Keep attacks and releases on the same side of channel expression, program and pedal changes.
   function crosses(times, tick, shift) {
     if (!times) return false
@@ -262,10 +305,14 @@ const Midi = (() => {
     }
     for (let i=0;i<notes.length;i++) {
       const n=notes[i], d=edits.get(lane(n))
-      if (!d || d.pin || !amount || !(d.offset || d.drift)) continue
+      if (!d || d.pin || !amount || !(d.offset || d.drift || (d.swing??50)!==50)) continue
       const phase = Math.round(mod(n.beat-origin,cycle)/cycle*1e6)%1e6
       const wave = Math.sin(phase*12.9898 + n.pitch*78.233 + n.track*39.425)*43758.5453
-      const delta = (d.offset+d.drift*(2*(wave-Math.floor(wave))-1))*amount*ppq*4/(unit*10000)
+      // Linearly warp each half of a beat around its midpoint. The downbeat
+      // stays fixed and existing microtiming is continuous through the turn.
+      const t=mod((n.beat-origin)*unit/4,1)
+      const swing=((d.swing??50)-50)*2*Math.min(t,1-t)
+      const delta = (swing+d.offset+d.drift*(2*(wave-Math.floor(wave))-1))*amount*ppq*4/(unit*10000)
       const shift = Math.sign(delta)*Math.round(Math.abs(delta))
       if (!Number.isFinite(shift) || Math.abs(shift)>4*ppq) throw Error('Invalid timing offset.')
       if (!shift) continue
@@ -394,7 +441,7 @@ const Midi = (() => {
     }
     return {size,steps,rows:[...rows.values()]}
   }
-  return {read,write,shape,layout,groove,lane}
+  return {read,write,shape,layout,groove,lane,expression}
 })()
 if (typeof module !== 'undefined') module.exports = Midi
 </script>
@@ -421,8 +468,8 @@ const Study = (() => {
   // Validate the whole file against the open clip before altering a single control.
   function recipe(text, notes, canMove=true) {
     const item=JSON.parse(text)
-    if (!keysOK(item,['format','version','settings']) || item.format!=='openata-dynamics' || item.version!==1)
-      throw Error('Choose an Openata Dynamics recipe, version 1.')
+    if (!keysOK(item,['format','version','settings']) || item.format!=='openata-dynamics' || ![1,2].includes(item.version))
+      throw Error('Choose an Openata Dynamics recipe, version 1 or 2.')
     const s=item.settings
     if (!keysOK(s,Object.keys(defaults())) || !groupOK(s.groups) || !Number.isFinite(s.cycle) ||
         s.cycle<.25 || s.cycle>1024 || !Number.isFinite(s.origin) || Math.abs(s.origin)>1000000 ||
@@ -439,7 +486,9 @@ const Study = (() => {
       throw Error('The velocity selection in this recipe does not occur in this clip.')
     const available=new Set(notes.map(n=>n.track+'/'+n.pitch))
     for (const d of s.lanes) {
-      if (!keysOK(d,['track','pitch','name','pin','offset','drift']) || !whole(d.track,1,65535) || !whole(d.pitch,0,127) ||
+      const fields=['track','pitch','name','pin','offset','drift']
+      if (item.version===2) fields.push('swing')
+      if (!keysOK(d,fields) || (item.version===2 && (!Number.isFinite(d.swing) || d.swing<25 || d.swing>75)) || !whole(d.track,1,65535) || !whole(d.pitch,0,127) ||
           typeof d.name!=='string' || d.name.length>40 || /[\x00-\x1f]/.test(d.name) || typeof d.pin!=='boolean' ||
           !Number.isFinite(d.offset) || Math.abs(d.offset)>50 || !Number.isFinite(d.drift) || d.drift<0 || d.drift>25)
         throw Error('Invalid timing row in recipe.')
@@ -447,7 +496,11 @@ const Study = (() => {
     }
     return s
   }
-  const serialize = settings => ({format:'openata-dynamics',version:1,settings})
+  function serialize(settings) {
+    const swing=settings.lanes.some(d=>Object.hasOwn(d,'swing'))
+    if (swing) settings={...settings,lanes:settings.lanes.map(d=>({swing:50,...d}))}
+    return {format:'openata-dynamics',version:swing?2:1,settings}
+  }
 
   // Fold only for display. Coincidences and handoffs must occur in the same performance,
   // never between two unrelated hits occupying the same phase in different cycles.
@@ -552,6 +605,7 @@ function previewNotes() {
 }
 function openClip(clip) {
   file=clip
+  showExpression()
   drums.clear()
   lanes.clear()
   for (const n of file.notes) lanes.set(Midi.lane(n),n)
@@ -569,7 +623,7 @@ function openClip(clip) {
 function settings() {
   return {groups:Study.grouping($('#groups').value),cycle:numeric('cycle'),origin:numeric('origin'),
     unit:numeric('unit'),pitch:$('#pitch').value,track:Number($('#track').value),division:numeric('division'),
-    lanes:[...drums.values()].map(d=>({...d,offset:numeric('offset-'+d.track+'-'+d.pitch),drift:numeric('drift-'+d.track+'-'+d.pitch)})),
+    lanes:[...drums.values()].map(d=>({...d,swing:numeric('swing-'+d.track+'-'+d.pitch),offset:numeric('offset-'+d.track+'-'+d.pitch),drift:numeric('drift-'+d.track+'-'+d.pitch)})),
     ...Object.fromEntries(sliders.map(([id])=>[id,Number($('#'+id).value)]))}
 }
 function draw() {
@@ -652,7 +706,7 @@ function applyRecipe(s) {
   $('#groups').value=s.groups.join('+')
   $('#pattern').textContent=emptyPattern
   drums.clear()
-  for (const d of s.lanes) drums.set(Midi.lane(d),d)
+  for (const d of s.lanes) drums.set(Midi.lane(d),{swing:50,...d})
   drawDrums()
   s.meters.forEach((m,i)=>{
     $('#meterGroups'+i).value=m.groups.join('+')
@@ -702,7 +756,7 @@ function drawDrums(){
     const check=add(add(row,'label','Pin '),'input','')
     Object.assign(check,{type:'checkbox',checked:d.pin})
     check.onchange=()=>{d.pin=check.checked;drawDrums();update()}
-    for (const [key,text,min,max] of [['offset','Offset %',-50,50],['drift','Drift ± %',0,25]]){
+    for (const [key,text,min,max] of [['offset','Offset %',-50,50],['drift','Drift ± %',0,25],['swing','Swing %',25,75]]){
       const input=add(add(row,'label',text),'input','')
       Object.assign(input,{type:'number',step:'any',min,max,value:d[key],disabled:d.pin,id:key+suffix})
       input.oninput=()=>{if(input.validity.valid&&input.value)d[key]=+input.value;update()}
@@ -726,7 +780,7 @@ function drumStats(){
 }
 $('#addDrum').onclick=()=>{
   const id=$('#drum').value, {track,pitch}=lanes.get(id)
-  drums.set(id,{track,pitch,name:'',pin:false,offset:0,drift:0})
+  drums.set(id,{track,pitch,name:'',pin:false,offset:0,drift:0,swing:50})
   drawDrums();update()
 }
 $('#timingOnly').onclick=()=>{
@@ -794,6 +848,24 @@ function compare(){
 }
 $('#compare').ontoggle=compare
 document.addEventListener('updated',compare)
+
+function showExpression(){
+  const out=$('#gestures'), button=$('#saveGestures')
+  out.replaceChildren()
+  button.disabled=true
+  if(!$('#expression').open) return
+  const rows=Midi.expression(file)
+  if(!rows.length) {add(out,'p','Open a MIDI file to inspect its recorded channels.');return}
+  for (const r of rows.slice(0,128)) {
+    const line=add(out,'div','Track '+r.track+' · Channel '+r.channel+'  /  '+r.hits+' hits · '+r.peakKeys+' keys at once · '+
+      r.pressure+' pressure · '+r.polyPressure+' per key · '+r.slide+' slide · '+r.bend+' bend · '+r.shared+' shared')
+    if(r.shared) line.className='shared'
+  }
+  if(rows.length>128)add(out,'small','First 128 channels shown. Save the report for all channels.')
+  button.disabled=false
+  button.onclick=()=>saveJSON(basename()+' - Expression',{format:'openata-expression',version:1,rows})
+}
+$('#expression').ontoggle=showExpression
 
 // Diagnostic grid with three distinct lanes. Run it through the same pair and timing checks as a file.
 function sampleGrid(){

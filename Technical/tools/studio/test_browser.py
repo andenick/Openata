@@ -47,6 +47,10 @@ def check(playwright, browser_path, folder, panel=None):
         event.value.save_as(out)
         return out
 
+    el('#expression summary').click()
+    assert b'openata-expression' in save('#saveGestures').read_bytes()
+    assert '32 hits' in el('#gestures').inner_text()
+    el('#swing-1-36').fill('62.5')
     recipe = save('#exportRecipe')
     assert b'openata-meter-comparison' in save('#exportReport').read_bytes()
     assert save('#save').read_bytes() != data
@@ -55,6 +59,7 @@ def check(playwright, browser_path, folder, panel=None):
     el('#sideFile').set_input_files(recipe)
     tab.wait_for_function("document.querySelector('#meterPhase1').value==='1'")
     assert '8 moved' in el('#stats').inner_text()
+    assert el('#swing-1-36').input_value()=='62.5'
     el('#drumRows input[type=checkbox]').check()
     assert '0 moved' in el('#stats').inner_text()
     el('[data-tab=presets]').click()
