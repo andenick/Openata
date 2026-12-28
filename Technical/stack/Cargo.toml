@@ -1,0 +1,18 @@
+[package]
+name = "openata-stack"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ct-core.workspace = true
+ct-plugin.workspace = true
+ct-ui.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+ct-test.workspace = true

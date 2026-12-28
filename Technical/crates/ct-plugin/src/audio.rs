@@ -50,6 +50,10 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
         static STARTED: AtomicU32 = AtomicU32::new(0);
         let apart = STARTED.fetch_add(5, Relaxed) as usize % 32;
         let keeps = engine.set_start(apart * 64);
+        // Some effects reserve a long host render tail at activation, then
+        // shorten their internal sleep timeout once they see a route. Silent
+        // warm-up must not shrink that reservation for subsequent automation.
+        let reserved_tail = engine.tail();
         if engine.def.kind == ct_core::Kind::Effect {
             // Some work only happens in the first block, such as computing a room. Do it while there is
             // time. More silence sets apart those that have no start of their own, until the next reset.
@@ -59,7 +63,8 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
             shared.state.snap.store(true, Relaxed);
         }
         shared.latency.store(engine.latency() as u32, Relaxed);
-        shared.tail.store((engine.tail() as f64 * cfg.sample_rate).min(i32::MAX as f64) as u32, Relaxed);
+        let tail = reserved_tail.max(engine.tail()) as f64 * cfg.sample_rate;
+        shared.tail.store(tail.min(i32::MAX as f64) as u32, Relaxed);
         engine.rewind_clock();
         shared.state.clock.activate(cfg.max_frames_count);
         shared.active.store(true, Relaxed);

@@ -2,6 +2,7 @@
 """Build and package the Openata CLAP and VST3 plugins for this computer.
 
     python Technical/scripts/openata.py --test
+    python Technical/scripts/openata.py --stack --test
     python Technical/scripts/openata.py --dev --skip-build --out target/Openata-dev
 
 The default profile is tools (optimized). Use --release for thin LTO. On macOS
@@ -71,14 +72,16 @@ def check_destination(out):
     return files
 
 
-def package(lib, stage):
+def package(lib, stage, stack=False):
     if not lib.is_file() or not lib.stat().st_size:
         raise ValueError(f"No library at {lib}. Check the selected profile or omit --skip-build.")
-    clap, vst = stage / "Openata.clap", stage / "Openata.vst3"
+    name = "Openata FX Stack" if stack else "Openata"
+    prefix = "org.openata.fx-stack" if stack else "org.openata.suite"
+    clap, vst = stage / (name + ".clap"), stage / (name + ".vst3")
     if SYSTEM == "Darwin":
         # The original suite and Openata inherit the same workspace version.
-        bundle.mac_bundle(clap, lib, "org.openata.suite.clap")
-        bundle.mac_bundle(vst, lib, "org.openata.suite.vst3")
+        bundle.mac_bundle(clap, lib, prefix + ".clap")
+        bundle.mac_bundle(vst, lib, prefix + ".vst3")
     else:
         machine = platform.machine().lower()
         if SYSTEM == "Windows":
@@ -89,17 +92,26 @@ def package(lib, stage):
             ext = "so"
         inner = vst / "Contents" / folder
         inner.mkdir(parents=True)
-        shutil.copy2(lib, inner / f"Openata.{ext}")
+        shutil.copy2(lib, inner / f"{name}.{ext}")
         shutil.copy2(lib, clap)
     for name in ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE.md"]:
         shutil.copy2(ROOT / name, stage / name)
-    for name in ["install.py", "README.md"]:
-        shutil.copy2(ROOT / "Technical/native" / name, stage / name)
+    guide = "stack" if stack else "native"
+    shutil.copy2(ROOT / "Technical" / guide / "README.md", stage / "README.md")
+    installer = ROOT / "Technical/native/install.py"
+    if stack:
+        src = installer.read_text(encoding="utf-8")
+        if src.count('PRODUCT = "Openata"') != 1:
+            raise ValueError("The stack installer needs a distinct product name.")
+        (stage / "install.py").write_text(src.replace('PRODUCT = "Openata"', 'PRODUCT = "Openata FX Stack"'),
+                                          encoding="utf-8")
+    else:
+        shutil.copy2(installer, stage / "install.py")
     record = {"openata": 1, "files": inventory(stage)}
     (stage / MANIFEST).write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def probe_linux(vst, work):
+def probe_linux(vst, work, stack=False):
     """Build only the Linux host from packaging/windows/on_linux/host/build.sh."""
     host = subprocess.check_output(["rustc", "-vV"], cwd=ROOT, text=True)
     triple = next(line[6:] for line in host.splitlines() if line.startswith("host: "))
@@ -112,7 +124,7 @@ def probe_linux(vst, work):
     clap = work / "clap-check"
     bundle.run("g++", "-std=c++17", "-O2", "-I", external / "clap/include",
                ROOT / "Technical/native/clap_check.cpp", "-ldl", "-o", clap)
-    bundle.run(clap, vst.with_suffix(".clap"), COMMON_TONE_HOME=str(work / "home"))
+    bundle.run(clap, vst.with_suffix(".clap"), *(["--stack"] if stack else []), COMMON_TONE_HOME=str(work / "home"))
     sources = sdk / "public.sdk/source"
     hosting = sources / "vst/hosting"
     iids = work / "iids.cpp"
@@ -126,43 +138,47 @@ def probe_linux(vst, work):
                sources / "vst/vstinitiids.cpp", sources / "common/commonstringconvert.cpp", sources / "common/memorystream.cpp",
                *sorted((sdk / "pluginterfaces/base").glob("*.cpp")), "-ldl", "-lpthread")
     tools = json.loads((ROOT / "Technical/docs/tools.json").read_text(encoding="utf-8"))["tools"]
+    expected = 1 if stack else len(tools)
     env = {**os.environ, "COMMON_TONE_HOME": str(work / "home")}
     for action in ["ids", "play"]:
         result = subprocess.run([probe, vst, action, work], cwd=work, env=env, stdout=subprocess.PIPE, text=True)
         print(result.stdout, end="")
         result.check_returncode()
         lines = result.stdout.splitlines()
-        if not lines or lines[-1] != f"{len(tools)} plugins, 0 bad, file unloaded":
-            raise ValueError(f"Expected {len(tools)} working VST3 plugins during {action}.")
+        if not lines or lines[-1] != f"{expected} plugins, 0 bad, file unloaded":
+            raise ValueError(f"Expected {expected} working VST3 plugins during {action}.")
         if action == "ids":
             ids = {line.split(" | ", 1)[0].rsplit(" ", 2)[-1] for line in lines[:-1]}
-            if len(ids) != len(tools):
+            if len(ids) != expected:
                 raise ValueError("Duplicate VST3 identifiers.")
 
 
 def build(args, work):
-    target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
+    # bundle.run starts Cargo in the repository even when invoked elsewhere.
+    target = (ROOT / os.environ.get("CARGO_TARGET_DIR", "target")).resolve()
     profile = "debug" if args.profile == "dev" else args.profile
     targets = MAC_TARGETS if args.universal else ("",)
     if not args.skip_build:
         wrapper = Path(bundle.mended_wrapper()).resolve()
-        flags = ["--locked", "-p", "openata", "--profile", args.profile]
+        flags = ["--locked", "-p", "openata-stack" if args.stack else "openata", "--profile", args.profile]
         if args.test:
             bundle.run("cargo", "test", *flags, "--lib", "--tests", CLAP_WRAPPER_CPP_DIR=str(wrapper))
         for triple in targets:
             bundle.run("cargo", "build", *flags, "--lib", *(["--target", triple] if triple else []),
                        CLAP_WRAPPER_CPP_DIR=str(wrapper))
-    libs = [target / triple / profile / LIB for triple in targets]
+    filename = LIB.replace("openata", "openata_stack") if args.stack else LIB
+    libs = [target / triple / profile / filename for triple in targets]
     if not args.universal:
         return libs[0]
-    joined = work / LIB
+    joined = work / filename
     bundle.run("lipo", "-create", "-output", joined, *libs)
     return joined
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--out", type=Path, default=ROOT / "target/Openata")
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--stack", action="store_true", help="Build only the separate FX Stack insert")
     profiles = parser.add_mutually_exclusive_group()
     profiles.add_argument("--profile", choices=["tools", "release", "dev"], default="tools")
     profiles.add_argument("--dev", dest="profile", action="store_const", const="dev")
@@ -177,17 +193,20 @@ def main():
         parser.error("--universal requires macOS.")
     if args.probe and SYSTEM != "Linux":
         parser.error("--probe requires Linux.")
-    out = args.out.expanduser().absolute()
+    name = "Openata FX Stack" if args.stack else "Openata"
+    out = (args.out or ROOT / "target" / name).expanduser().absolute()
     try:
         previous = check_destination(out)
+        if previous and name + ".clap" not in previous:
+            raise ValueError("Choose a separate output directory for the suite and the FX Stack.")
         out.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix=".openata-", dir=out.parent) as tmp:
             work = Path(tmp)
-            stage = work / "Openata"
+            stage = work / name
             stage.mkdir()
-            package(build(args, work), stage)
+            package(build(args, work), stage, args.stack)
             if args.probe:
-                probe_linux(stage / "Openata.vst3", work)
+                probe_linux(stage / (name + ".vst3"), work, args.stack)
             if previous != check_destination(out):
                 raise ValueError(f"{out} changed during the build. Keeping the existing files.")
             # Keep the old package outside automatic temporary cleanup until the
@@ -205,8 +224,8 @@ def main():
                 shutil.rmtree(backup)
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
-    print(out / "Openata.clap")
-    print(out / "Openata.vst3")
+    print(out / (name + ".clap"))
+    print(out / (name + ".vst3"))
 
 
 if __name__ == "__main__":

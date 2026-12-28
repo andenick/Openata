@@ -37,6 +37,18 @@ class Install(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             installer.run(action, self.vst, self.clap)
 
+    def test_optional_stack_does_not_replace_the_suite(self):
+        self.execute("install")
+        (self.pkg / "Openata FX Stack.clap").write_bytes(b"stack")
+        shutil.copytree(self.pkg / "Openata.vst3", self.pkg / "Openata FX Stack.vst3")
+        with patch.object(installer, "PRODUCT", "Openata FX Stack"):
+            self.execute("install")
+            self.execute("verify")
+            self.assertEqual((self.clap / "Openata FX Stack.clap").read_bytes(), b"stack")
+            self.execute("remove")
+        self.execute("verify")
+        self.assertEqual((self.clap / "Openata.clap").read_bytes(), b"c1")
+
     def test_cli_from_unrelated_directory(self):
         script = shutil.copy2(installer.__file__, self.pkg)
         for action in ("install", "install", "verify", "remove", "remove"):

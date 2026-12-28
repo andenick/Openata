@@ -9,6 +9,7 @@ on:
       - 'Cargo.*'
       - 'rust-toolchain.toml'
       - 'Technical/native/**'
+      - 'Technical/stack/**'
       - 'Technical/tools/openata_racks/**'
       - 'Technical/tools/vst3_mpe_host/**'
       - 'Technical/tools/sample_import/**'
@@ -62,7 +63,11 @@ jobs:
         if: runner.os == 'macOS'
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - name: Run native tests and package CLAP and VST3
-        run: ${{ matrix.python }} Technical/scripts/openata.py --test ${{ matrix.flags }}
+        run: |
+          ${{ matrix.python }} -m unittest discover -s Technical/native
+          ${{ matrix.python }} Technical/scripts/openata.py --test ${{ matrix.flags }}
+          ${{ matrix.python }} Technical/scripts/openata.py --stack --test ${{ matrix.flags }}
+          ${{ matrix.python }} Technical/native/verify_packages.py target/Openata "target/Openata FX Stack"
       - uses: actions/setup-node@v6
         if: runner.os == 'Linux'
         with:
@@ -78,14 +83,26 @@ jobs:
           python3 Technical/tools/openata_racks/verify_host.py target/Openata/Openata.vst3 --all
           cargo test --locked -p openata --profile tools --example stress
           cargo run --locked -p openata --profile tools --example stress -- --seconds 12 --rate 48000
+          for pass in 1 2; do
+            cargo run --locked -p openata --profile tools --example stress -- --seconds 4 --rate 48000 --buffer 256 --trace "target/room-$pass.trace" reverb
+          done
+          python3 Technical/native/compare_buffers.py --before target/room-1.trace --after target/room-2.trace
           python3 Technical/packaging/tests/needs.py target/Openata
+          python3 Technical/packaging/tests/needs.py "target/Openata FX Stack"
       # Preserve executable bits and VST3 bundle structure in the downloaded file.
       - name: Archive plugins and license notices
         run: |
           ${{ matrix.python }} -m zipfile -c "Openata-${{ matrix.name }}.zip" target/Openata
           ${{ matrix.python }} -m zipfile -t "Openata-${{ matrix.name }}.zip"
+          ${{ matrix.python }} -m zipfile -c "Openata-FX-Stack-${{ matrix.name }}.zip" "target/Openata FX Stack"
+          ${{ matrix.python }} -m zipfile -t "Openata-FX-Stack-${{ matrix.name }}.zip"
       - uses: actions/upload-artifact@v7
         with:
           name: Openata-${{ matrix.name }}
           path: Openata-${{ matrix.name }}.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Openata-FX-Stack-${{ matrix.name }}
+          path: Openata-FX-Stack-${{ matrix.name }}.zip
           if-no-files-found: error

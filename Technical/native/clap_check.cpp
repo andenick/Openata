@@ -7,6 +7,7 @@
 #include <iterator>
 #include <cstdlib>
 #include <clap/ext/state.h>
+#include <clap/ext/tail.h>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -309,14 +310,81 @@ static void check_clock(const clap_plugin_t *p) {
     assert(project.save().find("\"clock\"") == std::string::npos);
 }
 
+// A short stereo test for the optional serial effects insert.
+static std::array<float,254> stack_audio(const clap_plugin_t *p, bool dry=false) {
+    float left[127], right[127], a[127], b[127];
+    float *in[] = {left, right}, *out[] = {a, b};
+    clap_audio_buffer_t source{}, result{};
+    source.channel_count = result.channel_count = 2;
+    source.data32 = in;
+    result.data32 = out;
+    clap_input_events_t events{};
+    events.size = [](const clap_input_events_t *e) { return e->ctx ? 1u : 0u; };
+    events.get = [](const clap_input_events_t *e, uint32_t i) {
+        return e->ctx && i == 0 ? &static_cast<const clap_event_transport_t *>(e->ctx)->header : nullptr;
+    };
+    clap_output_events_t output{};
+    output.try_push = [](const clap_output_events_t *, const clap_event_header_t *) { return true; };
+    clap_process_t block{};
+    block.audio_inputs_count = block.audio_outputs_count = 1;
+    block.audio_inputs = &source;
+    block.audio_outputs = &result;
+    block.in_events = &events;
+    block.out_events = &output;
+    assert(p->activate(p,44100,1,127));
+    auto *tail = static_cast<const clap_plugin_tail_t *>(p->get_extension(p,CLAP_EXT_TAIL));
+    assert(tail && tail->get(p) == 240u * 44100u);
+    p->reset(p);
+    assert(p->start_processing(p));
+    auto t = transport(137.25, 0);
+    block.transport = &t;
+    block.frames_count = 127;
+    for (int i=0;i<127;++i) {
+        left[i] = 0.37f * std::sin(i * 0.25f);
+        right[i] = -0.5f * left[i];
+    }
+    assert(p->process(p,&block)!=CLAP_PROCESS_ERROR);
+    std::array<float,254> samples;
+    float diff = 0;
+    for (int i=0;i<127;++i) {
+        assert(std::isfinite(a[i]) && std::isfinite(b[i]));
+        samples[2*i] = a[i];
+        samples[2*i+1] = b[i];
+        diff += std::abs(left[i]-a[i]) + std::abs(right[i]-b[i]);
+    }
+    assert(dry ? diff < 0.001f : diff > 0.01f);
+    p->stop_processing(p);
+    p->deactivate(p);
+    return samples;
+}
+
+static void check_stack(const clap_plugin_t *p) {
+    Project state(p);
+    // A and C both use Drive. Put Low pass (B) ahead of A and recall.
+    const std::string params = R"({"plugin":"fx-stack","params":{"a_effect":0,"b_effect":1,"c_effect":0,)"
+        R"("a_mix":1,"b_mix":1,"c_mix":1,"d_on":0,"e_on":0,"f_on":0,"order":)";
+    assert(state.load(params + "0}}"));
+    const auto first = stack_audio(p);
+    assert(state.load(params + "120}}"));
+    const auto second = stack_audio(p);
+    assert(first != second);
+    const auto saved = state.save();
+    assert(state.load(R"({"plugin":"fx-stack","params":{"mix":0}})"));
+    stack_audio(p,true);
+    assert(state.load(saved));
+    assert(stack_audio(p)==second);
+    puts("CLAP FX Stack repeated effects, reordering, dry path and recall passed");
+}
+
 int main(int argc, char **argv) {
-    if (argc!=2) return 2;
+    const bool stack = argc==3 && !strcmp(argv[2],"--stack");
+    if (argc!=2 && !stack) return 2;
     void *lib=dlopen(argv[1], RTLD_NOW | RTLD_LOCAL);
     if (!lib) return fprintf(stderr,"%s\n",dlerror()),1;
     const auto entry=static_cast<const clap_plugin_entry_t *>(dlsym(lib,"clap_entry"));
     assert(entry && entry->init(argv[1]));
     const auto f=static_cast<const clap_plugin_factory_t *>(entry->get_factory(CLAP_PLUGIN_FACTORY_ID));
-    assert(f && f->get_plugin_count(f)==54);
+    assert(f && f->get_plugin_count(f)==(stack ? 1u : 54u));
     clap_host_t host{CLAP_VERSION, nullptr,"Openata check","Openata","","1",
         [](const clap_host_t *,const char *) -> const void *{return nullptr;},noop,noop,noop};
     std::set<std::string> names;
@@ -331,6 +399,7 @@ int main(int argc, char **argv) {
         assert(params && remote);
         unsigned n=params->count(p);
         assert(n>=8 && n<=64 && remote->count(p)==(n+7)/8);
+        if (stack) assert(!strcmp(d->id,"org.openata.fx-stack") && n==33);
         clap_id next=1000;
         for (unsigned j=0; j<n; ++j) {
             clap_param_info_t info{};
@@ -351,6 +420,7 @@ int main(int argc, char **argv) {
         if (!strcmp(d->id,"org.openata.sampler")) check_recording(p);
         if (!strcmp(d->id,"org.openata.chip-synth")) play_block(p, true);
         if (!strcmp(d->id,"org.openata.volume-shaper")) check_clock(p);
+        if (stack) check_stack(p);
         p->destroy(p);
     }
     entry->deinit();

@@ -16,6 +16,8 @@ import sys
 import tempfile
 
 PACKAGE = Path(__file__).resolve().parent
+# Set by the packager, never inferred from a path supplied by the manifest.
+PRODUCT = "Openata"
 
 
 def defaults():
@@ -78,7 +80,7 @@ def run(action, vst3, clap):
         folder = folder.expanduser()
         if os.path.lexists(folder) and not ordinary(folder):
             raise ValueError(f"Expected a directory at {folder}")
-        targets.append(folder.resolve() / ("Openata." + ext))
+        targets.append(folder.resolve() / (PRODUCT + "." + ext))
     for target in targets:
         source = PACKAGE / target.name
         if (source == target or source in target.parents or target in PACKAGE.parents or
