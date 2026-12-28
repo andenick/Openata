@@ -13,7 +13,9 @@ The 54-tool preview can run alongside Common Tone. Choose the Openata VST3 for t
 | Recall | 2,277 source sounds, 60 new candidates and 15 starting settings. The new bank carries exact normalised positions and translated modulation destinations. The source render comparison includes all 169 chain presets. |
 | Live | 125 Racks including 16 chains. Another 111 track Racks cover 217 plugin instances in 28 kits. Wire sends and sidechains as described in each kit. |
 | Max | 45 new builds cover 48 sources. Chords, Bassline and Variation each combine two sources. The original 48 builds remain available for existing projects. |
-| Studio | 2,337 named sound recipes and 324 rhythm references. Edit drum roles, pin a row, move attacks and releases together, compare two meters, and save versioned settings. Zero Mix preserves the original MIDI bytes. |
+| Extras | [Song Key](../../Outputs/Openata%20Extras/Song%20Key/README.md) follows Live or shares a manual scale with other instances. It snaps incoming notes independently of each instrument’s chord settings. [Effect Pads](../../Outputs/Openata%20Extras/Effect%20Pads/README.md) maps pressure and slide to 32 session-only targets with latch and return. Both are separate Max MIDI effects. |
+| Drum maps | [Five layouts](../../Outputs/Openata%20Drum%20Maps/README.md) include printable pad cards, exact note assignments, instrument settings, REAPER labels and JSON. |
+| Studio | 2,337 named sound recipes and 324 rhythm references. Edit drum roles, pin a row, swing individual drums, move attacks and releases together, compare two meters, inspect shared channel gestures and save versioned settings. Zero Mix preserves the original MIDI bytes. |
 
 ## Reproduce the checks
 
@@ -23,6 +25,11 @@ Use stable Rust, a C++17 compiler, Python 3.10 or newer and Node 22 or newer. Li
 python3 Technical/scripts/openata.py --test
 python3 Technical/native/test_install.py
 python3 Technical/m4l/openata.py --test
+python3 Technical/m4l/extras/effect_pads/build.py --test
+python3 Technical/m4l/extras/song_key/build.py
+node --test --test-isolation=none Technical/m4l/extras/song_key/song_key.test.mjs
+python3 Technical/tools/drum_maps/build.py --check
+python3 -m unittest discover -s Technical/tools/drum_maps
 python3 Technical/tools/studio/build.py
 python3 Technical/tools/studio/audit.py
 node Technical/tools/studio/midi.test.cjs
@@ -48,6 +55,6 @@ The comparison renders 4,096 samples per channel at 48 kHz, checks latency, and 
 - Run [the real Live and Push session](LIVE_DAY.md). On Live 13, duplicate a Step Sequencer clip and convert that copy to MIDI Notes before using note transformations. The new Max build declines explicit unknown clip types. Numeric values need beta verification.
 - Test the Windows build in Live and another host. Verify Push encoders, per-pad expression, MPE flags after Rack recall, screen scaling, saves, uninstall and rollback. macOS packaging is available in CI. Signing, notarisation and distribution are pending.
 - Retain the original plugins for existing projects. Newly generated Racks use new component IDs. The current exports are VST3 and CLAP. The old AU path still belongs to Common Tone.
-- Supply a Live-saved Drum Rack before generating the five dedicated Drum Rack layouts. Test the chain macros and parallel dry paths in Live. Effect Pads and Song Key remain development items.
+- Supply a Live-saved Drum Rack before generating the five dedicated Drum Rack layouts. Test the chain macros and parallel dry paths in Live. Test Effect Pads return ramps and Song Key reconnection across Set loads in Live. Native in-key chords currently use C major.
 - The preview prepares multiple children up front. Measure memory, switch CPU, latency changes and sustained pedal behavior under load. Movement settings are shared at the tool level. Some tools keep the original engines' polyphony. The full voice-pool redesign, per-project Sampler media and unique visualizations for each sound engine remain open.
 - Review the [historical evaluation](MIGRATION_BACKLOG.md) and repeat the measured cases. The 60 extra sounds need blind evaluation, player feedback and loudness checks. The changes to Places and the new 50 ms low-range tracking latency in Harmony particularly need listening.

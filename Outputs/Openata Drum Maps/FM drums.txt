@@ -1,0 +1,17 @@
+# MIDI note/CC name map
+51 Metal ride
+50 Metal high
+49 Metal long
+48 Metal low
+47 Zap high
+46 Open hat
+45 Tom high
+44 Pedal hat
+43 Tom mid
+42 Closed hat
+41 Tom low
+40 Snare high
+39 Zap
+38 Snare
+37 Rim
+36 Kick

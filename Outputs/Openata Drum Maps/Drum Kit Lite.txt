@@ -1,0 +1,17 @@
+# MIDI note/CC name map
+51 Ride
+50 Tom 6
+49 Crash
+48 Tom 5
+47 Tom 4
+46 Open hat
+45 Tom 3
+44 Pedal hat
+43 Tom 2
+42 Closed hat
+41 Tom 1
+40 Tight snare
+39 Clap
+38 Snare
+37 Rim
+36 Kick

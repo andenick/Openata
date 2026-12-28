@@ -7,6 +7,8 @@ A free, open-source suite of effects, instruments and MIDI tools for Ableton Liv
 The [54-tool native preview](Technical/docs/NATIVE_PREVIEW.md) contains CLAP and VST3 builds with their own identities. Keep Common Tone installed for old projects. See the [installation guide](Technical/native/README.md).
 
 - Play the [45 Openata Max devices](Outputs/Openata%20Max/README.md) or keep the [original 48](Technical/docs/ROSTER_M4L.md).
+- Try [Song Key](Outputs/Openata%20Extras/Song%20Key/README.md) for scale changes or [Effect Pads](Outputs/Openata%20Extras/Effect%20Pads/README.md) for pressure and slide control of 16 pads.
+- Choose a [drum layout](Outputs/Openata%20Drum%20Maps/README.md) with printable pad cards and REAPER note names.
 - Use the [125 Racks](Technical/tools/openata_racks/README.md) with Openata VST3. The [28 kits](Outputs/Openata%20Kits/README.md) include 111 track Racks and setup instructions.
 - Browse [Openata Studio](Outputs/Openata%20Studio.html) for 2,337 sound recipes, 324 rhythm references, per-drum timing and velocity editing, and MIDI file export.
 
@@ -30,7 +32,7 @@ The following table records the original suite. For the current preview, see the
 
 ## Openata Studio
 
-Open [Openata Studio.html](Outputs/Openata%20Studio.html) in a desktop browser for a searchable preset catalogue and rhythm library. Shape velocity, pin the kick, move a drum's attacks and releases, compare two meters, check a grid for Live 13 and save a copy for any host that imports Standard MIDI Files. The editor runs offline. Only opening a source link requires the web.
+Open [Openata Studio.html](Outputs/Openata%20Studio.html) in a desktop browser for a searchable preset catalogue and rhythm library. Shape velocity, pin the kick, swing the hi-hat, inspect shared channel pressure, compare two meters, check a grid for Live 13 and save a copy for any host that imports Standard MIDI Files. The editor runs offline. Only opening a source link requires the web.
 
 See [what to build next](Technical/docs/STUDIO_PLAN.md) and [the per-plugin backlog](Technical/docs/MIGRATION_BACKLOG.md). Regenerate the offline page with `python3 Technical/tools/studio/build.py`.
 

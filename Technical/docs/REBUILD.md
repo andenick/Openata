@@ -2,7 +2,7 @@
 
 Written on 28 December 2026, revised after two critics (section 13), revised again after the owner's answers and a design round with three designers, and a third time after two more critics, a composer and an engineer ([DESIGN_ROUND.md](DESIGN_ROUND.md)). The machine-readable half is [tools.json](tools.json): every old plugin, every Max device, its new place, and the host controls of every tool in their final order. Where the two disagree, `tools.json` counts.
 
-Marks: **[counted]** by script or grep, **[read]** in the code but not run, **[measured]** rendered or timed by a team here, **[estimate]** worked out, **[unknown]** nobody has tried it. The 54 native tools are planned. The [Max roster](ROSTER_M4L.md) includes the ten Lite instruments from section 6.2. Listening and hardware checks are still pending.
+Marks: **[counted]** by script or grep, **[read]** in the code but not run, **[measured]** rendered or timed by a team here, **[estimate]** worked out, **[unknown]** nobody has tried it. The 54 native tools are in [preview](NATIVE_PREVIEW.md). The [Max roster](ROSTER_M4L.md) includes the ten Lite instruments from section 6.2. Listening and hardware checks are still pending.
 
 "Report 1" to "report 5" are the studies behind the first plan: machinery, instruments, tone and dynamics, space and motion, Max devices and names. They are in [evidence/rebuild](evidence/rebuild/README.md), with the two critics' reports and the script that checks `tools.json`. "Report 30" to "report 36" are the studies behind the design round, in `Inputs/research`.
 

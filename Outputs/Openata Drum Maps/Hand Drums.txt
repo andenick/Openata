@@ -1,0 +1,17 @@
+# MIDI note/CC name map
+51 High slap B
+50 High slap A
+49 Low slap B
+48 Low slap A
+47 High mute B
+46 High mute A
+45 Low mute B
+44 Low mute A
+43 High bass B
+42 High bass A
+41 Low bass B
+40 Low bass A
+39 High touch B
+38 High touch A
+37 Low touch B
+36 Low touch A

@@ -1,0 +1,1323 @@
+{
+  "version": 1,
+  "middle_c": 60,
+  "live_middle_c": "C3",
+  "maps": [
+    {
+      "id": "kit",
+      "title": "Drum Kit",
+      "device": "Openata Drum Kit",
+      "device_id": "drum-kit",
+      "file": "Drum Kit.txt",
+      "instructions": "Start with a fresh Drum Kit. Each tom gets its own pitch. A closed or pedal hat should silence the open hat.",
+      "pads": [
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 1,
+          "receive": 36,
+          "receive_name": "C1",
+          "label": "Kick",
+          "play": 36,
+          "play_name": "C1",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Choke": "Hats"
+          }
+        },
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 2,
+          "receive": 37,
+          "receive_name": "C#1",
+          "label": "Rim",
+          "play": 37,
+          "play_name": "C#1",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Choke": "Hats"
+          }
+        },
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 3,
+          "receive": 38,
+          "receive_name": "D1",
+          "label": "Snare",
+          "play": 38,
+          "play_name": "D1",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Choke": "Hats"
+          }
+        },
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 4,
+          "receive": 39,
+          "receive_name": "D#1",
+          "label": "Clap",
+          "play": 39,
+          "play_name": "D#1",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Choke": "Hats"
+          }
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 1,
+          "receive": 40,
+          "receive_name": "E1",
+          "label": "Tight snare",
+          "play": 40,
+          "play_name": "E1",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Choke": "Hats"
+          }
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 2,
+          "receive": 41,
+          "receive_name": "F1",
+          "label": "Tom 1",
+          "play": 41,
+          "play_name": "F1",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Choke": "Hats"
+          }
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 3,
+          "receive": 42,
+          "receive_name": "F#1",
+          "label": "Closed hat",
+          "play": 42,
+          "play_name": "F#1",
+          "choke_group": 1,
+          "preset": null,
+          "settings": {
+            "Choke": "Hats"
+          }
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 4,
+          "receive": 43,
+          "receive_name": "G1",
+          "label": "Tom 2",
+          "play": 43,
+          "play_name": "G1",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Choke": "Hats"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 1,
+          "receive": 44,
+          "receive_name": "G#1",
+          "label": "Pedal hat",
+          "play": 44,
+          "play_name": "G#1",
+          "choke_group": 1,
+          "preset": null,
+          "settings": {
+            "Choke": "Hats"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 2,
+          "receive": 45,
+          "receive_name": "A1",
+          "label": "Tom 3",
+          "play": 45,
+          "play_name": "A1",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Choke": "Hats"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 3,
+          "receive": 46,
+          "receive_name": "A#1",
+          "label": "Open hat",
+          "play": 46,
+          "play_name": "A#1",
+          "choke_group": 1,
+          "preset": null,
+          "settings": {
+            "Choke": "Hats"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 4,
+          "receive": 47,
+          "receive_name": "B1",
+          "label": "Tom 4",
+          "play": 47,
+          "play_name": "B1",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Choke": "Hats"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 1,
+          "receive": 48,
+          "receive_name": "C2",
+          "label": "Tom 5",
+          "play": 48,
+          "play_name": "C2",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Choke": "Hats"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 2,
+          "receive": 49,
+          "receive_name": "C#2",
+          "label": "Crash",
+          "play": 49,
+          "play_name": "C#2",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Choke": "Hats"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 3,
+          "receive": 50,
+          "receive_name": "D2",
+          "label": "Tom 6",
+          "play": 50,
+          "play_name": "D2",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Choke": "Hats"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 4,
+          "receive": 51,
+          "receive_name": "D#2",
+          "label": "Ride",
+          "play": 51,
+          "play_name": "D#2",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Choke": "Hats"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hands",
+      "title": "Hand Drums",
+      "device": "Openata Hand Drums",
+      "device_id": "hand-drums",
+      "file": "Hand Drums.txt",
+      "instructions": "The two left pads in each row play the low skin. The two right pads play the high skin. A and B duplicate a stroke for alternating hands. Try soft and hard strikes in the bottom row.",
+      "pads": [
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 1,
+          "receive": 36,
+          "receive_name": "C1",
+          "label": "Low touch A",
+          "play": 36,
+          "play_name": "C1",
+          "choke_group": 1,
+          "preset": null,
+          "settings": {
+            "Layout": "Pads",
+            "Stroke": "By touch"
+          }
+        },
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 2,
+          "receive": 37,
+          "receive_name": "C#1",
+          "label": "Low touch B",
+          "play": 37,
+          "play_name": "C#1",
+          "choke_group": 1,
+          "preset": null,
+          "settings": {
+            "Layout": "Pads",
+            "Stroke": "By touch"
+          }
+        },
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 3,
+          "receive": 38,
+          "receive_name": "D1",
+          "label": "High touch A",
+          "play": 38,
+          "play_name": "D1",
+          "choke_group": 2,
+          "preset": null,
+          "settings": {
+            "Layout": "Pads",
+            "Stroke": "By touch"
+          }
+        },
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 4,
+          "receive": 39,
+          "receive_name": "D#1",
+          "label": "High touch B",
+          "play": 39,
+          "play_name": "D#1",
+          "choke_group": 2,
+          "preset": null,
+          "settings": {
+            "Layout": "Pads",
+            "Stroke": "By touch"
+          }
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 1,
+          "receive": 40,
+          "receive_name": "E1",
+          "label": "Low bass A",
+          "play": 40,
+          "play_name": "E1",
+          "choke_group": 1,
+          "preset": null,
+          "settings": {
+            "Layout": "Pads",
+            "Stroke": "By touch"
+          }
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 2,
+          "receive": 41,
+          "receive_name": "F1",
+          "label": "Low bass B",
+          "play": 41,
+          "play_name": "F1",
+          "choke_group": 1,
+          "preset": null,
+          "settings": {
+            "Layout": "Pads",
+            "Stroke": "By touch"
+          }
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 3,
+          "receive": 42,
+          "receive_name": "F#1",
+          "label": "High bass A",
+          "play": 42,
+          "play_name": "F#1",
+          "choke_group": 2,
+          "preset": null,
+          "settings": {
+            "Layout": "Pads",
+            "Stroke": "By touch"
+          }
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 4,
+          "receive": 43,
+          "receive_name": "G1",
+          "label": "High bass B",
+          "play": 43,
+          "play_name": "G1",
+          "choke_group": 2,
+          "preset": null,
+          "settings": {
+            "Layout": "Pads",
+            "Stroke": "By touch"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 1,
+          "receive": 44,
+          "receive_name": "G#1",
+          "label": "Low mute A",
+          "play": 44,
+          "play_name": "G#1",
+          "choke_group": 1,
+          "preset": null,
+          "settings": {
+            "Layout": "Pads",
+            "Stroke": "By touch"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 2,
+          "receive": 45,
+          "receive_name": "A1",
+          "label": "Low mute B",
+          "play": 45,
+          "play_name": "A1",
+          "choke_group": 1,
+          "preset": null,
+          "settings": {
+            "Layout": "Pads",
+            "Stroke": "By touch"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 3,
+          "receive": 46,
+          "receive_name": "A#1",
+          "label": "High mute A",
+          "play": 46,
+          "play_name": "A#1",
+          "choke_group": 2,
+          "preset": null,
+          "settings": {
+            "Layout": "Pads",
+            "Stroke": "By touch"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 4,
+          "receive": 47,
+          "receive_name": "B1",
+          "label": "High mute B",
+          "play": 47,
+          "play_name": "B1",
+          "choke_group": 2,
+          "preset": null,
+          "settings": {
+            "Layout": "Pads",
+            "Stroke": "By touch"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 1,
+          "receive": 48,
+          "receive_name": "C2",
+          "label": "Low slap A",
+          "play": 48,
+          "play_name": "C2",
+          "choke_group": 1,
+          "preset": null,
+          "settings": {
+            "Layout": "Pads",
+            "Stroke": "By touch"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 2,
+          "receive": 49,
+          "receive_name": "C#2",
+          "label": "Low slap B",
+          "play": 49,
+          "play_name": "C#2",
+          "choke_group": 1,
+          "preset": null,
+          "settings": {
+            "Layout": "Pads",
+            "Stroke": "By touch"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 3,
+          "receive": 50,
+          "receive_name": "D2",
+          "label": "High slap A",
+          "play": 50,
+          "play_name": "D2",
+          "choke_group": 2,
+          "preset": null,
+          "settings": {
+            "Layout": "Pads",
+            "Stroke": "By touch"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 4,
+          "receive": 51,
+          "receive_name": "D#2",
+          "label": "High slap B",
+          "play": 51,
+          "play_name": "D#2",
+          "choke_group": 2,
+          "preset": null,
+          "settings": {
+            "Layout": "Pads",
+            "Stroke": "By touch"
+          }
+        }
+      ]
+    },
+    {
+      "id": "slices",
+      "title": "Sampler slices",
+      "device": "Openata Sampler",
+      "device_id": "sampler",
+      "file": "Sampler slices.txt",
+      "instructions": "Load Tin fragments, then change Parts from 4 to 16. The built-in Tin recording needs no external file. Each pad plays one sixteenth of that recording, left to right from the bottom row. For your own WAV, set OPENATA_SAMPLER_WAV to its absolute path before starting the host, then use Recording = Own sound on each instance. Use a supported file up to 32 MiB. A bad path can leave Own sound silent.",
+      "pads": [
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 1,
+          "receive": 36,
+          "receive_name": "C1",
+          "label": "Slice 01",
+          "play": 36,
+          "play_name": "C1",
+          "choke_group": 1,
+          "preset": "Tin fragments",
+          "settings": {
+            "Mode": "Slices",
+            "Recording": "Tin",
+            "Cut by": "Equal parts",
+            "Parts": 16,
+            "First pad": 36,
+            "Shuffle": "0%",
+            "Slice plays": "Itself",
+            "On release": "Play on",
+            "Choke": "All"
+          }
+        },
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 2,
+          "receive": 37,
+          "receive_name": "C#1",
+          "label": "Slice 02",
+          "play": 37,
+          "play_name": "C#1",
+          "choke_group": 1,
+          "preset": "Tin fragments",
+          "settings": {
+            "Mode": "Slices",
+            "Recording": "Tin",
+            "Cut by": "Equal parts",
+            "Parts": 16,
+            "First pad": 36,
+            "Shuffle": "0%",
+            "Slice plays": "Itself",
+            "On release": "Play on",
+            "Choke": "All"
+          }
+        },
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 3,
+          "receive": 38,
+          "receive_name": "D1",
+          "label": "Slice 03",
+          "play": 38,
+          "play_name": "D1",
+          "choke_group": 1,
+          "preset": "Tin fragments",
+          "settings": {
+            "Mode": "Slices",
+            "Recording": "Tin",
+            "Cut by": "Equal parts",
+            "Parts": 16,
+            "First pad": 36,
+            "Shuffle": "0%",
+            "Slice plays": "Itself",
+            "On release": "Play on",
+            "Choke": "All"
+          }
+        },
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 4,
+          "receive": 39,
+          "receive_name": "D#1",
+          "label": "Slice 04",
+          "play": 39,
+          "play_name": "D#1",
+          "choke_group": 1,
+          "preset": "Tin fragments",
+          "settings": {
+            "Mode": "Slices",
+            "Recording": "Tin",
+            "Cut by": "Equal parts",
+            "Parts": 16,
+            "First pad": 36,
+            "Shuffle": "0%",
+            "Slice plays": "Itself",
+            "On release": "Play on",
+            "Choke": "All"
+          }
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 1,
+          "receive": 40,
+          "receive_name": "E1",
+          "label": "Slice 05",
+          "play": 40,
+          "play_name": "E1",
+          "choke_group": 1,
+          "preset": "Tin fragments",
+          "settings": {
+            "Mode": "Slices",
+            "Recording": "Tin",
+            "Cut by": "Equal parts",
+            "Parts": 16,
+            "First pad": 36,
+            "Shuffle": "0%",
+            "Slice plays": "Itself",
+            "On release": "Play on",
+            "Choke": "All"
+          }
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 2,
+          "receive": 41,
+          "receive_name": "F1",
+          "label": "Slice 06",
+          "play": 41,
+          "play_name": "F1",
+          "choke_group": 1,
+          "preset": "Tin fragments",
+          "settings": {
+            "Mode": "Slices",
+            "Recording": "Tin",
+            "Cut by": "Equal parts",
+            "Parts": 16,
+            "First pad": 36,
+            "Shuffle": "0%",
+            "Slice plays": "Itself",
+            "On release": "Play on",
+            "Choke": "All"
+          }
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 3,
+          "receive": 42,
+          "receive_name": "F#1",
+          "label": "Slice 07",
+          "play": 42,
+          "play_name": "F#1",
+          "choke_group": 1,
+          "preset": "Tin fragments",
+          "settings": {
+            "Mode": "Slices",
+            "Recording": "Tin",
+            "Cut by": "Equal parts",
+            "Parts": 16,
+            "First pad": 36,
+            "Shuffle": "0%",
+            "Slice plays": "Itself",
+            "On release": "Play on",
+            "Choke": "All"
+          }
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 4,
+          "receive": 43,
+          "receive_name": "G1",
+          "label": "Slice 08",
+          "play": 43,
+          "play_name": "G1",
+          "choke_group": 1,
+          "preset": "Tin fragments",
+          "settings": {
+            "Mode": "Slices",
+            "Recording": "Tin",
+            "Cut by": "Equal parts",
+            "Parts": 16,
+            "First pad": 36,
+            "Shuffle": "0%",
+            "Slice plays": "Itself",
+            "On release": "Play on",
+            "Choke": "All"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 1,
+          "receive": 44,
+          "receive_name": "G#1",
+          "label": "Slice 09",
+          "play": 44,
+          "play_name": "G#1",
+          "choke_group": 1,
+          "preset": "Tin fragments",
+          "settings": {
+            "Mode": "Slices",
+            "Recording": "Tin",
+            "Cut by": "Equal parts",
+            "Parts": 16,
+            "First pad": 36,
+            "Shuffle": "0%",
+            "Slice plays": "Itself",
+            "On release": "Play on",
+            "Choke": "All"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 2,
+          "receive": 45,
+          "receive_name": "A1",
+          "label": "Slice 10",
+          "play": 45,
+          "play_name": "A1",
+          "choke_group": 1,
+          "preset": "Tin fragments",
+          "settings": {
+            "Mode": "Slices",
+            "Recording": "Tin",
+            "Cut by": "Equal parts",
+            "Parts": 16,
+            "First pad": 36,
+            "Shuffle": "0%",
+            "Slice plays": "Itself",
+            "On release": "Play on",
+            "Choke": "All"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 3,
+          "receive": 46,
+          "receive_name": "A#1",
+          "label": "Slice 11",
+          "play": 46,
+          "play_name": "A#1",
+          "choke_group": 1,
+          "preset": "Tin fragments",
+          "settings": {
+            "Mode": "Slices",
+            "Recording": "Tin",
+            "Cut by": "Equal parts",
+            "Parts": 16,
+            "First pad": 36,
+            "Shuffle": "0%",
+            "Slice plays": "Itself",
+            "On release": "Play on",
+            "Choke": "All"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 4,
+          "receive": 47,
+          "receive_name": "B1",
+          "label": "Slice 12",
+          "play": 47,
+          "play_name": "B1",
+          "choke_group": 1,
+          "preset": "Tin fragments",
+          "settings": {
+            "Mode": "Slices",
+            "Recording": "Tin",
+            "Cut by": "Equal parts",
+            "Parts": 16,
+            "First pad": 36,
+            "Shuffle": "0%",
+            "Slice plays": "Itself",
+            "On release": "Play on",
+            "Choke": "All"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 1,
+          "receive": 48,
+          "receive_name": "C2",
+          "label": "Slice 13",
+          "play": 48,
+          "play_name": "C2",
+          "choke_group": 1,
+          "preset": "Tin fragments",
+          "settings": {
+            "Mode": "Slices",
+            "Recording": "Tin",
+            "Cut by": "Equal parts",
+            "Parts": 16,
+            "First pad": 36,
+            "Shuffle": "0%",
+            "Slice plays": "Itself",
+            "On release": "Play on",
+            "Choke": "All"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 2,
+          "receive": 49,
+          "receive_name": "C#2",
+          "label": "Slice 14",
+          "play": 49,
+          "play_name": "C#2",
+          "choke_group": 1,
+          "preset": "Tin fragments",
+          "settings": {
+            "Mode": "Slices",
+            "Recording": "Tin",
+            "Cut by": "Equal parts",
+            "Parts": 16,
+            "First pad": 36,
+            "Shuffle": "0%",
+            "Slice plays": "Itself",
+            "On release": "Play on",
+            "Choke": "All"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 3,
+          "receive": 50,
+          "receive_name": "D2",
+          "label": "Slice 15",
+          "play": 50,
+          "play_name": "D2",
+          "choke_group": 1,
+          "preset": "Tin fragments",
+          "settings": {
+            "Mode": "Slices",
+            "Recording": "Tin",
+            "Cut by": "Equal parts",
+            "Parts": 16,
+            "First pad": 36,
+            "Shuffle": "0%",
+            "Slice plays": "Itself",
+            "On release": "Play on",
+            "Choke": "All"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 4,
+          "receive": 51,
+          "receive_name": "D#2",
+          "label": "Slice 16",
+          "play": 51,
+          "play_name": "D#2",
+          "choke_group": 1,
+          "preset": "Tin fragments",
+          "settings": {
+            "Mode": "Slices",
+            "Recording": "Tin",
+            "Cut by": "Equal parts",
+            "Parts": 16,
+            "First pad": 36,
+            "Shuffle": "0%",
+            "Slice plays": "Itself",
+            "On release": "Play on",
+            "Choke": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fm",
+      "title": "FM drums",
+      "device": "Openata FM Bass & Drums",
+      "device_id": "fm-bass-drums",
+      "file": "FM drums.txt",
+      "instructions": "Use one FM Bass & Drums instance per pad. Set Play in the Rack to the listed pitch. The preset sets the drum type. The shorter variants use the Length knob on the instrument. Try the three toms, then compare the short and long metal hits.",
+      "pads": [
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 1,
+          "receive": 36,
+          "receive_name": "C1",
+          "label": "Kick",
+          "play": 31,
+          "play_name": "G0",
+          "choke_group": null,
+          "preset": "Rubber mallet",
+          "settings": {}
+        },
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 2,
+          "receive": 37,
+          "receive_name": "C#1",
+          "label": "Rim",
+          "play": 59,
+          "play_name": "B2",
+          "choke_group": null,
+          "preset": "Dry rim",
+          "settings": {}
+        },
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 3,
+          "receive": 38,
+          "receive_name": "D1",
+          "label": "Snare",
+          "play": 50,
+          "play_name": "D2",
+          "choke_group": null,
+          "preset": "Loose wire",
+          "settings": {}
+        },
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 4,
+          "receive": 39,
+          "receive_name": "D#1",
+          "label": "Zap",
+          "play": 54,
+          "play_name": "F#2",
+          "choke_group": null,
+          "preset": "Loose spring",
+          "settings": {}
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 1,
+          "receive": 40,
+          "receive_name": "E1",
+          "label": "Snare high",
+          "play": 55,
+          "play_name": "G2",
+          "choke_group": null,
+          "preset": "Loose wire",
+          "settings": {
+            "Length": "180 ms"
+          }
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 2,
+          "receive": 41,
+          "receive_name": "F1",
+          "label": "Tom low",
+          "play": 38,
+          "play_name": "D1",
+          "choke_group": null,
+          "preset": "Knock and ring",
+          "settings": {
+            "Length": "480 ms"
+          }
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 3,
+          "receive": 42,
+          "receive_name": "F#1",
+          "label": "Closed hat",
+          "play": 67,
+          "play_name": "G3",
+          "choke_group": 1,
+          "preset": "Folded foil",
+          "settings": {}
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 4,
+          "receive": 43,
+          "receive_name": "G1",
+          "label": "Tom mid",
+          "play": 43,
+          "play_name": "G1",
+          "choke_group": null,
+          "preset": "Knock and ring",
+          "settings": {
+            "Length": "390 ms"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 1,
+          "receive": 44,
+          "receive_name": "G#1",
+          "label": "Pedal hat",
+          "play": 62,
+          "play_name": "D3",
+          "choke_group": 1,
+          "preset": "Folded foil",
+          "settings": {
+            "Length": "70 ms"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 2,
+          "receive": 45,
+          "receive_name": "A1",
+          "label": "Tom high",
+          "play": 48,
+          "play_name": "C2",
+          "choke_group": null,
+          "preset": "Knock and ring",
+          "settings": {
+            "Length": "330 ms"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 3,
+          "receive": 46,
+          "receive_name": "A#1",
+          "label": "Open hat",
+          "play": 67,
+          "play_name": "G3",
+          "choke_group": 1,
+          "preset": "Open bronze",
+          "settings": {}
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 4,
+          "receive": 47,
+          "receive_name": "B1",
+          "label": "Zap high",
+          "play": 66,
+          "play_name": "F#3",
+          "choke_group": null,
+          "preset": "Loose spring",
+          "settings": {
+            "Length": "230 ms"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 1,
+          "receive": 48,
+          "receive_name": "C2",
+          "label": "Metal low",
+          "play": 50,
+          "play_name": "D2",
+          "choke_group": null,
+          "preset": "Iron tongue",
+          "settings": {
+            "Length": "700 ms"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 2,
+          "receive": 49,
+          "receive_name": "C#2",
+          "label": "Metal long",
+          "play": 64,
+          "play_name": "E3",
+          "choke_group": null,
+          "preset": "Iron tongue",
+          "settings": {}
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 3,
+          "receive": 50,
+          "receive_name": "D2",
+          "label": "Metal high",
+          "play": 72,
+          "play_name": "C4",
+          "choke_group": null,
+          "preset": "Iron tongue",
+          "settings": {
+            "Length": "460 ms"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 4,
+          "receive": 51,
+          "receive_name": "D#2",
+          "label": "Metal ride",
+          "play": 57,
+          "play_name": "A2",
+          "choke_group": null,
+          "preset": "Iron tongue",
+          "settings": {
+            "Length": "1100 ms"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lite",
+      "title": "Drum Kit Lite",
+      "device": "Drum Kit Lite",
+      "device_id": "rudiment_m",
+      "file": "Drum Kit Lite.txt",
+      "instructions": "Use Outputs/max_for_live/Instruments/Drum Kit Lite.amxd in Live. Keep Drum on Whole Kit and set Play to the incoming note on every chain. This preserves the pedal hat, tight snare and six individual toms. Listen for rising pitches from Tom 1 to Tom 6.",
+      "pads": [
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 1,
+          "receive": 36,
+          "receive_name": "C1",
+          "label": "Kick",
+          "play": 36,
+          "play_name": "C1",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Drum": "Whole Kit",
+            "Kit": "All Rounder (Songs)"
+          }
+        },
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 2,
+          "receive": 37,
+          "receive_name": "C#1",
+          "label": "Rim",
+          "play": 37,
+          "play_name": "C#1",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Drum": "Whole Kit",
+            "Kit": "All Rounder (Songs)"
+          }
+        },
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 3,
+          "receive": 38,
+          "receive_name": "D1",
+          "label": "Snare",
+          "play": 38,
+          "play_name": "D1",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Drum": "Whole Kit",
+            "Kit": "All Rounder (Songs)"
+          }
+        },
+        {
+          "row_from_bottom": 1,
+          "column_from_left": 4,
+          "receive": 39,
+          "receive_name": "D#1",
+          "label": "Clap",
+          "play": 39,
+          "play_name": "D#1",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Drum": "Whole Kit",
+            "Kit": "All Rounder (Songs)"
+          }
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 1,
+          "receive": 40,
+          "receive_name": "E1",
+          "label": "Tight snare",
+          "play": 40,
+          "play_name": "E1",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Drum": "Whole Kit",
+            "Kit": "All Rounder (Songs)"
+          }
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 2,
+          "receive": 41,
+          "receive_name": "F1",
+          "label": "Tom 1",
+          "play": 41,
+          "play_name": "F1",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Drum": "Whole Kit",
+            "Kit": "All Rounder (Songs)"
+          }
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 3,
+          "receive": 42,
+          "receive_name": "F#1",
+          "label": "Closed hat",
+          "play": 42,
+          "play_name": "F#1",
+          "choke_group": 1,
+          "preset": null,
+          "settings": {
+            "Drum": "Whole Kit",
+            "Kit": "All Rounder (Songs)"
+          }
+        },
+        {
+          "row_from_bottom": 2,
+          "column_from_left": 4,
+          "receive": 43,
+          "receive_name": "G1",
+          "label": "Tom 2",
+          "play": 43,
+          "play_name": "G1",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Drum": "Whole Kit",
+            "Kit": "All Rounder (Songs)"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 1,
+          "receive": 44,
+          "receive_name": "G#1",
+          "label": "Pedal hat",
+          "play": 44,
+          "play_name": "G#1",
+          "choke_group": 1,
+          "preset": null,
+          "settings": {
+            "Drum": "Whole Kit",
+            "Kit": "All Rounder (Songs)"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 2,
+          "receive": 45,
+          "receive_name": "A1",
+          "label": "Tom 3",
+          "play": 45,
+          "play_name": "A1",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Drum": "Whole Kit",
+            "Kit": "All Rounder (Songs)"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 3,
+          "receive": 46,
+          "receive_name": "A#1",
+          "label": "Open hat",
+          "play": 46,
+          "play_name": "A#1",
+          "choke_group": 1,
+          "preset": null,
+          "settings": {
+            "Drum": "Whole Kit",
+            "Kit": "All Rounder (Songs)"
+          }
+        },
+        {
+          "row_from_bottom": 3,
+          "column_from_left": 4,
+          "receive": 47,
+          "receive_name": "B1",
+          "label": "Tom 4",
+          "play": 47,
+          "play_name": "B1",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Drum": "Whole Kit",
+            "Kit": "All Rounder (Songs)"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 1,
+          "receive": 48,
+          "receive_name": "C2",
+          "label": "Tom 5",
+          "play": 48,
+          "play_name": "C2",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Drum": "Whole Kit",
+            "Kit": "All Rounder (Songs)"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 2,
+          "receive": 49,
+          "receive_name": "C#2",
+          "label": "Crash",
+          "play": 49,
+          "play_name": "C#2",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Drum": "Whole Kit",
+            "Kit": "All Rounder (Songs)"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 3,
+          "receive": 50,
+          "receive_name": "D2",
+          "label": "Tom 6",
+          "play": 50,
+          "play_name": "D2",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Drum": "Whole Kit",
+            "Kit": "All Rounder (Songs)"
+          }
+        },
+        {
+          "row_from_bottom": 4,
+          "column_from_left": 4,
+          "receive": 51,
+          "receive_name": "D#2",
+          "label": "Ride",
+          "play": 51,
+          "play_name": "D#2",
+          "choke_group": null,
+          "preset": null,
+          "settings": {
+            "Drum": "Whole Kit",
+            "Kit": "All Rounder (Songs)"
+          }
+        }
+      ]
+    }
+  ]
+}

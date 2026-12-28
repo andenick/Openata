@@ -1,0 +1,54 @@
+name: Studio and Max devices
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/studio.yml'
+      - 'Technical/m4l/**'
+      - 'Technical/tools/studio/**'
+      - 'Technical/tools/drum_maps/**'
+      - 'Technical/docs/tools.json'
+      - 'Technical/data/**'
+      - 'Technical/plugins/**'
+      - 'Technical/native/**'
+      - 'Outputs/Openata*'
+      - 'Outputs/Openata*/**'
+      - 'Outputs/max_for_live/**'
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Rebuild and test Max devices
+        run: |
+          python3 Technical/m4l/openata.py --test
+          python3 Technical/m4l/extras/effect_pads/build.py --test
+          python3 Technical/m4l/extras/song_key/build.py
+          node --test --test-isolation=none Technical/m4l/extras/song_key/song_key.test.mjs
+      - name: Verify maps, MIDI editing, preset and rhythm data
+        run: |
+          python3 Technical/tools/drum_maps/build.py --check
+          python3 -m unittest discover -s Technical/tools/drum_maps
+          python3 Technical/tools/studio/build.py
+          node --test --test-isolation=none Technical/tools/studio/*.test.cjs
+          python3 Technical/docs/evidence/rebuild/scripts/check2.py --test
+      - name: Compare generated files with the checkout
+        run: |
+          git diff --stat -- Outputs
+          test -z "$(git status --porcelain -- Outputs)"

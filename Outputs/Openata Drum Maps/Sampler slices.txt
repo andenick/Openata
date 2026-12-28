@@ -1,0 +1,17 @@
+# MIDI note/CC name map
+51 Slice 16
+50 Slice 15
+49 Slice 14
+48 Slice 13
+47 Slice 12
+46 Slice 11
+45 Slice 10
+44 Slice 09
+43 Slice 08
+42 Slice 07
+41 Slice 06
+40 Slice 05
+39 Slice 04
+38 Slice 03
+37 Slice 02
+36 Slice 01
