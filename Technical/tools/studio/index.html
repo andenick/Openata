@@ -29,6 +29,20 @@
 <p id="limits" role="status"></p>
 <small>Offset moves a drum earlier (−) or later (+) by a percentage of one beat. Drift varies the shift by up to the chosen percentage, repeating at the same position each cycle. Swing sets the midpoint of each beat. At 50% it stays straight, at 60% it leans back and at 66.67% it falls on the last triplet. Choose a quarter-note beat for eighth-note swing, or an eighth for sixteenths. The origin is measured from zero and also shifts the velocity curve. All channels of a row move together.</small>
 </details>
+<details id="measure">
+<summary>Measure recorded groove</summary>
+<p>Check how early or late each drum lands. This reads the original attacks across all channels of each track and pitch. Changes here leave the preview and MIDI untouched.</p>
+<div class="fields">
+<label>Beat unit<select id="measureUnit"></select></label>
+<label>Cells per beat<select id="measureCells"></select></label>
+<label>Beat origin in quarters<input id="measureOrigin" type="number" min="-1000000" max="1000000" step="any" value="0"></label>
+<label>Player or source · optional<input id="measureSource" maxlength="120" placeholder="Credit in report" autocomplete="off"></label>
+</div>
+<div class="row"><small id="measureGrid" role="status"></small><div class="actions"><button id="copyBeat">Use beat and origin from Groove</button><button id="saveMeasure" disabled>Save groove report ↓</button></div></div>
+<div id="measured"></div>
+<small>Each hit goes to the nearest cell. Halfway hits go to the later cell. The dot marks the median and the line covers the middle half of the hits. Percentages use a whole beat. Velocity contrast is the gap between the 90th and 10th percentiles. A dash means there is too little data.</small>
+<p><small>Open a row to check individual cells. Slot 1 starts each beat. A few hits, repeated copies or hits close to halfway can be misleading. Try another subdivision before interpreting the timing. Use Groove by drum to name rows. The report includes entered labels and summaries only. Check credits and permission before sharing.</small></p>
+</details>
 <details id="compare">
 <summary>Compare two meters</summary>
 <p>Read all preview attacks against two grids. Phase moves the downbeat later by that many cells from the cycle origin. Changing a reading leaves the notes alone.</p>

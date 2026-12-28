@@ -82,3 +82,34 @@ details p{margin:.9em 0}
   header small{font-size:11px}
   #library .row>*{min-width:0;flex:1 0 42%}
 }
+#measured{margin:16px 0;max-height:460px;overflow:auto;font-size:14px;font-variant-numeric:tabular-nums}
+#measured:empty{display:none}
+#measured details{margin:0;padding:0}
+.measureHeader,#measured summary{display:grid;grid-template-columns:1.1fr 1.5fr 1fr .8fr;gap:26px;align-items:center;padding:12px}
+.measureHeader{position:sticky;top:0;background:var(--panel);z-index:1;color:var(--muted);font-size:13px}
+.measureHeader>span:nth-child(2){display:flex;justify-content:space-between}
+#measured summary{font-weight:500;overflow-wrap:anywhere}
+#measured summary b:before{content:'▸ ';color:var(--accent)}
+#measured details[open] summary b:before{content:'▾ '}
+#measured summary small{display:block;margin-top:3px}
+#measured summary:hover,#measured details[open]{background:var(--panel)}
+#measured .review{color:#ffbb8d}
+.offsetScale{position:relative;display:block;height:24px;background:linear-gradient(90deg,#283749 50%,#34402c 50%);border-radius:4px}
+.offsetScale:before{content:'';position:absolute;top:0;bottom:0;left:50%;border-left:1px solid white}
+.offsetScale span,.offsetScale i{position:absolute;background:var(--accent);border-radius:4px;top:10px;height:4px}
+.offsetScale i{top:7px;width:10px;height:10px;transform:translateX(-50%);border-radius:50%;box-shadow:0 0 0 2px var(--bg)}
+#measured details>div{padding:0 12px 14px;overflow-x:auto}
+#measured p{margin:0 0 8px}
+#measured table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}
+#measured th,#measured td{padding:6px 10px;border-top:1px solid var(--line)}
+#measured th{font-weight:500;color:var(--muted)}
+#measured .slotNote{display:block;margin-top:8px}
+@media(max-width:760px){
+  #measured summary{grid-template-columns:1fr 1fr;gap:10px}
+  .measureHeader{display:block;padding:10px}
+  .measureHeader>span:not(:nth-child(2)){display:none}
+  #measured .offsetScale{grid-column:1/-1;grid-row:1}
+  #measured summary>span:first-child{grid-column:1/-1}
+  #measure .fields input{padding:9px}
+  #measured th,#measured td{padding:5px}
+}

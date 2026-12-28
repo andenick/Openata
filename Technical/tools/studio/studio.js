@@ -58,6 +58,10 @@ function previewNotes() {
 }
 function openClip(clip) {
   file=clip
+  $('#measureSource').value=''
+  $('#measureOrigin').value=0
+  $('#measureUnit').value=4
+  $('#measureCells').value=4
   showExpression()
   drums.clear()
   lanes.clear()
@@ -189,11 +193,14 @@ $('#exportRecipe').onclick=()=>{
     saveJSON(basename()+' - Dynamics',recipe)
   }catch(e){warn(e.message)}
 }
-for(const el of document.querySelectorAll('.fields input,.fields select:not(#drum)')) el.oninput=update
+for(const el of document.querySelectorAll('.fields input,.fields select:not(#drum)')) {
+  if (!el.closest('#measure')) el.oninput=update
+}
 $('#groups').addEventListener('input',()=>{$('#pattern').textContent=emptyPattern})
 window.addEventListener('resize',draw)
 
 function drawDrums(){
+  showMeasure()
   const list=$('#drumRows'), choose=$('#drum')
   list.replaceChildren()
   choose.length=0
@@ -206,6 +213,7 @@ function drawDrums(){
     const name=add(add(row,'label',laneName(d)),'input','')
     Object.assign(name,{value:d.name,maxLength:40,placeholder:'Role name'})
     name.oninput=()=>{d.name=name.value; compare()}
+    name.onchange=showMeasure
     const check=add(add(row,'label','Pin '),'input','')
     Object.assign(check,{type:'checkbox',checked:d.pin})
     check.onchange=()=>{d.pin=check.checked;drawDrums();update()}
@@ -301,6 +309,99 @@ function compare(){
 }
 $('#compare').ontoggle=compare
 document.addEventListener('updated',compare)
+
+
+// Read the imported performance only. The two grids can differ without changing a recipe.
+choices($('#measureUnit'),4)
+for (let count=1;count<=16;count++) $('#measureCells').add(new Option(count,count))
+$('#measureCells').value=4
+const decimal=n=>Number(n.toFixed(3)).toString()
+const positionText=n=>n===0?'On grid':(Math.abs(n)<.001?'<0.001':decimal(Math.abs(n)))+'% '+(n<0?'early':'late')
+const metric=(n,suffix='')=>n===null?'—':decimal(n)+suffix
+
+function measureDetail(parent,row) {
+  const tempo=row.tempoQuarterBpm
+  const tempoText=tempo ? decimal(tempo.min)+(tempo.min===tempo.max?'':'–'+decimal(tempo.max))+
+    ' quarter notes/min · known at '+row.tempoCount+' of '+row.count+' hits' : 'No known tempo at these hits'
+  add(parent,'p','Median '+decimal(row.medianTicks)+' ticks · '+tempoText)
+  if(row.caveats.length)add(parent,'p',row.caveats.join(' · ')).className='review'
+  const table=add(parent,'table','')
+  const heading=add(add(table,'thead',''),'tr','')
+  for (const label of ['Slot','Hits','Median','Spread','Velocity','Contrast'])
+    add(heading,'th',label).scope='col'
+  const body=add(table,'tbody','')
+  for (const s of row.slots) {
+    const tr=add(body,'tr','')
+    add(tr,'th',s.slot).scope='row'
+    for (const v of [s.count,positionText(s.medianBeatPercent),metric(s.spreadBeatPercent,'%'),
+      decimal(s.medianVelocity),metric(s.velocityContrast)]) add(tr,'td',v)
+  }
+  add(parent,'small','Only played slots are shown. Velocity is the median attack velocity.').className='slotNote'
+}
+
+function measureRow(parent,row,cells) {
+  const card=add(parent,'details',''), summary=add(card,'summary','')
+  const title=add(summary,'span','')
+  add(title,'b',row.role||'Track '+row.track+' · Pitch '+row.pitch)
+  add(title,'small',(row.role?'Track '+row.track+' · Pitch '+row.pitch+' · ':'')+
+    row.count+(row.count===1?' hit':' hits'))
+  const scale=add(summary,'span','')
+  scale.className='offsetScale'
+  scale.setAttribute('aria-hidden','true')
+  // The scale spans half of one subdivision on either side of the grid line.
+  const x=n=>(50+cells*n)+'%'
+  if (row.spreadBeatPercent!==null) {
+    const range=add(scale,'span','')
+    range.style.left=x(row.lowerBeatPercent)
+    range.style.width=cells*row.spreadBeatPercent+'%'
+  }
+  add(scale,'i','').style.left=x(row.medianBeatPercent)
+  const position=add(summary,'span',positionText(row.medianBeatPercent))
+  add(position,'small','Spread '+metric(row.spreadBeatPercent,'%'))
+  const extra=add(summary,'span','Contrast '+metric(row.velocityContrast))
+  const review=add(extra,'small',row.confidence==='review'?'Review timing':'By slot')
+  if(row.confidence==='review') review.className='review'
+  card.ontoggle=()=>{
+    if (card.open && !card.querySelector('table')) measureDetail(add(card,'div',''),row)
+  }
+}
+
+function showMeasure() {
+  const panel=$('#measure'), out=$('#measured'), status=$('#measureGrid'), save=$('#saveMeasure')
+  out.replaceChildren()
+  save.disabled=true
+  save.onclick=null
+  if (!panel.open) return
+  if (file.sample || !file.bytes) {
+    status.textContent='Open a MIDI file to measure recorded timing.'
+    return
+  }
+  try {
+    const unit=numeric('measureUnit'), subdivisions=numeric('measureCells'), origin=numeric('measureOrigin')
+    const report=Study.measure(file,{unit,subdivisions,origin},drums)
+    const {rows,grid}=report
+    status.textContent=rows.length+(rows.length===1?' row':' rows')+' · '+decimal(grid.cellTicks)+' ticks per cell · '+file.ppq+' PPQ'
+    const header=add(out,'div','')
+    header.className='measureHeader'
+    add(header,'span','Track / pitch')
+    const axis=add(header,'span','')
+    const extent=decimal(50/subdivisions)+'%'
+    for(const label of ['−'+extent,'Grid','+'+extent])add(axis,'span',label)
+    add(header,'span','Median timing')
+    add(header,'span','Velocity')
+    for(const r of rows.slice(0,128)) measureRow(out,r,subdivisions)
+    if(rows.length>128)add(out,'small','Showing the first 128 rows. The report includes every row.')
+    save.disabled=false
+    save.onclick=()=>saveJSON('Groove report',{...report,source:$('#measureSource').value.trim()||null})
+  } catch(e) {status.textContent=e.message}
+}
+$('#measure').ontoggle=showMeasure
+for (const id of ['measureUnit','measureCells','measureOrigin']) $('#'+id).oninput=showMeasure
+$('#copyBeat').onclick=()=>{
+  $('#measureUnit').value=$('#unit').value
+  $('#measureOrigin').value=$('#origin').value
+  showMeasure()
+}
 
 function showExpression(){
   const out=$('#gestures'), button=$('#saveGestures')

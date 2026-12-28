@@ -26,7 +26,7 @@ const Midi = (() => {
     if (format > 1 || !tracks || (format === 0 && tracks !== 1) || ppq === 0 || ppq > 32767)
       throw Error('Use a beat-based MIDI file of type 0 or 1.')
     i = 8 + header
-    const notes = [], chunks = [], controls = new Map(), uncertain = new Set()
+    const notes = [], chunks = [], controls = new Map(), uncertain = new Set(), tempos = []
     let count = 0
     for (let track = 1; track <= tracks; track++) {
       if (tag() !== 'MTrk') throw Error('Expected a MIDI track.')
@@ -47,11 +47,19 @@ const Midi = (() => {
         events.push(event)
         if (status >= 240) {
           running = 0
+          let meta
           if (status === 255) {
-            if (get() === 47) chunk.stop = time
+            meta = get()
+            if (meta === 47) chunk.stop = time
           } else if (status !== 240 && status !== 247) throw Error('Unsupported system status.')
           const n = variable()
           need(n); i += n
+          // Retain explicit set-tempo events for analysis. A malformed event interrupts
+          // the known tempo until a valid event arrives. Do not assume 120 BPM.
+          if (meta === 81) {
+            const us=n===3 ? bytes[i-3]*65536+bytes[i-2]*256+bytes[i-1] : 0
+            tempos.push({tick:time,quarterBpm:us ? 60000000/us : null})
+          }
           if (chunk.stop !== undefined && (n || i !== end)) throw Error('Invalid end-of-track event.')
         } else {
           running = status
@@ -88,7 +96,8 @@ const Midi = (() => {
       if (last.get(n.key)?.off?.tick > n.tick) uncertain.add(n.key)
       last.set(n.key,n)
     }
-    return {notes, bytes, ppq, tracks, chunks, controls, uncertain}
+    tempos.sort((a,b)=>a.tick-b.tick)
+    return {notes, bytes, ppq, tracks, chunks, controls, uncertain, tempos}
   }
 
   // Measure the original performance per track and channel. A channel-wide message
