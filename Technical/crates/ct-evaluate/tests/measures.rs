@@ -302,6 +302,9 @@ fn only_lines_that_stay_count_as_false() {
     assert!(lasting_false_tones(&[&voice, &later], SR, &[&clean(1000.0)], 192_000.0).0 < -100.0);
     assert!(lasting_false_tones(&[&voice], SR, &[&clean(1000.0), &clean(3960.0)], 192_000.0).0 < -100.0);
     assert!(lasting_false_tones(&[&voice], SR, &[&clean(1000.0)], 192_000.0).0 > -42.0, "one start alone cannot know");
+    // A partial that is there at 192 kHz too, only 7 dB softer, is a true one.
+    let soft: Vec<f32> = clean(3891.0).iter().zip(clean(1000.0)).map(|(a, b)| 0.45 * a + 0.55 * b).collect();
+    assert!(lasting_false_tones(&[&fold], SR, &[&soft], 192_000.0).0 < -100.0);
 }
 
 #[test]

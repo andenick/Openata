@@ -1,5 +1,5 @@
-Thud  (thud, instrument)   measured 2026-12-28 05:37 UTC, code of 2026-12-28 05:24 UTC
-Quality C   Consistency D   Usefulness C   Simulation A   Modulation B
+Thud  (thud, instrument)   measured 2026-12-28 06:50 UTC, code of 2026-12-28 06:18 UTC
+Quality C   Consistency D   Usefulness B   Simulation A   Modulation B
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
 Quality
@@ -36,10 +36,10 @@ Quality
              Largest at 1 samples (nothing); sample by sample -180 dBFS
   pass  Q10l Mean load of one core                                                    0.44 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           0.67 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           0.61 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1621 s of sound
+             In 1641 s of sound
   info  Q4a  Rise time of the default sound                                             0 ms  
              From 20 to 3 dB under the loudest moment; readings under 10 ms are only an upper limit
   skip  Q1   False tones from digital fold-back, default sound, worst note                 -  want at most -60 dB
@@ -71,10 +71,8 @@ Consistency
              No choice that changes the sound
 
 Usefulness
-  FAIL  U1   Presets that sound like another one of this plugin                       10.5 %  want at most 0 %
-             808 bass = Press up a fifth (2.0), Wobble on eighths = Engine in the floor (2.4)
-  FAIL  U4s  What sliding changes                                                 3.73 steps  want at least 4 steps
-             Mostly timbre: +0.1 LU, -0.08 octaves of brightness (Decay)
+  FAIL  U1   Presets that sound like another one of this plugin                       5.26 %  want at most 0 %
+             808 bass = Press up a fifth (2.0). 1 pairs undecided: they move as much by themselves as they differ
   pass  U2s  Random settings that are silent                                             0 %  want at most 2 %
              64 settings; level and output knobs left alone
   pass  U2l  Random settings above +6 dBFS                                               0 %  want at most 0 %
@@ -85,6 +83,8 @@ Usefulness
              Velocity 0.1 to 1.0: +3.5 LU, +0.19 octaves of brightness
   pass  U4p  What pressing changes                                                22.1 steps  want at least 4 steps
              Mostly decay: +8.6 LU, +0.77 octaves of brightness (Roll)
+  pass  U4s  What sliding changes                                                  8.3 steps  want at least 4 steps
+             Mostly wobble: +0.2 LU, -0.07 octaves of brightness, as the note is struck (Decay)
   pass  U4b  Pressing turns back on its way                                          0 steps  want at most 3 steps
              Six pressures: level 0 and brightness 0 steps back
   pass  U5m  Presets that lose over 3 dB in mono                                         0 %  want at most 0 %
@@ -112,16 +112,16 @@ Knobs, moved from end to end in 20 moves. reach: audible steps between the two p
 leap: largest share of the change in one twentieth of the way. back: steps by which level or brightness turn round. Own variation of the sound is taken off.
 
   knob               reach   dead   leap  back  mostly     measured on 
-  Tune                20.0   10 %    8 %   5.4  pitch      default     
-  Punch               11.0   10 %   10 %   0.8  timbre     default     
-  Sweep               22.4   25 %   10 %   0.6  brightness default     
-  Decay               23.1   15 %   14 %   0.2  timbre     default     
+  Tune                20.0    5 %    8 %   5.4  pitch      default     
+  Punch               11.0    5 %   10 %   0.8  timbre     default     
+  Sweep               22.4   20 %   10 %   0.6  brightness default     
+  Decay               23.1   10 %   11 %   0.2  timbre     default     
   Click                7.0   15 %   12 %   0.1  brightness default     
   Drive               23.0    5 %    6 %   0.0  brightness default     
   Tone                 8.4   20 %    9 %   0.0  brightness default     
   Level               41.9    0 %    5 %   0.0  level      default     
-  Curve                7.1   10 %   10 %   0.5  brightness default     
-  Hold                12.2   25 %   20 %   0.0  decay      default     
+  Curve                7.1   10 %    9 %   0.5  brightness default     
+  Hold                12.2   25 %   14 %   0.0  decay      default     
   Key follow           6.2    5 %    8 %   0.0  brightness default     
   Glide                0.0  100 %    0 %   0.0             default     
   Stop on release      4.8                 0.0  release    default     
@@ -132,7 +132,7 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Press to            22.1                 0.4  decay      default     
   Press depth         21.3   10 %   33 %   2.1  decay      default     
   Slide to             3.1                 0.2  one band   default     
-  Slide depth         19.8   20 %   20 %   0.0  decay      default     
-  Roll speed           9.6                 0.0  timbre     default
+  Slide depth         19.8   20 %   19 %   0.0  decay      default     
+  Roll speed          11.7                 0.0  wobble     default
 
-1621 s of sound, 16 s of processor time, 30 s on the clock with 4 threads
+1641 s of sound, 16 s of processor time, 50 s on the clock with 4 threads

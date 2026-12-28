@@ -1,5 +1,5 @@
-Anvil  (anvil, instrument)   measured 2026-12-28 05:48 UTC, code of 2026-12-28 05:24 UTC
-Quality C   Consistency C   Usefulness D   Simulation B   Modulation C
+Anvil  (anvil, instrument)   measured 2026-12-28 06:56 UTC, code of 2026-12-28 06:18 UTC
+Quality C   Consistency C   Usefulness C   Simulation B   Modulation C
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
 Quality
@@ -33,17 +33,17 @@ Quality
   pass  Q8p  Pitch at the other sample rates                                      0.03 cents  want at most 1 cents
              default at 44.1 kHz
   pass  Q8d  Decay at the other sample rates                                          0.75 %  want at most 5 %
-             default at 44.1 kHz
+             default at 44.1 kHz; 3 of 9 comparisons left out: the sound differs as much from itself
   pass  Q9   Blocks of 32, 64, 512 against 256: difference                         -180 dBFS  want at most -120 dBFS
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                           0.72 steps  want at most 1 steps
              Largest at 1 samples (one band); sample by sample -29.3 dBFS
-  pass  Q10l Mean load of one core                                                    1.38 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    1.31 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           2.07 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           2.38 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1897 s of sound
+             In 1932 s of sound
   info  Q4a  Rise time of the default sound                                             0 ms  
              From 20 to 3 dB under the loudest moment; readings under 10 ms are only an upper limit
 
@@ -74,14 +74,12 @@ Consistency
 Usefulness
   FAIL  U2s  Random settings that are silent                                          4.69 %  want at most 2 %
              64 settings; level and output knobs left alone
-  FAIL  U4s  What sliding changes                                                 1.15 steps  want at least 4 steps
-             Mostly brightness: +0.9 LU, -0.07 octaves of brightness (Position)
   FAIL  U5   Presets that a plain backing hides                                       10.5 %  want at most 10 %
              6 LU under drums, bass and chords; median heard in 47 % of its cells. Gong below the stairs (16 %), Wind over bottles (22 %), Never the same spot (24 %) and 1 more
   FAIL  U5c  Presets whose bass is unlike left and right                              10.5 %  want at most 0 %
              Temple bell (-0.14), Gong below the stairs (-0.12), Pinch to stop the bell (0.67), Shipyard at night (-0.01)
   pass  U1   Presets that sound like another one of this plugin                          0 %  want at most 0 %
-             Closest: Never the same spot and Squeezed hand drum, 4.1 steps
+             Closest: Vibraphone with a motor and Vibes that sing on, 3.0 steps
   pass  U2l  Random settings above +6 dBFS                                               0 %  want at most 0 %
              64 settings; level and output knobs left alone; the loudest peaks at -0.0 dBFS
   pass  U2c  Random settings that sound like another                                     0 %  want at most 10 %
@@ -92,6 +90,8 @@ Usefulness
              Velocity 0.1 to 1.0: +15.6 LU, +1.22 octaves of brightness
   pass  U4p  What pressing changes                                                27.2 steps  want at least 4 steps
              Mostly level: +27.2 LU, -0.49 octaves of brightness (Bow)
+  pass  U4s  What sliding changes                                                 6.39 steps  want at least 4 steps
+             Mostly brightness: +3.6 LU, -0.41 octaves of brightness, as the note is struck (Position)
   pass  U4b  Pressing turns back on its way                                        1.5 steps  want at most 3 steps
              Six pressures: level 0 and brightness 1.5 steps back
   pass  U6   Held pads that stand still for eight bars                              0 sounds  want at most 0 sounds
@@ -129,10 +129,10 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Shape               11.9   10 %   21 %   4.0  wobble     default     
   Hardness            34.6    0 %    9 %   1.6  brightness default     
   Brightness          27.2    0 %    7 %   0.3  brightness default     
-  Decay               25.8    0 %    7 %   0.3  brightness default     
+  Decay               25.8    0 %   10 %   0.3  brightness default     
   Position            27.5    0 %   12 %   0.0  brightness default     
   Scrape              15.7   20 %   26 %   0.5  brightness default     
-  Bow                 19.7   10 %   20 %   5.5  brightness default     
+  Bow                 19.7   10 %   19 %   5.5  brightness default     
   String              28.8   10 %   17 %   0.2  brightness default     
   Strike              50.7    0 %   15 %   0.0  level      default     
   Grit                17.7   10 %    8 %   0.0  brightness default     
@@ -152,4 +152,4 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Slide to            10.1                 1.5  attack     default     
   Slide depth          5.5   20 %   13 %   0.0  brightness default
 
-1897 s of sound, 42 s of processor time, 34 s on the clock with 4 threads
+1932 s of sound, 42 s of processor time, 121 s on the clock with 4 threads

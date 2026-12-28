@@ -1,4 +1,4 @@
-Backline  (backline, effect)   measured 2026-12-28 05:48 UTC, code of 2026-12-28 05:24 UTC
+Backline  (backline, effect)   measured 2026-12-28 07:10 UTC, code of 2026-12-28 07:10 UTC
 Quality C   Consistency D   Usefulness B   Simulation -   Modulation B
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -30,12 +30,12 @@ Quality
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
              Largest at 1 samples (nothing); sample by sample -180 dBFS
-  pass  Q10l Mean load of one core                                                    9.62 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    9.69 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           9.24 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           9.46 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1138 s of sound
+             In 1154 s of sound
   skip  Q7m  Dry and wet apart at Mix 50 %                                                 -  want at most 0.5 samples
              The wet sound is meant to be different (likeness 0.37), so a comb cannot be told from the effect
 
@@ -45,7 +45,7 @@ Consistency
   FAIL  C4d  Knobs that do nothing audible (under 3 steps)                           1 knobs  want at most 0 knobs
              Gate (0.3)
   FAIL  C4l  Knobs that do over 35 % of their work in one twentieth of the way        1 knobs  want at most 0 knobs
-             Room (79 % at 5 %)
+             Room (78 % at 5 %)
   FAIL  C3   Loudness between the entries of one choice                              3.26 LU  want at most 2 LU
              Amp: Clean is loudest, Crunch quietest
   pass  C1   Knob names used with another unit than in the dictionary                0 names  want at most 0 names
@@ -102,6 +102,6 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Presence             8.3   10 %    6 %   0.0  brightness default     
   Sag                  4.5   30 %   10 %   0.0  level      default     
   Mic position        11.9    5 %    6 %   0.0  brightness default     
-  Room                13.3   40 %   79 %   0.5  release    default
+  Room                13.3   30 %   78 %   0.5  release    default
 
-1138 s of sound, 100 s of processor time, 139 s on the clock with 4 threads
+1154 s of sound, 101 s of processor time, 190 s on the clock with 4 threads

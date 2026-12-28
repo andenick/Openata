@@ -1,4 +1,4 @@
-Ride  (ride, effect)   measured 2026-12-28 05:03 UTC, code of 2026-12-28 04:20 UTC
+Ride  (ride, effect)   measured 2026-12-28 08:01 UTC, code of 2026-12-28 07:10 UTC
 Quality A   Consistency D   Usefulness A   Simulation -   Modulation A
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -33,7 +33,7 @@ Quality
   pass  Q10w Slowest block of 64 samples, share of its time                           0.62 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1350 s of sound
+             In 1357 s of sound
   skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
              No tail or decay under 6 s to compare
 
@@ -54,12 +54,12 @@ Consistency
              In steps of 10 % of the way, 5 % where most happens
   pass  C4b  Knobs whose level or brightness turns back                              0 knobs  want at most 0 knobs
              Knobs with a neutral middle are left out
-  pass  C3   Loudness between the entries of one choice                              0.91 LU  want at most 2 LU
-             Moves: Only up is loudest, Only down quietest
   pass  C6   Knobs that move the sound the other way than their name says            0 knobs  want at most 0 knobs
              1 names judged
+  info  C3   Loudness between the entries of one choice                              0.91 LU  want at most 2 LU
+             Moves: Only up is loudest, Only down quietest
   skip  C5s  Effect: audible as it opens                                                   -  want at least 3 steps
-             1.22 steps (brightness). A correction tool may start neutral
+             1.26 steps (wobble). A correction tool may start neutral
 
 Usefulness
   pass  U2s  Random settings that are silent                                             0 %  want at most 2 %
@@ -68,9 +68,9 @@ Usefulness
              64 settings; level and output knobs left alone; the loudest peaks at +1.3 dBFS
   pass  U5m  Presets that lose over 3 dB in mono                                         0 %  want at most 0 %
   pass  U5c  Presets whose bass is unlike left and right                                 0 %  want at most 0 %
-  info  U1   Presets that sound like another one of this plugin                       76.9 %  want at most 0 %
-             Lift the quiet words = Solo stays on top (0.1), Slow hand = Choir swells kept (0.2), Lift the quiet words = Choir swells kept (0.2) and 83 more. 45 pairs left out, because only a hand or a camera tells them apart. For information: presets of a tool are meant for different material
-  info  U2c  Random settings that sound like another                                  90.6 %  want at most 10 %
+  info  U1   Presets that sound like another one of this plugin                       69.2 %  want at most 0 %
+             Slow hand = Choir swells kept (0.2), Lift the quiet words = Solo stays on top (0.2), Lead vocal = Eight-bar rise (0.3) and 68 more. 40 pairs left out, because only a hand or a camera tells them apart. For information: presets of a tool are meant for different material
+  info  U2c  Random settings that sound like another                                  67.2 %  want at most 10 %
              64 settings; level and output knobs left alone
 
 Simulation
@@ -88,7 +88,7 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
 
   knob               reach   dead   leap  back  mostly     measured on 
   Target              12.3   40 %   10 %   0.5  level      default     
-  Range                8.0   30 %   14 %   0.3  level      Nothing is quiet
+  Range                8.0   30 %   13 %   0.3  level      Nothing is quiet
   Speed               17.9   10 %   11 %   1.9  level      Breath catcher
   Amount               4.1   20 %    5 %   0.0  level      held tone   
   Gate                 8.9   75 %   34 %   0.5  level      Nothing is quiet
@@ -96,7 +96,7 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Follow mix           1.2   80 %    6 %   0.0  level      Soft singer, loud band
   Output              47.9    0 %    5 %   0.0  level      default     
   Listens over         4.4   40 %   11 %   0.0  level      default     
-  Look ahead          15.3    0 %   25 %   0.5  release    default     
+  Look ahead          15.3    0 %   20 %   0.5  release    default     
   Moves                3.3                 3.3  level      held tone
 
-1350 s of sound, 18 s of processor time, 43 s on the clock with 4 threads
+1357 s of sound, 18 s of processor time, 43 s on the clock with 4 threads

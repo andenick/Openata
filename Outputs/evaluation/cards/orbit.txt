@@ -1,4 +1,4 @@
-Orbit  (orbit, instrument)   measured 2026-12-28 04:50 UTC, code of 2026-12-28 04:20 UTC
+Orbit  (orbit, instrument)   measured 2026-12-28 07:49 UTC, code of 2026-12-28 07:10 UTC
 Quality B   Consistency D   Usefulness C   Simulation -   Modulation C
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -18,37 +18,37 @@ Quality
              Worst with Release at its shortest
   pass  Q5   One note of the default sound, peak                                  -11.6 dBFS  want -18 to -9 dBFS
              Middle C, or the kick, at velocity 0.8
-  pass  Q5p  Loudest preset, true peak                                             2.16 dBTP  want at most 4 dBTP
-             Walk round the lake; read four times per sample
-  pass  Q5h  Four pads struck, pressed and slid to the end, loudest preset         3.21 dBFS  want at most 6 dBFS
-             Walk round the lake
+  pass  Q5p  Loudest preset, true peak                                             0.58 dBTP  want at most 4 dBTP
+             Loose satellite; read four times per sample
+  pass  Q5h  Four pads struck, pressed and slid to the end, loudest preset         2.95 dBFS  want at most 6 dBFS
+             Bow the ridge
   pass  Q6   Constant offset of the worst preset                                  -63.7 dBFS  want at most -60 dBFS
              Slow glass
   pass  Q8l  Loudness at 44.1, 96 and 192 kHz against 48                             0.05 LU  want at most 0.3 LU
              default at 44.1 kHz
   pass  Q8b  Brightness at the other sample rates                               0.04 octaves  want at most 0.06 octaves
              Valley choir at 96 kHz
-  pass  Q8p  Pitch at the other sample rates                                      0.07 cents  want at most 1 cents
-             Valley choir at 44.1 kHz
+  pass  Q8p  Pitch at the other sample rates                                      0.02 cents  want at most 1 cents
+             default at 44.1 kHz
   pass  Q9   Blocks of 32, 64, 512 against 256: difference                         -180 dBFS  want at most -120 dBFS
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
              Largest at 1 samples (nothing); sample by sample -45.8 dBFS
   pass  Q10l Mean load of one core                                                    1.81 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           3.47 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                            3.5 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1703 s of sound
+             In 1750 s of sound
   info  Q4a  Rise time of the default sound                                             0 ms  
              From 20 to 3 dB under the loudest moment; readings under 10 ms are only an upper limit
   skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
              No tail or decay under 6 s to compare
 
 Consistency
-  FAIL  C2   Presets within 3 LU of the plugin's median                               36.8 %  want at least 90 %
-             38 presets, median -13.8 LUFS; furthest: Breath over dunes -12, Bow the ridge -9, Rubber ball -8, Cut into sixteenths -6 and 20 more
-  FAIL  C2m  Instrument: median loudness of its presets                           -13.8 LUFS  want -21 to -17 LUFS
+  FAIL  C2   Presets within 3 LU of the plugin's median                               42.1 %  want at least 90 %
+             38 presets, median -14 LUFS; furthest: Breath over dunes -11, Bow the ridge -9, Rubber ball -7, Cut into sixteenths -6 and 18 more
+  FAIL  C2m  Instrument: median loudness of its presets                             -14 LUFS  want -21 to -17 LUFS
              Each preset with the phrase of its use: chords, a held chord, a bass line or a beat
   FAIL  C5   Instrument: loudness of the default sound                            -13.5 LUFS  want -22 to -16 LUFS
              Chords
@@ -56,8 +56,6 @@ Consistency
              Travel time (38 % at 235 ms)
   FAIL  C4b  Knobs whose level or brightness turns back                              2 knobs  want at most 0 knobs
              West to east (8 steps of brightness), South to north (4 steps of brightness)
-  FAIL  C6   Knobs that move the sound the other way than their name says            1 knobs  want at most 0 knobs
-             Decay should make it longer (-1.76 steps)
   pass  C1   Knob names used with another unit than in the dictionary                0 names  want at most 0 names
   pass  C5t  Time until the default sound is heard                                      0 ms  want at most 100 ms
              Until -50 dBFS is passed
@@ -68,6 +66,8 @@ Consistency
              In steps of 10 % of the way, 5 % where most happens
   pass  C3   Loudness between the entries of one choice                              1.43 LU  want at most 2 LU
              Terrain: Ripples is loudest, Canyon quietest
+  pass  C6   Knobs that move the sound the other way than their name says            0 knobs  want at most 0 knobs
+             5 names judged
 
 Usefulness
   FAIL  U5   Presets that a plain backing hides                                       13.2 %  want at most 10 %
@@ -106,8 +106,8 @@ Simulation
 Modulation
   FAIL  M3   Loudest click when built-in steps jump a knob, glide 0                 -25.8 dB  want at most -45 dB
              2 over the limit: Sustain (-26), Erosion (-43)
-  FAIL  M6   Pitch bend, 12 and 24 half tones each way                            3.81 cents  want at most 2 cents
-             Worst at +12 half tones; 4 of 4 bends had a clear pitch. Vibrato and drift turned off where there is a knob for them
+  FAIL  M6   Pitch bend, 7 and 19 half tones each way                             4.13 cents  want at most 2 cents
+             Worst at +19 half tones; 4 of 4 bends had a clear pitch. Vibrato and drift turned off where there is a knob for them
   pass  M4   Note start against its place in the block                             0 samples  want at most 0 samples
              Six places in blocks of 64 to 1024. The wave starts elsewhere each time, so this holds only to 0 samples
   pass  M6n  Pressing one of two notes: change of the other                          -120 dB  want at most -80 dB
@@ -148,4 +148,4 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Body                 5.0   20 %    6 %   0.0  brightness default     
   Width                6.6    5 %    8 %   0.3  width      default
 
-1703 s of sound, 48 s of processor time, 54 s on the clock with 4 threads
+1750 s of sound, 50 s of processor time, 82 s on the clock with 4 threads

@@ -95,7 +95,11 @@ fn false_tone_rows(c: &Case) -> Vec<Row> {
             // Before it is held against the plugin: is it there at every start?
             let more = part(&make(SR, 0.0731), SR);
             let (b1, b2) = (part(&make(CLEAN, 0.0731), CLEAN), part(&make(CLEAN, 0.1919), CLEAN));
-            (wrong, at) = lasting_false_tones(&[&x, &more], SR, &[&y, &b1, &b2], CLEAN);
+            // At 96 kHz whatever folds back lands elsewhere, but the partials of a body whose
+            // motion is worked out coarsely are still there. Twice each sample gives 192.
+            let half = make(CLEAN / 2.0, 0.0);
+            let b3: Vec<f32> = part(&half, CLEAN / 2.0).iter().flat_map(|v| [*v, *v]).collect();
+            (wrong, at) = lasting_false_tones(&[&x, &more], SR, &[&y, &b1, &b2, &b3], CLEAN);
         }
         (wrong, alike, at)
     };

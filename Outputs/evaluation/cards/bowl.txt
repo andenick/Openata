@@ -1,18 +1,18 @@
-Bowl  (bowl, instrument)   measured 2026-12-28 05:53 UTC, code of 2026-12-28 05:24 UTC
-Quality D   Consistency D   Usefulness B   Simulation B   Modulation C
+Bowl  (bowl, instrument)   measured 2026-12-28 07:13 UTC, code of 2026-12-28 07:10 UTC
+Quality D   Consistency D   Usefulness B   Simulation B   Modulation B
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
 Quality
-  FAIL  Q1   False tones from digital fold-back, default sound, worst note          -29.4 dB  want at most -60 dB
-             Worst at key 47 (123 Hz): a line at 636 Hz; 3 of 8 tones left out, because they are over 1 dB louder or softer at 192 kHz and so another sound
   FAIL  Q3   Loudest click when a knob jumps                                        -45.1 dB  want at most -60 dB
              2 over the limit: Swirl from 100 % to 25 % (-45), Width from 70 % to 0 % (-60); 2 could not be judged because the sound is bright itself
   FAIL  Q4   Click when a note is released                                          -58.8 dB  want at most -60 dB
              Worst with Release as in the sound
-  FAIL  Q8l  Loudness at 44.1, 96 and 192 kHz against 48                             1.14 LU  want at most 0.3 LU
-             Temple bowl at 44.1 kHz; 3 of 9 comparisons left out: the sound differs as much from itself
+  FAIL  Q8l  Loudness at 44.1, 96 and 192 kHz against 48                             0.52 LU  want at most 0.3 LU
+             Bells turned backwards at 44.1 kHz; 6 of 9 comparisons left out: the sound differs as much from itself
   FAIL  Q8d  Decay at the other sample rates                                          31.7 %  want at most 5 %
              default at 192 kHz
+  pass  Q1   False tones from digital fold-back, default sound, worst note           -120 dB  want at most -60 dB
+             Worst at key 79 (784 Hz); 3 of 8 tones left out, because they are over 1 dB louder or softer at 192 kHz and so another sound
   pass  Q2   Noise with nothing playing                                          -120 dBFS A  want at most -100 dBFS A
   pass  Q2r  What is left after the last note or the tail                        -120 dBFS A  want at most -90 dBFS A
              10 s after letting go
@@ -28,22 +28,22 @@ Quality
              Rubbed in eighths
   pass  Q8b  Brightness at the other sample rates                               0.02 octaves  want at most 0.06 octaves
              Bells turned backwards at 44.1 kHz
-  pass  Q8p  Pitch at the other sample rates                                      0.85 cents  want at most 1 cents
-             default at 44.1 kHz
   pass  Q9   Blocks of 32, 64, 512 against 256: difference                         -180 dBFS  want at most -120 dBFS
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
              Largest at 1 samples (nothing); sample by sample -53.5 dBFS
-  pass  Q10l Mean load of one core                                                    1.12 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    1.13 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           2.02 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           2.06 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1829 s of sound
+             In 1857 s of sound
   info  Q4a  Rise time of the default sound                                             0 ms  
              From 20 to 3 dB under the loudest moment; readings under 10 ms are only an upper limit
   skip  Q4s  Click when a note is struck again or its voice is taken over                  -  want at most -60 dB
              No click above the splash of the strike itself (-51 dB)
+  skip  Q8p  Pitch at the other sample rates                                               -  want at most 1 cents
+             3 of 3 comparisons left out: the sound differs as much from itself
 
 Consistency
   FAIL  C1   Knob names used with another unit than in the dictionary                2 names  want at most 0 names
@@ -74,7 +74,7 @@ Usefulness
   FAIL  U5   Presets that a plain backing hides                                       13.2 %  want at most 10 %
              6 LU under drums, bass and chords; median heard in 33 % of its cells. Bells turned backwards (19 %), Swell of bells (19 %), Rubbed in eighths (21 %) and 2 more
   pass  U1   Presets that sound like another one of this plugin                          0 %  want at most 0 %
-             Closest: Tilting on the bar and Hand above the water, 1.8 steps. 3 pairs left out, because only a hand or a camera tells them apart
+             Closest: Tilting on the bar and Hand above the water, 1.8 steps. 2 pairs left out, because only a hand or a camera tells them apart
   pass  U2s  Random settings that are silent                                             0 %  want at most 2 %
              64 settings; level and output knobs left alone
   pass  U2l  Random settings above +6 dBFS                                               0 %  want at most 0 %
@@ -87,8 +87,8 @@ Usefulness
              Velocity 0.1 to 1.0: +13.7 LU, +0.03 octaves of brightness
   pass  U4p  What pressing changes                                                10.1 steps  want at least 4 steps
              Mostly level: +10.1 LU, +0.60 octaves of brightness (Rub)
-  pass  U4s  What sliding changes                                                    5 steps  want at least 4 steps
-             Mostly one band: +0.0 LU, +0.24 octaves of brightness (Mallet)
+  pass  U4s  What sliding changes                                                 8.96 steps  want at least 4 steps
+             Mostly brightness: +1.2 LU, +0.57 octaves of brightness, as the note is struck (Mallet)
   pass  U4b  Pressing turns back on its way                                       2.91 steps  want at most 3 steps
              Six pressures: level 2.91 and brightness 0.36 steps back
   pass  U6   Held pads that stand still for eight bars                              0 sounds  want at most 0 sounds
@@ -105,8 +105,8 @@ Simulation
 Modulation
   FAIL  M3   Loudest click when built-in steps jump a knob, glide 0                 -22.6 dB  want at most -45 dB
              3 over the limit: Swirl (-23), Width (-39), Space decay (-44)
-  FAIL  M4   Note start against its place in the block                             2 samples  want at most 0 samples
-             Note at sample 1000, blocks of 1024; the sound's own spread of 0 samples is allowed for
+  pass  M4   Note start against its place in the block                             0 samples  want at most 0 samples
+             Six places in blocks of 64 to 1024. The wave starts elsewhere each time, so this holds only to 0 samples
   pass  M6   Pitch bend, 7 and 19 half tones each way                             1.67 cents  want at most 2 cents
              Worst at +19 half tones; 4 of 4 bends had a clear pitch. Vibrato and drift turned off where there is a knob for them
   skip  M6n  Pressing one of two notes: change of the other                                -  want at most -80 dB
@@ -123,7 +123,7 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Rub                  7.4    0 %   14 %   5.0  timbre     default     
   Mallet              16.3   20 %    9 %   0.0  brightness default     
   Ring                13.8   10 %   19 %   0.4  level      default     
-  Beat                20.0   10 %   27 %   1.1  pitch      default     
+  Beat                20.0   10 %   22 %   1.1  pitch      default     
   Overtones            7.9   20 %    9 %   0.0  timbre     default     
   Space                8.6   10 %   17 %   0.0  attack     default     
   Build               28.2   30 %   32 %   6.5  brightness Rubbed in eighths
@@ -142,4 +142,4 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Slide to             9.6                 2.2  pitch      default     
   Slide depth         13.6   20 %   12 %   0.0  brightness default
 
-1829 s of sound, 38 s of processor time, 53 s on the clock with 4 threads
+1857 s of sound, 40 s of processor time, 84 s on the clock with 4 threads

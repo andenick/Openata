@@ -1,4 +1,4 @@
-Snap  (snap, effect)   measured 2026-12-28 05:27 UTC, code of 2026-12-28 05:24 UTC
+Snap  (snap, effect)   measured 2026-12-28 06:38 UTC, code of 2026-12-28 06:18 UTC
 Quality B   Consistency D   Usefulness A   Simulation -   Modulation B
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -30,12 +30,12 @@ Quality
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
              Largest at 1 samples (nothing); sample by sample -180 dBFS
-  pass  Q10l Mean load of one core                                                    2.62 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    2.68 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                            2.5 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           2.49 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1683 s of sound
+             In 1694 s of sound
   skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
              No tail or decay under 6 s to compare
 
@@ -45,7 +45,7 @@ Consistency
   FAIL  C5e  Effect: louder than bypass as it opens                                  1.13 LU  want at most 1 LU
              With the test music at -6 dBFS peak
   FAIL  C4d  Knobs that do nothing audible (under 3 steps)                           4 knobs  want at most 0 knobs
-             Mix (1.5), Look ahead (1.2), Low below (0.6), High above (1.0)
+             Mix (2.0), Look ahead (1.2), Low below (0.6), High above (1.0)
   FAIL  C5m  First eight knobs that do nothing audible                               1 knobs  want at most 0 knobs
              Mix
   pass  C2   Presets within 3 LU of the plugin's median                               92.6 %  want at least 90 %
@@ -59,7 +59,7 @@ Consistency
   pass  C6   Knobs that move the sound the other way than their name says            0 knobs  want at most 0 knobs
              1 names judged
   skip  C5s  Effect: audible as it opens                                                   -  want at least 3 steps
-             1.41 steps (timbre). A correction tool may start neutral
+             1.68 steps (wobble). A correction tool may start neutral
   skip  C3   Loudness between the entries of one choice                                    -  want at most 2 LU
              No choice that changes the sound
 
@@ -70,9 +70,9 @@ Usefulness
              64 settings; level and output knobs left alone; the loudest peaks at -1.5 dBFS
   pass  U5m  Presets that lose over 3 dB in mono                                         0 %  want at most 0 %
   pass  U5c  Presets whose bass is unlike left and right                                 0 %  want at most 0 %
-  info  U1   Presets that sound like another one of this plugin                       70.4 %  want at most 0 %
-             Drum bus lift = Room when it is quiet (0.4), Palm on the strings = Bass notes that speak (0.5), Tom bloom = Dry to roomy, two bars (0.8) and 74 more. 41 pairs left out, because only a hand or a camera tells them apart. For information: presets of a tool are meant for different material
-  info  U2c  Random settings that sound like another                                  53.1 %  want at most 10 %
+  info  U1   Presets that sound like another one of this plugin                       59.3 %  want at most 0 %
+             Drum bus lift = Room when it is quiet (0.5), Tom bloom = Dry to roomy, two bars (0.8), Palm on the strings = Bass notes that speak (1.0) and 46 more. 37 pairs left out, because only a hand or a camera tells them apart. 9 pairs undecided: they move as much by themselves as they differ. For information: presets of a tool are meant for different material
+  info  U2c  Random settings that sound like another                                  51.6 %  want at most 10 %
              64 settings; level and output knobs left alone
 
 Simulation
@@ -89,19 +89,19 @@ Knobs, moved from end to end in 10 moves. reach: audible steps between the two p
 leap: largest share of the change in one twentieth of the way. back: steps by which level or brightness turn round. Own variation of the sound is taken off.
 
   knob               reach   dead   leap  back  mostly     measured on 
-  Attack               8.5   20 %   16 %   0.2  level      default     
-  Sustain             13.5   10 %    9 %   0.3  brightness default     
-  Hit length           4.0   30 %    9 %   0.3  level      default     
+  Attack               8.5   20 %   15 %   0.2  level      default     
+  Sustain             13.5   10 %    8 %   0.3  brightness default     
+  Hit length           4.0   30 %    8 %   0.3  level      default     
   Hit tone             4.2   15 %    8 %   1.8  one band   Sticks and splinters
-  Band split           4.5   20 %    7 %   0.2  one band   Chopped with a knife
+  Band split           4.5   20 %    6 %   0.2  one band   Chopped with a knife
   Clip                11.1   20 %   10 %   0.0  brightness default     
   Output              35.5    0 %    5 %   0.0  level      default     
-  Mix                  1.5   90 %   16 %   0.0  level      Snare up front
+  Mix                  2.0   50 %   11 %   0.0  wobble     Snare up front
   Listen              16.9                 6.8  timbre     default     
-  Threshold            6.7   10 %   14 %   1.5  level      Loop to clicks
+  Threshold           16.7    0 %   16 %   1.5  wobble     Loop to clicks
   Tail time           11.8   30 %   10 %   0.1  brightness Smashed room mic
   Look ahead           1.2                 0.0  one band   Snare up front
   Low below            0.6  100 %    8 %   0.2  one band   default     
   High above           1.0   90 %    6 %   0.2  one band   default
 
-1683 s of sound, 48 s of processor time, 87 s on the clock with 4 threads
+1694 s of sound, 48 s of processor time, 91 s on the clock with 4 threads

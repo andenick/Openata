@@ -1,4 +1,4 @@
-Plumb  (plumb, effect)   measured 2026-12-28 04:56 UTC, code of 2026-12-28 04:20 UTC
+Plumb  (plumb, effect)   measured 2026-12-28 07:57 UTC, code of 2026-12-28 07:10 UTC
 Quality A   Consistency C   Usefulness B   Simulation -   Modulation A
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -28,12 +28,12 @@ Quality
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
              Largest at 1 samples (nothing); sample by sample -180 dBFS
-  pass  Q10l Mean load of one core                                                    1.65 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    1.46 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           4.01 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                            4.3 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1292 s of sound
+             In 1303 s of sound
   skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
              No tail or decay under 6 s to compare
 
@@ -97,4 +97,4 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Fresh on play        0.0                 0.0             default     
   Tolerance LU         0.0  100 %    0 %   0.0             default
 
-1292 s of sound, 26 s of processor time, 41 s on the clock with 4 threads
+1303 s of sound, 27 s of processor time, 54 s on the clock with 4 threads

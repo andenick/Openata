@@ -1,4 +1,4 @@
-Pixel  (pixel, instrument)   measured 2026-12-28 04:54 UTC, code of 2026-12-28 04:20 UTC
+Pixel  (pixel, instrument)   measured 2026-12-28 07:54 UTC, code of 2026-12-28 07:10 UTC
 Quality C   Consistency D   Usefulness D   Simulation -   Modulation B
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -24,18 +24,18 @@ Quality
              Hero theme at 192 kHz
   pass  Q8b  Brightness at the other sample rates                               0.05 octaves  want at most 0.06 octaves
              Hero theme at 192 kHz
-  pass  Q8p  Pitch at the other sample rates                                      0.01 cents  want at most 1 cents
-             Resolution wobble at 44.1 kHz
+  pass  Q8p  Pitch at the other sample rates                                         0 cents  want at most 1 cents
+             default at 96 kHz
   pass  Q9   Blocks of 32, 64, 512 against 256: difference                         -180 dBFS  want at most -120 dBFS
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                           0.14 steps  want at most 1 steps
              Largest at 1 samples (one band); sample by sample -36.8 dBFS
-  pass  Q10l Mean load of one core                                                    0.24 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    0.23 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           0.56 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           0.58 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 2506 s of sound
+             In 2553 s of sound
   info  Q4a  Rise time of the default sound                                             0 ms  
              From 20 to 3 dB under the loudest moment; readings under 10 ms are only an upper limit
   skip  Q4   Click when a note is released                                                 -  want at most -60 dB
@@ -56,12 +56,10 @@ Consistency
              Stepped (0.5), Mode (2.7)
   FAIL  C4p  Knobs with more than 40 % of dead travel                                1 knobs  want at most 0 knobs
              Bits (60 % from 3.80)
-  FAIL  C4l  Knobs that do over 35 % of their work in one twentieth of the way        4 knobs  want at most 0 knobs
-             Decay (87 % at 145 ms), Attack (54 % at 2.00 s), Sustain (35 % at 20 %), Glide (66 % at 7.28 ms)
+  FAIL  C4l  Knobs that do over 35 % of their work in one twentieth of the way        3 knobs  want at most 0 knobs
+             Decay (85 % at 145 ms), Attack (54 % at 2.00 s), Glide (66 % at 7.28 ms)
   FAIL  C3   Loudness between the entries of one choice                              3.23 LU  want at most 2 LU
              Voice: Pulse is loudest, Stairs quietest
-  FAIL  C6   Knobs that move the sound the other way than their name says            1 knobs  want at most 0 knobs
-             Release should make it longer (-3.81 steps)
   pass  C2m  Instrument: median loudness of its presets                           -20.1 LUFS  want -21 to -17 LUFS
              Each preset with the phrase of its use: chords, a held chord, a bass line or a beat
   pass  C5t  Time until the default sound is heard                                      0 ms  want at most 100 ms
@@ -69,10 +67,12 @@ Consistency
   pass  C5m  First eight knobs that do nothing audible                               0 knobs  want at most 0 knobs
   pass  C4b  Knobs whose level or brightness turns back                              0 knobs  want at most 0 knobs
              Knobs with a neutral middle are left out
+  pass  C6   Knobs that move the sound the other way than their name says            0 knobs  want at most 0 knobs
+             5 names judged
 
 Usefulness
-  FAIL  U1   Presets that sound like another one of this plugin                       10.5 %  want at most 0 %
-             Hero theme = Trill by pressure (2.7), Chord every beat = Trill by pressure (2.8), Trill by pressure = Press for the chord (3.0)
+  FAIL  U1   Presets that sound like another one of this plugin                       5.26 %  want at most 0 %
+             Trill by pressure = Press for the chord (3.0). 2 pairs undecided: they move as much by themselves as they differ
   FAIL  U2s  Random settings that are silent                                          4.69 %  want at most 2 %
              64 settings; level and output knobs left alone
   FAIL  U4s  What sliding changes                                                 2.11 steps  want at least 4 steps
@@ -107,8 +107,8 @@ Modulation
              3 over the limit: Attack (-33), Hit to shape (-43), Twin (-43)
   pass  M4   Note start against its place in the block                             0 samples  want at most 0 samples
              Six places in blocks of 64 to 1024. The wave starts elsewhere each time, so this holds only to 0 samples
-  pass  M6   Pitch bend, 12 and 24 half tones each way                            1.62 cents  want at most 2 cents
-             Worst at -24 half tones; 4 of 4 bends had a clear pitch. Vibrato and drift turned off where there is a knob for them
+  pass  M6   Pitch bend, 7 and 19 half tones each way                             0.41 cents  want at most 2 cents
+             Worst at -19 half tones; 4 of 4 bends had a clear pitch. Vibrato and drift turned off where there is a knob for them
   pass  M6n  Pressing one of two notes: change of the other                          -120 dB  want at most -80 dB
              Partials 1 and 2 of key 41 while key 72 is pressed, a change of 0.00 dB. Echo turned down; what else is shared counts too
 
@@ -121,18 +121,18 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Voice               22.8                12.7  brightness default     
   Shape                6.6    0 %    9 %   0.7  timbre     default     
   Arp                  3.3                 2.2  one band   default     
-  Sweep                3.4   30 %   15 %   0.8  wobble     default     
-  Decay               35.9   35 %   87 %   0.0  decay      default     
+  Sweep                3.3   15 %   13 %   0.8  wobble     default     
+  Decay               35.9   35 %   85 %   0.0  decay      default     
   Vibrato              8.6   40 %    6 %   0.0  wobble     default     
-  Bits                 4.6   60 %   33 %   1.0  release    default     
+  Bits                 4.6   60 %   30 %   1.0  release    default     
   Echo                14.9   20 %   33 %   0.6  release    default     
   Attack              35.9   30 %   54 %   0.2  decay      default     
-  Sustain             15.9   10 %   35 %   0.2  decay      default     
+  Sustain             15.9   10 %   24 %   0.2  decay      default     
   Release              4.9   40 %    9 %   0.0  release    Shimmer choir
   Stepped              0.5                 0.0  release    default     
   Level               41.9    0 %    5 %   0.0  level      default     
   Arp speed           35.9                 0.5  decay      Jumping octave bass
-  Sweep time           8.2   20 %   11 %   0.0  brightness Game over   
+  Sweep time          14.4   10 %   10 %   0.0  brightness Coin and laser
   Shape move           4.9   10 %   10 %   1.6  one band   default     
   Vibrato rate        35.9   10 %   19 %   0.0  decay      Swarm of modems
   Twin                 7.2   10 %   24 %   0.5  decay      default     
@@ -147,4 +147,4 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Slide to            20.0                 1.2  pitch      default     
   Slide depth          4.9   15 %   10 %   1.5  one band   default
 
-2506 s of sound, 28 s of processor time, 27 s on the clock with 4 threads
+2553 s of sound, 30 s of processor time, 61 s on the clock with 4 threads

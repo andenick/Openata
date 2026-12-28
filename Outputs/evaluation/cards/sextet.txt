@@ -1,4 +1,4 @@
-Sextet  (sextet, instrument)   measured 2026-12-28 05:19 UTC, code of 2026-12-28 05:05 UTC
+Sextet  (sextet, instrument)   measured 2026-12-28 08:07 UTC, code of 2026-12-28 07:10 UTC
 Quality A   Consistency D   Usefulness C   Simulation -   Modulation A
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -27,7 +27,7 @@ Quality
   pass  Q8b  Brightness at the other sample rates                                  0 octaves  want at most 0.06 octaves
              default at 44.1 kHz
   pass  Q8p  Pitch at the other sample rates                                         0 cents  want at most 1 cents
-             Lean on the tines at 192 kHz
+             default at 44.1 kHz
   pass  Q8d  Decay at the other sample rates                                          0.21 %  want at most 5 %
              Lean on the tines at 44.1 kHz
   pass  Q9   Blocks of 32, 64, 512 against 256: difference                         -180 dBFS  want at most -120 dBFS
@@ -36,10 +36,10 @@ Quality
              Largest at 1 samples (one band); sample by sample -27.4 dBFS
   pass  Q10l Mean load of one core                                                    0.95 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                              2 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           2.11 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1703 s of sound
+             In 1750 s of sound
   info  Q4a  Rise time of the default sound                                             0 ms  
              From 20 to 3 dB under the loudest moment; readings under 10 ms are only an upper limit
   skip  Q4s  Click when a note is struck again or its voice is taken over                  -  want at most -60 dB
@@ -71,8 +71,8 @@ Consistency
              6 names judged
 
 Usefulness
-  FAIL  U4s  What sliding changes                                                 0.34 steps  want at least 4 steps
-             Mostly one band: +0.0 LU, +0.01 octaves of brightness (Harmonics)
+  FAIL  U4s  What sliding changes                                                 3.35 steps  want at least 4 steps
+             Mostly one band: -0.1 LU, +0.18 octaves of brightness, as the note is struck (Harmonics)
   FAIL  U5   Presets that a plain backing hides                                       23.7 %  want at most 10 %
              6 LU under drums, bass and chords; median heard in 38 % of its cells. Under the kick (13 %), Rubber line (17 %), House organ stab bass (19 %) and 6 more
   pass  U1   Presets that sound like another one of this plugin                          0 %  want at most 0 %
@@ -123,7 +123,7 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Harmonics           11.4   10 %   11 %   0.0  brightness default     
   Clang                6.1    0 %   11 %   0.4  timbre     default     
   Fade                22.6    0 %    6 %   0.0  brightness default     
-  Length              22.2   10 %    9 %   0.0  brightness default     
+  Length              22.2   10 %   12 %   0.0  brightness default     
   Dynamics            12.6    5 %    7 %   0.0  level      default     
   Level               41.9    0 %    5 %   0.0  level      default     
   Attack              15.6   10 %   10 %   4.0  brightness default     
@@ -147,4 +147,4 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Operator 1           8.3   10 %   14 %   0.0  level      default     
   Operator 2           9.8   10 %   12 %   0.0  timbre     default
 
-1703 s of sound, 31 s of processor time, 85 s on the clock with 4 threads
+1750 s of sound, 32 s of processor time, 50 s on the clock with 4 threads

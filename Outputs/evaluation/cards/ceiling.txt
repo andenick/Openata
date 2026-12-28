@@ -1,4 +1,4 @@
-Ceiling  (ceiling, effect)   measured 2026-12-28 05:55 UTC, code of 2026-12-28 05:24 UTC
+Ceiling  (ceiling, effect)   measured 2026-12-28 07:06 UTC, code of 2026-12-28 06:18 UTC
 Quality C   Consistency D   Usefulness A   Simulation -   Modulation B
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -30,12 +30,12 @@ Quality
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
              Largest at 1 samples (nothing); sample by sample -180 dBFS
-  pass  Q10l Mean load of one core                                                     3.4 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    3.52 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           4.88 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           5.06 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1375 s of sound
+             In 1386 s of sound
   skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
              No tail or decay under 6 s to compare
 
@@ -70,8 +70,8 @@ Usefulness
   pass  U5m  Presets that lose over 3 dB in mono                                         0 %  want at most 0 %
   pass  U5c  Presets whose bass is unlike left and right                                 0 %  want at most 0 %
   info  U1   Presets that sound like another one of this plugin                       69.2 %  want at most 0 %
-             Safety net = Broadcast (0.0), Safety net = Acoustic and wide (0.0), Acoustic and wide = Broadcast (0.0) and 52 more. 27 pairs left out, because only a hand or a camera tells them apart. For information: presets of a tool are meant for different material
-  info  U2c  Random settings that sound like another                                  78.1 %  want at most 10 %
+             Safety net = Broadcast (0.0), Safety net = Acoustic and wide (0.0), Acoustic and wide = Broadcast (0.0) and 51 more. 27 pairs left out, because only a hand or a camera tells them apart. For information: presets of a tool are meant for different material
+  info  U2c  Random settings that sound like another                                  73.4 %  want at most 10 %
              64 settings; level and output knobs left alone
 
 Simulation
@@ -99,4 +99,4 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Listen              27.5                 0.0  level      default     
   Keep reading         0.0                 0.0             default
 
-1375 s of sound, 55 s of processor time, 102 s on the clock with 4 threads
+1386 s of sound, 57 s of processor time, 119 s on the clock with 4 threads

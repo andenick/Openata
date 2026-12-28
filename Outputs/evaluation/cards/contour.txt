@@ -1,4 +1,4 @@
-Contour  (contour, effect)   measured 2026-12-28 06:03 UTC, code of 2026-12-28 05:24 UTC
+Contour  (contour, effect)   measured 2026-12-28 07:33 UTC, code of 2026-12-28 07:10 UTC
 Quality B   Consistency D   Usefulness B   Simulation -   Modulation A
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -33,7 +33,7 @@ Quality
   pass  Q10w Slowest block of 64 samples, share of its time                           0.11 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 6311 s of sound
+             In 6322 s of sound
   skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
              No tail or decay under 6 s to compare
 
@@ -54,10 +54,10 @@ Consistency
              In steps of 5 % of the way
   pass  C6   Knobs that move the sound the other way than their name says            0 knobs  want at most 0 knobs
              1 names judged
-  info  C3   Loudness between the entries of one choice                              17.1 LU  want at most 2 LU
-             Band 6 type: High cut 12 is loudest, Low cut 24 quietest
   skip  C5s  Effect: audible as it opens                                                   -  want at least 3 steps
              0 steps (nothing). A correction tool may start neutral
+  skip  C3   Loudness between the entries of one choice                                    -  want at most 2 LU
+             No choice that changes the sound
 
 Usefulness
   FAIL  U2l  Random settings above +6 dBFS                                            4.69 %  want at most 0 %
@@ -67,7 +67,7 @@ Usefulness
   pass  U5m  Presets that lose over 3 dB in mono                                         0 %  want at most 0 %
   pass  U5c  Presets whose bass is unlike left and right                                 0 %  want at most 0 %
   info  U1   Presets that sound like another one of this plugin                       48.7 %  want at most 0 %
-             S sounds held back = Riser and drop (0.7), Clear centre = Mono floor, open top (0.7), Mix bus polish = Clear centre (0.8) and 44 more. 32 pairs left out, because only a hand or a camera tells them apart. For information: presets of a tool are meant for different material
+             Clear centre = Mono floor, open top (0.7), Mix bus polish = Clear centre (1.0), S sounds held back = Riser and drop (1.0) and 38 more. 31 pairs left out, because only a hand or a camera tells them apart. 2 pairs undecided: they move as much by themselves as they differ. For information: presets of a tool are meant for different material
   info  U2c  Random settings that sound like another                                     0 %  want at most 10 %
              64 settings; level and output knobs left alone
 
@@ -91,7 +91,7 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Low mid gain        17.6   10 %    7 %   0.7  level      default     
   High mid freq        3.4   10 %   12 %   1.6  one band   Tuned to A  
   High mid gain       18.5    5 %    8 %   0.0  brightness default     
-  High freq           31.6    0 %   13 %   6.2  brightness Through the wall
+  High freq           31.6    0 %   12 %   6.2  brightness Through the wall
   High gain           30.3   10 %   14 %   0.0  brightness default     
   Low Q               16.0    5 %   13 %   0.0  brightness Telephone   
   Low mid Q           12.4   10 %    7 %   0.4  level      Tuned to A  
@@ -149,4 +149,4 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Band 8 thresh        0.0  100 %    0 %   0.0             default     
   Band 8 place         0.0                 0.0             default
 
-6311 s of sound, 63 s of processor time, 129 s on the clock with 4 threads
+6322 s of sound, 61 s of processor time, 93 s on the clock with 4 threads

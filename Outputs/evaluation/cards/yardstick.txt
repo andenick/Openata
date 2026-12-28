@@ -1,4 +1,4 @@
-Yardstick  (yardstick, effect)   measured 2026-12-28 05:46 UTC, code of 2026-12-28 05:24 UTC
+Yardstick  (yardstick, effect)   measured 2026-12-28 06:32 UTC, code of 2026-12-28 06:18 UTC
 Quality B   Consistency C   Usefulness A   Simulation -   Modulation A
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -28,12 +28,12 @@ Quality
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
              Largest at 1 samples (nothing); sample by sample -180 dBFS
-  pass  Q10l Mean load of one core                                                    0.23 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    0.25 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           3.27 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           3.33 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1137 s of sound
+             In 1148 s of sound
   skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
              No tail or decay under 6 s to compare
 
@@ -53,8 +53,8 @@ Consistency
              In steps of 5 % of the way
   pass  C4b  Knobs whose level or brightness turns back                              0 knobs  want at most 0 knobs
              Knobs with a neutral middle are left out
-  info  C3   Loudness between the entries of one choice                                17 LU  want at most 2 LU
-             Band: Full is loudest, High mid quietest
+  info  C3   Loudness between the entries of one choice                              8.16 LU  want at most 2 LU
+             Channel: Stereo is loudest, Side quietest; left out because it is a filter: Band
   skip  C5s  Effect: audible as it opens                                                   -  want at least 3 steps
              0 steps (nothing). A correction tool may start neutral
   skip  C6   Knobs that move the sound the other way than their name says                  -  want at most 0 knobs
@@ -67,8 +67,8 @@ Usefulness
              64 settings; level and output knobs left alone; the loudest peaks at -6.0 dBFS
   pass  U5m  Presets that lose over 3 dB in mono                                         0 %  want at most 0 %
   pass  U5c  Presets whose bass is unlike left and right                                 0 %  want at most 0 %
-  info  U1   Presets that sound like another one of this plugin                       73.7 %  want at most 0 %
-             Master check = Hunt resonances (0.0), Master check = Section by section (0.0), Master check = Learn this track (0.0) and 44 more. For information: presets of a tool are meant for different material
+  info  U1   Presets that sound like another one of this plugin                       63.2 %  want at most 0 %
+             Master check = Hunt resonances (0.0), Master check = Section by section (0.0), Master check = Learn this track (0.0) and 43 more. 1 pairs undecided: they move as much by themselves as they differ. For information: presets of a tool are meant for different material
   info  U2c  Random settings that sound like another                                   100 %  want at most 10 %
              64 settings; level and output knobs left alone
 
@@ -91,10 +91,10 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Reference            0.0                 0.0             default     
   Level match          0.0                 0.0             default     
   Band               104.1                30.6  brightness default     
-  Channel              8.6                 1.9  timbre     default     
+  Channel              9.2                 1.9  wobble     default     
   Smoothing            0.0  100 %    0 %   0.0             default     
   Averaging            0.0  100 %    0 %   0.0             default     
   Capture from         0.0                 0.0             default     
   Reference trim       0.0  100 %    0 %   0.0             default
 
-1137 s of sound, 14 s of processor time, 20 s on the clock with 4 threads
+1148 s of sound, 14 s of processor time, 32 s on the clock with 4 threads

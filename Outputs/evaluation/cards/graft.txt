@@ -1,4 +1,4 @@
-Graft  (graft, effect)   measured 2026-12-28 04:38 UTC, code of 2026-12-28 04:20 UTC
+Graft  (graft, effect)   measured 2026-12-28 07:38 UTC, code of 2026-12-28 07:10 UTC
 Quality C   Consistency D   Usefulness D   Simulation -   Modulation A
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -24,18 +24,18 @@ Quality
              Mouth in a circle at 192 kHz
   pass  Q8b  Brightness at the other sample rates                               0.04 octaves  want at most 0.06 octaves
              Mouth in a circle at 192 kHz; 3 of 9 comparisons left out: the sound differs as much from itself
-  pass  Q8d  Decay at the other sample rates                                          0.49 %  want at most 5 %
-             Mouth in a circle at 192 kHz
+  pass  Q8d  Decay at the other sample rates                                          0.41 %  want at most 5 %
+             default at 192 kHz; 3 of 9 comparisons left out: the sound differs as much from itself
   pass  Q8p  Pitch at the other sample rates                                         0 cents  want at most 1 cents
              A sine of 997 Hz at 192 kHz
   pass  Q9   Blocks of 32, 64, 512 against 256: difference                         -180 dBFS  want at most -120 dBFS
              Identical
-  pass  Q10l Mean load of one core                                                    1.95 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    2.03 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           3.33 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                            3.4 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1245 s of sound
+             In 1246 s of sound
   skip  Q7m  Dry and wet apart at Mix 50 %                                                 -  want at most 0.5 samples
              The wet sound is meant to be different (likeness 0.03), so a comb cannot be told from the effect
 
@@ -63,10 +63,10 @@ Consistency
              No knob with a direction in the dictionary could be judged
 
 Usefulness
-  FAIL  U1   Presets that sound like another one of this plugin                       24.1 %  want at most 0 %
-             Talking machine = Robot underneath (1.5), Whisper = Words on open chords (1.8), Talking machine = Whisper (2.1) and 4 more. 12 pairs left out, because only a hand or a camera tells them apart
-  FAIL  U2c  Random settings that sound like another                                  60.9 %  want at most 10 %
-             64 settings; level and output knobs left alone
+  FAIL  U1   Presets that sound like another one of this plugin                       13.8 %  want at most 0 %
+             Cloud of words = Fifths in fog (2.7), Robot underneath = Air on top (2.8). 12 pairs left out, because only a hand or a camera tells them apart. 5 pairs undecided: they move as much by themselves as they differ
+  FAIL  U2c  Random settings that sound like another                                  31.2 %  want at most 10 %
+             64 settings; level and output knobs left alone; 20 more undecided: the sound moves as much by itself
   FAIL  U5m  Presets that lose over 3 dB in mono                                      3.45 %  want at most 0 %
              Insect choir (-3.4 dB)
   FAIL  U5c  Presets whose bass is unlike left and right                              62.1 %  want at most 0 %
@@ -91,19 +91,19 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
 
   knob               reach   dead   leap  back  mostly     measured on 
   Bands               17.9                 3.4  brightness default     
-  Formant             25.3    0 %   21 %  15.4  brightness default     
-  Attack              18.3    5 %   17 %   2.1  brightness default     
+  Formant             25.3    0 %   19 %  15.4  brightness default     
+  Attack              18.3    5 %   15 %   2.1  brightness default     
   Release             14.7    0 %   19 %   4.9  brightness default     
   Carrier             14.1                 5.2  brightness default     
-  Morph               20.7    0 %    8 %   2.2  brightness default     
+  Morph               20.7    0 %    7 %   2.2  brightness default     
   Noise                7.6   80 %   70 %   0.0  timbre     default     
-  Mix                 14.0   10 %   24 %   0.1  brightness default     
-  Root                 4.0                 0.6  one band   Words on open chords
-  Octave              11.9                10.2  brightness One low note
+  Mix                 14.0   10 %   23 %   0.1  brightness default     
+  Root                 4.9                 0.6  wobble     Words on open chords
+  Octave              22.8                 0.0  brightness Insect choir
   Chord                6.8                 2.0  brightness Cloud of words
-  Detune               2.8   25 %   16 %   0.2  brightness Cloud of words
-  Contrast             7.9   10 %   11 %   0.1  brightness default     
+  Detune               2.8   10 %   12 %   0.2  brightness Cloud of words
+  Contrast             7.9   10 %   10 %   0.1  brightness default     
   Freeze              55.7                 0.0  brightness default     
-  Input is             7.8                 0.0  timbre     default
+  Input is            15.8                 0.0  wobble     default
 
-1245 s of sound, 31 s of processor time, 32 s on the clock with 4 threads
+1246 s of sound, 33 s of processor time, 46 s on the clock with 4 threads

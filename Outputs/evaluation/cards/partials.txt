@@ -1,4 +1,4 @@
-Partials  (partials, instrument)   measured 2026-12-28 04:54 UTC, code of 2026-12-28 04:20 UTC
+Partials  (partials, instrument)   measured 2026-12-28 07:53 UTC, code of 2026-12-28 07:10 UTC
 Quality C   Consistency D   Usefulness A   Simulation -   Modulation A
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -7,8 +7,8 @@ Quality
              1 over the limit: Level from -15.0 dB to 6.0 dB (-52); 1 could not be judged because the sound is bright itself
   FAIL  Q4s  Click when a note is struck again or its voice is taken over           -58.2 dB  want at most -60 dB
              Worst: struck again after 100 ms
-  FAIL  Q9o  Blocks of 1, 100, 441: audible steps apart                           26.6 steps  want at most 1 steps
-             Largest at 441 samples (decay); sample by sample -17.7 dBFS
+  FAIL  Q9o  Blocks of 1, 100, 441: audible steps apart                           1.35 steps  want at most 1 steps
+             Largest at 441 samples (one band); sample by sample -17.7 dBFS
   pass  Q1   False tones from digital fold-back, default sound, worst note           -120 dB  want at most -60 dB
              Worst at key 108 (4186 Hz)
   pass  Q2   Noise with nothing playing                                          -120 dBFS A  want at most -100 dBFS A
@@ -30,18 +30,18 @@ Quality
              Say ah at 96 kHz
   pass  Q8b  Brightness at the other sample rates                               0.01 octaves  want at most 0.06 octaves
              default at 44.1 kHz
-  pass  Q8p  Pitch at the other sample rates                                      0.29 cents  want at most 1 cents
-             Say ah at 44.1 kHz
+  pass  Q8p  Pitch at the other sample rates                                      0.22 cents  want at most 1 cents
+             default at 44.1 kHz
   pass  Q8d  Decay at the other sample rates                                          1.08 %  want at most 5 %
              Morning glass at 192 kHz
   pass  Q9   Blocks of 32, 64, 512 against 256: difference                         -180 dBFS  want at most -120 dBFS
              Identical
-  pass  Q10l Mean load of one core                                                    0.84 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    0.86 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           2.13 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           1.99 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1738 s of sound
+             In 1785 s of sound
   info  Q4a  Rise time of the default sound                                             0 ms  
              From 20 to 3 dB under the loudest moment; readings under 10 ms are only an upper limit
 
@@ -107,8 +107,8 @@ Modulation
              Loudest: Level
   pass  M4   Note start against its place in the block                             0 samples  want at most 0 samples
              Six places in blocks of 64 to 1024. The wave starts elsewhere each time, so this holds only to 0 samples
-  pass  M6   Pitch bend, 12 and 24 half tones each way                               0 cents  want at most 2 cents
-             Worst at +24 half tones; 4 of 4 bends had a clear pitch. Vibrato and drift turned off where there is a knob for them
+  pass  M6   Pitch bend, 7 and 19 half tones each way                                0 cents  want at most 2 cents
+             Worst at +19 half tones; 4 of 4 bends had a clear pitch. Vibrato and drift turned off where there is a knob for them
   pass  M6n  Pressing one of two notes: change of the other                          -113 dB  want at most -80 dB
              Partials 1 and 2 of key 41 while key 72 is pressed, a change of 0.00 dB. Shared effects count too
 
@@ -121,7 +121,7 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Tilt                69.8    0 %   10 %   0.0  brightness default     
   Odd and even         6.5   10 %   13 %   4.8  brightness default     
   Stretch             20.1   10 %   32 %   0.1  brightness default     
-  Blur                 7.4   25 %   22 %   0.3  wobble     default     
+  Blur                 7.4   25 %   21 %   0.3  wobble     default     
   Formant             17.9    0 %   12 %   0.9  brightness default     
   Fade                26.0    0 %    6 %   0.0  brightness default     
   Morph                5.9   10 %   15 %   0.4  timbre     default     
@@ -145,4 +145,4 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Partial 1            5.0   10 %   29 %   0.0  one band   Shaped, drawn, shaped
   Partial 2            7.3   10 %    6 %   0.0  timbre     Paper marimba
 
-1738 s of sound, 30 s of processor time, 31 s on the clock with 4 threads
+1785 s of sound, 32 s of processor time, 74 s on the clock with 4 threads

@@ -1,4 +1,4 @@
-Tether  (tether, instrument)   measured 2026-12-28 05:34 UTC, code of 2026-12-28 05:24 UTC
+Tether  (tether, instrument)   measured 2026-12-28 06:45 UTC, code of 2026-12-28 06:18 UTC
 Quality C   Consistency D   Usefulness D   Simulation -   Modulation C
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -34,12 +34,12 @@ Quality
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
              Largest at 1 samples (nothing); sample by sample -180 dBFS
-  pass  Q10l Mean load of one core                                                    1.35 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    1.34 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           2.82 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           2.88 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1695 s of sound
+             In 1725 s of sound
   info  Q4a  Rise time of the default sound                                             0 ms  
              From 20 to 3 dB under the loudest moment; readings under 10 ms are only an upper limit
   skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
@@ -73,8 +73,6 @@ Consistency
 Usefulness
   FAIL  U3k  Octaves with even level and right pitch                             3.5 octaves  want at least 4 octaves
              Keys 24 to 96 in sixes, longest unbroken run; vibrato and drift turned off; off pitch: 30 -5 ct, 36 -6 ct, 54 -6 ct
-  FAIL  U4s  What sliding changes                                                    0 steps  want at least 4 steps
-             Mostly nothing: +0.0 LU, +0.00 octaves of brightness (Place)
   FAIL  U5   Presets that a plain backing hides                                       18.4 %  want at most 10 %
              6 LU under drums, bass and chords; median heard in 51 % of its cells. Short round finger bass (7 %), Sub that breathes (10 %), Stopped at three places (15 %) and 4 more
   FAIL  U5m  Presets that lose over 3 dB in mono                                      28.9 %  want at most 0 %
@@ -93,6 +91,8 @@ Usefulness
              Velocity 0.1 to 1.0: +15.7 LU, +1.14 octaves of brightness
   pass  U4p  What pressing changes                                                 8.9 steps  want at least 4 steps
              Mostly brightness: +5.7 LU, +0.57 octaves of brightness (Push)
+  pass  U4s  What sliding changes                                                 4.33 steps  want at least 4 steps
+             Mostly one band: -0.7 LU, +0.09 octaves of brightness, as the note is struck (Place)
   pass  U4b  Pressing turns back on its way                                          0 steps  want at most 3 steps
              Six pressures: level 0 and brightness 0 steps back
   pass  U6   Held pads that stand still for eight bars                              0 sounds  want at most 0 sounds
@@ -120,7 +120,7 @@ Knobs, moved from end to end in 10 moves. reach: audible steps between the two p
 leap: largest share of the change in one twentieth of the way. back: steps by which level or brightness turn round. Own variation of the sound is taken off.
 
   knob               reach   dead   leap  back  mostly     measured on 
-  Motion               8.4    0 %   13 %   2.4  wobble     default     
+  Motion               9.4    0 %   10 %   2.4  wobble     default     
   Hammer              11.6   10 %    8 %   0.0  brightness default     
   Tension              3.7   10 %    7 %   0.1  one band   default     
   Stiffness            5.0   10 %   14 %   0.4  decay      Storm wire  
@@ -138,7 +138,7 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Decay                3.7   50 %    8 %   0.1  level      default     
   Sustain              4.0   20 %    5 %   0.0  decay      default     
   Release              5.9   50 %   14 %   0.1  release    default     
-  Spread               5.6   10 %   12 %   0.6  width      default     
+  Spread               5.6    0 %   11 %   0.6  width      default     
   Room                 7.9   20 %   25 %   1.2  release    default     
   Velocity            21.3    0 %    7 %   0.0  level      default     
   Tune                43.3    0 %    8 %   0.5  brightness default     
@@ -148,4 +148,4 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Slide to             7.9                 0.5  brightness default     
   Slide depth          4.8    0 %   11 %   2.7  decay      default
 
-1695 s of sound, 38 s of processor time, 67 s on the clock with 4 threads
+1725 s of sound, 39 s of processor time, 109 s on the clock with 4 threads

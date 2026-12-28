@@ -1,4 +1,4 @@
-Keel  (keel, effect)   measured 2026-12-28 04:42 UTC, code of 2026-12-28 04:20 UTC
+Keel  (keel, effect)   measured 2026-12-28 07:42 UTC, code of 2026-12-28 07:10 UTC
 Quality B   Consistency C   Usefulness C   Simulation -   Modulation A
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -33,7 +33,7 @@ Quality
   pass  Q10w Slowest block of 64 samples, share of its time                           0.09 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 771 s of sound
+             In 777 s of sound
   skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
              No tail or decay under 6 s to compare
 
@@ -41,7 +41,7 @@ Consistency
   FAIL  C4p  Knobs with more than 40 % of dead travel                                1 knobs  want at most 0 knobs
              Mono below (45 % from 38.1 Hz)
   FAIL  C4l  Knobs that do over 35 % of their work in one twentieth of the way        1 knobs  want at most 0 knobs
-             Mono below (44 % at 38.1 Hz)
+             Mono below (42 % at 38.1 Hz)
   pass  C1   Knob names used with another unit than in the dictionary                0 names  want at most 0 names
   pass  C2   Presets within 3 LU of the plugin's median                               91.3 %  want at least 90 %
              23 presets, median -21.2 LUFS; furthest: Headroom -11, Ping and pong -3
@@ -68,9 +68,9 @@ Usefulness
              64 settings; level and output knobs left alone
   pass  U2l  Random settings above +6 dBFS                                               0 %  want at most 0 %
              64 settings; level and output knobs left alone; the loudest peaks at +0.8 dBFS
-  info  U1   Presets that sound like another one of this plugin                       65.2 %  want at most 0 %
-             Bass bus = Club system centre (0.1), Headroom = Only the sub centred (0.2), Club system centre = Wide master (0.3) and 55 more. 38 pairs left out, because only a hand or a camera tells them apart. For information: presets of a tool are meant for different material
-  info  U2c  Random settings that sound like another                                  37.5 %  want at most 10 %
+  info  U1   Presets that sound like another one of this plugin                       60.9 %  want at most 0 %
+             Bass bus = Club system centre (0.2), Club system centre = Wide master (0.3), Bass bus = Only the sub centred (0.4) and 54 more. 36 pairs left out, because only a hand or a camera tells them apart. For information: presets of a tool are meant for different material
+  info  U2c  Random settings that sound like another                                  12.5 %  want at most 10 %
              64 settings; level and output knobs left alone
 
 Simulation
@@ -90,10 +90,10 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Gain                71.9    0 %    5 %   0.0  level      default     
   Width                8.0   15 %    9 %   0.0  width      default     
   Balance              5.0   20 %    7 %   2.8  width      default     
-  Mono below           5.7   45 %   44 %   0.0  release    default     
-  Rotate               5.1   30 %    6 %   0.0  width      default     
+  Mono below           5.7   45 %   42 %   0.0  release    default     
+  Rotate               8.6   10 %    5 %   0.0  wobble     default     
   Flip left            9.9                 0.0  width      default     
   Flip right           9.9                 0.0  width      default     
   Listen               8.7                 8.5  level      default
 
-771 s of sound, 5 s of processor time, 8 s on the clock with 4 threads
+777 s of sound, 6 s of processor time, 11 s on the clock with 4 threads

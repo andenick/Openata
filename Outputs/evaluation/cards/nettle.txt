@@ -1,9 +1,9 @@
-Nettle  (nettle, instrument)   measured 2026-12-28 04:50 UTC, code of 2026-12-28 04:20 UTC
+Nettle  (nettle, instrument)   measured 2026-12-28 07:48 UTC, code of 2026-12-28 07:10 UTC
 Quality D   Consistency C   Usefulness C   Simulation -   Modulation B
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
 Quality
-  FAIL  Q1   False tones from digital fold-back, default sound, worst note          -53.2 dB  want at most -60 dB
+  FAIL  Q1   False tones from digital fold-back, default sound, worst note          -53.3 dB  want at most -60 dB
              Worst at key 108 (4186 Hz): a line at 557 Hz
   FAIL  Q3   Loudest click when a knob jumps                                        -49.6 dB  want at most -60 dB
              1 over the limit: Drive from 36.0 dB to 9.0 dB (-50); 1 could not be judged because the sound is bright itself
@@ -34,12 +34,12 @@ Quality
              default at 192 kHz
   pass  Q9   Blocks of 32, 64, 512 against 256: difference                         -180 dBFS  want at most -120 dBFS
              Identical
-  pass  Q10l Mean load of one core                                                    1.74 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    1.78 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           2.58 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           2.49 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1419 s of sound
+             In 1478 s of sound
   info  Q4a  Rise time of the default sound                                             0 ms  
              From 20 to 3 dB under the loudest moment; readings under 10 ms are only an upper limit
   skip  Q4s  Click when a note is struck again or its voice is taken over                  -  want at most -60 dB
@@ -108,8 +108,8 @@ Modulation
              1 over the limit: Drive (-31)
   pass  M4   Note start against its place in the block                             0 samples  want at most 0 samples
              Six places in blocks of 64 to 1024. The wave starts elsewhere each time, so this holds only to 0 samples
-  pass  M6   Pitch bend, 12 and 24 half tones each way                            0.46 cents  want at most 2 cents
-             Worst at +12 half tones; 4 of 4 bends had a clear pitch. Vibrato and drift turned off where there is a knob for them
+  pass  M6   Pitch bend, 7 and 19 half tones each way                             1.08 cents  want at most 2 cents
+             Worst at +7 half tones; 4 of 4 bends had a clear pitch. Vibrato and drift turned off where there is a knob for them
   skip  M6n  Pressing one of two notes: change of the other                                -  want at most -80 dB
              The lower note has no steady partials to follow
 
@@ -139,4 +139,4 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Slide to             7.6                 1.4  brightness default     
   Slide depth          7.8   20 %   11 %   0.6  brightness default
 
-1419 s of sound, 40 s of processor time, 49 s on the clock with 4 threads
+1478 s of sound, 42 s of processor time, 64 s on the clock with 4 threads

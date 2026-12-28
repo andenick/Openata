@@ -1,5 +1,5 @@
-Hearth  (hearth, instrument)   measured 2026-12-28 04:39 UTC, code of 2026-12-28 04:20 UTC
-Quality B   Consistency D   Usefulness D   Simulation -   Modulation C
+Hearth  (hearth, instrument)   measured 2026-12-28 07:39 UTC, code of 2026-12-28 07:10 UTC
+Quality B   Consistency D   Usefulness C   Simulation -   Modulation C
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
 Quality
@@ -20,26 +20,26 @@ Quality
              Galloping bows
   pass  Q6   Constant offset of the worst preset                                  -78.2 dBFS  want at most -60 dBFS
              Telegraph office
-  pass  Q8l  Loudness at 44.1, 96 and 192 kHz against 48                             0.05 LU  want at most 0.3 LU
-             Cellos at dusk at 44.1 kHz
   pass  Q8b  Brightness at the other sample rates                               0.03 octaves  want at most 0.06 octaves
-             default at 192 kHz
+             default at 192 kHz; 3 of 9 comparisons left out: the sound differs as much from itself
   pass  Q9   Blocks of 32, 64, 512 against 256: difference                         -180 dBFS  want at most -120 dBFS
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
-             Largest at 1 samples (nothing); sample by sample -66.3 dBFS
-  pass  Q10l Mean load of one core                                                    2.22 %  want at most 15 %
+             Largest at 1 samples (pitch); sample by sample -66.3 dBFS
+  pass  Q10l Mean load of one core                                                    2.34 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           2.53 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           2.62 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1968 s of sound
+             In 2017 s of sound
   info  Q4a  Rise time of the default sound                                          86.1 ms  
              From 20 to 3 dB under the loudest moment; readings under 10 ms are only an upper limit
   skip  Q4   Click when a note is released                                                 -  want at most -60 dB
              The sound is too bright itself to tell a click
   skip  Q4s  Click when a note is struck again or its voice is taken over                  -  want at most -60 dB
              No click above the splash of the strike itself (-44 dB)
+  skip  Q8l  Loudness at 44.1, 96 and 192 kHz against 48                                   -  want at most 0.3 LU
+             9 of 9 comparisons left out: the sound differs as much from itself
   skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
              No tail or decay under 6 s to compare
 
@@ -68,14 +68,14 @@ Consistency
              No choice that changes the sound
 
 Usefulness
-  FAIL  U1   Presets that sound like another one of this plugin                       28.6 %  want at most 0 %
-             Light through blinds = Sea legs (2.4), Trembling bows = Light through blinds (2.5), Six bows in a room = Cold chapel organ (2.8) and 3 more. 4 pairs left out, because only a hand or a camera tells them apart
   FAIL  U3k  Octaves with even level and right pitch                               2 octaves  want at least 4 octaves
              Keys 24 to 96 in sixes, longest unbroken run; vibrato and drift turned off; off pitch: 24 no clear pitch, 30 no clear pitch, 36 no clear pitch, 66 +7 ct, 72 -7 ct and 3 more
-  FAIL  U4s  What sliding changes                                                  3.3 steps  want at least 4 steps
-             Mostly brightness: +0.2 LU, +0.21 octaves of brightness (Octave)
+  FAIL  U4s  What sliding changes                                                 3.33 steps  want at least 4 steps
+             Mostly brightness: +0.2 LU, +0.21 octaves of brightness, as the note is struck (Octave)
   FAIL  U5c  Presets whose bass is unlike left and right                              22.9 %  want at most 0 %
              Cellos at dusk (0.64), Slow orbit (0.58), Wool blanket (0.77), Night train, window seat (0.65) and 4 more
+  pass  U1   Presets that sound like another one of this plugin                          0 %  want at most 0 %
+             Closest: Sea state and Conductor, 0.6 steps. 4 pairs left out, because only a hand or a camera tells them apart. 7 pairs undecided: they move as much by themselves as they differ
   pass  U2s  Random settings that are silent                                             0 %  want at most 2 %
              64 settings; level and output knobs left alone
   pass  U2l  Random settings above +6 dBFS                                               0 %  want at most 0 %
@@ -103,12 +103,12 @@ Simulation
 Modulation
   FAIL  M3   Loudest click when built-in steps jump a knob, glide 0                 -33.8 dB  want at most -45 dB
              1 over the limit: Spread (-34)
-  FAIL  M6   Pitch bend, 12 and 24 half tones each way                            1197 cents  want at most 2 cents
-             Worst at +12 half tones; 2 of 4 bends had a clear pitch. Vibrato and drift turned off where there is a knob for them
   FAIL  M6n  Pressing one of two notes: change of the other                         -60.6 dB  want at most -80 dB
              Partials 1 and 2 of key 41 while key 72 is pressed, a change of 0.01 dB. Space turned down; what else is shared counts too
   pass  M4   Note start against its place in the block                             0 samples  want at most 0 samples
              Six places in blocks of 64 to 1024. The wave starts elsewhere each time, so this holds only to 168 samples
+  skip  M6   Pitch bend, 7 and 19 half tones each way                                      -  want at most 2 cents
+             The pitch of the same note differs by 5.93 cents from one time to the next
 
 Sound for the click tests: Wool blanket, held
 
@@ -140,4 +140,4 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Space                4.8   30 %   35 %   0.1  release    default     
   Level               29.9    0 %    5 %   0.0  level      default
 
-1968 s of sound, 59 s of processor time, 76 s on the clock with 4 threads
+2017 s of sound, 66 s of processor time, 81 s on the clock with 4 threads

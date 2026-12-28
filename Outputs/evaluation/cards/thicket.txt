@@ -1,16 +1,16 @@
-Thicket  (thicket, instrument)   measured 2026-12-28 05:35 UTC, code of 2026-12-28 05:24 UTC
-Quality D   Consistency D   Usefulness C   Simulation -   Modulation B
+Thicket  (thicket, instrument)   measured 2026-12-28 06:47 UTC, code of 2026-12-28 06:18 UTC
+Quality C   Consistency D   Usefulness C   Simulation -   Modulation B
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
 Quality
-  FAIL  Q1   False tones from digital fold-back, default sound, worst note          -58.6 dB  want at most -60 dB
-             Worst at key 79 (784 Hz): a line at 7840 Hz; 2 of 8 tones left out, because they are over 1 dB louder or softer at 192 kHz and so another sound
   FAIL  Q3   Loudest click when a knob jumps                                        -47.3 dB  want at most -60 dB
              1 over the limit: Root from 85 % to 0 % (-47)
   FAIL  Q4s  Click when a note is struck again or its voice is taken over           -49.5 dB  want at most -60 dB
              Worst: a soft note after 36 held ones
   FAIL  Q6   Constant offset of the worst preset                                  -42.7 dBFS  want at most -60 dBFS
              Broken sixteenths, and 3 more over the limit
+  pass  Q1   False tones from digital fold-back, default sound, worst note           -120 dB  want at most -60 dB
+             Worst at key 89 (1397 Hz); 2 of 8 tones left out, because they are over 1 dB louder or softer at 192 kHz and so another sound
   pass  Q2   Noise with nothing playing                                          -120 dBFS A  want at most -100 dBFS A
   pass  Q2r  What is left after the last note or the tail                        -120 dBFS A  want at most -90 dBFS A
              10 s after letting go
@@ -34,12 +34,12 @@ Quality
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
              Largest at 1 samples (release); sample by sample -40.4 dBFS
-  pass  Q10l Mean load of one core                                                     1.9 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    1.89 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           3.48 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           3.82 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 2247 s of sound
+             In 2296 s of sound
   info  Q4a  Rise time of the default sound                                             0 ms  
              From 20 to 3 dB under the loudest moment; readings under 10 ms are only an upper limit
   skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
@@ -89,8 +89,8 @@ Usefulness
              Velocity 0.1 to 1.0: +7.1 LU, +0.60 octaves of brightness
   pass  U4p  What pressing changes                                                15.2 steps  want at least 4 steps
              Mostly brightness: -1.1 LU, +0.98 octaves of brightness (Edge)
-  pass  U4s  What sliding changes                                                   16 steps  want at least 4 steps
-             Mostly brightness: -1.6 LU, +1.02 octaves of brightness (Bite)
+  pass  U4s  What sliding changes                                                 16.1 steps  want at least 4 steps
+             Mostly brightness: -1.6 LU, +1.03 octaves of brightness, as the note is struck (Bite)
   pass  U4b  Pressing turns back on its way                                       0.35 steps  want at most 3 steps
              Six pressures: level 0.35 and brightness 0 steps back
   pass  U6   Held pads that stand still for eight bars                              0 sounds  want at most 0 sounds
@@ -122,7 +122,7 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Edge                20.0    0 %   31 %   0.0  pitch      default     
   Bite                24.8    0 %   11 %   0.6  brightness default     
   Branch               5.2   10 %   12 %   0.7  timbre     default     
-  Wind                15.3   10 %   25 %   0.7  decay      Pack without a leader
+  Wind                15.3   10 %   24 %   0.7  decay      Pack without a leader
   Cutoff              16.6   30 %   31 %   2.5  brightness default     
   Flare                6.1   10 %    9 %   0.1  brightness default     
   Leash               18.0   30 %   32 %   0.5  pitch      default     
@@ -133,8 +133,8 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Wind rate            4.0   25 %   16 %   0.4  attack     Chainsaw in the attic
   Calm highs           0.0  100 %    0 %   0.0             default     
   Attack              16.0   20 %   27 %   0.2  attack     default     
-  Decay               13.5   10 %    9 %   5.0  level      Snapping twig
-  Sustain             16.7   10 %    6 %   0.0  decay      default     
+  Decay               13.5   10 %   15 %   5.0  level      Snapping twig
+  Sustain             16.7   10 %    8 %   0.0  decay      default     
   Flare time           8.8   10 %    7 %   0.0  brightness Snapping twig
   Press to             8.0                 1.9  attack     default     
   Press depth         20.0   10 %   12 %   0.1  pitch      default     
@@ -148,4 +148,4 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Root                 6.7   10 %    6 %   0.0  level      default     
   Resonance           10.6   10 %    8 %   0.0  level      Open the gate
 
-2247 s of sound, 61 s of processor time, 115 s on the clock with 4 threads
+2296 s of sound, 62 s of processor time, 161 s on the clock with 4 threads

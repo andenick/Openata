@@ -1,16 +1,12 @@
-Cloudbank  (cloudbank, effect)   measured 2026-12-28 05:59 UTC, code of 2026-12-28 05:24 UTC
-Quality C   Consistency D   Usefulness C   Simulation -   Modulation A
+Cloudbank  (cloudbank, effect)   measured 2026-12-28 07:30 UTC, code of 2026-12-28 07:10 UTC
+Quality B   Consistency D   Usefulness C   Simulation -   Modulation A
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
 Quality
   FAIL  Q8l  Loudness at 44.1, 96 and 192 kHz against 48                             0.64 LU  want at most 0.3 LU
-             Arpeggio from one chord at 96 kHz; 6 of 9 comparisons left out: the sound differs as much from itself
-  FAIL  Q8b  Brightness at the other sample rates                               0.18 octaves  want at most 0.06 octaves
-             Arpeggio from one chord at 96 kHz; 5 of 9 comparisons left out: the sound differs as much from itself
-  FAIL  Q8d  Decay at the other sample rates                                           193 %  want at most 5 %
-             Arpeggio from one chord at 96 kHz; 7 of 9 comparisons left out: the sound differs as much from itself
-  pass  Q1   False tones from digital fold-back, default sound, worst note          -93.2 dB  want at most -60 dB
-             Worst at a sine of 997 Hz: a line at 2634 Hz; 1 of 3 tones left out, because they are over 1 dB louder or softer at 192 kHz and so another sound
+             Arpeggio from one chord at 96 kHz; 8 of 9 comparisons left out: the sound differs as much from itself
+  pass  Q1   False tones from digital fold-back, default sound, worst note           -120 dB  want at most -60 dB
+             Worst at a sine of 9001 Hz; 1 of 3 tones left out, because they are over 1 dB louder or softer at 192 kHz and so another sound
   pass  Q2   Noise with nothing playing                                          -120 dBFS A  want at most -100 dBFS A
   pass  Q2r  What is left after the last note or the tail                        -120 dBFS A  want at most -90 dBFS A
              One second after the 10 s the plugin says it rings
@@ -24,20 +20,24 @@ Quality
              Twelve-string shadow
   pass  Q7   Reported delay against the real one, worst case                       0 samples  want at most 0 samples
              0 samples told and measured at 48 kHz. 3 settings and rates tried, at Mix 0 %
+  pass  Q8b  Brightness at the other sample rates                               0.02 octaves  want at most 0.06 octaves
+             default at 44.1 kHz; 6 of 9 comparisons left out: the sound differs as much from itself
   pass  Q8p  Pitch at the other sample rates                                      0.12 cents  want at most 1 cents
              A sine of 997 Hz at 44.1 kHz
   pass  Q9   Blocks of 32, 64, 512 against 256: difference                         -180 dBFS  want at most -120 dBFS
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
              Largest at 1 samples (nothing); sample by sample -180 dBFS
-  pass  Q10l Mean load of one core                                                     2.8 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    2.59 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           3.42 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                            3.4 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1502 s of sound
+             In 1342 s of sound
   skip  Q7m  Dry and wet apart at Mix 50 %                                                 -  want at most 0.5 samples
              The wet sound is meant to be different (likeness 0.34), so a comb cannot be told from the effect
+  skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
+             9 of 9 comparisons left out: the sound differs as much from itself
 
 Consistency
   FAIL  C1   Knob names used with another unit than in the dictionary                2 names  want at most 0 names
@@ -64,12 +64,12 @@ Consistency
              No knob with a direction in the dictionary could be judged
 
 Usefulness
-  FAIL  U1   Presets that sound like another one of this plugin                       28.6 %  want at most 0 %
-             Soft halo = Breath around the voice (1.2), Fifths in the wings = Dial-up (2.2), Insects = Arpeggio from one chord (2.3) and 2 more. 38 pairs left out, because only a hand or a camera tells them apart
-  FAIL  U2c  Random settings that sound like another                                  77.8 %  want at most 10 %
-             64 settings; level and output knobs left alone
+  FAIL  U2c  Random settings that sound like another                                  69.8 %  want at most 10 %
+             64 settings; level and output knobs left alone; 5 more undecided: the sound moves as much by itself
   FAIL  U5c  Presets whose bass is unlike left and right                              8.57 %  want at most 0 %
              Minor cloud (0.80), Crumbling stairs (0.51), Whale under the club (0.65)
+  pass  U1   Presets that sound like another one of this plugin                          0 %  want at most 0 %
+             Closest: Soft halo and Broken tape, 0.0 steps. 34 pairs left out, because only a hand or a camera tells them apart. 5 pairs undecided: they move as much by themselves as they differ
   pass  U2s  Random settings that are silent                                          1.56 %  want at most 2 %
              64 settings; level and output knobs left alone
   pass  U2l  Random settings above +6 dBFS                                               0 %  want at most 0 %
@@ -91,21 +91,21 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
 
   knob               reach   dead   leap  back  mostly     measured on 
   Position            13.2   20 %   19 %  11.4  brightness default     
-  Size                 4.9   10 %   15 %   1.4  one band   default     
-  Density              3.6   20 %   13 %   1.7  one band   default     
+  Size                 4.9   10 %   14 %   1.4  one band   default     
+  Density              5.1   10 %   12 %   1.7  wobble     default     
   Pitch               13.7    5 %    9 %   4.8  brightness default     
-  Texture              7.4    0 %   10 %   1.3  timbre     Shrapnel    
+  Texture              4.6    5 %   10 %   0.8  wobble     default     
   Spread               1.8   50 %   10 %   0.0  one band   held tone   
-  Freeze               3.3                 0.0  one band   default     
-  Mix                  9.3   10 %   13 %   3.3  timbre     default     
-  Spray               13.5   10 %   14 %  11.8  brightness default     
-  Scatter              8.4   20 %   11 %   4.5  brightness default     
+  Freeze               4.5                 0.0  wobble     default     
+  Mix                 14.8    0 %   11 %   3.3  wobble     default     
+  Spray               13.5   10 %   13 %  11.8  brightness default     
+  Scatter              8.4   10 %   11 %   4.5  brightness default     
   Notes               11.5                 0.1  release    Minor cloud 
-  Backwards           10.0   10 %   17 %   1.8  brightness default     
-  Envelope             5.0    0 %   18 %   0.8  one band   Shrapnel    
-  Sync                 3.5                 2.1  one band   default     
+  Backwards           10.0   10 %   16 %   1.8  brightness default     
+  Envelope             3.7   20 %    7 %   0.0  wobble     default     
+  Sync                 5.6                 2.1  wobble     default     
   Feedback             6.6   10 %   16 %   0.4  brightness default     
   Haze                 5.2   10 %   17 %   0.0  release    default     
-  Low cut              5.0   20 %    9 %   0.7  one band   default
+  Low cut              5.9   20 %    9 %   0.7  wobble     default
 
-1502 s of sound, 49 s of processor time, 108 s on the clock with 4 threads
+1342 s of sound, 43 s of processor time, 87 s on the clock with 4 threads

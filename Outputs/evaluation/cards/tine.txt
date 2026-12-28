@@ -1,4 +1,4 @@
-Tine  (tine, instrument)   measured 2026-12-28 05:47 UTC, code of 2026-12-28 05:24 UTC
+Tine  (tine, instrument)   measured 2026-12-28 06:34 UTC, code of 2026-12-28 06:18 UTC
 Quality C   Consistency D   Usefulness C   Simulation D   Modulation C
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -36,12 +36,12 @@ Quality
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
              Largest at 1 samples (nothing); sample by sample -41.3 dBFS
-  pass  Q10l Mean load of one core                                                    2.33 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    2.46 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           3.14 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           3.21 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1839 s of sound
+             In 1836 s of sound
   info  Q4a  Rise time of the default sound                                             0 ms  
              From 20 to 3 dB under the loudest moment; readings under 10 ms are only an upper limit
   skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
@@ -56,8 +56,8 @@ Consistency
              Rate (2.8), Speaker (2.7)
   FAIL  C4p  Knobs with more than 40 % of dead travel                                1 knobs  want at most 0 knobs
              Stereo (85 % from 0 %)
-  FAIL  C4l  Knobs that do over 35 % of their work in one twentieth of the way        2 knobs  want at most 0 knobs
-             Tremolo (36 % at 35 %), Stereo (78 % at 90 %)
+  FAIL  C4l  Knobs that do over 35 % of their work in one twentieth of the way        1 knobs  want at most 0 knobs
+             Stereo (78 % at 90 %)
   FAIL  C3   Loudness between the entries of one choice                              2.63 LU  want at most 2 LU
              Type: Reed is loudest, Tine quietest
   pass  C1   Knob names used with another unit than in the dictionary                0 names  want at most 0 names
@@ -90,14 +90,14 @@ Usefulness
              Velocity 0.1 to 1.0: +13.8 LU, +1.13 octaves of brightness
   pass  U4p  What pressing changes                                                19.9 steps  want at least 4 steps
              Mostly brightness: +3.9 LU, +1.28 octaves of brightness (Growl)
-  pass  U4s  What sliding changes                                                 5.63 steps  want at least 4 steps
-             Mostly timbre: -1.5 LU, -0.12 octaves of brightness (Offset)
+  pass  U4s  What sliding changes                                                 6.16 steps  want at least 4 steps
+             Mostly timbre: -0.6 LU, -0.26 octaves of brightness, as the note is struck (Offset)
   pass  U4b  Pressing turns back on its way                                          0 steps  want at most 3 steps
              Six pressures: level 0 and brightness 0 steps back
   pass  U6   Held pads that stand still for eight bars                              0 sounds  want at most 0 sounds
              Vibraphone in fog 3.8 steps of level, Frost on the wire 4.1 steps of level, Overlapping chords 8.4 steps of level
   pass  U5m  Presets that lose over 3 dB in mono                                         0 %  want at most 0 %
-  info  U6r  Difference between eight equal notes                                 1.84 steps  
+  info  U6r  Difference between eight equal notes                                 2.14 steps  
              Largest difference among notes 2 to 8
 
 Simulation
@@ -135,7 +135,7 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Decay               20.0    0 %    7 %   2.8  decay      default     
   Bell                12.0   10 %    9 %   0.0  brightness default     
   Drive               25.6    0 %    7 %   1.4  brightness default     
-  Tremolo              5.4   20 %   36 %   0.1  attack     Vibraphone in fog
+  Tremolo              5.8   20 %   11 %   0.0  wobble     default     
   Rate                 2.8   20 %   10 %   1.6  one band   Amp on its last legs
   Stereo               5.6   85 %   78 %   0.0  attack     Reeds in a school hall
   Release              9.7   30 %   10 %   0.0  release    default     
@@ -153,4 +153,4 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Slide to             6.1                 1.0  brightness default     
   Slide depth         20.0    0 %   14 %   2.7  pitch      default
 
-1839 s of sound, 59 s of processor time, 42 s on the clock with 4 threads
+1836 s of sound, 59 s of processor time, 143 s on the clock with 4 threads

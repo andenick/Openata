@@ -1,4 +1,4 @@
-Places  (places, effect)   measured 2026-12-28 05:08 UTC, code of 2026-12-28 05:05 UTC
+Places  (places, effect)   measured 2026-12-28 07:55 UTC, code of 2026-12-28 07:10 UTC
 Quality C   Consistency D   Usefulness C   Simulation A   Modulation A
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -30,12 +30,12 @@ Quality
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
              Largest at 1 samples (nothing); sample by sample -180 dBFS
-  pass  Q10l Mean load of one core                                                    1.82 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    1.72 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           2.29 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           2.18 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1484 s of sound
+             In 1490 s of sound
   skip  Q7m  Dry and wet apart at Mix 50 %                                                 -  want at most 0.5 samples
              The wet sound is meant to be different (likeness 0.09), so a comb cannot be told from the effect
 
@@ -63,8 +63,8 @@ Consistency
              3 names judged
 
 Usefulness
-  FAIL  U1   Presets that sound like another one of this plugin                       29.6 %  want at most 0 %
-             Hall of steel = From room to cathedral (2.4), Vocal hall = Small stone chapel (2.7), Hall of steel = Grand piano on stage (2.7) and 3 more. 5 pairs left out, because only a hand or a camera tells them apart
+  FAIL  U1   Presets that sound like another one of this plugin                       18.5 %  want at most 0 %
+             Hall of steel = Grand piano on stage (2.7), Vocal hall = Plate with a dark edge (2.9), Plate with a dark edge = Small stone chapel (2.9). 2 pairs left out, because only a hand or a camera tells them apart. 1 pairs undecided: they move as much by themselves as they differ
   FAIL  U2c  Random settings that sound like another                                  32.8 %  want at most 10 %
              64 settings; level and output knobs left alone
   FAIL  U5c  Presets whose bass is unlike left and right                              33.3 %  want at most 0 %
@@ -91,10 +91,10 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   knob               reach   dead   leap  back  mostly     measured on 
   Place A             12.5                11.6  release    default     
   Place B             13.3                 7.1  release    Backwards through stone
-  Morph                3.9   30 %   13 %   0.7  brightness default     
-  Size                11.8   20 %   19 %   5.7  timbre     Giant's music box
+  Morph                3.9    0 %    8 %   0.7  brightness default     
+  Size                11.8   20 %   18 %   5.7  timbre     Giant's music box
   Decay               13.6    5 %    7 %   0.0  release    default     
-  Pre-delay            5.3   20 %   16 %   1.0  brightness default     
+  Pre-delay            5.8    0 %   12 %   1.1  brightness default     
   Tone                 7.6   10 %   10 %   0.3  brightness default     
   Mix                  9.4   10 %   13 %   1.7  brightness default     
   Build-up             3.8   30 %   10 %   2.2  one band   default     
@@ -102,8 +102,8 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Bass length          3.2   50 %    7 %   0.0  release    Grand piano on stage
   Treble length        3.7   20 %    7 %   0.1  brightness default     
   Reverse             20.8                 0.0  release    default     
-  Low cut              5.0   40 %   13 %   0.4  one band   default     
+  Low cut              5.0   30 %   11 %   0.4  one band   default     
   Width                5.5   20 %    7 %   0.0  width      held tone   
   Duck                 6.8   15 %   26 %   0.1  release    default
 
-1484 s of sound, 38 s of processor time, 87 s on the clock with 4 threads
+1490 s of sound, 38 s of processor time, 74 s on the clock with 4 threads

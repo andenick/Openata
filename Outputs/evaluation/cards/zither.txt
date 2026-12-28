@@ -1,4 +1,4 @@
-Zither  (zither, instrument)   measured 2026-12-28 05:46 UTC, code of 2026-12-28 05:24 UTC
+Zither  (zither, instrument)   measured 2026-12-28 06:32 UTC, code of 2026-12-28 06:18 UTC
 Quality D   Consistency D   Usefulness C   Simulation B   Modulation B
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -34,12 +34,12 @@ Quality
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                           0.06 steps  want at most 1 steps
              Largest at 100 samples (one band); sample by sample -52 dBFS
-  pass  Q10l Mean load of one core                                                     1.7 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    1.71 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           2.32 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                            2.3 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1607 s of sound
+             In 1637 s of sound
   info  Q4a  Rise time of the default sound                                             0 ms  
              From 20 to 3 dB under the loudest moment; readings under 10 ms are only an upper limit
   skip  Q4s  Click when a note is struck again or its voice is taken over                  -  want at most -60 dB
@@ -87,8 +87,8 @@ Usefulness
              Keys 24 to 96 in sixes, longest unbroken run; vibrato and drift turned off
   pass  U3v  Soft against hard touch, 1 = 6 dB or 0.15 octave                     6.55 times  want at least 1 times
              Velocity 0.1 to 1.0: +14.0 LU, +0.98 octaves of brightness
-  pass  U4s  What sliding changes                                                 12.5 steps  want at least 4 steps
-             Mostly brightness: -1.3 LU, +0.80 octaves of brightness (Buzz)
+  pass  U4s  What sliding changes                                                 14.2 steps  want at least 4 steps
+             Mostly brightness: -1.3 LU, +0.91 octaves of brightness, as the note is struck (Buzz)
   pass  U6   Held pads that stand still for eight bars                              0 sounds  want at most 0 sounds
              Morning drone 5.2 steps of brightness, Temple floor 6.3 steps of brightness, Wind over long wires 3.3 steps of level
   pass  U5   Presets that a plain backing hides                                          0 %  want at most 10 %
@@ -140,8 +140,8 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Velocity            35.4    5 %   42 %   0.0  decay      default     
   Level               47.4    0 %    5 %   0.0  level      default     
   Press to            35.9                 7.1  decay      default     
-  Press depth          7.5   30 %   18 %   3.9  pitch      default     
+  Press depth          7.5   20 %   17 %   3.9  pitch      default     
   Slide to             8.3                 2.3  brightness default     
   Slide depth         10.5   50 %   34 %   0.1  brightness default
 
-1607 s of sound, 40 s of processor time, 41 s on the clock with 4 threads
+1637 s of sound, 42 s of processor time, 103 s on the clock with 4 threads

@@ -1,4 +1,4 @@
-Weather  (weather, instrument)   measured 2026-12-28 05:44 UTC, code of 2026-12-28 05:24 UTC
+Weather  (weather, instrument)   measured 2026-12-28 06:23 UTC, code of 2026-12-28 06:18 UTC
 Quality D   Consistency D   Usefulness D   Simulation -   Modulation C
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -6,7 +6,7 @@ Quality
   FAIL  Q3   Loudest click when a knob jumps                                        -21.8 dB  want at most -60 dB
              3 over the limit: Focus from 100 % to 25 % (-22), Width from 100 % to 25 % (-52), Rain from 25 % to 75 % (-55)
   FAIL  Q8l  Loudness at 44.1, 96 and 192 kHz against 48                              0.4 LU  want at most 0.3 LU
-             default at 44.1 kHz; 3 of 9 comparisons left out: the sound differs as much from itself
+             default at 44.1 kHz; 6 of 9 comparisons left out: the sound differs as much from itself
   FAIL  Q8b  Brightness at the other sample rates                               0.25 octaves  want at most 0.06 octaves
              default at 192 kHz; 3 of 9 comparisons left out: the sound differs as much from itself
   FAIL  Q8p  Pitch at the other sample rates                                      52.1 cents  want at most 1 cents
@@ -34,12 +34,12 @@ Quality
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                            0.2 steps  want at most 1 steps
              Largest at 1 samples (decay); sample by sample -14.5 dBFS
-  pass  Q10l Mean load of one core                                                    1.24 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    1.23 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           2.22 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                            2.2 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1556 s of sound
+             In 1586 s of sound
   info  Q4a  Rise time of the default sound                                           351 ms  
              From 20 to 3 dB under the loudest moment; readings under 10 ms are only an upper limit
   skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
@@ -53,13 +53,11 @@ Consistency
   FAIL  C2m  Instrument: median loudness of its presets                           -16.8 LUFS  want -21 to -17 LUFS
              Each preset with the phrase of its use: chords, a held chord, a bass line or a beat
   FAIL  C4l  Knobs that do over 35 % of their work in one twentieth of the way        1 knobs  want at most 0 knobs
-             Width (48 % at 40 %)
+             Width (47 % at 40 %)
   FAIL  C4b  Knobs whose level or brightness turns back                              2 knobs  want at most 0 knobs
              Gust speed (3 steps of brightness), Attack (3 steps of brightness)
   FAIL  C3   Loudness between the entries of one choice                              2.79 LU  want at most 2 LU
              Falls on: Glass is loudest, Embers quietest
-  FAIL  C6   Knobs that move the sound the other way than their name says            1 knobs  want at most 0 knobs
-             Attack should make it slower (-6.85 steps)
   pass  C5   Instrument: loudness of the default sound                            -18.5 LUFS  want -22 to -16 LUFS
              Chords
   pass  C5t  Time until the default sound is heard                                      0 ms  want at most 100 ms
@@ -69,12 +67,12 @@ Consistency
   pass  C5m  First eight knobs that do nothing audible                               0 knobs  want at most 0 knobs
   pass  C4p  Knobs with more than 40 % of dead travel                                0 knobs  want at most 0 knobs
              In steps of 10 % of the way, 5 % where most happens
+  pass  C6   Knobs that move the sound the other way than their name says            0 knobs  want at most 0 knobs
+             5 names judged
 
 Usefulness
   FAIL  U2s  Random settings that are silent                                          4.69 %  want at most 2 %
              64 settings; level and output knobs left alone
-  FAIL  U3k  Octaves with even level and right pitch                               0 octaves  want at least 4 octaves
-             Keys 24 to 96 in sixes, longest unbroken run; vibrato and drift turned off; off pitch: 24 -31 ct, 30 +43 ct, 36 +35 ct, 42 -18 ct, 48 -67 ct and 8 more
   FAIL  U5   Presets that a plain backing hides                                       10.5 %  want at most 10 %
              6 LU under drums, bass and chords; median heard in 45 % of its cells. Cold front (22 %), Air through a keyhole (23 %), Whistling wind (24 %) and 1 more
   FAIL  U5m  Presets that lose over 3 dB in mono                                      7.89 %  want at most 0 %
@@ -82,7 +80,7 @@ Usefulness
   FAIL  U5c  Presets whose bass is unlike left and right                              10.5 %  want at most 0 %
              Campfire (0.14), Cave with a stream (-0.02), Dry leaves underfoot (0.18), Broken barometer (0.61)
   pass  U1   Presets that sound like another one of this plugin                          0 %  want at most 0 %
-             Closest: Whistling wind and Cave with a stream, 2.6 steps. 1 pairs left out, because only a hand or a camera tells them apart
+             Closest: Whistling wind and Cave with a stream, 2.6 steps
   pass  U2l  Random settings above +6 dBFS                                               0 %  want at most 0 %
              64 settings; level and output knobs left alone; the loudest peaks at -2.4 dBFS
   pass  U2c  Random settings that sound like another                                     0 %  want at most 10 %
@@ -91,14 +89,16 @@ Usefulness
              Velocity 0.1 to 1.0: +9.3 LU, +1.08 octaves of brightness
   pass  U4p  What pressing changes                                                26.7 steps  want at least 4 steps
              Mostly brightness: +3.7 LU, +1.71 octaves of brightness (Storm)
-  pass  U4s  What sliding changes                                                 40.6 steps  want at least 4 steps
-             Mostly brightness: +0.2 LU, +2.60 octaves of brightness (Colour)
+  pass  U4s  What sliding changes                                                 42.5 steps  want at least 4 steps
+             Mostly brightness: +0.3 LU, +2.72 octaves of brightness, as the note is struck (Colour)
   pass  U4b  Pressing turns back on its way                                          0 steps  want at most 3 steps
              Six pressures: level 0 and brightness 0 steps back
   pass  U6   Held pads that stand still for eight bars                              0 sounds  want at most 0 sounds
              Air through a keyhole 5.0 steps of width, Open window in March 3.6 steps of brightness, Drizzle blanket 4.5 steps of brightness
   info  U6r  Difference between eight equal notes                                 15.9 steps  
              Largest difference among notes 2 to 8
+  skip  U3k  Octaves with even level and right pitch                                       -  want at least 4 octaves
+             The pitch of the same key differs by 19 cents from one time to the next
 
 Simulation
   skip  S    Against the reference named in the note                                       -  
@@ -133,7 +133,7 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Drop octave         32.7                 0.2  brightness default     
   Splash               8.6    0 %   14 %   1.7  attack     default     
   Gust speed          16.3   10 %   18 %   3.2  decay      default     
-  Width                4.3   30 %   48 %   0.0  width      default     
+  Width                4.3   20 %   47 %   0.0  width      default     
   Attack              35.7   10 %   30 %   3.2  decay      default     
   Release             12.7   20 %   12 %   0.0  release    default     
   Velocity            21.9    0 %   13 %   0.2  brightness default     
@@ -144,4 +144,4 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Slide to            33.6                22.4  brightness default     
   Slide depth         39.8   10 %   19 %   0.0  brightness default
 
-1556 s of sound, 32 s of processor time, 47 s on the clock with 4 threads
+1586 s of sound, 33 s of processor time, 58 s on the clock with 4 threads

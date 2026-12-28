@@ -1,12 +1,12 @@
-Lantern  (lantern, effect)   measured 2026-12-28 04:44 UTC, code of 2026-12-28 04:20 UTC
-Quality C   Consistency C   Usefulness D   Simulation -   Modulation B
+Lantern  (lantern, effect)   measured 2026-12-28 07:42 UTC, code of 2026-12-28 07:10 UTC
+Quality B   Consistency C   Usefulness C   Simulation -   Modulation B
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
 Quality
-  FAIL  Q1   False tones from digital fold-back, default sound, worst note          -44.1 dB  want at most -60 dB
-             Worst at a sine of 997 Hz: a line at 7885 Hz; 2 of 3 tones left out, because they are over 1 dB louder or softer at 192 kHz and so another sound
-  FAIL  Q8l  Loudness at 44.1, 96 and 192 kHz against 48                                1 LU  want at most 0.3 LU
-             default at 44.1 kHz; 7 of 9 comparisons left out: the sound differs as much from itself
+  FAIL  Q8l  Loudness at 44.1, 96 and 192 kHz against 48                              0.8 LU  want at most 0.3 LU
+             The chord changes floor at 44.1 kHz; 8 of 9 comparisons left out: the sound differs as much from itself
+  pass  Q1   False tones from digital fold-back, default sound, worst note           -120 dB  want at most -60 dB
+             Worst at a sine of 997 Hz; 2 of 3 tones left out, because they are over 1 dB louder or softer at 192 kHz and so another sound
   pass  Q2   Noise with nothing playing                                          -120 dBFS A  want at most -100 dBFS A
   pass  Q2r  What is left after the last note or the tail                        -120 dBFS A  want at most -90 dBFS A
              One second after the 20 s the plugin says it rings
@@ -26,12 +26,12 @@ Quality
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
              Largest at 1 samples (nothing); sample by sample -72.1 dBFS
-  pass  Q10l Mean load of one core                                                    5.75 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                     5.9 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           7.48 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           7.57 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1512 s of sound
+             In 1523 s of sound
   skip  Q3   Loudest click when a knob jumps                                               -  want at most -60 dB
              The sound is too bright itself to tell a click
   skip  Q7m  Dry and wet apart at Mix 50 %                                                 -  want at most 0.5 samples
@@ -63,14 +63,14 @@ Consistency
              1 names judged
 
 Usefulness
-  FAIL  U1   Presets that sound like another one of this plugin                       19.2 %  want at most 0 %
-             Guitar halo = Organ stack (2.0), Just a sheen = Piano by candlelight (2.4), Undertow = Piano by candlelight (2.6). 9 pairs left out, because only a hand or a camera tells them apart
-  FAIL  U2c  Random settings that sound like another                                  76.2 %  want at most 10 %
-             64 settings; level and output knobs left alone
+  FAIL  U2c  Random settings that sound like another                                  66.7 %  want at most 10 %
+             64 settings; level and output knobs left alone; 6 more undecided: the sound moves as much by itself
   FAIL  U5m  Presets that lose over 3 dB in mono                                      3.85 %  want at most 0 %
              Only the glow (-3.1 dB)
   FAIL  U5c  Presets whose bass is unlike left and right                              11.5 %  want at most 0 %
              Undertow (0.88), Endless staircase (0.89), Through the floor (0.04)
+  pass  U1   Presets that sound like another one of this plugin                          0 %  want at most 0 %
+             Closest: Just a sheen and Piano by candlelight, 1.0 steps. 9 pairs left out, because only a hand or a camera tells them apart. 3 pairs undecided: they move as much by themselves as they differ
   pass  U2s  Random settings that are silent                                          1.56 %  want at most 2 %
              64 settings; level and output knobs left alone
   pass  U2l  Random settings above +6 dBFS                                               0 %  want at most 0 %
@@ -107,4 +107,4 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Duck return          6.1   20 %   40 %   0.0  release    held tone   
   Hold                 4.9                 0.0  brightness default
 
-1512 s of sound, 110 s of processor time, 166 s on the clock with 4 threads
+1523 s of sound, 121 s of processor time, 198 s on the clock with 4 threads

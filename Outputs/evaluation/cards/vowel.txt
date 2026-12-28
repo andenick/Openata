@@ -1,5 +1,5 @@
-Vowel  (vowel, instrument)   measured 2026-12-28 05:42 UTC, code of 2026-12-28 05:24 UTC
-Quality B   Consistency D   Usefulness C   Simulation B   Modulation B
+Vowel  (vowel, instrument)   measured 2026-12-28 06:53 UTC, code of 2026-12-28 06:18 UTC
+Quality B   Consistency D   Usefulness B   Simulation B   Modulation B
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
 Quality
@@ -28,12 +28,12 @@ Quality
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                           0.33 steps  want at most 1 steps
              Largest at 1 samples (one band); sample by sample -24.5 dBFS
-  pass  Q10l Mean load of one core                                                     1.4 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    1.46 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10w Slowest block of 64 samples, share of its time                            3.5 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1744 s of sound
+             In 1769 s of sound
   info  Q4a  Rise time of the default sound                                          25.4 ms  
              From 20 to 3 dB under the loudest moment; readings under 10 ms are only an upper limit
   skip  Q3   Loudest click when a knob jumps                                               -  want at most -60 dB
@@ -70,10 +70,10 @@ Consistency
              4 names judged
 
 Usefulness
-  FAIL  U1   Presets that sound like another one of this plugin                       5.41 %  want at most 0 %
-             Village voices, no polish = Wired mouth (1.9)
   FAIL  U6   Held pads that stand still for eight bars                              1 sounds  want at most 0 sounds
              Finger swell 6.9 steps of brightness, Robot monk 3.4 steps of brightness, Whisper 1.2 steps of brightness
+  pass  U1   Presets that sound like another one of this plugin                          0 %  want at most 0 %
+             Closest: Village voices, no polish and Wired mouth, 1.9 steps. 1 pairs undecided: they move as much by themselves as they differ
   pass  U2s  Random settings that are silent                                             0 %  want at most 2 %
              64 settings; level and output knobs left alone
   pass  U2l  Random settings above +6 dBFS                                               0 %  want at most 0 %
@@ -148,4 +148,4 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Spread              12.1   20 %   42 %   0.0  pitch      default     
   Level               47.8    0 %    5 %   0.0  level      default
 
-1744 s of sound, 49 s of processor time, 105 s on the clock with 4 threads
+1769 s of sound, 49 s of processor time, 136 s on the clock with 4 threads

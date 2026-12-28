@@ -21,4 +21,4 @@ The layout of Live's Rack and preset files was learned from four projects under 
 
 ## Names
 
-Ableton, Live and Push are trademarks of Ableton AG. Max is a trademark of Cycling '74. VST is a trademark of Steinberg Media Technologies GmbH. Apollo is a trademark of Universal Audio. Common Tone is independent of all of them.
+Ableton, Live and Push are trademarks of Ableton AG. Max is a trademark of Cycling '74. VST is a trademark of Steinberg Media Technologies GmbH. Apollo is a trademark of Universal Audio. Native Instruments, Komplete, Kontakt, Massive, Reaktor, Maschine, Guitar Rig, iZotope, Ozone, RX, Neutron, Nectar, Trash and Brainworx are trademarks of their owners. They are named only in the research and in `Technical/docs/COVERAGE.md`, to say what kind of job a tool of ours does. Nothing of theirs is included, and Openata is independent of all of them.

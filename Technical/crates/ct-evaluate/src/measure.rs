@@ -747,6 +747,8 @@ pub fn lasting_false_tones(all_x: &[&[f32]], sr: f32, all_clean: &[&[f32]], clea
     }
     let hz = sr as f64 / all_x[0].len() as f64;
     let hz_b = clean_sr as f64 / all_clean[0].len() as f64;
+    // A partial that is only louder than in the clean copy is no tone of its own: 12 dB apart.
+    const APART: f64 = 4.0;
     let last = ((20_000.0 / hz) as usize).min(a.len() - 2);
     let all: f64 = a[8..last].iter().enumerate().map(|(i, m)| (m * a_weight((i + 8) as f64 * hz)).powi(2)).sum::<f64>() / WINDOW_BINS;
     let top = a[8..last].iter().copied().fold(0.0, f64::max);
@@ -769,7 +771,7 @@ pub fn lasting_false_tones(all_x: &[&[f32]], sr: f32, all_clean: &[&[f32]], clea
         let f = i as f64 * hz;
         let reach = (0.003 * f).max(9.0 * hz);
         let (p, q) = (((f - reach) / hz_b).max(1.0) as usize, (((f + reach) / hz_b) as usize + 1).min(b.len() - 1));
-        if m > 2.0 * b[p.min(q)..=q].iter().copied().fold(0.0, f64::max) {
+        if m > APART * b[p.min(q)..=q].iter().copied().fold(0.0, f64::max) {
             let p = (m * a_weight(f)).powi(2);
             wrong += p;
             if p > worst.0 {

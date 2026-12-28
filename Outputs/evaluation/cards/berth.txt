@@ -1,4 +1,4 @@
-Berth  (berth, effect)   measured 2026-12-28 05:52 UTC, code of 2026-12-28 05:24 UTC
+Berth  (berth, effect)   measured 2026-12-28 07:04 UTC, code of 2026-12-28 06:18 UTC
 Quality B   Consistency D   Usefulness A   Simulation -   Modulation A
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -30,12 +30,12 @@ Quality
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
              Largest at 1 samples (nothing); sample by sample -180 dBFS
-  pass  Q10l Mean load of one core                                                    1.61 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    1.54 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                            5.1 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           4.97 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1184 s of sound
+             In 1190 s of sound
   skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
              No tail or decay under 6 s to compare
 
@@ -69,10 +69,10 @@ Usefulness
              64 settings; level and output knobs left alone; the loudest peaks at -6.0 dBFS
   pass  U5m  Presets that lose over 3 dB in mono                                         0 %  want at most 0 %
   pass  U5c  Presets whose bass is unlike left and right                                 0 %  want at most 0 %
-  info  U1   Presets that sound like another one of this plugin                       46.2 %  want at most 0 %
-             Sides make way = Rhythm parts under a solo (0.3), Words over strummed chords = Rhythm parts under a solo (0.6), Sides make way = Words over strummed chords (0.6) and 15 more. 7 pairs left out, because only a hand or a camera tells them apart. For information: presets of a tool are meant for different material
-  info  U2c  Random settings that sound like another                                  95.3 %  want at most 10 %
-             64 settings; level and output knobs left alone
+  info  U1   Presets that sound like another one of this plugin                       42.3 %  want at most 0 %
+             Sides make way = Rhythm parts under a solo (0.3), Words over strummed chords = Rhythm parts under a solo (0.6), Sides make way = Words over strummed chords (0.6) and 14 more. 6 pairs left out, because only a hand or a camera tells them apart. For information: presets of a tool are meant for different material
+  info  U2c  Random settings that sound like another                                  90.6 %  want at most 10 %
+             64 settings; level and output knobs left alone; 2 more undecided: the sound moves as much by itself
 
 Simulation
   skip  S    Against the reference named in the note                                       -  
@@ -91,9 +91,9 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Depth               30.6   10 %    8 %   0.0  brightness default     
   Precision            4.2   20 %    8 %   0.0  brightness Whole-mix pump
   Attack              10.6   50 %   12 %   0.0  brightness default     
-  Release              7.5   20 %    8 %   1.0  brightness default     
+  Release              7.5   20 %    7 %   1.0  brightness default     
   Low limit           16.1   60 %   23 %   0.6  brightness default     
-  High limit           5.1   50 %   31 %   0.1  attack     held tone   
+  High limit           5.1   50 %   29 %   0.1  attack     held tone   
   Mid/Side            15.5   50 %   11 %   0.7  brightness default     
   Mix                 15.4   10 %    7 %   0.0  brightness default     
   Threshold           16.6   10 %   12 %   3.4  brightness default     
@@ -102,4 +102,4 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Resolution           3.5                 0.0  brightness default     
   Output              23.9    0 %   11 %   0.0  level      default
 
-1184 s of sound, 27 s of processor time, 37 s on the clock with 4 threads
+1190 s of sound, 25 s of processor time, 64 s on the clock with 4 threads

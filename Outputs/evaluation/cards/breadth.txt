@@ -1,4 +1,4 @@
-Breadth  (breadth, effect)   measured 2026-12-28 05:54 UTC, code of 2026-12-28 05:24 UTC
+Breadth  (breadth, effect)   measured 2026-12-28 07:05 UTC, code of 2026-12-28 06:18 UTC
 Quality B   Consistency C   Usefulness B   Simulation -   Modulation A
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -32,16 +32,16 @@ Quality
              Largest at 1 samples (nothing); sample by sample -180 dBFS
   pass  Q10l Mean load of one core                                                    1.39 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           1.43 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                           1.36 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1198 s of sound
+             In 1210 s of sound
 
 Consistency
   FAIL  C1   Knob names used with another unit than in the dictionary                2 names  want at most 0 names
              Low is a share here, a frequency elsewhere, High is a share here, a frequency elsewhere
   FAIL  C4d  Knobs that do nothing audible (under 3 steps)                           2 knobs  want at most 0 knobs
-             Guard (0.2), Most lost (1.8)
+             Guard (0.3), Most lost (1.8)
   pass  C2   Presets within 3 LU of the plugin's median                               96.2 %  want at least 90 %
              26 presets, median -21.3 LUFS; furthest: Only the edges -3
   pass  C5e  Effect: louder than bypass as it opens                                     0 LU  want at most 1 LU
@@ -69,8 +69,8 @@ Usefulness
              64 settings; level and output knobs left alone; the loudest peaks at +0.4 dBFS
   pass  U5c  Presets whose bass is unlike left and right                                 0 %  want at most 0 %
   info  U1   Presets that sound like another one of this plugin                       76.9 %  want at most 0 %
-             Tuck it in = Hard-panned record (0.2), Chorus one size up = Room mics, bigger room (0.3), Mix bus opener = Chorus one size up (0.4) and 92 more. 49 pairs left out, because only a hand or a camera tells them apart. For information: presets of a tool are meant for different material
-  info  U2c  Random settings that sound like another                                  59.4 %  want at most 10 %
+             Chorus one size up = Room mics, bigger room (0.4), Tuck it in = Hard-panned record (0.4), Mix bus opener = Chorus one size up (0.4) and 92 more. 49 pairs left out, because only a hand or a camera tells them apart. For information: presets of a tool are meant for different material
+  info  U2c  Random settings that sound like another                                  51.6 %  want at most 10 %
              64 settings; level and output knobs left alone
 
 Simulation
@@ -88,15 +88,15 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
 
   knob               reach   dead   leap  back  mostly     measured on 
   Width                8.0   10 %    9 %   0.0  width      default     
-  Low                  3.9   40 %    6 %   0.1  width      default     
+  Low                  3.9   30 %    6 %   0.1  width      default     
   Mid                  4.5   10 %    6 %   0.0  width      Hole in the middle
   High                 9.2   10 %    7 %   0.6  brightness Hole in the middle
-  Low below            4.8   40 %    9 %   0.0  width      Synth bass, wide top
+  Low below            4.8   40 %    8 %   0.0  width      Synth bass, wide top
   High above           4.1   20 %    6 %   0.0  width      Mono loop, stereo hats
   Spread               3.6   30 %    6 %   0.0  width      default     
   Output              35.9    0 %    5 %   0.0  level      default     
   Listen              20.0                 1.9  width      default     
-  Guard                0.2                 0.0  one band   Club and phone safe
+  Guard                0.3                 0.0  wobble     Club and phone safe
   Most lost            1.8   80 %   18 %   0.0  one band   Strings to the walls
 
-1198 s of sound, 24 s of processor time, 43 s on the clock with 4 threads
+1210 s of sound, 24 s of processor time, 57 s on the clock with 4 threads

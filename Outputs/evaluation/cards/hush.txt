@@ -1,4 +1,4 @@
-Hush  (hush, effect)   measured 2026-12-28 04:41 UTC, code of 2026-12-28 04:20 UTC
+Hush  (hush, effect)   measured 2026-12-28 07:41 UTC, code of 2026-12-28 07:10 UTC
 Quality A   Consistency C   Usefulness A   Simulation -   Modulation A
 A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
 
@@ -20,7 +20,7 @@ Quality
              144 samples told and measured at 48 kHz. 4 settings and rates tried, at Mix 0 %
   pass  Q7m  Dry and wet apart at Mix 50 %                                      0.05 samples  want at most 0.5 samples
              The wet sound is 95 % like the input
-  pass  Q8l  Loudness at 44.1, 96 and 192 kHz against 48                             0.03 LU  want at most 0.3 LU
+  pass  Q8l  Loudness at 44.1, 96 and 192 kHz against 48                             0.04 LU  want at most 0.3 LU
              default at 192 kHz
   pass  Q8b  Brightness at the other sample rates                               0.03 octaves  want at most 0.06 octaves
              Fingers on the strings at 44.1 kHz
@@ -30,12 +30,12 @@ Quality
              Identical
   pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
              Largest at 1 samples (nothing); sample by sample -180 dBFS
-  pass  Q10l Mean load of one core                                                    0.52 %  want at most 15 %
+  pass  Q10l Mean load of one core                                                    0.67 %  want at most 15 %
              Of the quickest of several runs; other work on the machine can still raise it
-  pass  Q10w Slowest block of 64 samples, share of its time                           0.75 %  want at most 100 %
+  pass  Q10w Slowest block of 64 samples, share of its time                            0.8 %  want at most 100 %
              Of the quickest of several runs; other work on the machine can still raise it
   pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
-             In 1495 s of sound
+             In 1509 s of sound
   skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
              No tail or decay under 6 s to compare
 
@@ -43,7 +43,7 @@ Consistency
   FAIL  C1   Knob names used with another unit than in the dictionary                3 names  want at most 0 names
              Amount is a level here, a share elsewhere, Width is a factor here, a share elsewhere, Look ahead is a switch here, a time elsewhere
   FAIL  C4d  Knobs that do nothing audible (under 3 steps)                           7 knobs  want at most 0 knobs
-             Frequency (2.1), Release (1.9), Turn down (1.7), Mix (2.1), Look ahead (1.2), Link (0.1) and 1 more
+             Frequency (2.1), Release (1.8), Turn down (1.7), Mix (2.1), Look ahead (1.3), Link (0.1) and 1 more
   FAIL  C5m  First eight knobs that do nothing audible                               4 knobs  want at most 0 knobs
              Frequency, Release, Turn down, Mix
   pass  C2   Presets within 3 LU of the plugin's median                                 96 %  want at least 90 %
@@ -51,15 +51,15 @@ Consistency
   pass  C5e  Effect: louder than bypass as it opens                                     0 LU  want at most 1 LU
              With the test music at -6 dBFS peak
   pass  C4p  Knobs with more than 40 % of dead travel                                0 knobs  want at most 0 knobs
-             In steps of 5 % of the way
+             In steps of 10 % of the way, 5 % where most happens
   pass  C4l  Knobs that do over 35 % of their work in one twentieth of the way        0 knobs  want at most 0 knobs
-             In steps of 5 % of the way
+             In steps of 10 % of the way, 5 % where most happens
   pass  C4b  Knobs whose level or brightness turns back                              0 knobs  want at most 0 knobs
              Knobs with a neutral middle are left out
-  pass  C3   Loudness between the entries of one choice                              0.02 LU  want at most 2 LU
+  info  C3   Loudness between the entries of one choice                              0.03 LU  want at most 2 LU
              Turn down: Band is loudest, All quietest
   skip  C5s  Effect: audible as it opens                                                   -  want at least 3 steps
-             2.46 steps (one band). A correction tool may start neutral
+             1.97 steps (one band). A correction tool may start neutral
   skip  C6   Knobs that move the sound the other way than their name says                  -  want at most 0 knobs
              No knob with a direction in the dictionary could be judged
 
@@ -71,7 +71,7 @@ Usefulness
   pass  U5m  Presets that lose over 3 dB in mono                                         0 %  want at most 0 %
   pass  U5c  Presets whose bass is unlike left and right                                 0 %  want at most 0 %
   info  U1   Presets that sound like another one of this plugin                         84 %  want at most 0 %
-             Harsh guitar = Fingers on the strings (0.0), Harsh guitar = Sterner when loud (0.0), Fingers on the strings = Sterner when loud (0.0) and 172 more. For information: presets of a tool are meant for different material
+             Harsh guitar = Fingers on the strings (0.0), Harsh guitar = Sterner when loud (0.0), Fingers on the strings = Sterner when loud (0.0) and 175 more. For information: presets of a tool are meant for different material
   info  U2c  Random settings that sound like another                                  78.1 %  want at most 10 %
              64 settings; level and output knobs left alone
 
@@ -85,7 +85,7 @@ Modulation
 
 Sound for the click tests: default, held
 
-Knobs, moved from end to end in 20 moves. reach: audible steps between the two places that differ most. dead: longest stretch without one step.
+Knobs, moved from end to end in 10 moves. reach: audible steps between the two places that differ most. dead: longest stretch without one step.
 leap: largest share of the change in one twentieth of the way. back: steps by which level or brightness turn round. Own variation of the sound is taken off.
 
   knob               reach   dead   leap  back  mostly     measured on 
@@ -93,12 +93,12 @@ leap: largest share of the change in one twentieth of the way. back: steps by wh
   Threshold            4.9   25 %   17 %   0.0  one band   Notch on the move
   Frequency            2.1   50 %   13 %   0.0  one band   default     
   Width                4.1   20 %    7 %   0.0  one band   Whistle catcher
-  Release              1.9   55 %    7 %   0.0  one band   default     
+  Release              1.8   60 %    7 %   0.0  one band   default     
   Turn down            1.7                 0.0  one band   default     
-  Listen              72.3                 0.0  brightness default     
+  Listen              72.0                 0.0  brightness default     
   Mix                  2.1   50 %    7 %   0.0  one band   High voice  
-  Look ahead           1.2                 0.0  one band   On stage, no delay
+  Look ahead           1.3                 0.0  one band   On stage, no delay
   Link                 0.1  100 %    1 %   0.0  one band   Two singers, two sides
-  Ignore below         1.9   95 %   54 %   0.0  one band   default
+  Ignore below         2.0   95 %   54 %   0.0  one band   default
 
-1495 s of sound, 18 s of processor time, 25 s on the clock with 4 threads
+1509 s of sound, 18 s of processor time, 28 s on the clock with 4 threads
