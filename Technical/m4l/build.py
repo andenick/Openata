@@ -47,10 +47,14 @@ def one(slug, out, folder):
         for name, content in d.beside().items():
             (out / name).parent.mkdir(parents=True, exist_ok=True)
             (out / name).write_bytes(content)
-    entry = dict(slug=slug, name=d.name, type=d.type, family=d.family, summary=d.summary, file=str(file), minimum_live=d.minimum_live, opened_in_live=d.opened_in_live or False,
+    entry = describe(d, slug, file)
+    return entry, [f"{slug}: {b}" for b in bad], [f"{slug}: {w}" for w in warn]
+
+
+def describe(d, slug, file):
+    return dict(slug=slug, name=d.name, type=d.type, family=d.family, summary=d.summary, file=str(file), minimum_live=d.minimum_live, opened_in_live=d.opened_in_live or False,
                  parameters=[dict(id=p.id, name=p.long, short=p.short, hint=p.info, kind=p.kind, min=p.lo, max=p.hi, default=p.default, unit=p.unit, **({"items": list(p.items)} if p.items else {})) for p in d.params],
                  push_banks=[dict(name=n, parameters=[d.by_id[i].long for i in ids]) for n, ids in d.all_banks()])
-    return entry, [f"{slug}: {b}" for b in bad], [f"{slug}: {w}" for w in warn]
 
 
 def picture(previews):

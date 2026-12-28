@@ -6,3 +6,5 @@
 *.mid binary
 # Made by a program that compares these byte by byte.
 Outputs/live_library/** -text
+# Exact copies of the dependencies embedded by Technical/m4l/openata.py.
+"Outputs/Openata Max/patchers/**" -text -diff
