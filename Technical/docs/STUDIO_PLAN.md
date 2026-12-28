@@ -2,20 +2,20 @@
 
 ## Where to resume
 
-**Fix the first playback fault before converting presets.** Render Slowtime through changes of speed that finish one and two samples away from normal. After the transition, compare with the latency-aligned dry input. Check both channels, random block boundaries and the next loop. Preserve the failing case as a regression. The rest of [Wrong results](KNOWN_FAULTS.md) and the engine risks below are next.
+Read the [implementation checkpoint](NATIVE_PREVIEW.md) for the working 54-tool preview, tests and remaining acceptance work. The next host session should cover installation, sample recall and Push on the target computer. Keep a copy of projects using the old identities.
 
-The [owner’s decisions](REBUILD.md) and [control map](tools.json) govern the rebuild. The target is **54 native tools** from 70 sources, with **51** in the first release. FM Bass & Drums, Multi FX and Sampler follow. The [longer plan](HYPERPLAN.md) covers later waves. The current Max build has 48 devices. The proposed 45-device roster belongs to a later consolidation.
+The [owner’s decisions](REBUILD.md) and [control map](tools.json) govern the rebuild. The preview includes all three late additions for evaluation. The original 48 Max builds and the consolidated 45 are available side by side.
 
 The review covered the tracked inventory, 14 shared crates, every plugin’s catalogue entry, Max sources and generated devices, host checks, packaging, workflows, measurements and research. The Rust and host findings combine source inspection with earlier measurements. The [migration backlog](MIGRATION_BACKLOG.md) has one row per plugin plus the shared engine. Regenerate it with `python3 Technical/tools/studio/audit.py`.
 
 ### Try the work available now
 
-1. Open [Openata Studio](../../Outputs/Openata%20Studio.html) locally in a current desktop browser. Use **Presets** to find a source recipe and its future tool. The browser shows literal values it can read from the source. A receiving synth may use different units.
-2. In **Rhythms**, search by place, instrument or grouping. Read the provenance. Transfer group starts to **Dynamics**, set the cycle in quarter notes and choose a MIDI track or pitch. Compare the velocity bars and save a new Standard MIDI File. Set Mix to zero for an unchanged copy. Only attack velocities change.
+1. Open [Openata Studio](../../Outputs/Openata%20Studio.html) locally in a current desktop browser. Use **Presets** to find a source recipe and its new tool. The browser shows literal values it can read from the source. A receiving synth may use different units.
+2. In **Rhythms**, search by place, instrument or grouping. Read the provenance. Transfer group starts to **Dynamics**, set the cycle in quarter notes and choose a MIDI track or pitch. Compare the velocity bars and save a new Standard MIDI File. Set Mix to zero for an unchanged copy. Add timing lanes to change individual drum positions and compensate releases. Save a recipe before comparing takes.
 3. Expand **Check a step layout for Live 13**. It estimates row size, off-grid attacks and collisions. It pools channels within one track and pitch. It makes no changes in Live.
 4. Use [the Live checklist](../m4l/LIVE_TEST_CHECKLIST.md) on disposable Sets. Start with Electric Piano Lite, Drum Kit Lite, Synth Lite, one MIDI Tool, an audio effect and Bridge. Record exact host version, Push mode, sample rate, buffer, CPU, console and reopening result.
 
-## Sequence and acceptance tests
+## Original sequence and acceptance tests
 
 | Order | Work | What allows the next step |
 |---|---|---|
@@ -38,7 +38,7 @@ The [native review](evidence/native-review.md) gives code locations and experime
 | **Phrase contour** | Route a curve to velocity, then pressure or brightness in expressive instruments. Let releases finish under the pedal. | Studio’s Swell, Rise and Mix operate on existing performances. A side file can later remember controls, origin and exclusions. | A non-MPE keyboard stays playable. Check slider endpoints, simultaneous chords, repeats and the last note across a loop. |
 | **Rhythm comparison** | Show two possible meters for the same onsets with cyclic phase, density, rests, coincidence and call-and-response by role. | Store numbers and descriptions in versioned JSON. Export player-approved changes. | If a different downbeat changes the result, show both readings. Avoid inferring a tradition from a pattern alone. |
 | **Expression monitor** | Add a diagnostic view to Bridge and the native instruments showing pressure, slide, channel reuse and signal before shared processing. | Compare recorded MIDI events in any supporting DAW. | One-pad pressure should change that voice. A reused MPE channel can legitimately affect more than one note. |
-| **Sound finder** | Start with 12 cross-host recall cases. Include keyboard, bass, pad, lead, pluck and kit. Preserve stable aliases for favourites when names change. | Publish per-host metadata and plain control recipes. The browser already searches 2,277 presets. | Give a player a sound description and 60 seconds to locate, play, save and recall it. Check XML escaping, duplicate names and parameter recall. |
+| **Sound finder** | Start with 12 cross-host recall cases. Include keyboard, bass, pad, lead, pluck and kit. Preserve stable aliases for favourites when names change. | Publish per-host metadata and plain control recipes. The browser searches 2,277 source presets and 60 new candidates. | Give a player a sound description and 60 seconds to locate, play, save and recall it. Check XML escaping, duplicate names and parameter recall. |
 | **Preset experiments** | Prototype Felt to Foil for Electric Piano and Glass Bellows for Synth. See [settings and gestures](evidence/presets-web.md). | Describe oscillator or model, envelope, articulation, range and movement so players can translate the idea. | Compare keyboard, full pressure and ten hard notes at matched loudness. Drop a preset that duplicates an existing sound. |
 
 ### Style and rhythm research

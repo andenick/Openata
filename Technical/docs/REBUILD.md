@@ -17,7 +17,7 @@ Marks: **[counted]** by script or grep, **[read]** in the code but not run, **[m
 
 ## Development checkpoint
 
-The recovered work from `unfinished-work` at `0396214` includes Synth Lite and shared expression changes. All 48 Max devices now build. The [implementation sequence](STUDIO_PLAN.md) connects the [native backlog](MIGRATION_BACKLOG.md), [first session in Live](LIVE_DAY.md) and [playback faults](KNOWN_FAULTS.md). Run those checks before migrating the native tools.
+The recovered work from `unfinished-work` at `0396214` includes Synth Lite and shared expression changes. All 48 Max devices now build. The [implementation sequence](STUDIO_PLAN.md) connects the [native backlog](MIGRATION_BACKLOG.md), [first session in Live](LIVE_DAY.md) and [playback faults](KNOWN_FAULTS.md). The [native preview](NATIVE_PREVIEW.md) now implements the library and records pending acceptance checks. The sections below describe the original release plan.
 
 ## 1. The plan in short
 

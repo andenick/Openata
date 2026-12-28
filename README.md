@@ -4,7 +4,15 @@ A free, open-source suite of effects, instruments and MIDI tools for Ableton Liv
 
 **Status: early and unfinished. Nothing here has been opened in Ableton Live, Max or on a Push yet, and nobody has listened to the sounds.**
 
-The files still carry the working name "Common Tone". Next, the 70 plugins become 54 tools with plain names such as Synth, Drive and Reverb: see [REBUILD.md](Technical/docs/REBUILD.md). Sets saved with today's version will not open in that one.
+The [54-tool native preview](Technical/docs/NATIVE_PREVIEW.md) contains CLAP and VST3 builds with their own identities. Keep Common Tone installed for old projects. See the [installation guide](Technical/native/README.md).
+
+- Play the [45 Openata Max devices](Outputs/Openata%20Max/README.md) or keep the [original 48](Technical/docs/ROSTER_M4L.md).
+- Use the [125 Racks](Technical/tools/openata_racks/README.md) with Openata VST3. The [28 kits](Outputs/Openata%20Kits/README.md) include 111 track Racks and setup instructions.
+- Browse [Openata Studio](Outputs/Openata%20Studio.html) for 2,337 sound recipes, 324 rhythm references, per-drum timing and velocity editing, and MIDI file export.
+
+## Earlier Common Tone baseline
+
+The following table records the original suite. For the current preview, see the [implementation checkpoint](Technical/docs/NATIVE_PREVIEW.md).
 
 | Part | State |
 |---|---|
@@ -22,7 +30,7 @@ The files still carry the working name "Common Tone". Next, the 70 plugins becom
 
 ## Openata Studio
 
-Open [Openata Studio.html](Outputs/Openata%20Studio.html) in a desktop browser for a searchable preset catalogue and rhythm library. Shape velocity on one pitch or a whole MIDI performance, check a grid for Live 13, and save a copy for any host that imports Standard MIDI Files. The editor runs offline. Only opening a source link requires the web.
+Open [Openata Studio.html](Outputs/Openata%20Studio.html) in a desktop browser for a searchable preset catalogue and rhythm library. Shape velocity, pin the kick, move a drum's attacks and releases, compare two meters, check a grid for Live 13 and save a copy for any host that imports Standard MIDI Files. The editor runs offline. Only opening a source link requires the web.
 
 See [what to build next](Technical/docs/STUDIO_PLAN.md) and [the per-plugin backlog](Technical/docs/MIGRATION_BACKLOG.md). Regenerate the offline page with `python3 Technical/tools/studio/build.py`.
 
@@ -33,7 +41,15 @@ See [what to build next](Technical/docs/STUDIO_PLAN.md) and [the per-plugin back
 - `Technical/docs`: [decisions](Technical/docs/DECISIONS.md), [roster](Technical/docs/ROSTER.md), [testing](Technical/docs/TESTING.md), [checks that need real software](Technical/docs/LIVE_CHECKLIST.md), [plan for the first day with Live](Technical/docs/LIVE_DAY.md), [how to write a plugin](Technical/docs/PLUGIN_GUIDE.md), [how to write presets](Technical/docs/PRESET_GUIDE.md), [Windows, Apollo and Push](Technical/docs/SETUP_WINDOWS_APOLLO_PUSH.md)
 - `Outputs`: Max for Live devices, Racks for Live's library, measurements and screenshots
 
-## Build it yourself
+## Build the preview
+
+```sh
+python3 Technical/scripts/openata.py --test
+python3 Technical/m4l/openata.py --test
+python3 Technical/tools/studio/build.py
+```
+
+## Build the earlier suite
 
 ```sh
 python3 Technical/scripts/bundle.py    # Outputs/plugins/CommonTone.clap and CommonTone.vst3

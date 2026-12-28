@@ -2,7 +2,9 @@
 
 Found by the people who built, tested and wrote presets for the plugins. "Measured" means there is a number behind it; "read" means it follows from the code and was not reproduced. Remove a line when a test covers the fix.
 
-## Wrong results: fix first
+## Initial playback findings
+
+The [preview](NATIVE_PREVIEW.md) includes repairs for the cases in this table. The original measurements below are the baseline for regression checks. The individual source folders contain the new tests and notes. The Snap and Shear limits are for sample peaks. Places still needs tonal comparisons by ear and a Windows validator run. Low in Chorale now tracks down to 40 Hz at a cost of 50 ms of latency. Yardstick capture is transient, including when loading an old session.
 
 | Plugin | Fault | Evidence |
 |---|---|---|
