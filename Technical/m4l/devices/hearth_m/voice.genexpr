@@ -1,23 +1,34 @@
-// One key of a divide-down string machine: a saw at 16', 8' and 4' from one phase, a filter, a phaser and a three-phase ensemble.
-// The real machine has one ensemble for all keys. Everything behind the oscillator is linear and moves the same way in every
-// voice, so a sum of voices with their own ensembles is the same sound as one ensemble on the sum.
+// One key of a divide-down string machine: a saw at 16', 8' and 4' from one phase, an envelope and a filter that hears the finger on this key.
+// Phaser and ensemble come once for all keys, in bus.genexpr, as in the real machine.
 // Sources: band-limited steps, Valimaki, Pekonen, Nam, "Perceptually informed synthesis of bandlimited classical waveforms using
-// integrated polynomial interpolation", JASA 2012. Ensemble of three delay lines a third of a turn apart with a slow and a fast
-// swing: common description of 1970s string machines, our own numbers. Halfband: Valenzuela and Constantinides, 1983.
+// integrated polynomial interpolation", JASA 2012. Halfband: Valenzuela and Constantinides, 1983.
 
-// What a cubic B-spline step differs from a hard step, u samples from the edge.
+// The cosine of x turns, from a polynomial of our own that is right to 2e-15 and costs a third of cos().
+turned(x) {
+	u = 0.25 - abs(x - floor(x + 0.5));
+	w = u * u;
+	v = w * w;
+	low = 6.283185307179585 - 41.341702240398284 * w + v * (81.60524927557977 - 76.70585968962867 * w);
+	return u * (low + v * v * (42.05868995395094 - 15.09450614073429 * w + v * (3.817365633469135 - 0.6925067010720717 * w)));
+}
+// What a cubic B-spline step differs from a hard step, u samples from the edge. Most samples are not near one.
 residue(u) {
 	a = abs(u);
-	b = 2 - a;
-	r = a < 1 ? 0.5 + a * (a * a * (1 / 3 - a / 8) - 2 / 3) : a < 2 ? b * b * b * b / 24 : 0;
-	return u < 0 ? r : -r;
+	r = 0;
+	if (a < 2) {
+		b = 2 - a;
+		r = a < 1 ? 0.5 + a * (a * a * (1 / 3 - a / 8) - 2 / 3) : b * b * b * b / 24;
+		r = u < 0 ? r : -r;
+	}
+	return r;
 }
 // Three saws an octave apart. p is the phase of the lowest, d the phase step of the highest. All their edges lie on quarters
 // of p, so one step correction serves all three: its height is the sum of the saws that jump there.
 registers(p, d, low, mid, high) {
 	q = 4 * p;
 	m = floor(q + 0.5);
-	jump = high + (m % 2 == 0 ? mid : 0) + (m % 4 == 0 ? low : 0);
+	k = abs(m - 2);
+	jump = high + (k == 1 ? 0 : mid) + (k == 2 ? low : 0);
 	return low * (2 * p - 1) + mid * (2 * fract(2 * p) - 1) + high * (2 * fract(q) - 1) - 2 * jump * residue((q - m) / d);
 }
 allpass(x, a) {
@@ -33,74 +44,107 @@ half(older, newer) {
 	q = allpass(allpass(allpass(older, 0.235677024895), 0.634402037785), 0.932599892113);
 	return 0.5 * (p + q);
 }
-// First-order allpass that turns the phase by 90 degrees where g = tan(pi f / samplerate).
-turn(x, g) {
-	History s(0);
-	v = (x - s) * g / (1 + g);
-	y = v + s;
-	s = y + v;
-	return 2 * y - x;
-}
 // A fixed number from -1 to 1 for each note of the octave.
 quirk(n) {
 	return 2 * fract(abs(sin(n * 12.9898 + 4.1) * 43758.5453)) - 1;
 }
-// in1 to in4 come from shared.genexpr.
+// in1 comes from shared.genexpr.
 // @params
-Delay line(samplerate * 0.03);
-History p(0);
-History env(0);
-History key(60);
-History loud(0);
-History back(0);
-History error(0);
-History pace(0);
+// How hard the last blow was, from logic.js. Key up sets velocity to 0, and when both come in one instant this is all that is left of the blow.
+Param knock(0, min=0, max=127);
+History p(0), env(0), key(60), loud(0), error(0), pace(0), lead(-0.25), s1(0), s2(0), dull(0);
+// What the knobs and the finger ask for. It is worked out every 32 samples and goes there in straight lines.
+History count(0), born(0), bent(0), shaken(0), wob(0), beaten(0);
+History home(0), dhome(0), worn(0), dworn(0), low(0), dlow(0), mid(0), dmid(0), high(0), dhigh(0), g(0.1), dg(0), loss(1), dloss(0), amp(1), damp(0);
+History up(0), falling(0), least(0);
 
 struck = change(strike) != 0;
 key = struck ? pitch : key;
-loud = struck ? 1 - touch * 0.01 * (1 - velocity / 127) : loud;
-goal = velocity > 0 ? loud : 0;
-env = env + (goal - env) * (1 - exp(-1000 / (samplerate * (goal > env ? attack / 3 : fall / 6.907755))));
+loud = struck ? 1 - touch * 0.01 * (1 - (velocity > 0 ? velocity : knock) / 127) : loud;
+// However short the key, the note lasts 20 ms.
+least = struck ? 0.02 * samplerate : max(least - 1, 0);
+if (struck) {
+	degree = key % 12;
+	// Twelve top oscillators, each with its own error and slow drift; dividers make the octaves, so those agree exactly.
+	error = 0.14 * quirk(degree);
+	pace = 0.11 + 0.05 * quirk(degree + 20);
+	lead = degree * 0.15915494309189535 - 0.25;
+}
+if (struck || count <= 0) {
+	block = 32;
+	count = block;
+	dt = 1000 / samplerate;
+	// A finger that comes new to a silent voice counts at once, one that takes a ringing voice within 3 ms.
+	now = born == 0 || (struck && env < 0.0001);
+	ease = now ? 1 : 1 - exp(-block * dt / (struck ? 1.5 : 15));
+	per = ease / block;
+	bent = struck || now ? bend : bent + (bend - bent) * (1 - exp(-block * dt / 4));
+	shaken = shaken + (shake - shaken) * ease;
+	beaten = beaten + (abs(beat) - beaten) * ease;
+	wob = now ? 0 : fract(wob + 5.8 * block / samplerate);
+	goal = mtof(key + bent + 0.5 * shaken * sin(twopi * wob));
+	home = struck || now ? goal : home;
+	dhome = (goal - home) / block;
+	goal = age * 0.01;
+	worn = now ? goal : worn;
+	dworn = (goal - worn) * per;
+	goal = 1 - exp(-twopi * (15000 - 10000 * goal) / samplerate);
+	loss = now ? goal : loss;
+	dloss = (goal - loss) * per;
+	// Registers. The finger moves the dial of its own note, up to the violins or down to the cellos. At either end one register is left
+	// alone, and louder, so that the note keeps its level.
+	r = clamp(stops + 100 * upper, 0, 100) * 0.02;
+	goal = clamp(1.5 - r, 0, 1);
+	low = now ? goal : low;
+	dlow = (goal - low) * per;
+	near = min(min(2.5 * r, (2 - r) / 0.6), 1);
+	goal = (0.65 + 0.35 * (1 - abs(r - 1))) * near;
+	mid = now ? goal : mid;
+	dmid = (goal - mid) * per;
+	goal = clamp(r - 0.4, 0, 1);
+	high = now ? goal : high;
+	dhigh = (goal - high) * per;
+	goal = tan(pi * clamp(tone * exp2(4 * bright), 5, samplerate * 0.45) / samplerate);
+	g = now ? goal : g;
+	dg = (goal - g) * per;
+	goal = (1.5 - 0.5 * near + 0.25 * abs(r - 1)) * clamp(rest * 0.01 + swell, 0, 2) * (1 + 0.82 * beaten * sin(twopi * wob));
+	amp = now ? goal : amp;
+	damp = (goal - amp) * (beaten > 0.001 ? 1 / block : per);
+	up = 1 - exp(-1000 / (samplerate * (attack / 3)));
+	falling = 1 - exp(-1000 / (samplerate * (fall / 6.907755)));
+	born = 1;
+}
+count = count - 1;
+home = home + dhome;
+worn = worn + dworn;
+low = low + dlow;
+mid = mid + dmid;
+high = high + dhigh;
+g = g + dg;
+amp = amp + damp;
 
-// Twelve top oscillators, each with its own error and slow drift; dividers make the octaves, so those agree exactly.
-// The drift counts from the start of the device, not of the note, so that it is the same in every voice.
-degree = key % 12;
-error = struck ? 0.14 * quirk(degree) : error;
-pace = struck ? 0.11 + 0.05 * quirk(degree + 20) : pace;
-worn = smooth(age, 50) * 0.01;
-hz = mtof(key + smooth(bend, 5) + worn * (error + 0.06 * sin(twopi * fract(in4 * pace) + degree)));
+goal = velocity > 0 || least > 0 ? loud : 0;
+env = env + (goal - env) * (goal > env ? up : falling);
+// The drift is at most a fifth of a semitone, so six terms of the exponential are enough.
+w = 0.057762265046662105 * (worn * (error + 0.06 * turned(fract(in1 * pace) + lead)));
+hz = home * (1 + w * (1 + w * (1 / 2 + w * (1 / 6 + w * (1 / 24 + w / 120)))));
 
-// Registers, faded out where they would leave the audible range.
-r = smooth(stops, 30) * 0.02;
-low = clamp(1.5 - r, 0, 1);
-mid = 0.65 + 0.35 * (1 - abs(r - 1));
-high = clamp(r - 0.4, 0, 1) * clamp((14000 - 2 * hz) / 4000, 0, 1);
+// The highest register fades out where it would leave the audible range.
+top = high * clamp((14000 - 2 * hz) / 4000, 0, 1);
 d = hz / samplerate;
 p1 = fract(p + 0.25 * d);
 p = fract(p1 + 0.25 * d);
-x = half(registers(p1, d, low, mid, high), registers(p, d, low, mid, high));
+x = half(registers(p1, d, low, mid, top), registers(p, d, low, mid, top));
 
-// Filter, then the delay lines' own loss of treble.
-dark, b1, h1 = svf(x, smooth(tone, 20), 0.75);
-x = lowpass(dark, 15000 - 10000 * worn) * env;
-
-// Phaser: four allpass stages, 0.16 Hz.
-sweep = tan(pi * 750 * exp2(1.5 * in1) / samplerate);
-amount = smooth(phaser, 30) * 0.01;
-back = turn(turn(turn(turn(x + 0.45 * amount * back, sweep), sweep), sweep), sweep);
-x = (x + amount * back) / (1 + 0.4 * amount);
-
-// Ensemble. Each line swings slowly and shimmers fast, a third of a turn after the one before.
-line.write(x);
-swing = smooth(depth, 50) * 0.01;
-main = in2;
-quad = in3;
-t1 = line.read(mstosamps(9 + swing * main), interp="spline");
-t2 = line.read(mstosamps(9 + swing * (quad - 0.5 * main)), interp="spline");
-t3 = line.read(mstosamps(9 - swing * (quad + 0.5 * main)), interp="spline");
-side = smooth(spread, 30) * 0.01 * 0.7 * (t1 - t3);
-sum = 0.6 * (t1 + t2 + t3);
-gain = 0.052 * (1 + 0.25 * abs(r - 1)) * dbtoa(smooth(level, 20));
-out1 = nodc(sum + side) * gain;
-out2 = nodc(sum - side) * gain;
+// Low-pass of the second order (state variable, trapezoidal), then the treble that worn delay lines lose.
+k = g + 1.3333333333333333;
+hp = (x - k * s1 - s2) / (1 + g * k);
+bp = g * hp + s1;
+lp = g * bp + s2;
+s1 = g * hp + bp;
+s2 = g * bp + lp;
+loss = loss + dloss;
+dull = dull + loss * (lp - dull);
+out1 = dull * env * amp;
+out2 = 0;
 out3 = env;

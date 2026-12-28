@@ -60,6 +60,12 @@ def Choice(id, name, hint, items, default=0, **k):
     return Param(id, name, hint, default, 0, len(items) - 1, items=tuple(items), kind="choice", **k)
 
 
+def preset_menu(file, group, name, what, **k):
+    """A menu of the presets of one group, for Device.params. `file` is presets.json, for example Path(__file__).with_name("presets.json")."""
+    names = [p["name"] for p in json.loads(Path(file).read_text(encoding="utf-8"))["presets"] if p["group"] == group]
+    return Choice(group, name, f"Presets for {what}. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone.", ("-", *names), **k)
+
+
 def Toggle(id, name, hint, default=0, **k):
     return Param(id, name, hint, default, 0, 1, items=("Off", "On"), kind="toggle", **k)
 
@@ -87,10 +93,13 @@ class Device:
     dsp: str = ""                             # GenExpr file. For an instrument this is one voice.
     shared: str = ""                          # instruments: GenExpr file that runs once for all voices. Its out1, out2 ... are in1, in2 ... of every voice. A silent
                                               # voice stands still, so whatever must move alike in all voices (a chorus, a common drift) belongs here
-    script: str = ""                          # JavaScript file: run() for tools, onNote() for MIDI effects
+    play: object = None                       # instruments: Play(...), a script that hands out the voices and leads every finger to its note. DEVICE_GUIDE.md, "Notes and fingers"
+    bus: str = ""                             # with play: GenExpr file behind the voices, for what all notes share (amplifier, room). in1 and in2 are their sum; out1 and out2 are heard
+    presets: str = ""                         # with play: JSON file {"presets": [{"name", "group", "values"}]}. Every group is the id of a menu, made with preset_menu()
+    script: str = ""                          # JavaScript file: run() for tools, onNote() for MIDI effects, struck() and moved() for an instrument with play
     hero: str = ""                            # v8ui file: draw(w, h)
     hero_size: int = 168                      # width in an effect, height in a tool
-    meters: dict = field(default_factory=dict)  # {name: gen~ outlet number from 3}, sent to the hero 30 times a second
+    meters: dict = field(default_factory=dict)  # {name: outlet number from 3 of the gen~ (of the bus in an instrument)}, sent to the hero 30 times a second
     tempo: bool = False                       # adds Param tempo (BPM) to the DSP
     beat: bool = False                        # adds plugphasor~ as the DSP's in3: a ramp from 0 to 1 every beat
     clock: str = ""                           # MIDI effects: a note value such as "16n" that calls tick(beats)
@@ -134,10 +143,14 @@ class Device:
             bad.append(f"groups must place every parameter once; difference: {sorted(set(placed) ^ set(self.by_id)) or 'repeats'}")
         if len(self.macros) != min(8, len(self.params)) or set(self.macros) - set(self.by_id):
             bad.append("macros must name 8 parameters (or all of them if there are fewer)")
-        if self.meters and (self.type != "audio_effect" or not self.hero or min(self.meters.values()) < 3):
-            bad.append("meters need an audio effect with a hero, and gen~ outlets from 3 up")
+        if self.meters and (not (self.type == "audio_effect" or self.bus) or not self.hero or min(self.meters.values()) < 3):
+            bad.append("meters need an audio effect or an instrument with a bus, a hero, and gen~ outlets from 3 up")
         if self.shared and self.type != "instrument":
             bad.append("shared needs an instrument")
+        if self.play and self.type != "instrument" or (self.bus or self.presets) and not self.play:
+            bad.append("play needs an instrument; bus and presets need play")
+        if self.play and (lost := [p.id for p in self.play.params() if p.id not in self.by_id]):
+            bad.append(f"params must contain *PLAY.params(); missing: {', '.join(lost)}")
         if (self.tempo or self.beat) and not self.dsp or self.beat and self.type != "audio_effect":
             bad.append("tempo needs a dsp file; beat needs an audio effect")
         if (self.writes or self.stores) and not self.raw or self.raw and self.type != "midi_effect" or set(self.writes) - set(self.by_id):
@@ -151,7 +164,7 @@ class Device:
 
     @property
     def minimum_live(self):
-        return "12.2" if self.engine == "v8" and (self.script or self.hero or any(isinstance(g, Page) for g in self.groups)) else "12.0"
+        return "12.2" if self.engine == "v8" else "12.0"
 
     def read(self, name):
         return (self.folder / name).read_text(encoding="utf-8").strip() + "\n"
@@ -175,7 +188,7 @@ class Device:
         lib = dict((m[1], m[0]) for m in re.finditer(r"^(\w+)\([^)]*\) \{\n.*?^\}\n", (HERE / "lib.genexpr").read_text(), re.S | re.M))
         used = [lib[n] for n in lib if re.search(rf"\b{n}\s*\(", bare) and not re.search(rf"^{n}\s*\([^)]*\)\s*\{{", bare, re.M)]
         params = [f"Param {p.id}({p.default!r}, min={p.lo!r}, max={p.hi!r});" for p in self.params if self.in_dsp(p.id, file)]
-        params += [f"Param {n}({d}, min={lo}, max={hi:.0f});" for n, (d, lo, hi) in IMPLICIT.items() if self.implicit(n, file)]
+        params += [f"Param {n}({d}, min={lo}, max={hi:.0f});" for n, (d, lo, hi) in (IMPLICIT | (self.play.signals() if self.play else {})).items() if self.implicit(n, file) and not re.search(rf"\bParam\s+{n}\b", bare)]
         head = f"// {self.name}, Common Tone. MIT OR Apache-2.0. Source: Technical/m4l/devices/{self.slug}/{file}\n"
         block = "\n".join(params) + "\n"
         if "// @params" not in src and re.search(r"^\w+\s*\([^)]*\)\s*\{", bare, re.M):
@@ -188,10 +201,12 @@ class Device:
         return {}
 
     def in_dsp(self, name, file=None):
-        return any(re.search(rf"\b{name}\b", re.sub(r"//[^\n]*|/\*.*?\*/", "", self.read(f), flags=re.S)) for f in ([file] if file else filter(None, (self.dsp, self.shared))))
+        return any(re.search(rf"\b{name}\b", re.sub(r"//[^\n]*|/\*.*?\*/", "", self.read(f), flags=re.S)) for f in ([file] if file else filter(None, (self.dsp, self.shared, self.bus))))
 
     def implicit(self, n, file=None):
-        return self.in_dsp(n, file) and (self.tempo if n == "tempo" else self.type == "instrument" and file != self.shared)
+        """Params that need no declaration: Live's tempo, what each voice hears of its note, and what Play sends."""
+        every = n == "tempo" and self.tempo or bool(self.play) and n in self.play.goals
+        return self.in_dsp(n, file) and (every or n != "tempo" and self.type == "instrument" and file not in filter(None, (self.shared, self.bus)))
 
     def javascript(self, kind):
         """kind: script, hero, pager. Returns the complete source of one JavaScript object."""
@@ -206,15 +221,56 @@ class Device:
         if kind == "hero":
             f = theme.field(self.family)
             head += "var T = " + json.dumps({k: [round(c / 255, 4) for c in theme.rgb(v)] for k, v in dict(f, ink=theme.INK, paper=theme.PAPER).items()}) + ";\n"
-            head += "var NAME = " + json.dumps(self.name) + ";\n"
-            return head + (HERE / "hero_prelude.js").read_text() + self.read(self.hero)
+            head += "var NAME = " + json.dumps(self.name) + f", CANVAS = {json.dumps(self.tool)};\n"
+            if not self.hero:                              # nothing to draw, but the colours still follow Live
+                return head + "inlets = 1; outlets = 1;\n" + (HERE / "theme.js").read_text()
+            return head + (HERE / "hero_prelude.js").read_text() + (HERE / "theme.js").read_text() + self.read(self.hero)
+        if self.play:
+            head = self.played(head.split("\n", 1)[0] + "\n")
         if self.tool:
             head += f"var GENERATOR = {'true' if self.type == 'midi_generator' else 'false'};\n"
-        prelude, source = (HERE / ("tool_prelude.js" if self.tool else "raw_prelude.js" if self.raw else "midi_prelude.js")).read_text(), self.script_source()
+        prelude, source = (HERE / ("tool_prelude.js" if self.tool else "voices.js" if self.play else "raw_prelude.js" if self.raw else "midi_prelude.js")).read_text(), self.script_source() if self.script else ""
         names = re.findall(r"^function (\w+)", prelude + source, re.M) + [n for m in re.finditer(r"^var ([^\n]*)", prelude + source, re.M) for n in re.findall(r"(?:^|, )(\w+)(?= =|,|;)", re.sub(r"\([^()]*\)|\[[^\]]*\]|\{[^}]*\}|\"[^\"]*\"", "", m[1]))]
         if twice := sorted({n for n in names if names.count(n) > 1}):
             raise ValueError(f"{self.name}: {', '.join(twice)} defined twice; the prelude and the parts of parts.js share one scope with {self.script}")
         return head + prelude + source
+
+    def played(self, head):
+        """What stands above voices.js."""
+        flat, presets = lambda x: json.dumps(x, separators=(",", ":")), self.all_presets()
+        send, known = self.play.signals(), {f: [i for i in (*self.by_id, *self.play.goals, "tempo", "pitch") if self.in_dsp(i, f)] if f else [] for f in (self.dsp, self.shared, self.bus)}
+        silent = [g for g in send if not self.in_dsp(g, self.dsp) and g not in self.play.shared] + [g for g in self.play.shared if g not in known[self.shared] + known[self.bus]]
+        if silent:
+            raise ValueError(f"{self.name}: Play sends {', '.join(silent)}, but no GenExpr file reads it")
+        first = {p.id: p.default for p in self.params} | self.play.fixed() | ({"tempo": 120} if self.tempo else {})
+        maps = "".join(f"{n} = {flat(dict.fromkeys(known[f], 1))}, " for n, f in (("VOICE", self.dsp), ("SHARED", self.shared), ("BUS", self.bus)))
+        return head + (f"var P = {flat(first)};\nvar {maps}VOICES = {self.voices};\n" + self.play.javascript() +
+                       f"var SOUND = {flat(self.sound())}, PRESETS = {flat({g: [[v[i] for i in self.sound()] for _, v in l] for g, l in presets.items()})};\n")
+
+    def sound(self):
+        """Ids of the controls that a preset sets: all but the preset menus and the chords, which belong to the player."""
+        return [p.id for p in self.params if p.id not in self.preset_groups() and p.id not in ("chord", "spread", "strum")]
+
+    def preset_groups(self):
+        return list(dict.fromkeys(p["group"] for p in json.loads(self.read(self.presets))["presets"])) if self.presets else []
+
+    def all_presets(self):
+        """{menu: [(name, {id: value})]}, checked, every preset with every control of the sound."""
+        out = {p.id: [] for p in self.params if p.id in self.preset_groups()}
+        for p in json.loads(self.read(self.presets))["presets"] if self.presets else []:
+            full = {i: self.by_id[i].default for i in self.sound()}
+            if lost := [k for k in p["values"] if k not in full] + [g for g in [p["group"]] if g not in out]:
+                raise ValueError(f"{self.name}: preset {p['name']}: no control {', '.join(lost)}")
+            for k, v in p["values"].items():
+                q = self.by_id[k]
+                full[k] = v = q.items.index(v) if q.items else v
+                if not q.lo <= v <= q.hi:
+                    raise ValueError(f"{self.name}: preset {p['name']}: {k} = {v} is outside {q.lo} to {q.hi}")
+            out[p["group"]].append((p["name"], full))
+        for menu, l in out.items():
+            if [n for n, _ in l] != list(self.by_id[menu].items[1:]):
+                raise ValueError(f"{self.name}: the menu {menu} must be made with preset_menu()")
+        return out
 
     def script_source(self):
         """The device script, after the shared pieces of parts.js that it names in a line "// @use ..."."""
@@ -242,6 +298,7 @@ class Patch:
         self.d, self.boxes, self.lines, self.files = d, [], [], []
         self.wire()
         self.present()
+        self.colours()
         self.doc = self.root()
 
     def add(self, text, x, y, ins=1, outs=1, types=None, maxclass="newobj", id=None, w=None, h=22, **extra):
@@ -271,9 +328,10 @@ class Patch:
     # ------------------------------------------------------------------ objects with code
     def script(self, kind, x, y, outs):
         code = self.d.javascript(kind)
-        if self.d.stores and kind == "script":             # Max's Parameter Mode for a script: Live stores getvalueof() and hands it to setvalueof()
+        name = self.d.stores or ("Last Held Chord" if self.d.play and self.d.play.chord else "")
+        if name and kind == "script":                      # Max's Parameter Mode for a script: Live stores getvalueof() and hands it to setvalueof()
             word = {"parameter_enable": 1}
-            stored = {"saved_attribute_attributes": {"valueof": {"parameter_invisible": 1, "parameter_longname": self.d.stores, "parameter_shortname": self.d.stores, "parameter_type": 3}}}
+            stored = {"saved_attribute_attributes": {"valueof": {"parameter_invisible": 1, "parameter_longname": name, "parameter_shortname": name, "parameter_type": 3}}}
         else:
             word, stored = {"parameter_enable": 0}, {}
         if self.d.engine == "v8":
@@ -308,7 +366,7 @@ class Patch:
         self.hero = self.logic = self.dsp = None
         if d.hero:
             name = self.freeze("display", ".js", d.javascript("hero"))
-            self.hero = self.add(None, 1000, 700, 1, 0, maxclass="v8ui" if d.engine == "v8" else "jsui", w=200, h=100, border=0, filename=name, ignoreclick=1, parameter_enable=0, varname="display",
+            self.hero = self.add(None, 1000, 700, 1, 1, maxclass="v8ui" if d.engine == "v8" else "jsui", w=200, h=100, border=0, filename=name, ignoreclick=1, parameter_enable=0, varname="display",
                                  **({"embed": 0, "textfile": {"filename": name, "flags": 0, "embed": 0, "autowatch": 1}} if d.engine == "v8" else {}))
         getattr(self, d.type if not d.tool else "midi_tool")()
         if d.wiring:
@@ -400,7 +458,41 @@ class Patch:
             self.observe("is_playing", word, 640)
             self.line(word, 0, self.logic)
 
+    def instrument_played(self):
+        """With play every byte goes to the script (voices.js), and the script alone speaks to poly~ and to the gen~ before and behind it."""
+        d = self.d
+        voice = self.freeze("voice", ".maxpat", json.dumps(self.voice(), indent="\t", ensure_ascii=False), b"JSON")
+        pre = self.add("prepend midi", 20, 475)
+        self.logic = self.script("script", 20, 510, 6)
+        self.chain(self.add("midiin", 20, 400, 1, 1, ["int"]), pre, self.logic)
+        self.line(self.device, 0, self.logic)
+        self.chain(self.leaving(), self.power, self.logic)
+        self.shared = self.gen(420, 640, d.genexpr(d.shared), f"{d.slug}-shared", "shared") if d.shared else None
+        lines = next(b["box"]["numoutlets"] for b in self.boxes if b["box"]["id"] == self.shared) if d.shared else 0
+        keys = self.dsp = self.add(f"poly~ {voice} {d.voices}", 20, 690, 1 + lines, 2, ["signal"] * 2)
+        self.line(self.logic, 0, keys)
+        for i in range(lines):                             # inlet 1 is for messages alone
+            self.line(self.shared, i, keys, 1 + i)
+        if d.shared:
+            self.line(self.logic, 4, self.shared)
+        if d.bus:
+            self.dsp = self.gen(20, 740, d.genexpr(d.bus), f"{d.slug}-bus", "bus")
+            self.line(self.logic, 1, self.dsp)
+        out = self.add("plugout~", 20, 790, 2, 2, ["signal"] * 2)
+        for i in (0, 1):
+            if d.bus:
+                self.line(keys, i, self.dsp, i)
+            self.line(self.dsp, i, out, i)
+        if self.hero:
+            self.line(self.logic, 3, self.hero)
+        if d.play.chord:                                   # a strummed note waits here, not in the script, whose own timers are not as exact
+            pipe = self.add("pipe 0 0.", 240, 640, 2, 1)
+            self.line(self.logic, 5, pipe)
+            self.chain(pipe, self.add("prepend due", 240, 670), self.logic)
+
     def instrument(self):
+        if self.d.play:
+            return self.instrument_played()
         d, parse = self.d, self.midi_in()
         voice = self.freeze("voice", ".maxpat", json.dumps(self.voice(), indent="\t", ensure_ascii=False), b"JSON")
         note = self.add("prepend midinote", 20, 475)
@@ -426,6 +518,10 @@ class Patch:
     def param_in(self, name, x, y):
         """A box that turns a number into a gen~ Param message. For an instrument it addresses every voice, each time, so load order cannot matter."""
         d = self.d
+        if d.play:                                         # poly~ is told first which voice is meant; a second sender could come in between
+            box = self.add(f"prepend param {name}", x, y)
+            self.line(box, 0, self.logic)
+            return box
         if d.shared and d.in_dsp(name, d.shared):
             box = self.add(f"prepend {name}", x, y)
             self.line(box, 0, self.shared)
@@ -547,7 +643,7 @@ class Patch:
             x, y = 20 + 130 * (n % 9), 200 + 90 * (n // 9)
             rect, page = plan["controls"][p.id]
             ctl = self.control(p, x, y, rect, page)
-            to_dsp, to_hero = d.in_dsp(p.id), bool(self.hero)
+            to_dsp, to_hero = d.in_dsp(p.id) and not d.play, bool(self.hero)
             if self.logic or to_hero:
                 pre = self.add(f"prepend param {p.id}", x, y + 65)
                 if d.tool:
@@ -570,6 +666,14 @@ class Patch:
                 put = self.add("prepend set", 480 + 100 * i, 680)
                 self.line(route, i, put)
                 self.line(put, 0, next(b["box"]["id"] for b in self.boxes if b["box"].get("varname") == w))
+        if d.presets:                                      # a preset turns the controls. "set" keeps a control from answering; the script itself tells the sound
+            ids, at = [*d.preset_groups(), *d.sound()], {b["box"].get("varname"): b["box"]["id"] for b in self.boxes}
+            route = self.add("route " + " ".join(ids), 1000, 800, len(ids) + 1, len(ids) + 1, w=600)
+            self.line(self.logic, 2, route)
+            for i, name in enumerate(ids):
+                put = self.add("prepend set", 1000 + 90 * (i % 9), 830 + 26 * (i // 9))
+                self.line(route, i, put)
+                self.line(put, 0, at[name])
         if paged:
             p = Param("page", "Page", "Chooses which controls are shown. It does not change the result.", 0, 0, len(d.groups) - 1, items=tuple(g.title for g in d.groups), kind="tab", hidden=True, short="Page")
             tab, pre = self.control(p, 1000, 440, plan["tab"], 0), self.add("prepend page", 1000, 480)
@@ -577,11 +681,12 @@ class Patch:
             self.chain(tab, pre, pager)
             if self.hero:
                 self.line(pre, 0, self.hero)
-        if d.script:                                       # the author's rule for unused controls, checked on the source text
-            src = d.script_source()
+        if d.script or d.play:                             # the author's rule for unused controls, checked on the source text
+            src = d.script_source() if d.script else ""
+            known = {*d.preset_groups(), *(p.id for p in d.play.params())} if d.play else ()
             for p in d.params:
-                if not d.in_dsp(p.id) and not re.search(rf"\b{p.id}\b", src) and not re.search(rf"P\[.*{re.escape(re.sub(r'_?[a-z0-9]$', '', p.id))}", src):
-                    raise ValueError(f"{d.name}: parameter {p.id} is not used by {d.script}")
+                if p.id not in known and not d.in_dsp(p.id) and not re.search(rf"\b{p.id}\b", src) and not re.search(rf"P\[.*{re.escape(re.sub(r'_?[a-z0-9]$', '', p.id))}", src):
+                    raise ValueError(f"{d.name}: parameter {p.id} is not used by {d.script or d.dsp}")
 
     def control(self, p, x, y, rect, page):
         field, ink, paper = theme.field(self.d.family), theme.rgba(theme.INK), theme.rgba(theme.PAPER)
@@ -619,6 +724,17 @@ class Patch:
         return self.add(look.pop("text", None), x, y, 1, outs, types, maxclass=cls, w=rect[2], h=rect[3], varname=p.id, parameter_enable=1, annotation=p.info, annotation_name=p.name, fontname=FONT, fontsize=10.0,
                         presentation=1, presentation_rect=list(rect), saved_attribute_attributes={"valueof": dict(sorted(v.items()))}, **look, **({"hidden": 1} if page else {}))
 
+    def colours(self):
+        """Everything of the window hears of the colours that theme.js works out when Live's theme changes: route -> "textcolor $1 $2 $3 $4" -> the controls."""
+        route, sent = self.add("route " + " ".join(theme.ROLES), 1640, 60, len(theme.ROLES) + 1, len(theme.ROLES) + 1), {}
+        self.line(self.hero or self.script("hero", 1640, 20, 1), 0, route)
+        for b in [b["box"] for b in self.boxes if b["box"].get("presentation")]:
+            for attribute, role in theme.follows(b).items():
+                if (attribute, role) not in sent:
+                    sent[attribute, role] = self.add(f"{attribute} $1 $2 $3 $4", 1640, 100 + 30 * len(sent), 2, 1, maxclass="message")
+                    self.line(route, theme.ROLES.index(role), sent[attribute, role])
+                self.line(sent[attribute, role], 0, b["id"])
+
     # ------------------------------------------------------------------ the document
     def root(self):
         d, ids = self.d, {b["box"].get("varname"): b["box"]["id"] for b in self.boxes}
@@ -633,7 +749,7 @@ class Patch:
             "fileversion": 1, "appversion": APP, "classnamespace": "box", "rect": [100, 100, 1500, 800], "openrect": [0, 0, w, h], "openrectmode": 0, "bglocked": 0, "openinpresentation": 1,
             "default_fontsize": 10, "default_fontface": 0, "default_fontname": FONT, "gridonopen": 1, "gridsize": [8, 8], "gridsnaponopen": 1, "boxanimatetime": 500, "devicewidth": 0 if d.tool else w, "integercoordinates": 1,
             "description": d.summary, "digest": d.summary, "tags": f"Common Tone {d.family}",
-            "boxes": self.boxes, "lines": self.lines, "parameters": params, "dependency_cache": [], "latency": d.latency, "is_mpe": int(d.raw), "external_mpe_tuning_enabled": 0,
+            "boxes": self.boxes, "lines": self.lines, "parameters": params, "dependency_cache": [], "latency": d.latency, "is_mpe": int(d.raw or bool(d.play)), "external_mpe_tuning_enabled": 0,
             "minimum_live_version": d.minimum_live, "minimum_max_version": "9" if d.minimum_live == "12.2" else "8.6", "platform_compatibility": 0,
             "project": {"version": 1, "creationdate": container.FIXED_TIME, "modificationdate": container.FIXED_TIME, "viewrect": [0, 0, 300, 500], "autoorganize": 1, "hideprojectwindow": 1,
                         "showdependencies": 1, "autolocalize": 0, "contents": {"patchers": {}}, "layout": {}, "searchpath": {}, "detailsvisible": 0,

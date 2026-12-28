@@ -56,9 +56,11 @@ test('random numbers of a MIDI Tool: as always for small seeds, and different fo
 test('drawing with NaN fails', () => assert.throws(() => new Canvas(10, 10).rectangle(0, 0, NaN, 1), /drawing with NaN/))
 const built = () => process.env.CT_SLUGS ? JSON.parse(process.env.CT_SLUGS) : JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'))).devices
 for (const { slug } of built()) test(`${slug}: every parameter reaches what it controls`, () => {
-  const p = new Patch(slug), dsps = [p.dsp, p.shared?.dsp, ...p.poly?.voices.map(v => v.dsp) ?? []].filter(Boolean), seen = {}
+  const p = new Patch(slug), dsps = [p.dsp, p.shared?.dsp, p.behind?.dsp, ...p.poly?.voices.map(v => v.dsp) ?? []].filter(Boolean), seen = {}
+  // Where a script hands out the voices (builder/voices.js), hearing of a control is not enough: it must pass it on.
+  const at = p.find('v8.codebox').find(n => n.script.g.VOICE)?.script.g, sound = at ? { ...at.VOICE, ...at.SHARED, ...at.BUS } : {}
   for (const d of dsps) { const set = d.set; d.set = (n, v) => { seen[n] = v; set(n, v) } }
-  for (const [id, q] of Object.entries(p.params)) { const hi = q.spec.parameter_mmax ?? 127; p.set(id, hi); p.clock.advance(50); const js = [...p.nodes.values()].filter(n => n.script?.g.P && id in n.script.g.P && n.script.g.P[id] === hi).length; assert.ok(id === 'page' || seen[id] === hi || js > 0, `${slug}: ${id} reaches nothing`) }
+  for (const [id, q] of Object.entries(p.params)) { const hi = q.spec.parameter_mmax ?? 127; p.set(id, hi); p.clock.advance(50); const js = [...p.nodes.values()].filter(n => n.script?.g.P && id in n.script.g.P && n.script.g.P[id] === hi).length; assert.ok(id === 'page' || seen[id] === hi || (js > 0 && !(id in sound)), `${slug}: ${id} reaches nothing`) }
   assert.deepEqual(p.errors(), [])
 })
 test('checking the shipped GenExpr again from every .amxd finds nothing', () => {

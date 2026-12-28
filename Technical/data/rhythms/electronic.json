@@ -1,0 +1,5442 @@
+[
+ {
+  "id": "disco-four-on-the-floor",
+  "name": "Disco",
+  "other_names": [
+   "four on the floor",
+   "four-to-the-floor"
+  ],
+  "people_or_place": "Black, Latin and gay dance clubs of New York and Philadelphia",
+  "countries": [
+   "United States"
+  ],
+  "family": "drum kit groove",
+  "what_it_is": "Dance beat of the 1970s clubs. The bass drum plays every beat, the hi-hat opens between the beats, and the snare answers on two and four.",
+  "sacred": false,
+  "care": "Name the communities that made the style. The style grew in clubs that were safe places for people who were shut out elsewhere.",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   110,
+   120,
+   130
+  ],
+  "feel": "Straight sixteenths. Played by people, so hits sit slightly off the grid.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "bass drum",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "snare drum",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "....A.......A..."
+   },
+   {
+    "role": "high",
+    "instrument": "hi-hat, both hands",
+    "line": "xxoxxxoxxxoxxxox",
+    "strokes": {
+     "x": "closed",
+     "o": "open"
+    },
+    "accents": "..A...A...A...A."
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "MusicRadar: How to program a typical disco drum beat",
+    "url": "https://www.musicradar.com/how-to/how-to-program-a-typical-disco-drum-beat",
+    "gives": "offbeat closed hats are changed to open hats",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "MusicRadar: disco beat tutorial with sixteenth hats",
+    "url": "https://www.musicradar.com/tuition/tech/how-to-program-a-chic-style-disco-beat-637810",
+    "gives": "kick on every beat, snare on 2 and 4, hits nudged off the grid",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "MusicRadar: How to program authentic live disco hi-hats",
+    "url": "https://www.musicradar.com/how-to/how-to-program-authentic-live-disco-hi-hats",
+    "gives": "two-handed sixteenth hats, open offbeats, open hat at the end of a phrase, choke group",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Soundbrenner: Disco beat",
+    "url": "https://www.soundbrenner.com/blogs/articles/disco-beat",
+    "gives": "tempo 110 to 130; do not rush the offbeat hats",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "audio.com: What is house music?",
+    "url": "https://audio.com/blog/what-is-house-music",
+    "gives": "open hats between the kicks came from disco",
+    "how": "snippet"
+   },
+   {
+    "n": 6,
+    "title": "Groove MIDI data set, recorded drum performances, CC BY 4.0",
+    "url": "https://magenta.tensorflow.org/datasets/groove",
+    "gives": "measured in four of five disco performances, 331 bars, two drummers: inner sixteenths of the hats 0.020 to 0.033 step late",
+    "how": "read"
+   },
+   {
+    "n": 7,
+    "title": "MusicRadar: 5 classic electronic music kick drum patterns",
+    "url": "https://www.musicradar.com/how-to/how-to-program-5-classic-electronic-music-kick-drum-patterns",
+    "gives": "kick on every beat at full strength, backbeat snare, offbeat hi-hat",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Kick on every beat and snare on two and four [2]. Sixteenth hats are the mark of the style [3]. The offbeat hats are turned to open [1] [3]. House took its offbeat open hats from here [5]. Tempo from [4], which also warns not to rush the offbeats. The open hat must be cut by the next closed hat. A bass line in octaves is usual but we found no step source for it, so it is not in the data [memory]. In recorded disco playing the inner sixteenths of the hi-hat come only 0.02 to 0.03 of a step late, so straight is right [6]. A fifth performance had too few such notes to judge. Check: [7] confirms kick, snare and offbeat hat. In all 437 recorded disco bars the kick is on beats 1 and 3 in 98 %, but on 2 and 4 only in 56 % [measured]. Drummers vary it more than machines.",
+  "checked": {
+   "by": "second team",
+   "result": "confirmed",
+   "source": 7
+  }
+ },
+ {
+  "id": "electro-with-bell",
+  "name": "Electro",
+  "other_names": [
+   "electro-funk",
+   "electro boogie"
+  ],
+  "people_or_place": "New York, early 1980s",
+  "countries": [
+   "United States"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Drum machine music for breaking and for early rap. The kick is syncopated, the clap holds two and four, and a pitched bell plays like a second bass line.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   108,
+   118,
+   136
+  ],
+  "feel": "Straight. The early machine of this style had no swing, so the feel comes from placement and accent.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "long drum-machine kick",
+    "line": "x.....x...x.....",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "machine snare with clap",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "closed hi-hat",
+    "line": "x.x.x.x.x.x.x.x.",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bell",
+    "instrument": "machine cowbell",
+    "line": ".x....x..x......",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Two bars with an end mark",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "machine snare with clap",
+      "line": "....x.......x.......x.......x...",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": "............................A..."
+     },
+     {
+      "role": "high",
+      "instrument": "hi-hat",
+      "line": "x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.xo",
+      "strokes": {
+       "x": "closed",
+       "o": "open"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Lumbeat: Electro and Miami bass patterns",
+    "url": "https://lumbeat.com/drum-machine/patterns/electro-miami-bass/",
+    "gives": "bell on steps 2, 7, 10 at 112; basic electro at 118; electro-funk at 108 with 54 % swing; kick steps are not in the snippet",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "MusicRadar: How to program a classic electro drum track",
+    "url": "https://www.musicradar.com/how-to/how-to-program-a-classic-electro-drum-track",
+    "gives": "120 beats a minute, two bars, last snare doubled by a clap, open hat on the last sixteenth, bell on top",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Studio Brootle: Electro drum pattern",
+    "url": "https://www.studiobrootle.com/slamming-electro-drum-pattern/",
+    "gives": "136 beats a minute, clap and snare on 2 and 4",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "drum-patterns.com: Electro style page",
+    "url": "https://drum-patterns.com/style/electro/",
+    "gives": "closed hat on every eighth",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Future Music, June 2022: classic electro beat",
+    "url": "https://gb.readly.com/magazines/future-music/2022-06-01/6329957ac444350b20108646",
+    "gives": "kick on the downbeat and at 7/16 and 11/16 of the bar, in turn with the snare",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Clap or snare on two and four [2] [3]. The bell on steps 2, 7 and 10 is from [1]. Closed hats on every eighth are from [4]. The kick is on 1, 7 and 11 [5], the same as in Miami bass. We read 7/16 and 11/16 as step numbers counted from 1. Tempi: 108 to 118 in [1], 120 in [2], 136 in [3]. A slower electro-funk version with ghost claps uses a swing of 54 % [1]. Check: the kick line had no source before. [5] prints it.",
+  "checked": {
+   "by": "second team",
+   "result": "confirmed",
+   "source": 5
+  }
+ },
+ {
+  "id": "miami-bass",
+  "name": "Miami bass",
+  "other_names": [
+   "booty bass"
+  ],
+  "people_or_place": "Miami",
+  "countries": [
+   "United States"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Party and car music of the 1980s in Miami. A very long low kick is also the bass line, under fast sixteenth hats.",
+  "sacred": false,
+  "care": "Name the communities that made the style.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   128,
+   130,
+   135
+  ],
+  "feel": "Straight. Offbeat hats are louder.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "long low drum-machine kick",
+    "line": "x.....x...x.....",
+    "strokes": {
+     "x": "long hit, rings into the next"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "machine clap",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "closed hi-hat",
+    "line": "xxxxxxxxxxxxxxxx",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "..A...A...A...A."
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Kick with a fourth hit",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "long low drum-machine kick",
+      "line": "x.....x...x...x.",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Lumbeat: Electro and Miami bass patterns",
+    "url": "https://lumbeat.com/drum-machine/patterns/electro-miami-bass/",
+    "gives": "kick 1, 7, 11; clap 5, 13; sixteenth hats with accented offbeats; 132; a growing snare roll at the bar end",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "drum-patterns.com: Miami Bass style page",
+    "url": "https://drum-patterns.com/style/miami-bass/",
+    "gives": "kick 1, 7, 11 with snare 5, 13 and a hat on every step; other versions with other kicks",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Attack Magazine: Miami Bass",
+    "url": "https://www.attackmagazine.com/technique/beat-dissected/miami-bass/",
+    "gives": "130 to 135, swing 50 %, long kick, gaps between the hats matter more than the open hats",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "SuperTime Ultra: Miami bass drum pattern",
+    "url": "https://supertimeultra.com/grooves/miami-bass",
+    "gives": "two bars at 128, clap on 2 and 4, sixteenth hats",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Soundwitches: What is Miami bass?",
+    "url": "https://note.com/soundwitches/n/n56cfd33f0cad?hl=en",
+    "gives": "about 120 to 130, long low kicks used as bass lines",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Kick 1, 7, 11, clap 5 and 13, sixteenth hats with louder offbeats [1]. A second library has the same kick and snare [2]. A third gives a two-bar count with clap on two and four and constant sixteenth hats at 128 [4]. One tutorial says short gaps in the hats give the jerky feel, but its text does not say where the gaps are [3]. A roll that grows at the end of the bar is also described [1]. Check: no further step grid was found. [5] puts the tempo a little lower.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": 5
+  }
+ },
+ {
+  "id": "boom-bap",
+  "name": "Boom bap",
+  "other_names": [
+   "golden-age hip-hop beat",
+   "head-nod beat"
+  ],
+  "people_or_place": "New York, late 1980s and 1990s",
+  "countries": [
+   "United States"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Beat for rap, first made from short pieces of old funk drum recordings. The name imitates the kick and the snare.",
+  "sacred": false,
+  "care": "The first beats were cut from recordings by drummers who were seldom paid. Use your own hits, or cleared ones, and name the drummer.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   85,
+   90,
+   95
+  ],
+  "feel": "Swung sixteenths, about 55 to 62 %. Eighth-note hats stay straight, so mostly the kick shows the swing.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "heavy sampled kick",
+    "line": "x......x..x.....",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "hard snare",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "....A.......A..."
+   },
+   {
+    "role": "high",
+    "instrument": "closed hi-hat",
+    "line": "x.x.x.x.x.x.x.x.",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [
+   {
+    "step": 1,
+    "shift": 0.12,
+    "source": 5
+   },
+   {
+    "step": 3,
+    "shift": 0.12,
+    "source": 5
+   },
+   {
+    "step": 5,
+    "shift": 0.12,
+    "source": 5
+   },
+   {
+    "step": 7,
+    "shift": 0.12,
+    "source": 5
+   },
+   {
+    "step": 9,
+    "shift": 0.12,
+    "source": 5
+   },
+   {
+    "step": 11,
+    "shift": 0.12,
+    "source": 5
+   },
+   {
+    "step": 13,
+    "shift": 0.12,
+    "source": 5
+   },
+   {
+    "step": 15,
+    "shift": 0.12,
+    "source": 5
+   }
+  ],
+  "variations": [
+   {
+    "name": "Kick on the & of two",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "heavy sampled kick",
+      "line": "x.....x...x.....",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Kick on three",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "heavy sampled kick",
+      "line": "x.......x.x.....",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Soft early kick",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "heavy sampled kick",
+      "line": "x..g......x.....",
+      "strokes": {
+       "x": "main hit",
+       "g": "soft ghost note"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Sixteenth hats and ghost snares",
+    "parts": [
+     {
+      "role": "high",
+      "instrument": "closed hi-hat",
+      "line": "xxxxxxxxxxxxxxxx",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": "A.A.A.A.A.A.A.A."
+     },
+     {
+      "role": "middle",
+      "instrument": "snare",
+      "line": "....x..g.g..x...",
+      "strokes": {
+       "x": "main hit",
+       "g": "soft ghost note"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "nnaud.io: 25 drum patterns",
+    "url": "https://www.nnaud.io/learn/drum-patterns",
+    "gives": "85 to 95; kick on 1, the a of 2 and the & of 3; snare on 2 and 4; swing 55 to 60 %",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "audio.com: How to make a beat",
+    "url": "https://audio.com/blog/how-to-make-a-beat",
+    "gives": "kick 1, 9, 11; snare 5, 13; hat on every second step",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Ghostnote: How to make rap beats",
+    "url": "https://ghostnotesupply.com/blogs/magazine/how-to-make-rap-beats",
+    "gives": "kick on the 1st, 4th and 6th eighth, snare on 2 and 4, eighth hats",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Native Instruments blog: 7 drum patterns every producer should know",
+    "url": "https://blog.native-instruments.com/drum-patterns/",
+    "gives": "87; kick on the 1st and 6th eighth, a quieter kick on the last sixteenth of beat 1, snare on 2 and 4",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Lumbeat: Hip hop drum patterns",
+    "url": "https://lumbeat.com/drum-machine/patterns/hip-hop/",
+    "gives": "eighth hats with swing 56 % at 90; second version with sixteenth hats, two soft ghost snares and 62 % at 88; lazy version with 66 % at 84",
+    "how": "snippet"
+   },
+   {
+    "n": 6,
+    "title": "Hein: Drum machine programming",
+    "url": "https://www.ethanhein.com/wp/2010/drum-machine-programming/",
+    "gives": "hip-hop beatmakers answer beat three early with a kick in slot 7 or 8",
+    "how": "snippet"
+   },
+   {
+    "n": 7,
+    "title": "Groove MIDI data set, recorded drum performances, CC BY 4.0",
+    "url": "https://magenta.tensorflow.org/datasets/groove",
+    "gives": "measured in six hip-hop performances, 294 bars, two drummers: inner kicks late against straight eighth hats",
+    "how": "read"
+   },
+   {
+    "n": 8,
+    "title": "Native Instruments blog: What is boom bap?",
+    "url": "https://blog.native-instruments.com/what-is-boom-bap",
+    "gives": "88; kick on 1 and 3, snare on 2 and 4, one kick off the grid",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Four sources agree on snare 5 and 13 and on kicks 1 and 11 [1] [2] [3] [4]. The middle kick differs: step 8 [1], step 7 [3], step 9 [2], a soft step 4 [4]. The other choices are given as variations. The timing list is the swing setting 56 % from [5], turned into parts of a step. It is a setting, not a measurement. In recorded hip-hop playing with eighth hats the inner kicks came 0.17 to 0.26 of a step late, which equals 59 to 63 % [7]. A teacher explains the kick on 7 or 8 as an early answer to beat three [6]. In the ghost-note variation the source gives two ghosts but not their place. Steps 8 and 10 are ours. Check: [8] confirms the backbeat and the variation with the kick on three. The place of the middle kick stays open.",
+  "checked": {
+   "by": "second team",
+   "result": "confirmed",
+   "source": 8
+  }
+ },
+ {
+  "id": "hip-hop-kit-swung-kick",
+  "name": "Hip-hop on the drum kit, swung kick",
+  "other_names": [
+   "live boom bap"
+  ],
+  "people_or_place": "Drummers who play hip-hop on a kit",
+  "countries": [
+   "United States"
+  ],
+  "family": "drum kit groove",
+  "what_it_is": "How drummers play the head-nod beat by hand. Hats and backbeat are straight, and only the soft kick before beat three swings.",
+  "sacred": false,
+  "care": "If the averages ship, name the data set and its licence, CC BY 4.0.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   70,
+   86,
+   94
+  ],
+  "feel": "Two feels at once. Eighth notes are straight, the inner kicks are swung by about 60 %.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "bass drum",
+    "line": "x......gx.......",
+    "strokes": {
+     "x": "main hit",
+     "g": "soft ghost note"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "snare drum",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "....A.......A..."
+   },
+   {
+    "role": "high",
+    "instrument": "hi-hat",
+    "line": "x.x.x.x.x.x.x.x.",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "A...A...A...A..."
+   }
+  ],
+  "timing": [
+   {
+    "step": 7,
+    "shift": 0.26,
+    "source": 1
+   },
+   {
+    "step": 15,
+    "shift": 0.23,
+    "source": 1
+   }
+  ],
+  "variations": [
+   {
+    "name": "Busier bass drum",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "bass drum",
+      "line": "x.x....gx.x....g",
+      "strokes": {
+       "x": "main hit",
+       "g": "soft ghost note"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Groove MIDI data set, recorded drum performances, CC BY 4.0",
+    "url": "https://magenta.tensorflow.org/datasets/groove",
+    "gives": "steps, loudness and timing of six hip-hop performances, 294 bars",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Hein: Drum machine programming",
+    "url": "https://www.ethanhein.com/wp/2010/drum-machine-programming/",
+    "gives": "a kick in slot 7 or 8 that comes before beat three is typical for hip-hop",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Measured by us from recorded performances [1] [measured]. We took the 6 of 26 hip-hop performances that have eighth-note hats and a swung kick: 294 bars, two drummers, but 256 of the bars are by one of them. The lines show steps that fall in more than half of the bars. They copy no performance. Bass drum: step 1 in 89 %, step 8 in 60 %, step 9 in 82 % of bars. The kick on step 8 is soft, 40 on a scale to 127, and the main kicks are near 90. The variation adds steps found in a third of the bars or more. Shifts are for the bass drum, against the average hi-hat of the same performance. They spread by 0.10. Soft snare notes on the same inner steps are late by 0.12 to 0.20. The other 20 performances do not show this pattern: most have sixteenth hats and are almost straight. A teacher names the same early kick as typical for hip-hop [2]. Check: The second team counted the same recordings again with its own program and got the same picture [measured]. That is a recount, not a new source. Taken over all hip-hop bars, the kicks on 8 and 16 are late by 0.21 and 0.13 of a step.",
+  "checked": {
+   "by": "second team",
+   "result": "confirmed",
+   "source": 1
+  }
+ },
+ {
+  "id": "west-coast-slow-funk",
+  "name": "G-funk",
+  "other_names": [
+   "gangsta funk",
+   "West Coast beat"
+  ],
+  "people_or_place": "Los Angeles area, 1990s",
+  "countries": [
+   "United States"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Slow, rolling rap beat of the West Coast, made to sit under funk bass lines and high synthesiser melodies.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   90,
+   94,
+   100
+  ],
+  "feel": "Swung sixteenths, about 57 %. The whole beat sits a little behind the click.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "round kick",
+    "line": "x......x........x......x........",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "snare with clap",
+    "line": "....x.......x.......x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "hi-hat",
+    "line": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxo",
+    "strokes": {
+     "x": "closed",
+     "o": "open"
+    },
+    "accents": "A...A...A...A...A...A...A...A..."
+   }
+  ],
+  "timing": [
+   {
+    "step": 1,
+    "shift": 0.14,
+    "source": 1
+   },
+   {
+    "step": 3,
+    "shift": 0.14,
+    "source": 1
+   },
+   {
+    "step": 5,
+    "shift": 0.14,
+    "source": 1
+   },
+   {
+    "step": 7,
+    "shift": 0.14,
+    "source": 1
+   },
+   {
+    "step": 9,
+    "shift": 0.14,
+    "source": 1
+   },
+   {
+    "step": 11,
+    "shift": 0.14,
+    "source": 1
+   },
+   {
+    "step": 13,
+    "shift": 0.14,
+    "source": 1
+   },
+   {
+    "step": 15,
+    "shift": 0.14,
+    "source": 1
+   }
+  ],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "SuperTime Ultra: West Coast G-funk drum pattern",
+    "url": "https://supertimeultra.com/grooves/west-coast-g-funk",
+    "gives": "kick on the a of 2, snare on 2 and 4, sixteenth hats, open hat at the end of bar 2, 94, 57 % swing, slightly behind the beat",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "One study gives two bars: kick on the a of two, snare on two and four, sixteenth hats, an open hat at the end of bar two, 94 beats a minute, swing 57 % [1]. The kick on beat one, the exact step of the open hat and the hat accents are ours. The timing list is that swing setting in parts of a step, not a measurement. The tempo range around 94 is an estimate [estimate]. Check: no source beyond those above was found for this pattern.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "new-jack-swing",
+  "name": "New jack swing",
+  "other_names": [
+   "swingbeat"
+  ],
+  "people_or_place": "Harlem, New York, late 1980s",
+  "countries": [
+   "United States"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Dance music that joined rhythm and blues singing with rap drums. Busy drums on a triplet grid make it bounce.",
+  "sacred": false,
+  "care": "Name the communities that made the style.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 24,
+  "beat_is": 6,
+  "tempo": [
+   98,
+   108,
+   115
+  ],
+  "feel": "Triplet sixteenths. Each beat has six small steps. Some makers use a swing of 54 to 62 % instead.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "punchy kick",
+    "line": "x........x..x...........",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "bright short snare",
+    "line": "......x...........x.....",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "......A...........A....."
+   },
+   {
+    "role": "high",
+    "instrument": "hi-hat",
+    "line": "x.xx.xx.xx.xx.xx.xx.xx.x",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "A.....A.....A.....A....."
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "All six triplet hats",
+    "parts": [
+     {
+      "role": "high",
+      "instrument": "hi-hat",
+      "line": "xxxxxxxxxxxxxxxxxxxxxxxx",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": "A..A..A..A..A..A..A..A.."
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Sweetwater InSync: Re-creating new jack swing",
+    "url": "https://www.sweetwater.com/insync/recreating-80s-new-jack-swing-in-the-box/",
+    "gives": "kick, snare and hat strokes are placed on the triplet grid",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Mixdown Magazine: producer focus on the founder of new jack swing",
+    "url": "https://mixdownmag.com.au/features/columns/producer-focus-teddy-riley/",
+    "gives": "the hats were often sixteenth-note triplets",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Melodigging: New jack swing",
+    "url": "https://www.melodigging.com/genre/new-jack-swing",
+    "gives": "98 to 112, swing 54 to 62 %, backbeat on 2 and 4, kick on 1 and 3 plus the & of 2, ghost snares",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "Kick, snare and hats on a triplet sixteenth grid [1]. Hats in sixteenth triplets were a mark of the founder of the style [2]. Backbeat on two and four, kick on one and three with an extra hit on the & of two, tempo about 98 to 112 [3]. No source printed the steps. The kick and snare follow the words of [3]. The hat line keeps the first and last note of each small triplet, and that choice is ours. Ghost snares are usual [3] but no source gave their place. Check: further guides agree on swing, backbeat and an extra kick after beat two. None prints the steps.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "drunken-swing",
+  "name": "Drunken swing",
+  "other_names": [
+   "split-time feel",
+   "off-grid beat",
+   "unquantised hip-hop"
+  ],
+  "people_or_place": "Detroit, late 1990s and 2000s",
+  "countries": [
+   "United States"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Hip-hop feel in which each drum keeps its own time. Some drums are straight and others are late or early, and the same shifts return in every bar.",
+  "sacred": false,
+  "care": "Credit the Detroit scene. Do not sell a preset as the feel of a named person.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   80,
+   88,
+   96
+  ],
+  "feel": "Neither straight nor triplet. Two or more feels at the same time.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "soft round kick",
+    "line": "x......x..x.....",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "snare",
+    "line": "...gx....g..x...",
+    "strokes": {
+     "x": "main hit",
+     "g": "soft ghost note"
+    },
+    "accents": "....A.......A..."
+   },
+   {
+    "role": "high",
+    "instrument": "closed hi-hat",
+    "line": "xxxxxxxxxxxxxxxx",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [
+   {
+    "step": 1,
+    "shift": 0.32,
+    "source": 1
+   },
+   {
+    "step": 2,
+    "shift": 0.24,
+    "source": 1
+   },
+   {
+    "step": 3,
+    "shift": 0.28,
+    "source": 1
+   },
+   {
+    "step": 5,
+    "shift": 0.32,
+    "source": 1
+   },
+   {
+    "step": 6,
+    "shift": 0.24,
+    "source": 1
+   },
+   {
+    "step": 7,
+    "shift": 0.28,
+    "source": 1
+   },
+   {
+    "step": 9,
+    "shift": 0.32,
+    "source": 1
+   },
+   {
+    "step": 10,
+    "shift": 0.24,
+    "source": 1
+   },
+   {
+    "step": 11,
+    "shift": 0.28,
+    "source": 1
+   },
+   {
+    "step": 13,
+    "shift": 0.32,
+    "source": 1
+   },
+   {
+    "step": 14,
+    "shift": 0.24,
+    "source": 1
+   },
+   {
+    "step": 15,
+    "shift": 0.28,
+    "source": 1
+   }
+  ],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Lumbeat: the hands late, the kick on time",
+    "url": "https://lumbeat.com/hip-hop-drummer/dilla.html",
+    "gives": "hats and ghost notes late, at 33, 56 and 82 % of the beat; kick and backbeat stay on the grid",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "MusicRadar: how one producer and his sampler changed beatmaking",
+    "url": "https://www.musicradar.com/news/pioneers-j-dilla",
+    "gives": "examples of 30 ms early kick and 20 ms late snare; irregular swing for each drum",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Big Noise Radio: production techniques of the split-time feel",
+    "url": "https://bignoiseradio.com/dilla-time-simple-complex-music-production-techniques/",
+    "gives": "advice to put the snare early and the kick late",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "The Pudding: interactive essay on groove",
+    "url": "https://pudding.cool/2023/06/groove/",
+    "gives": "the feel is tension between simultaneous time feels",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Hein: review and analysis of the book on this feel",
+    "url": "https://ethanhein.com/wp/2022/dilla-time/",
+    "gives": "the shifts are repeated identically because they are programmed",
+    "how": "snippet"
+   },
+   {
+    "n": 6,
+    "title": "Groove MIDI data set, recorded drum performances, CC BY 4.0",
+    "url": "https://magenta.tensorflow.org/datasets/groove",
+    "gives": "measured: swung kick against straight hats in six hip-hop performances",
+    "how": "read"
+   }
+  ],
+  "certainty": "disputed",
+  "notes": "IMPORTANT: the timing list belongs only to the hats and the soft snare notes. Keep the kick and the main snare on the grid. The data format has no field for this. The values come from one vendor preset that puts the small notes at 33, 56 and 82 % of the beat [1]. They are not measured from recordings. Sources disagree on who is early. One gives a kick 30 ms early and a snare 20 ms late [2]. Another says snare early and kick late [3]. An essay explains the feel as tension between several time feels at once [4]. The shifts repeat exactly in every bar, unlike a live drummer [5]. The kick steps and ghost places are ours, from boom bap. Real drummers also mix feels: in one data set the kick swings while the hats stay straight [6]. Tempo is an estimate [estimate]. Check: only the same vendor pages were found. The shifts are worked out correctly from 33, 56 and 82 % [measured].",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "trap",
+  "name": "Trap",
+  "other_names": [
+   "Atlanta trap",
+   "half-time trap"
+  ],
+  "people_or_place": "Atlanta and the American South, 2000s",
+  "countries": [
+   "United States"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Rap beat in half time. One clap in the middle of the bar, a long tuned kick as bass, and hi-hats that break into fast rolls.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   4
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   130,
+   140,
+   150
+  ],
+  "feel": "Straight. The bar feels half as fast as the count.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "long tuned drum-machine kick",
+    "line": "x.........x.....",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "clap with snare",
+    "line": "........x.......",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "........A......."
+   },
+   {
+    "role": "high",
+    "instrument": "closed hi-hat",
+    "line": "x.x.x.x.x.x.x.xr",
+    "strokes": {
+     "x": "closed",
+     "r": "roll of 32nd notes, getting louder"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Sixteenth hats",
+    "parts": [
+     {
+      "role": "high",
+      "instrument": "closed hi-hat",
+      "line": "xxxxxxxxxxxxxxxr",
+      "strokes": {
+       "x": "closed",
+       "r": "roll of 32nd notes, getting louder"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Ghostnote: Trap drum patterns, 8 grids",
+    "url": "https://ghostnotesupply.com/blogs/magazine/trap-drum-patterns",
+    "gives": "kick 1, 11; snare and clap 9; eighth hats; 140; rolls rise in loudness",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Lumbeat: Hip hop drum patterns",
+    "url": "https://lumbeat.com/drum-machine/patterns/hip-hop/",
+    "gives": "140 on 32 steps, clap only on beat 3, sixteenth hats that break into rolls",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "nnaud.io: 25 drum patterns",
+    "url": "https://www.nnaud.io/learn/drum-patterns",
+    "gives": "130 to 150, snare on beat 3; the kick follows the bass",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Native Instruments blog: 7 drum patterns every producer should know",
+    "url": "https://blog.native-instruments.com/drum-patterns/",
+    "gives": "one closed hat per bar becomes a roll of 32nd notes, middle notes softer",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "audio.com: How to make a beat",
+    "url": "https://audio.com/blog/how-to-make-a-beat",
+    "gives": "fill every step and add fast rolls at the end of the bar",
+    "how": "snippet"
+   },
+   {
+    "n": 6,
+    "title": "MusicRadar: 6 classic hip-hop, trap and grime beats",
+    "url": "https://www.musicradar.com/how-to/how-to-program-6-classic-hip-hop-trap-and-grime-beats",
+    "gives": "snare on 2 and 4 or on 3; eighth hats with sixteenth and 32nd trills; ghost snares on even sixteenths",
+    "how": "snippet"
+   },
+   {
+    "n": 7,
+    "title": "Veena: Drum patterns by genre",
+    "url": "https://www.veena.studio/make/drum-patterns",
+    "gives": "130 to 150 with a half-time clap on beat 3",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Kick 1 and 11, clap 9, eighth hats, 140 [1]. Clap only on beat three is confirmed by [2] and [3]. One closed hat of each bar becomes a roll of 32nd notes with softer notes in the middle [4]. The place of the roll at the end of the bar follows [5]. A 16-step line cannot show the roll, so the letter r stands for it. If the same beat is counted at half the tempo, the clap falls on two and four [6]. The kick follows the bass line, so move it when the bass changes [3]. Check: [7] confirms the clap and the tempo. The kick is one common example.",
+  "checked": {
+   "by": "second team",
+   "result": "confirmed",
+   "source": 7
+  }
+ },
+ {
+  "id": "uk-drill",
+  "name": "UK drill",
+  "other_names": [
+   "drill",
+   "London drill"
+  ],
+  "people_or_place": "South London, 2010s. Taken over in Brooklyn and many other cities",
+  "countries": [
+   "United Kingdom",
+   "United States"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Rap beat in half time over two bars. The hats play 3+3+2, and the second snare comes a beat late. The bass slides between notes.",
+  "sacred": false,
+  "care": "The lyrics and the scene have been targets of police and courts. Do not use violence as decoration when you name presets.",
+  "beats": 4,
+  "grouping": [
+   4
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   138,
+   142,
+   145
+  ],
+  "feel": "Straight sixteenths grouped 3+3+2, twice in each bar.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kick",
+    "line": "x.........x.....x.....x...x.....",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "snare or clap",
+    "line": "........x...................x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "........A...................A..."
+   },
+   {
+    "role": "high",
+    "instrument": "closed hi-hat",
+    "line": "x..x..x.x..x..x.x..x..x.x..x..x.",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Other kick line",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "kick",
+      "line": "x.............x.x..x..x.......x.",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "One bar with a fixed snare",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "kick",
+      "line": "x.........x.....",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     },
+     {
+      "role": "middle",
+      "instrument": "snare or clap",
+      "line": "........x..g....",
+      "strokes": {
+       "x": "main hit",
+       "g": "soft ghost note"
+      },
+      "accents": ""
+     },
+     {
+      "role": "high",
+      "instrument": "closed hi-hat",
+      "line": "x..x..x.x..x..x.",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "audio.com: How to make a drill beat",
+    "url": "https://audio.com/blog/how-to-make-a-drill-beat",
+    "gives": "two bars near 140; snare 9 then 13; kick 1, 11 then 1, 7, 11; hats 3+3+2; sliding bass",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Veena: Drill drum pattern",
+    "url": "https://veena.studio/make/drill-drum-pattern",
+    "gives": "hats 1, 4, 7, 9, 12, 15; snare 9 then 13; kick 1, 15 then 1, 4, 7, 15; 138 to 145",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Wikipedia: UK drill",
+    "url": "https://en.wikipedia.org/wiki/UK_drill",
+    "gives": "tresillo hats; snare on the fourth beat instead of the third every two bars",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "nnaud.io: 25 drum patterns",
+    "url": "https://www.nnaud.io/learn/drum-patterns",
+    "gives": "140 to 145, two bars, clap on beat 3, displaced snare in bar 2, hats 1, 4, 7, 9, 12, 15",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Ghostnote: Trap drum patterns, 8 grids",
+    "url": "https://ghostnotesupply.com/blogs/magazine/trap-drum-patterns",
+    "gives": "a one-bar relative at 142: hats 3+3+2, kick 1, 11, clap 9, soft hit 12, bass glide on 11",
+    "how": "snippet"
+   },
+   {
+    "n": 6,
+    "title": "The Sonic Secrets: Drum patterns by genre, table",
+    "url": "https://thesonicsecrets.com/production/drum-patterns/",
+    "gives": "half-time snare, 3-3-2 hats, sliding bass, 138 to 145",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Hats 1, 4, 7, 9, 12, 15 in [2] and [4], and 3+3+2 in [1]. Snare on step 9 in bar one and on step 13 in bar two [1] [2]. An encyclopedia says the same in words: snare on beat four instead of three every two bars [3]. The kick is NOT agreed. The main line is from [1], the variation from [2]. The bass glides, often at step 11 [5]. Earlier Chicago drill keeps the snare on beat three in every bar and uses simpler hats, but we found no kick grid for it. Check: [6] confirms snare, hats and tempo. The kick is still not agreed.",
+  "checked": {
+   "by": "second team",
+   "result": "confirmed",
+   "source": 6
+  }
+ },
+ {
+  "id": "drift-phonk",
+  "name": "Drift phonk",
+  "other_names": [
+   "phonk"
+  ],
+  "people_or_place": "Online scene, strong in Eastern Europe, about 2020. Built on 1990s Memphis rap",
+  "countries": [
+   "Russia",
+   "United States"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Fast, distorted club form of phonk. A tuned bell plays the melody on every eighth over a hard backbeat.",
+  "sacred": false,
+  "care": "The sound comes from Black rap producers in Memphis. Say so.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   130,
+   135,
+   145
+  ],
+  "feel": "Straight.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "distorted long kick",
+    "line": "x......x..x.....",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "snare",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bell",
+    "instrument": "tuned machine cowbell",
+    "line": "x.x.x.x.x.x.x.x.",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Kick on the & of two",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "distorted long kick",
+      "line": "x.....x.........",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Half time",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "snare",
+      "line": "........x.......",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Plastic: Phonk drum patterns",
+    "url": "https://plastic.audio/drum-patterns/phonk/",
+    "gives": "bell on every eighth; kick on step 1, the a of two and the & of three; snare on 2 and 4; 130 to 145; half-time and hat-roll versions",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "All steps are from one library [1]. Its text also puts the second kick on the & of two, step 7, in another sentence. Both versions are given. An older Memphis style runs at about 92 with 56 % swing and without the bell [1], but its steps were not visible to us. The place and year in this entry are from memory [memory]. Check: no source beyond those above was found for this pattern.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "brazilian-phonk",
+  "name": "Brazilian phonk",
+  "other_names": [
+   "phonk brasileiro",
+   "automotivo"
+  ],
+  "people_or_place": "Brazil and online, 2020s",
+  "countries": [
+   "Brazil"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Phonk with the drums of Brazilian funk. A kick on every beat carries the 3+3+2 snare.",
+  "sacred": false,
+  "care": "Credit the funk scene of the Brazilian favelas, not only the online genre name.",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   125,
+   128,
+   135
+  ],
+  "feel": "Straight, 3+3+2 against the beat.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "distorted kick",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "snare or clap",
+    "line": "...x..x....x..x.",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Plastic: Phonk drum patterns",
+    "url": "https://plastic.audio/drum-patterns/phonk/",
+    "gives": "kick on every beat, snare 4, 7, 12, 15, tempo 125 to 135",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Kick on every beat and snare on 4, 7, 12, 15 at 128 [1]. The source itself links the snare to dembow. See also dembow and tamborzao. The second name is from memory [memory]. Check: the shape is a true dembow, which is well confirmed in the entry dembow-reggaeton. That this style uses it still rests on [1].",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "chicago-jacking-house",
+  "name": "Chicago house",
+  "other_names": [
+   "jack house",
+   "jacking house"
+  ],
+  "people_or_place": "Black and gay clubs of Chicago, mid 1980s",
+  "countries": [
+   "United States"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "First form of house. Cheap drum machines kept the disco beat going, with rim shots and claps that make dancers jack.",
+  "sacred": false,
+  "care": "Name the communities that made the style. House came from Black and gay clubs in Chicago.",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   120,
+   124,
+   125
+  ],
+  "feel": "Straight or lightly swung, 50 to 55 %.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "machine kick",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "machine clap",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "open hi-hat",
+    "line": "..x...x...x...x.",
+    "strokes": {
+     "x": "open"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "rim shot",
+    "line": ".x.x.x.x.x.x.x.x",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "SuperTime Ultra: Chicago jack house drum pattern",
+    "url": "https://supertimeultra.com/grooves/chicago-jack-house",
+    "gives": "kick on every beat, clap on 2 and 4, open hats on the offbeats, 124",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Attack Magazine: 80s-Style Chicago House",
+    "url": "https://www.attackmagazine.com/technique/beat-dissected/80s-style-chicago-house/",
+    "gives": "120 to 125, swing 50 to 55 %, rim shot on the even sixteenths",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Ableton Learning Music: Backbeats",
+    "url": "https://learningmusic.ableton.com/make-beats/backbeats.html",
+    "gives": "kick on every beat with clap or snare on 2 and 4 in house and techno",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "MusicRadar: 5 classic electronic music kick drum patterns",
+    "url": "https://www.musicradar.com/how-to/how-to-program-5-classic-electronic-music-kick-drum-patterns",
+    "gives": "kick on every beat, backbeat snare, offbeat hi-hat; house at 115 to 130",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Kick on every beat, clap on two and four, open hats on the offbeats at 124 [1]. A rim shot on the even sixteenths gives the jacking feel, at 120 to 125 with swing 50 to 55 % [2]. A teaching page confirms the kick and backbeat for house [3]. The source says that the rim plays on even steps. It does not say that it plays all of them. Thin it out by ear. Check: [4] confirms kick, backbeat and offbeat hats. The rim shots rest on [2].",
+  "checked": {
+   "by": "second team",
+   "result": "confirmed",
+   "source": 4
+  }
+ },
+ {
+  "id": "classic-house",
+  "name": "House",
+  "other_names": [
+   "four-to-the-floor house"
+  ],
+  "people_or_place": "From Chicago and New York to clubs everywhere",
+  "countries": [
+   "United States",
+   "United Kingdom"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "The common shape of house music. Kick on every beat, clap on two and four, open hats between, and closed hats filling the grid.",
+  "sacred": false,
+  "care": "Name the communities that made the style.",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   115,
+   124,
+   130
+  ],
+  "feel": "Straight to lightly swung.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "machine kick",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "clap",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "closed hi-hat",
+    "line": "xxxxxxxxxxxxxxxx",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "A...A...A...A..."
+   },
+   {
+    "role": "cymbal",
+    "instrument": "open hi-hat",
+    "line": "..x...x...x...x.",
+    "strokes": {
+     "x": "open"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Snare pick-up at the bar end",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "light snare",
+      "line": "...............x",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "audio.com: What is house music?",
+    "url": "https://audio.com/blog/what-is-house-music",
+    "gives": "kick 1, 5, 9, 13; clap 5, 13; open hat 3, 7, 11, 15; closed hat on every step",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Lumbeat: Four on the floor, disco and house",
+    "url": "https://lumbeat.com/drum-machine/patterns/disco-house/",
+    "gives": "kick 1, 5, 9, 13 at 124; house range 115 to 130",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Native Instruments blog: 7 drum patterns every producer should know",
+    "url": "https://blog.native-instruments.com/drum-patterns/",
+    "gives": "123; clap on 2 and 4; open hats between the beats; a swung sixteenth snare at the end of the bar",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "MusicRadar: 5 classic electronic music kick drum patterns",
+    "url": "https://www.musicradar.com/how-to/how-to-program-5-classic-electronic-music-kick-drum-patterns",
+    "gives": "kick on every beat, backbeat snare, offbeat hi-hat; house at 115 to 130",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "All four lines with their steps are in [1]. The kick is confirmed at 124 with a range of 115 to 130 in [2]. Claps on two and four, open hats on the eighths between, and a swung snare on the last sixteenth are in [3]. The accents are ours. The open hat should cut the closed hat. Check: [4] confirms kick, backbeat, offbeat hats and tempo.",
+  "checked": {
+   "by": "second team",
+   "result": "confirmed",
+   "source": 4
+  }
+ },
+ {
+  "id": "deep-house-ghost-kicks",
+  "name": "Deep house",
+  "other_names": [
+   "rolling deep house"
+  ],
+  "people_or_place": "Chicago and New York, later worldwide",
+  "countries": [
+   "United States"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Softer form of house. Very quiet extra kicks and a shaker make the steady beat roll.",
+  "sacred": false,
+  "care": "Name the communities that made the style.",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   118,
+   121,
+   125
+  ],
+  "feel": "Lightly swung.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "soft kick",
+    "line": "x...x..gx...x..g",
+    "strokes": {
+     "x": "main hit",
+     "g": "soft ghost note"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "clap",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "shaker",
+    "line": "xxxxxxxxxxxxxxxx",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "A.A.A.A.A.A.A.A."
+   },
+   {
+    "role": "high",
+    "instrument": "open hi-hat",
+    "line": "..x...x...x...x.",
+    "strokes": {
+     "x": "open"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Attack Magazine: Dusted Deep House",
+    "url": "https://www.attackmagazine.com/technique/beat-dissected/dusted-deep-house/",
+    "gives": "kick on every beat plus lower ghost kicks",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Attack Magazine: Rolling Deep House",
+    "url": "https://www.attackmagazine.com/technique/beat-dissected/rolling-deep-house/",
+    "gives": "shaker, tom and an African percussion hit",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "Quiet ghost kicks fill out the four beats [1]. A shaker, a tom and one African percussion hit roll the beat along [2]. Neither text gives the steps. Ghost kicks on 8 and 16, the full shaker line and the accents are ours. Clap and open hat follow the usual house shape. The tempo is from memory [memory]. Check: no source gives the place of the ghost kicks. The frame is plain house.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "new-jersey-garage-house",
+  "name": "New Jersey garage house",
+  "other_names": [
+   "Jersey sound",
+   "garage house"
+  ],
+  "people_or_place": "Newark and New York, late 1980s and 1990s",
+  "countries": [
+   "United States"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Vocal, gospel-coloured house of the New York area. The heavy swing led later to UK garage.",
+  "sacred": false,
+  "care": "Name the communities that made the style.",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   120,
+   124,
+   127
+  ],
+  "feel": "Swung sixteenths, 58 to 63 %.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "machine kick",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "snare",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "hi-hat",
+    "line": "xxoxxxoxxxoxxxox",
+    "strokes": {
+     "x": "closed",
+     "o": "open"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [
+   {
+    "step": 1,
+    "shift": 0.2,
+    "source": 1
+   },
+   {
+    "step": 3,
+    "shift": 0.2,
+    "source": 1
+   },
+   {
+    "step": 5,
+    "shift": 0.2,
+    "source": 1
+   },
+   {
+    "step": 7,
+    "shift": 0.2,
+    "source": 1
+   },
+   {
+    "step": 9,
+    "shift": 0.2,
+    "source": 1
+   },
+   {
+    "step": 11,
+    "shift": 0.2,
+    "source": 1
+   },
+   {
+    "step": 13,
+    "shift": 0.2,
+    "source": 1
+   },
+   {
+    "step": 15,
+    "shift": 0.2,
+    "source": 1
+   }
+  ],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Attack Magazine: Jersey Garage",
+    "url": "https://www.attackmagazine.com/technique/beat-dissected/jersey-garage/",
+    "gives": "kick on every beat, snare on 2 and 4, swing 58 to 63 %",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Attack Magazine: 90s Jersey House",
+    "url": "https://www.attackmagazine.com/technique/beat-dissected/90s-jersey-garage-house/",
+    "gives": "classic 1990s New York and New Jersey house drums",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Kick on every beat, snare on two and four, swing 58 to 63 % [1]. A second article of the same magazine covers the 1990s sound of New York and New Jersey [2]. Offbeat hats are common in the garage articles of that magazine. The closed hats between are ours, because the swing needs notes to move. The timing list is the middle of the range, 60 %, in parts of a step. It is a setting, not a measurement. The tempo is an estimate [estimate]. Check: the lines are those of disco with swing. Only kick, snare and swing have a source.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "driving-techno",
+  "name": "Techno",
+  "other_names": [
+   "four-on-the-floor techno"
+  ],
+  "people_or_place": "Detroit, then Berlin and clubs everywhere",
+  "countries": [
+   "United States",
+   "Germany"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Machine music for long nights. The kick never changes, the open hat pushes between the beats, and soft hats fill the rest.",
+  "sacred": false,
+  "care": "Techno began with Black musicians in Detroit. Say so.",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   120,
+   130,
+   140
+  ],
+  "feel": "Straight kick. Hats and percussion may swing, the kick should not.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "hard machine kick",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "closed hi-hat, soft",
+    "line": "xx.xxx.xxx.xxx.x",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "cymbal",
+    "instrument": "open hi-hat",
+    "line": "..x...x...x...x.",
+    "strokes": {
+     "x": "open"
+    },
+    "accents": "..A...A...A...A."
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Dub techno, 120",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "filtered soft kick",
+      "line": "x...x...x...x...",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     },
+     {
+      "role": "high",
+      "instrument": "offbeat hi-hat",
+      "line": "..x...x...x...x.",
+      "strokes": {
+       "x": "open"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Lumbeat: five techno patterns",
+    "url": "https://lumbeat.com/drum-machine/patterns/techno/",
+    "gives": "kick on every beat, open hat offbeats, soft closed hats between, no clap, 130; techno range 120 to 140",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Breakbeat Sample Packs: Techno drum patterns",
+    "url": "https://blog.breakbeatsamplepacks.com/blog/techno-drum-patterns",
+    "gives": "kick 1, 5, 9, 13; open hats 3, 7, 11, 15; swing only on the upper parts",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Attack Magazine: Dub Techno",
+    "url": "https://www.attackmagazine.com/technique/beat-dissected/basic-channel-style-dub-techno/",
+    "gives": "kick on every beat with an offbeat hat, lightly processed",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Studio Brootle: Dub techno",
+    "url": "https://www.studiobrootle.com/dub-techno/feed/",
+    "gives": "120, filtered kick on every beat",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "drum-patterns.com: Techno",
+    "url": "https://drum-patterns.com/techno/",
+    "gives": "kick on every beat, closed hats on 12 of 16 steps, 120 to 150",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Kick on every beat, open hats on the offbeats, soft closed hats between, no clap, 130 [1]. Kick 1, 5, 9, 13 and open hats 3, 7, 11, 15 also in [2]. That source keeps the kick dead straight and swings only hats, shakers and percussion by 55 to 64 %. A clap on two and four pulls the beat towards house [2]. The dub variation has only kick and offbeat hat [3] at 120 [4]. Its echoes and chords matter more than its drums. Check: [5] has the same count of closed hats, twelve of sixteen.",
+  "checked": {
+   "by": "second team",
+   "result": "confirmed",
+   "source": 5
+  }
+ },
+ {
+  "id": "ride-techno",
+  "name": "Techno with ride",
+  "other_names": [
+   "peak-time techno"
+  ],
+  "people_or_place": "Detroit and European clubs",
+  "countries": [
+   "United States",
+   "Germany"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Peak-hour version of techno. A ride cymbal on every sixteenth lifts the energy.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   120,
+   128,
+   140
+  ],
+  "feel": "Straight.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "hard machine kick",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "cymbal",
+    "instrument": "ride cymbal",
+    "line": "xxxxxxxxxxxxxxxx",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "..A...A...A...A."
+   },
+   {
+    "role": "clap",
+    "instrument": "clap, quiet",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Lumbeat: five techno patterns",
+    "url": "https://lumbeat.com/drum-machine/patterns/techno/",
+    "gives": "ride on every sixteenth with harder offbeats, clap on 2 and 4, 128",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "All lines are from one library: ride on every sixteenth, soft, with the offbeats struck harder, over the kick and a quieter clap on two and four, 128 [1]. The words peak-time are from memory [memory]. Check: no source beyond those above was found for this pattern.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "detroit-techno",
+  "name": "Detroit techno",
+  "other_names": [
+   "Motor City techno"
+  ],
+  "people_or_place": "Detroit, from the mid 1980s",
+  "countries": [
+   "United States"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "First form of techno. Rim shots off the beat answer a plain kick and clap.",
+  "sacred": false,
+  "care": "Techno began with Black musicians in Detroit. Say so.",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   120,
+   126,
+   132
+  ],
+  "feel": "Straight or slightly swung.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "machine kick",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "clap",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "closed hi-hat",
+    "line": "..x...x...x...x.",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "rim shot",
+    "line": ".......x........",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Lumbeat: five techno patterns",
+    "url": "https://lumbeat.com/drum-machine/patterns/techno/",
+    "gives": "kick, clap, offbeat closed hats, rim shots placed off the beat, 126",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Attack Magazine: Motor City Detroit Techno and its sister page Belleville Techno",
+    "url": "https://www.attackmagazine.com/technique/beat-dissected/motor-city-detroit-techno/",
+    "gives": "a second rim shot one sixteenth before beat 3 of each bar; the search did not show which of the two sister pages says it",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Kick, clap, closed hats on the offbeats and rim shots off the beat, 126 [1]. A second source puts a rim shot one sixteenth before beat three, step 8 [2]. Its text calls this the second rim shot, so there is another one whose place we do not know. Clap on two and four is our reading of [1]. The tempo limits are an estimate [estimate]. Check: no source beyond those above was found for this pattern.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "hypnotic-rim-in-threes",
+  "name": "Hypnotic techno",
+  "other_names": [
+   "rolling techno"
+  ],
+  "people_or_place": "European clubs",
+  "countries": [
+   "Germany"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Techno built on a short figure in three against the beat in four. The clash is the hook.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   125,
+   128,
+   135
+  ],
+  "feel": "Straight. Threes against fours.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "machine kick",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "rim shot",
+    "line": "x..x..x..x..x..x",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "closed hi-hat",
+    "line": "xxxxxxxxxxxxxxxx",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "..A...A...A...A."
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Threes that run on for three bars",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "machine kick",
+      "line": "x...x...x...x...x...x...x...x...x...x...x...x...",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     },
+     {
+      "role": "rim",
+      "instrument": "rim shot",
+      "line": "x..x..x..x..x..x..x..x..x..x..x..x..x..x..x..x..",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Lumbeat: five techno patterns",
+    "url": "https://lumbeat.com/drum-machine/patterns/techno/",
+    "gives": "rim shot on every third sixteenth, meets the kick on beats 1 and 4, 128",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Breakbeat Sample Packs: Techno drum patterns",
+    "url": "https://blog.breakbeatsamplepacks.com/blog/techno-drum-patterns",
+    "gives": "percussion loops of 12, 15 or 20 steps drift against the bar",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Attack Magazine: Hypnotic Techno",
+    "url": "https://www.attackmagazine.com/technique/beat-dissected/hypnotic-techno-inspired-by-phase-fatales-love-is-destructive/",
+    "gives": "layered kicks, a rolling sixteenth hat, closed and open hats on the offbeats",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The rim falls on every third sixteenth and meets the kick on beats one and four, 128 [1]. So the figure starts again in every bar. The hat line is from a related tutorial that has a rolling sixteenth hat with offbeat hats [3], and its accents are ours. Percussion loops of another length that drift against the bar are a common device [2]. The variation is arithmetic from that idea: threes without a restart meet the bar line again after three bars. The country is only an example. Tempo limits are an estimate [estimate]. Check: no further source was found. The arithmetic is right: threes that run on meet the bar again after three bars [measured].",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "berlin-techno",
+  "name": "Berlin techno",
+  "other_names": [
+   "dark techno",
+   "warehouse techno"
+  ],
+  "people_or_place": "Berlin",
+  "countries": [
+   "Germany"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Dark, dry techno for large rooms. One clap per bar and a noise stab leave much space.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   120,
+   130,
+   140
+  ],
+  "feel": "Straight.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "machine kick",
+    "line": "x...x...x...x...x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "open hi-hat",
+    "line": "..x...x...x...x...x...x...x...x.",
+    "strokes": {
+     "x": "open"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "clap",
+    "line": "....x...............x...........",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "melody",
+    "instrument": "noise stab",
+    "line": "........x...............x..x....",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Two claps",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "clap",
+      "line": "....x.......x.......x.......x...",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Attack Magazine: Dark Berlin Techno",
+    "url": "https://www.attackmagazine.com/technique/beat-dissected/dark-berlin-techno/",
+    "gives": "open hat offbeat; clap on the second kick only; stab on the third kick and before the fourth kick in alternate bars",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "MusicRadar: Berlin techno beat",
+    "url": "https://www.musicradar.com/news/beat-building-how-to-make-berlin-techno-beat",
+    "gives": "claps on 2 and 4, offbeat hats, a small fill at the end",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Lumbeat: five techno patterns",
+    "url": "https://lumbeat.com/drum-machine/patterns/techno/",
+    "gives": "techno range 120 to 140",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "One tutorial gives an open hat on the offbeats, a clap only on the second kick of the bar, and a noise stab on the third kick, plus one just before the fourth kick in every other bar [1]. We read just before as one sixteenth, step 12. A second tutorial for the same city uses claps on two and four, offbeat hats and a small fill at the end [2]. The tempo is the general techno range [3]. Check: no source beyond those above was found for this pattern.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "broken-techno",
+  "name": "Broken techno",
+  "other_names": [
+   "UK techno",
+   "breakbeat techno"
+  ],
+  "people_or_place": "United Kingdom, 2010s",
+  "countries": [
+   "United Kingdom"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Techno sound with a kick that leaves the steady four. It borrows the skip of garage and the push of breakbeat.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   130,
+   133,
+   140
+  ],
+  "feel": "Straight or lightly swung.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "heavy kick",
+    "line": "x.........x.....",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "rim shot",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Breakbeat techno kick",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "heavy kick",
+      "line": "x.............x.",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "MusicRadar: broken UK techno beat",
+    "url": "https://www.musicradar.com/news/beat-building-how-to-make-broken-UK-techno",
+    "gives": "kick on beats 1 and 3.5, rim shot on 2 and 4, 130 to 135",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Lumbeat: five techno patterns",
+    "url": "https://lumbeat.com/drum-machine/patterns/techno/",
+    "gives": "broken kick, mostly offbeat, clap on 2 and 4, 134",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Attack Magazine: Skippy Broken Techno",
+    "url": "https://www.attackmagazine.com/technique/beat-dissected/skippy-broken-techno/",
+    "gives": "loosely based on 2-step, sticks against clap and snare, swung sixteenths",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Attack Magazine: Breakbeat Techno",
+    "url": "https://www.attackmagazine.com/technique/beat-dissected/breakbeat-techno/",
+    "gives": "136 to 140; kick on the first beat and the final offbeat",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Kick on beat one and halfway through beat three, step 11, with rim shots on two and four, 130 to 135 [1]. Hats and percussion are free, and we found no steps for them. A library also describes a broken kick with the clap still on two and four at 134 [2]. A related beat borrows from 2-step and uses swung sticks against clap and snare [3]. In the variation the kick falls on beat one and on the last offbeat, step 15, at 136 to 140 [4]. Check: no source beyond those above was found for this pattern.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "body-music",
+  "name": "Electronic body music",
+  "other_names": [
+   "EBM",
+   "industrial dance"
+  ],
+  "people_or_place": "Belgium and Germany, 1980s",
+  "countries": [
+   "Belgium",
+   "Germany"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Hard dance music with shouted vocals. A sixteenth-note bass sequence runs without a stop over a stiff, distorted beat.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   110,
+   120,
+   130
+  ],
+  "feel": "Straight and stiff. No swing.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "distorted kick",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "loud machine snare",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "sixteenth bass sequence",
+    "line": "xxxxxxxxxxxxxxxx",
+    "strokes": {
+     "x": "short note"
+    },
+    "accents": "A...A...A...A..."
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Studio Brootle: EBM drum pattern",
+    "url": "https://www.studiobrootle.com/ebm-drum-pattern/",
+    "gives": "distorted 1980s-style hats, snares and kick; a sixteenth saw sequence with a sub bass below",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Wikipedia: Electronic body music",
+    "url": "https://en.wikipedia.org/wiki/Electronic_body_music",
+    "gives": "typical rhythms rest on the four-four disco beat or on rock backbeats with kick, snare and hi-hat, with a little syncopation",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The bass and the sounds are from [1]: a sixteenth saw sequence with a sub bass, and distorted hats, snares and kick. No source gave drum steps. The kick on every beat and the backbeat follow the words of [2]. The accents and the tempo are from memory [memory]. Check: the entry was marked as one source, but its drums were from memory. [2] now describes them in words.",
+  "checked": {
+   "by": "second team",
+   "result": "corrected",
+   "source": 2
+  }
+ },
+ {
+  "id": "uplifting-trance",
+  "name": "Trance",
+  "other_names": [
+   "uplifting trance"
+  ],
+  "people_or_place": "Germany, the Netherlands and the United Kingdom, 1990s",
+  "countries": [
+   "Germany",
+   "Netherlands",
+   "United Kingdom"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Melodic club music with long builds. The bass answers every kick.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   136,
+   138,
+   142
+  ],
+  "feel": "Straight.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "clean kick",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "offbeat bass",
+    "line": "..x...x...x...x.",
+    "strokes": {
+     "x": "note between the kicks"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "clap",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "open hi-hat",
+    "line": "..x...x...x...x.",
+    "strokes": {
+     "x": "open"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Sixteenth rolling bass",
+    "parts": [
+     {
+      "role": "bass",
+      "instrument": "rolling bass",
+      "line": ".xxx.xxx.xxx.xxx",
+      "strokes": {
+       "x": "note between the kicks"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Veena: How to make trance",
+    "url": "https://www.veena.studio/make/trance-music",
+    "gives": "kick on every beat, rolling bass on every offbeat",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Trancetools: How to make uplifting trance",
+    "url": "https://trancetools.com/guides/how-to-make-uplifting-trance/",
+    "gives": "136 to 142, classic value 138; the rolling bass is a main sign of the style",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Name On The Beat: How to make trance",
+    "url": "https://nameonthebeat.com/en/blogs/alles-over-beats/how-to-make-trance-in-fl-studio",
+    "gives": "kick 1, 5, 9, 13 on a 16-step bar, bass between the kicks",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Kick on every beat with a rolling bass on every offbeat [1] [2]. Kick 1, 5, 9, 13 with the bass between the kicks [3]. The range is 136 to 142, usually 138 [2]. The clap on two and four and the open hat on the offbeats are from memory [memory]. The bass is often written in sixteenths, as in the variation. Check: further guides repeat kick, offbeat bass and tempo. Clap and open hat have no source yet.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "psytrance",
+  "name": "Psytrance",
+  "other_names": [
+   "Goa trance",
+   "full-on"
+  ],
+  "people_or_place": "Goa in India, Israel and Europe, 1990s",
+  "countries": [
+   "India",
+   "Israel",
+   "Germany"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Fast trance for outdoor nights. Three short bass notes follow every kick and never touch it.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   138,
+   142,
+   146
+  ],
+  "feel": "Straight. In some sections the bass turns to triplets.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "short clicky kick",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "rolling bass",
+    "line": ".xxx.xxx.xxx.xxx",
+    "strokes": {
+     "x": "short note"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Progressive offbeat bass",
+    "parts": [
+     {
+      "role": "bass",
+      "instrument": "offbeat bass",
+      "line": "..x...x...x...x.",
+      "strokes": {
+       "x": "held for an eighth"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Bonedo: Psytrance workshop 1, kick, bass, percussion",
+    "url": "https://www.bonedo.de/artikel/psytrance-produzieren-workshop-1-kick-bass-percussion/",
+    "gives": "bass on the three sixteenths after each kick; offbeat bass in progressive psytrance",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Kickopedia: How to build a psytrance kick",
+    "url": "https://kickopedia.dystantsounds.com/how-to-build-a-psytrance-kick-drum/",
+    "gives": "short kick with a steep pitch fall that locks with a fast bass line",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Three sixteenths of bass after each kick [1]. The variation is the offbeat bass of progressive psytrance, one eighth after the kick and held for an eighth [1]. The kick must be very short so that the bass fits behind it [2]. Hats are left out because no source gave their steps. The places and the exact tempo limits are from memory [memory]. Check: no source beyond those above was found for this pattern.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "hardstyle",
+  "name": "Hardstyle",
+  "other_names": [
+   "reverse bass hardstyle"
+  ],
+  "people_or_place": "The Netherlands and Italy, about 2000",
+  "countries": [
+   "Netherlands",
+   "Italy"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Hard dance music. The distorted kick is the main instrument, and a reversed bass sucks the air in between the kicks.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   140,
+   150,
+   160
+  ],
+  "feel": "Straight.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "distorted kick with a tonal tail",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "reverse bass",
+    "line": "..x...x...x...x.",
+    "strokes": {
+     "x": "swells between the kicks"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "clap",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "closed hi-hat",
+    "line": "..x...x...x.....",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Reverse bass twice in the bar",
+    "parts": [
+     {
+      "role": "bass",
+      "instrument": "reverse bass",
+      "line": "..x.......x.....",
+      "strokes": {
+       "x": "swells between the kicks"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Hardcore and gabber",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "very distorted kick",
+      "line": "x...x...x...x...",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Vixsound: Hardstyle drum patterns",
+    "url": "https://vixsound.com/ai-music/hardstyle/drum-patterns",
+    "gives": "kick 1, 5, 9, 13; claps 5, 13; closed hats 3, 7, 11; 150 to 160",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Hardcultr: Reverse bass explained",
+    "url": "https://www.hardcultr.com/guides/reverse-bass-hardstyle-explained/",
+    "gives": "the bass plays on the & between the kicks and ducks away from the kick",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Wikipedia: Hardstyle",
+    "url": "https://en.wikipedia.org/wiki/Hardstyle",
+    "gives": "reverse bass on beats 1.5 and 3.5; early 140 to 150",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Wikipedia: Mainstream hardcore",
+    "url": "https://en.wikipedia.org/wiki/Mainstream_hardcore",
+    "gives": "mainstream hardcore at 160 to 180",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Beatkey: How to make gabber",
+    "url": "https://beatkey.app/how-to-make-gabber-music",
+    "gives": "gabber: distorted kick on every beat, no reverse bass, 160 to 200",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Kick 1, 5, 9, 13, claps 5 and 13, closed hats 3, 7 and 11 at about 150 [1]. The reverse bass sits on the & between the kicks [2]. An encyclopedia puts it on beats 1.5 and 3.5 only [3], see the variation. Early tracks run at 140 to 150, later ones at 150 to 160 [3] [1]. The hardcore and gabber variation keeps only the distorted kick, without reverse bass, at 160 to 200 [4] [5]. Check: no further step grid was found. [2] and [3] disagree on how often the reverse bass sounds; both forms are given.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "classic-breakbeat",
+  "name": "Breakbeat",
+  "other_names": [
+   "breaks"
+  ],
+  "people_or_place": "New York block parties, later the United Kingdom and Florida",
+  "countries": [
+   "United States",
+   "United Kingdom"
+  ],
+  "family": "drum kit groove",
+  "what_it_is": "Programmed beat in the shape of a funk drum break. The kick leaves beat three empty and the snare falls again at the end of the bar.",
+  "sacred": false,
+  "care": "Breaks come from funk drummers whose names were often left out. Use your own or cleared recordings.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   120,
+   125,
+   140
+  ],
+  "feel": "Straight on paper. It needs small delays and soft notes to feel like a drummer.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kick",
+    "line": "x.........x.x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "snare",
+    "line": "....x.......x..x",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "....A.......A..."
+   },
+   {
+    "role": "high",
+    "instrument": "hi-hat",
+    "line": "xxxxxxxxxxxxxxox",
+    "strokes": {
+     "x": "closed",
+     "o": "open"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Big beat",
+    "parts": [
+     {
+      "role": "cymbal",
+      "instrument": "crash",
+      "line": "x...............",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     },
+     {
+      "role": "low",
+      "instrument": "kick",
+      "line": "x..x......x.x...",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     },
+     {
+      "role": "clap",
+      "instrument": "clap on the snares",
+      "line": "....x.......x..x",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Nu-skool snare",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "snare",
+      "line": "....x......x....",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Breakbeat house",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "kick",
+      "line": "x.....x.........",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     },
+     {
+      "role": "middle",
+      "instrument": "snare with clap",
+      "line": "....x.......x...",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Plastic: Breakbeat drum patterns",
+    "url": "https://plastic.audio/drum-patterns/breakbeat/",
+    "gives": "kick 1, 11, 13; snare 5, 13, 16; hats on every step, open on 15; big beat and nu-skool versions; 120 to 140",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Attack Magazine: Breakbeat House",
+    "url": "https://www.attackmagazine.com/technique/beat-dissected/breakbeat-house-beats/",
+    "gives": "kick on the downbeat and the 4th eighth of each bar",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Groove MIDI data set, recorded drum performances, CC BY 4.0",
+    "url": "https://magenta.tensorflow.org/datasets/groove",
+    "gives": "measured in two breakbeat performances, 117 bars, one drummer, at 170: too fast for this entry, so they are no proof for it",
+    "how": "read"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Kick 1, 11, 13, snare 5, 13, 16, sixteenth hats with an open hat on 15 at 120 [1]. The source has a second bar with earlier kicks and moved snares, but its steps were not visible. Advice from [1]: add quiet rim shots between the snares, lower every second hat, and move the offbeat snares a few milliseconds late. Big beat adds a crash on one and a second kick on step 4 [1]. Nu-skool breaks put the snare on 5 and 12 [1]. The house variation has the kick on beat one and on the 4th eighth, step 7 [2]. Its snare on two and four is our reading. The recordings of [3] run at 170 and belong to the entry jungle. A variation lists only the parts that change. Check: the first version used [3] as support without saying that it runs at 170. All steps of this entry rest on one library [1].",
+  "checked": {
+   "by": "second team",
+   "result": "corrected",
+   "source": 3
+  }
+ },
+ {
+  "id": "jungle",
+  "name": "Jungle",
+  "other_names": [
+   "jungle techno",
+   "ragga jungle"
+  ],
+  "people_or_place": "London and Bristol, early 1990s",
+  "countries": [
+   "United Kingdom"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Funk breaks cut into single hits on samplers, rebuilt much faster, with a long low kick or reggae bass at half the speed.",
+  "sacred": false,
+  "care": "Jungle came from Black British sound-system culture. Name it. Use cleared breaks or play your own.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   160,
+   166,
+   174
+  ],
+  "feel": "Straight to lightly swung, 50 to 60 %. Real breaks keep the timing of the drummer.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kick from a break",
+    "line": "x.........x.....",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "snare from a break",
+    "line": "....x..g....x...",
+    "strokes": {
+     "x": "main hit",
+     "g": "soft ghost note"
+    },
+    "accents": "....A.......A..."
+   },
+   {
+    "role": "shaker",
+    "instrument": "shaker",
+    "line": "x.x.x.x.x.x.x.x.",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "More ghost notes",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "snare from a break",
+      "line": "....x..g.g..x..g",
+      "strokes": {
+       "x": "main hit",
+       "g": "soft ghost note"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Lumbeat: Jungle and drum and bass",
+    "url": "https://lumbeat.com/drum-machine/genres/jungle-drum-and-bass/",
+    "gives": "kick 1, 11; snare 5, 13; ghost snare 8; shaker on every other step; 166; short history of the cut breaks",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "DnB Academy: 6 drum and bass patterns",
+    "url": "https://app.dnbacademy.net/learn/drum-and-bass-drum-patterns",
+    "gives": "jungle version with main snares 5 and 13 and softer snares 8, 10, 16",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "MusicRadar: 6 jungle and drum and bass grooves",
+    "url": "https://www.musicradar.com/how-to/program-6-different-jungle-6-dnb-grooves",
+    "gives": "jungle is built from sliced funk breaks, often two at once",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Plastic: Amen break drum pattern",
+    "url": "https://plastic.audio/drum-patterns/amen-break/",
+    "gives": "165; kick 1, 3, 11; snare 5, 8, 10, 13, 16",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Groove MIDI data set, breakbeat performances at 170, CC BY 4.0",
+    "url": "https://magenta.tensorflow.org/datasets/groove",
+    "gives": "measured in 117 bars by one drummer: snare on step 5 in 75 % of bars, 11 in 52 %, 15 in 50 %, 8 and 13 in 44 %, 16 in 37 %",
+    "how": "read"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Kick 1 and 11, snare 5 and 13, soft snare on 8, shaker on every other step, 166 [1]. The variation adds the soft snares on 10 and 16, which a teaching page gives [2]. Breaks were cut on samplers and rebuilt at about 160 [1]. Often two breaks run together [3]. A grid holds only the skeleton. The real craft is to change the order of the slices all the time. We left out the step-by-step copy of the most famous break on purpose, because it belongs to one recording. Check: [4] confirms the main snares, the ghost notes on 8, 10 and 16 and the kicks on 1 and 11. It adds a kick on 3. In [5] the second snare falls on 11 as often as on 13.",
+  "checked": {
+   "by": "second team",
+   "result": "confirmed",
+   "source": 4
+  }
+ },
+ {
+  "id": "dnb-two-step",
+  "name": "Drum and bass two-step",
+  "other_names": [
+   "DnB",
+   "steppers"
+  ],
+  "people_or_place": "United Kingdom, mid 1990s",
+  "countries": [
+   "United Kingdom"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Main beat of drum and bass. The second kick comes late, just before the last snare, and so the beat steps forward.",
+  "sacred": false,
+  "care": "Name its roots in jungle and Black British sound systems.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   168,
+   174,
+   178
+  ],
+  "feel": "Straight. Some hats swing lightly.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "punchy kick",
+    "line": "x.........x.....",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "loud snare",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "....A.......A..."
+   },
+   {
+    "role": "high",
+    "instrument": "hi-hat",
+    "line": "x.x.x.x.x.x.x.x.",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Ghost snares",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "snare",
+      "line": "..g.x..g.g..x..g",
+      "strokes": {
+       "x": "main hit",
+       "g": "soft ghost note"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Jump-up hats",
+    "parts": [
+     {
+      "role": "high",
+      "instrument": "hi-hat",
+      "line": "..x...x...x...x.",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Neuro kick",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "punchy kick",
+      "line": "x......x........",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Second snare early",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "loud snare",
+      "line": "....x.....x.....",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Second snare late",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "loud snare",
+      "line": "....x.........x.",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "DnB Academy: 6 drum and bass patterns",
+    "url": "https://app.dnbacademy.net/learn/drum-and-bass-drum-patterns",
+    "gives": "kick 1, 11; snare 5, 13; eighth hats; ghost snares 3, 8, 10, 16; jump-up with offbeat hats; 170 to 176",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Attack Magazine: Raw Drum and Bass",
+    "url": "https://www.attackmagazine.com/technique/beat-dissected/raw-drum-bass/",
+    "gives": "168 to 178, swing 50 to 60 %, kick 1, 11, snare 5, 13",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Native Instruments blog: 7 drum patterns every producer should know",
+    "url": "https://blog.native-instruments.com/drum-patterns/",
+    "gives": "174; kick on the 1st and 6th eighth; snare on 2 and 4; light hats on steps 8 and 10",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "MusicRadar: 6 jungle and drum and bass grooves",
+    "url": "https://www.musicradar.com/how-to/program-6-different-jungle-6-dnb-grooves",
+    "gives": "second kick an eighth before the second snare; displaced snare; kick on the last sixteenth before beat 3",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Club Autonomic: Drum and bass by ear and by numbers",
+    "url": "https://club-autonomic.com/",
+    "gives": "ghost snares on 10 and 16",
+    "how": "snippet"
+   },
+   {
+    "n": 6,
+    "title": "Lumbeat: Jungle and drum and bass",
+    "url": "https://lumbeat.com/drum-machine/genres/jungle-drum-and-bass/",
+    "gives": "174; kick on 1 and the & of 3, snare on 2 and 4",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Kick 1 and 11, snare 5 and 13, eighth hats at 174 [1]. The same kick and snare are in [2] and [3]. The second kick sits an eighth before the second snare [4]. Variations: soft snares on 3, 8, 10 and 16 [1], or only 10 and 16 [5]. Hats only on the offbeats make the jump-up form [1]. One guide adds lightly swung hats on steps 8 and 10 [3]. For neuro the second kick moves to step 8 [4]. In the stepping form the second snare moves an eighth back or forward [4]. Check: [6] gives the same kick and snare.",
+  "checked": {
+   "by": "second team",
+   "result": "confirmed",
+   "source": 6
+  }
+ },
+ {
+  "id": "dnb-rolling",
+  "name": "Rolling drum and bass",
+  "other_names": [
+   "rollers"
+  ],
+  "people_or_place": "United Kingdom, 1990s",
+  "countries": [
+   "United Kingdom"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Drum and bass that glides more than it steps. The second kick is early and a top loop runs in sixteenths.",
+  "sacred": false,
+  "care": "Name its roots in jungle and Black British sound systems.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   170,
+   174,
+   176
+  ],
+  "feel": "Straight, with the feel of the top loop.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kick",
+    "line": "x.....x.........",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "snare",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "....A.......A..."
+   },
+   {
+    "role": "high",
+    "instrument": "break or top loop",
+    "line": "xxxxxxxxxxxxxxxx",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "DnB Academy: 6 drum and bass patterns",
+    "url": "https://app.dnbacademy.net/learn/drum-and-bass-drum-patterns",
+    "gives": "rolling pattern: kick 1, 7; snare 5, 13; top loop on every sixteenth",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Kick 1 and 7, snare 5 and 13, a break or a top loop on every sixteenth [1]. Check: no source beyond those above was found for this pattern.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "dnb-half-time",
+  "name": "Half-time drum and bass",
+  "other_names": [
+   "halftime",
+   "170 half-step"
+  ],
+  "people_or_place": "United Kingdom, 2000s and later",
+  "countries": [
+   "United Kingdom"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Drum and bass tempo with one snare in the bar. It feels like slow hip-hop with fast details.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   4
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   170,
+   174,
+   176
+  ],
+  "feel": "Straight. Feels like about 87.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kick",
+    "line": "x.....x.........",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "snare",
+    "line": "........x.......",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "........A......."
+   },
+   {
+    "role": "high",
+    "instrument": "hi-hat",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Other kick with ghost snare",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "kick",
+      "line": "x..x......x.....",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     },
+     {
+      "role": "middle",
+      "instrument": "snare",
+      "line": "........x....g..",
+      "strokes": {
+       "x": "main hit",
+       "g": "soft ghost note"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "DnB Academy: 6 drum and bass patterns",
+    "url": "https://app.dnbacademy.net/learn/drum-and-bass-drum-patterns",
+    "gives": "kick 1, 7; snare 9; hats on every beat",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Club Autonomic: Drum and bass by ear and by numbers",
+    "url": "https://club-autonomic.com/",
+    "gives": "kick 1, 4, 11; ghost snare 14",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "MusicRadar: 6 jungle and drum and bass grooves",
+    "url": "https://www.musicradar.com/how-to/program-6-different-jungle-6-dnb-grooves",
+    "gives": "a single snare on beat 3 halves the felt speed",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Lumbeat: Jungle and drum and bass",
+    "url": "https://lumbeat.com/drum-machine/genres/jungle-drum-and-bass/",
+    "gives": "half time: a single snare on beat 3 at 170",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "All sources agree on one snare on beat three, step 9 [1] [2] [3]. The kick differs: 1 and 7 [1], or 1, 4 and 11 with a soft snare on 14 [2]. The hats on the beats are from [1]. Check: [4] confirms the single snare. The kick stays free.",
+  "checked": {
+   "by": "second team",
+   "result": "confirmed",
+   "source": 4
+  }
+ },
+ {
+  "id": "uk-garage-two-step",
+  "name": "2-step",
+  "other_names": [
+   "UK garage",
+   "two-step garage",
+   "UKG",
+   "speed garage and 4x4 garage (variation)"
+  ],
+  "people_or_place": "London, late 1990s",
+  "countries": [
+   "United Kingdom"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Garage without a kick on every beat. The kick skips beat three, and swung hats and rim shots dance around the gap.",
+  "sacred": false,
+  "care": "Garage grew in Black British clubs and pirate radio in London. Name them.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   130,
+   132,
+   138
+  ],
+  "feel": "Strongly swung sixteenths, about 58 to 65 %.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "short kick",
+    "line": "x.........x.....x.........x..x..",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "snare or clap",
+    "line": "....x.......x.......x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "....A.......A.......A.......A..."
+   },
+   {
+    "role": "rim",
+    "instrument": "rim shot",
+    "line": ".......x......x........x...x..x.",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "closed hi-hat",
+    "line": "..x...x...x...x...x...x...x...x.",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [
+   {
+    "step": 1,
+    "shift": 0.2,
+    "source": 1
+   },
+   {
+    "step": 3,
+    "shift": 0.2,
+    "source": 1
+   },
+   {
+    "step": 5,
+    "shift": 0.2,
+    "source": 1
+   },
+   {
+    "step": 7,
+    "shift": 0.2,
+    "source": 1
+   },
+   {
+    "step": 9,
+    "shift": 0.2,
+    "source": 1
+   },
+   {
+    "step": 11,
+    "shift": 0.2,
+    "source": 1
+   },
+   {
+    "step": 13,
+    "shift": 0.2,
+    "source": 1
+   },
+   {
+    "step": 15,
+    "shift": 0.2,
+    "source": 1
+   }
+  ],
+  "variations": [
+   {
+    "name": "Sixteenth hats, one bar",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "short kick",
+      "line": "x.........x.....",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     },
+     {
+      "role": "rim",
+      "instrument": "rim shot",
+      "line": ".......x.......x",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     },
+     {
+      "role": "high",
+      "instrument": "closed hi-hat",
+      "line": "xxxxxxxxxxxxxxxx",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Speed garage and 4x4 garage: kick on every beat",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "hard kick",
+      "line": "x...x...x...x...",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Sonic Secrets: UK garage drum pattern",
+    "url": "https://thesonicsecrets.com/production/drum-patterns/uk-garage/",
+    "gives": "two-bar grid with kick, snare, rim and hat; 130 to 138; swing 58 to 62 %",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Veena: UK garage drum pattern",
+    "url": "https://www.veena.studio/make/uk-garage-drum-pattern",
+    "gives": "kick 1, 11; clap 5, 13; rim 8, 16; sixteenth hats; swing about 64 %; 130 to 134",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "SuperTime Ultra: UK garage 2-step",
+    "url": "https://supertimeultra.com/grooves/uk-garage-two-step",
+    "gives": "two bars at 132, kick on 1 and the & of 3, beat 3 empty, snare on 2 and 4",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "MusicRadar: UK garage tutorial",
+    "url": "https://www.musicradar.com/how-to/uk-garage-tutorial",
+    "gives": "kick on beat 1 and an eighth after beat 3, claps on 2 and 4, swing 50 to 60 %",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Undrgrnd Sounds: How to produce speed garage",
+    "url": "https://undrgrndsounds.com/blogs/news/how-to-produce-speed-garage-the-complete-production-guide",
+    "gives": "kick on every beat, syncopated claps and hats, bass from jungle",
+    "how": "snippet"
+   },
+   {
+    "n": 6,
+    "title": "Plastic: list of patterns with tempo and swing",
+    "url": "https://plastic.audio/midi-drum-patterns/",
+    "gives": "4x4 garage among the garage patterns at 130 to 138; swing 62 % for garage",
+    "how": "snippet"
+   },
+   {
+    "n": 7,
+    "title": "Elektronauts forum: 2-step drum patterns",
+    "url": "https://www.elektronauts.com/t/uk-garage-2step-drum-patterns-fx/50529?page=2",
+    "gives": "kick 1 and 11, snare 5 and 13, open hats 3, 7, 11, 15 (page inferred from the search digest)",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The two-bar grid is from [1]. Kick 1 and 11 with the backbeat is confirmed by [2] [3] [4]. The rim differs: 8 and 15 in [1], 8 and 16 in [2]. The variation follows [2], with hats on every sixteenth. The timing list is 60 %, the middle of the range in [1], in parts of a step. It is a setting, not a measurement. Another guide uses about 64 % [2]. Swing the hats and rim more than the kick. Speed garage and 4x4 garage put the kick on every beat, with syncopated claps and hats and a bass from jungle, at 130 to 138 [5] [6]. No source gives those claps and hats, so only the kick is shown. Check: [7] gives the same kick, snare and offbeat hats.",
+  "checked": {
+   "by": "second team",
+   "result": "confirmed",
+   "source": 7
+  }
+ },
+ {
+  "id": "dubstep-half-step",
+  "name": "Dubstep",
+  "other_names": [
+   "half-step"
+  ],
+  "people_or_place": "Croydon, South London, early 2000s",
+  "countries": [
+   "United Kingdom"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Slow and heavy beat at a fast count. One kick and one snare leave the whole bar to the bass.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   4
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   138,
+   140,
+   145
+  ],
+  "feel": "Straight sixteenths or triplets. Feels like 70.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "deep kick",
+    "line": "x...............",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "large snare with clap",
+    "line": "........x.......",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "........A......."
+   },
+   {
+    "role": "high",
+    "instrument": "hi-hat",
+    "line": "x.x.x.x.x.x.x.rr",
+    "strokes": {
+     "x": "closed",
+     "r": "double-speed hits at the bar end"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Three-kick version",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "deep kick",
+      "line": "x..x....x.......",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "nnaud.io: 25 drum patterns",
+    "url": "https://www.nnaud.io/learn/drum-patterns",
+    "gives": "140, kick on 1 and a large snare on 3",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Attack Magazine: Mystik Dubstep",
+    "url": "https://www.attackmagazine.com/technique/beat-dissected/mystik-dubstep/",
+    "gives": "140, swing 50 %, snare with clap on beat 3, sparse kick with offbeats near the end",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Studio Brootle: Dubstep drum patterns",
+    "url": "https://www.studiobrootle.com/dubstep-drum-patterns/",
+    "gives": "half time at about 145, double-speed hats at bar ends, triplet rolls",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "MusicRadar: How to make a dubstep beat",
+    "url": "https://www.musicradar.com/tuition/tech/how-to-make-a-dubstep-beat-209342",
+    "gives": "kick on steps 1, 4 and 9 at 140",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "audio.com: Drum patterns",
+    "url": "https://audio.com/blog/drum-patterns",
+    "gives": "half time at 140: snare only on beat 3; kick 1, 7 and 11 as an example",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Kick on one and a large snare on three at 140 [1]. Snare with clap on beat three, a sparse kick with a few offbeats near the end, no swing [2]. Hats double their speed at the end of bars, and some patterns use triplet rolls [3]. The plain eighth hats before the roll are ours. The variation with kick 1, 4 and 9 is from a step sequencer tutorial [4], whose step length was not visible. Check: [5] confirms the single snare. It has another kick, which shows how free the kick is.",
+  "checked": {
+   "by": "second team",
+   "result": "confirmed",
+   "source": 5
+  }
+ },
+ {
+  "id": "footwork",
+  "name": "Footwork",
+  "other_names": [
+   "juke (an older relative)"
+  ],
+  "people_or_place": "South and West Side of Chicago, 1990s to today",
+  "countries": [
+   "United States"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Music for footwork dance battles. Long low kicks run in threes over a clap in half time.",
+  "sacred": false,
+  "care": "Footwork is a dance first. It belongs to Black dance crews in Chicago. Name them when you use it.",
+  "beats": 4,
+  "grouping": [
+   4
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   155,
+   160,
+   165
+  ],
+  "feel": "Between straight and triplet. The clap says half time, the kicks say threes.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "long low kick, often tuned",
+    "line": "x..x..x.x..x..x.",
+    "strokes": {
+     "x": "hit, pitch may change"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "clap",
+    "line": "........x.......",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "........A......."
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "drum-patterns.com: Footwork",
+    "url": "https://drum-patterns.com/footwork/",
+    "gives": "kick 1, 4, 7, 9, 12, 15 and clap 9 at 155; another pattern at 160",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "VibesDJ: What BPM is footwork?",
+    "url": "https://vibesdj.io/dj-tools/what-bpm-is-footwork",
+    "gives": "tempo about 155 to 165",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Touch Loops: Chicago footwork",
+    "url": "https://touchloops.com/products/chicago-footwork",
+    "gives": "about 160, half-time feel, syncopated, triplet-heavy kicks and snares",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Indith: Feet, funk and machines",
+    "url": "https://indith.substack.com/p/feet-funk-and-machines",
+    "gives": "rolling triplet kicks and snares are not quantised to a metronome",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "zZounds blog: Footwork beat",
+    "url": "https://blog.zzounds.com/2016/02/16/beat-connection-footwork/",
+    "gives": "claps entered on a 32nd-note grid",
+    "how": "snippet"
+   },
+   {
+    "n": 6,
+    "title": "MusicRadar: juke-style pitched kick pattern",
+    "url": "https://www.musicradar.com/tuition/tech/how-to-make-a-juke-style-pitched-808-kick-pattern-554083",
+    "gives": "a kick sample played as a melody at 160",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Kick 1, 4, 7, 9, 12, 15 with a clap on 9, at 155 [1]. This is the 3+3+2 figure twice. Other texts confirm the words, not the steps: about 160, half-time feel, syncopated kicks and snares full of triplets [2] [3]. The triplet kicks and snares are pushed and pulled by feel and are not quantised [4]. Dense bursts of kicks also occur. Some makers enter the claps on a 32nd grid [5]. Kicks are played as a tuned bass line [6]. Producers vary the beat all the time, so one bar is only a start. Hats and toms are left out because no source gave their steps. Check: further texts confirm the tempo and the words, not the steps.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "jersey-club",
+  "name": "Jersey club",
+  "other_names": [
+   "Jersey bounce"
+  ],
+  "people_or_place": "Newark, New Jersey, from about 2000",
+  "countries": [
+   "United States"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Fast club music with five kicks in the bar. Two are even and three tumble into the next bar. Dancers answer each kick.",
+  "sacred": false,
+  "care": "Name Newark and its Black dance scene. The style is a child of Baltimore club.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   130,
+   135,
+   145
+  ],
+  "feel": "Straight sixteenths. People call it a triplet feel, but the kicks sit on 3+3+2.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "short punchy kick",
+    "line": "x...x...x..x..x.x...x...x..x..x.",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "clap",
+    "line": "....x.......x.......x.......x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "snare",
+    "line": "........x..x............x.gx....",
+    "strokes": {
+     "x": "main hit",
+     "g": "soft ghost note"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Fourth kick on the & of three",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "short punchy kick",
+      "line": "x...x...x.x...x.",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Native Instruments blog: How to make a Jersey club track",
+    "url": "https://blog.native-instruments.com/jersey-club/",
+    "gives": "kick on sixteenths 1, 5, 9, 12, 15; snare 9, 12 in bars 1 and 3, and 9, soft 11, 12 in bars 2 and 4",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Orphiq: What is Jersey club?",
+    "url": "https://orphiq.com/resources/what-is-jersey-club",
+    "gives": "130 to 140, Newark; the common five-kick skeleton",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "The Sonic Secrets: Jersey club drum pattern",
+    "url": "https://thesonicsecrets.com/production/drum-patterns/jersey-club/",
+    "gives": "kick on 1, 2, 3, 3&, 4&; claps on 2 and 4; 130 to 145",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Music Production Wiki: How to make Jersey club",
+    "url": "https://musicproductionwiki.com/articles/how-to-make-jersey-club",
+    "gives": "another layout: kick on 1, the & of 2 and 3 at 160",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Beatstorapon: How to make a Jersey club beat",
+    "url": "https://beatstorapon.com/blog/how-to-make-a-jersey-club-beat/",
+    "gives": "kick 1, 5, 9, 12, 15 on a straight sixteenth grid; the triplet is a word for the feel",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Kick 1, 5, 9, 12, 15 in [1] and in the five-kick skeleton of [2]. The snare line over two bars is from [1], with a softer hit on 11 in the second bar. Claps on two and four are from [3]. That source moves the fourth kick to the & of three, step 11, see the variation. One page gives only three kicks at 160 and is an outlier [4]. A squeaking bed sample and cut vocals are part of the sound [memory]. [1] calls this kick inspired by Baltimore club, the older parent style. No source with steps was found for Baltimore itself. Pages that name its kick say it is closer to one on every beat [4]. Check: [5] gives the same five kicks.",
+  "checked": {
+   "by": "second team",
+   "result": "confirmed",
+   "source": 5
+  }
+ },
+ {
+  "id": "dembow-reggaeton",
+  "name": "Dembow",
+  "other_names": [
+   "reggaeton beat",
+   "dem bow",
+   "perreo"
+  ],
+  "people_or_place": "Jamaica, then Panama, New York and Puerto Rico",
+  "countries": [
+   "Jamaica",
+   "Panama",
+   "Puerto Rico",
+   "Dominican Republic"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "The beat of reggaeton. A steady kick carries a 3+3+2 snare. It grew from a Jamaican dancehall riddim of about 1990.",
+  "sacred": false,
+  "care": "The name and the loop come from a Jamaican riddim. Credit Jamaica and Panama, not only Puerto Rico.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   85,
+   95,
+   100
+  ],
+  "feel": "Straight. Each half bar divides into 3+3+2.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kick",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "snare",
+    "line": "...x..x....x..x.",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Kick on 1 and 7",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "kick",
+      "line": "x.....x.........",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "audio.com: Drum patterns",
+    "url": "https://audio.com/blog/drum-patterns",
+    "gives": "kick 1, 5, 9, 13; snare 4, 7, 12, 15; each half bar as 3+3+2",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "The Sonic Secrets: Reggaeton drum pattern",
+    "url": "https://thesonicsecrets.com/production/drum-patterns/reggaeton/",
+    "gives": "kick on every beat; snare on steps 4, 7, 12, 15; 88 to 100",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Berklee: Dembow explained",
+    "url": "https://www.berklee.edu/news/dembow-explained-19-songs-featuring-iconic-rhythm",
+    "gives": "3+3+2 over a kick on every beat",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Jajoria, Krenn, Mäder: Towards a computational definition of the tresillo rhythm, 2021",
+    "url": "https://arxiv.org/abs/2109.10256",
+    "gives": "defines the tresillo in sixteenths, twice in a 4/4 bar, and reggaeton as that plus all four beats",
+    "how": "read"
+   },
+   {
+    "n": 5,
+    "title": "Violet Recording: How to make reggaeton beats",
+    "url": "https://violetrecording.com/how-to-make-reggaeton-beats/",
+    "gives": "another reading with kick 1 and 7; 90 to 100",
+    "how": "snippet"
+   },
+   {
+    "n": 6,
+    "title": "Orphiq: Dembow rhythm explained",
+    "url": "https://orphiq.com/resources/what-is-dembow",
+    "gives": "Dominican dembow at 115 to 130, reggaeton at 85 to 100; how the two differ",
+    "how": "snippet"
+   },
+   {
+    "n": 7,
+    "title": "Wikipedia: Dembow beat",
+    "url": "https://en.wikipedia.org/wiki/Dembow_beat",
+    "gives": "3+3+2 cross-rhythm; the Jamaican riddim behind it",
+    "how": "snippet"
+   },
+   {
+    "n": 8,
+    "title": "Groove MIDI data set, reggaeton performance at 90, CC BY 4.0",
+    "url": "https://magenta.tensorflow.org/datasets/groove",
+    "gives": "measured in 33 bars by one drummer, not used before: kick on every beat in 94 to 100 % of bars; snare or side stick on 4, 7, 12 and 15; steps 7 and 15 about 0.1 of a step early",
+    "how": "read"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Kick 1, 5, 9, 13 and snare 4, 7, 12, 15 in [1] and [2]. A teaching page of a music college says 3+3+2 over a kick on every beat [3]. A research paper builds the reggaeton rhythm in the same way: the tresillo twice in the bar plus all four beats [4]. One guide reads the kick as 1 and 7 only [5]. The Dominican form is faster, about 115 to 130, with drums in front and little melody [6]. We found no separate grid for it. The cross-rhythm is described in [7]. The kick and snare sounds usually change every four or eight bars [memory]. Check: [8] shows the same kick and snare played by hand. Its bar has the snare on 4, 7, 12, 15 and not on any turned form.",
+  "checked": {
+   "by": "second team",
+   "result": "confirmed",
+   "source": 8
+  }
+ },
+ {
+  "id": "tamborzao",
+  "name": "Tamborzão",
+  "other_names": [
+   "funk carioca beat",
+   "baile funk",
+   "batidão"
+  ],
+  "people_or_place": "Favelas of Rio de Janeiro, from 1998",
+  "countries": [
+   "Brazil"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Beat of Rio funk. It joined electro drums with the feel of Afro-Brazilian hand drums, and it replaced imported electro loops.",
+  "sacred": false,
+  "care": "Funk is the voice of Black and poor Rio and has often been banned or policed. Credit the DJs and MCs of the favelas.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   128,
+   130,
+   135
+  ],
+  "feel": "Between straight and hand-played. The low drum leans like a conga player.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "heavy round kick, like a surdo",
+    "line": "x.....x.x.....x.",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "clap or snare",
+    "line": "...x..x....x..x.",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Other printed grid",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "kick",
+      "line": "x...x...x...x...",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     },
+     {
+      "role": "clap",
+      "instrument": "clap or snare",
+      "line": "...x..x...x.x...",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Tweenslop guide with a 16-step tamborzão grid",
+    "url": "https://tweenslopmaker.com/guide/how-to-make-tweenslop-music",
+    "gives": "kick 1, 7, 9, 15; clap 4, 7, 12, 15",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "iGroove: Como fazer beat de funk",
+    "url": "https://www.igroove.com.br/post/como-fazer-beat-de-funk",
+    "gives": "low broken beat on the 3-3-2 cell, like hand percussion, about 130",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "fingerdrum.io: Tamborzao",
+    "url": "https://fingerdrum.io/patterns/tamborzao",
+    "gives": "130 on a sixteenth grid; kick and low drum share a 3-3-2 figure, claps between",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Second page of the tweenslop guide, with another grid",
+    "url": "https://tweenslop.com/how-to-make-tweenslop/music",
+    "gives": "kick 1, 5, 9, 13; snare 4, 7, 11, 13",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Caceres, Ferrari, Palombini: article on the three bases of funk carioca, Revista do IEB, 2014",
+    "url": "https://www.redalyc.org/pdf/4056/405641280009.pdf",
+    "gives": "names the three basic beats of funk carioca; transcriptions not opened",
+    "how": "snippet"
+   },
+   {
+    "n": 6,
+    "title": "Paper on funk carioca, Brazilian music research association, 2018",
+    "url": "https://anppom.org.br/anais/anaiscongresso_anppom_2018/5287/submission/director/5287-17986-1-DR.pdf",
+    "gives": "has a figure of the plain tamborzão with kick, toms and congas; not opened",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "disputed",
+  "notes": "The steps are weak. This grid is from one guide [1]. Good texts agree on the idea only: a low broken beat on the 3+3+2 cell that sounds like hand percussion, about 130 [2], and a kick and a low drum that trade a 3+3+2 figure with claps between them [3]. A second page of a similar guide prints another grid, see the variation [4]. One more page asks for a triplet grid and contradicts itself. A Brazilian article has transcriptions of the three basic beats of three decades [5], but we could not open it. Replace this entry when it can be read. A later style runs the same idea at 150 [memory]. Check: no step grid from a better source was seen. [6] and [5] hold transcriptions and should be read first. One further page gives a plain backbeat with the kick on 1 and 3.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": 6
+  }
+ },
+ {
+  "id": "kuduro-club-beat",
+  "name": "Kuduro",
+  "other_names": [
+   "batida (Lisbon relative)"
+  ],
+  "people_or_place": "Luanda, late 1980s and 1990s, and Angolan Lisbon",
+  "countries": [
+   "Angola",
+   "Portugal"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Fast Angolan dance music. A steady kick meets a dry drum that plays the first two hits of the 3+3+2 figure.",
+  "sacred": false,
+  "care": "Kuduro comes from Luanda in the years of war, and its dance is part of it. Credit Angola, not only Lisbon.",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   128,
+   140,
+   150
+  ],
+  "feel": "Straight kick with a pushing drum. Lisbon batida loosens the claps and swings the hats.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "hard kick",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "snare or side stick",
+    "line": "x..x....x..x....",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Backbeat with tarraxo bass",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "snare",
+      "line": "....x.......x...",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     },
+     {
+      "role": "bass",
+      "instrument": "syncopated bass",
+      "line": "x..x.x..x..x.x..",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Wikipedia: Kuduro",
+    "url": "https://en.wikipedia.org/wiki/Kuduro",
+    "gives": "fast kick on every beat; snare or side stick on the first two hits of the tresillo",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Soundwitches: What is kuduro?",
+    "url": "https://note.com/soundwitches/n/n1adb89cef8f3?hl=en",
+    "gives": "tresillo accents over a steady kick",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "African Music Library: Kuduro",
+    "url": "https://africanmusiclibrary.org/genre/Kuduro",
+    "gives": "tempo 128 to 130, later 140; which page of the search said it is not certain",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Beatkey: How to make kuduro",
+    "url": "https://beatkey.pages.dev/how-to-make-kuduro-music",
+    "gives": "kick on every beat, snare 5 and 13, bass 1, 4, 6, 9, 12, 14, no swing",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Melodigging: Batida",
+    "url": "https://www.melodigging.com/genre/batida-457",
+    "gives": "3-3-2 groups, off-grid claps, swung hats in batida",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "disputed",
+  "notes": "An encyclopedia says: fast kick on every beat, and a snare or side stick on the first two hits of the tresillo [1]. We read that as steps 1, 4, 9 and 12. The entry kuduro in the Africa file uses the grid of [4]. A second text confirms tresillo accents over a steady kick [2]. The tempo rose from about 128 to 130 to 140 [3]. The variation is from a guide without named sources: snare on 5 and 13 with a bass on 1, 4, 6, 9, 12 and 14, no swing, 140 to 155 [4]. For batida a genre page lists 3+3+2 groups, claps off the grid and swung hats [5]. Check: [1] and [4] give different snares, and nothing new decides between them. So the certainty is now disputed. The entry kuduro in the Africa file shows the other reading.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "three-step",
+  "name": "3-Step",
+  "other_names": [
+   "three-step afro house"
+  ],
+  "people_or_place": "Gauteng, South Africa, about 2020",
+  "countries": [
+   "South Africa"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "South African house with one kick taken out of every bar. The hole makes the groove float.",
+  "sacred": false,
+  "care": "Credit the township producers who made it.",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   110,
+   113,
+   118
+  ],
+  "feel": "Loose. Percussion swings lightly and sits off the grid.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "warm kick",
+    "line": "x...x...x.......",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Third kick missing",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "warm kick",
+      "line": "x...x.......x...",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Quietus: South African 3-step",
+    "url": "https://stage1.thequietus.com/?p=248853",
+    "gives": "one kick is removed from the bar of four, usually the third or the fourth",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Splice: 3-step essentials",
+    "url": "https://splice.com/sounds/packs/splice-sessions/3-step-essentials/story",
+    "gives": "three carefully placed kicks per bar",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Deeds Magazine: Beyond the missing kick",
+    "url": "https://www.deedsmag.com/stories/beyond-the-missing-kick-thakzin-in-full",
+    "gives": "one kick taken from a house bar; begun in Ivory Park in 2020; no fixed description",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Gray Area: 3-step, the next sound in afro house",
+    "url": "https://grayarea.co/magazine/3-step-the-next-sound-in-afro-house",
+    "gives": "a rhythm of three kick drums",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "disputed",
+  "notes": "All sources agree on three kicks in the bar [1] [2] [3]. They do not agree on which kick is missing. One text says usually the third or the fourth [1]. The main line drops the fourth, the variation drops the third. A magazine says that there is no fixed description because the sound is still changing [3]. Only the kick is given, because no source printed the other parts. Tempo is from memory [memory]. Do not confuse it with the three-step form of gqom, which is older. Check: [4] confirms three kicks, not which one is missing.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": 4
+  }
+ },
+ {
+  "id": "amapiano-log-drum",
+  "name": "Amapiano",
+  "other_names": [
+   "yanos"
+  ],
+  "people_or_place": "Townships of Gauteng, South Africa, 2010s",
+  "countries": [
+   "South Africa"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "Slow, wide house from the townships. A shaker keeps time, the kick is soft, and the log drum, a tuned bass drum sound, plays the main rhythm.",
+  "sacred": false,
+  "care": "Amapiano comes from Black townships around Johannesburg and Pretoria. Use its own words, such as log drum.",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   108,
+   112,
+   115
+  ],
+  "feel": "Lightly swung sixteenths, about 54 to 58 %.",
+  "parts": [
+   {
+    "role": "shaker",
+    "instrument": "shaker",
+    "line": "xxxxxxxxxxxxxxxx",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "A...A...A...A..."
+   },
+   {
+    "role": "low",
+    "instrument": "soft round kick",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "rim shot",
+    "line": "...x..x...x...x.",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "open hi-hat, light",
+    "line": "..x...x...x...x.",
+    "strokes": {
+     "x": "open"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "log drum",
+    "line": "x..x...x..x..x..",
+    "strokes": {
+     "x": "note, often sliding"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [
+   {
+    "step": 1,
+    "shift": 0.12,
+    "source": 3
+   },
+   {
+    "step": 3,
+    "shift": 0.12,
+    "source": 3
+   },
+   {
+    "step": 5,
+    "shift": 0.12,
+    "source": 3
+   },
+   {
+    "step": 7,
+    "shift": 0.12,
+    "source": 3
+   },
+   {
+    "step": 9,
+    "shift": 0.12,
+    "source": 3
+   },
+   {
+    "step": 11,
+    "shift": 0.12,
+    "source": 3
+   },
+   {
+    "step": 13,
+    "shift": 0.12,
+    "source": 3
+   },
+   {
+    "step": 15,
+    "shift": 0.12,
+    "source": 3
+   }
+  ],
+  "variations": [
+   {
+    "name": "Two kicks, log drum 3-3-2",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "soft round kick",
+      "line": "x.......x.......",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     },
+     {
+      "role": "bass",
+      "instrument": "log drum",
+      "line": "x..x..x.x..x..x.",
+      "strokes": {
+       "x": "note, often sliding"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "Clap on two and four",
+    "parts": [
+     {
+      "role": "clap",
+      "instrument": "clap",
+      "line": "....x.......x...",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "audio.com: What is amapiano?",
+    "url": "https://audio.com/blog/what-is-amapiano",
+    "gives": "shaker on every step; kick 1, 5, 9, 13; rim 4, 7, 11, 15; log drum 1, 4, 8, 11, 14",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Roland Articles: Creating amapiano tracks",
+    "url": "https://articles.roland.com/?p=67237",
+    "gives": "112; kick on every quarter; constant sixteenth shaker; open hats on the offbeats",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "The Sonic Secrets: Amapiano drum pattern",
+    "url": "https://thesonicsecrets.com/production/drum-patterns/amapiano/",
+    "gives": "108 to 115; swing 54 to 58 %; the log drum answers the kick",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Plastic: Afrobeats and amapiano patterns",
+    "url": "https://plastic.audio/drum-patterns/afrobeats/",
+    "gives": "112; kick on beats 1 and 3; sixteenth shaker; log drum in a 3-3-2 shape",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Dakruk: The musicology of amapiano",
+    "url": "https://dakruk.substack.com/p/the-musicology-of-amapiano",
+    "gives": "about 112; the log drum is a rhythmic tool",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Shaker, kick, rim and log drum steps are from [1]. The sixteenth shaker and the kick on every quarter are confirmed by [2], which adds the open hat on the offbeats. The log drum answers the kick, and swing is 54 to 58 % [3]. There is no fixed log drum pattern. Producers improvise it, let it fall between the kicks, and leave it out for part of the bar [5]. The kick is sometimes on beats one and three only, or gone for long stretches. The variation is from [4]. It says 3-3-2, and we read that as twice in the bar. Some guides put the rim on two and four. The shaker accents are ours. The timing list is 56 %, the middle of the range in [3], in parts of a step. It is a setting, not a measurement. Give the log drum the same swing as the drums. Check: further guides confirm the kick on every beat and a syncopated log drum. The log drum steps still come from one page [1]. The entry amapiano in the Africa file uses the same page, so the two do not confirm each other.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "kwaito",
+  "name": "Kwaito",
+  "other_names": [],
+  "people_or_place": "Soweto and Johannesburg, 1990s",
+  "countries": [
+   "South Africa"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "House slowed down after the end of apartheid, with heavy bass and half-spoken voices.",
+  "sacred": false,
+  "care": "Kwaito was the voice of young Black South Africans after 1994.",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   100,
+   105,
+   110
+  ],
+  "feel": "Relaxed. The kick is steady and the rest hangs back.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kick",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "open hi-hat",
+    "line": "..x...x...x...x.",
+    "strokes": {
+     "x": "open"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "shaker",
+    "line": "xxxxxxxxxxxxxxxx",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Orphiq: What is kwaito?",
+    "url": "https://orphiq.com/resources/what-is-kwaito",
+    "gives": "100 to 110; kick usually on every beat",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Melodigging: Kwaito",
+    "url": "https://www.melodigging.com/genre/kwaito",
+    "gives": "solid kick on each beat, syncopated percussion, offbeat hats",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Wikipedia: Kwaito",
+    "url": "https://en.wikipedia.org/wiki/Kwaito",
+    "gives": "drum patterns from house, played in a more relaxed way",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Roland Articles: Creating amapiano tracks",
+    "url": "https://articles.roland.com/?p=67237",
+    "gives": "sixteenth shaker with offbeat open hat, called similar to kwaito",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "Kick usually on every beat, with more room between the hits, at 100 to 110 [1]. Offbeat hats and syncopated percussion [2]. The drums follow house with a more relaxed hand [3]. The shaker comes from an amapiano lesson, which calls its shaker and hat pattern similar to kwaito [4]. No source gave a snare or a percussion grid, so both are missing here. Check: no source beyond those above was found for this pattern.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "afrobeats",
+  "name": "Afrobeats",
+  "other_names": [
+   "Afropop",
+   "naija beat"
+  ],
+  "people_or_place": "Lagos and Accra, from the 2000s",
+  "countries": [
+   "Nigeria",
+   "Ghana"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "West African pop dance music. A soft syncopated kick, a skipping rim shot and a constant shaker. It is not the same as Afrobeat of the 1970s.",
+  "sacred": false,
+  "care": "Say Afrobeats for this pop style and Afrobeat for the older band music. Name Nigeria and Ghana.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   95,
+   105,
+   115
+  ],
+  "feel": "Light swing, about 55 %. Loose and skipping.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "soft warm kick",
+    "line": "x.....x.....x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "rim shot",
+    "line": "...x......x.....",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "shaker",
+    "line": "xxxxxxxxxxxxxxxx",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": "..A...A...A...A."
+   }
+  ],
+  "timing": [
+   {
+    "step": 1,
+    "shift": 0.1,
+    "source": 1
+   },
+   {
+    "step": 3,
+    "shift": 0.1,
+    "source": 1
+   },
+   {
+    "step": 5,
+    "shift": 0.1,
+    "source": 1
+   },
+   {
+    "step": 7,
+    "shift": 0.1,
+    "source": 1
+   },
+   {
+    "step": 9,
+    "shift": 0.1,
+    "source": 1
+   },
+   {
+    "step": 11,
+    "shift": 0.1,
+    "source": 1
+   },
+   {
+    "step": 13,
+    "shift": 0.1,
+    "source": 1
+   },
+   {
+    "step": 15,
+    "shift": 0.1,
+    "source": 1
+   }
+  ],
+  "variations": [
+   {
+    "name": "Four-kick version",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "soft warm kick",
+      "line": "x.....x...x...x.",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Veena: Afrobeats drum pattern",
+    "url": "https://veena.studio/make/afrobeats-drum-pattern",
+    "gives": "kick 1, 7, 13; rim 4, 11; sixteenth shaker; 100 to 108; swing about 55 %",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Plastic: Afrobeats and amapiano patterns",
+    "url": "https://plastic.audio/drum-patterns/afrobeats/",
+    "gives": "kick on steps 1, 7, 11 and 15",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "The Sonic Secrets: Drum patterns by genre, table",
+    "url": "https://thesonicsecrets.com/production/drum-patterns/",
+    "gives": "95 to 115; syncopated kick, skipping rim, busy shakers",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "AudeoBox: How to make afrobeats",
+    "url": "https://www.audeobox.com/learn/fl-studio/how-to-make-afrobeats-in-fl-studio/",
+    "gives": "3-2 clave; shaker loudness 60, 40, 70, 40 %",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "disputed",
+  "notes": "All sources agree on a syncopated kick, a skipping rim and a shaker in sixteenths [1] [3]. They do not agree on the kick. The main grid is from [1]: the 3+3+2 of dembow, stretched over the whole bar. The variation has kicks on 1, 7, 11 and 15 [2]. Other step guides give 1, 7, 9 or 1, 8. A guide sets the shaker loudness to 60, 40, 70 and 40 %, so the third sixteenth of each beat is loudest [4]. The accent line shows this. The same guide builds on a 3-2 clave. A bell line from highlife often lies under this style [memory]. The timing list is a swing setting of 55 % from [1], not a measurement. Check: further guides give still other kicks (1, 7, 9 and 1, 8). The dispute stays.",
+  "checked": {
+   "by": "second team",
+   "result": "could not confirm",
+   "source": null
+  }
+ },
+ {
+  "id": "phase-shift-twelve",
+  "name": "Phase shifting",
+  "other_names": [
+   "phasing",
+   "rotation canon"
+  ],
+  "people_or_place": "New York and San Francisco, 1960s and 1970s. Learned in part from tape loops and from African drumming",
+  "countries": [
+   "United States"
+  ],
+  "family": "process",
+  "what_it_is": "Not one groove but a method. Two players repeat the same short figure. One moves ahead by one step after some repeats, until both meet again.",
+  "sacred": false,
+  "care": "Use the method, not the figure of a composed work. The composers learned from West African drumming. Say so.",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 12,
+  "beat_is": 3,
+  "tempo": [
+   96,
+   120,
+   160
+  ],
+  "feel": "Straight. The ear finds new patterns that nobody plays.",
+  "parts": [
+   {
+    "role": "clap",
+    "instrument": "first player, fixed",
+    "line": "xx.x.xx..x..xx.x.xx..x..xx.x.xx..x..xx.x.xx..x..xx.x.xx..x..xx.x.xx..x..xx.x.xx..x..xx.x.xx..x..xx.x.xx..x..xx.x.xx..x..xx.x.xx..x..xx.x.xx..x..",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "second player, one step further in every cycle",
+    "line": "xx.x.xx..x..x.x.xx..x..x.x.xx..x..xxx.xx..x..xx..xx..x..xx.xxx..x..xx.x.x..x..xx.x.x..x..xx.x.xx.x..xx.x.xx.x..xx.x.xx....xx.x.xx..x.xx.x.xx..x.",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Hutchinson: Phase shifting, Music Theory for the 21st-Century Classroom",
+    "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Music_Theory_for_the_21st-Century_Classroom_(Hutchinson)/35%3A_Minimalism/35.02%3A_Phase_Shifting",
+    "gives": "gradual phase shifting against rotation on the downbeat",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Dissertation on gradual process music, University of California, Los Angeles",
+    "url": "https://escholarship.org/content/qt6m41k45h/qt6m41k45h.pdf",
+    "gives": "the second player shifts by one eighth in each new cycle; each bar repeated twelve times",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Yust: Periodicity-based descriptions of rhythms, Boston University",
+    "url": "https://people.bu.edu/jyust/irregularReichJMTfinal.pdf",
+    "gives": "a cycle of twelve positions passes through every phase relation",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The process is in [1]: the change can be gradual, or it can jump on the downbeat. The second player moves by one eighth, and each form is repeated many times, twelve in one well-known case [2]. All twelve positions are passed, then both are together again [3]. THE FIGURE IS OURS. It is not the figure of any composed piece, because those are protected. It has six hits and gives twelve different rotations [measured]. Here each position is written once, so the lines are 144 steps long. Repeat each position 4 to 12 times in use. Gradual phasing cannot be written on a grid. It needs two clocks. Tempo is an estimate [estimate]. Check: the figure is ours, so two sources cannot agree on it. They agree only on the method. The certainty is lowered. Counted again: all twelve positions of the second line are right [measured].",
+  "checked": {
+   "by": "second team",
+   "result": "corrected",
+   "source": null
+  }
+ },
+ {
+  "id": "loops-of-unequal-length",
+  "name": "Loops of unequal length",
+  "other_names": [
+   "drifting loops",
+   "polymetre"
+  ],
+  "people_or_place": "Tape music, minimal techno and ambient",
+  "countries": [
+   "United States",
+   "Germany"
+  ],
+  "family": "process",
+  "what_it_is": "Loops of different length start together and drift apart. The beat stays, but the pattern above it changes in every bar until all loops meet again.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   100,
+   125,
+   140
+  ],
+  "feel": "Straight. Length against length, not swing.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "kick, loop of 16 steps",
+    "line": "x...x...x...x...x...x...x...x...x...x...x...x...",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "percussion, loop of 12 steps",
+    "line": "x..x.x..x.x.x..x.x..x.x.x..x.x..x.x.x..x.x..x.x.",
+    "strokes": {
+     "x": "hit"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Loop of 20 steps, five bars",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "kick, loop of 16 steps",
+      "line": "x...x...x...x...x...x...x...x...x...x...x...x...x...x...x...x...x...x...x...x...",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     },
+     {
+      "role": "high",
+      "instrument": "percussion, loop of 20 steps",
+      "line": "x..x..x..x.x..x..x..x..x..x..x.x..x..x..x..x..x..x.x..x..x..x..x..x..x.x..x..x..",
+      "strokes": {
+       "x": "hit"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Breakbeat Sample Packs: Techno drum patterns",
+    "url": "https://blog.breakbeatsamplepacks.com/blog/techno-drum-patterns",
+    "gives": "percussion loops of 12, 15 or 20 steps drift against the main bar",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Hutchinson: Phase shifting, Music Theory for the 21st-Century Classroom",
+    "url": "https://human.libretexts.org/Bookshelves/Music/Music_Theory/Music_Theory_for_the_21st-Century_Classroom_(Hutchinson)/35%3A_Minimalism/35.02%3A_Phase_Shifting",
+    "gives": "tape loops of slightly different length move out of phase and back",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "A techno guide advises percussion loops of 12, 15 or 20 steps against the bar of 16 [1]. A textbook tells how tape loops of slightly different length drift apart and return [2]. The percussion figure is ours. A loop of 12 meets the bar again after 48 steps, 3 bars. A loop of 20 needs 80 steps, 5 bars, and a loop of 15 needs 240 steps, 15 bars [measured]. For ambient music use loops with lengths in seconds that share no simple ratio [memory]. Tempo is an estimate [estimate]. Check: the figure is ours, so two sources cannot agree on it. They agree only on the method. The certainty is lowered. Counted again: both loops repeat without a fault and meet the bar where the notes say [measured].",
+  "checked": {
+   "by": "second team",
+   "result": "corrected",
+   "source": null
+  }
+ }
+]

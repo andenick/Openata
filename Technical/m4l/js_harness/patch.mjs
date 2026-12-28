@@ -7,11 +7,14 @@ import { compile } from '../genexpr/genexpr.mjs'
 
 const atom = s => s !== '' && !isNaN(s) ? Number(s) : s
 const words = s => s.trim().split(/\s+/).map(atom)
+/** The background of devices in Live's theme. Dark is what a public lab read in Max 9.2, light is an example. Without one a device keeps its saved colours. */
+export const SURFACES = { dark: [0.22, 0.22, 0.22, 1], light: [0.84, 0.84, 0.84, 1] }
 
 export class Patch {
-  /** device: a slug, or { doc, files }. Options: sr, seed, tempo, live (path -> object: Live as scripts see it through LiveAPI; default: not there yet), load (send start-up messages, default true). */
-  constructor(device, { sr = 48000, seed = 1, tempo = 120, load = true, live = {}, clock = new Clock(), voice, bus = { names: new Map(), ports: {} } } = {}) {
+  /** device: a slug, or { doc, files }. Options: sr, seed, tempo, surface (Live's theme: a name in SURFACES or [r, g, b, a]; CT_THEME sets it for the previews), live (path -> object: Live as scripts see it through LiveAPI; default: not there yet), load (send start-up messages, default true). */
+  constructor(device, { sr = 48000, seed = 1, tempo = 120, load = true, live = {}, clock = new Clock(), voice, surface = process.env.CT_THEME, bus = { names: new Map(), ports: {} } } = {}) {
     const d = typeof device === 'string' ? open(device) : device
+    this.colours = surface && { live_surface_bg: SURFACES[surface] ?? surface }
     Object.assign(this, { sr, seed, tempo, clock, voice, on: true, song: { tempo, is_playing: 0 }, observers: [], live: live instanceof Live ? live : new Live(live), files: d.files, bus, log: [], midi: [], bytes: [], replies: [], nodes: new Map(), params: {}, outputs: new Map(), active: false })
     const p = d.doc.patcher
     for (const b of boxes(p)) this.nodes.set(b.id, this.make(b))
@@ -26,14 +29,17 @@ export class Patch {
     const text = b.maxclass === 'newobj' ? b.text : '', kind = b.maxclass === 'newobj' ? text.split(' ')[0] : b.maxclass, args = words(text.split(' @')[0]).slice(1)
     const n = { box: b, kind, out: [], in: () => {} }, out = (port, ...a) => this.emit(n, port, a), clock = this.clock
     const script = (code, size) => {
-      n.script = new Script(code, (i, a) => this.emit(n, i, a), { clock, size, live: this.live, name: b.varname, patcher: { getnamed: v => [...this.nodes.values()].find(x => x.box.varname === v)?.box ?? null } })
+      n.script = new Script(code, (i, a) => this.emit(n, i, a), { clock, size, live: this.live, colours: this.colours, name: b.varname, patcher: { getnamed: v => [...this.nodes.values()].find(x => x.box.varname === v)?.box ?? null } })
       if (n.script.outlets !== b.numoutlets) throw new Error(`${b.varname}: script has ${n.script.outlets} outlets, box has ${b.numoutlets}`)
       n.in = (a, i) => n.script.receive(a, i)
     }
+    // "textcolor 0.1 0.1 0.1 1." and the like. A panel keeps bgfillcolor under its older name bgcolor, as real files do.
+    const tint = ([what, ...c]) => { const k = what === 'bgfillcolor' && kind === 'panel' ? 'bgcolor' : what; if (!/color$/.test(k) || !(k in b) || c.length !== 4 || c.some(x => !(x >= 0 && x <= 1))) fail(`${kind} ${b.varname ?? b.text ?? ''} got "${[what, ...c]}"`); b[k] = c }
     const type = kind.startsWith('live.') && b.parameter_enable ? 'control' : kind
     switch (type) {
-      case 'control': { const v = b.saved_attribute_attributes.valueof; this.params[b.varname] = { node: n, spec: v, value: v.parameter_initial[0] }; n.in = a => a[0] === 'set' ? this.params[b.varname].value = a[1] : fail(`${b.varname}: a patch may only turn a control with "set"`); break }
-      case 'comment': case 'live.comment': case 'panel': case 'live.banks': case 'plugout~': case 'plugin~': case 'plugphasor~': case 'out~': break
+      case 'control': { const v = b.saved_attribute_attributes.valueof; this.params[b.varname] = { node: n, spec: v, value: v.parameter_initial[0] }; n.in = a => a[0] === 'set' ? this.params[b.varname].value = a[1] : typeof a[0] === 'string' ? tint(a) : fail(`${b.varname}: a patch may only turn a control with "set"`); break }
+      case 'live.comment': case 'panel': n.in = tint; break
+      case 'comment': case 'live.banks': case 'plugout~': case 'plugin~': case 'plugphasor~': case 'out~': break
       case 'live.thisdevice': case 'freebang': case 'in': case 'in~': break
       case 'prepend': n.in = a => out(0, ...args, ...a); break
       case 'message': n.in = (a, i) => { if (i) return; for (const m of b.text.split(',')) out(0, ...words(m.replace(/\$(\d)/g, (_, k) => a[k - 1] ?? 0))) }; break
@@ -44,7 +50,7 @@ export class Patch {
       case 'v8ui': case 'jsui': script(this.files[b.filename] ?? fail(`file ${b.filename} is not frozen in the device`), b.presentation_rect.slice(2)); this.hero = n.script; break
       case 'gen~': {
         const code = boxes(b.patcher).find(x => x.maxclass === 'codebox').code
-        n.dsp = compile(code, { sr: this.sr, seed: this.seed }); if (b.varname === 'shared') this.shared = n; else this.dsp = n.dsp
+        n.dsp = compile(code, { sr: this.sr, seed: this.seed }); if (b.varname === 'shared') this.shared = n; else if (b.varname === 'bus') this.behind = n; else this.dsp = n.dsp
         n.in = ([name, v]) => name in n.dsp.params ? n.dsp.set(name, v) : fail(`gen~ has no Param "${name}"`); break
       }
       case 'snapshot~': n.sample = v => out(0, v); break
@@ -130,7 +136,7 @@ export class Patch {
   setTempo(v) { this.setSong('tempo', v) }
   /** Run a synced device's clock up to `beats`, in steps of `step` beats. */
   play(from, to, step) { for (let b = from; b < to - 1e-9; b += step) { this.beats = b; this.emit(this.metro, 0, ['bang']); this.clock.advance(step * 60000 / this.tempo) } }
-  /** Process audio in blocks; the clock goes along. Meters (snapshot~) fire about 30 times a second. Muted voices rest. `ran` counts samples times voices. Returns the plug-out channels. */
+  /** Process audio in blocks; the clock goes along. Meters (snapshot~) fire about 30 times a second. Muted voices rest. `ran` counts samples times voices. A gen~ behind poly~ (Device.bus) gets their sum. Returns the plug-out channels. */
   process(ins, n = ins[0]?.length ?? 0, block = 64) {
     const out = [new Float64Array(n), new Float64Array(n)], src = this.poly ? this.poly.voices : [this], every = Math.round((this.voice ? 0.02 : 0.033) * this.sr)
     for (let i = 0; i < n; i += block) {
@@ -141,10 +147,16 @@ export class Patch {
         this.ran = (this.ran ?? 0) + m
         const y = v.dsp.process(x, m); for (const c of [0, 1]) for (let k = 0; k < m; k++) out[c][i + k] += y[c]?.[k] ?? 0
         v.count = (v.count ?? 0) + m
-        if (v.count >= every || v !== this) { v.count = 0; for (const s of v.find('snapshot~')) { const g = v.find('gen~')[0], port = g.out.findIndex(o => o?.some(([to]) => to === s)); s.sample(y[port][m - 1]) } }
+        if (v.count >= every || v !== this) { v.count = 0; v.look(v.find('gen~')[0], y) }
+      }
+      if (this.behind) {
+        const y = this.behind.dsp.process(out.map(c => c.subarray(i, i + m)), m); for (const c of [0, 1]) out[c].set(y[c], i)
+        this.count = (this.count ?? 0) + m; if (this.count >= every) { this.count = 0; this.look(this.behind, y) }
       }
     }
     return out
   }
+  /** The meters behind a gen~ read the last sample of its outlets. */
+  look(gen, y) { for (const s of this.find('snapshot~')) { const port = gen.out.findIndex(o => o?.some(([to]) => to === s)); if (port >= 0) s.sample(y[port].at(-1)) } }
 }
 function fail(m) { throw new Error(m) }

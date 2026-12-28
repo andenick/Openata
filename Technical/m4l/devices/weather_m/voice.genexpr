@@ -3,44 +3,33 @@
 // based models for liquid sounds", ACM Trans. Applied Perception 2(4), 2005 (a drop is a decaying sine whose pitch may rise);
 // S. K. Park and K. W. Miller, "Random number generators: good ones are hard to find", CACM 31(10), 1988; the filter is the usual
 // trapezoidal state-variable one (A. Simper, Cytomic technical papers, 2013). Gaps between drops are exponential: a Poisson process.
-// Cost, counted from the code: about 380 simple operations and memory accesses a sample for each voice. Filters and drops get
-// new coefficients every 16 samples.
+//
+// The finger of this note: bend in semitones, storm (stronger wind), pour (more drops), clarity (moves Focus), glow (drops ring longer), air (moves Tone).
+// Cost: filters and drops get new coefficients every 16 samples. Wind that is turned off and rain that is turned off cost nothing.
 
+// The next random number. The same as (s * 16807) % 2147483647, but % is slow.
+park(s) {
+	t = s * 16807;
+	return t - floor(t / 2147483647) * 2147483647;
+}
 // A smooth random path from -1 to 1. Each move takes 1 / hz seconds. fresh starts it again from its number.
 wander(hz, start, fresh) {
 	History p(0);
 	History a(0);
 	History b(0);
 	History s(1);
-	first = (start * 16807) % 2147483647;
-	next = (s * 16807) % 2147483647;
 	p = fresh ? 0 : p + hz / samplerate;
-	turn = p >= 1;
-	a = fresh ? start / 1073741823.5 - 1 : turn ? b : a;
-	b = fresh ? first / 1073741823.5 - 1 : turn ? next / 1073741823.5 - 1 : b;
-	s = fresh ? first : turn ? next : s;
-	p = turn ? 0 : p;
+	if (fresh) {
+		a = start / 1073741823.5 - 1;
+		s = park(start);
+		b = s / 1073741823.5 - 1;
+	} else if (p >= 1) {
+		p = 0;
+		a = b;
+		s = park(s);
+		b = s / 1073741823.5 - 1;
+	}
 	return a + (b - a) * p * p * (3 - 2 * p);
-}
-// Band-pass with a gain of 1 at its centre. g is tan(pi f / samplerate), k is 1 / Q.
-band(x, g, k, d) {
-	History s1(0);
-	History s2(0);
-	hp = (x - (g + k) * s1 - s2) * d;
-	bp = g * hp + s1;
-	lp = g * bp + s2;
-	s1 = g * hp + bp;
-	s2 = g * bp + lp;
-	return k * bp;
-}
-// One drop: a point that turns and shrinks. A new hit adds to what still rings, so it cannot click.
-drop(x, c, s) {
-	History a(0);
-	History b(0);
-	y = c * a - s * b + x;
-	b = s * a + c * b;
-	a = y;
-	return b;
 }
 // Glide with a shared coefficient, worked out in the slow block. Starts at its target.
 ease(x, a) {
@@ -50,82 +39,92 @@ ease(x, a) {
 	live = 1;
 	return y;
 }
+// The same, but a note that starts in silence takes the level of its finger at once.
+level_of(x, a, jump) {
+	History y(0);
+	History live(0);
+	y = live && !jump ? y + a * (x - y) : x;
+	live = 1;
+	return y;
+}
 // @params
-Data warp(3);
-Data damp(3);
-Data lift(3);
 Data high(8);
 Data turn(8);
 Data move(8);
 Data place(8);
-History count(0);
-History wait(1);
-History dice(1);
-History slot(0);
-History seedling(1);
-History open(0);
-History shut(0);
-History heard(0);
-History drizzle(0);
-History envelope(0);
-History airM(0);
-History airS(0);
-History h_k(1);
-History h_cut(0);
-History h_even(0);
-History h_glide(0);
-History h_open(0);
-History h_fade(1);
-History h_dry(0);
-History h_blow(1);
-History h_out(0);
-History h_hz(0);
-History h_quick(0);
+History count(0), wait(1), dice(1), slot(0), seedling(1);
+History open(0), shut(0), heard(0), drizzle(0), envelope(0);
+History airM(0), airS(0);
+History kk(1), cut(0), even(0), glide(0), opening(0), fading(1), drying(0), strong(1), gain(0), hz(0), quick(0);
+History falls(0), ringing(100), number(1), wet(0), gale(0);
+History g1(0), d1(0), l1(0), g2(0), d2(0), l2(0), g3(0), d3(0), l3(0);
+// Where the finger of this note is, after a glide.
+History bent(0), f_storm(0), f_pour(0), f_clarity(0), f_glow(0), f_air(0);
+// The three bands, and the eight drops: each is a point (a, b) that turns and shrinks. A new hit adds to what still rings, so it cannot click.
+History p1(0), q1(0), p2(0), q2(0), p3(0), q3(0);
+History a1(0), b1(0);
+History a2(0), b2(0);
+History a3(0), b3(0);
+History a4(0), b4(0);
+History a5(0), b5(0);
+History a6(0), b6(0);
+History a7(0), b7(0);
+History a8(0), b8(0);
 
 struck = change(strike) != 0;
+fresh = struck && max(open, shut) < 0.0001;
 held = velocity > 0;
 heard = struck ? 1 - touch * 0.01 * (1 - velocity / 127) : heard;
-number = (1 + seed * 7919 + pitch * 104729) * 16807 % 2147483647;
-glide = h_glide;
-opening = h_open;
-fading = h_fade;
-drying = h_dry;
-strong = h_blow;
-gain = h_out;
-hz = h_hz;
-quick = h_quick;
+number = struck ? (1 + seed * 7919 + pitch * 104729) * 16807 % 2147483647 : number;
 speed = wander(1 / pace, number, struck);
 flutter = wander(2.7 / pace, number + 1, struck);
-blow = gusts * 0.01 * (0.75 * speed + 0.25 * flutter);
 clear = ease(focus * 0.01, glide);
-bent = ease(bend, glide);
 
-// Slow work, every 16 samples: the three bands, and the pitch and loss of the drops, which may climb.
-kk = h_k;
-cut = h_cut;
-even = h_even;
+// Slow work, every 16 samples: the finger, the three bands, and the pitch and loss of the drops, which may climb and follow the finger.
 if (struck || count == 0) {
 	glide = 1 - exp(-1000 / (15 * samplerate));
+	// The finger glides: bend in 4 ms, the rest in 10 ms. A new note takes both as they are.
+	near = 1 - exp(-16 * 1000 / (4 * samplerate));
+	far = struck ? 1 : 1 - exp(-16 * 1000 / (10 * samplerate));
+	shift = exp2(struck ? 0 : near * (bend - bent) / 12);
+	bent = struck ? bend : bent + near * (bend - bent);
+	f_storm = f_storm + far * (storm - f_storm);
+	f_pour = f_pour + far * (pour - f_pour);
+	f_clarity = f_clarity + far * (clarity - f_clarity);
+	f_glow = f_glow + far * (glow - f_glow);
+	f_air = f_air + far * (air - f_air);
 	opening = 1 - exp(-2.302585 / (attack * samplerate));
 	quick = 1 - exp(-1000 / (2 * samplerate));
 	fading = exp(-6.907755 / (release * samplerate));
 	drying = exp(-1000 / (2.5 * samplerate));
+	focused = clamp(clear + f_clarity, 0, 1);
 	// The level of the wind follows its speed, by up to 24 dB.
+	blow = min(gusts * 0.01 * (0.75 * speed + 0.25 * flutter) + 0.5 * f_storm, 1.2);
 	strong = 0.3 * exp2(2 * blow);
 	gain = 0.23 * dbtoa(level);
 	hz = 440 * exp2((pitch - 69 + bent) / 12);
-	kk = 1 / (0.6 * pow(110, clear));
-	for (i = 0; i < 3; i += 1) {
+	kk = 1 / (0.6 * pow(110, focused));
+	if (gale > 0 || wind > 0 || f_storm > 0) {
 		// Free wind changes its pitch with its speed. Focus ties it to the key and its two next harmonics.
-		f = clamp(hz * exp2(2 * blow * (1 - clear)) * (i + 1), 20, 0.4 * samplerate);
-		g = tan(pi * f / samplerate);
-		poke(warp, g, i);
-		poke(damp, 1 / (1 + g * (g + kk)), i);
+		sway = hz * exp2(2 * blow * (1 - focused));
+		f = clamp(sway * 1, 20, 0.4 * samplerate);
+		g1 = tan(pi * f / samplerate);
+		d1 = 1 / (1 + g1 * (g1 + kk));
 		// Noise through a narrow band is quiet. This makes every band equally loud.
-		poke(lift, sqrt(0.955 * samplerate / (f * kk)) * (i == 0 ? 1 : i == 1 ? 0.4 : 0.22), i);
+		l1 = sqrt(0.955 * samplerate / (f * kk)) * 1;
+		f = clamp(sway * 2, 20, 0.4 * samplerate);
+		g2 = tan(pi * f / samplerate);
+		d2 = 1 / (1 + g2 * (g2 + kk));
+		l2 = sqrt(0.955 * samplerate / (f * kk)) * 0.4;
+		f = clamp(sway * 3, 20, 0.4 * samplerate);
+		g3 = tan(pi * f / samplerate);
+		d3 = 1 / (1 + g3 * (g3 + kk));
+		l3 = sqrt(0.955 * samplerate / (f * kk)) * 0.22;
 	}
-	climb = exp2(rise / 12 * 16000 / (samplerate * ring));
-	shrink = exp(-6907.755 / (ring * samplerate));
+	ringing = clamp(ring * exp2(3 * f_glow), 3, 16000);
+	falls = density * exp2(4 * f_pour);
+	climb = exp2(rise / 12 * 16000 / (samplerate * ringing)) * shift;
+	shrink = exp(-6907.755 / (ringing * samplerate));
 	for (i = 0; i < 8; i += 1) {
 		f = min(peek(high, i) * climb, 0.42 * samplerate);
 		poke(high, f, i);
@@ -133,82 +132,122 @@ if (struck || count == 0) {
 		poke(turn, shrink * cos(w), i);
 		poke(move, shrink * sin(w), i);
 	}
-	cut = 1 - exp(-twopi * min(tone, 0.45 * samplerate) / samplerate);
+	cut = 1 - exp(-twopi * min(tone * exp2(3 * f_air), 0.45 * samplerate) / samplerate);
 	// Many long drops pile up. Their power goes with the number that ring at once.
-	even = 1 / sqrt(1 + density * ring * 0.001 / 7);
+	even = 1 / sqrt(1 + falls * ringing * 0.001 / 7);
 }
-h_k = kk;
-h_cut = cut;
-h_even = even;
-h_glide = glide;
-h_open = opening;
-h_fade = fading;
-h_dry = drying;
-h_blow = strong;
-h_out = gain;
-h_hz = hz;
-h_quick = quick;
 // The wind swells in, the rain is there at once; both fade together.
 open = held ? open + (heard - open) * opening : open * fading;
 shut = held ? shut + (heard - shut) * quick : shut * fading;
 count = count >= 15 ? 0 : count + 1;
 
 // Rain. wait counts down in drops, not in seconds, so Density may change at any time.
-dice1 = struck ? number : dice;
-wait1 = struck ? 0 : wait - density / samplerate;
-slot1 = slot;
-fall = wait1 <= 0 && (held || shut > 0.0001);
+dice = struck ? number : dice;
+wait = struck ? 0 : wait - falls / samplerate;
 force = 0;
-if (fall) {
-	slot1 = slot1 >= 7 ? 0 : slot1 + 1;
-	dice1 = (dice1 * 16807) % 2147483647;
-	wait1 = max(wait1, -1) - log(dice1 / 2147483647);
-	dice1 = (dice1 * 16807) % 2147483647;
-	up = struck ? 0 : dice1 / 2147483647 * scatter;
+if (wait <= 0 && (held || shut > 0.0001)) {
+	slot = slot >= 7 ? 0 : slot + 1;
+	dice = park(dice);
+	wait = max(wait, -1) - log(dice / 2147483647);
+	dice = park(dice);
+	up = struck ? 0 : dice / 2147483647 * scatter;
 	// The nearest octave or fifth above the key.
 	rung = floor(up * 2 + 0.5) * 0.5;
 	tuned = min(floor(rung) + (rung > floor(rung) ? 0.5849625 : 0), scatter);
-	f = min(hz * exp2(mix(up, tuned, clear)), 0.42 * samplerate);
-	poke(high, f, slot1);
+	f = min(hz * exp2(mix(up, tuned, clamp(clear + f_clarity, 0, 1))), 0.42 * samplerate);
+	poke(high, f, slot);
 	w = twopi * f / samplerate;
-	poke(turn, exp(-6907.755 / (ring * samplerate)) * cos(w), slot1);
-	poke(move, exp(-6907.755 / (ring * samplerate)) * sin(w), slot1);
-	dice1 = (dice1 * 16807) % 2147483647;
-	poke(place, struck ? 0 : dice1 / 1073741823.5 - 1, slot1);
+	poke(turn, exp(-6907.755 / (ringing * samplerate)) * cos(w), slot);
+	poke(move, exp(-6907.755 / (ringing * samplerate)) * sin(w), slot);
+	dice = park(dice);
+	poke(place, struck ? 0 : dice / 1073741823.5 - 1, slot);
 	// Small drops are the most common.
-	dice1 = (dice1 * 16807) % 2147483647;
-	force = struck ? 1 : 0.12 + 0.88 * pow(dice1 / 2147483647, 2.5);
+	dice = park(dice);
+	force = struck ? 1 : 0.12 + 0.88 * pow(dice / 2147483647, 2.5);
 }
-dice = dice1;
-wait = wait1;
-slot = slot1;
-x = force * even;
-v1 = drop(slot1 == 0 ? x : 0, peek(turn, 0), peek(move, 0));
-v2 = drop(slot1 == 1 ? x : 0, peek(turn, 1), peek(move, 1));
-v3 = drop(slot1 == 2 ? x : 0, peek(turn, 2), peek(move, 2));
-v4 = drop(slot1 == 3 ? x : 0, peek(turn, 3), peek(move, 3));
-v5 = drop(slot1 == 4 ? x : 0, peek(turn, 4), peek(move, 4));
-v6 = drop(slot1 == 5 ? x : 0, peek(turn, 5), peek(move, 5));
-v7 = drop(slot1 == 6 ? x : 0, peek(turn, 6), peek(move, 6));
-v8 = drop(slot1 == 7 ? x : 0, peek(turn, 7), peek(move, 7));
-
 // Two independent noises from the upper and the lower digits of one random number.
-seedling = struck ? number : (seedling * 16807) % 2147483647;
+seedling = struck ? number : park(seedling);
 grain = seedling / 1073741823.5 - 1;
 other = 2 * fract(seedling / 32768) - 1;
-drizzle = max(drizzle * drying, x);
-patter = drizzle * splash * 0.01 * 0.8;
-wet = ease(rain * 0.01, glide) * shut;
-dropM = (v1 + v2 + v3 + v4 + v5 + v6 + v7 + v8 + patter * grain) * wet;
-dropS = (v1 * peek(place, 0) + v2 * peek(place, 1) + v3 * peek(place, 2) + v4 * peek(place, 3) + v5 * peek(place, 4) + v6 * peek(place, 5) + v7 * peek(place, 6) + v8 * peek(place, 7) + patter * other) * wet;
+wet = level_of(clamp(rain * 0.01 + 0.3 * f_pour, 0, 1), glide, fresh) * shut;
+dropM = 0;
+dropS = 0;
+if (wet > 0 || rain > 0) {
+	x = force * even;
+	c = peek(turn, 0);
+	s = peek(move, 0);
+	y = c * a1 - s * b1 + (slot == 0 ? x : 0);
+	b1 = s * a1 + c * b1;
+	a1 = y;
+	c = peek(turn, 1);
+	s = peek(move, 1);
+	y = c * a2 - s * b2 + (slot == 1 ? x : 0);
+	b2 = s * a2 + c * b2;
+	a2 = y;
+	c = peek(turn, 2);
+	s = peek(move, 2);
+	y = c * a3 - s * b3 + (slot == 2 ? x : 0);
+	b3 = s * a3 + c * b3;
+	a3 = y;
+	c = peek(turn, 3);
+	s = peek(move, 3);
+	y = c * a4 - s * b4 + (slot == 3 ? x : 0);
+	b4 = s * a4 + c * b4;
+	a4 = y;
+	c = peek(turn, 4);
+	s = peek(move, 4);
+	y = c * a5 - s * b5 + (slot == 4 ? x : 0);
+	b5 = s * a5 + c * b5;
+	a5 = y;
+	c = peek(turn, 5);
+	s = peek(move, 5);
+	y = c * a6 - s * b6 + (slot == 5 ? x : 0);
+	b6 = s * a6 + c * b6;
+	a6 = y;
+	c = peek(turn, 6);
+	s = peek(move, 6);
+	y = c * a7 - s * b7 + (slot == 6 ? x : 0);
+	b7 = s * a7 + c * b7;
+	a7 = y;
+	c = peek(turn, 7);
+	s = peek(move, 7);
+	y = c * a8 - s * b8 + (slot == 7 ? x : 0);
+	b8 = s * a8 + c * b8;
+	a8 = y;
+	drizzle = max(drizzle * drying, x);
+	patter = drizzle * splash * 0.01 * 0.8;
+	dropM = (b1 + b2 + b3 + b4 + b5 + b6 + b7 + b8 + patter * grain) * wet;
+	dropS = (b1 * peek(place, 0) + b2 * peek(place, 1) + b3 * peek(place, 2) + b4 * peek(place, 3) + b5 * peek(place, 4) + b6 * peek(place, 5) + b7 * peek(place, 6) + b8 * peek(place, 7) + patter * other) * wet;
+}
 
-// Wind.
-gale = ease(wind * 0.01, glide) * open * strong;
-b1 = band(grain, peek(warp, 0), kk, peek(damp, 0)) * peek(lift, 0);
-b2 = band(other, peek(warp, 1), kk, peek(damp, 1)) * peek(lift, 1);
-b3 = band(grain, peek(warp, 2), kk, peek(damp, 2)) * peek(lift, 2);
-airM = airM + cut * (dropM + (b1 + 0.7 * b2 + b3) * gale - airM);
-airS = airS + cut * (dropS + (0.45 * b2 - 0.7 * b3) * gale - airS);
+// Wind: three band-passes with a gain of 1 at their centres. g is tan(pi f / samplerate), kk is 1 / Q.
+gale = level_of(clamp(wind * 0.01 + 0.6 * f_storm, 0, 1.3), glide, fresh) * open * strong;
+blownM = 0;
+blownS = 0;
+if (gale > 0 || wind > 0) {
+	h = (grain - (g1 + kk) * p1 - q1) * d1;
+	m = g1 * h + p1;
+	t = g1 * m + q1;
+	p1 = g1 * h + m;
+	q1 = g1 * m + t;
+	v1 = kk * m * l1;
+	h = (other - (g2 + kk) * p2 - q2) * d2;
+	m = g2 * h + p2;
+	t = g2 * m + q2;
+	p2 = g2 * h + m;
+	q2 = g2 * m + t;
+	v2 = kk * m * l2;
+	h = (grain - (g3 + kk) * p3 - q3) * d3;
+	m = g3 * h + p3;
+	t = g3 * m + q3;
+	p3 = g3 * h + m;
+	q3 = g3 * m + t;
+	v3 = kk * m * l3;
+	blownM = (v1 + 0.7 * v2 + v3) * gale;
+	blownS = (0.45 * v2 - 0.7 * v3) * gale;
+}
+airM = airM + cut * (dropM + blownM - airM);
+airS = airS + cut * (dropS + blownS - airS);
 out = ease(gain, glide);
 side = nodc(airS) * ease(width * 0.01, glide);
 middle = nodc(airM);

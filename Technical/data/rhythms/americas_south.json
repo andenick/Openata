@@ -1,0 +1,4688 @@
+[
+ {
+  "id": "son-clave",
+  "name": "Clave de son",
+  "other_names": [
+   "son clave",
+   "3-2 clave",
+   "2-3 clave"
+  ],
+  "people_or_place": "Cuba, spread to all salsa",
+  "countries": [
+   "Cuba",
+   "Puerto Rico",
+   "United States"
+  ],
+  "family": "timeline, wooden sticks",
+  "what_it_is": "The guide line of Cuban son and of most salsa. Two halves answer each other: one with three strokes, one with two. All other parts are chosen to fit it.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   70,
+   90,
+   115
+  ],
+  "feel": "Even eighths when fast. Slow folk playing leans towards the triple version.",
+  "parts": [
+   {
+    "role": "rim",
+    "instrument": "claves",
+    "line": "x..x..x...x.x...",
+    "strokes": {
+     "x": "claves struck together"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "2-3 order",
+    "parts": [
+     {
+      "role": "rim",
+      "instrument": "claves",
+      "line": "..x.x...x..x..x.",
+      "strokes": {
+       "x": "claves struck together"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Clave (rhythm)",
+    "url": "https://en.wikipedia.org/wiki/Clave_(rhythm)",
+    "gives": "stroke places 1, 1a, 2&, 3&, 4 in one bar of sixteenths",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Polymetric Rhythmic Feel for a Cognitive Drum Computer (Weede, 2016)",
+    "url": "https://arxiv.org/abs/1606.06197",
+    "gives": "the same line written as sixteen ones and zeros",
+    "how": "read"
+   },
+   {
+    "n": 3,
+    "title": "Three-two clave (University of Puget Sound, theory textbook)",
+    "url": "https://musictheory.pugetsound.edu/mt21c/ThreeTwoClave.html",
+    "gives": "the name three-two clave and its two halves",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The clave is not a loop to switch on and off. Players hear it even when nobody plays it. Turning the rest of the band by one half against it is a mistake that Cuban players call cruzado, crossed [memory]. Evidence by part: claves [1][2][3]; variation, claves [1]. Tempo [estimate]."
+ },
+ {
+  "id": "rumba-clave",
+  "name": "Clave de rumba",
+  "other_names": [
+   "rumba clave",
+   "guaguancó clave"
+  ],
+  "people_or_place": "Havana and Matanzas, Cuba",
+  "countries": [
+   "Cuba"
+  ],
+  "family": "timeline, wooden sticks",
+  "what_it_is": "The guide line of rumba guaguancó and columbia. It is the son clave with the third stroke one step later.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   80,
+   105,
+   130
+  ],
+  "feel": "In between. Strokes three and four often fall between the duple and the triple grid.",
+  "parts": [
+   {
+    "role": "rim",
+    "instrument": "claves",
+    "line": "x..x...x..x.x...",
+    "strokes": {
+     "x": "claves struck together"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "2-3 order",
+    "parts": [
+     {
+      "role": "rim",
+      "instrument": "claves",
+      "line": "..x.x...x..x...x",
+      "strokes": {
+       "x": "claves struck together"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Clave (rhythm)",
+    "url": "https://en.wikipedia.org/wiki/Clave_(rhythm)",
+    "gives": "stroke places 1, 1a, 2a, 3&, 4, and that strokes three and four often fit no written grid",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Rumba clave (lesson article)",
+    "url": "https://www.soundbrenner.com/blogs/articles/rumba-clave",
+    "gives": "third stroke later than in the son clave",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "A grid shows one point where players use a small area. Do not correct a recorded rumba clave to the grid. Evidence by part: claves [1][2]; variation, claves [1]. Tempo [estimate]."
+ },
+ {
+  "id": "clave-six-eight",
+  "name": "Clave in twelve pulses",
+  "other_names": [
+   "6/8 clave",
+   "clave ternaria"
+  ],
+  "people_or_place": "Cuba",
+  "countries": [
+   "Cuba"
+  ],
+  "family": "timeline, wooden sticks",
+  "what_it_is": "The triple version of the two claves. The son form is the first line, the rumba form is the variation. Slow rumba and folk music slide between this and the sixteen step form.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": 3,
+  "tempo": [
+   80,
+   105,
+   140
+  ],
+  "feel": "Triple. Players move freely between this and the duple form.",
+  "parts": [
+   {
+    "role": "rim",
+    "instrument": "claves, son form",
+    "line": "x.x.x..x.x..",
+    "strokes": {
+     "x": "claves struck together"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "rumba form",
+    "parts": [
+     {
+      "role": "rim",
+      "instrument": "claves",
+      "line": "x.x..x.x.x..",
+      "strokes": {
+       "x": "claves struck together"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Binarization and ternarization of rhythms (Gomez and others, Bridges 2007)",
+    "url": "https://archive.bridgesmathart.org/2007/bridges2007-99.html",
+    "gives": "x.x.x..x.x.. as the triple form of the son clave; found for research file 29",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Clave (rhythm)",
+    "url": "https://en.wikipedia.org/wiki/Clave_(rhythm)",
+    "gives": "both claves also live in triple pulse",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "If you turn twelve steps into sixteen, round every stroke up. Then this line gives exactly the son clave [measured in file 29]. Rounding to the nearest step does not. Source [2] confirms the triple reading, not the places. Evidence by part: claves, son form [1]; variation, claves [memory]; the same strokes are named a Columbia bell in one study, see the columbia entry. Tempo [estimate]."
+ },
+ {
+  "id": "tresillo",
+  "name": "Tresillo",
+  "other_names": [
+   "3-3-2"
+  ],
+  "people_or_place": "The whole Caribbean; also West and Central Africa",
+  "countries": [
+   "Cuba",
+   "Haiti",
+   "Dominican Republic",
+   "Puerto Rico",
+   "Brazil"
+  ],
+  "family": "cell",
+  "what_it_is": "Three strokes over eight steps. It is the three-side of the son clave and the seed of many dance rhythms in this file.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   60,
+   95,
+   130
+  ],
+  "feel": "Even steps in modern dance music, softer and nearer to triplets in old recordings.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "bass drum, bass or left hand of the piano",
+    "line": "x..x..x.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Tresillo (rhythm)",
+    "url": "https://en.wikipedia.org/wiki/Tresillo_(rhythm)",
+    "gives": "grouping 3+3+2",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the line, and its place in the first bar of the son clave",
+    "how": "read"
+   },
+   {
+    "n": 3,
+    "title": "Towards a computational definition of the tresillo rhythm (2021)",
+    "url": "https://arxiv.org/abs/2109.10256",
+    "gives": "dotted eighth, sixteenth, rest, eighth",
+    "how": "read"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "In Brazil scholars borrow the Cuban word for the same cell. Evidence by part: bass drum, bass or left hand of the piano [1][2][3]. Tempo [estimate]."
+ },
+ {
+  "id": "cinquillo",
+  "name": "Cinquillo",
+  "other_names": [
+   "cinquillo cubano"
+  ],
+  "people_or_place": "Cuba, Haiti, Martinique, Dominican Republic, Puerto Rico",
+  "countries": [
+   "Cuba",
+   "Haiti",
+   "Martinique",
+   "Dominican Republic",
+   "Puerto Rico"
+  ],
+  "family": "cell",
+  "what_it_is": "Five strokes over eight steps: a filled tresillo. It is the heart of danzón, and close relatives are played from Haiti to Martinique.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   55,
+   80,
+   110
+  ],
+  "feel": "Straight to slightly rounded.",
+  "parts": [
+   {
+    "role": "rim",
+    "instrument": "sticks, timbal or tibwa",
+    "line": "x.xx.xx.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Cinquillo",
+    "url": "https://en.wikipedia.org/wiki/Cinquillo",
+    "gives": "eighth, sixteenth, eighth, sixteenth, eighth",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the line and its close tie to the tresillo",
+    "how": "read"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The list of countries beyond Cuba and Martinique is [memory]. Evidence by part: sticks, timbal or tibwa [1][2]. Tempo [estimate]."
+ },
+ {
+  "id": "habanera",
+  "name": "Habanera",
+  "other_names": [
+   "ritmo de tango",
+   "tango congo",
+   "contradanza bass"
+  ],
+  "people_or_place": "Havana, then the whole Atlantic",
+  "countries": [
+   "Cuba",
+   "Argentina",
+   "Uruguay",
+   "Spain"
+  ],
+  "family": "cell, bass figure",
+  "what_it_is": "The bass figure of the Cuban contradanza and danza of the 1800s. It is the tresillo with the second beat added. It travelled to tango, milonga and early jazz.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   50,
+   65,
+   90
+  ],
+  "feel": "Straight, with a soft pull towards the second stroke.",
+  "parts": [
+   {
+    "role": "bass",
+    "instrument": "left hand of the piano or bass",
+    "line": "x..xx.x.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Tresillo (rhythm)",
+    "url": "https://en.wikipedia.org/wiki/Tresillo_(rhythm)",
+    "gives": "habanera is tresillo plus the main beats",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Habanera rhythm in tango: where did it come from?",
+    "url": "https://tangoindepth.blogspot.com/2021/04/habanera-rhythm-in-tango-where-did-it.html",
+    "gives": "the figure as base of early tango",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "One mathematical paper says that the tresillo is often called habanera in the United States. That is another use of the word. Evidence by part: left hand of the piano or bass [1][2]. Tempo [estimate]."
+ },
+ {
+  "id": "son-montuno",
+  "name": "Son montuno, full section",
+  "other_names": [
+   "salsa montuno section",
+   "marcha"
+  ],
+  "people_or_place": "Cuba, then New York and Puerto Rico",
+  "countries": [
+   "Cuba",
+   "Puerto Rico",
+   "United States"
+  ],
+  "family": "dance rhythm, full ensemble",
+  "what_it_is": "How the hand percussion of a son or salsa band locks together in the open part of a tune. Each player repeats a short figure. The mix makes the groove.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   75,
+   92,
+   115
+  ],
+  "feel": "Straight eighths, pushed by the open tones just before the bar.",
+  "parts": [
+   {
+    "role": "rim",
+    "instrument": "claves, 3-2 order",
+    "line": "x..x..x...x.x...",
+    "strokes": {
+     "x": "claves struck together"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "conga, marcha",
+    "line": "htsthtoohtsthtoo",
+    "strokes": {
+     "h": "heel of the left hand",
+     "t": "tips of the left hand",
+     "s": "slap",
+     "o": "open tone"
+    },
+    "accents": "..A...A...A...A."
+   },
+   {
+    "role": "high",
+    "instrument": "bongo, martillo",
+    "line": "sfotsfbtsfotsfbt",
+    "strokes": {
+     "s": "stroke with the leading finger on the small drum",
+     "f": "fingers",
+     "o": "open small drum",
+     "t": "thumb",
+     "b": "open tone on the large drum, hembra"
+    },
+    "accents": "A.....A.A.....A."
+   },
+   {
+    "role": "rim",
+    "instrument": "timbales, cáscara",
+    "line": "x.xx.x.xx.x.xx.x",
+    "strokes": {
+     "x": "stick on the shell"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "maracas",
+    "line": "xxxxxxxxxxxxxxxx",
+    "strokes": {
+     "x": "shake"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "güiro",
+    "line": "L.ssL.ssL.ssL.ss",
+    "strokes": {
+     "L": "long scrape",
+     "s": "short scrape"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bell",
+    "instrument": "bongo bell in the loud part",
+    "line": "o.xxo.xxo.xxo.xx",
+    "strokes": {
+     "o": "mouth of the bell",
+     "x": "neck of the bell"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bass, tumbao",
+    "line": "...x..x....x..x.",
+    "strokes": {
+     "x": "note, the second one is held over the bar"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "cáscara in 2-3 order",
+    "parts": [
+     {
+      "role": "rim",
+      "instrument": "timbales, cáscara",
+      "line": "x.x.xx.xx.xx.x.x",
+      "strokes": {
+       "x": "stick on the shell"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Clave (rhythm)",
+    "url": "https://en.wikipedia.org/wiki/Clave_(rhythm)",
+    "gives": "clave line",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Tumbao",
+    "url": "https://en.wikipedia.org/wiki/Tumbao",
+    "gives": "eight conga strokes heel, tip, slap, tip, heel, tip, open, open",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Conga",
+    "url": "https://en.wikipedia.org/wiki/Conga",
+    "gives": "the same hand order and open tones",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Martillo, the basic bongo rhythm (lesson article)",
+    "url": "https://www.x8drums.com/blog/martillo-bongo-rhythm",
+    "gives": "eight bongo strokes with finger, thumb and open tones",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "Bongo drum",
+    "url": "https://en.wikipedia.org/wiki/Bongo_drum",
+    "gives": "large drum on the seventh stroke",
+    "how": "snippet"
+   },
+   {
+    "n": 6,
+    "title": "Cáscara (lesson article)",
+    "url": "https://www.soundbrenner.com/blogs/articles/cascara",
+    "gives": "cáscara comes from rumba and follows the clave",
+    "how": "snippet"
+   },
+   {
+    "n": 7,
+    "title": "Salsa rhythm (a dancer's study page)",
+    "url": "https://scphillips.com/dance/salsarhythm.html",
+    "gives": "güiro: long on the beats, two short between; the search summary did not name the page clearly",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The bongo and the bongo bell do not play together: one player changes from drum to bell. Clave and bongo have two independent sources. The two conga pages belong to one encyclopedia. With two congas, the low drum answers on the three-side [3]; places not found. Evidence by part: claves, 3-2 order [1]; conga, marcha [2][3]; bongo, martillo [4][5]; timbales, cáscara [memory], checked against [6]: it holds all strokes of the rumba clave; maracas [memory]; güiro [7]; bongo bell in the loud part [memory]; bass, tumbao [memory]; variation, timbales, cáscara [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "changui",
+  "name": "Changüí",
+  "other_names": [
+   "changüí guantanamero"
+  ],
+  "people_or_place": "Guantánamo province, eastern Cuba",
+  "countries": [
+   "Cuba"
+  ],
+  "family": "dance rhythm, small ensemble",
+  "what_it_is": "Country party music from the mountains of Guantánamo, older cousin of the son. Tres, large bongo, marímbula, metal guayo and maracas.",
+  "sacred": false,
+  "care": "Name the place when you use it. The people of Guantánamo see changüí as their own music, not as a kind of salsa.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   85,
+   105,
+   125
+  ],
+  "feel": "Driving. The scraper sits on the beat and the tres off it.",
+  "parts": [
+   {
+    "role": "shaker",
+    "instrument": "guayo, metal scraper",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "scrape on the beat"
+    },
+    "accents": ""
+   },
+   {
+    "role": "melody",
+    "instrument": "tres, off-beat figure",
+    "line": "..x...x...x...x.",
+    "strokes": {
+     "x": "plucked note"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "marímbula, box with metal tongues",
+    "line": "......x.......x.",
+    "strokes": {
+     "x": "note on the ponche, just before the bar"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Changüí",
+    "url": "https://en.wikipedia.org/wiki/Chang%C3%BC%C3%AD",
+    "gives": "no clave; tres off the beat against the guayo on the beat",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Changüí, traditional Cuban music from Guantánamo",
+    "url": "https://salsablanca.com/music-style/changui/",
+    "gives": "no clave; guayo on the down beats",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "Changüí has no clave. The bongó del monte talks freely with the dancers, so no line is given. Evidence by part: guayo, metal scraper [1][2]; tres, off-beat figure [1]; written here as plain off-beats; marímbula, box with metal tongues: a search summary without a named page says that it stresses the ponche; step [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "danzon",
+  "name": "Danzón, baqueteo",
+  "other_names": [
+   "baqueteo",
+   "danzón mexicano"
+  ],
+  "people_or_place": "Matanzas and Havana, Cuba; also Veracruz and Mexico City",
+  "countries": [
+   "Cuba",
+   "Mexico"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "The timbal and güiro figure of the slow couple dance of the late 1800s. A cinquillo on one half, four calm strokes on the other.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   45,
+   60,
+   75
+  ],
+  "feel": "Straight and gentle.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "timbal criollo, baqueteo",
+    "line": "x.xx.xx.x.x.x.x.",
+    "strokes": {
+     "x": "stick or muted hand stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "güiro",
+    "line": "x.xx.xx.x.x.x.x.",
+    "strokes": {
+     "x": "scrape"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "claves, only felt",
+    "line": "x..x..x...x.x...",
+    "strokes": {
+     "x": "claves struck together"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Cinquillo",
+    "url": "https://en.wikipedia.org/wiki/Cinquillo",
+    "gives": "cinquillo, then four plain eighths; holds all strokes of the clave",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Danzón",
+    "url": "https://en.wikipedia.org/wiki/Danzon",
+    "gives": "the güiro plays the same as the timbal; open and muted strokes differ",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Both pages belong to one encyclopedia. The real part mixes open and muted strokes on two drums. The sources describe this but the summary did not give the order, so all strokes are written alike. Evidence by part: timbal criollo, baqueteo [1][2]; güiro [2]; claves, only felt [1]: the figure holds all clave strokes. Tempo [estimate]."
+ },
+ {
+  "id": "cha-cha-cha",
+  "name": "Cha-cha-cha",
+  "other_names": [
+   "chachacha"
+  ],
+  "people_or_place": "Havana, Cuba, about 1950",
+  "countries": [
+   "Cuba",
+   "Mexico"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "A medium dance that grew out of danzón. The scraper and a small bell make the steady floor for the dancers.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 8,
+  "beat_is": 2,
+  "tempo": [
+   104,
+   118,
+   130
+  ],
+  "feel": "Straight and relaxed.",
+  "parts": [
+   {
+    "role": "shaker",
+    "instrument": "güiro",
+    "line": "L.ssL.ss",
+    "strokes": {
+     "L": "long scrape",
+     "s": "short scrape"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bell",
+    "instrument": "timbales, small cha bell",
+    "line": "x.x.x.x.",
+    "strokes": {
+     "x": "stick on the bell"
+    },
+    "accents": "A...A..."
+   },
+   {
+    "role": "middle",
+    "instrument": "conga, marcha",
+    "line": "htsthtoo",
+    "strokes": {
+     "h": "heel of the left hand",
+     "t": "tips of the left hand",
+     "s": "slap",
+     "o": "open tone"
+    },
+    "accents": "..A...A."
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Salsa rhythm (a dancer's study page)",
+    "url": "https://scphillips.com/dance/salsarhythm.html",
+    "gives": "güiro: long on the beats, two short between; the search summary did not name the page clearly",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Latin grooves (drum lesson page)",
+    "url": "https://rhythmnotes.net/latin-grooves/",
+    "gives": "güiro with long and short scrapes on the drum set",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Tumbao",
+    "url": "https://en.wikipedia.org/wiki/Tumbao",
+    "gives": "the conga figure",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Dancers count two, three, four-and-one. This count is the step, not the clave. Evidence by part: güiro [1][2]; timbales, small cha bell [memory]; conga, marcha [3]. Tempo [estimate]."
+ },
+ {
+  "id": "bembe-bell",
+  "name": "Bembé, twelve pulse bell",
+  "other_names": [
+   "standard pattern",
+   "bembé bell",
+   "guataca"
+  ],
+  "people_or_place": "Yoruba-descended communities of Cuba; related bells in Haiti and Bahia",
+  "countries": [
+   "Cuba",
+   "Haiti",
+   "Brazil"
+  ],
+  "family": "bell pattern",
+  "what_it_is": "Seven strokes over twelve pulses. In Cuba it leads the drums at a bembé, a feast for the orichas. The same bell is known all along the West African coast.",
+  "sacred": true,
+  "care": "A bembé honours the orichas. The bell is taught openly in schools worldwide. Do not present a drum loop as a ritual, do not mix it with sampled prayers, and do not name presets after orichas.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": 3,
+  "tempo": [
+   90,
+   115,
+   140
+  ],
+  "feel": "Triple pulse with a duple sway. Dancers step four beats, some drums say six or three.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "guataca, hoe blade",
+    "line": "x.x.xx.x.x.x",
+    "strokes": {
+     "x": "stroke on the hoe blade or bell"
+    },
+    "accents": ""
+   },
+   {
+    "role": "frame",
+    "instrument": "the four steps of the dancers, for orientation",
+    "line": "x..x..x..x..",
+    "strokes": {
+     "x": "step"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "five stroke form",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "guataca",
+      "line": "x.x..x.x.x..",
+      "strokes": {
+       "x": "stroke on the hoe blade or bell"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Bell pattern",
+    "url": "https://en.wikipedia.org/wiki/Bell_pattern",
+    "gives": "gaps 2-2-1-2-2-2-1",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the same seven strokes named bembé",
+    "how": "read"
+   },
+   {
+    "n": 3,
+    "title": "The rhythmic worlds of bembé",
+    "url": "https://sunhou.se/blog/the-rhythmic-worlds-of-bembe",
+    "gives": "twelve pulses heard as two bars of 6/8 or one bar of 12/8",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Bembé drums, discussion among conga players",
+    "url": "https://www.mycongaplace.com/forum/eng/viewtopic.php?f=13&t=5004",
+    "gives": "drum names caja, mula and cachimbo",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Drums [4]: caja, the low lead that improvises; mula; cachimbo, the highest. Sources disagree about the order of pitch. No line for them was found, so none is given. Evidence by part: guataca, hoe blade [1][2][3]; the four steps of the dancers, for orientation [memory]; variation, guataca [2] calls it a Columbia bell; use in bembé [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "guaguanco",
+  "name": "Rumba guaguancó",
+  "other_names": [
+   "guaguancó"
+  ],
+  "people_or_place": "Havana and Matanzas, Cuba",
+  "countries": [
+   "Cuba"
+  ],
+  "family": "dance rhythm, drums and voice",
+  "what_it_is": "The best known rumba: a couple dance of courtship, with claves, sticks on bamboo, three drums and singers. The two low drums make a small melody together.",
+  "sacred": false,
+  "care": "Rumba is on the UNESCO list of living heritage and belongs to living families and groups. Credit Cuban rumba when you use it.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   90,
+   108,
+   130
+  ],
+  "feel": "In between duple and triple, most of all in the sticks and the high drum.",
+  "parts": [
+   {
+    "role": "rim",
+    "instrument": "claves",
+    "line": "x..x...x..x.x...",
+    "strokes": {
+     "x": "claves struck together"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "catá or guagua, palito",
+    "line": "x.xx.x.xx.x.xx.x",
+    "strokes": {
+     "x": "stick on bamboo"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "salidor or tumbador",
+    "line": "......o.......o.",
+    "strokes": {
+     "o": "open tone"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "segundo or tres dos",
+    "line": "........o.o.....",
+    "strokes": {
+     "o": "open tone"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "maruga, metal shaker",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "shake"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Guaguancó",
+    "url": "https://en.wikipedia.org/wiki/Guaguanc%C3%B3",
+    "gives": "sticks hold the clave; roles of the drums",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Clave (rhythm)",
+    "url": "https://en.wikipedia.org/wiki/Clave_(rhythm)",
+    "gives": "clave line",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Guaguancó lesson (Alex Pertout, percussion teacher)",
+    "url": "http://www.alexpertout.com/lguaguanco.htm",
+    "gives": "low drum opens on beat four of each bar",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "Guaguancó parts, discussion among conga players",
+    "url": "https://www.mycongaplace.com/forum/eng/viewtopic.php?f=13&t=7859",
+    "gives": "middle drum opens on the two-side, first on the beat; older records differ",
+    "how": "snippet"
+   },
+   {
+    "n": 5,
+    "title": "When to bring guaguancó into a casino dance",
+    "url": "https://sonycasino.com/2016/03/30/musicality-when-to-incorporate-guaguanco-during-a-casino-dance/",
+    "gives": "one open tone from the low drum, two from the middle drum",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "disputed",
+  "notes": "Only the open tones are written. Dancers and teachers listen for one low tone and two middle tones [5]. Players fill with soft strokes. Havana and Matanzas place the middle drum in different ways, and old records also put it on the three-side [4]. The quinto improvises against the clave and has no line here. Evidence by part: claves [1][2]; catá or guagua, palito [1] says that it holds all clave strokes; places [memory]; salidor or tumbador [3][4]; segundo or tres dos [4]; the second tone is a reading of the text; maruga, metal shaker [memory]. Tempo [estimate]. The UNESCO statement is [memory]."
+ },
+ {
+  "id": "columbia",
+  "name": "Rumba columbia",
+  "other_names": [
+   "columbia"
+  ],
+  "people_or_place": "Rural Matanzas, Cuba",
+  "countries": [
+   "Cuba"
+  ],
+  "family": "dance rhythm, drums and voice",
+  "what_it_is": "The fast solo rumba in triple time. A dancer and the high drum challenge each other.",
+  "sacred": false,
+  "care": "Columbia shares figures with the closed abakuá brotherhoods. Use the public rumba only. Leave abakuá signs, chants and names alone.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": 3,
+  "tempo": [
+   110,
+   135,
+   160
+  ],
+  "feel": "Triple, with duple accents of the high drum on top.",
+  "parts": [
+   {
+    "role": "rim",
+    "instrument": "claves",
+    "line": "x.x..x.x.x..",
+    "strokes": {
+     "x": "claves struck together"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bell",
+    "instrument": "bell or sticks, long form",
+    "line": "x.x.xx.x.x.x",
+    "strokes": {
+     "x": "stroke on the hoe blade or bell"
+    },
+    "accents": ""
+   },
+   {
+    "role": "frame",
+    "instrument": "main steps",
+    "line": "x..x..x..x..",
+    "strokes": {
+     "x": "step"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "a five stroke bell named Columbia, popular in Cuba and West Africa",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Cuban rumba",
+    "url": "https://en.wikipedia.org/wiki/Cuban_rumba",
+    "gives": "columbia is triple; its stick part matches the rattle of the abakuá",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The line of source [1] is given there as a bell. Drum parts were not found and are left out. Evidence by part: claves [1]; as clave [memory]; bell or sticks, long form [memory]; main steps [2]: triple pulse comes first. Tempo [estimate]."
+ },
+ {
+  "id": "conga-comparsa",
+  "name": "Conga de comparsa",
+  "other_names": [
+   "conga habanera",
+   "carnival conga"
+  ],
+  "people_or_place": "Carnival groups of Havana and Santiago de Cuba",
+  "countries": [
+   "Cuba"
+  ],
+  "family": "street march",
+  "what_it_is": "Street drumming for carnival groups: bass drums, side drums, congas, bells and frying pans, walking for hours. Santiago adds large drums and a Chinese oboe.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   105,
+   120,
+   135
+  ],
+  "feel": "Straight and heavy.",
+  "parts": [
+   {
+    "role": "rim",
+    "instrument": "clave, often only felt",
+    "line": "x..x...x..x.x...",
+    "strokes": {
+     "x": "claves struck together"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "bombo, bass drum",
+    "line": "...x............",
+    "strokes": {
+     "x": "accent that names this place in the bar, bombo"
+    },
+    "accents": ""
+   },
+   {
+    "role": "frame",
+    "instrument": "march steps",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "step"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Conga (music)",
+    "url": "https://en.wikipedia.org/wiki/Conga_(music)",
+    "gives": "instruments; figure built from bombo and ponche accents around the clave",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Bombo criollo",
+    "url": "https://en.wikipedia.org/wiki/Bombo_criollo",
+    "gives": "the bass drum strikes on the three-side",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "This is a skeleton, not a full comparsa. Side drums, bells and pans have many interlocking parts that were not found in writing. Evidence by part: clave, often only felt [1]; bombo, bass drum [1][2] for the three-side; exact step from a drum page that calls it the last sixteenth of the beat; march steps [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "songo",
+  "name": "Songo",
+  "other_names": [
+   "songo de Changuito"
+  ],
+  "people_or_place": "Havana, Cuba, 1970s",
+  "countries": [
+   "Cuba",
+   "Puerto Rico"
+  ],
+  "family": "drum kit groove",
+  "what_it_is": "The groove that brought the drum set into Cuban dance bands. It joins rumba, son and funk.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   85,
+   100,
+   115
+  ],
+  "feel": "Straight, with very soft inner strokes.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "bell or wood block, right hand",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "stick"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "bass drum",
+    "line": "...x..x....x..x.",
+    "strokes": {
+     "x": "pedal"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "clave, felt or played",
+    "line": "x..x...x..x.x...",
+    "strokes": {
+     "x": "claves struck together"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Songo music",
+    "url": "https://en.wikipedia.org/wiki/Songo_music",
+    "gives": "steady slow pulse of the right hand, syncopated bass drum, link with rumba",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "How to play songo style (drum lesson)",
+    "url": "https://reverb.com/news/latin-beats-how-to-play-songo-style",
+    "gives": "right hand half notes, soft ghost notes of the left hand, bass drum anchors the groove",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The left hand plays soft snare and tom strokes between these lines. They change from player to player, so they are not written. Evidence by part: bell or wood block, right hand [1][2]; bass drum [1][2] say syncopated; places follow the bass tumbao [memory]; clave, felt or played [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "bomba-sica",
+  "name": "Bomba sicá",
+  "other_names": [
+   "sicá"
+  ],
+  "people_or_place": "Loíza, Santurce, Ponce, Mayagüez, Puerto Rico",
+  "countries": [
+   "Puerto Rico"
+  ],
+  "family": "dance rhythm, drums and voice",
+  "what_it_is": "The most played of the bomba rhythms. Low barrel drums hold the figure. The high drum follows every move of the dancer.",
+  "sacred": false,
+  "care": "Bomba grew among enslaved people on the sugar coast and is carried by families and schools today. Name it and credit it.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   75,
+   92,
+   110
+  ],
+  "feel": "Straight with a rolling 3+3+2 inside.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "buleador, low barrel drum, accents only",
+    "line": "x..x..x.x..x..x.",
+    "strokes": {
+     "x": "main accents"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "maraca",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "shake"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "cuá, sticks on wood",
+    "line": "x.xx.xx.x.xx.xx.",
+    "strokes": {
+     "x": "stick on the side of the barrel or on bamboo"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Bomba (Puerto Rico)",
+    "url": "https://en.wikipedia.org/wiki/Bomba_(Puerto_Rico)",
+    "gives": "roles of the drums, cuá and maraca; sicá rests on 3-3-2",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Bomba lesson (Alex Pertout, percussion teacher)",
+    "url": "http://www.alexpertout.com/lbomba.htm",
+    "gives": "low drum fixed, high drum follows, stick part of one bar",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Bomba, the sound of Puerto Rico's African heritage (music educators' association)",
+    "url": "https://nafme.org/blog/bomba-the-sound-of-puerto-ricos-african-heritage/",
+    "gives": "names of the rhythms and the dialogue with the dancer",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "Other bomba rhythms are yubá, in slow 6/8, holandé, the fastest, cuembé and seis corrido. The high drum, primo or subidor, has no fixed line: it plays the dancer [2][3]. Evidence by part: buleador, low barrel drum, accents only [1][2]: grouping 3-3-2; the kind of stroke is not given; maraca [1]; cuá, sticks on wood [2]: one repeated figure; places [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "plena",
+  "name": "Plena",
+  "other_names": [
+   "plena de pandereta"
+  ],
+  "people_or_place": "Ponce and San Juan, Puerto Rico",
+  "countries": [
+   "Puerto Rico"
+  ],
+  "family": "dance rhythm, frame drums and voice",
+  "what_it_is": "News and gossip sung over three hand frame drums and a scraper. Often called the sung newspaper.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   90,
+   108,
+   125
+  ],
+  "feel": "Straight, light, with a push before the beat.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "seguidor, largest drum",
+    "line": "o...o...",
+    "strokes": {
+     "o": "open tone"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "segundo or punteador",
+    "line": "e.e.o...",
+    "strokes": {
+     "e": "edge",
+     "o": "centre"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "güiro",
+    "line": "L.ssL.ss",
+    "strokes": {
+     "L": "long scrape",
+     "s": "short scrape"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Pandereta plenera",
+    "url": "https://en.wikipedia.org/wiki/Pandereta_plenera",
+    "gives": "three drums, the largest holds the beat, the smallest improvises",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Study of the plena (journal article)",
+    "url": "https://www.redalyc.org/journal/4772/477275066003/html/",
+    "gives": "duple time and drum roles",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Plena puertorriqueña, herencia viva del pandero y la calle (newspaper feature)",
+    "url": "https://www.elnuevodia.com/entretenimiento/musica/notas/plena-puertorriquena-herencia-viva-del-pandero-y-la-calle/",
+    "gives": "syllables of the middle drum",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "Sources use the names seguidor, segundo and punteador in different ways. The requinto improvises. Evidence by part: seguidor, largest drum [1][2]: keeps the basic beat; segundo or punteador [3]: spoken as tun-tun-pa, edge, edge, centre; places are a reading of the syllables; güiro [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "merengue-dominicano",
+  "name": "Merengue derecho",
+  "other_names": [
+   "merengue tipico",
+   "perico ripiao"
+  ],
+  "people_or_place": "Cibao valley, Dominican Republic",
+  "countries": [
+   "Dominican Republic"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "The national dance. A two-headed drum with stick and hand, a metal scraper and accordion or saxophones.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   110,
+   135,
+   165
+  ],
+  "feel": "Straight and very even, pushed by the run at the end.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "tambora",
+    "line": "s.r.s.r.s.r.oooo",
+    "strokes": {
+     "s": "slap of the hand",
+     "r": "stick on the wooden rim",
+     "o": "open tone with stick and hand"
+    },
+    "accents": "A...A...A...A..."
+   },
+   {
+    "role": "shaker",
+    "instrument": "güira, metal scraper",
+    "line": "L.ssL.ssL.ssL.ss",
+    "strokes": {
+     "L": "long scrape",
+     "s": "short scrape"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bass",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "note"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Tambora (Dominican drum)",
+    "url": "https://en.wikipedia.org/wiki/Tambora_(Dominican_drum)",
+    "gives": "slap, rim and open strokes; a run of sixteenths drives the second part",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Latin grooves (drum lesson page)",
+    "url": "https://rhythmnotes.net/latin-grooves/",
+    "gives": "rim accents, slaps on the down beat, low open tones",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "Listen to a recording before you use the tambora line. The second section of a tune, jaleo or mambo, often changes to the maco. The older pambiche is slower and leans on the cinquillo. Evidence by part: tambora [1][2]: slaps on the beat, rim between, open run at the end; the exact steps are a reading; güira, metal scraper [memory]; bass [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "bachata",
+  "name": "Bachata derecho",
+  "other_names": [
+   "derecho"
+  ],
+  "people_or_place": "Dominican Republic, rural bars, then the world",
+  "countries": [
+   "Dominican Republic"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "The guitar song of heartbreak. Bongo, metal scraper, bass and two guitars. Derecho is the basic verse groove.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 8,
+  "beat_is": 2,
+  "tempo": [
+   108,
+   126,
+   145
+  ],
+  "feel": "Straight, light, with a lift on beat four.",
+  "parts": [
+   {
+    "role": "high",
+    "instrument": "bongo",
+    "line": "xxxxxxbx",
+    "strokes": {
+     "x": "small drum",
+     "b": "deep tone on the large drum"
+    },
+    "accents": "A...A.A."
+   },
+   {
+    "role": "shaker",
+    "instrument": "güira",
+    "line": "xxxxxxxx",
+    "strokes": {
+     "x": "short scrape"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bass",
+    "line": "x..xx.x.",
+    "strokes": {
+     "x": "note"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "majao, for the chorus",
+    "parts": [
+     {
+      "role": "shaker",
+      "instrument": "güira",
+      "line": "L.L.L.L.",
+      "strokes": {
+       "L": "long scrape on each beat"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Breaking down bachata, part 2: percussion (lesson article)",
+    "url": "https://www.ubisoft.com/en-us/game/rocksmith/plus/news-updates/3DgS3IltlNGQk5RL2CvHgZ/breaking-down-bachata-part-2-percussion",
+    "gives": "all eighths on bongo and scraper, accents on one, three and four, deep tone on four; bass figure",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Bachata instruments",
+    "url": "https://www.salsavida.com/es/articles/bachata-instruments/",
+    "gives": "roles of the instruments; gives another scraper count",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Source [2] counts the scraper as one, two-and three, four-and one. Evidence by part: bongo [1]; güira [1]; bass [1]; variation, güira [1]. Tempo [estimate]."
+ },
+ {
+  "id": "salve-canto-de-vela",
+  "name": "Salve, canto de vela",
+  "other_names": [
+   "salve",
+   "canto de vela"
+  ],
+  "people_or_place": "Dominican Republic",
+  "countries": [
+   "Dominican Republic"
+  ],
+  "family": "bell pattern",
+  "what_it_is": "A five stroke bell line from songs that honour the Virgin Mary at night vigils.",
+  "sacred": true,
+  "care": "These songs belong to vigils and brotherhoods. Use the bell as a study line. Do not add prayer texts.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": 3,
+  "tempo": [
+   80,
+   105,
+   130
+  ],
+  "feel": "Triple pulse.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "bell",
+    "line": "x.x..x.x..x.",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "frame",
+    "instrument": "main beats, for orientation",
+    "line": "x..x..x..x..",
+    "strokes": {
+     "x": "beat"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the line, called a Salve bell pattern in a rhythm named Canto de Vela, after a book by Farris",
+    "how": "read"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Only one mathematical paper gives this line, second hand. Where the cycle starts against the singing is not known to us. Evidence by part: bell [1]; main beats, for orientation [estimate]. Tempo [estimate]."
+ },
+ {
+  "id": "biguine-tibwa",
+  "name": "Biguine and bèlè, tibwa line",
+  "other_names": [
+   "tibwa",
+   "cinquillo-tresillo",
+   "biguine"
+  ],
+  "people_or_place": "Martinique",
+  "countries": [
+   "Martinique",
+   "Guadeloupe"
+  ],
+  "family": "timeline, wooden sticks",
+  "what_it_is": "Two sticks on the back of the drum hold this line in the bèlè circle. In the ballroom biguine a shaker takes it over.",
+  "sacred": false,
+  "care": "Bèlè nearly vanished and was rebuilt by village elders and schools. Credit it by name.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   85,
+   105,
+   125
+  ],
+  "feel": "Straight, round.",
+  "parts": [
+   {
+    "role": "rim",
+    "instrument": "tibwa, two sticks on the drum shell",
+    "line": "x.xx.xx.x..x..x.",
+    "strokes": {
+     "x": "stick"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "chacha, in biguine",
+    "line": "x.xx.xx.x..x..x.",
+    "strokes": {
+     "x": "shake"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Bèlè",
+    "url": "https://en.wikipedia.org/wiki/B%C3%A9l%C3%A9",
+    "gives": "the tibwa beats cinquillo then tresillo",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Biguine",
+    "url": "https://en.wikipedia.org/wiki/Biguine",
+    "gives": "the shaker carries the figure in biguine",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Songs, dances and stories of bèlè (Martinique tourism office)",
+    "url": "https://www.martinique.org/en/blog/culture-heritage/songs-dances-and-stories-bele",
+    "gives": "the tibwa player builds the frame of the bèlè",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The first two pages belong to one encyclopedia; the third confirms only the role. The drum, tanbou, marks the high points of the dance and is free. The words cinquillo-tresillo are the source of the line; which half comes first may differ. Evidence by part: tibwa, two sticks on the drum shell [1][2][3]; chacha, in biguine [1][2]. Tempo [estimate]."
+ },
+ {
+  "id": "zouk",
+  "name": "Zouk",
+  "other_names": [
+   "zouk béton"
+  ],
+  "people_or_place": "Guadeloupe and Martinique, 1980s",
+  "countries": [
+   "Guadeloupe",
+   "Martinique"
+  ],
+  "family": "drum kit and drum machine groove",
+  "what_it_is": "Studio dance music of the French Antilles. The tibwa line moves to the rim of the snare over a steady bass drum.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   95,
+   115,
+   135
+  ],
+  "feel": "Straight.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "bass drum",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "snare, rim shot",
+    "line": "x..x..x.x..x..x.",
+    "strokes": {
+     "x": "rim shot"
+    },
+    "accents": ""
+   },
+   {
+    "role": "cymbal",
+    "instrument": "hi-hat or chacha",
+    "line": "x..x..x.x.xx.xx.",
+    "strokes": {
+     "x": "closed hat"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Zouk",
+    "url": "https://en.wikipedia.org/wiki/Zouk",
+    "gives": "tibwa made simple as 3+3+2 rim shots; hats play tresillo and cinquillo",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Five drumming styles, with zouk (drum lesson page)",
+    "url": "https://www.drumeo.com/beat/5-drumming-styles-youve-probably-never-heard/",
+    "gives": "bass drum on every beat, rim shots in 3+3+2",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The slow form, zouk love, uses the same rim line at 80 to 95 [memory]. Evidence by part: bass drum [2]; snare, rim shot [1][2]; hi-hat or chacha [1]; order of the two cells is a reading. Tempo [estimate]."
+ },
+ {
+  "id": "garifuna-paranda",
+  "name": "Paranda",
+  "other_names": [
+   "Garifuna paranda"
+  ],
+  "people_or_place": "Garifuna towns of Belize, Honduras and Guatemala",
+  "countries": [
+   "Belize",
+   "Honduras",
+   "Guatemala"
+  ],
+  "family": "dance rhythm, drums and guitar",
+  "what_it_is": "Garifuna songs with guitar. The low drum, segunda, repeats one figure. The high drum, primera, speaks freely.",
+  "sacred": false,
+  "care": "Garifuna music, dance and language are on the UNESCO list. Dügü healing music is ritual and is not used here.",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   80,
+   98,
+   115
+  ],
+  "feel": "Duple, rolling.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "segunda",
+    "line": "o...o.s.",
+    "strokes": {
+     "o": "stroke in the centre",
+     "s": "stroke near the rim"
+    },
+    "accents": ""
+   },
+   {
+    "role": "frame",
+    "instrument": "main beats, for orientation",
+    "line": "x...x...",
+    "strokes": {
+     "x": "beat"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Paranda (music)",
+    "url": "https://en.wikipedia.org/wiki/Paranda_(music)",
+    "gives": "quarter and eighth in the centre, then an eighth on the rim",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Garifuna music",
+    "url": "https://en.wikipedia.org/wiki/Garifuna_music",
+    "gives": "the two drums and their roles",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Punta uses the same two drums, faster and with another low figure. Hunguhungu is a triple circle dance. No reliable line was found for them [2]. Evidence by part: segunda [1]; main beats, for orientation [estimate]. Tempo [estimate]. The UNESCO statement is [memory]."
+ },
+ {
+  "id": "nyabinghi",
+  "name": "Nyabinghi, heartbeat",
+  "other_names": [
+   "binghi",
+   "niyabinghi"
+  ],
+  "people_or_place": "Rastafari communities of Jamaica",
+  "countries": [
+   "Jamaica"
+  ],
+  "family": "drum ensemble",
+  "what_it_is": "Three drums carry the chants of a Rastafari gathering, a groundation. The two low drums are the heartbeat, the high drum speaks.",
+  "sacred": true,
+  "care": "This is worship. Do not call it a party beat and do not add sampled chants or prayers. Reggae musicians use the heartbeat with respect; do the same and name it.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   58,
+   72,
+   95
+  ],
+  "feel": "Slow and breathing, between straight and triple.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "bass drum, thunder",
+    "line": "o.......d.......",
+    "strokes": {
+     "o": "open stroke",
+     "d": "damped stroke"
+    },
+    "accents": "A..............."
+   },
+   {
+    "role": "middle",
+    "instrument": "funde",
+    "line": "x.x.....x.x.....",
+    "strokes": {
+     "x": "hand stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "funde on the other beats",
+    "parts": [
+     {
+      "role": "middle",
+      "instrument": "funde",
+      "line": "....x.x.....x.x.",
+      "strokes": {
+       "x": "hand stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Nyabinghi rhythm",
+    "url": "https://en.wikipedia.org/wiki/Nyabinghi_rhythm",
+    "gives": "bass drum open on one, damped on three; funde holds the pulse",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Devotion: nyabinghi (feature article, 2017)",
+    "url": "https://daily.redbullmusicacademy.com/2017/07/devotion-nyabinghi",
+    "gives": "roles of the three drums and the setting",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "The history and role of percussion in reggae",
+    "url": "https://bassculture.substack.com/p/the-history-and-role-of-percussion",
+    "gives": "funde on other beats; the high drum stresses two and four",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "disputed",
+  "notes": "The high drum, repeater or keteh, improvises. Its accents lean on two and four [3]. The older burru drumming is a relative [memory]. Evidence by part: bass drum, thunder [1][2]; funde: disputed: [1] and [3] differ on the beats; the double stroke is [memory]; variation, funde [3] for the beats. Tempo [estimate]."
+ },
+ {
+  "id": "ska",
+  "name": "Ska",
+  "other_names": [
+   "Jamaican ska"
+  ],
+  "people_or_place": "Kingston, Jamaica, around 1960",
+  "countries": [
+   "Jamaica"
+  ],
+  "family": "drum kit groove",
+  "what_it_is": "The first big Jamaican dance music. Guitar, piano and horns play the off-beats over a walking bass.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   110,
+   125,
+   145
+  ],
+  "feel": "Straight to a light shuffle.",
+  "parts": [
+   {
+    "role": "melody",
+    "instrument": "guitar, piano and horns",
+    "line": "..x...x...x...x.",
+    "strokes": {
+     "x": "short chord"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "bass drum",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "snare rim",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "rim shot"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "walking bass",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "note"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "One drop rhythm",
+    "url": "https://en.wikipedia.org/wiki/One_drop_rhythm",
+    "gives": "the dropped first beat is already found in ska, at double speed",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The off-beat chord is the mark of the style and is common knowledge, but no page was read for it. Evidence by part: guitar, piano and horns [memory]; bass drum [1] says that the drop on the weak beats is already in ska; steps [memory]; snare rim [1]; walking bass [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "one-drop",
+  "name": "One drop",
+  "other_names": [
+   "reggae one drop"
+  ],
+  "people_or_place": "Kingston, Jamaica, around 1970",
+  "countries": [
+   "Jamaica"
+  ],
+  "family": "drum kit groove",
+  "what_it_is": "The classic roots reggae beat. The first beat stays empty. Bass drum and rim fall together on the third.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   62,
+   74,
+   88
+  ],
+  "feel": "In between: many drummers swing the hi-hat.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "bass drum",
+    "line": "........x.......",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "snare, cross stick",
+    "line": "........x.......",
+    "strokes": {
+     "x": "cross stick"
+    },
+    "accents": ""
+   },
+   {
+    "role": "cymbal",
+    "instrument": "hi-hat",
+    "line": "x.x.x.x.x.x.x.x.",
+    "strokes": {
+     "x": "closed hat"
+    },
+    "accents": ""
+   },
+   {
+    "role": "melody",
+    "instrument": "guitar skank",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "short chord"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "One drop rhythm",
+    "url": "https://en.wikipedia.org/wiki/One_drop_rhythm",
+    "gives": "empty first beat, bass drum and snare on the third",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "How to program a typical one drop beat",
+    "url": "https://www.musicradar.com/how-to/how-to-program-a-typical-one-drop-reggae-beat-and-add-fills",
+    "gives": "the same, as a programmed beat",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Some people count the same music twice as fast. Then the drop is on two and four. Evidence by part: bass drum [1][2]; snare, cross stick [1][2]; hi-hat [2]; guitar skank [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "rockers",
+  "name": "Rockers",
+  "other_names": [
+   "rockers riddim"
+  ],
+  "people_or_place": "Kingston, Jamaica, mid 1970s",
+  "countries": [
+   "Jamaica"
+  ],
+  "family": "drum kit groove",
+  "what_it_is": "A more driving reggae beat with the bass drum on the first beat again.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   66,
+   78,
+   92
+  ],
+  "feel": "In between, light swing.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "bass drum",
+    "line": "x.......x.......",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "snare",
+    "line": "........x.......",
+    "strokes": {
+     "x": "snare or cross stick"
+    },
+    "accents": ""
+   },
+   {
+    "role": "cymbal",
+    "instrument": "hi-hat",
+    "line": "x.x.x.x.x.x.x.x.",
+    "strokes": {
+     "x": "closed hat"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "One drop rhythm",
+    "url": "https://en.wikipedia.org/wiki/One_drop_rhythm",
+    "gives": "calls rockers the beat with bass drum on every quarter",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "How to program a typical one drop beat",
+    "url": "https://www.musicradar.com/how-to/how-to-program-a-typical-one-drop-reggae-beat-and-add-fills",
+    "gives": "bass drum on one and three",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "disputed",
+  "notes": "The two sources give different bass drums. If it falls on every quarter, others call it steppers. Evidence by part: bass drum [2]; snare [1]; hi-hat [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "steppers",
+  "name": "Steppers",
+  "other_names": [
+   "four to the floor reggae"
+  ],
+  "people_or_place": "Kingston, Jamaica, mid 1970s; later dub in Britain",
+  "countries": [
+   "Jamaica",
+   "United Kingdom"
+  ],
+  "family": "drum kit groove",
+  "what_it_is": "The marching reggae beat: bass drum on all four beats.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   66,
+   78,
+   95
+  ],
+  "feel": "Straight or lightly swung hats.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "bass drum",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "snare, cross stick",
+    "line": "........x.......",
+    "strokes": {
+     "x": "cross stick"
+    },
+    "accents": ""
+   },
+   {
+    "role": "cymbal",
+    "instrument": "hi-hat",
+    "line": "x.x.x.x.x.x.x.x.",
+    "strokes": {
+     "x": "closed hat"
+    },
+    "accents": ""
+   },
+   {
+    "role": "melody",
+    "instrument": "guitar skank",
+    "line": "....x.......x...",
+    "strokes": {
+     "x": "short chord"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Reggae 101: the steppers beat (drum magazine, 2019)",
+    "url": "https://www.moderndrummer.com/article/february-2019-reggae-101-the-steppers-beat/",
+    "gives": "bass drum on all four quarters, name of the beat",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "One drop rhythm",
+    "url": "https://en.wikipedia.org/wiki/One_drop_rhythm",
+    "gives": "bass drum on every beat as one of the main reggae beats",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Dub versions leave most parts out and bring them back. Evidence by part: bass drum [1][2]; snare, cross stick [1]; hi-hat [memory]; guitar skank [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "dembow",
+  "name": "Dembow",
+  "other_names": [
+   "reggaeton beat",
+   "dem bow",
+   "poco riddim"
+  ],
+  "people_or_place": "Jamaican dancehall around 1990, then Panama, Puerto Rico and the Dominican Republic",
+  "countries": [
+   "Jamaica",
+   "Panama",
+   "Puerto Rico",
+   "Dominican Republic"
+  ],
+  "family": "drum machine pattern",
+  "what_it_is": "One Jamaican riddim became the base of reggaeton. Bass drum on every beat, snare on the last two strokes of each 3+3+2.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   85,
+   95,
+   118
+  ],
+  "feel": "Straight.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "bass drum",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "snare",
+    "line": "...x..x....x..x.",
+    "strokes": {
+     "x": "snare"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Dembow beat",
+    "url": "https://en.wikipedia.org/wiki/Dembow_beat",
+    "gives": "bass drum on the beats, snare 3+3+2, spoken boom-ch-boom-chick",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Drumbeats (Open Music Theory, university textbook)",
+    "url": "https://viva.pressbooks.pub/openmusictheory/chapter/drumbeats/",
+    "gives": "the same as a standard drum beat of pop",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Towards a computational definition of the tresillo rhythm (2021)",
+    "url": "https://arxiv.org/abs/2109.10256",
+    "gives": "tresillo plus all four beats gives the reggaeton rhythm",
+    "how": "read"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Dominican dembow uses the same cell much faster, 115 and up [memory]. The title of a famous 1990 song gave the name. Its lyrics attack gay people [memory], so do not use them as sample or preset text. Evidence by part: bass drum [1][2][3]; snare [1][2][3]. Tempo [estimate]."
+ },
+ {
+  "id": "calypso",
+  "name": "Calypso",
+  "other_names": [
+   "kaiso"
+  ],
+  "people_or_place": "Trinidad and Tobago",
+  "countries": [
+   "Trinidad and Tobago"
+  ],
+  "family": "drum kit and steel band groove",
+  "what_it_is": "Carnival songs with sharp words. Congas, iron and drum set share a light two-beat.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   80,
+   98,
+   120
+  ],
+  "feel": "Straight and light.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "iron or cowbell",
+    "line": "x.xxx.xx",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "bass drum",
+    "line": "x..x....",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the four step cell, after a book by Evans",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "South of the border: calypso (drum magazine, 1979)",
+    "url": "https://www.moderndrummer.com/article/january-february-1979-south-border-calypso",
+    "gives": "conga figure as the most typical part; bass drum just before beat two; bell in the right hand",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The conga figure is called the most typical part [2], but the text we saw does not spell it out. Evidence by part: iron or cowbell [1]: this cell of four steps is a calypso rhythm of Trinidad; bass drum [2]: a sixteenth just before beat two; written from the text. Tempo [estimate]."
+ },
+ {
+  "id": "soca",
+  "name": "Soca",
+  "other_names": [
+   "soul calypso",
+   "power soca"
+  ],
+  "people_or_place": "Trinidad and Tobago, 1970s",
+  "countries": [
+   "Trinidad and Tobago",
+   "Barbados",
+   "Grenada"
+  ],
+  "family": "drum kit and drum machine groove",
+  "what_it_is": "Party music of carnival. A steady bass drum under a snare that never lands on the beat.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   110,
+   128,
+   160
+  ],
+  "feel": "Straight.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "bass drum",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "snare",
+    "line": "...x..x....x..x.",
+    "strokes": {
+     "x": "snare"
+    },
+    "accents": ""
+   },
+   {
+    "role": "cymbal",
+    "instrument": "hi-hat",
+    "line": "..x...x...x...x.",
+    "strokes": {
+     "x": "open hat"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Soca music",
+    "url": "https://en.wikipedia.org/wiki/Soca_music",
+    "gives": "steady bass drum against a syncopated snare; the origin with calypso and Indian rhythm",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The same two lines are in the dembow entry. Speed, sound and bass make the difference. Evidence by part: bass drum [1]; snare [1] says syncopated; places [memory]; hi-hat [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "samba-batucada",
+  "name": "Samba de enredo, batucada",
+  "other_names": [
+   "batucada",
+   "samba de escola"
+  ],
+  "people_or_place": "Samba schools of Rio de Janeiro",
+  "countries": [
+   "Brazil"
+  ],
+  "family": "dance rhythm, large drum ensemble",
+  "what_it_is": "The carnival samba of the big schools. Three sizes of surdo carry the walk. Snares, shakers, tamborins and bells fill every sixteenth.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   115,
+   130,
+   146
+  ],
+  "feel": "The four sixteenths of a beat are not equal. Studies report a long last one, or an early third and fourth. No table of exact values was found.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "surdo de primeira, marcação",
+    "line": "....o.......o...",
+    "strokes": {
+     "o": "open stroke on beat two"
+    },
+    "accents": "....A.......A..."
+   },
+   {
+    "role": "low",
+    "instrument": "surdo de segunda, resposta",
+    "line": "o.......o.......",
+    "strokes": {
+     "o": "open stroke on beat one"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "chocalho or ganza",
+    "line": "xxxxxxxxxxxxxxxx",
+    "strokes": {
+     "x": "shake"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "caixa",
+    "line": "xxxxxxxxxxxxxxxx",
+    "strokes": {
+     "x": "stick"
+    },
+    "accents": ""
+   },
+   {
+    "role": "rim",
+    "instrument": "tamborim, long line",
+    "line": "x.x..x.x.x..x.x.",
+    "strokes": {
+     "x": "stick"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Adapting Meter Tracking Models to Latin American Music (Maia and others, 2022)",
+    "url": "https://arxiv.org/abs/2304.07186",
+    "gives": "2/4 with eight steps in a bar; the strongest low accent is on beat two in recordings",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Surdo",
+    "url": "https://en.wikipedia.org/wiki/Surdo",
+    "gives": "first surdo on beat two, second on beat one, third cuts between",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Samba rhythm (lesson article)",
+    "url": "https://www.soundbrenner.com/blogs/articles/samba-rhythm",
+    "gives": "steady sixteenths on the snares, layers of the ensemble",
+    "how": "snippet"
+   },
+   {
+    "n": 4,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the seven stroke samba line",
+    "how": "read"
+   },
+   {
+    "n": 5,
+    "title": "Rhythmic grouping and microtiming in samba (Haugen and Danielsen, 2020)",
+    "url": "https://doi.org/10.1080/09298215.2020.1767655",
+    "gives": "uneven sixteenths; the shape changes with tempo",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The surdo de terceira cuts between the two others and is free, so it has no line. Timing [5]: at 133, 100 and 69 beats a minute the notes in a beat stayed uneven. Other studies found the third and fourth sixteenth up to about 30 ms early [snippet]. Evidence by part: surdo de primeira, marcação [1][2]; surdo de segunda, resposta [2][3]; chocalho or ganza [memory]; caixa [3]: constant sixteenths; the accents are the mark of each school and are not written; tamborim, long line [4]. Tempo [estimate]."
+ },
+ {
+  "id": "teleco-teco",
+  "name": "Teleco-teco, the samba line",
+  "other_names": [
+   "tamborim cycle",
+   "paradigma do Estácio",
+   "samba clave"
+  ],
+  "people_or_place": "Rio de Janeiro; older relatives in Angola and the Congo",
+  "countries": [
+   "Brazil"
+  ],
+  "family": "timeline",
+  "what_it_is": "The long off-beat line of urban samba, on tamborim, agogô, guitar or matchbox. Scholars link it to Central African bells and to the Estácio neighbourhood around 1930.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   70,
+   98,
+   130
+  ],
+  "feel": "The four sixteenths of a beat are not equal. Studies report a long last one, or an early third and fourth. No table of exact values was found.",
+  "parts": [
+   {
+    "role": "rim",
+    "instrument": "tamborim",
+    "line": "x.x..x.x.x..x.x.",
+    "strokes": {
+     "x": "stick"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "Estácio paradigm as written in [2]",
+    "parts": [
+     {
+      "role": "rim",
+      "instrument": "tamborim",
+      "line": "x.x.x..x.x.x.x..",
+      "strokes": {
+       "x": "stick"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "nine strokes",
+    "parts": [
+     {
+      "role": "bell",
+      "instrument": "agogô or cowbell",
+      "line": "x.x.xx.x.x.x.xx.",
+      "strokes": {
+       "x": "stick"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "seven strokes, called the actual samba rhythm; nine strokes, called a cow-bell pattern in samba",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Vortex journal article on the samba paradigms of Sandroni",
+    "url": "https://periodicos.unespar.edu.br/vortex/article/download/2877/1898/7488",
+    "gives": "groups 2+2+3+2+2+2+3 for the Estácio paradigm",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Transformation of Central African patterns in the urban samba of Rio, 1933 to 1978",
+    "url": "https://www.redalyc.org/journal/4056/405657236006/html/",
+    "gives": "tamborins play a pattern of Central African origin; it changed between 1933 and 1978",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "disputed",
+  "notes": "All forms below are turns of one cycle of threes and twos, checked by our script. A study of recordings says that the line itself changed over the decades [3]. The dispute is about where the cycle starts and which small strokes are added. In a band it must agree with the melody, as with the clave. Evidence by part: tamborim [1]; variation, tamborim [2], turned from the group sizes; variation, agogô or cowbell [1]. Tempo [estimate]."
+ },
+ {
+  "id": "samba-reggae",
+  "name": "Samba-reggae",
+  "other_names": [
+   "bloco afro beat"
+  ],
+  "people_or_place": "Blocos afro of Salvador, Bahia, 1980s",
+  "countries": [
+   "Brazil"
+  ],
+  "family": "street drum ensemble",
+  "what_it_is": "Street drumming of the Black carnival groups of Salvador. It mixes samba drums with a reggae pulse and a slower walk.",
+  "sacred": false,
+  "care": "These groups were founded against racism and for Black pride. Credit the blocos afro of Bahia.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   80,
+   92,
+   104
+  ],
+  "feel": "Heavy and slightly swung, like the shuffle of reggae.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "lowest surdo",
+    "line": "....o.......o...",
+    "strokes": {
+     "o": "open stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "second surdo",
+    "line": "o.......o.......",
+    "strokes": {
+     "o": "open stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "caixa",
+    "line": "xxxxxxxxxxxxxxxx",
+    "strokes": {
+     "x": "stick"
+    },
+    "accents": "....A.......A..."
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Samba reggae",
+    "url": "https://en.wikipedia.org/wiki/Samba_reggae",
+    "gives": "lowest drum on two, higher drum on one, middle drums with two mallets, snares with back-beat",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "What is samba-reggae?",
+    "url": "https://opanije.com/what-is-samba-reggae/",
+    "gives": "four or five interlocking bass drum parts; origin in Salvador",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The middle surdos and the repique make the style. No line for them was found, so this is only the frame. Evidence by part: lowest surdo [1]; second surdo [1]; caixa [1][2]: fixed filling part with a reggae back-beat; line is a reading. Tempo [estimate]."
+ },
+ {
+  "id": "bossa-nova",
+  "name": "Bossa nova",
+  "other_names": [
+   "bossa"
+  ],
+  "people_or_place": "Rio de Janeiro, late 1950s",
+  "countries": [
+   "Brazil"
+  ],
+  "family": "drum kit and guitar groove",
+  "what_it_is": "Quiet samba for guitar, voice and small band. The rim plays a gentle line that sounds like a clave but is not a fixed guide in Brazil.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   58,
+   68,
+   84
+  ],
+  "feel": "Straight and soft.",
+  "parts": [
+   {
+    "role": "rim",
+    "instrument": "snare, cross stick",
+    "line": "x..x..x...x..x..",
+    "strokes": {
+     "x": "cross stick"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "bass drum",
+    "line": "x..xx..xx..xx..x",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "cymbal",
+    "instrument": "hi-hat or brush",
+    "line": "xxxxxxxxxxxxxxxx",
+    "strokes": {
+     "x": "light stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bass",
+    "line": "x..xx..xx..xx..x",
+    "strokes": {
+     "x": "note"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the five stroke line and its usual start; another start is documented",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Bossa nova rhythm (lesson article)",
+    "url": "https://www.soundbrenner.com/blogs/articles/bossa-nova-rhythm",
+    "gives": "soft rim line, bass drum, steady hats; the name bossa clave is a teaching word",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The second source describes the parts but does not write the line. Drummers often change the rim line to follow the melody. The name bossa clave comes from teaching books outside Brazil. Evidence by part: snare, cross stick [1]; bass drum [2]: soft pulse like a surdo; places [memory]; hi-hat or brush [2]; bass [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "baiao",
+  "name": "Baião",
+  "other_names": [
+   "baião"
+  ],
+  "people_or_place": "Sertão of the Brazilian north-east",
+  "countries": [
+   "Brazil"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "The heart of forró: accordion, triangle and zabumba, a flat drum with a mallet above and a thin stick below.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   90,
+   108,
+   126
+  ],
+  "feel": "Even to rolling. The triangle swings.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "zabumba, mallet",
+    "line": "c..o....",
+    "strokes": {
+     "c": "closed stroke",
+     "o": "open stroke"
+    },
+    "accents": "...A...."
+   },
+   {
+    "role": "cymbal",
+    "instrument": "triangle",
+    "line": "xxoxxxox",
+    "strokes": {
+     "x": "closed by the hand",
+     "o": "open"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bass",
+    "line": "x..x....",
+    "strokes": {
+     "x": "note"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "forró with a late open stroke",
+    "parts": [
+     {
+      "role": "low",
+      "instrument": "zabumba, mallet",
+      "line": "c..o...o",
+      "strokes": {
+       "c": "closed stroke",
+       "o": "open stroke"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Massa podcast 12: baião",
+    "url": "https://massapodcast.org/episodes/12-baiao",
+    "gives": "closed stroke on the beat, open stroke just before beat two; constant triangle",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Doctoral study with a chapter on baião (University of Louisville)",
+    "url": "https://ir.library.louisville.edu/cgi/viewcontent.cgi?article=4431&context=etd",
+    "gives": "dotted eighth and sixteenth tied over",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Zabumba",
+    "url": "https://en.wikipedia.org/wiki/Zabumba",
+    "gives": "mallet for the low sound, thin stick, bacalhau, for the high sound",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The thin stick adds high answers that were not found in writing. A study names the cells `xxx.` and `.xxx` as baião patterns too. Evidence by part: zabumba, mallet [1][2][3]; triangle [1] says constant sixteenths; open places [memory]; bass [memory], follows the zabumba; variation, zabumba, mallet [2] for a low open sound on the last sixteenth. Tempo [estimate]."
+ },
+ {
+  "id": "xote",
+  "name": "Xote",
+  "other_names": [
+   "xótis"
+  ],
+  "people_or_place": "Brazilian north-east; from the European schottische",
+  "countries": [
+   "Brazil"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "The slow couple dance of a forró night.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   62,
+   72,
+   84
+  ],
+  "feel": "Swung sixteenths, slow and warm.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "zabumba, mallet",
+    "line": "....o.o.",
+    "strokes": {
+     "o": "open stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "cymbal",
+    "instrument": "triangle",
+    "line": "xxoxxxox",
+    "strokes": {
+     "x": "closed by the hand",
+     "o": "open"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Doctoral study with a chapter on baião (University of Louisville)",
+    "url": "https://ir.library.louisville.edu/cgi/viewcontent.cgi?article=4431&context=etd",
+    "gives": "low open strokes on the second beat",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Zabumba",
+    "url": "https://en.wikipedia.org/wiki/Zabumba",
+    "gives": "use of the drum in xote",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "A closed stroke on the first beat is usual [memory] and is not written. Evidence by part: zabumba, mallet [1][2]: open low strokes on both eighths of beat two; triangle [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "ijexa",
+  "name": "Ijexá",
+  "other_names": [
+   "afoxé rhythm",
+   "toque de Oxum"
+  ],
+  "people_or_place": "Candomblé houses and afoxé groups of Salvador, Bahia",
+  "countries": [
+   "Brazil"
+  ],
+  "family": "bell pattern with drums",
+  "what_it_is": "A gentle hand-drum rhythm from the houses of candomblé. Afoxé groups carried it into the street carnival, and songwriters into popular music.",
+  "sacred": true,
+  "care": "In the houses it calls orixás, above all Oxum. The afoxé and popular form is public. Use only that, name Bahia, and do not name presets after orixás.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   80,
+   92,
+   106
+  ],
+  "feel": "Soft and flowing, straight sixteenths with a small sway.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "agogô, two bells",
+    "line": "x.x.xx.x.x.xx.x.",
+    "strokes": {
+     "x": "stroke, high and low bell not told apart"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "xequerê",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "beat of the net"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "O ijexá no Brasil (Revista USP)",
+    "url": "https://revistas.usp.br/revusp/en/article/download/127596/124647/0",
+    "gives": "the agogô holds the clave, the xequerê marks the pulse, the smallest drum completes it",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Cabila e ijexá: interconexões entre ritmos de duas culturas (UFBA, Enecult)",
+    "url": "http://www.enecult.ufba.br/modulos/submissao/Upload-484/111764.pdf",
+    "gives": "ijexá and cabula share the same row of strokes and rests",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Study of arrangements with ijexá (Universidade Federal de Uberlândia)",
+    "url": "https://repositorio.ufu.br/bitstream/123456789/28190/1/DesenvolvimentoArranjosPara.pdf",
+    "gives": "drums rum, rumpi and lé with agogô and shaker; the starting point is written in different ways",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "disputed",
+  "notes": "The two pitches of the agogô are the face of ijexá, and we do not have them from a safe source. Do not ship this as a finished ijexá. The starting point is also written in different ways [3]. Get a player or a teaching book of the tradition first. Evidence by part: agogô, two bells: the cycle is the one that [2] links to cabula; start point and strokes [memory]; xequerê [1]. Tempo [estimate]."
+ },
+ {
+  "id": "maracatu-baque-solto",
+  "name": "Maracatu de baque solto, marcha",
+  "other_names": [
+   "maracatu rural"
+  ],
+  "people_or_place": "Sugar cane zone of Pernambuco",
+  "countries": [
+   "Brazil"
+  ],
+  "family": "street ensemble",
+  "what_it_is": "Carnival music of cane workers with the lance bearers, caboclos de lança. A small group, the terno, races between sung verses.",
+  "sacred": false,
+  "care": "Maracatu rural is Brazilian heritage with its own ritual side. Name it and keep it apart from maracatu nação, which has large rope drums and another history.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   155,
+   165,
+   182
+  ],
+  "feel": "Very fast. Timing shifts inside a piece and from player to player.",
+  "parts": [
+   {
+    "role": "bell",
+    "instrument": "gonguê",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "cuíca, called porca",
+    "line": "x...x...x...x...",
+    "strokes": {
+     "x": "pulled tone"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "mineiro",
+    "line": "xxxxxxxxxxxxxxxx",
+    "strokes": {
+     "x": "shake"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Towards Human-in-the-Loop Onset Detection: Maracatu (2025)",
+    "url": "https://arxiv.org/abs/2507.04858",
+    "gives": "instruments, tempo of marcha 165 and samba 180, number of strokes a second",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Adapting Meter Tracking Models to Latin American Music (Maia and others, 2022)",
+    "url": "https://arxiv.org/abs/2304.07186",
+    "gives": "names the tradition and earlier timing work",
+    "how": "read"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "This is measured density, not notation. The snare, tarol, and the small drum are as busy as the shaker. Their accents are not known to us. An earlier timing study exists and is named in [2]. Evidence by part: gonguê [1]: holds the beat; cuíca, called porca [1]: holds the beat; mineiro [1]: about nine strokes a second, so nearly but not always every sixteenth. Tempo [1] for 165 and 180."
+ },
+ {
+  "id": "capoeira-angola",
+  "name": "Capoeira, toque de Angola",
+  "other_names": [
+   "Angola"
+  ],
+  "people_or_place": "Capoeira circles of Salvador, Bahia",
+  "countries": [
+   "Brazil"
+  ],
+  "family": "musical bow pattern",
+  "what_it_is": "The slow, low game opens with this toque. The deepest bow, gunga, leads the circle.",
+  "sacred": false,
+  "care": "Capoeira is on the UNESCO list. The toque tells players which game to play. Name the toque, and know that masters teach their own forms.",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   55,
+   72,
+   90
+  ],
+  "feel": "Loose. The two buzz strokes are quick and a little late.",
+  "parts": [
+   {
+    "role": "melody",
+    "instrument": "berimbau gunga",
+    "line": "xxL.H...",
+    "strokes": {
+     "x": "buzz, stone lightly on the string",
+     "L": "low open tone",
+     "H": "high tone, stone pressed"
+    },
+    "accents": ""
+   },
+   {
+    "role": "melody",
+    "instrument": "berimbau médio, plays the reverse",
+    "line": "xxH.L...",
+    "strokes": {
+     "x": "buzz, stone lightly on the string",
+     "L": "low open tone",
+     "H": "high tone, stone pressed"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Berimbau",
+    "url": "https://en.wikipedia.org/wiki/Berimbau",
+    "gives": "buzz, buzz, low, rest, high, and the idea of the reversed line",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Capoeira toques",
+    "url": "https://en.wikipedia.org/wiki/Capoeira_toques",
+    "gives": "names and use of the toques",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Toque (capoeira), French edition",
+    "url": "https://fr.wikipedia.org/wiki/Toque_(capoeira)",
+    "gives": "written strokes for the toques",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The smallest bow, viola, improvises. Drum, tambourine, agogô and scraper follow. All three pages belong to one encyclopedia. There is no standard notation. Evidence by part: berimbau gunga [1][2][3]; berimbau médio, plays the reverse [1][2]: this is São Bento Pequeno. Tempo [estimate]. The UNESCO statement is [memory]."
+ },
+ {
+  "id": "capoeira-sao-bento-grande",
+  "name": "Capoeira, São Bento Grande de Angola",
+  "other_names": [
+   "São Bento Grande"
+  ],
+  "people_or_place": "Capoeira circles of Bahia, now worldwide",
+  "countries": [
+   "Brazil"
+  ],
+  "family": "musical bow pattern",
+  "what_it_is": "The faster toque for a standing, open game.",
+  "sacred": false,
+  "care": "Capoeira is on the UNESCO list. The toque tells players which game to play. Name the toque, and know that masters teach their own forms.",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   80,
+   100,
+   124
+  ],
+  "feel": "Driving, loose buzz strokes.",
+  "parts": [
+   {
+    "role": "melody",
+    "instrument": "berimbau",
+    "line": "xxH.L.L.",
+    "strokes": {
+     "x": "buzz, stone lightly on the string",
+     "L": "low open tone",
+     "H": "high tone, stone pressed"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Berimbau",
+    "url": "https://en.wikipedia.org/wiki/Berimbau",
+    "gives": "buzz, buzz, high, rest, low, rest, low",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Capoeira toques",
+    "url": "https://en.wikipedia.org/wiki/Capoeira_toques",
+    "gives": "use in the circle",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The regional school of Mestre Bimba has another toque with the same name. Both pages belong to one encyclopedia. Evidence by part: berimbau [1][2]. Tempo [estimate]. The UNESCO statement is [memory]."
+ },
+ {
+  "id": "capoeira-cavalaria",
+  "name": "Capoeira, Cavalaria",
+  "other_names": [
+   "cavalaria"
+  ],
+  "people_or_place": "Bahia",
+  "countries": [
+   "Brazil"
+  ],
+  "family": "musical bow pattern",
+  "what_it_is": "A warning toque. It copies horses and told the players that the mounted police were coming, when capoeira was forbidden.",
+  "sacred": false,
+  "care": "Capoeira is on the UNESCO list. The toque tells players which game to play. Name the toque, and know that masters teach their own forms.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   80,
+   100,
+   120
+  ],
+  "feel": "Like a gallop.",
+  "parts": [
+   {
+    "role": "melody",
+    "instrument": "berimbau",
+    "line": "L.xxL.xxL.xxL.H.",
+    "strokes": {
+     "x": "buzz, stone lightly on the string",
+     "L": "low open tone",
+     "H": "high tone, stone pressed"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Berimbau",
+    "url": "https://en.wikipedia.org/wiki/Berimbau",
+    "gives": "low tone and two buzz strokes three times, then low and high",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Capoeira toques",
+    "url": "https://en.wikipedia.org/wiki/Capoeira_toques",
+    "gives": "meaning as a warning",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Both pages belong to the same encyclopedia, so this counts as one source. Evidence by part: berimbau [1][2]. Tempo [estimate]. The UNESCO statement is [memory]."
+ },
+ {
+  "id": "cumbia-tradicional",
+  "name": "Cumbia, traditional ensemble",
+  "other_names": [
+   "cumbia sabanera",
+   "cumbia de gaitas"
+  ],
+  "people_or_place": "Caribbean coast of Colombia",
+  "countries": [
+   "Colombia"
+  ],
+  "family": "dance rhythm, drums and flutes",
+  "what_it_is": "A night dance in a circle with candles, with flutes or a millet pipe, three drums and rattles.",
+  "sacred": false,
+  "care": "Cumbia joins Indigenous, African and Spanish roots of the Colombian coast. Name Colombia first.",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   78,
+   90,
+   104
+  ],
+  "feel": "Rolling, between straight and triple.",
+  "parts": [
+   {
+    "role": "middle",
+    "instrument": "llamador, the caller",
+    "line": "..x...x.",
+    "strokes": {
+     "x": "open tone on the off-beat"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "maracón or guache",
+    "line": "L.ssL.ss",
+    "strokes": {
+     "L": "long stroke",
+     "s": "short stroke after it"
+    },
+    "accents": ""
+   },
+   {
+    "role": "frame",
+    "instrument": "steps, for orientation",
+    "line": "x...x...",
+    "strokes": {
+     "x": "step"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "long, short, short: the archetypal cumbia cell, after a book by Manuel",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Tambora colombiana",
+    "url": "https://es.wikipedia.org/wiki/Tambora_colombiana",
+    "gives": "drums and their duties; the llamador falls between the beats",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Colombian cumbia (Movimiento Afrolatino)",
+    "url": "https://movimientoafrolatino.org/en/2022/09/20/colombian-cumbia/",
+    "gives": "llamador never ornaments, alegre improvises, tambora changes between shell and skin",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Some pages write four beats and say that the llamador is on two and four. That is the same sound counted twice as fast. The alegre is free. The tambora has a fixed shell pattern with low answers that we did not find in writing. Evidence by part: llamador, the caller [2][3]; maracón or guache [1] for the cell; that the rattle plays it is [memory]; steps, for orientation [estimate]. Tempo [estimate]."
+ },
+ {
+  "id": "cumbia-moderna",
+  "name": "Cumbia, dance band",
+  "other_names": [
+   "cumbia tropical"
+  ],
+  "people_or_place": "Colombia, Mexico, Peru, Argentina",
+  "countries": [
+   "Colombia",
+   "Mexico",
+   "Peru",
+   "Argentina"
+  ],
+  "family": "dance rhythm, band",
+  "what_it_is": "The travelling cumbia of dance bands and street sound systems: scraper, conga, bell and a three note bass.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   82,
+   94,
+   108
+  ],
+  "feel": "Straight, slightly lazy scraper.",
+  "parts": [
+   {
+    "role": "shaker",
+    "instrument": "guacharaca or güiro",
+    "line": "L.ssL.ss",
+    "strokes": {
+     "L": "long stroke",
+     "s": "short stroke after it"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "conga",
+    "line": "b.s.b.o.",
+    "strokes": {
+     "b": "bass, palm",
+     "s": "slap",
+     "o": "open tone"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bell",
+    "instrument": "cowbell",
+    "line": "x...x...",
+    "strokes": {
+     "x": "stroke on the beat"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bass",
+    "line": "x...x.x.",
+    "strokes": {
+     "x": "note"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Cumbia, printed lessons for schools (PDF)",
+    "url": "https://jamzone.musicwill.org/wp-content/uploads/2021/04/Cumbia-Print-Lessons-2.pdf",
+    "gives": "scraper syllables; conga bass, slap, bass, open in even notes",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the scraper cell",
+    "how": "read"
+   },
+   {
+    "n": 3,
+    "title": "Latin grooves (drum lesson page)",
+    "url": "https://rhythmnotes.net/latin-grooves/",
+    "gives": "bell on the beats; slap as cross stick and open tones on the tom",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The slap and the open tone of the conga fall on the off-beats of the old llamador. We compared the two lines by script. Sonidera and villera are later relatives [memory]. Evidence by part: guacharaca or güiro [1][2]: spoken chu-chucu-chu; conga [1]; cowbell [3]; bass [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "bambuco",
+  "name": "Bambuco",
+  "other_names": [
+   "bambuco andino"
+  ],
+  "people_or_place": "Andean Colombia",
+  "countries": [
+   "Colombia"
+  ],
+  "family": "strum and bass pattern",
+  "what_it_is": "Song and couple dance of the Colombian Andes for tiple, guitar and bandola. It floats between two ways of counting six.",
+  "sacred": false,
+  "care": "",
+  "beats": 3,
+  "grouping": [
+   1,
+   1,
+   1
+  ],
+  "grid": 6,
+  "beat_is": 2,
+  "tempo": [
+   120,
+   140,
+   165
+  ],
+  "feel": "Six quick notes heard as 3/4 and 6/8 at once.",
+  "parts": [
+   {
+    "role": "melody",
+    "instrument": "tiple or guitar, right hand",
+    "line": "dsbsbs",
+    "strokes": {
+     "d": "damped strum",
+     "s": "strum",
+     "b": "bass note"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bass",
+    "line": "..x.x.",
+    "strokes": {
+     "x": "note, off the first beat"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Study of the bambuco (Universidad del Valle)",
+    "url": "https://bibliotecadigital.univalle.edu.co/bitstreams/27150961-595f-40b4-8af0-67592d8e8d53/download",
+    "gives": "bass off the beat; the quarrel about 6/8 or 3/4",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Study of the Colombian bambuco (University of North Texas)",
+    "url": "https://digital.library.unt.edu/ark:/67531/metadc500243/",
+    "gives": "history of the notation quarrel",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Short guitar lesson on the bambuco strum (video)",
+    "url": "https://www.tiktok.com/@camilotorres.art/video/7385976648027360518",
+    "gives": "six strokes: damp, strum, bass, strum, bass, strum",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "disputed",
+  "notes": "Musicians have argued for a century whether to write 6/8 or 3/4. The data uses three beats of two steps. Listeners may count two beats of three. Evidence by part: tiple or guitar, right hand [3]: one lesson, seen only as a search summary; bass [1][2]: the bass avoids the first beat; places from the strum line. Tempo [estimate]."
+ },
+ {
+  "id": "joropo-corrio",
+  "name": "Joropo llanero por corrío",
+  "other_names": [
+   "golpe por corrío"
+  ],
+  "people_or_place": "Plains of Venezuela and Colombia",
+  "countries": [
+   "Venezuela",
+   "Colombia"
+  ],
+  "family": "harp and cuatro groove",
+  "what_it_is": "Harp music of the cattle plains. In por corrío the bass plays one and three.",
+  "sacred": false,
+  "care": "",
+  "beats": 3,
+  "grouping": [
+   1,
+   1,
+   1
+  ],
+  "grid": 6,
+  "beat_is": 2,
+  "tempo": [
+   165,
+   190,
+   220
+  ],
+  "feel": "Very fast 3/4 with 6/8 inside.",
+  "parts": [
+   {
+    "role": "bass",
+    "instrument": "harp left hand or bass",
+    "line": "x...x.",
+    "strokes": {
+     "x": "note"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "maracas",
+    "line": "xxxxxx",
+    "strokes": {
+     "x": "shake"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Study of llanero music (UNAC repository)",
+    "url": "https://repository.unac.edu.co/server/api/core/bitstreams/20cea8e8-865d-418d-8200-1028eaf42524/content",
+    "gives": "bass on beats one and three",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Study of joropo accompaniment (Universidad El Bosque)",
+    "url": "https://repositorio.unbosque.edu.co/server/api/core/bitstreams/edba17b7-699f-4f52-9a7a-4208cddcdd50/content",
+    "gives": "the same division into corrío and derecho",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Llanero music, instruments and rhythms",
+    "url": "https://gissimusic.com/en/blog/llanero-music-instruments-and-rhythms",
+    "gives": "roles of harp, cuatro and maracas",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The cuatro strums all six notes with damped accents. They were not found in writing. Sources do not agree which golpe they call 6/8. Evidence by part: harp left hand or bass [1][2]; maracas [3]: all six notes; the accents move with the golpe. Tempo [estimate]."
+ },
+ {
+  "id": "joropo-derecho",
+  "name": "Joropo llanero por derecho",
+  "other_names": [
+   "seis por derecho",
+   "pajarillo",
+   "atravesao"
+  ],
+  "people_or_place": "Plains of Venezuela and Colombia",
+  "countries": [
+   "Venezuela",
+   "Colombia"
+  ],
+  "family": "harp and cuatro groove",
+  "what_it_is": "The harder golpe of the joropo. The first beat is empty in the bass, which plays two and three.",
+  "sacred": false,
+  "care": "",
+  "beats": 3,
+  "grouping": [
+   1,
+   1,
+   1
+  ],
+  "grid": 6,
+  "beat_is": 2,
+  "tempo": [
+   170,
+   200,
+   230
+  ],
+  "feel": "Very fast. A new listener often hears the bar in the wrong place.",
+  "parts": [
+   {
+    "role": "bass",
+    "instrument": "harp left hand or bass",
+    "line": "..x.x.",
+    "strokes": {
+     "x": "note"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "maracas",
+    "line": "xxxxxx",
+    "strokes": {
+     "x": "shake"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Study of llanero music (UNAC repository)",
+    "url": "https://repository.unac.edu.co/server/api/core/bitstreams/20cea8e8-865d-418d-8200-1028eaf42524/content",
+    "gives": "bass on beats two and three",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Study of joropo accompaniment (Universidad El Bosque)",
+    "url": "https://repositorio.unbosque.edu.co/server/api/core/bitstreams/edba17b7-699f-4f52-9a7a-4208cddcdd50/content",
+    "gives": "the same division",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Study of the joropo llanero (UNELLEZ, Venezuela)",
+    "url": "http://opac.unellez.edu.ve/doc_num.php?explnum_id=2835",
+    "gives": "structure of the golpes and of the maracas",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Changing between corrío and derecho in one piece is part of the art. Evidence by part: harp left hand or bass [1][2]; maracas [3]. Tempo [estimate]."
+ },
+ {
+  "id": "merengue-venezolano",
+  "name": "Merengue venezolano",
+  "other_names": [
+   "merengue caraqueño"
+  ],
+  "people_or_place": "Caracas, Venezuela",
+  "countries": [
+   "Venezuela"
+  ],
+  "family": "strum pattern in five",
+  "what_it_is": "Light town dance of the early 1900s, written in five. No link in sound with the Dominican merengue.",
+  "sacred": false,
+  "care": "",
+  "beats": 5,
+  "grouping": [
+   3,
+   2
+  ],
+  "grid": 5,
+  "beat_is": 1,
+  "tempo": [
+   200,
+   235,
+   280
+  ],
+  "feel": "Between 5/8, 6/8 and 2/4. Players stretch the group of two.",
+  "parts": [
+   {
+    "role": "melody",
+    "instrument": "cuatro, right hand",
+    "line": "dudud",
+    "strokes": {
+     "d": "down strum",
+     "u": "up strum"
+    },
+    "accents": ""
+   },
+   {
+    "role": "bass",
+    "instrument": "bass",
+    "line": "x..x.",
+    "strokes": {
+     "x": "note"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Merengue venezolano",
+    "url": "https://es.wikipedia.org/wiki/Merengue_venezolano",
+    "gives": "five eighths as 3+2; no agreed notation",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Merengue lesson for the cuatro",
+    "url": "https://tucuatro.com/aprende/leccion/merengue/",
+    "gives": "five strums on the cuatro, last one down",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Thesis chapter on Venezuelan merengue (Universidad Central de Venezuela)",
+    "url": "https://saber.ucv.ve/bitstream/10872/2719/1/Tesis%20CO6%20C3.pdf",
+    "gives": "the quarrel about 5/8, 6/8 and 2/4",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "disputed",
+  "notes": "Here one grid step is one eighth and counts as one beat. Scholars also defend 6/8 and 2/4 [3]. The feel is not five equal notes. Test it with a player from Caracas. Evidence by part: cuatro, right hand [2]: five strums, the first and the fifth go down; the ones between follow from that; bass [1] for 3+2; places [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "gaita-zuliana",
+  "name": "Gaita zuliana",
+  "other_names": [
+   "gaita de furro"
+  ],
+  "people_or_place": "Maracaibo, Zulia, Venezuela",
+  "countries": [
+   "Venezuela"
+  ],
+  "family": "dance rhythm, band and choir",
+  "what_it_is": "Christmas and protest songs of Maracaibo with a friction drum, tambora, scraper, maracas and cuatro.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 6,
+  "beat_is": 3,
+  "tempo": [
+   105,
+   120,
+   138
+  ],
+  "feel": "Rolling 6/8.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "furro, friction drum",
+    "line": "x..x..",
+    "strokes": {
+     "x": "long rubbed tone"
+    },
+    "accents": ""
+   },
+   {
+    "role": "middle",
+    "instrument": "tambora",
+    "line": "x..x..",
+    "strokes": {
+     "x": "accent"
+    },
+    "accents": ""
+   },
+   {
+    "role": "shaker",
+    "instrument": "charrasca and maracas",
+    "line": "xxxxxx",
+    "strokes": {
+     "x": "short stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Gaita zuliana",
+    "url": "https://es.wikipedia.org/wiki/Gaita_zuliana",
+    "gives": "6/8 with accents on the first and fourth eighth",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Gaita zuliana (sound atlas)",
+    "url": "https://www.thesoundatlas.org/discover/gaita-zuliana",
+    "gives": "furro low and long, scraper and maracas in small notes",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The stick pattern of the tambora on the shell is missing. Evidence by part: furro, friction drum [2] for the low long sound; [1] for accents on one and four; tambora [1]; charrasca and maracas [1][2]. Tempo [estimate]."
+ },
+ {
+  "id": "huayno",
+  "name": "Huayno",
+  "other_names": [
+   "huayño",
+   "wayno",
+   "trote"
+  ],
+  "people_or_place": "Andes of Peru, Bolivia, northern Argentina and Chile",
+  "countries": [
+   "Peru",
+   "Bolivia",
+   "Argentina",
+   "Chile"
+  ],
+  "family": "dance rhythm",
+  "what_it_is": "The best known dance song of the Andes. One long and two short notes on every beat.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   76,
+   92,
+   116
+  ],
+  "feel": "Straight, with weight on the long note.",
+  "parts": [
+   {
+    "role": "melody",
+    "instrument": "charango or guitar strum",
+    "line": "x.xxx.xx",
+    "strokes": {
+     "x": "strum"
+    },
+    "accents": "A...A..."
+   },
+   {
+    "role": "low",
+    "instrument": "bombo or bass",
+    "line": "x...x...",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Huayno, guitar school page",
+    "url": "https://mateamargo.com.ar/escuela-de-guitarra/ritmos-y-generos/huayno/",
+    "gives": "2/4 with eighth and two sixteenths",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Four ways to play huayno",
+    "url": "https://clasesdeguitarra.com.co/como-tocar-huayno-de-4-formas-diferentes/",
+    "gives": "the same cell for the guitar hand",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "Songs add bars of three or one beat when the words need it. A tool with a fixed bar length can not follow that. The cell is the same as in cumbia; instruments, accents and steps are not. Evidence by part: charango or guitar strum [1][2]; bombo or bass [memory]. Tempo [estimate]."
+ },
+ {
+  "id": "chacarera",
+  "name": "Chacarera",
+  "other_names": [],
+  "people_or_place": "Santiago del Estero, Argentina",
+  "countries": [
+   "Argentina"
+  ],
+  "family": "dance rhythm, large drum",
+  "what_it_is": "Couple dance of the dry north. The bombo legüero speaks with its skin and its wooden rim.",
+  "sacred": false,
+  "care": "",
+  "beats": 3,
+  "grouping": [
+   1,
+   1,
+   1
+  ],
+  "grid": 6,
+  "beat_is": 2,
+  "tempo": [
+   100,
+   125,
+   180
+  ],
+  "feel": "3/4 and 6/8 at the same time.",
+  "parts": [
+   {
+    "role": "low",
+    "instrument": "bombo legüero, parche",
+    "line": "x.x.x.",
+    "strokes": {
+     "x": "mallet on the skin"
+    },
+    "accents": "....A."
+   },
+   {
+    "role": "rim",
+    "instrument": "bombo legüero, aro",
+    "line": "x..x..",
+    "strokes": {
+     "x": "stick on the rim"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Bombómetro: chacarera",
+    "url": "https://bombometro.com.ar/ritmo/chacarera/",
+    "gives": "simple form of the skin, two metres at once, tempo 100 to 180",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Bombo legüero, basic patterns (lesson page)",
+    "url": "https://musiquina.com/cuales-son-los-patrones-ritmicos-basicos-para-bombo-leguero/",
+    "gives": "other step by step patterns, which do not match",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Bombómetro: zamba",
+    "url": "https://bombometro.com.ar/ritmo/zamba/",
+    "gives": "zamba and northern cueca: same family, slower",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "disputed",
+  "notes": "Lesson pages give different basic patterns [1][2]. Gato, escondido and bailecito share this base [3]. Zamba uses the same six steps at 50 to 140 with a softer hand [3]. Evidence by part: bombo legüero, parche [1]: simple form in quarters with a light accent on three; bombo legüero, aro [1] says that the two hands lay 6/8 over 3/4; the steps are a reading. Tempo range from [1]."
+ },
+ {
+  "id": "milonga",
+  "name": "Milonga, 3+3+2",
+  "other_names": [
+   "milonga campera",
+   "bordoneo"
+  ],
+  "people_or_place": "Pampas of Argentina, Uruguay and southern Brazil",
+  "countries": [
+   "Argentina",
+   "Uruguay",
+   "Brazil"
+  ],
+  "family": "guitar bass pattern",
+  "what_it_is": "The guitar figure of the travelling singer, payador. The thumb plays 3+3+2 under a rolling line.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 8,
+  "beat_is": 4,
+  "tempo": [
+   46,
+   62,
+   100
+  ],
+  "feel": "Straight, calm.",
+  "parts": [
+   {
+    "role": "bass",
+    "instrument": "guitar thumb",
+    "line": "x..x..x.",
+    "strokes": {
+     "x": "bass note"
+    },
+    "accents": ""
+   },
+   {
+    "role": "melody",
+    "instrument": "guitar fingers, bordoneo",
+    "line": "xxxxxxxx",
+    "strokes": {
+     "x": "plucked note"
+    },
+    "accents": "A..A..A."
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "milonga ciudadana",
+    "parts": [
+     {
+      "role": "bass",
+      "instrument": "bass or piano",
+      "line": "x..xx.x.",
+      "strokes": {
+       "x": "note"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Milonga (music)",
+    "url": "https://en.wikipedia.org/wiki/Milonga_(music)",
+    "gives": "3+3+2 and its link with the habanera",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Rhythms or genres in tango (a tango musician's page)",
+    "url": "https://adamtully.com/single-post/2017/05/01/rhythms-or-genres-in-tango",
+    "gives": "bordoneo and the forms of milonga in tango playing",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The danced city milonga, milonga porteña, is faster and keeps the habanera figure. Evidence by part: guitar thumb [1][2]; guitar fingers, bordoneo [2]; full roll [memory]; variation, bass or piano [1]. Tempo [estimate]."
+ },
+ {
+  "id": "tango",
+  "name": "Tango, marcato and 3-3-2",
+  "other_names": [
+   "tango rioplatense"
+  ],
+  "people_or_place": "Buenos Aires and Montevideo",
+  "countries": [
+   "Argentina",
+   "Uruguay"
+  ],
+  "family": "band accompaniment pattern",
+  "what_it_is": "Tango has no drummer. Bass, piano and bandoneón mark the time in a few fixed ways.",
+  "sacred": false,
+  "care": "",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 8,
+  "beat_is": 2,
+  "tempo": [
+   110,
+   124,
+   136
+  ],
+  "feel": "Straight, with drags into the beat and free time in the melody.",
+  "parts": [
+   {
+    "role": "bass",
+    "instrument": "bass and piano, marcato in four",
+    "line": "x.x.x.x.",
+    "strokes": {
+     "x": "short heavy note"
+    },
+    "accents": "A...A..."
+   }
+  ],
+  "timing": [],
+  "variations": [
+   {
+    "name": "3-3-2, modern",
+    "parts": [
+     {
+      "role": "bass",
+      "instrument": "bass and piano",
+      "line": "x..x..x.",
+      "strokes": {
+       "x": "accent"
+      },
+      "accents": ""
+     }
+    ]
+   },
+   {
+    "name": "old style",
+    "parts": [
+     {
+      "role": "bass",
+      "instrument": "bass, guitar",
+      "line": "x..xx.x.",
+      "strokes": {
+       "x": "note"
+      },
+      "accents": ""
+     }
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Habanera rhythm in tango: where did it come from?",
+    "url": "https://tangoindepth.blogspot.com/2021/04/habanera-rhythm-in-tango-where-did-it.html",
+    "gives": "early tango stands on the habanera",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Rhythms or genres in tango (a tango musician's page)",
+    "url": "https://adamtully.com/single-post/2017/05/01/rhythms-or-genres-in-tango",
+    "gives": "ways of marking the time, with marcato and 3-3-2",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "Source [1] covers only the old habanera base, so marcato and 3-3-2 rest on one page. The word síncopa names another way of marking with a slide into the bar. It was not found in writing. Evidence by part: bass and piano, marcato in four [2]; accents [memory]; variation, bass and piano [2]; variation, bass, guitar [1]. Tempo [estimate]."
+ },
+ {
+  "id": "chamame",
+  "name": "Chamamé and Paraguayan polka",
+  "other_names": [
+   "polca paraguaya",
+   "polka paraguaya"
+  ],
+  "people_or_place": "Corrientes, Argentina, and Paraguay; also southern Brazil",
+  "countries": [
+   "Argentina",
+   "Paraguay",
+   "Brazil"
+  ],
+  "family": "dance rhythm, accordion and guitar",
+  "what_it_is": "Dance music of the Guaraní lands. The bass walks three while the tune moves in two groups of three.",
+  "sacred": false,
+  "care": "Chamamé is on the UNESCO list and is close to Guaraní identity.",
+  "beats": 3,
+  "grouping": [
+   1,
+   1,
+   1
+  ],
+  "grid": 6,
+  "beat_is": 2,
+  "tempo": [
+   160,
+   185,
+   210
+  ],
+  "feel": "3/4 below, 6/8 above.",
+  "parts": [
+   {
+    "role": "bass",
+    "instrument": "bass and piano left hand",
+    "line": "x.x.x.",
+    "strokes": {
+     "x": "note"
+    },
+    "accents": ""
+   },
+   {
+    "role": "melody",
+    "instrument": "accordion or harp phrase accents",
+    "line": "x..x..",
+    "strokes": {
+     "x": "accent of the tune"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Journal article on the chamamé (Redalyc)",
+    "url": "https://www.redalyc.org/journal/7876/787682987003/787682987003.pdf",
+    "gives": "bass on all three beats of 3/4, melody in 6/8",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Paraguayan polka",
+    "url": "https://en.wikipedia.org/wiki/Paraguayan_polka",
+    "gives": "6/8 tune over a bass in three",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "two independent sources agree",
+  "notes": "The guitar strum was not found in writing. Evidence by part: bass and piano left hand [1]; accordion or harp phrase accents [1][2]. Tempo [estimate]. The UNESCO statement is [memory]."
+ },
+ {
+  "id": "candombe",
+  "name": "Candombe, llamada",
+  "other_names": [
+   "llamada"
+  ],
+  "people_or_place": "Barrios Sur, Palermo and Cordón, Montevideo",
+  "countries": [
+   "Uruguay"
+  ],
+  "family": "street drum ensemble",
+  "what_it_is": "Afro-Uruguayan drumming on the march, with stick and bare hand. Three drums: chico, repique and piano.",
+  "sacred": false,
+  "care": "Candombe is on the UNESCO list and belongs to the Black community of Montevideo. Name it and credit it.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 16,
+  "beat_is": 4,
+  "tempo": [
+   105,
+   120,
+   140
+  ],
+  "feel": "Not even. The small drum squeezes its strokes and the repique leans to triple.",
+  "parts": [
+   {
+    "role": "rim",
+    "instrument": "madera, all drums on the shell",
+    "line": "x..x..x...x.x...",
+    "strokes": {
+     "x": "stick on the side of the drum"
+    },
+    "accents": ""
+   },
+   {
+    "role": "high",
+    "instrument": "chico",
+    "line": ".xxx.xxx.xxx.xxx",
+    "strokes": {
+     "x": "stick and hand strokes, beat left empty"
+    },
+    "accents": ""
+   },
+   {
+    "role": "low",
+    "instrument": "piano, low accents only",
+    "line": "...x....x...x...",
+    "strokes": {
+     "x": "strong low accent"
+    },
+    "accents": "...A....A...A..."
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Adapting Meter Tracking Models to Latin American Music (Maia and others, 2022)",
+    "url": "https://arxiv.org/abs/2304.07186",
+    "gives": "roles, one-beat figure of the chico, measured accents of the low band, rising tempo",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Candombe drums",
+    "url": "https://en.wikipedia.org/wiki/Candombe_drums",
+    "gives": "the shell pattern has the shape of the 3-2 clave",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Study of candombe timing (Universidad de la República, Uruguay)",
+    "url": "https://iie.fing.edu.uy/publicaciones/2016/JR16/JR16.pdf",
+    "gives": "small drum contracts its strokes; tempo 105 to 140",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "one source",
+  "notes": "The repique improvises between shell pattern and phrases, so it has no line. The neighbourhoods Cuareim, Ansina and Gaboto have their own piano styles [memory]. Only one source spells out the shape of the shell pattern. Evidence by part: madera, all drums on the shell [1][2][3]; chico [1]: the same figure in every beat; strokes [memory]; piano, low accents only [1]: strong at steps 4, 9 and 13 of 16, counted from one, in recordings. Tempo range from [3]. The UNESCO statement is [memory]."
+ },
+ {
+  "id": "cueca",
+  "name": "Cueca",
+  "other_names": [
+   "cueca chilena"
+  ],
+  "people_or_place": "Chile; other forms in Bolivia and Argentina",
+  "countries": [
+   "Chile",
+   "Bolivia",
+   "Argentina"
+  ],
+  "family": "dance rhythm, guitar and voice",
+  "what_it_is": "The national couple dance of Chile with handkerchiefs, guitar, harp, tambourine and clapping.",
+  "sacred": false,
+  "care": "",
+  "beats": 2,
+  "grouping": [
+   1,
+   1
+  ],
+  "grid": 6,
+  "beat_is": 3,
+  "tempo": [
+   100,
+   118,
+   140
+  ],
+  "feel": "6/8 with 3/4 across it.",
+  "parts": [
+   {
+    "role": "clap",
+    "instrument": "clapping or tambourine",
+    "line": "x.xx.x",
+    "strokes": {
+     "x": "stroke"
+    },
+    "accents": "A..A.."
+   },
+   {
+    "role": "melody",
+    "instrument": "guitar, accents in three",
+    "line": "x.x.x.",
+    "strokes": {
+     "x": "accent"
+    },
+    "accents": ""
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "The Distance Geometry of Music (Demaine and others, 2007)",
+    "url": "https://arxiv.org/abs/0705.4085",
+    "gives": "the cell of three steps x.x is common in cueca, after a study by van der Lee",
+    "how": "read"
+   },
+   {
+    "n": 2,
+    "title": "Cueca",
+    "url": "https://en.wikipedia.org/wiki/Cueca",
+    "gives": "6/8 with 3/4, instruments, drum and snare in the north",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "The source gives the cell but not the instrument. Clapping is our choice. Marinera and zamba are cousins [memory]. Evidence by part: clapping or tambourine [1]; guitar, accents in three [2]: 6/8 and 3/4 together; places are a reading. Tempo [estimate]."
+ },
+ {
+  "id": "huapango-son",
+  "name": "Son mexicano, sesquiáltera",
+  "other_names": [
+   "huapango",
+   "son jarocho",
+   "son huasteco",
+   "son jalisciense"
+  ],
+  "people_or_place": "Huasteca, Veracruz and Jalisco, Mexico",
+  "countries": [
+   "Mexico"
+  ],
+  "family": "strum and step pattern",
+  "what_it_is": "The family of Mexican sones for violin, harp and small guitars. A bar of two threes is followed by a bar of three twos. Heels on a wooden box are the drum.",
+  "sacred": false,
+  "care": "Mariachi and the son huasteco and jarocho are living community music. Say which region a pattern comes from.",
+  "beats": 4,
+  "grouping": [
+   2,
+   2
+  ],
+  "grid": 12,
+  "beat_is": 3,
+  "tempo": [
+   100,
+   125,
+   160
+  ],
+  "feel": "6/8 and 3/4 in turn or at once.",
+  "parts": [
+   {
+    "role": "melody",
+    "instrument": "strum accents on jarana or huapanguera",
+    "line": "x..x..x.x.x.",
+    "strokes": {
+     "x": "accent"
+    },
+    "accents": ""
+   },
+   {
+    "role": "clap",
+    "instrument": "zapateado, heels on the tarima",
+    "line": "xxxxxxxxxxxx",
+    "strokes": {
+     "x": "step"
+    },
+    "accents": "A..A..A.A.A."
+   }
+  ],
+  "timing": [],
+  "variations": [],
+  "sources": [
+   {
+    "n": 1,
+    "title": "Huapango",
+    "url": "https://en.wikipedia.org/wiki/Huapango",
+    "gives": "6/8 and 3/4 mixed",
+    "how": "snippet"
+   },
+   {
+    "n": 2,
+    "title": "Son huasteco",
+    "url": "https://en.wikipedia.org/wiki/Son_huasteco",
+    "gives": "falsetto song, violin and guitars, dance on a platform",
+    "how": "snippet"
+   },
+   {
+    "n": 3,
+    "title": "Thesis chapter on Mexican sones (UDLAP)",
+    "url": "http://catarina.udlap.mx/u_dl_a/tales/documentos/lmu/martinez_l_d/capitulo1.pdf",
+    "gives": "the three regional sones and their metres",
+    "how": "snippet"
+   }
+  ],
+  "certainty": "reconstructed from description",
+  "notes": "Each region has named strums, mánicos, with muted strokes, azote. They were not found in writing. The bass of the guitarrón often avoids the first beat [memory]. Evidence by part: strum accents on jarana or huapanguera [1][2] for the mix of metres; this order is the textbook form [memory]; zapateado, heels on the tarima [2][3]: the dance is the percussion; full steps are a simplification. Tempo [estimate]."
+ }
+]

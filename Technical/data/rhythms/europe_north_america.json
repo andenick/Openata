@@ -1,0 +1,2010 @@
+[
+  {
+    "id": "flamenco-solea",
+    "name": "Soleá",
+    "other_names": ["soleares"],
+    "people_or_place": "Andalusia; Gitano families of Triana, Utrera, Jerez and others",
+    "countries": ["Spain"],
+    "family": "flamenco compás, twelve counts",
+    "what_it_is": "A slow, serious song and dance form. Its twelve-count cycle is the root of a whole family of palos.",
+    "sacred": false,
+    "care": "Flamenco belongs to Andalusia and above all to its Gitano (Spanish Roma) families. Use the names of the palos as the players do and do not mix them up.",
+    "beats": 12,
+    "grouping": [3, 3, 2, 2, 2],
+    "grid": 12,
+    "beat_is": 1,
+    "tempo": [55, 75, 110],
+    "feel": "Counted straight, but slow and elastic. Singer and guitar stretch inside the cycle and meet on 10.",
+    "parts": [
+      {"role": "clap", "instrument": "palmas fuertes", "line": "..x..x.x.x.x", "strokes": {"x": "loud clap, fingers on palm (palmas fuertes, also claras)"}, "accents": ""},
+      {"role": "clap", "instrument": "palmas sordas", "line": "xx.xx.x.x.x.", "strokes": {"x": "soft clap, cupped hands (palmas sordas)"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "silent on 4, 5, 6", "parts": [{"role": "clap", "instrument": "palmas", "line": "xxx...xxxxxx", "strokes": {"x": "clap"}, "accents": "..A....A.A.A"}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Mathematics and Flamenco: An Unexpected Partnership (University of Seville, COFLA project)", "url": "https://arxiv.org/abs/2209.13538", "gives": "the twelve-step string with strong claps on 3, 6, 8, 10, 12 and soft claps between", "how": "read"},
+      {"n": 2, "title": "Soleares, a flamenco dance studio page", "url": "https://www.studioflamenco.com/soleares", "gives": "the same accents and the count in clapping", "how": "snippet"},
+      {"n": 3, "title": "Solea", "url": "https://en.wikipedia.org/wiki/Sole%C3%A1", "gives": "clapping often falls silent on 4, 5 and 6", "how": "snippet"},
+      {"n": 4, "title": "Flamenco forms, a guitarist's teaching page", "url": "https://davidbos.home.xs4all.nl/flamenco/forms.htm", "gives": "3 and 10 are the strongest points; 4, 5, 6 relax", "how": "snippet"},
+      {"n": 5, "title": "Article on the compás, a journal of flamenco research, University of Murcia", "url": "https://revistas.um.es/flamenco/article/download/349671/254971/1200651", "gives": "one compás of soleá is twelve counts with accents on 3, 6, 8, 10 and 12 (page inferred from the search digest)", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Line and the split into loud and soft from [1], accents confirmed by [2]. The strongest points are 3 and 10 [4]. Clapping all through a soleá is not usual everywhere; at many performances only the dance is clapped. Tempo [estimate]. Variations: \"silent on 4, 5, 6\": [3]. Check: [5] gives the same five accents.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 5}
+  },
+  {
+    "id": "flamenco-bulerias",
+    "name": "Bulerías",
+    "other_names": ["bulería", "bulerías de Jerez"],
+    "people_or_place": "Andalusia, above all Jerez de la Frontera",
+    "countries": ["Spain"],
+    "family": "flamenco compás, twelve counts",
+    "what_it_is": "The fast party form that closes many flamenco gatherings. Singers, dancers and clappers take turns inside the cycle.",
+    "sacred": false,
+    "care": "Flamenco belongs to Andalusia and above all to its Gitano (Spanish Roma) families. Use the names of the palos as the players do and do not mix them up.",
+    "beats": 12,
+    "grouping": [3, 3, 2, 2, 2],
+    "grid": 12,
+    "beat_is": 1,
+    "tempo": [160, 210, 260],
+    "feel": "Fast; players feel it from 12, not from 1. The off-beat claps (contras) between the counts drive it.",
+    "parts": [
+      {"role": "clap", "instrument": "palmas fuertes", "line": "..x...xx.x.x", "strokes": {"x": "loud clap, fingers on palm (palmas fuertes, also claras)"}, "accents": ""},
+      {"role": "clap", "instrument": "palmas sordas", "line": "xx.xxx..x.x.", "strokes": {"x": "soft clap, cupped hands (palmas sordas)"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "the accents most often taught, as in soleá", "parts": [{"role": "clap", "instrument": "palmas fuertes", "line": "..x..x.x.x.x", "strokes": {"x": "loud clap, fingers on palm (palmas fuertes, also claras)"}, "accents": ""}, {"role": "clap", "instrument": "palmas sordas", "line": "xx.xx.x.x.x.", "strokes": {"x": "soft clap, cupped hands (palmas sordas)"}, "accents": ""}]},
+      {"name": "bulería in six, two rounds", "parts": [{"role": "clap", "instrument": "palmas", "line": "xxxxxxxxxxxx", "strokes": {"x": "clap"}, "accents": "A.A.A.A.A.A."}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Mathematics and Flamenco: An Unexpected Partnership (University of Seville, COFLA project)", "url": "https://arxiv.org/abs/2209.13538", "gives": "the modern pattern with strong claps on 3, 7, 8, 10, 12, one place moved from soleá", "how": "read"},
+      {"n": 2, "title": "An Introduction to Flamenco Rhythms", "url": "https://www.scribd.com/document/137978173/An-Introduction-to-Flamenco-Rhythms", "gives": "the accents 3, 7, 8, 10, 12 in a teaching sheet", "how": "snippet"},
+      {"n": 3, "title": "Compas flamenco, the flamenco metronome", "url": "http://www.compas-flamenco.com/en/palos.html", "gives": "bulerías may change between twelve and six counts at any moment; in six the palmas stress 1, 3, 5 while the compás leans on 12, 2, 4", "how": "snippet"},
+      {"n": 4, "title": "Bulería metronome, a flamenco guitar teaching site", "url": "https://ravennaflamenco.com/metronomes/buleria", "gives": "accents 12, 3, 6, 8, 10 for the traditional feel; modern playing often moves the 6 to 7 (page inferred from the search digest)", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Main line from [1] and [2]. Most teaching pages give 12, 3, 6, 8, 10 as the standard and call the 7 a modern change [4]. So the variation is not an old form that has gone: it is the one most often taught. Most players start on 12: rotate the line by one step to the right to hear it that way. Exact contra patterns were not found in text and are not given. Tempo [estimate]. Variations: \"the accents most often taught, as in soleá\": [1] [4]; \"bulería in six, two rounds\": [3]. Check: the first version called the common accents \"older\". The lines are right.",
+    "checked": {"by": "second team", "result": "corrected", "source": 4}
+  },
+  {
+    "id": "flamenco-alegrias",
+    "name": "Alegrías",
+    "other_names": ["cantiñas family"],
+    "people_or_place": "Cádiz",
+    "countries": ["Spain"],
+    "family": "flamenco compás, twelve counts",
+    "what_it_is": "A bright form from Cádiz in the major key, with the accents of soleá and a livelier pace. Soleá por bulerías uses the same clapping.",
+    "sacred": false,
+    "care": "Flamenco belongs to Andalusia and above all to its Gitano (Spanish Roma) families. Use the names of the palos as the players do and do not mix them up.",
+    "beats": 12,
+    "grouping": [3, 3, 2, 2, 2],
+    "grid": 12,
+    "beat_is": 1,
+    "tempo": [100, 140, 180],
+    "feel": "Straight, dancing, with a clear lift into 12.",
+    "parts": [
+      {"role": "clap", "instrument": "palmas fuertes", "line": "..x..x.x.x.x", "strokes": {"x": "loud clap, fingers on palm (palmas fuertes, also claras)"}, "accents": ""},
+      {"role": "clap", "instrument": "palmas sordas", "line": "xx.xx.x.x.x.", "strokes": {"x": "soft clap, cupped hands (palmas sordas)"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "silent 12, also for soleá por bulerías", "parts": [{"role": "clap", "instrument": "palmas", "line": "xxxxxxxxxxx.", "strokes": {"x": "clap"}, "accents": "..A..A.A.A.."}]},
+      {"name": "with 7 instead of 6", "parts": [{"role": "clap", "instrument": "palmas fuertes", "line": "..x...xx.x.x", "strokes": {"x": "loud clap, fingers on palm (palmas fuertes, also claras)"}, "accents": ""}, {"role": "clap", "instrument": "palmas sordas", "line": "xx.xxx..x.x.", "strokes": {"x": "soft clap, cupped hands (palmas sordas)"}, "accents": ""}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Flamenco page of an open music theory site, drawing on two flamenco guitar methods", "url": "https://chromatone.center/theory/rhythm/system/flamenco/", "gives": "accents as in soleá, 100 to 180 beats per minute, from Cádiz", "how": "read"},
+      {"n": 2, "title": "Alegrias, a flamenco dance studio page", "url": "https://www.studioflamenco.com/about2-cgzh", "gives": "standard palmas counted from 12; dancers start phrases on 12", "how": "snippet"},
+      {"n": 3, "title": "Solea por bulerias", "url": "https://en.wikipedia.org/wiki/Sole%C3%A1_por_buler%C3%ADas", "gives": "soleá por bulerías shares these palmas, written from a silent 12", "how": "snippet"},
+      {"n": 4, "title": "Mathematics and Flamenco: An Unexpected Partnership (University of Seville, COFLA project)", "url": "https://arxiv.org/abs/2209.13538", "gives": "alegrías use the soleá string and also the string with 7 instead of 6", "how": "read"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Accents from [1] and [4], count from [2]. Tempo from [1]. Variations: \"silent 12, also for soleá por bulerías\": [3]; \"with 7 instead of 6\": [4]. Check: the only further page repeats [3]. No contradiction was found.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "flamenco-seguiriyas",
+    "name": "Seguiriyas",
+    "other_names": ["siguiriyas", "seguiriya"],
+    "people_or_place": "Cádiz, Jerez and Seville",
+    "countries": ["Spain"],
+    "family": "flamenco compás, uneven five",
+    "what_it_is": "One of the deepest and oldest song forms, tragic in tone. Five long steps of unequal length fill the twelve counts.",
+    "sacred": false,
+    "care": "Flamenco belongs to Andalusia and above all to its Gitano (Spanish Roma) families. Use the names of the palos as the players do and do not mix them up.",
+    "beats": 12,
+    "grouping": [2, 2, 3, 3, 2],
+    "grid": 12,
+    "beat_is": 1,
+    "tempo": [90, 120, 160],
+    "feel": "Uneven: two short, two long, one short. Players count five, not twelve.",
+    "parts": [
+      {"role": "clap", "instrument": "strong marks: knuckles, foot or palmas", "line": "x.x.x..x..x.", "strokes": {"x": "strong mark"}, "accents": ""},
+      {"role": "clap", "instrument": "soft marks between", "line": ".x.x.xx.xx.x", "strokes": {"x": "soft mark"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Mathematics and Flamenco: An Unexpected Partnership (University of Seville, COFLA project)", "url": "https://arxiv.org/abs/2209.13538", "gives": "the string 1, 3, 5, 8, 11", "how": "read"},
+      {"n": 2, "title": "Siguiriyas", "url": "https://en.wikipedia.org/wiki/Siguiriyas", "gives": "the same accents, counted in five; or the bulería cycle begun on 8", "how": "snippet"},
+      {"n": 3, "title": "Compas flamenco: what it is and how each palo is counted, a flamenco venue in Granada", "url": "https://cuevaflamencalacomino.com/es/compas-flamenco/", "gives": "five strokes: two short, two long, one short; few palmas in this form, and hard to keep", "how": "snippet"},
+      {"n": 4, "title": "Seguiriya metronome, a flamenco guitar teaching site", "url": "https://ravennaflamenco.com/metronomes/seguiriya", "gives": "often counted in five, and also heard across twelve counts (page inferred from the search digest)", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Line from [1] and [2], count from [3]. It is the soleá cycle begun at another place. Following [3], do not make it a clapping piece; guitar and footwork carry it. Tempo [estimate]. Check: [4] confirms the count of five laid over twelve. The step numbers rest on [1] and [2].",
+    "checked": {"by": "second team", "result": "confirmed", "source": 4}
+  },
+  {
+    "id": "flamenco-guajira",
+    "name": "Guajiras",
+    "other_names": ["guajira", "the same count serves the petenera"],
+    "people_or_place": "Andalusia, after Cuban country song",
+    "countries": ["Spain", "Cuba"],
+    "family": "flamenco compás, twelve counts",
+    "what_it_is": "A song form \"of there and back\": it travelled between Spain and Cuba. It alternates a bar in two threes with a bar in three twos.",
+    "sacred": false,
+    "care": "Flamenco belongs to Andalusia and above all to its Gitano (Spanish Roma) families. Use the names of the palos as the players do and do not mix them up.",
+    "beats": 12,
+    "grouping": [3, 3, 2, 2, 2],
+    "grid": 12,
+    "beat_is": 1,
+    "tempo": [110, 150, 190],
+    "feel": "Straight, swaying between six-eight and three-four.",
+    "parts": [
+      {"role": "clap", "instrument": "palmas fuertes", "line": "x..x..x.x.x.", "strokes": {"x": "loud clap, fingers on palm (palmas fuertes, also claras)"}, "accents": ""},
+      {"role": "clap", "instrument": "palmas sordas", "line": ".xx.xx.x.x.x", "strokes": {"x": "soft clap, cupped hands (palmas sordas)"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Mathematics and Flamenco: An Unexpected Partnership (University of Seville, COFLA project)", "url": "https://arxiv.org/abs/2209.13538", "gives": "the string 1, 4, 7, 9, 11, also used in peteneras", "how": "read"},
+      {"n": 2, "title": "Guajira (flamenco)", "url": "https://en.wikipedia.org/wiki/Guajira_(flamenco)", "gives": "a twelve count that starts on 12, with the palmas of alegrías", "how": "snippet"},
+      {"n": 3, "title": "Flamenco page of an open music theory site, drawing on two flamenco guitar methods", "url": "https://chromatone.center/theory/rhythm/system/flamenco/", "gives": "the accents counted as 3, 6, 8, 10, 12", "how": "read"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "[1] numbers the first accent as 1, while [2] and [3] number it as 12. The sound is the same; only the name of the first count differs. Tempo [estimate]. Check: a further teaching page has the twelve counts and the start on 12, but its accents were cut off.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "flamenco-fandango-huelva",
+    "name": "Fandangos de Huelva",
+    "other_names": ["fandango", "fandanguillo"],
+    "people_or_place": "Huelva province",
+    "countries": ["Spain"],
+    "family": "flamenco compás, four threes",
+    "what_it_is": "The danced and clapped fandango of the west of Andalusia. Fandangos naturales, malagueñas and granaínas are sung free, without this pulse.",
+    "sacred": false,
+    "care": "Flamenco belongs to Andalusia and above all to its Gitano (Spanish Roma) families. Use the names of the palos as the players do and do not mix them up.",
+    "beats": 12,
+    "grouping": [3, 3, 3, 3],
+    "grid": 12,
+    "beat_is": 1,
+    "tempo": [110, 140, 180],
+    "feel": "Straight three with a strong first beat. The voice may move in six-eight over it.",
+    "parts": [
+      {"role": "clap", "instrument": "palmas fuertes", "line": "x..x..x..x..", "strokes": {"x": "loud clap, fingers on palm (palmas fuertes, also claras)"}, "accents": ""},
+      {"role": "clap", "instrument": "palmas sordas", "line": ".xx.xx.xx.xx", "strokes": {"x": "soft clap, cupped hands (palmas sordas)"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "voice in two against the three, two bars", "parts": [{"role": "clap", "instrument": "palmas fuertes", "line": "x..x..x..x..", "strokes": {"x": "loud clap, fingers on palm (palmas fuertes, also claras)"}, "accents": ""}, {"role": "melody", "instrument": "pulse of the voice (dotted)", "line": "x.....x.....", "strokes": {"x": "main pulse of the song"}, "accents": ""}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Mathematics and Flamenco: An Unexpected Partnership (University of Seville, COFLA project)", "url": "https://arxiv.org/abs/2209.13538", "gives": "a strong accent every three of twelve", "how": "read"},
+      {"n": 2, "title": "Flamenco page of an open music theory site, drawing on two flamenco guitar methods", "url": "https://chromatone.center/theory/rhythm/system/flamenco/", "gives": "accent on the first beat of three-four; fandango de Huelva keeps strict compás", "how": "read"},
+      {"n": 3, "title": "Study of the fandango rhythm, Musica Oral del Sur", "url": "https://guillermocastrobuendia.es/ritmo-fandango-guillermo-castro-musica-oral-sur.pdf", "gives": "the singer in six-eight against an accompaniment in three-four", "how": "snippet"},
+      {"n": 4, "title": "Flamenco Rythms, a teaching sheet", "url": "https://www.scribd.com/doc/210040310/Flamenco-Rythms", "gives": "the twelve counts of the fandango de Huelva are counted in threes (page inferred from the search digest)", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Line from [1] and [2]; the two layers from [3]. Tempo [estimate]. Variations: \"voice in two against the three, two bars\": [3]. Check: [4] counts it in threes too.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 4}
+  },
+  {
+    "id": "sevillanas",
+    "name": "Sevillanas",
+    "other_names": ["seguidillas sevillanas"],
+    "people_or_place": "Seville and all of Andalusia",
+    "countries": ["Spain"],
+    "family": "dance rhythm in three",
+    "what_it_is": "The couple dance of the fairs, danced in sets of four coplas. Flamenco took it in, but everyone dances it.",
+    "sacred": false,
+    "care": "A living folk dance. It is not a synonym for flamenco.",
+    "beats": 3,
+    "grouping": [3],
+    "grid": 6,
+    "beat_is": 2,
+    "tempo": [120, 150, 180],
+    "feel": "Straight three with a clear first beat.",
+    "parts": [
+      {"role": "clap", "instrument": "palmas fuertes", "line": "x.....", "strokes": {"x": "loud clap, fingers on palm (palmas fuertes, also claras)"}, "accents": ""},
+      {"role": "clap", "instrument": "palmas sordas", "line": "..x.x.", "strokes": {"x": "soft clap, cupped hands (palmas sordas)"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Sevillanas", "url": "https://en.wikipedia.org/wiki/Sevillanas", "gives": "heard in three-four, often written in six-eight; castanets decorate", "how": "snippet"},
+      {"n": 2, "title": "Flamenco page of an open music theory site, drawing on two flamenco guitar methods", "url": "https://chromatone.center/theory/rhythm/system/flamenco/", "gives": "three-four, a set of four coplas", "how": "read"},
+      {"n": 3, "title": "Mathematics and Flamenco: An Unexpected Partnership (University of Seville, COFLA project)", "url": "https://arxiv.org/abs/2209.13538", "gives": "the pattern with one strong clap in every three", "how": "read"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Metre from [1] and [2], clap pattern from [3]. The castanet strokes are taught with syllables; no source in text could be confirmed, so they are missing here. Tempo [estimate]. Check: no source beyond those above was found for this pattern.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "flamenco-tangos",
+    "name": "Tangos",
+    "other_names": ["tangos flamencos", "tiento-tangos"],
+    "people_or_place": "Cádiz, Jerez, Málaga, Triana, Granada",
+    "countries": ["Spain"],
+    "family": "flamenco compás, four counts",
+    "what_it_is": "The main four-count form of flamenco, not related to the tango of the River Plate.",
+    "sacred": false,
+    "care": "Flamenco belongs to Andalusia and above all to its Gitano (Spanish Roma) families. Use the names of the palos as the players do and do not mix them up.",
+    "beats": 8,
+    "grouping": [4, 4],
+    "grid": 16,
+    "beat_is": 2,
+    "tempo": [90, 120, 160],
+    "feel": "Straight, with weight on 2, 3 and 4; the first count is a hole or a low stamp.",
+    "parts": [
+      {"role": "low", "instrument": "foot, tap on the guitar, or low tone of the cajón", "line": "x.......x.......", "strokes": {"x": "low mark"}, "accents": ""},
+      {"role": "clap", "instrument": "palmas", "line": "..x.x.x...xxx.x.", "strokes": {"x": "clap"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Tangos Flamencos, a flamenco dance studio page", "url": "https://www.studioflamenco.com/tangos-flamencos", "gives": "first count silent or subdued, claps on 2, 3, 4; the second set adds a clap after 2 (which of two studio pages says it could not be checked)", "how": "snippet"},
+      {"n": 2, "title": "Tientos (flamenco)", "url": "https://en.wikipedia.org/wiki/Tientos_(flamenco)", "gives": "the same clap line written as 1 2+3 4", "how": "snippet"},
+      {"n": 3, "title": "Tango (flamenco)", "url": "https://en.wikipedia.org/wiki/Tango_(flamenco)", "gives": "tangos mark the compás more clearly than rumba", "how": "snippet"},
+      {"n": 4, "title": "Chapter on the compás, University of Granada", "url": "https://www.ugr.es/~berlanga/captulo_4_el_comps_y_la_sonoridad_flamenca.html", "gives": "tangos are counted in four (page inferred from the search digest)", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Line from [1] and [2]; character from [3]. Tempo [estimate]. Check: [4] confirms the four counts only. The clap line rests on [1] and [2].",
+    "checked": {"by": "second team", "result": "could not confirm", "source": 4}
+  },
+  {
+    "id": "flamenco-tientos",
+    "name": "Tientos",
+    "other_names": ["tientos por tangos"],
+    "people_or_place": "Cádiz",
+    "countries": ["Spain"],
+    "family": "flamenco compás, four counts",
+    "what_it_is": "Slow, solemn relatives of the tangos. They usually speed up into tangos at the end.",
+    "sacred": false,
+    "care": "Flamenco belongs to Andalusia and above all to its Gitano (Spanish Roma) families. Use the names of the palos as the players do and do not mix them up.",
+    "beats": 4,
+    "grouping": [4],
+    "grid": 12,
+    "beat_is": 3,
+    "tempo": [50, 65, 85],
+    "feel": "Between dotted and triplet; heard here as triplets.",
+    "parts": [
+      {"role": "low", "instrument": "foot or tap on the guitar", "line": "x...........", "strokes": {"x": "low mark"}, "accents": ""},
+      {"role": "clap", "instrument": "palmas", "line": "...x.xx..x..", "strokes": {"x": "clap"}, "accents": "...A.....A.."}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Tientos (flamenco)", "url": "https://en.wikipedia.org/wiki/Tientos_(flamenco)", "gives": "the clap line of tangos with the added clap late in beat 2, as a triplet", "how": "snippet"},
+      {"n": 2, "title": "Flamenco page of an open music theory site, drawing on two flamenco guitar methods", "url": "https://chromatone.center/theory/rhythm/system/flamenco/", "gives": "four slow counts, accents on 2 and 4, syncopated, ends as tangos", "how": "read"}
+    ],
+    "certainty": "reconstructed from description",
+    "notes": "The place of the added clap is from [1], the accents from [2]. Teachers write it dotted, in triplets or in between. Tempo [estimate]. Check: the slow four and the kinship with the tangos are common knowledge in further pages. The place of the added clap still rests on [1].",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "flamenco-tanguillos",
+    "name": "Tanguillos",
+    "other_names": ["tanguillos de Cádiz"],
+    "people_or_place": "Cádiz, carnival choirs",
+    "countries": ["Spain"],
+    "family": "flamenco compás, layered two and three",
+    "what_it_is": "A light, witty form of the carnival of Cádiz. Three-in-a-beat and four-in-a-bar run at the same time.",
+    "sacred": false,
+    "care": "Flamenco belongs to Andalusia and above all to its Gitano (Spanish Roma) families. Use the names of the palos as the players do and do not mix them up.",
+    "beats": 2,
+    "grouping": [2],
+    "grid": 12,
+    "beat_is": 6,
+    "tempo": [80, 103, 120],
+    "feel": "Six-eight and two-four at once; the tension between them is the rhythm.",
+    "parts": [
+      {"role": "low", "instrument": "foot on the silent first beat", "line": "x...........", "strokes": {"x": "foot"}, "accents": ""},
+      {"role": "clap", "instrument": "palmas, four in the bar with the first silent", "line": "...x..x..x..", "strokes": {"x": "clap"}, "accents": ""},
+      {"role": "melody", "instrument": "guitar and song in six-eight", "line": "x.x.x.x.x.x.", "strokes": {"x": "stroke"}, "accents": "A.....A....."}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Tanguillos de Cadiz, Regional Government of Andalusia", "url": "https://www.juntadeandalucia.es/cultura/flamenco/content/tanguillos-de-c%C3%A1diz", "gives": "four beats; the first is a silence marked with the foot, the other three are clapped", "how": "snippet"},
+      {"n": 2, "title": "Flamenco metronome guide in Spanish", "url": "https://www.guitarristas.info/metronomo-flamenco", "gives": "a count of six in two halves, accents on 1 and 4", "how": "snippet"},
+      {"n": 3, "title": "Starting to accompany tanguillos, a teaching blog in Spanish", "url": "https://sonytempleflamenco.blogspot.com/2016/09/iniciacion-al-acompanamiento-de.html", "gives": "six-eight, three-four and two-four laid over each other (page inferred from the search digest)", "how": "snippet"}
+    ],
+    "certainty": "reconstructed from description",
+    "notes": "Foot and clap from [1], six-eight from [2], the idea of layers from [3]; laying them together on twelve steps is our work. Tempo [estimate]. Check: no source beyond those above was found for this pattern.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "flamenco-rumba",
+    "name": "Rumba flamenca",
+    "other_names": ["rumba gitana", "rumba catalana (a relative)"],
+    "people_or_place": "Andalusia and Catalonia, after Cuban music",
+    "countries": ["Spain"],
+    "family": "flamenco compás, four counts",
+    "what_it_is": "The most open and danceable flamenco form, played by whole groups of guitars.",
+    "sacred": false,
+    "care": "Flamenco belongs to Andalusia and above all to its Gitano (Spanish Roma) families. Use the names of the palos as the players do and do not mix them up.",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 8,
+    "beat_is": 2,
+    "tempo": [90, 110, 130],
+    "feel": "Straight eighths, grouped 3+3+2.",
+    "parts": [
+      {"role": "middle", "instrument": "guitar strum", "line": "xxxxxxxx", "strokes": {"x": "strum"}, "accents": "A..A..A."}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Flamenco page of an open music theory site, drawing on two flamenco guitar methods", "url": "https://chromatone.center/theory/rhythm/system/flamenco/", "gives": "eight counts as 3+3+2, accents on 1, 4, 7", "how": "read"},
+      {"n": 2, "title": "Compas flamenco, the flamenco metronome", "url": "http://www.compas-flamenco.com/en/palos.html", "gives": "four-four with the accent after 2 (page inferred from the search digest)", "how": "snippet"},
+      {"n": 3, "title": "Tango (flamenco)", "url": "https://en.wikipedia.org/wiki/Tango_(flamenco)", "gives": "more flowing and syncopated than tangos", "how": "snippet"},
+      {"n": 4, "title": "How to make flamenco music, a production guide", "url": "https://beatkey.pages.dev/how-to-make-flamenco-music", "gives": "rumba at 140 to 180, tangos at 130 to 160; a weak source", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Accents from [1]; [2] confirms the accent on step 4 of 8; character from [3]. The fan stroke of the rumba catalana (ventilador) adds damped strokes; no exact text was found. Tempo [estimate]. Check: nothing new on the accents. [4] gives a faster tempo than ours, without saying what it counts, so the tempo is open.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": 4}
+  },
+  {
+    "id": "irish-reel",
+    "name": "Reel",
+    "other_names": [],
+    "people_or_place": "Ireland, Scotland and their emigrants",
+    "countries": ["Ireland", "United Kingdom"],
+    "family": "dance rhythm, frame drum",
+    "what_it_is": "The most played dance tune type in Irish sessions: a running stream of eighth notes.",
+    "sacred": false,
+    "care": "In a session one bodhrán at a time is good manners.",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 16,
+    "beat_is": 4,
+    "tempo": [90, 113, 130],
+    "feel": "Nearly even, with a light lilt.",
+    "parts": [
+      {"role": "frame", "instrument": "bodhrán", "line": "dudududududududu", "strokes": {"d": "down stroke with the tipper", "u": "up stroke, naturally weaker"}, "accents": "A...A...A...A..."}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "with a back beat", "parts": [{"role": "frame", "instrument": "bodhrán", "line": "dudududududududu", "strokes": {"d": "down stroke with the tipper", "u": "up stroke, naturally weaker"}, "accents": "....A.......A..."}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "How to Play the Bodhran, Online Academy of Irish Music", "url": "https://oaim.ie/bodhran/bodhran-basics/", "gives": "alternating down and up strokes on every sixteenth, counted 1e&a to 4e&a", "how": "snippet"},
+      {"n": 2, "title": "Basic Bodhran Technique", "url": "https://csmaccath.com/blog/basic-bodhr%C3%A1n-technique", "gives": "the same count, with different beats stressed for variety; the back beat as motor of the reel", "how": "snippet"},
+      {"n": 3, "title": "Tempi in Irish dance, a page at the University of Helsinki", "url": "https://www.cs.helsinki.fi/u/mkpalohe/", "gives": "reel counted with two beats in the written bar: 112 to 130 for beginners, 112 to 116 for champions", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Strokes from [1]. This bar of four holds two written bars of a reel. Good players leave most of it out and follow the tune. Tempo: 112 to 130 from [3], the slow end is for sessions [estimate]. Variations: \"with a back beat\": [2]. Check: the beat is the half note of the written bar, which [3] confirms. The usual tempo was 108 and the top 120; both were estimates.",
+    "checked": {"by": "second team", "result": "corrected", "source": 3}
+  },
+  {
+    "id": "irish-double-jig",
+    "name": "Double jig",
+    "other_names": ["jig"],
+    "people_or_place": "Ireland, Scotland, northern England",
+    "countries": ["Ireland", "United Kingdom"],
+    "family": "dance rhythm, frame drum",
+    "what_it_is": "Six running eighths in two groups of three, for step and set dancing.",
+    "sacred": false,
+    "care": "",
+    "beats": 2,
+    "grouping": [2],
+    "grid": 6,
+    "beat_is": 3,
+    "tempo": [100, 116, 130],
+    "feel": "A lilting three; the first of each group is a little longer in most playing.",
+    "parts": [
+      {"role": "frame", "instrument": "bodhrán", "line": "dududu", "strokes": {"d": "down stroke with the tipper", "u": "up stroke, naturally weaker"}, "accents": "A..A.."},
+      {"role": "low", "instrument": "foot tap", "line": "x..x..", "strokes": {"x": "foot"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "down-up-down twice", "parts": [{"role": "frame", "instrument": "bodhrán", "line": "duddud", "strokes": {"d": "down stroke with the tipper", "u": "up stroke, naturally weaker"}, "accents": "A..A.."}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "How to Play the Bodhran, Online Academy of Irish Music", "url": "https://oaim.ie/bodhran/bodhran-basics/", "gives": "accents on 1 and 4, where the foot taps; both must be equally strong", "how": "snippet"},
+      {"n": 2, "title": "Basic Bodhran Technique", "url": "https://csmaccath.com/blog/basic-bodhr%C3%A1n-technique", "gives": "the exercise down-up-down-up-down-up with accents on 1 and 4", "how": "snippet"},
+      {"n": 3, "title": "Video lesson on bodhran jig strokes", "url": "https://www.youtube.com/watch?v=Q8jx3vWg7sA", "gives": "the other stroke order, down-up-down twice", "how": "snippet"},
+      {"n": 4, "title": "Tempi in Irish dance, a page at the University of Helsinki", "url": "https://www.cs.helsinki.fi/u/mkpalohe/", "gives": "light jig at 112 to 121, two beats in the bar", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Strokes from [2], accents and foot from [1]. With plain alternation the accent on 4 falls on the weak up stroke, which is the difficulty of the pattern. Tempo [estimate]. Variations: \"down-up-down twice\": [3]. Check: [4] confirms the unit and a usual tempo near 116. Treble jigs run at 73 [snippet].",
+    "checked": {"by": "second team", "result": "confirmed", "source": 4}
+  },
+  {
+    "id": "irish-slip-jig",
+    "name": "Slip jig",
+    "other_names": ["hop jig (a relative)"],
+    "people_or_place": "Ireland",
+    "countries": ["Ireland"],
+    "family": "dance rhythm, frame drum",
+    "what_it_is": "A jig with three groups of three in the bar, today mostly danced in soft shoes.",
+    "sacred": false,
+    "care": "",
+    "beats": 3,
+    "grouping": [3],
+    "grid": 9,
+    "beat_is": 3,
+    "tempo": [100, 115, 130],
+    "feel": "Lilting threes in a bar of three.",
+    "parts": [
+      {"role": "frame", "instrument": "bodhrán", "line": "dudududud", "strokes": {"d": "down stroke with the tipper", "u": "up stroke, naturally weaker"}, "accents": "A..A..A.."},
+      {"role": "low", "instrument": "foot tap", "line": "x..x..x..", "strokes": {"x": "foot"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Slip jigs, a bodhran teaching site", "url": "https://bodhranexpert.com/slipjigs/", "gives": "nine-eight in three groups", "how": "snippet"},
+      {"n": 2, "title": "How to Play the Bodhran, Online Academy of Irish Music", "url": "https://oaim.ie/bodhran/bodhran-basics/", "gives": "the difference between six-eight and nine-eight jigs", "how": "snippet"},
+      {"n": 3, "title": "Tempi in Irish dance, a page at the University of Helsinki", "url": "https://www.cs.helsinki.fi/u/mkpalohe/", "gives": "slip jig in nine-eight at 112 to 130, champions 112 to 118", "how": "snippet"}
+    ],
+    "certainty": "reconstructed from description",
+    "notes": "The metre is sourced ([1], [2]). The strokes carry the plain alternation of the jig over to nine steps. Tempo [estimate]. Check: [3] confirms metre, unit and tempo. The strokes are still carried over from the jig.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 3}
+  },
+  {
+    "id": "irish-polka",
+    "name": "Polka (Irish)",
+    "other_names": ["Kerry polka"],
+    "people_or_place": "Sliabh Luachra, on the border of Cork and Kerry",
+    "countries": ["Ireland"],
+    "family": "dance rhythm, frame drum",
+    "what_it_is": "Fast two-four tunes for the sets of the south-west.",
+    "sacred": false,
+    "care": "",
+    "beats": 2,
+    "grouping": [2],
+    "grid": 8,
+    "beat_is": 4,
+    "tempo": [120, 136, 150],
+    "feel": "Straight and driving; the push sits after the beat.",
+    "parts": [
+      {"role": "frame", "instrument": "bodhrán", "line": "x.x.x.x.", "strokes": {"x": "stroke"}, "accents": "..A...A."},
+      {"role": "low", "instrument": "foot tap", "line": "x...x...", "strokes": {"x": "foot"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Tune types", "url": "https://una.ie/sound/tune-types/", "gives": "two-four with the stress on the off beat", "how": "snippet"},
+      {"n": 2, "title": "Tune types in Irish traditional music", "url": "https://www.tradschool.com/en/irish-music/tune-types-in-irish-traditional-music/", "gives": "polkas of Sliabh Luachra with a back beat", "how": "snippet"},
+      {"n": 3, "title": "Playing fast, a forum of whistle players", "url": "https://forums.chiffandfipple.com/viewtopic.php?p=955457", "gives": "polkas at about 120 to 130 (page inferred from the search digest)", "how": "snippet"}
+    ],
+    "certainty": "reconstructed from description",
+    "notes": "Both [1] and [2] speak of an off-beat stress. We read it as the second half of each beat; some players mean the second beat. Tempo [estimate]. Check: [3] supports the tempo. Nothing new on where the stress falls.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": 3}
+  },
+  {
+    "id": "irish-hornpipe",
+    "name": "Hornpipe",
+    "other_names": [],
+    "people_or_place": "Ireland, England, Scotland",
+    "countries": ["Ireland", "United Kingdom"],
+    "family": "dance rhythm, frame drum",
+    "what_it_is": "A slower dance in four with dotted, swinging pairs, made for hard-shoe steps.",
+    "sacred": false,
+    "care": "",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 12,
+    "beat_is": 3,
+    "tempo": [113, 138, 160],
+    "feel": "Uneven pairs of about two to one; here as triplets.",
+    "parts": [
+      {"role": "melody", "instrument": "fiddle, flute or feet", "line": "x.xx.xx.xx.x", "strokes": {"x": "note"}, "accents": "A.....A....."},
+      {"role": "frame", "instrument": "bodhrán", "line": "d.ud.ud.ud.u", "strokes": {"d": "down stroke with the tipper", "u": "up stroke, naturally weaker"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "closing bar", "parts": [{"role": "melody", "instrument": "fiddle, flute or feet", "line": "x..x..x.....", "strokes": {"x": "note"}, "accents": "A..A..A....."}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Study of timing in Irish hornpipes, Birmingham City University", "url": "https://www.open-access.bcu.ac.uk/7331/1/kokuerIJDL_final.pdf", "gives": "ratios near two to one are usual in Irish fiddle playing, and even playing is unusual", "how": "snippet"},
+      {"n": 2, "title": "Types of Irish tunes", "url": "https://siamsa.ie/types-of-irish-tunes/", "gives": "the first eighth is about twice the second; parts end on three stressed quarter notes", "how": "snippet"},
+      {"n": 3, "title": "How to Play the Bodhran, Online Academy of Irish Music", "url": "https://oaim.ie/bodhran/bodhran-basics/", "gives": "taught as a double jig with a gap that a back beat can fill", "how": "snippet"},
+      {"n": 4, "title": "Jig and hornpipe speeds, an Irish dancing school", "url": "https://irishdancinginsydney.com/dances.htm", "gives": "hornpipe at 113 for open and 144 for primary dancers; recordings at 113 or 138", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Rhythm from [1] and [2], bodhrán from [3]. Tempo: 113 to 144 [4]; a dance practice app goes up to 160 [snippet]. Variations: \"closing bar\": [2]. Check: the first version had 70 to 100, which fits a count of half notes. The beat here is the quarter note, four in the bar. One page says that hornpipes, like reels, are counted with two beats in the bar at 113. The same search calls the hornpipe slower than the reel, so both cannot hold.",
+    "checked": {"by": "second team", "result": "corrected", "source": 4}
+  },
+  {
+    "id": "scottish-strathspey",
+    "name": "Strathspey",
+    "other_names": [],
+    "people_or_place": "Valley of the Spey, Scotland; Cape Breton",
+    "countries": ["United Kingdom", "Canada"],
+    "family": "dance rhythm",
+    "what_it_is": "A stately Scottish dance in four, full of the \"Scots snap\": a very short note before a long one.",
+    "sacred": false,
+    "care": "",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 16,
+    "beat_is": 4,
+    "tempo": [80, 112, 130],
+    "feel": "Sharply dotted both ways. Pipe-band drummers play it more pointed than any grid shows.",
+    "parts": [
+      {"role": "melody", "instrument": "fiddle or pipes", "line": "x..xxx..x..xxx..", "strokes": {"x": "note"}, "accents": "A...A...A...A..."},
+      {"role": "low", "instrument": "bass or foot", "line": "x...x...x...x...", "strokes": {"x": "beat"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Strathspeys, Royal Scottish Country Dance Society", "url": "https://rscds.org/learn/music-resources/types-tunes/strathspeys", "gives": "four-four with the snap of a sixteenth and a dotted eighth", "how": "snippet"},
+      {"n": 2, "title": "Demystifying pointed vs round, a pipe band drumming school", "url": "https://pipebanddrummer.com/the-ups-and-downs/blog/demystifying-pointed-vs-round", "gives": "pointed playing in pipe-band drumming", "how": "snippet"},
+      {"n": 3, "title": "How to play the strathspey with Scottish snaps on the fiddle", "url": "https://www.dummies.com/article/how-to-play-the-strathspey-with-scottish-snaps-on-the-fiddle-146198", "gives": "the snap is a sixteenth followed by a dotted eighth (page inferred from the search digest)", "how": "snippet"}
+    ],
+    "certainty": "reconstructed from description",
+    "notes": "The bar shows both cells from [1], long-short and short-long, one after the other. Real tunes mix them freely. Snare scores were not available in text; [2] tells only how pointed they are. Tempo [estimate]. Check: [3] confirms the snap. One page names 160 to 170 beats a minute for dancing and does not say which note it counts, so the tempo stays an estimate.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 3}
+  },
+  {
+    "id": "basque-zortziko",
+    "name": "Zortziko",
+    "other_names": ["zortzikoa"],
+    "people_or_place": "Basque Country",
+    "countries": ["Spain", "France"],
+    "family": "uneven dance rhythm",
+    "what_it_is": "The limping five of Basque song and of the aurresku, a dance of honour played on pipe (txistu) and small drum (tamboril).",
+    "sacred": false,
+    "care": "The aurresku is danced to honour people, at weddings, funerals and official acts.",
+    "beats": 5,
+    "grouping": [1, 2, 2],
+    "grid": 10,
+    "beat_is": 2,
+    "tempo": [100, 130, 160],
+    "feel": "Uneven: one short and two long steps, each long step dotted.",
+    "parts": [
+      {"role": "melody", "instrument": "txistu or voice", "line": "x.x..xx..x", "strokes": {"x": "note"}, "accents": "A........."},
+      {"role": "frame", "instrument": "tamboril, marking the groups", "line": "x.x...x...", "strokes": {"x": "stroke"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Zortziko", "url": "https://en.wikipedia.org/wiki/Zortziko", "gives": "five-eight as 1+2+2 with the second and fourth note dotted", "how": "snippet"},
+      {"n": 2, "title": "Article on the zortziko, Dialnet", "url": "https://dialnet.unirioja.es/descarga/articulo/144759.pdf", "gives": "the discussion of how it should be written", "how": "snippet"},
+      {"n": 3, "title": "Article in Música Oral del Sur, 2015", "url": "https://doaj.org/article/2aa34a95200c4a6ea69f87256ca6ca6b", "gives": "the zortziko as an uneven three, 8/16 divided 2+3+3 (page inferred from the search digest)", "how": "snippet"}
+    ],
+    "certainty": "disputed",
+    "notes": "The line follows [1]. [2] and other Basque writers hold that the five-eight notation is modern and that older music was measured another way. The tamboril line only marks the groups; its real strokes were not found. Tempo [estimate]. Check: the dispute is real. [3] hears 2+3+3 sixteenths, eight and not ten steps in the bar. That form does not fit this grid, so it is only named here.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": 3}
+  },
+  {
+    "id": "basque-txalaparta",
+    "name": "Txalaparta",
+    "other_names": ["ttakun eta herrena"],
+    "people_or_place": "Basque Country, farmhouses around Hernani",
+    "countries": ["Spain", "France"],
+    "family": "two-player improvisation",
+    "what_it_is": "Two people strike wooden planks with thick sticks held upright. One keeps the balance, the other breaks it.",
+    "sacred": false,
+    "care": "Nearly lost in the 1960s and brought back by players. Credit it as Basque.",
+    "beats": 4,
+    "grouping": [1, 1, 1, 1],
+    "grid": 16,
+    "beat_is": 4,
+    "tempo": [60, 90, 130],
+    "feel": "Not a loop: a conversation. Speed grows and falls.",
+    "parts": [
+      {"role": "low", "instrument": "ttakun, the first player", "line": "xx..xx..xx..xx..", "strokes": {"x": "stick on plank"}, "accents": ""},
+      {"role": "high", "instrument": "herrena, the second player", "line": "..xx..x.......xx", "strokes": {"x": "stick on plank"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Herrena and ttakuna", "url": "https://en.wikipedia.org/wiki/Herrena_and_ttakuna", "gives": "the first player plays two even strokes; the second plays two, one or none", "how": "snippet"},
+      {"n": 2, "title": "Txalaparta, encyclopedia of the Basque folk music centre", "url": "https://herrimusika.org/en/encyclopedia/txalaparta/er-10/", "gives": "the roles of the two players and the improvised form", "how": "snippet"}
+    ],
+    "certainty": "reconstructed from description",
+    "notes": "One example bar made from the rules in [1] and [2]: herrena plays two, one, none, two. A tool should choose anew each time instead of looping. Tempo [estimate]. Check: no source beyond those above was found for this pattern.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "spanish-jota",
+    "name": "Jota",
+    "other_names": ["jota aragonesa", "jota navarra"],
+    "people_or_place": "Aragon, Navarre, Castile, Valencia and others",
+    "countries": ["Spain"],
+    "family": "dance rhythm in three",
+    "what_it_is": "The great leaping dance of northern and central Spain, with guitars, lutes and castanets. Aragon has its own fast form.",
+    "sacred": false,
+    "care": "Listed by UNESCO as heritage in 2026. Each region has its own jota.",
+    "beats": 3,
+    "grouping": [3],
+    "grid": 12,
+    "beat_is": 4,
+    "tempo": [150, 180, 220],
+    "feel": "Quick three; the tune often moves in slower threes across two bars.",
+    "parts": [
+      {"role": "high", "instrument": "castanets", "line": "x...xxxxx...", "strokes": {"x": "stroke"}, "accents": "A..........."},
+      {"role": "melody", "instrument": "tune, stressed across two bars", "line": "x.......x.......x.......", "strokes": {"x": "stressed note"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Music dictionary of about 1900, entry on the jota", "url": "https://www.dbnl.org/tekst/howe003xyzd01_01/howe003xyzd01_01_0289.php", "gives": "the accompaniment figure: one eighth, four thirty-seconds, one eighth, in three-eight", "how": "snippet"},
+      {"n": 2, "title": "Jota (music)", "url": "https://en.wikipedia.org/wiki/Jota_(music)", "gives": "fast triple time; writers disagree between three-four and six-eight", "how": "snippet"}
+    ],
+    "certainty": "one source",
+    "notes": "Castanets from [1], an old dictionary. The crossing of three and two is described in [2]; the second line shows it over two bars. Tempo [estimate]. Check: further pages confirm three-four or three-eight and the quarrel about six-eight. The castanet figure still rests on one old dictionary.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "galician-muineira",
+    "name": "Muiñeira",
+    "other_names": ["muiñeira nova", "muiñeira riscada", "muiñeira vella", "ribeirana"],
+    "people_or_place": "Galicia, also western Asturias",
+    "countries": ["Spain"],
+    "family": "dance rhythm, tambourine",
+    "what_it_is": "The \"miller's wife\" dance, sung by women with the pandeireta or played on bagpipe and drums.",
+    "sacred": false,
+    "care": "Handed down by singing women (pandeireteiras). Credit Galicia.",
+    "beats": 2,
+    "grouping": [2],
+    "grid": 6,
+    "beat_is": 3,
+    "tempo": [90, 110, 130],
+    "feel": "Quick threes; the new way leans on the first stroke, the old way on the second.",
+    "parts": [
+      {"role": "frame", "instrument": "pandeireta, the new way (nova, riscada)", "line": "fftfft", "strokes": {"f": "fingertips", "t": "thumb"}, "accents": "A..A.."}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "the old way (vella, ribeirana, closed fist)", "parts": [{"role": "frame", "instrument": "pandeireta", "line": "kkwkkw", "strokes": {"k": "knuckles", "w": "wrist side"}, "accents": ".A..A."}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Pandeireta, Council of Galician Culture", "url": "https://consellodacultura.gal/asg/instrumentos/os-membranofonos/pandeireta/", "gives": "the two ways of playing and their accents", "how": "snippet"},
+      {"n": 2, "title": "Pandeireta strokes, teaching unit of the Galician government", "url": "https://centros.edu.xunta.gal/espazoAbalar/aulavirtual/mod/book/tool/print/index.php?id=4780&chapterid=328", "gives": "strokes in groups of three: two with the fingers and one with the thumb, or two with the knuckles and one with the wrist", "how": "snippet"},
+      {"n": 3, "title": "Muiñeira", "url": "https://en.wikipedia.org/wiki/Mui%C3%B1eira", "gives": "lively six-eight; some kinds keep the metre and move the accent", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Strokes and accents from [1] and [2]. The tune is often felt in two over the threes of the hand. The rubbed stroke (riscado) that names the style is not shown. Tempo [estimate]. Variations: \"the old way (vella, ribeirana, closed fist)\": [1]. Check: [3] confirms the metre and that the kinds differ by a moved accent. The strokes rest on [1] and [2].",
+    "checked": {"by": "second team", "result": "confirmed", "source": 3}
+  },
+  {
+    "id": "portuguese-adufe-roda",
+    "name": "Adufe, ritmo de roda",
+    "other_names": ["wheel rhythm", "ritmo de passo (four counts)"],
+    "people_or_place": "Beira Baixa, Portugal",
+    "countries": ["Portugal"],
+    "family": "frame drum rhythm",
+    "what_it_is": "The square frame drum of the women of Beira Baixa carries songs, round dances and pilgrimages.",
+    "sacred": false,
+    "care": "Many adufe songs belong to pilgrimages. The rhythm is taught in schools; the religious songs need their context.",
+    "beats": 3,
+    "grouping": [3],
+    "grid": 3,
+    "beat_is": 1,
+    "tempo": [100, 130, 160],
+    "feel": "Even, rolling three.",
+    "parts": [
+      {"role": "low", "instrument": "adufe, palm", "line": "xx.", "strokes": {"x": "open palm, rebounds, low tone"}, "accents": ""},
+      {"role": "high", "instrument": "adufe, fingers", "line": "..x", "strokes": {"x": "fingers stay on the skin, high tone"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "ritmo de passo, four counts, three rounds shown", "parts": [{"role": "low", "instrument": "adufe, palm", "line": "xx..xx..xx..", "strokes": {"x": "open palm, rebounds, low tone"}, "accents": ""}, {"role": "high", "instrument": "adufe, fingers", "line": "..xx..xx..xx", "strokes": {"x": "fingers stay on the skin, high tone"}, "accents": ""}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Roots of Rhythm, chapter 1: the adufe from Portugal", "url": "https://rootsofrhythm.net/wp-content/uploads/2022/07/01RoR-Adufe.pdf", "gives": "spoken as low, low, high in three counts, and low, low, high, high in four", "how": "snippet"},
+      {"n": 2, "title": "Review of a manual for the adufe", "url": "https://www.mic.pt/critica/20210621_tsch_manual_do_adufe.html", "gives": "the drum gives a low, a high and an ornamental left-hand tone", "how": "snippet"}
+    ],
+    "certainty": "one source",
+    "notes": "Both patterns from [1], the tones from [2]. The longer six- and eight-count forms have a double low on counts three and four; their other strokes were not found. Tempo [estimate]. Variations: \"ritmo de passo, four counts, three rounds shown\": [1]. Check: no source beyond those above was found for this pattern.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "italian-tarantella",
+    "name": "Tarantella",
+    "other_names": ["tammorra a tarantella", "ballettu"],
+    "people_or_place": "Campania, Calabria, Sicily, Basilicata",
+    "countries": ["Italy"],
+    "family": "dance rhythm, tambourine",
+    "what_it_is": "A family of quick couple dances of the south, driven by the tamburello.",
+    "sacred": false,
+    "care": "\"Tarantella\" is a family, not one dance. Name the region when you know it.",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 12,
+    "beat_is": 3,
+    "tempo": [120, 140, 170],
+    "feel": "Quick triplets; the first of each three is stressed.",
+    "parts": [
+      {"role": "frame", "instrument": "tamburello", "line": "ffbffbffbffb", "strokes": {"f": "fingers together", "b": "thumb or heel of the hand"}, "accents": "A..A..A..A.."}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Archivio Antropologico Mediterraneo, article on Italian frame drums", "url": "https://www.archivioantropologicomediterraneo.it/riviste/estratti_17-2/estratti_17-2_08.pdf", "gives": "groups of three strokes with the first stressed: two with the fingers, the third with thumb or heel, while the other hand rocks the drum", "how": "snippet"},
+      {"n": 2, "title": "A brief introduction to the Italian tambourine, by a player", "url": "https://francescoturrisi.substack.com/p/a-brief-introduction-to-the-italian", "gives": "the regional ways of playing; Calabria uses a drier stroke with slap or fist", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Hand order from [1]; triplet flow and regions from [2]. The jingles sound on every stroke because the holding hand shakes the drum. Tempo [estimate]. Check: the only further hit was [2] again.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "italian-pizzica",
+    "name": "Pizzica pizzica",
+    "other_names": ["pizzica salentina", "pizzica tarantata (the healing form)"],
+    "people_or_place": "Salento, Apulia",
+    "countries": ["Italy"],
+    "family": "dance rhythm, tambourine",
+    "what_it_is": "The fast tambourine dance of Salento. An older form belonged to the cure of people said to be bitten by the tarantula.",
+    "sacred": false,
+    "care": "The healing ritual (tarantismo) concerned real suffering, mostly of poor women. Use the dance form and do not sell it as \"trance magic\".",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 12,
+    "beat_is": 3,
+    "tempo": [95, 108, 125],
+    "feel": "Very fast rolling triplets, unbroken.",
+    "parts": [
+      {"role": "frame", "instrument": "tamburello", "line": "xxxxxxxxxxxx", "strokes": {"x": "stroke of the turning hand"}, "accents": "A..A..A..A.."},
+      {"role": "shaker", "instrument": "jingles of the tamburello", "line": "xxxxxxxxxxxx", "strokes": {"x": "jingle"}, "accents": "A..A..A..A.."}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "A brief introduction to the Italian tambourine, by a player", "url": "https://francescoturrisi.substack.com/p/a-brief-introduction-to-the-italian", "gives": "very fast triplets with a turning hand; power, repetition and trance", "how": "snippet"},
+      {"n": 2, "title": "Archivio Antropologico Mediterraneo, article on Italian frame drums", "url": "https://www.archivioantropologicomediterraneo.it/riviste/estratti_17-2/estratti_17-2_08.pdf", "gives": "three rapid strokes with the first stressed", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Line from [1] and [2]. The hand order differs from player to player, so it is not given. Tempo [estimate]. Check: the only further hit was [1] again, which calls the triplet very fast and names no accent.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "italian-tammurriata",
+    "name": "Tammurriata",
+    "other_names": ["ballo sul tamburo"],
+    "people_or_place": "Vesuvius area and Agro Nocerino, Campania",
+    "countries": ["Italy"],
+    "family": "dance rhythm, large frame drum",
+    "what_it_is": "Song and couple dance over one large frame drum, the tammorra. It lives at the feasts of the Madonnas of Campania.",
+    "sacred": true,
+    "care": "Bound to Marian feasts and to families of singers. Learn it from them before building anything more than a sketch, and never call it a tarantella.",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 16,
+    "beat_is": 4,
+    "tempo": [90, 110, 130],
+    "feel": "Straight and heavy, in two.",
+    "parts": [
+      {"role": "low", "instrument": "tammorra, main strokes", "line": "x...x...x...x...", "strokes": {"x": "full stroke on the beat"}, "accents": "A.......A......."}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Article on the tammurriata, Cultural Analysis vol. 14", "url": "https://www.ocf.berkeley.edu/~culturalanalysis/volume14/pdf/Ferraiuolo.pdf", "gives": "always in two, usually four-four; the drum underlines the main beats", "how": "snippet"},
+      {"n": 2, "title": "Tarantella, pizzica and tammurriata: differences", "url": "https://www.sorrentofolk.it/en/blog/tarantella-pizzica-tammurriata-differences", "gives": "in two, unlike tarantella and pizzica", "how": "snippet"},
+      {"n": 3, "title": "Tammurriata", "url": "https://www.melodigging.com/genre/tammurriata", "gives": "usually felt in four-four, with a triplet, swung division; a weak source", "how": "snippet"}
+    ],
+    "certainty": "reconstructed from description",
+    "notes": "Only the frame that [1] and [2] describe. The strokes between, which make the style, were not found in text and are left out on purpose. Tempo [estimate]. Check: [3] confirms the four-four frame. It hears the beat divided in three, while we call it straight; that point is open.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 3}
+  },
+  {
+    "id": "norwegian-telespringar",
+    "name": "Telespringar",
+    "other_names": ["springar from Telemark"],
+    "people_or_place": "Telemark",
+    "countries": ["Norway"],
+    "family": "uneven triple dance",
+    "what_it_is": "A couple dance to the Hardanger fiddle whose three beats are never equal: long, medium, short.",
+    "sacred": false,
+    "care": "Dance, fiddle and foot learn it together. The unevenness is the dance, not a mistake to correct.",
+    "beats": 3,
+    "grouping": [3],
+    "grid": 12,
+    "beat_is": 4,
+    "tempo": [100, 115, 130],
+    "feel": "Uneven at the level of the beat, about 38 : 34 : 28 of the bar. No even grid can hold it.",
+    "parts": [
+      {"role": "low", "instrument": "the fiddler's foot", "line": "x...x...x...", "strokes": {"x": "stamp"}, "accents": "A..........."}
+    ],
+    "timing": [
+      {"step": 4, "shift": 0.56, "source": 1},
+      {"step": 8, "shift": 0.64, "source": 1}
+    ],
+    "variations": [
+      {"name": "without the third stamp", "parts": [{"role": "low", "instrument": "the fiddler's foot", "line": "x...x.......", "strokes": {"x": "stamp"}, "accents": "A..........."}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Rhythmical structures in Afro-Brazilian samba and Norwegian telespringar", "url": "https://bjmh.gold.ac.uk/index.php/sysmus14/article/view/233", "gives": "the average beat lengths 38 : 34 : 28", "how": "snippet"},
+      {"n": 2, "title": "Doctoral thesis on music and body motion, University of Oslo", "url": "https://duo.uio.no/bitstream/handle/10852/52905/PhD-Haugen-DUO.pdf", "gives": "the long, medium, short pattern in the foot of the fiddler; first stamp strongest, third weakest or left out", "how": "snippet"},
+      {"n": 3, "title": "Rhythm into Style, doctoral thesis on Norwegian springar, 2009", "url": "https://openarchive.usn.no/usn-xmlui/handle/11250/2438130", "gives": "treats the uneven beats of the springar in depth; long, medium, short is traced to studies of 1971 and 1999 (as told in the search digest)", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Shares of the bar from [1], stamps from [2]. The timing list moves beat 2 to 38 % and beat 3 to 72 % of the bar. Springar from Valdres is told to go short, long, medium; no figures were found. Tempo [estimate]. Variations: \"without the third stamp\": [2]. Check: the order long, medium, short is older than [1] and [2] and has other authors [3]. [1] and [2] seem to be by one researcher [memory], so the shares 38 : 34 : 28 rest on one source.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 3}
+  },
+  {
+    "id": "swedish-polska",
+    "name": "Polska",
+    "other_names": ["slängpolska", "the relatives hambo, pols and springlek"],
+    "people_or_place": "Sweden, with relatives in Norway and Finland",
+    "countries": ["Sweden", "Norway", "Finland"],
+    "family": "uneven triple dance",
+    "what_it_is": "The oldest layer of Swedish couple dancing, in three. There are sixteenth-note, eighth-note and triplet types.",
+    "sacred": false,
+    "care": "",
+    "beats": 3,
+    "grouping": [3],
+    "grid": 12,
+    "beat_is": 4,
+    "tempo": [90, 105, 125],
+    "feel": "The sixteenth type (slängpolska) is nearly even. Many western types have a short first beat and a long second one.",
+    "parts": [
+      {"role": "low", "instrument": "foot", "line": "x...x...x...", "strokes": {"x": "foot tap"}, "accents": ""},
+      {"role": "melody", "instrument": "fiddle, stream of sixteenths", "line": "xxxxxxxxxxxx", "strokes": {"x": "note"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "eighth-note type, foot on 1 and 3", "parts": [{"role": "low", "instrument": "foot", "line": "x.......x...", "strokes": {"x": "foot tap"}, "accents": "A..........."}, {"role": "melody", "instrument": "fiddle", "line": "x.x.x.x.x.x.", "strokes": {"x": "note"}, "accents": ""}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Slangpolska", "url": "https://en.wikipedia.org/wiki/Sl%C3%A4ngpolska", "gives": "slängpolska: all three beats almost equal in weight and length", "how": "snippet"},
+      {"n": 2, "title": "Swedish bagpipes, a performer's perspective, The Bagpipe Society", "url": "https://www.bagpipesociety.org.uk/articles/2015/chanter/spring/swedish-bagpipes-a-performer-s-perspective/", "gives": "musicians tap the first and the third beat in polska", "how": "snippet"},
+      {"n": 3, "title": "Swedish polska performance data set", "url": "https://data.4tu.nl/datasets/b722ff25-578a-4c9a-9082-b55e69a023b4", "gives": "measured performances; the unevenness is steady from one performance to the next", "how": "snippet"},
+      {"n": 4, "title": "Scandinavian dance terms, a folk dance federation", "url": "https://socalfolkdance.org/articles/scandinavian_dance_terms_tracie.htm", "gives": "in the polska the player usually taps on 1 and 3; in some kinds on all three (page inferred from the search digest)", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Main lines after [1], variation after [2]. [3] holds measured beats, but the host was closed to us, so no shift is given. Hambo stresses the first beat hard; sources disagree on whether 2 or 3 comes next. Tempo [estimate]. Variations: \"eighth-note type, foot on 1 and 3\": [2]. Check: [4] confirms both foot lines. The tap on 1 and 3 is the usual one.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 4}
+  },
+  {
+    "id": "european-polka",
+    "name": "Polka",
+    "other_names": ["two-beat"],
+    "people_or_place": "Bohemia, then all of Europe and the Americas",
+    "countries": ["Czechia", "Germany", "Austria", "Poland", "Slovenia", "United States", "Mexico"],
+    "family": "dance rhythm",
+    "what_it_is": "The hopping couple dance that swept the ballrooms in the 1840s and stayed in village and brass bands.",
+    "sacred": false,
+    "care": "",
+    "beats": 2,
+    "grouping": [2],
+    "grid": 8,
+    "beat_is": 4,
+    "tempo": [110, 124, 150],
+    "feel": "Straight and light, bass on the beat, chord after it.",
+    "parts": [
+      {"role": "bass", "instrument": "tuba or bass", "line": "x...x...", "strokes": {"x": "root or fifth"}, "accents": ""},
+      {"role": "low", "instrument": "bass drum", "line": "x...x...", "strokes": {"x": "stroke"}, "accents": ""},
+      {"role": "middle", "instrument": "accordion or horns", "line": "..x...x.", "strokes": {"x": "short chord"}, "accents": ""},
+      {"role": "high", "instrument": "snare or rim", "line": "..x...x.", "strokes": {"x": "stroke"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Oom-pah", "url": "https://en.wikipedia.org/wiki/Oom-pah", "gives": "bass on the beat, higher chord after the beat", "how": "snippet"},
+      {"n": 2, "title": "Polka nortena", "url": "https://www.melodigging.com/genre/polka-nortena", "gives": "bass drum on 1 and 2, snare, rim or hi-hat after the beat, in the northern Mexican polka", "how": "snippet"},
+      {"n": 3, "title": "Elements of Style: 49 Beats Every Drummer Needs to Know, DRUM! Magazine", "url": "https://drummagazine.com/elements-of-style-49-beats-every-drummer-needs-to-know/", "gives": "a fast two-beat: bass drum and snare in turn at double time (magazine certain, article inferred)", "how": "snippet"},
+      {"n": 4, "title": "Polka drum beat, a drum teacher", "url": "https://tigerbill.com/drumlessons/polkadrumbeat.htm", "gives": "bass drum and snare take turns over two beats; true polka beats mostly have no steady hi-hat (page inferred from the search digest)", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Bass and chord from [1], drums from [2] and [3]. One further source puts the snare on beat 2, which is a slower way to feel the same thing. Tempo range from search digests that name 110 to 150. Check: [4] confirms that bass drum and snare take turns.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 4}
+  },
+  {
+    "id": "viennese-waltz",
+    "name": "Viennese waltz",
+    "other_names": ["Wiener Walzer"],
+    "people_or_place": "Vienna",
+    "countries": ["Austria"],
+    "family": "dance rhythm in three",
+    "what_it_is": "The turning waltz of the Vienna balls. Its orchestras are known for a second beat that comes early.",
+    "sacred": false,
+    "care": "",
+    "beats": 3,
+    "grouping": [3],
+    "grid": 12,
+    "beat_is": 4,
+    "tempo": [150, 174, 186],
+    "feel": "Written even, played short, long, medium by Viennese orchestras.",
+    "parts": [
+      {"role": "bass", "instrument": "double bass", "line": "x...........", "strokes": {"x": "root"}, "accents": "A..........."},
+      {"role": "middle", "instrument": "second violins and violas", "line": "....x...x...", "strokes": {"x": "short chord"}, "accents": ""}
+    ],
+    "timing": [
+      {"step": 4, "shift": -0.71, "source": 1},
+      {"step": 8, "shift": -0.21, "source": 1}
+    ],
+    "variations": [
+      {"name": "even, as elsewhere", "parts": [{"role": "bass", "instrument": "double bass", "line": "x...........", "strokes": {"x": "root"}, "accents": "A..........."}, {"role": "middle", "instrument": "chords", "line": "....x...x...", "strokes": {"x": "short chord"}, "accents": ""}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Viennese Style in Viennese Waltzes: timing in recordings of The Blue Danube, Musicologica Austriaca 2022", "url": "https://musau.org/parts/neue-article-page/view/135", "gives": "beat lengths of about 1 : 1.37 : 1.28 on average in the uneven group of 34 recordings; the other group plays nearly even", "how": "snippet"},
+      {"n": 2, "title": "Waltz (music)", "url": "https://en.wikipedia.org/wiki/Waltz_(music)", "gives": "bass on the first beat, chords on the second and third", "how": "snippet"},
+      {"n": 3, "title": "Viennese waltz", "url": "https://www.soundbrenner.com/blogs/articles/viennese-waltz", "gives": "in many Viennese performances the second beat comes slightly early", "how": "snippet"}
+    ],
+    "certainty": "disputed",
+    "notes": "Notes from [2], timing from [1]: beat 2 starts at 27 % of the bar and beat 3 at 65 %. This is the strong form. The same researcher gives the pattern a chance of 39 % in the best-known Viennese orchestra against 18 % elsewhere, so it is a habit and not a rule. Tempo [estimate]. Check: [3] confirms the early second beat, but says slightly. The strong shift in the timing list is the average of the uneven group only. Half of it is a safer start [estimate].",
+    "checked": {"by": "second team", "result": "confirmed", "source": 3}
+  },
+  {
+    "id": "polish-mazur",
+    "name": "Mazur",
+    "other_names": ["mazurka", "oberek and kujawiak are close relatives"],
+    "people_or_place": "Mazovia and Kujawy",
+    "countries": ["Poland"],
+    "family": "dance rhythm in three",
+    "what_it_is": "The Polish triple dances share one cell: two short notes, then two long ones. The stress avoids the first beat.",
+    "sacred": false,
+    "care": "",
+    "beats": 3,
+    "grouping": [3],
+    "grid": 6,
+    "beat_is": 2,
+    "tempo": [120, 150, 175],
+    "feel": "Straight in notation, stretched by village fiddlers. The oberek is too fast for stretching.",
+    "parts": [
+      {"role": "melody", "instrument": "fiddle", "line": "xxx.x.", "strokes": {"x": "note"}, "accents": "..A..."}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "stress on the third beat", "parts": [{"role": "melody", "instrument": "fiddle", "line": "xxx.x.", "strokes": {"x": "note"}, "accents": "....A."}]},
+      {"name": "oberek: the stress moves from bar to bar, two bars", "parts": [{"role": "melody", "instrument": "fiddle", "line": "xxx.x.xxx.x.", "strokes": {"x": "note"}, "accents": "..A.......A."}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Mazur, Polish Music Center, University of Southern California", "url": "https://polishmusic.usc.edu/research/dances/mazur/", "gives": "two short notes and two long ones; irregular stress on beat 2 or 3; mazur of middle speed", "how": "snippet"},
+      {"n": 2, "title": "Oberek, Polish Music Center, University of Southern California", "url": "https://polishmusic.usc.edu/research/dances/oberek/", "gives": "the oberek is the fastest, about 160 to 180, and the stress moves", "how": "snippet"},
+      {"n": 3, "title": "Kujawiak", "url": "https://en.wikipedia.org/wiki/Kujawiak", "gives": "the kujawiak is the slowest of the three", "how": "snippet"},
+      {"n": 4, "title": "What is a mazurka, a concert hall lexicon", "url": "https://www.berliner-philharmoniker.de/en/stories/a-short-piano-lexicon/what-is-a-mazurka/", "gives": "the stress falls on the second or third note of the bar", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Cell from [1]. The percussion of village bands (a bass and a small drum) was not found in text. Kujawiak after [3]. Tempo: 160 to 180 for the oberek [2]; the rest [estimate]. Variations: \"stress on the third beat\": [1]; \"oberek: the stress moves from bar to bar, two bars\": [2]. Check: [4] confirms the stress on 2 or 3.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 4}
+  },
+  {
+    "id": "polish-polonaise",
+    "name": "Polonez",
+    "other_names": ["polonaise", "chodzony (the older walking dance)"],
+    "people_or_place": "Poland",
+    "countries": ["Poland"],
+    "family": "dance rhythm in three",
+    "what_it_is": "The processional dance that opens balls and school-leaving parties.",
+    "sacred": false,
+    "care": "The danced polonez was listed by UNESCO in 2023 [memory].",
+    "beats": 3,
+    "grouping": [3],
+    "grid": 12,
+    "beat_is": 4,
+    "tempo": [84, 96, 108],
+    "feel": "Even and dignified, a moderate three.",
+    "parts": [
+      {"role": "middle", "instrument": "accompaniment, also side drum", "line": "x.xxx.x.x.x.", "strokes": {"x": "note"}, "accents": "A..........."}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Polonaise, Polish Music Center, University of Southern California", "url": "https://polishmusic.usc.edu/research/dances/polonaise/", "gives": "eighth, two sixteenths and four eighths in a moderate three", "how": "snippet"}
+    ],
+    "certainty": "one source",
+    "notes": "Rhythm from [1]. Tempo [estimate]. Check: three further pages name a typical rhythm and do not spell it out.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "renaissance-pavane",
+    "name": "Pavane",
+    "other_names": ["pavan"],
+    "people_or_place": "Courts of Italy, France, Spain and England",
+    "countries": ["France", "Italy", "Spain", "United Kingdom"],
+    "family": "renaissance dance",
+    "what_it_is": "A slow processional couple dance of the sixteenth century, played with pipe and tabor.",
+    "sacred": false,
+    "care": "",
+    "beats": 2,
+    "grouping": [2],
+    "grid": 4,
+    "beat_is": 2,
+    "tempo": [50, 60, 72],
+    "feel": "Even and walking.",
+    "parts": [
+      {"role": "frame", "instrument": "tabor", "line": "x.xx", "strokes": {"x": "stroke"}, "accents": "A..."}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Drum rhythms in Arbeau, by a museum curator of instruments", "url": "https://www.jeremymontagu.co.uk/drumrhythms.pdf", "gives": "the drum rhythm printed by Arbeau in 1589 for the pavane", "how": "snippet"},
+      {"n": 2, "title": "Pavane", "url": "https://en.wikipedia.org/wiki/Pavane", "gives": "one long and two short strokes: minim, crotchet, crotchet", "how": "snippet"},
+      {"n": 3, "title": "Six songs and dances from Shakespeare, the Taborers Society", "url": "https://www.pipeandtabor.org/wp-content/uploads/2019/09/Six-songs-and-dances-from-Shakespeare-Notes-1.pdf", "gives": "Arbeau gives a basic tabor rhythm for dances in two such as the pavane (page inferred from the search digest)", "how": "snippet"}
+    ],
+    "certainty": "one source",
+    "notes": "Line from [2], origin of the source from [1]; both go back to the same dance book of 1589. One of very few drum lines written down in that time. Tempo [estimate]. Check: [3] confirms it, but every text goes back to the one book of 1589. So the certainty stays at one source.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 3}
+  },
+  {
+    "id": "renaissance-galliard",
+    "name": "Galliard",
+    "other_names": ["gaillarde", "cinq pas"],
+    "people_or_place": "Courts of Italy, France and England",
+    "countries": ["France", "Italy", "United Kingdom"],
+    "family": "renaissance dance",
+    "what_it_is": "The leaping dance that followed the pavane: five steps in six counts.",
+    "sacred": false,
+    "care": "",
+    "beats": 6,
+    "grouping": [3, 3],
+    "grid": 6,
+    "beat_is": 1,
+    "tempo": [160, 190, 220],
+    "feel": "Lively, with a hole on the fifth count while the dancer is in the air.",
+    "parts": [
+      {"role": "low", "instrument": "dancer's feet, a drummer may follow", "line": "xxxx.x", "strokes": {"x": "step or landing"}, "accents": "A....A"}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Course page on Arbeau, University of Mississippi", "url": "https://home.olemiss.edu/~mudws/courses/arbeau.html", "gives": "five steps in six counts", "how": "snippet"},
+      {"n": 2, "title": "Drum rhythms in Arbeau, by a museum curator of instruments", "url": "https://www.jeremymontagu.co.uk/drumrhythms.pdf", "gives": "Arbeau prints no drum part for the galliard; the silent fifth count must be kept", "how": "snippet"},
+      {"n": 3, "title": "The galliard and tourdion, an introduction for dancers", "url": "https://pbm.com/~lindahl/lod/vol1/galliardintro.html", "gives": "five steps in six counts of music (page inferred from the search digest)", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Steps from [1] and [2]. This is the rhythm of the feet, not a drum line handed down. Tempo [estimate]. Check: [3] confirms five steps in six counts.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 3}
+  },
+  {
+    "id": "medieval-rhythmic-modes",
+    "name": "Rhythmic modes",
+    "other_names": ["modal rhythm", "modes of the Notre Dame school"],
+    "people_or_place": "Paris, about 1160 to 1260",
+    "countries": ["France"],
+    "family": "medieval theory of rhythm",
+    "what_it_is": "Six patterns of long and short notes that ordered the first written polyphony. Everything moves in threes.",
+    "sacred": false,
+    "care": "Most of this music was sung in church. The patterns themselves are theory and free to use.",
+    "beats": 2,
+    "grouping": [2],
+    "grid": 6,
+    "beat_is": 3,
+    "tempo": [60, 80, 110],
+    "feel": "Threefold on every level. The written evidence tells order, not exact length.",
+    "parts": [
+      {"role": "melody", "instrument": "first mode: long, short (trochee)", "line": "x.xx.x", "strokes": {"x": "note"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "second mode: short, long (iamb)", "parts": [{"role": "melody", "instrument": "voice", "line": "xx.xx.", "strokes": {"x": "note"}, "accents": ""}]},
+      {"name": "third mode: long, short, longer short (dactyl)", "parts": [{"role": "melody", "instrument": "voice", "line": "x..xx.", "strokes": {"x": "note"}, "accents": ""}]},
+      {"name": "fourth mode: short, longer short, long (anapaest)", "parts": [{"role": "melody", "instrument": "voice", "line": "xx.x..", "strokes": {"x": "note"}, "accents": ""}]},
+      {"name": "fifth mode: all long", "parts": [{"role": "melody", "instrument": "voice", "line": "x..x..", "strokes": {"x": "note"}, "accents": ""}]},
+      {"name": "sixth mode: all short", "parts": [{"role": "melody", "instrument": "voice", "line": "xxxxxx", "strokes": {"x": "note"}, "accents": ""}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Rhythmic mode", "url": "https://en.wikipedia.org/wiki/Rhythmic_mode", "gives": "the six modes, all in threes; the first is the most frequent", "how": "snippet"},
+      {"n": 2, "title": "Rhythmic patterns: how to recognise a mode, University of Basel", "url": "https://tales.nmc.unibas.ch/en/from-ink-to-sound-32/coordination-in-rhythm-modal-notation-189/rhythmic-patterns-how-to-recognise-a-mode-957", "gives": "how the patterns are read from ligatures", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Modes from [1], reading from [2]. Modes 4 and 6 are rare in the sources. No percussion is documented with this music. Tempo [estimate]. Check: no new source was found. The six modes were checked by counting: each fills six units, and mode 2 is mode 1, and mode 4 is mode 3, begun at the next note [measured].",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "military-three-camps",
+    "name": "Three Camps",
+    "other_names": ["part of the reveille"],
+    "people_or_place": "British and American field drummers",
+    "countries": ["United Kingdom", "United States"],
+    "family": "military drumming",
+    "what_it_is": "An old morning signal and still the first long roll study of rudimental drummers.",
+    "sacred": false,
+    "care": "",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 12,
+    "beat_is": 3,
+    "tempo": [70, 90, 110],
+    "feel": "Rolling triplets; every note between the accents is doubled.",
+    "parts": [
+      {"role": "high", "instrument": "side drum", "line": "xddxddxddx..", "strokes": {"x": "single stroke", "d": "doubled stroke (two quick bounces)"}, "accents": "A..A..A....."}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Three Camps, a drum solo page", "url": "https://drumminaround.com/resources/rudimental-solos/three-camps/", "gives": "accents on 1, 2 and 3 and an unaccented single stroke on 4, except in the third measure", "how": "snippet"},
+      {"n": 2, "title": "Three Camps syncopated, a drummer's teaching blog", "url": "https://cruiseshipdrummer.com/2018/08/15/three-camps-syncopated-01/", "gives": "triplet rolls with doubles on the unaccented notes", "how": "snippet"},
+      {"n": 3, "title": "Reveille beatings, a history of military drumming", "url": "https://bloomdrums.com/reveille-beatings/", "gives": "its place in the reveille", "how": "snippet"},
+      {"n": 4, "title": "Three Camps, isolated parts and complete piece, a drummer's teaching blog", "url": "https://cruiseshipdrummer.com/2017/06/17/three-camps-isolated-parts-and-complete-piece/", "gives": "accented rolls in a triplet pulse; each measure is one of only four related things; part of the reveille", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "One measure from [1] and [2]; history from [3]. The three \"camps\" are three lines that place the rolls differently; they are not written out here. Some old versions begin in plain two-four. The tale about real camps has no evidence. Tempo [estimate]. Check: [4] confirms the triplet pulse and the accented rolls. It is by the same teacher as [2]. The plain fourth beat rests on [1].",
+    "checked": {"by": "second team", "result": "confirmed", "source": 4}
+  },
+  {
+    "id": "military-quick-march",
+    "name": "Quick march",
+    "other_names": ["two-four march", "street march"],
+    "people_or_place": "Europe and North America",
+    "countries": ["United Kingdom", "France", "Germany", "United States"],
+    "family": "military drumming",
+    "what_it_is": "The walking pulse of bands: the left foot meets the bass drum.",
+    "sacred": false,
+    "care": "",
+    "beats": 2,
+    "grouping": [2],
+    "grid": 8,
+    "beat_is": 4,
+    "tempo": [108, 116, 124],
+    "feel": "Straight, lifted; pipe bands dot it sharply.",
+    "parts": [
+      {"role": "low", "instrument": "bass drum", "line": "x...x...", "strokes": {"x": "stroke"}, "accents": ""},
+      {"role": "high", "instrument": "side drum", "line": "x.x.x.x.", "strokes": {"x": "stroke"}, "accents": "A...A..."}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "March rhythm", "url": "https://www.soundbrenner.com/blogs/articles/march-rhythm", "gives": "bass drum on the main beats where the feet land, light eighths on the snare; six-eight marches exist", "how": "snippet"},
+      {"n": 2, "title": "Groove MIDI data set, recorded drum performances, CC BY 4.0", "url": "https://magenta.tensorflow.org/datasets/groove", "gives": "counted again in 240 bars by one drummer at 88 to 176: side drum on every beat in 93 to 97 % of bars and between the beats in 72 to 88 %; bass drum on beat 1 of four in 73 %, on the other beats in 45 to 51 %", "how": "read"}
+    ],
+    "certainty": "one source",
+    "notes": "Skeleton from [1]. The side drum is confirmed by [2]. The bass drum on every beat is only from [1]: the recorded drummer leaves out about half of beats 2, 3 and 4 [2]. Real side-drum parts are built from rudiments (flams, drags, rolls) and differ by regiment. A six-eight march needs the grid of the double jig, with the bass drum on steps 0 and 3. Tempo [estimate]. Check: the first version said that the recordings have the bass drum on all beats. They do not.",
+    "checked": {"by": "second team", "result": "corrected", "source": 2}
+  },
+  {
+    "id": "powwow-even-beat",
+    "name": "Powwow drum, even beat",
+    "other_names": ["straight beat", "intertribal beat"],
+    "people_or_place": "Nations of the Plains and today all of North America",
+    "countries": ["United States", "Canada"],
+    "family": "powwow drumming",
+    "what_it_is": "A group sits around one large drum, strikes together and sings. The even beat carries most men's and women's dances.",
+    "sacred": true,
+    "care": "Sacred and living. The drum is treated as a being with its own keepers; people outside the group do not touch or play it. Songs belong to people, families and nations. Do not sample, loop or sell drum-group recordings. Ask a drum group before any use beyond learning.",
+    "beats": 4,
+    "grouping": [1, 1, 1, 1],
+    "grid": 4,
+    "beat_is": 1,
+    "tempo": [80, 120, 190],
+    "feel": "Even. The singing floats against the drum on purpose and does not land with it.",
+    "parts": [
+      {"role": "low", "instrument": "big drum, all singers together", "line": "xxxx", "strokes": {"x": "padded stick, together"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Northern Style Powwow Music: Musical Features and Meanings, MUSICultures 31, 2004", "url": "https://journals.lib.unb.ca/index.php/MC/article/view/21605", "gives": "even drumming as one of three patterns; slow, medium and fast by dance category", "how": "snippet"},
+      {"n": 2, "title": "Powwow Music, The Canadian Encyclopedia", "url": "https://thecanadianencyclopedia.ca/en/article/powwowmusic", "gives": "the same patterns and the meaning of honour beats", "how": "snippet"},
+      {"n": 3, "title": "The true language of a pow wow drum, ICT News", "url": "https://ictnews.org/archive/the-true-language-of-a-pow-wow-drum/", "gives": "straight beat as one of three kinds; meaning told by a Lakota singer", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Pattern from [1], [2] and [3]; [1] and [2] may share an author [memory], [3] is independent. Honour beats (accents by a lead drummer on every second beat, about four to seven of them, often after three quick strokes) honour the Creator, the dancers and the drum. We describe them and do not give them as a pattern, because they carry meaning. The same holds for the trembling beats of sneak-up songs. No measured tempo was found. Tempo [estimate]. Check: the search found [2] and [3] again and nothing better. A study guide tells of a double beat in the north and a single beat in the south; it is weak and was not used.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "powwow-long-short",
+    "name": "Powwow drum, long-short beat",
+    "other_names": ["round dance beat", "heartbeat"],
+    "people_or_place": "Nations of the Plains and today all of North America",
+    "countries": ["United States", "Canada"],
+    "family": "powwow drumming",
+    "what_it_is": "The beat of social dances such as the round dance and the two-step, and of some honour songs.",
+    "sacred": true,
+    "care": "Sacred and living. The drum is treated as a being with its own keepers; people outside the group do not touch or play it. Songs belong to people, families and nations. Do not sample, loop or sell drum-group recordings. Ask a drum group before any use beyond learning.",
+    "beats": 2,
+    "grouping": [2],
+    "grid": 6,
+    "beat_is": 3,
+    "tempo": [70, 90, 120],
+    "feel": "Long and short in turn; how long is a matter of the group, not of a grid.",
+    "parts": [
+      {"role": "low", "instrument": "big drum or hand drums, together", "line": "x.xx.x", "strokes": {"x": "padded stick, together"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Northern Style Powwow Music: Musical Features and Meanings, MUSICultures 31, 2004", "url": "https://journals.lib.unb.ca/index.php/MC/article/view/21605", "gives": "a dotted or long-short pattern for social dances and some honour songs", "how": "snippet"},
+      {"n": 2, "title": "Powwow Music, The Canadian Encyclopedia", "url": "https://thecanadianencyclopedia.ca/en/article/powwowmusic", "gives": "long-short as the heartbeat pattern", "how": "snippet"},
+      {"n": 3, "title": "The true language of a pow wow drum, ICT News", "url": "https://ictnews.org/archive/the-true-language-of-a-pow-wow-drum/", "gives": "round dance beat as one of three kinds", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Pattern from [1], [2] and [3]. The ratio of two to one is our nearest grid, not a measurement. Which of the two strokes is stronger is not stated, so no accent is given. Tempo [estimate]. Check: the search found [2] and [3] again and nothing better.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "hambone-patting-juba",
+    "name": "Hambone",
+    "other_names": ["patting juba", "juba"],
+    "people_or_place": "African American communities of the southern United States",
+    "countries": ["United States"],
+    "family": "body percussion",
+    "what_it_is": "Rhythm struck on thigh and chest while speaking rhymes. Enslaved people kept it alive when drums were forbidden.",
+    "sacred": false,
+    "care": "Born under slavery. Tell where it comes from.",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 12,
+    "beat_is": 3,
+    "tempo": [70, 90, 120],
+    "feel": "A quick rolling triplet: up from the thigh, to the chest, down again.",
+    "parts": [
+      {"role": "low", "instrument": "outer thigh, palm going up", "line": "x..x..x..x..", "strokes": {"x": "palm on thigh"}, "accents": ""},
+      {"role": "middle", "instrument": "chest", "line": ".x..x..x..x.", "strokes": {"x": "palm on chest"}, "accents": ""},
+      {"role": "high", "instrument": "top of the thigh, back of the hand going down", "line": "..x..x..x..x", "strokes": {"x": "back of the hand on thigh"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Juba dance, teaching material of the St. Louis Symphony Orchestra", "url": "https://slso.org/wp-content/uploads/2023/12/LearnLab-Juba-Dance_Teachers.pdf", "gives": "the order: thigh, chest, thigh with the back of the hand, and an optional fourth stroke", "how": "snippet"},
+      {"n": 2, "title": "Rhythms That Swing, Carnegie Hall education", "url": "https://www.carnegiehall.org/Education/Programs/Link-Up/New-York-City/Rhythms-That-Swing", "gives": "the same order of strokes", "how": "snippet"},
+      {"n": 3, "title": "Versions of the Hambone song, a folklore blog", "url": "http://grizzlybeargb.blogspot.com/2017/08/various-versions-of-song-information.html", "gives": "the first three strokes felt as one triplet", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Order from [1] and [2], triplet from [3]. It is repeated here on every beat; players leave gaps and fill the space after each line of a rhyme. Tempo [estimate]. Check: no source beyond those above was found for this pattern.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "ragtime-two-four",
+    "name": "Ragtime",
+    "other_names": ["classic rag"],
+    "people_or_place": "African American pianists of Missouri and the Midwest, 1890s to 1910s",
+    "countries": ["United States"],
+    "family": "piano rhythm",
+    "what_it_is": "A steady marching left hand under a right hand that stresses the places between.",
+    "sacred": false,
+    "care": "",
+    "beats": 2,
+    "grouping": [2],
+    "grid": 8,
+    "beat_is": 4,
+    "tempo": [72, 84, 100],
+    "feel": "Straight, not swung, and not fast.",
+    "parts": [
+      {"role": "bass", "instrument": "left hand, bass note or octave", "line": "x...x...", "strokes": {"x": "bass"}, "accents": ""},
+      {"role": "middle", "instrument": "left hand, chord", "line": "..x...x.", "strokes": {"x": "chord"}, "accents": ""},
+      {"role": "melody", "instrument": "right hand, short-long-short inside the beat", "line": "xx.xx.x.", "strokes": {"x": "note"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "later rags: the figure tied across the beat", "parts": [{"role": "melody", "instrument": "right hand", "line": "x.xx.xx.", "strokes": {"x": "note"}, "accents": ""}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Study of syncopation in the ragtime corpus, ISMIR 2015", "url": "https://www.ismir2015.uma.es/articles/241_Paper.pdf", "gives": "the short-long-short figure as the core of ragtime; untied in early rags, tied over the beat in later ones", "how": "snippet"},
+      {"n": 2, "title": "Ragtime course page, Carleton College", "url": "https://people.carleton.edu/~jellinge/m101s12/Pages/16/16Ragtime/Ragtime4.html", "gives": "left hand of bass and chord in two-four", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Figure from [1], left hand from [2]. Tempo [estimate]. Variations: \"later rags: the figure tied across the beat\": [1]. Check: no source beyond those above was found for this pattern.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "new-orleans-second-line",
+    "name": "Second line",
+    "other_names": ["New Orleans street beat", "parade beat"],
+    "people_or_place": "Black New Orleans: social aid and pleasure clubs, brass bands",
+    "countries": ["United States"],
+    "family": "parade drumming",
+    "what_it_is": "The rhythm of the Sunday parades and of the way home from a jazz funeral. \"Second line\" are the people who dance behind the band.",
+    "sacred": false,
+    "care": "Parades can be funerals. Name New Orleans and its brass bands when you use it.",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 16,
+    "beat_is": 4,
+    "tempo": [80, 94, 125],
+    "feel": "Between straight and swung; players say \"in the crack\".",
+    "parts": [
+      {"role": "low", "instrument": "bass drum", "line": "x..x..x...x.x...", "strokes": {"x": "stroke"}, "accents": ""},
+      {"role": "high", "instrument": "snare, rolling", "line": "xggxggxggxgxxggg", "strokes": {"x": "stroke", "g": "soft stroke or buzz"}, "accents": "A..A..A..A..A..."},
+      {"role": "cymbal", "instrument": "foot hi-hat or bass-drum cymbal", "line": "..x...x...x...x.", "strokes": {"x": "closed"}, "accents": ""}
+    ],
+    "timing": [
+      {"step": 1, "shift": 0.06, "source": 4},
+      {"step": 3, "shift": 0.05, "source": 4},
+      {"step": 5, "shift": 0.03, "source": 4},
+      {"step": 7, "shift": 0.07, "source": 4},
+      {"step": 9, "shift": 0.07, "source": 4},
+      {"step": 11, "shift": 0.06, "source": 4},
+      {"step": 13, "shift": 0.06, "source": 4},
+      {"step": 15, "shift": 0.04, "source": 4}
+    ],
+    "variations": [
+      {"name": "big four: bass drum on the marching beats with a stress on the last fourth beat", "parts": [{"role": "low", "instrument": "bass drum", "line": "x...x...x...x.x.", "strokes": {"x": "stroke"}, "accents": "..............A."}]},
+      {"name": "with a push after the last beat", "parts": [{"role": "low", "instrument": "bass drum", "line": "x..x..x...x.x..x", "strokes": {"x": "stroke"}, "accents": "...............A"}]},
+      {"name": "foot hi-hat on the beats, as at the fast tempo", "parts": [{"role": "cymbal", "instrument": "foot hi-hat", "line": "x...x...x...x...", "strokes": {"x": "closed"}, "accents": ""}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "42 Ways to Groove Without Cymbals, DRUM! Magazine", "url": "https://drummagazine.com/42-ways-to-groove-without-cymbals-on-the-drum-set/", "gives": "bass drum on 1, after 2, on 4, then on 2 and 3 of the next bar, called a traditional approach; this is the clave of three and two", "how": "snippet"},
+      {"n": 2, "title": "The New Orleans Guaguanco, a lesson by a New Orleans drummer, DRUM! Magazine", "url": "https://drummagazine.com/stanton-moore-the-new-orleans-guaguanco/", "gives": "an accent after beat 4; the feel between straight and swung makes the groove", "how": "snippet"},
+      {"n": 3, "title": "Article on second line drumming, Ethnomusicology Review vol. 18, UCLA", "url": "https://ethnomusicologyreview.ucla.edu/journal/volume/18/piece/699", "gives": "snare playing is improvised; no official pattern; the big four", "how": "snippet"},
+      {"n": 4, "title": "Groove MIDI data set, recorded drum performances, CC BY 4.0", "url": "https://magenta.tensorflow.org/datasets/groove", "gives": "measured in 216 bars by two drummers: foot hi-hat after each beat in 91 to 99 % of bars at 94 and 99, but on all four beats at 124; loud snare on steps 0, 3, 6, 9, 12 at 99 only; bass drum on 0, 3 and 6 in 89 to 98 % at 94", "how": "read"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Bass drum from [1]. The snare accents come from the performance at 99, which gives half of the bars of [4]; the other two place them elsewhere; the \"big four\" is described in [3], the push after four in [2]. One bar here is two bars of the fast march count, so 94 means 188 to a marcher. The lateness of the inner sixteenths differs by performance, from none at 124 to 0.11 of a step at 94. Tempo: 94 to 124 in [4]; the low end is [estimate]. Variations: \"big four: bass drum on the marching beats with a stress on the last fourth beat\": [3]; \"with a push after the last beat\": [2]; \"foot hi-hat on the beats, as at the fast tempo\": [4]. Check: counted again for each performance [measured]. The average had hidden that the foot changes sides at 124. The first half of the bass drum line is well supported at 94; step 12 is there in 50 to 74 % of bars at 94 and 99, step 10 only at 124, in 80 %. The shifts depend on what is taken as the grid.",
+    "checked": {"by": "second team", "result": "corrected", "source": 4}
+  },
+  {
+    "id": "new-orleans-funk",
+    "name": "New Orleans funk",
+    "other_names": ["street beat funk"],
+    "people_or_place": "New Orleans",
+    "countries": ["United States"],
+    "family": "drum kit groove",
+    "what_it_is": "The parade beat moved to the drum kit and slowed down: a talking snare over a clave-like bass drum.",
+    "sacred": false,
+    "care": "",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 16,
+    "beat_is": 4,
+    "tempo": [82, 92, 102],
+    "feel": "Clearly in between: the inner sixteenths come late, but less than in a triplet.",
+    "parts": [
+      {"role": "low", "instrument": "bass drum", "line": "x..x...xx..x....", "strokes": {"x": "stroke"}, "accents": ""},
+      {"role": "high", "instrument": "snare", "line": "xggxggxggxggxgxg", "strokes": {"x": "stroke", "g": "soft stroke"}, "accents": "...A..A..A..A.A."}
+    ],
+    "timing": [
+      {"step": 1, "shift": 0.2, "source": 1},
+      {"step": 3, "shift": 0.18, "source": 1},
+      {"step": 5, "shift": 0.15, "source": 1},
+      {"step": 7, "shift": 0.2, "source": 1},
+      {"step": 9, "shift": 0.16, "source": 1},
+      {"step": 11, "shift": 0.15, "source": 1},
+      {"step": 13, "shift": 0.11, "source": 1},
+      {"step": 15, "shift": 0.17, "source": 1}
+    ],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Groove MIDI data set, recorded drum performances, CC BY 4.0", "url": "https://magenta.tensorflow.org/datasets/groove", "gives": "measured in 403 bars by four drummers: how often, how loud and how late each step is played", "how": "read"},
+      {"n": 2, "title": "The New Orleans Guaguanco, a lesson by a New Orleans drummer, DRUM! Magazine", "url": "https://drummagazine.com/stanton-moore-the-new-orleans-guaguanco/", "gives": "a lesson on the same feel by a New Orleans drummer", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Both lines are averages from [1], not a performance: bass drum steps 0 (every bar), 8 (86 %), 11 (64 %), 3 (63 %), 7 (52 %). The feel is confirmed by [2]. Shifts are for the snare; all eight performances are late, by 0.12 to 0.21 of a step. Tempo from [1]. Check: The second team counted the same recordings again with its own program and got the same picture [measured]. That is a recount, not a new source.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 1}
+  },
+  {
+    "id": "jazz-swing",
+    "name": "Jazz swing",
+    "other_names": ["spang-a-lang", "straight-ahead time"],
+    "people_or_place": "African American musicians of New Orleans, Kansas City and New York",
+    "countries": ["United States"],
+    "family": "drum kit groove",
+    "what_it_is": "The time feel of jazz since the 1930s, carried by the ride cymbal and closed by the hi-hat on 2 and 4.",
+    "sacred": false,
+    "care": "The swing of a band lives between the players. A looped ride is only the frame.",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 12,
+    "beat_is": 3,
+    "tempo": [110, 160, 240],
+    "feel": "Swung. The ratio changes with player and tempo: near 2 to 1 at 135 and about 1.7 to 1 at 180 in one study.",
+    "parts": [
+      {"role": "cymbal", "instrument": "ride cymbal", "line": "x..x.xx..x.x", "strokes": {"x": "tip of the stick"}, "accents": "...A.....A.."},
+      {"role": "high", "instrument": "hi-hat with the foot", "line": "...x.....x..", "strokes": {"x": "closed"}, "accents": ""},
+      {"role": "low", "instrument": "bass drum", "line": "g..g..g..g..", "strokes": {"g": "feathered, felt more than heard"}, "accents": ""}
+    ],
+    "timing": [
+      {"step": 5, "shift": -0.1, "source": 3},
+      {"step": 11, "shift": -0.1, "source": 3}
+    ],
+    "variations": [
+      {"name": "with brushes", "parts": [{"role": "high", "instrument": "right brush, taps", "line": "x..x.xx..x.x", "strokes": {"x": "tap"}, "accents": "...A.....A.."}, {"role": "middle", "instrument": "left brush, stirring", "line": "s..s..s..s..", "strokes": {"s": "a sweep that lasts to the next one"}, "accents": ""}, {"role": "cymbal", "instrument": "hi-hat with the foot", "line": "...x.....x..", "strokes": {"x": "closed"}, "accents": ""}]},
+      {"name": "Charleston figure for the snare or the piano", "parts": [{"role": "middle", "instrument": "snare or piano", "line": "x....x......", "strokes": {"x": "short hit"}, "accents": ""}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Jazz style, Brigham Young University percussion", "url": "https://percussion.byu.edu/jazz-style", "gives": "ride pattern, hi-hat on 2 and 4, feathered bass drum", "how": "snippet"},
+      {"n": 2, "title": "Groove MIDI data set, recorded drum performances, CC BY 4.0", "url": "https://magenta.tensorflow.org/datasets/groove", "gives": "measured in five performances by two drummers at 110 to 215: the same ride and hi-hat; swing ratios from 1.0 to 2.0, one from the next", "how": "read"},
+      {"n": 3, "title": "Does it Swing? Microtiming Deviations and Swing Feeling in Jazz", "url": "https://arxiv.org/abs/1904.03442", "gives": "swing ratios by tempo", "how": "read"},
+      {"n": 4, "title": "Brushes, Brigham Young University percussion", "url": "https://percussion.byu.edu/brushes", "gives": "brushes: the right hand taps the ride pattern, the left stirs, they change places on 2 and 4", "how": "snippet"},
+      {"n": 5, "title": "James P. Johnson: From Carolina Shout to The Charleston, Sound American", "url": "https://soundamerican.org/issues/alien/james-p-johnson-carolina-shout-charleston", "gives": "the Charleston figure: one hit on 1, one after 2", "how": "snippet"},
+      {"n": 6, "title": "Groove MIDI data set, other jazz performances at 180 and 290, CC BY 4.0", "url": "https://magenta.tensorflow.org/datasets/groove", "gives": "measured in performances not used before: at 180 the ride pattern of this entry is the most common bar (48 of 112) and the foot plays 2 and 4 in about 80 % of bars; the same ride at 290", "how": "read"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Pattern from [1] and [2], ratios from [3], brushes from [4], the common comping figure from [5]. The timing list is the ratio of 1.73 that [3] gives at 170. At 135 use no shift. Ratios depend on the player at least as much as on the tempo: in [2] the same drummer plays 1.0 and 1.5 at 110 and 2.0 at 215. Tempo inside the range of [2] and [3]; the top is [estimate]. Variations: \"with brushes\": [4]; \"Charleston figure for the snare or the piano\": [5]. Check: [6] confirms ride and foot hi-hat and shows that the pattern holds up to 290.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 6}
+  },
+  {
+    "id": "blues-shuffle",
+    "name": "Blues shuffle",
+    "other_names": ["double shuffle", "Chicago shuffle", "Texas shuffle (variation)"],
+    "people_or_place": "Chicago, Texas and the southern United States",
+    "countries": ["United States"],
+    "family": "drum kit groove",
+    "what_it_is": "The rolling long-short of electric blues. In the double shuffle both hands play the same line.",
+    "sacred": false,
+    "care": "",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 12,
+    "beat_is": 3,
+    "tempo": [95, 120, 140],
+    "feel": "Triplet, with a slight drag; some Texas players come close to dotted.",
+    "parts": [
+      {"role": "cymbal", "instrument": "ride or hi-hat", "line": "x.xx.xx.xx.x", "strokes": {"x": "stroke"}, "accents": "A..A..A..A.."},
+      {"role": "high", "instrument": "snare", "line": "g.gx.gg.gx.g", "strokes": {"x": "loud back beat", "g": "soft stroke"}, "accents": "...A.....A.."},
+      {"role": "low", "instrument": "bass drum", "line": "x..x..x..x..", "strokes": {"x": "stroke"}, "accents": ""},
+      {"role": "rim", "instrument": "hi-hat with the foot", "line": "...x.....x..", "strokes": {"x": "closed"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "Texas: bass drum on 1 and 3", "parts": [{"role": "low", "instrument": "bass drum", "line": "x.....x.....", "strokes": {"x": "stroke"}, "accents": ""}]},
+      {"name": "plain: snare only on 2 and 4", "parts": [{"role": "high", "instrument": "snare", "line": "...x.....x..", "strokes": {"x": "back beat"}, "accents": ""}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Just shuffling around, Not So Modern Drummer", "url": "https://www.notsomoderndrummer.com/not-so-modern-drummer/2019/11/27/just-shuffling-around", "gives": "the double shuffle: both hands together, stress on 2 and 4, bass drum on every beat", "how": "snippet"},
+      {"n": 2, "title": "Drum set lesson 23, shuffles (PDF)", "url": "https://ae.vicfirth.com/wp-content/uploads/FADrumset-lesson23.pdf", "gives": "the Texas way: bass drum on 1 and 3 with the full shuffle on the snare", "how": "snippet"},
+      {"n": 3, "title": "Groove MIDI data set, recorded drum performances, CC BY 4.0", "url": "https://magenta.tensorflow.org/datasets/groove", "gives": "measured in 94 bars by two drummers: soft snare strokes of about 35 and back beats of about 100 on the scale to 127", "how": "read"},
+      {"n": 4, "title": "Groove MIDI data set, rock shuffle performances, CC BY 4.0", "url": "https://magenta.tensorflow.org/datasets/groove", "gives": "measured in 300 bars by three drummers at 85 to 125, not used before: bass drum on every beat in 85 to 98 %, back beats in 79 to 90 %, soft snare between", "how": "read"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Main lines from [1], loudness from [3], variation from [2]. Tempo [estimate]. Variations: \"Texas: bass drum on 1 and 3\": [2]. Check: [4] confirms bass drum, back beat and soft strokes.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 4}
+  },
+  {
+    "id": "slow-blues-twelve-eight",
+    "name": "Slow blues in twelve-eight",
+    "other_names": ["twelve-eight ballad"],
+    "people_or_place": "African American blues and rhythm and blues",
+    "countries": ["United States"],
+    "family": "drum kit groove",
+    "what_it_is": "Slow blues and early soul ballads, with all twelve eighths heard on the hi-hat.",
+    "sacred": false,
+    "care": "",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 12,
+    "beat_is": 3,
+    "tempo": [45, 58, 75],
+    "feel": "Full triplets, a little behind the beat but not slowing down.",
+    "parts": [
+      {"role": "cymbal", "instrument": "hi-hat or ride", "line": "xxxxxxxxxxxx", "strokes": {"x": "stroke"}, "accents": "A..A..A..A.."},
+      {"role": "high", "instrument": "snare", "line": "...x.....x..", "strokes": {"x": "back beat"}, "accents": ""},
+      {"role": "low", "instrument": "bass drum", "line": "x.....x.....", "strokes": {"x": "stroke"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Learn how to play blues drums", "url": "https://thedrumninja.com/learn-how-to-play-blues-drums/", "gives": "triplet eighths on hi-hat or ride, bass drum on 1 and 3, snare on 2 and 4", "how": "snippet"},
+      {"n": 2, "title": "12/8", "url": "https://www.soundbrenner.com/blogs/articles/12-8", "gives": "four pulses of three eighths; slow blues as an example", "how": "snippet"},
+      {"n": 3, "title": "How to transcribe drum parts, DRUM! Magazine", "url": "https://drummagazine.com/how-to-transcribe-drum-parts/", "gives": "bass drum on 1 and snare on 4 in six-eight ballads", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Lines from [1], metre from [2], drums also from [3]. One further site puts the bass drum on 2 and 4; we take that for a mistake or another variant. Tempo [estimate]. Check: no source beyond those above was found for this pattern.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "half-time-shuffle",
+    "name": "Half-time shuffle",
+    "other_names": ["Purdie shuffle", "ghost-note shuffle"],
+    "people_or_place": "New York and Los Angeles session drummers, 1970s",
+    "countries": ["United States"],
+    "family": "drum kit groove",
+    "what_it_is": "A shuffle with the back beat on 3 and whispered snare notes in the middle of each triplet.",
+    "sacred": false,
+    "care": "",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 12,
+    "beat_is": 3,
+    "tempo": [78, 85, 130],
+    "feel": "Triplet, but the third note comes a little early (ratio about 1.8 to 1).",
+    "parts": [
+      {"role": "cymbal", "instrument": "hi-hat", "line": "x.xx.xx.xx.x", "strokes": {"x": "stroke"}, "accents": "A..A..A..A.."},
+      {"role": "high", "instrument": "snare", "line": ".g..g.xg..g.", "strokes": {"x": "back beat", "g": "ghost note, very soft"}, "accents": "......A....."},
+      {"role": "low", "instrument": "bass drum", "line": "x....x.....x", "strokes": {"x": "stroke"}, "accents": ""}
+    ],
+    "timing": [
+      {"step": 2, "shift": -0.075, "source": 1},
+      {"step": 5, "shift": -0.075, "source": 1},
+      {"step": 8, "shift": -0.075, "source": 1},
+      {"step": 11, "shift": -0.075, "source": 1}
+    ],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Timing and Dynamics of the Rosanna Shuffle", "url": "https://arxiv.org/abs/2411.06892", "gives": "measured: hi-hat on first and third, ghost note in the middle, back beat on 3; third note at 64 % of the beat; hi-hat after-notes half as strong; 82 to 87 beats per minute", "how": "read"},
+      {"n": 2, "title": "Bernard Purdie shares Purdie shuffle notation, MusicRadar", "url": "https://www.musicradar.com/news/bernard-purdie-shares-purdie-shuffle-notation-and-the-only-advice-you-need-to-play-it", "gives": "the inventor's own notation and the advice that no single pattern is the shuffle", "how": "snippet"},
+      {"n": 3, "title": "Groove MIDI data set, recorded drum performances, CC BY 4.0", "url": "https://magenta.tensorflow.org/datasets/groove", "gives": "measured in 105 bars: back beat on 3 in 89 %, ghost notes of 20 to 50 on the scale to 127, bass drum most often on steps 0, 2, 5 and 11", "how": "read"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Hands from [1] and [3]; bass drum from the average in [3]; [2] warns that players vary it. In a well-known rock song the bass drum follows the clave of three and two over two bars [1]. Tempo: 82 to 87 in [1], 130 in [3]. Check: The second team counted the same recordings again with its own program and got the same picture [measured]. That is a recount, not a new source.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 3}
+  },
+  {
+    "id": "gospel-shout",
+    "name": "Gospel shout",
+    "other_names": ["shout beat", "praise break"],
+    "people_or_place": "Black Pentecostal and Holiness churches",
+    "countries": ["United States"],
+    "family": "drum kit groove",
+    "what_it_is": "Very fast church music for moments of ecstatic praise, with everybody clapping between the beats.",
+    "sacred": true,
+    "care": "Worship music. Drummers learn it in church and follow preacher, organ and dancers. Do not present it as a party effect.",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 16,
+    "beat_is": 4,
+    "tempo": [120, 150, 175],
+    "feel": "Straight and driving; the soft inner notes come late.",
+    "parts": [
+      {"role": "low", "instrument": "bass drum", "line": "x...x...x...x...", "strokes": {"x": "stroke"}, "accents": ""},
+      {"role": "high", "instrument": "snare", "line": "..xg..xg..xg..xg", "strokes": {"x": "loud stroke", "g": "soft stroke"}, "accents": "..A...A...A...A."},
+      {"role": "clap", "instrument": "congregation", "line": "..x...x...x...x.", "strokes": {"x": "clap"}, "accents": ""},
+      {"role": "cymbal", "instrument": "hi-hat with the foot", "line": "..x...x...x...x.", "strokes": {"x": "closed"}, "accents": ""}
+    ],
+    "timing": [
+      {"step": 3, "shift": 0.11, "source": 3},
+      {"step": 7, "shift": 0.18, "source": 3},
+      {"step": 11, "shift": 0.1, "source": 3},
+      {"step": 15, "shift": 0.17, "source": 3}
+    ],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Shout (Black gospel music)", "url": "https://en.wikipedia.org/wiki/Shout_(Black_gospel_music)", "gives": "very fast; snare and claps on the upbeat of every beat", "how": "snippet"},
+      {"n": 2, "title": "The Ultimate Guide to Soul and Funk Drumming, Drumeo", "url": "https://www.drumeo.com/beat/the-ultimate-guide-to-soul-and-funk-drumming/", "gives": "shout music is fast and stresses the upbeats; an example at 150", "how": "snippet"},
+      {"n": 3, "title": "Groove MIDI data set, recorded drum performances, CC BY 4.0", "url": "https://magenta.tensorflow.org/datasets/groove", "gives": "measured in 70 bars at 120: loud snare after each beat, soft strokes one sixteenth later, foot hi-hat after each beat in 87 %", "how": "read"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Lines from [1], [2] and [3]. Shifts are for the soft snare strokes. Tempo: 120 in [3], 150 in [2]; the top is [estimate]. Check: The second team counted the same recordings again with its own program and got the same picture [measured]. That is a recount, not a new source.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 3}
+  },
+  {
+    "id": "hambone-clave-beat",
+    "name": "Hambone clave beat",
+    "other_names": ["Bo Diddley beat", "shave and a haircut"],
+    "people_or_place": "African American rhythm and blues, Chicago 1955",
+    "countries": ["United States"],
+    "family": "drum kit groove",
+    "what_it_is": "The clave of three and two played on tom-toms, guitar and maracas; it grew out of hambone.",
+    "sacred": false,
+    "care": "It carries the name of the performer who made it famous in 1955. Credit him and the hambone tradition in documentation.",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 16,
+    "beat_is": 4,
+    "tempo": [90, 104, 115],
+    "feel": "Swung sixteenths, between straight and triplet.",
+    "parts": [
+      {"role": "low", "instrument": "tom-toms and guitar", "line": "x..x..x...x.x...", "strokes": {"x": "stroke"}, "accents": ""},
+      {"role": "shaker", "instrument": "maracas", "line": "x.x.x.x.x.x.x.x.", "strokes": {"x": "shake"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Bo Diddley beat", "url": "https://en.wikipedia.org/wiki/Bo_Diddley_beat", "gives": "the clave of three and two over one bar, with maracas and tom-toms and strong swing; roots in hambone", "how": "snippet"},
+      {"n": 2, "title": "Elements of Style: 49 Beats Every Drummer Needs to Know, DRUM! Magazine", "url": "https://drummagazine.com/elements-of-style-49-beats-every-drummer-needs-to-know/", "gives": "the accents 1, ah, (2) and, (3) and, 4 (magazine certain, article inferred)", "how": "snippet"},
+      {"n": 3, "title": "Timing and Dynamics of the Rosanna Shuffle", "url": "https://arxiv.org/abs/2411.06892", "gives": "the same clave named in a study of a rock shuffle", "how": "read"},
+      {"n": 4, "title": "Bo Diddley beat, a metronome maker", "url": "https://www.soundbrenner.com/blogs/articles/bo-diddley-beat", "gives": "rooted in the clave of three and two; counted as one bar or as two (page inferred from the search digest)", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Clave from [1], [2] and [3]. That maracas belong to it is sourced; their even eighths are [memory]. Tempo [estimate]. Check: [4] confirms the clave and its direction: the three comes first. In two bars, the first has three strokes and the second two.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 4}
+  },
+  {
+    "id": "rock-backbeat",
+    "name": "Rock beat",
+    "other_names": ["eighth-note rock", "back beat"],
+    "people_or_place": "United States and Britain since the 1950s",
+    "countries": ["United States", "United Kingdom"],
+    "family": "drum kit groove",
+    "what_it_is": "The common ground of rock and pop: bass drum on 1 and 3, snare on 2 and 4.",
+    "sacred": false,
+    "care": "",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 16,
+    "beat_is": 4,
+    "tempo": [90, 120, 160],
+    "feel": "Straight eighths.",
+    "parts": [
+      {"role": "cymbal", "instrument": "hi-hat", "line": "x.x.x.x.x.x.x.x.", "strokes": {"x": "stroke"}, "accents": "A...A...A...A..."},
+      {"role": "high", "instrument": "snare", "line": "....x.......x...", "strokes": {"x": "back beat"}, "accents": ""},
+      {"role": "low", "instrument": "bass drum", "line": "x.......x.......", "strokes": {"x": "stroke"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "with a second stroke after 3", "parts": [{"role": "low", "instrument": "bass drum", "line": "x.......x.x.....", "strokes": {"x": "stroke"}, "accents": ""}]},
+      {"name": "twist and surf snare", "parts": [{"role": "high", "instrument": "snare", "line": "....x.x.....x...", "strokes": {"x": "stroke"}, "accents": ""}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Basic drum beats", "url": "https://www.gear4music.com/blog/basic-drum-beats/", "gives": "the pattern in words", "how": "snippet"},
+      {"n": 2, "title": "Groove MIDI data set, recorded drum performances, CC BY 4.0", "url": "https://magenta.tensorflow.org/datasets/groove", "gives": "measured in 5298 bars by nine drummers: snare on 2 and 4 in two thirds of all bars including fills, bass drum strongest on 1, then 3 and after 3", "how": "read"},
+      {"n": 3, "title": "Elements of Style: 49 Beats Every Drummer Needs to Know, DRUM! Magazine", "url": "https://drummagazine.com/elements-of-style-49-beats-every-drummer-needs-to-know/", "gives": "the twist: two snare hits, on 2 and after 2, and one on 4, also in surf music (magazine certain, article inferred)", "how": "snippet"},
+      {"n": 4, "title": "Drumbeats, Open Music Theory, a university textbook", "url": "https://viva.pressbooks.pub/openmusictheory/chapter/drumbeats/", "gives": "bass drum on 1 and 3, snare on 2 and 4, steady eighths on the hi-hat", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Lines from [1] and [2], twist and surf from [3]. Tempo [estimate]. Variations: \"with a second stroke after 3\": [2]; \"twist and surf snare\": [3]. Check: [4] gives the same three lines.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 4}
+  },
+  {
+    "id": "punk-double-time",
+    "name": "Punk beat, double time",
+    "other_names": ["skank beat", "D-beat (variation)"],
+    "people_or_place": "United States and Britain since the 1970s",
+    "countries": ["United States", "United Kingdom"],
+    "family": "drum kit groove",
+    "what_it_is": "Bass drum and snare take turns at double speed. The D-beat of British hardcore splits the bass drum into quick pairs.",
+    "sacred": false,
+    "care": "",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 16,
+    "beat_is": 4,
+    "tempo": [128, 165, 210],
+    "feel": "Straight, on top of the beat.",
+    "parts": [
+      {"role": "cymbal", "instrument": "hi-hat or crash", "line": "x.x.x.x.x.x.x.x.", "strokes": {"x": "stroke"}, "accents": ""},
+      {"role": "high", "instrument": "snare", "line": "..x...x...x...x.", "strokes": {"x": "stroke"}, "accents": ""},
+      {"role": "low", "instrument": "bass drum", "line": "x...x...x...x...", "strokes": {"x": "stroke"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "D-beat", "parts": [{"role": "cymbal", "instrument": "hi-hat or crash", "line": "x.x.x.x.x.x.x.x.", "strokes": {"x": "stroke"}, "accents": ""}, {"role": "high", "instrument": "snare", "line": "..x...x...x...x.", "strokes": {"x": "stroke"}, "accents": ""}, {"role": "low", "instrument": "bass drum", "line": "x..x.x..x..x.x..", "strokes": {"x": "stroke"}, "accents": ""}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "How to play the D-beat on drums", "url": "https://www.drummate.net/en/blog/how-to-play-d-beat-drums/", "gives": "bass drum on every beat and snare after it for the skank; the counts of the D-beat", "how": "snippet"},
+      {"n": 2, "title": "Thrash drumming: double bass and the skank beat", "url": "https://kaosmetal.com/magazine/explainers/thrash-metal-drumming", "gives": "snare on every off beat over a driving bass drum", "how": "snippet"},
+      {"n": 3, "title": "Groove MIDI data set, recorded drum performances, CC BY 4.0", "url": "https://magenta.tensorflow.org/datasets/groove", "gives": "measured in 281 punk bars at 128 to 144: loud snare after each beat in half of all bars", "how": "read"},
+      {"n": 4, "title": "D-beat", "url": "https://en.wikipedia.org/wiki/D-beat", "gives": "the same snare and a similar bass drum; origin of the name in Britain", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Main lines from [1], [2] and [3]; D-beat from [1] and [4]. One site gives another D-beat with the snare on 2 and 4; that is the same thing counted at half speed. Tempo [estimate]. Variations: \"D-beat\": [1]. Check: The second team counted the same recordings again with its own program and got the same picture [measured]. That is a recount, not a new source. The snare after each beat is the most common bar in one group of takes. The recorded drummer seldom keeps the bass drum on all four beats, so that line rests on [1] and [2].",
+    "checked": {"by": "second team", "result": "confirmed", "source": 3}
+  },
+  {
+    "id": "metal-blast-beat",
+    "name": "Blast beat",
+    "other_names": ["traditional blast", "hammer blast", "bomb blast"],
+    "people_or_place": "Extreme metal and grindcore, United States and Britain",
+    "countries": ["United States", "United Kingdom"],
+    "family": "drum kit groove",
+    "what_it_is": "Bass drum, snare and cymbal at the edge of what a body can do; heard as a wall and not as a groove.",
+    "sacred": false,
+    "care": "",
+    "beats": 4,
+    "grouping": [1, 1, 1, 1],
+    "grid": 16,
+    "beat_is": 4,
+    "tempo": [160, 200, 260],
+    "feel": "Straight. The unevenness of strong and weak hands is what makes it sound alive.",
+    "parts": [
+      {"role": "cymbal", "instrument": "ride or hi-hat", "line": "x.x.x.x.x.x.x.x.", "strokes": {"x": "stroke"}, "accents": ""},
+      {"role": "low", "instrument": "bass drum", "line": "x.x.x.x.x.x.x.x.", "strokes": {"x": "stroke"}, "accents": ""},
+      {"role": "high", "instrument": "snare", "line": ".x.x.x.x.x.x.x.x", "strokes": {"x": "stroke"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "hammer blast: all together", "parts": [{"role": "cymbal", "instrument": "ride", "line": "x.x.x.x.x.x.x.x.", "strokes": {"x": "stroke"}, "accents": ""}, {"role": "low", "instrument": "bass drum", "line": "x.x.x.x.x.x.x.x.", "strokes": {"x": "stroke"}, "accents": ""}, {"role": "high", "instrument": "snare", "line": "x.x.x.x.x.x.x.x.", "strokes": {"x": "stroke"}, "accents": ""}]},
+      {"name": "bomb blast: snare in eighths over running feet", "parts": [{"role": "cymbal", "instrument": "ride", "line": "x.x.x.x.x.x.x.x.", "strokes": {"x": "stroke"}, "accents": ""}, {"role": "low", "instrument": "bass drums, two feet", "line": "xxxxxxxxxxxxxxxx", "strokes": {"x": "stroke"}, "accents": ""}, {"role": "high", "instrument": "snare", "line": "x.x.x.x.x.x.x.x.", "strokes": {"x": "stroke"}, "accents": ""}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Blast beat", "url": "https://en.wikipedia.org/wiki/Blast_beat", "gives": "bass drum and snare alternate like a single-stroke roll, bass drum first; the hammer and bomb forms", "how": "snippet"},
+      {"n": 2, "title": "Blast beat lesson, Drumeo", "url": "https://www.drumeo.com/beat/?p=7217", "gives": "a lesson with the same forms", "how": "snippet"},
+      {"n": 3, "title": "Drum beat", "url": "https://en.wikipedia.org/wiki/Drumbeat", "gives": "all drums on the eighths, or one or more drums moved by a sixteenth (page inferred from the search digest)", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "All forms from [1], confirmed by [2]. Tempo [estimate]. Variations: \"hammer blast: all together\": [1]; \"bomb blast: snare in eighths over running feet\": [1]. Check: [3] describes the hammer form and the alternating form in the same way. It is the same encyclopedia as [1], but another article.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 3}
+  },
+  {
+    "id": "metal-gallop",
+    "name": "Metal gallop",
+    "other_names": ["heavy metal gallop"],
+    "people_or_place": "British heavy metal around 1980",
+    "countries": ["United Kingdom"],
+    "family": "drum kit groove",
+    "what_it_is": "One long and two short notes on bass, guitar and double bass drum, like a horse at speed.",
+    "sacred": false,
+    "care": "",
+    "beats": 4,
+    "grouping": [1, 1, 1, 1],
+    "grid": 16,
+    "beat_is": 4,
+    "tempo": [120, 150, 190],
+    "feel": "Straight sixteenths.",
+    "parts": [
+      {"role": "cymbal", "instrument": "hi-hat", "line": "x.x.x.x.x.x.x.x.", "strokes": {"x": "stroke"}, "accents": ""},
+      {"role": "high", "instrument": "snare", "line": "....x.......x...", "strokes": {"x": "back beat"}, "accents": ""},
+      {"role": "low", "instrument": "bass drum", "line": "x.xxx.xxx.xxx.xx", "strokes": {"x": "stroke"}, "accents": ""},
+      {"role": "bass", "instrument": "bass and guitar", "line": "x.xxx.xxx.xxx.xx", "strokes": {"x": "picked or plucked note"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "reverse gallop: two short, one long", "parts": [{"role": "bass", "instrument": "bass and guitar", "line": "xxx.xxx.xxx.xxx.", "strokes": {"x": "picked or plucked note"}, "accents": ""}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Heavy metal gallop", "url": "https://en.wikipedia.org/wiki/Heavy_metal_gallop", "gives": "eighth and two sixteenths; hi-hat in eighths, snare on 2 and 4, bursts on the bass drum", "how": "snippet"},
+      {"n": 2, "title": "The Basics of Metal Bass Lines, Berklee Today", "url": "https://www.berklee.edu/berklee-today/fall-2015/The-Basics-of-Metal-Bass-Lines", "gives": "the gallop and its reverse on the bass", "how": "snippet"},
+      {"n": 3, "title": "Drum beat", "url": "https://en.wikipedia.org/wiki/Drumbeat", "gives": "a bass drum pattern of one eighth and two sixteenths (page inferred from the search digest)", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Cell from [1] and [2]; the kit from [1] alone. Tempo [estimate]. Variations: \"reverse gallop: two short, one long\": [2]. Check: [3] confirms the cell. It is the same encyclopedia as [1], but another article.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 3}
+  },
+  {
+    "id": "soul-snare-on-four",
+    "name": "Soul beat with snare on every beat",
+    "other_names": ["Motown beat"],
+    "people_or_place": "Detroit, 1960s",
+    "countries": ["United States"],
+    "family": "drum kit groove",
+    "what_it_is": "The snare lands on all four beats, often with tambourine, while bass drum and bass guitar dance below.",
+    "sacred": false,
+    "care": "",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 16,
+    "beat_is": 4,
+    "tempo": [104, 125, 148],
+    "feel": "Straight or lightly swung eighths.",
+    "parts": [
+      {"role": "high", "instrument": "snare", "line": "x...x...x...x...", "strokes": {"x": "stroke"}, "accents": ""},
+      {"role": "cymbal", "instrument": "hi-hat", "line": "x.x.x.x.x.x.x.x.", "strokes": {"x": "stroke"}, "accents": "A...A...A...A..."},
+      {"role": "low", "instrument": "bass drum", "line": "x.....x...x...x.", "strokes": {"x": "stroke"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "How to program a Motown-style beat, MusicRadar", "url": "https://www.musicradar.com/tuition/tech/how-to-program-a-motown-style-beat-637373", "gives": "snare on all four quarters, eighths on the hi-hat, varied bass drum", "how": "snippet"},
+      {"n": 2, "title": "Groove MIDI data set, recorded drum performances, CC BY 4.0", "url": "https://magenta.tensorflow.org/datasets/groove", "gives": "measured in 140 bars by one drummer: snare on all four at full strength at 148; bass drum most often on 0, 14, 6 and 10; foot hi-hat on 2 and 4", "how": "read"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Snare and hi-hat from [1], bass drum from the average in [2]. Tempo from [2]. Check: The second team counted the same recordings again with its own program and got the same picture [measured]. That is a recount, not a new source.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 2}
+  },
+  {
+    "id": "memphis-soul-late-backbeat",
+    "name": "Memphis soul, late back beat",
+    "other_names": ["Stax feel"],
+    "people_or_place": "Memphis, 1960s",
+    "countries": ["United States"],
+    "family": "drum kit groove",
+    "what_it_is": "As few notes as possible, with a back beat that waits.",
+    "sacred": false,
+    "care": "",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 16,
+    "beat_is": 4,
+    "tempo": [80, 96, 120],
+    "feel": "Straight, with 2 and 4 placed late.",
+    "parts": [
+      {"role": "cymbal", "instrument": "hi-hat, slightly open", "line": "x.x.x.x.x.x.x.x.", "strokes": {"x": "stroke"}, "accents": ""},
+      {"role": "high", "instrument": "snare", "line": "....x.......x...", "strokes": {"x": "back beat"}, "accents": ""},
+      {"role": "low", "instrument": "bass drum", "line": "x.......x.......", "strokes": {"x": "stroke"}, "accents": ""}
+    ],
+    "timing": [
+      {"step": 4, "shift": 0.11, "source": 3},
+      {"step": 12, "shift": 0.11, "source": 3}
+    ],
+    "variations": [
+      {"name": "bass drum on all four", "parts": [{"role": "low", "instrument": "bass drum", "line": "x...x...x...x...", "strokes": {"x": "stroke"}, "accents": ""}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Al Jackson Jr.: the sound of sixties soul, DRUM! Magazine", "url": "https://drummagazine.com/al-jackson-jr-the-sound-of-60s-soul/", "gives": "eighths on a slightly open hi-hat, back beats, quarters on the bass drum in one song (magazine certain, article inferred)", "how": "snippet"},
+      {"n": 2, "title": "The Greatest Grooves of R&B and Soul, DRUM! Magazine", "url": "https://drummagazine.com/the-greatest-grooves-of-rb-and-soul/", "gives": "bass drum on 1 and 3, snare and hi-hat on 2 and 4 in another (magazine certain, article inferred)", "how": "snippet"},
+      {"n": 3, "title": "Review of laid-back drumming with measured delays", "url": "https://tnp.mtsnys.org/assets/articles/carter-von-appen/carter-von-appen.pdf", "gives": "drummers asked to play laid back at 96 delayed the snare by 17.4 ms on average", "how": "snippet"},
+      {"n": 4, "title": "Groove MIDI data set, soul performances, CC BY 4.0", "url": "https://magenta.tensorflow.org/datasets/groove", "gives": "measured in 260 bars by four drummers at 80 to 105: back beats on time within 0.01 of a sixteenth", "how": "read"}
+    ],
+    "certainty": "reconstructed from description",
+    "notes": "Lines from [1] and [2], two articles of one magazine about one drummer, so not independent. The shift is 17.4 ms at 96 beats per minute, a ninth of a sixteenth [3]. It was measured in a study of laid-back playing, not on Memphis records; keep the milliseconds, not the share, when the tempo changes. Tempo [estimate]. Variations: \"bass drum on all four\": [1]. Check: soul drummers in [4] do not play the back beat late. So a late back beat is no general mark of soul, and nothing new was found on Memphis itself.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": 4}
+  },
+  {
+    "id": "funk-sixteenth-ghost",
+    "name": "Sixteenth funk with ghost notes",
+    "other_names": ["funk break"],
+    "people_or_place": "African American funk bands, Cincinnati and Georgia, late 1960s",
+    "countries": ["United States"],
+    "family": "drum kit groove",
+    "what_it_is": "A loud back beat surrounded by whispered snare strokes, over a bass drum that leaves holes.",
+    "sacred": false,
+    "care": "The best-known breaks were sampled very often without credit to the drummers. Name them in documentation.",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 16,
+    "beat_is": 4,
+    "tempo": [85, 98, 112],
+    "feel": "Nearly straight on average, with inner sixteenths a little late; some drummers swing them clearly.",
+    "parts": [
+      {"role": "cymbal", "instrument": "hi-hat", "line": "x.x.x.x.x.o.x.x.", "strokes": {"x": "closed", "o": "open"}, "accents": ""},
+      {"role": "high", "instrument": "snare", "line": ".g..x..g.g..x..g", "strokes": {"x": "back beat", "g": "ghost note"}, "accents": "....A.......A..."},
+      {"role": "low", "instrument": "bass drum", "line": "x..x....x.x.....", "strokes": {"x": "stroke"}, "accents": ""}
+    ],
+    "timing": [
+      {"step": 1, "shift": 0.09, "source": 1},
+      {"step": 7, "shift": 0.08, "source": 1},
+      {"step": 9, "shift": 0.08, "source": 1},
+      {"step": 15, "shift": 0.05, "source": 1}
+    ],
+    "variations": [
+      {"name": "bass drum before beat 3 instead of on it", "parts": [{"role": "low", "instrument": "bass drum", "line": "x..x...x..x.....", "strokes": {"x": "stroke"}, "accents": ""}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Groove MIDI data set, recorded drum performances, CC BY 4.0", "url": "https://magenta.tensorflow.org/datasets/groove", "gives": "measured in 1935 funk bars by four drummers: back beats of about 112, ghost notes of about 55 on the scale to 127; most frequent steps of each drum; open hi-hat on step 10", "how": "read"},
+      {"n": 2, "title": "Building the Funky Drummer beat, by a music educator", "url": "https://ethanhein.substack.com/p/building-the-funky-drummer-beat", "gives": "back beat, ghost notes on the inner sixteenths, open hi-hat off the beat; small deviations matter", "how": "snippet"},
+      {"n": 3, "title": "Behind the beat, Roland articles", "url": "https://articles.roland.com/behind-the-beat-funky-drummer-by-james-brown/", "gives": "the same elements at about 100 beats per minute", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "The lines take the most frequent steps of [1]: bass drum on step 0 in 84 % of bars, 10 in 46 %, 3 in 45 %, 8 in 41 %, 7 in 32 %; they copy no record and no performance. Elements confirmed by [2] and [3]. Shifts are for the snare and are an average: single performances lie between -0.08 and +0.24. Tempo from [1]. Variations: \"bass drum before beat 3 instead of on it\": [1]. Check: counted again [measured]. The first version claimed the most frequent steps, but used step 7 and left out step 8. Its line is now the variation.",
+    "checked": {"by": "second team", "result": "corrected", "source": 1}
+  },
+  {
+    "id": "country-train-beat",
+    "name": "Train beat",
+    "other_names": ["country two-beat"],
+    "people_or_place": "Nashville and Memphis",
+    "countries": ["United States"],
+    "family": "drum kit groove",
+    "what_it_is": "Running sixteenths on the snare, often with brushes, that sound like a steam train.",
+    "sacred": false,
+    "care": "",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 16,
+    "beat_is": 4,
+    "tempo": [100, 114, 130],
+    "feel": "Almost straight; the inner sixteenths come slightly late.",
+    "parts": [
+      {"role": "high", "instrument": "snare, sticks or brushes", "line": "ggxgggxgggxgggxg", "strokes": {"x": "accent", "g": "soft stroke"}, "accents": "..A...A...A...A."},
+      {"role": "low", "instrument": "bass drum", "line": "x...x...x...x...", "strokes": {"x": "stroke"}, "accents": ""},
+      {"role": "cymbal", "instrument": "hi-hat with the foot", "line": "..x...x...x...x.", "strokes": {"x": "closed"}, "accents": ""}
+    ],
+    "timing": [
+      {"step": 1, "shift": 0.05, "source": 3},
+      {"step": 3, "shift": 0.07, "source": 3},
+      {"step": 5, "shift": 0.11, "source": 3},
+      {"step": 7, "shift": 0.08, "source": 3},
+      {"step": 9, "shift": 0.04, "source": 3},
+      {"step": 11, "shift": 0.04, "source": 3},
+      {"step": 13, "shift": 0.09, "source": 3},
+      {"step": 15, "shift": 0.05, "source": 3}
+    ],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Train beat lesson, Drumeo", "url": "https://drumeo.com/beat/?p=18125", "gives": "alternating strokes with accents after each beat, bass drum on every beat", "how": "snippet"},
+      {"n": 2, "title": "Country Music Grooves: Variations on the Classics, Percussive Arts Society", "url": "https://pas.org/pas-blog/country-music-grooves-variations-on-the-classics/", "gives": "the train beat among basic country grooves", "how": "snippet"},
+      {"n": 3, "title": "Groove MIDI data set, recorded drum performances, CC BY 4.0", "url": "https://magenta.tensorflow.org/datasets/groove", "gives": "measured in 74 bars at 114: accents of about 85 against soft strokes of about 40, bass drum on every beat in 97 %", "how": "read"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Lines from [1], [2] and [3]. The measured drummer often adds accents on steps 5 and 13. Shifts are for the snare. Tempo [estimate]. Check: The second team counted the same recordings again with its own program and got the same picture [measured]. That is a recount, not a new source.",
+    "checked": {"by": "second team", "result": "confirmed", "source": 3}
+  },
+  {
+    "id": "bluegrass-drive",
+    "name": "Bluegrass drive",
+    "other_names": ["boom-chuck"],
+    "people_or_place": "Kentucky, Tennessee, North Carolina and Virginia",
+    "countries": ["United States"],
+    "family": "string band rhythm",
+    "what_it_is": "A band without drums: bass, guitar and mandolin share out the drum kit, and the banjo runs over it.",
+    "sacred": false,
+    "care": "",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 8,
+    "beat_is": 2,
+    "tempo": [110, 140, 165],
+    "feel": "Straight and pushed forward.",
+    "parts": [
+      {"role": "bass", "instrument": "double bass", "line": "x...x...", "strokes": {"x": "root or fifth"}, "accents": ""},
+      {"role": "middle", "instrument": "guitar", "line": "b.s.b.s.", "strokes": {"b": "bass note", "s": "strum"}, "accents": ""},
+      {"role": "high", "instrument": "mandolin chop", "line": "..x...x.", "strokes": {"x": "damped chord"}, "accents": ""},
+      {"role": "melody", "instrument": "banjo, forward roll", "line": "xxxxxxxx", "strokes": {"x": "note"}, "accents": "A..A..A."}
+    ],
+    "timing": [],
+    "variations": [],
+    "sources": [
+      {"n": 1, "title": "Bluegrass mandolin", "url": "https://en.wikipedia.org/wiki/Bluegrass_mandolin", "gives": "the mandolin chop on the off beats, like a snare", "how": "snippet"},
+      {"n": 2, "title": "Roles of the instruments in bluegrass, a player's page at Georgia Tech", "url": "https://barnwell.ece.gatech.edu/roles.html", "gives": "the job of every instrument: bass on 1 and 3, mandolin on 2 and 4", "how": "snippet"},
+      {"n": 3, "title": "Banjo roll", "url": "https://en.wikipedia.org/wiki/Banjo_roll", "gives": "banjo rolls in running eighths; the forward roll", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Bass, guitar and mandolin from [1] and [2], banjo from [3]. The stress of the roll as 3+3+2 is [memory]. Tempo [estimate]. Check: no source beyond those above was found for this pattern.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "washington-go-go",
+    "name": "Go-go",
+    "other_names": ["pocket beat"],
+    "people_or_place": "Black Washington, DC, since the 1970s",
+    "countries": ["United States"],
+    "family": "drum kit and percussion groove",
+    "what_it_is": "Funk that never stops between songs: drum kit, congas, cowbell and timbales hold \"the pocket\" while the leader talks to the crowd.",
+    "sacred": false,
+    "care": "The official music of Washington, DC, and a matter of pride for its Black neighbourhoods. Credit the city.",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 16,
+    "beat_is": 4,
+    "tempo": [88, 96, 108],
+    "feel": "Swung sixteenths on the hi-hat; the back beat may sit late.",
+    "parts": [
+      {"role": "low", "instrument": "bass drum", "line": "x.....x...x..x..", "strokes": {"x": "stroke"}, "accents": ""},
+      {"role": "high", "instrument": "snare", "line": "....x.......x...", "strokes": {"x": "back beat"}, "accents": ""},
+      {"role": "cymbal", "instrument": "hi-hat", "line": "xxxxxxxxxxoxxxxx", "strokes": {"x": "closed", "o": "open"}, "accents": ""},
+      {"role": "middle", "instrument": "congas, the two stressed strokes", "line": "x.....x.........", "strokes": {"x": "open tone"}, "accents": ""}
+    ],
+    "timing": [
+      {"step": 1, "shift": 0.33, "source": 1},
+      {"step": 3, "shift": 0.33, "source": 1},
+      {"step": 5, "shift": 0.33, "source": 1},
+      {"step": 7, "shift": 0.33, "source": 1},
+      {"step": 9, "shift": 0.33, "source": 1},
+      {"step": 11, "shift": 0.33, "source": 1},
+      {"step": 13, "shift": 0.33, "source": 1},
+      {"step": 15, "shift": 0.33, "source": 1}
+    ],
+    "variations": [
+      {"name": "with one more stroke before the bar", "parts": [{"role": "low", "instrument": "bass drum", "line": "x.....x...x..x.x", "strokes": {"x": "stroke"}, "accents": ""}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "5 Drumming Styles You've (Probably) Never Heard, Drumeo", "url": "https://www.drumeo.com/beat/5-drumming-styles-youve-probably-never-heard/", "gives": "snare on 2 and 4; bass drum on 1, after 2, after 3 and on the e of 4; hi-hat sixteenths swung like triplets; an open hi-hat after 3", "how": "snippet"},
+      {"n": 2, "title": "Lesson on a go-go classic, Drummer Cafe", "url": "https://drummercafe.com/education/lessons/chuck-brown-and-the-soul-searchers-bustin-loose.html", "gives": "congas with two stressed strokes on 1 and after 2; snare behind the beat; this lesson hears the hi-hat straight", "how": "snippet"},
+      {"n": 3, "title": "Go-go 101, American Musical Instrument Society", "url": "https://www.amis.org/post/go-go-101", "gives": "congas, cowbell and timbales as the heart of the style", "how": "snippet"}
+    ],
+    "certainty": "two independent sources agree",
+    "notes": "Kit from [1], congas from [2], the group from [3]. The full conga and cowbell parts were not found in text. The shifts are the triplet reading of [1], not a measurement; [2] hears less swing. Tempo [estimate]. Variations: \"with one more stroke before the bar\": [1]. Check: the search found [2] again. It speaks of a syncopated, dotted-eighth sound in the congas. Written-out beats exist on a lesson site that we could not open.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "cajun-two-step",
+    "name": "Cajun two-step",
+    "other_names": ["chank-a-chank", "Cajun waltz (variation)"],
+    "people_or_place": "French-speaking southwest Louisiana",
+    "countries": ["United States"],
+    "family": "dance rhythm, triangle",
+    "what_it_is": "Dance-hall music with accordion and fiddle; the iron triangle (petit fer, 'tit fer) is the drum.",
+    "sacred": false,
+    "care": "Cajun and Creole music are neighbours, not the same.",
+    "beats": 2,
+    "grouping": [2],
+    "grid": 12,
+    "beat_is": 6,
+    "tempo": [85, 100, 120],
+    "feel": "Bouncing, with a swing taken from the dance halls.",
+    "parts": [
+      {"role": "bell", "instrument": "triangle ('tit fer)", "line": "o..c..o..c..", "strokes": {"o": "open, rings", "c": "closed by the hand"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "waltz: three beats of four steps", "parts": [{"role": "bell", "instrument": "triangle ('tit fer)", "line": "c...o...o...", "strokes": {"o": "open, rings", "c": "closed by the hand"}, "accents": ""}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Cajun and Creole instruments: triangle, Lafayette travel office", "url": "https://www.lafayettetravel.com/blog/stories/post/cajun-creole-instruments-triangle/", "gives": "open and closed strokes in turn for the two-step; closed, open, open for the waltz", "how": "snippet"},
+      {"n": 2, "title": "Cajun two-step lesson, Smithsonian Folkways", "url": "https://folkways-media.si.edu/docs/folkways/lessons/SFLN013_teacher_guide.pdf", "gives": "the two-step in two-four with triangle", "how": "snippet"}
+    ],
+    "certainty": "reconstructed from description",
+    "notes": "Order of strokes from [1], metre from [2]. Their exact place is our reading. Players add quick inner strokes that no text spelled out. Tempo [estimate]. Variations: \"waltz: three beats of four steps\": [1]. Check: the order open, closed for the two-step and closed, open, open for the waltz was found again, most likely on the pages of [1].",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  },
+  {
+    "id": "zydeco-two-step",
+    "name": "Zydeco two-step",
+    "other_names": ["la-la (the older house music)"],
+    "people_or_place": "Black Creole southwest Louisiana",
+    "countries": ["United States"],
+    "family": "dance rhythm, rubboard",
+    "what_it_is": "Creole dance music with accordion and the frottoir, a rubboard worn like a vest and scraped with spoons or bottle openers.",
+    "sacred": false,
+    "care": "Made by Black Creole families. Do not file it under Cajun.",
+    "beats": 4,
+    "grouping": [2, 2],
+    "grid": 16,
+    "beat_is": 4,
+    "tempo": [100, 120, 140],
+    "feel": "Between straight and shuffled, by band and song.",
+    "parts": [
+      {"role": "shaker", "instrument": "frottoir", "line": "x.x.x.x.x.x.x.x.", "strokes": {"x": "scrape"}, "accents": ""}
+    ],
+    "timing": [],
+    "variations": [
+      {"name": "dense, sixteen strokes", "parts": [{"role": "shaker", "instrument": "frottoir", "line": "xxxxxxxxxxxxxxxx", "strokes": {"x": "scrape"}, "accents": "A...A...A...A..."}]}
+    ],
+    "sources": [
+      {"n": 1, "title": "Cajun and Creole instruments: frottoir, Lafayette travel office", "url": "https://www.lafayettetravel.com/blog/post/cajun-creole-instruments-frottoir/", "gives": "8 to 16 strokes in a bar of four; the vest was designed in 1946", "how": "snippet"},
+      {"n": 2, "title": "Zydeco music, 64 Parishes, Louisiana Endowment for the Humanities", "url": "https://64parishes.org/entry/zydeco-music", "gives": "younger bands and their doubled bass drum", "how": "snippet"}
+    ],
+    "certainty": "reconstructed from description",
+    "notes": "Density from [1]. The bass drum of modern zydeco (\"double clutching\") is named in [2] but not spelled out, so it is not given. Tempo [estimate]. Variations: \"dense, sixteen strokes\": [1]. Check: no source beyond those above was found for this pattern.",
+    "checked": {"by": "second team", "result": "could not confirm", "source": null}
+  }
+]

@@ -1,9 +1,2 @@
-// What moves alike in every voice: the phaser, the two swings of the ensemble, and time for the drift. It runs once, also while no key is down.
-// out1 phaser, out2 and out3 the swing of the ensemble in ms and the same a quarter turn on, out4 seconds since the device started.
-out1 = sin(twopi * phasor(0.16));
-slow = twopi * phasor(speed);
-fast = twopi * phasor(7.7 * sqrt(speed));
-// sin(x +- 120 degrees) = -sin(x) / 2 +- cos(x) sqrt(3) / 2.
-out2 = 2.6 * sin(slow) + 0.2 * sin(fast);
-out3 = 0.8660254 * (2.6 * cos(slow) + 0.2 * cos(fast));
-out4 = elapsed / samplerate;
+// Seconds since the device started, also while no key is down. The drift of the twelve notes hangs on it, so it is the same in every voice.
+out1 = elapsed / samplerate;

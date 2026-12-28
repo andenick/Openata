@@ -1,0 +1,376 @@
+// One note of an analogue-style synth: two oscillators, a sub, noise, a four-pole filter that saturates and can sing, two envelopes and an LFO of
+// its own. in1 is the LFO that all notes share. Oscillators and filter run at twice the sample fast. bus.genexpr goes on from the sum of all notes.
+//
+// Oscillators: saw, pulse, triangle and sub come from one phase. Steps and corners are smoothed with the integrals of a cubic B-spline, four samples
+// wide (Valimaki, Pekonen, Nam, "Perceptually informed synthesis of bandlimited classical waveforms using integrated polynomial interpolation",
+// JASA 2012). The work for an edge is only done near an edge.
+// Drive: x / sqrt(1 + x^2), averaged over each step, (a + b) / (sqrt(1 + a^2) + sqrt(1 + b^2)). Idea of averaging: Parker, Zavalishin, Le Bivic, DAFx-16.
+// Filter: four trapezoidal one-pole stages in a loop that is solved without delay for its linear part, with a second saturator without memory at the
+// input, so it limits the loop and leaves the pitch at which it sings alone (Zavalishin, "The Art of VA Filter Design").
+// Halfband: Valenzuela and Constantinides, 1983. Envelopes: the attack charges towards 1.3 and turns at 1, falls are exponential.
+all(x, a, x1, y1) {
+	return a * (x - y1) + x1;
+}
+// What a smooth step lacks against a hard one, a samples from the edge, 0 to 2.
+rest(a) {
+	b = 2 - a;
+	return a < 1 ? 0.5 + a * (a * a * (0.333333333333 - 0.125 * a) - 0.666666666667) : b * b * b * b * 0.041666666667;
+}
+// The same for a corner whose slope changes by 1 a sample.
+corner(a) {
+	b = 2 - a;
+	return a < 1 ? 0.233333333333 + a * (a * (0.333333333333 - a * a * (0.083333333333 - 0.025 * a)) - 0.5) : b * b * b * b * b * 0.008333333333;
+}
+// Straight for quiet signals, flat from 1.5 on.
+soft(x) {
+	c = clamp(x, -1.5, 1.5);
+	return c - 0.148148148148 * c * c * c;
+}
+// A fixed number from -1 to 1 for each n, mostly small.
+quirk(n) {
+	return fract(abs(sin(n * 12.9898 + 4.1) * 43758.5453)) - fract(abs(sin(n * 78.233 + 1.7) * 24634.6345));
+}
+// @params
+// How hard the last blow was, from logic.js. Key up sets velocity to 0, and when both come in one instant this is all that is left of the blow.
+Param knock(100, min=0, max=127);
+History alive(0), fresh(0), struck(0), least(0), count(0), hard(1), place(-1), stage(0), env(0), f_stage(0), f_env(0);
+History lot1(0), lot2(0), lot3(0), turn(0), roam(0), fade(0), k3(0.1), k10(0.03), kd(0.001);
+History s_bright(0), s_swell(0), s_shake(0), s_peak(0), s_apart(0), s_thin(0), s_bite(0), s_ring(0), bent(0);
+History cut(620), reso(0), push(1), bal(0.5), pw(0.5), tap(0), lv(0), pl(1), pr(1);
+History p1(0), d1(0.01), r1(100), near1(0.02), e1(0.48), w1(0.5), a1(0), b1(0), q1(0);
+History p2(0), d2(0.01), r2(100), near2(0.02), e2(0.48), w2(0.5), a2(0), b2(0), q2(0);
+History flip(1), gs(0), gn(0), middle(0), last(0), root(1);
+History big(0), dbig(0), into(0), dinto(0), back(0), dback(0), left(0), dleft(0), right(0), dright(0);
+History s1(0), s2(0), s3(0), s4(0), low(0);
+History m0(0), m1(0), m2(0), m3(0), n0(0), n1(0), n2(0), n3(0);
+
+// Between two control steps everything moves in straight lines.
+block = 24;
+hit = change(strike) != 0;
+dust = noise();
+if (hit) {
+	hard = (velocity > 0 ? velocity : knock) / 127;
+	// However short the key, the note lasts 20 ms.
+	least = 0.02 * samplerate;
+	// How this note differs from the next one. Drift says how much of it is heard.
+	x = pitch + 128 * (strike % 61);
+	lot1 = quirk(x);
+	lot2 = quirk(x + 0.31);
+	lot3 = quirk(x + 0.57);
+	stage = 1;
+	f_stage = 1;
+	fade = 0;
+	turn = mode == 0 ? abs(lot3) : 0;
+	struck = 1;
+	count = 0;
+	if (!alive) {
+		// The waves begin near the middle of their stroke, and exactly there without Drift.
+		p1 = fract(1.5 + 0.02 * min(drift, 25) * lot1);
+		p2 = fract(1.5 + 0.02 * min(drift, 25) * lot2);
+		flip = 1;
+		roam = 0.25 + 0.25 * lot2;
+		env = 0;
+		f_env = 0;
+		left = 0;
+		right = 0;
+		s1 = 0;
+		s2 = 0;
+		s3 = 0;
+		s4 = 0;
+		low = 0;
+		last = 0;
+		root = 1;
+		m0 = 0;
+		m1 = 0;
+		m2 = 0;
+		m3 = 0;
+		n0 = 0;
+		n1 = 0;
+		n2 = 0;
+		n3 = 0;
+		k3 = 1 - exp(-block / (0.003 * samplerate));
+		k10 = 1 - exp(-block / (0.01 * samplerate));
+		kd = twopi * 8 / samplerate;
+		fresh = 1;
+	}
+	alive = 1;
+}
+one = 0;
+two = 0;
+if (alive) {
+	if (count <= 0) {
+		count = block;
+		ms = 1000 * block / samplerate;
+		down = velocity > 0 || least > 0;
+		least = least - block;
+		per = 1 / block;
+		slowly = fresh ? 1 : k10;
+		quick = fresh ? 1 : k3;
+		drifting = drift * 0.01;
+
+		// Level and filter envelope. A finger on Ring makes both fall up to six times as slowly, or as fast.
+		own = 1 + 0.4 * drifting * lot3;
+		s_ring = s_ring + (ring - s_ring) * slowly;
+		long = own * exp2(2.6 * s_ring);
+		stage = !down && stage > 0 ? 3 : stage;
+		x = stage == 1 ? 1.4663 / attack : 6.9078 / (stage == 2 ? decay : release);
+		env = env + (1 - exp(-x * ms / (stage == 1 ? own : long))) * ((stage == 1 ? 1.3 : stage == 2 ? 0.01 * sustain - 0.0001 : -0.0001) - env);
+		if (stage == 1 && env >= 1) {
+			env = 1;
+			stage = 2;
+		}
+		if (env <= 0) {
+			env = 0;
+			stage = 0;
+		}
+		f_stage = down ? f_stage : 3;
+		x = f_stage == 1 ? 1.4663 / filter_attack : 6.9078 / (f_stage == 2 ? filter_decay : release);
+		f_env = f_env + (1 - exp(-x * ms / (f_stage == 1 ? own : long))) * ((f_stage == 1 ? 1.3 : f_stage == 2 ? 0.01 * filter_sustain : 0) - f_env);
+		if (f_stage == 1 && f_env >= 1) {
+			f_env = 1;
+			f_stage = 2;
+		}
+
+		// What the finger on this note does.
+		s_bright = s_bright + (bright - s_bright) * slowly;
+		s_swell = s_swell + (swell - s_swell) * slowly;
+		s_shake = s_shake + (shake - s_shake) * slowly;
+		s_peak = s_peak + (peak - s_peak) * slowly;
+		s_apart = s_apart + (apart - s_apart) * slowly;
+		s_thin = s_thin + (thin - s_thin) * slowly;
+		s_bite = s_bite + (bite - s_bite) * slowly;
+		bent = struck ? bend : bent + (bend - bent) * quick;
+
+		// Pitch in semitones. A note slides from the one that this voice played last; in Legato only while a key is held over.
+		x = pitch + tune;
+		place = place < 0 || glide < 1 || (mode == 2 && fresh) ? x : place + (x - place) * (1 - exp(-3 * ms / glide));
+		turn = fract(turn + vibrato_rate * (1 + 0.25 * drifting * lot2) * ms * 0.001);
+		swing = sin(twopi * turn);
+		fade = min(fade + 0.002 * ms, 1);
+		common = clamp(fixnan(in1), -1, 1);
+		semis = place + bent + 0.01 * swing * (vibrato * fade * fade + 60 * s_shake) + (wobble_to == 2 ? 12 * common : 0);
+		bal = bal + (0.01 * balance - bal) * slowly;
+		// A finger can only pull two oscillators apart if both are heard.
+		x = min(0.8 * abs(s_apart), 0.4);
+		second = clamp(bal, x, 1 - x);
+		gap = max(detune + 45 * s_apart, 0);
+		fast = 2 * samplerate;
+		hz = clamp(mtof(semis + 0.01 * (16 * drifting * lot1 - second * gap)), 8, 0.15 * fast);
+		d1 = hz / fast;
+		r1 = 1 / d1;
+		near1 = 2 * d1;
+		e1 = 0.5 - near1;
+		d2 = min(d1 * exp2((pitch_2 + 0.01 * (gap + 16 * drifting * (lot2 - lot1))) * 0.083333333333), 0.15);
+		r2 = 1 / d2;
+		near2 = 2 * d2;
+		e2 = 0.5 - near2;
+
+		// Waves: a and b are the two edges, q the triangle, all as loud as Osc Balance and Drive make them. A finger on Pulse brings in a pulse where there is none.
+		roam = fract(roam + 0.00043 * (1 + 0.5 * lot1) * ms);
+		sway = 0.0032 * pulse_motion * (4 * abs(roam - 0.5) - 1);
+		pw = pw + (0.01 * pulse_width - pw) * slowly;
+		x = pw + 0.4 * s_thin + 0.04 * drifting * lot2;
+		w1 = 1 - clamp(x + sway, 0.04, 0.96);
+		w2 = 1 - clamp(x - sway, 0.04, 0.96);
+		push = push + (dbtoa(clamp(drive + 36 * s_bite, 0, 42)) - push) * slowly;
+		edge = min(3 * abs(s_thin), 1);
+		x = 0.35 * push * sqrt(1 - second);
+		saw = wave_1 == 0 ? 1 - 0.65 * edge : wave_1 == 2 ? 0.7 : 0;
+		pulse = wave_1 == 0 ? -0.55 * edge : wave_1 == 1 ? 0.9 : wave_1 == 2 ? 0.63 : 0.63 * edge;
+		a1 = a1 + (2 * x * (saw + pulse) - a1) * slowly;
+		b1 = b1 + (2 * x * pulse - b1) * slowly;
+		q1 = q1 + (x * (wave_1 == 3 ? 5.2 - 0.6 * edge : 0) - q1) * slowly;
+		x = 0.35 * push * sqrt(second);
+		saw = wave_2 == 0 ? 1 - 0.65 * edge : wave_2 == 2 ? 0.7 : 0;
+		pulse = wave_2 == 0 ? -0.55 * edge : wave_2 == 1 ? 0.9 : wave_2 == 2 ? 0.63 : 0.63 * edge;
+		a2 = a2 + (2 * x * (saw + pulse) - a2) * slowly;
+		b2 = b2 + (2 * x * pulse - b2) * slowly;
+		q2 = q2 + (x * (wave_2 == 3 ? 5.2 - 0.6 * edge : 0) - q2) * slowly;
+		middle = 0.5 * (a1 - b1 + a2 - b2) + 0.25 * (q1 + q2);
+		gs = gs + (0.0028 * push * sub_osc - gs) * slowly;
+		gn = gn + (0.000021 * push * hiss * hiss - gn) * slowly;
+
+		// Filter: cutoff, loop and saturation. The envelope opens it by up to seven octaves, soft notes less.
+		cut = cut + (cutoff - cut) * slowly;
+		x = 0.01 * key_follow * (semis - 60) * 0.083333333333 + 0.07 * filter_env * max(1 - 0.0135 * touch * (1 - hard), 0) * f_env;
+		// A finger that takes Resonance away also closes the filter a little, because there is often not much to take.
+		reso = reso + (0.01 * resonance - reso) * slowly;
+		loop = clamp(reso + 0.85 * s_peak, 0, 1);
+		x = x + 4 * s_bright + min(s_peak, 0) + (0.015 * lfo_filter + 0.5 * s_shake * (1 - loop)) * swing + (wobble_to == 0 ? 3 * common : 0) + 0.45 * drifting * lot3;
+		x = tan(pi * clamp(cut * exp2(clamp(x, -14, 14)), 16, min(0.45 * fast, 22000)) / fast);
+		x = x / (1 + x);
+		loop = 4.35 * loop;
+		solve = x * x;
+		solve = 1 / (1 + loop * solve * solve);
+		y = 0.5 * (1 + 0.5 * loop) * solve;
+		z = loop * (1 - x) * solve;
+		big = fresh ? x : big;
+		into = fresh ? y : into;
+		back = fresh ? z : back;
+		dbig = (x - big) * per;
+		dinto = (y - into) * per;
+		dback = (z - back) * per;
+		tap = fresh ? slope : tap + 0.2 * (slope - tap) * slowly;
+
+		// Level. Drive makes the tone thicker, not the note louder. A note begins at Rest Level, and the finger adds to it.
+		x = (1 - 0.01 * touch * (1 - hard)) * clamp(0.01 * rest + s_swell, 0, 2) * (1 + 0.12 * drifting * lot2);
+		x = x * (wobble_to == 1 ? 1 + common : 1) * 0.25 * sqrt(1 + 10 / (push * push));
+		lv = lv + (x - lv) * quick;
+		// Low notes stay in the middle, the others take fixed places left and right of it. One voice alone stands in the middle.
+		x = mode == 0 ? 0.01 * width * clamp((pitch - 40) / 20, 0, 1) * (2 * fract(pitch * 0.618034) - 1) : 0;
+		pl = pl + (sqrt(1 - 0.9 * x) - pl) * quick;
+		pr = pr + (sqrt(1 + 0.9 * x) - pr) * quick;
+		x = env * lv;
+		dleft = (x * pl - left) * per;
+		dright = (x * pr - right) * per;
+		alive = stage > 0 || left + right > 0.0000001;
+		fresh = 0;
+		struck = 0;
+	}
+	count = count - 1;
+	big = big + dbig;
+	into = into + dinto;
+	back = back + dback;
+	left = left + dleft;
+	right = right + dright;
+	dust = dust * gn - middle;
+
+	// First half of the sample. t is the phase, s that of the other edge of the pulse, z how far t is from the middle.
+	t = fract(p1 + d1);
+	s = fract(t + w1);
+	z = abs(t - 0.5);
+	x = a1 * t - b1 * s + q1 * z;
+	sub_ = flip;
+	if (z > e1) {
+		y = (0.5 - z) * r1;
+		r = rest(y);
+		x = x + (t < 0.5 ? a1 : -a1) * r - q1 * near1 * corner(y);
+		flip = t < d1 ? -flip : flip;
+		sub_ = flip * (1 - 2 * r);
+	}
+	if (z < near1) {
+		x = x + q1 * near1 * corner(z * r1);
+	}
+	z = abs(s - 0.5);
+	if (z > e1) {
+		x = x - (s < 0.5 ? b1 : -b1) * rest((0.5 - z) * r1);
+	}
+	o = x + sub_ * gs + dust;
+	u = fract(p2 + d2);
+	s = fract(u + w2);
+	z = abs(u - 0.5);
+	x = a2 * u - b2 * s + q2 * z;
+	if (z > e2) {
+		y = (0.5 - z) * r2;
+		x = x + (u < 0.5 ? a2 : -a2) * rest(y) - q2 * near2 * corner(y);
+	}
+	if (z < near2) {
+		x = x + q2 * near2 * corner(z * r2);
+	}
+	z = abs(s - 0.5);
+	if (z > e2) {
+		x = x - (s < 0.5 ? b2 : -b2) * rest((0.5 - z) * r2);
+	}
+	x = o + x;
+	r = sqrt(1 + x * x);
+	y = (x + last) / (r + root);
+	last = x;
+	root = r;
+	x = soft(into * y - back * (big * (big * (big * s1 + s2) + s3) + s4));
+	v = big * (x - s1);
+	x = s1 + v;
+	s1 = x + v;
+	v = big * (x - s2);
+	y = s2 + v;
+	s2 = y + v;
+	v = big * (y - s3);
+	x = s3 + v;
+	s3 = x + v;
+	v = big * (x - s4);
+	x = s4 + v;
+	s4 = x + v;
+	ya = x + tap * (y - x);
+
+	// Second half, the same again.
+	t = fract(t + d1);
+	p1 = t;
+	s = fract(t + w1);
+	z = abs(t - 0.5);
+	x = a1 * t - b1 * s + q1 * z;
+	sub_ = flip;
+	if (z > e1) {
+		y = (0.5 - z) * r1;
+		r = rest(y);
+		x = x + (t < 0.5 ? a1 : -a1) * r - q1 * near1 * corner(y);
+		flip = t < d1 ? -flip : flip;
+		sub_ = flip * (1 - 2 * r);
+	}
+	if (z < near1) {
+		x = x + q1 * near1 * corner(z * r1);
+	}
+	z = abs(s - 0.5);
+	if (z > e1) {
+		x = x - (s < 0.5 ? b1 : -b1) * rest((0.5 - z) * r1);
+	}
+	o = x + sub_ * gs + dust;
+	u = fract(u + d2);
+	p2 = u;
+	s = fract(u + w2);
+	z = abs(u - 0.5);
+	x = a2 * u - b2 * s + q2 * z;
+	if (z > e2) {
+		y = (0.5 - z) * r2;
+		x = x + (u < 0.5 ? a2 : -a2) * rest(y) - q2 * near2 * corner(y);
+	}
+	if (z < near2) {
+		x = x + q2 * near2 * corner(z * r2);
+	}
+	z = abs(s - 0.5);
+	if (z > e2) {
+		x = x - (s < 0.5 ? b2 : -b2) * rest((0.5 - z) * r2);
+	}
+	x = o + x;
+	r = sqrt(1 + x * x);
+	y = (x + last) / (r + root);
+	last = x;
+	root = r;
+	x = soft(into * y - back * (big * (big * (big * s1 + s2) + s3) + s4));
+	v = big * (x - s1);
+	x = s1 + v;
+	s1 = x + v;
+	v = big * (x - s2);
+	y = s2 + v;
+	s2 = y + v;
+	v = big * (y - s3);
+	x = s3 + v;
+	s3 = x + v;
+	v = big * (x - s4);
+	x = s4 + v;
+	s4 = x + v;
+	yb = x + tap * (y - x);
+
+	// Back to the sample fast, without the mean.
+	x = all(yb, 0.066691629671, m0, m1);
+	y = all(x, 0.441964767273, m1, m2);
+	z = all(y, 0.795088603512, m2, m3);
+	m0 = yb;
+	m1 = x;
+	m2 = y;
+	m3 = z;
+	x = all(ya, 0.235677024895, n0, n1);
+	y = all(x, 0.634402037785, n1, n2);
+	v = all(y, 0.932599892113, n2, n3);
+	n0 = ya;
+	n1 = x;
+	n2 = y;
+	n3 = v;
+	x = 0.5 * (z + v);
+	low = low + kd * (x - low);
+	x = x - low;
+	one = x * left;
+	two = x * right;
+}
+out1 = one;
+out2 = two;
+// How far the envelope is. The voice is switched off when it stays at 0.
+out3 = alive ? max(env, 0.00002) : 0;

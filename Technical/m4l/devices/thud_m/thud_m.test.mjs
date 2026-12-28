@@ -1,12 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Patch } from '../../js_harness/patch.mjs'
+import fs from 'node:fs'
 import { compile } from '../../genexpr/genexpr.mjs'
-import { open, boxes } from '../../js_harness/amxd.mjs'
 import * as M from '../../genexpr/measure.mjs'
+import { Hands, SR, asBefore, apart, load, loudness, top, voiceCode } from '../anvil_m/hands.mjs'
 
-const voice = JSON.parse(Object.entries(open('thud_m').files).find(([n]) => n.endsWith('.maxpat'))[1]).patcher
-const code = boxes(boxes(voice).find(b => b.varname === 'dsp').patcher).find(b => b.maxclass === 'codebox').code
+const code = voiceCode('thud_m')
 /** A bare sine: nothing but pitch and level, so theory applies. */
 const plain = { punch: 0, click: 0, drive: 0, tone: 18000, hold: 400, decay: 4000, keys: 2 }
 const near = (a, b, tol, m = '') => assert.ok(Math.abs(a - b) <= tol, `${m} got ${a}, expected ${b} within ${tol}`)
@@ -27,7 +26,7 @@ const swap = (a, b, c = code) => { assert.ok(c.includes(a), a); return c.replace
 const cents = (a, b) => 1200 * Math.log2(a / b)
 
 test('default hit at velocity 100 peaks between -18 and -9 dBFS on every C, and every Out value', () => {
-  for (const k of [24, 36, 60]) { const p = new Patch('thud_m'); p.note(k, 100); const [l, r] = p.process([], 48000), a = M.db(M.peak(l)); assert.ok(a > -18 && a < -9, `key ${k}: ${a}`); assert.deepEqual(l, r); if (k === 36) console.log(`# default peak ${a.toFixed(1)} dBFS`) }
+  for (const k of [24, 36, 60]) { const [l, r] = new Hands('thud_m').down(k, 100).run(1), a = M.db(M.peak(l)); assert.ok(a > -18 && a < -9, `key ${k}: ${a}`); assert.deepEqual(l, r); if (k === 36) console.log(`# default peak ${a.toFixed(1)} dBFS`) }
   near(M.db(M.peak(hit({ level: -12 })) / M.peak(hit({}))), -12, 0.01)
 })
 test('Tune is the resting pitch, and Keys decides which keys move it, within 2 cents at every sample rate', () => {
@@ -102,9 +101,9 @@ test('Stop on Release ends the sound within 40 ms, otherwise it rings on', () =>
 })
 test('pitch bend moves the note by its two semitones', () => near(cents(pitch(hit({ ...plain, bend: 2 }), 0.05, 0.9), 49 * 2 ** (2 / 12)), 0, 2))
 test('in the patch: one voice, one new hit per note, bend, and the voice frees itself', () => {
-  const p = new Patch('thud_m'); assert.equal(p.poly.voices.length, 1); assert.equal(M.peak(p.process([], 4800)[0]), 0)
+  const p = new Hands('thud_m'); assert.equal(p.poly.voices.length, 1); assert.equal(M.peak(p.process([], 4800)[0]), 0)
   for (const [k, v] of Object.entries({ ...plain, decay: 300, hold: 0 })) p.set(k, v)
-  p.note(36, 100); let y = p.process([], 24000)[0]; near(cents(pitch(y, 0.01, 0.2), 49), 0, 3); p.note(36, 0); p.process([], 48000); assert.equal(p.poly.voices[0].active, false); assert.ok(M.peak(p.process([], 4800)[0]) < 1e-5)
+  p.down(36, 100); let y = p.process([], 24000)[0]; near(cents(pitch(y, 0.01, 0.2), 49), 0, 3); p.up(36); p.process([], 48000); assert.equal(p.poly.voices[0].active, false); assert.ok(M.peak(p.process([], 4800)[0]) < 1e-5)
 })
 test('no DC, 44.1, 48 and 96 kHz agree, and moving a control makes no click', () => {
   const y = hit({ drive: 24, decay: 3000 }, { s: 3 }); near(M.mean(y, 0, 144000), 0, 0.001)
@@ -114,4 +113,81 @@ test('no DC, 44.1, 48 and 96 kHz agree, and moving a control makes no click', ()
 test('every extreme stays finite and bounded', () => {
   const r = M.extremes(p => { const d = compile(code, { params: p }), set = d.process; let n = 0; d.process = (x, m) => { if (!(n++ % 3)) { d.set('strike', n + 1) } return set(x, m) }; return d }, { limit: 2, seconds: 0.25 }); assert.deepEqual(r.fail, []); console.log(`# worst peak over ${r.cases} extremes ${r.worst.toFixed(2)}`)
 })
-test('the display follows the controls', () => { const p = new Patch('thud_m'); const a = p.hero.paint(); assert.match(a, /49.0 Hz/); assert.match(a, /G0/); for (const [k, v] of [['tune', 55], ['sweep', 200], ['curve', 90], ['punch', 0], ['decay', 4000], ['drive', 30], ['hold', 200]]) { const b = p.hero.paint(); p.set(k, v); assert.notEqual(p.hero.paint(), b, k) } for (const v of [0, 1]) { for (const [id, q] of Object.entries(p.params)) p.set(id, v ? q.spec.parameter_mmax : q.spec.parameter_mmin ?? 0); assert.doesNotThrow(() => p.hero.paint()) } })
+test('the display follows the controls', () => { const p = new Hands('thud_m'); const a = p.hero.paint(); assert.match(a, /49.0 Hz/); assert.match(a, /G0/); for (const [k, v] of [['tune', 55], ['sweep', 200], ['curve', 90], ['punch', 0], ['decay', 4000], ['drive', 30], ['hold', 200]]) { const b = p.hero.paint(); p.set(k, v); assert.notEqual(p.hero.paint(), b, k) } for (const v of [0, 1]) { for (const [id, q] of Object.entries(p.params)) p.set(id, v ? q.spec.parameter_mmax : q.spec.parameter_mmin ?? 0); assert.doesNotThrow(() => p.hero.paint()) } })
+
+// ---- keys, fingers and the whole device
+const presets = JSON.parse(fs.readFileSync(new URL('./presets.json', import.meta.url))).presets, menus = ['electronic', 'hiphop', 'ambient', 'songs', 'bands'], place = p => presets.filter(x => x.group === p.group).indexOf(p) + 1
+
+test('1, 4, 8, 16 and 24 keys, each with its own pressure, slide and bend: only the finger on the key that sounds is heard', () => {
+  const rows = []; for (const n of [1, 4, 8, 16, 24]) { const { b, right, wrong, amounts, sounding } = apart('thud_m', n, { decay: 4000, hold: 200 }); assert.equal(wrong, 0, `${n} keys`); assert.equal(sounding, 1); const m = amounts[b.script.channelOf[0]], v = b.voices[0]; near(v.told.glow, m.press / 127 * 0.6, 1e-9); near(v.told.push_in, (m.slide - 40) / 127 * 0.6, 1e-9); near(v.told.bend, m.bend, 0.004); rows.push(`${n}: ${right}`) }
+  console.log(`# the voice compared sample for sample after each finger's move, as it should be: ${rows.join(', ')}`)
+})
+
+const bare = { ...plain, tune: 50 }, deep = { ...bare, press_amt: 0, slide_amt: 0 }, at = k => 50 * 2 ** ((k - 36) / 12)
+test('Slide off: every key hits, whatever is held, and only its own release stops it', () => {
+  const d = new Hands('thud_m', { ...deep, decay: 1000, hold: 0, damp: 'On' }); d.down(36).run(0.3); d.down(48); const y = d.run(0.1)[0]; near(cents(pitch(y, 0, 0.1), 100), 0, 5); near(M.db(M.peak(y) / M.peak(new Hands('thud_m', { ...deep, decay: 1000, hold: 0 }).down(48).run(0.1)[0])), 0, 0.2, 'a full hit')
+  d.up(36); assert.ok(M.peak(d.run(0.1)[0]) > 0.05, 'the other key does not stop it'); d.up(48).run(0.05); assert.ok(M.peak(d.run(0.05)[0]) < 1e-3, 'its own does')
+})
+test('Slide on: Priority says which key sounds, and a key let go bends back to one that is still down', () => {
+  const want = { Last: [40, 36, 45, 36, 40], Low: [40, 36, 36, 36, 40], High: [40, 40, 45, 40, 40] }; let worst = 0
+  for (const [priority, keys] of Object.entries(want)) { const d = new Hands('thud_m', { ...deep, bind: 'On', glide: 20, priority }), steps = [() => d.down(40), () => d.down(36), () => d.down(45), () => d.up(45), () => d.up(36)]
+    steps.forEach((go, i) => { go(); d.run(0.06); const c = cents(pitch(d.run(0.18)[0], 0, 0.18), at(keys[i])); worst = Math.max(worst, Math.abs(c)); near(c, 0, 5, `${priority}, step ${i + 1}`) }) }
+  // The way back takes the Glide time and is no new hit.
+  const d = new Hands('thud_m', { ...deep, bind: 'On', glide: 100, hold: 0, decay: 1500 }); d.down(36).run(0.2); d.down(48).run(0.4); const y = d.run(0.05)[0]; d.up(48); const z = d.run(0.4)[0]; assert.ok(M.peak(z) < 1.02 * M.peak(y)); const mid = pitch(z, 0.01, 0.06); assert.ok(mid > 58 && mid < 95, `on the way: ${mid}`); near(cents(pitch(z, 0.25, 0.4), 50), 0, 8)
+  // Stop on Release ends it when the last key goes, and not before.
+  const q = new Hands('thud_m', { ...deep, bind: 'On', damp: 'On' }); q.down(36).run(0.1); q.down(43).run(0.1); q.up(43).run(0.1); assert.ok(M.peak(q.run(0.1)[0]) > 0.1); q.up(36).run(0.05); assert.ok(M.peak(q.run(0.05)[0]) < 1e-3)
+  console.log(`# 15 steps of three priorities end on the right key, within ${worst.toFixed(2)} cents`)
+})
+test('turning Slide on or off while keys are down leaves nothing hanging, also when a Set or a preset does it', () => {
+  for (const [a, b] of [['On', 'Off'], ['Off', 'On']]) { const d = new Hands('thud_m', { ...deep, bind: a, damp: 'On' }); d.down(36).down(40).run(0.05); d.set('bind', b === 'On' ? 1 : 0); d.run(0.1); assert.ok(M.peak(d.run(0.05)[0]) < 1e-3, 'let go'); d.up(40).up(36); assert.ok(d.script.stateOf.every(s => s === 0)); assert.equal(d.script.mode_, b === 'On' ? 1 : 0); d.down(38).run(0.05); assert.ok(M.peak(d.run(0.05)[0]) > 0.1) }
+  const d = new Hands('thud_m'), boom = presets.find(p => p.values.bind === 'On'); d.set(boom.group, place(boom)); assert.equal(d.script.mode_, 1); const off = presets.find(p => p.group === boom.group && !p.values.bind); d.set(off.group, place(off)); assert.equal(d.script.mode_, 0)
+})
+test('Ring: pressure makes the sound fall up to 8 times slower, below 0 faster; Decay and Hold may be turned while it rings', () => {
+  const fall = (amt, x = 127) => { const d = new Hands('thud_m', { ...deep, tune: 100, hold: 0, decay: 1000, press_to: 'Ring', press_amt: amt }); d.press(x, 1).down(36, 127, 1).run(0.02); const y = d.run(0.5)[0], a = t => M.db(M.peak(y, Math.round(t * SR), Math.round((t + 0.02) * SR))); return (a(0.02) - a(0.42)) / 0.4 }
+  const got = [fall(100), fall(33), fall(0), fall(-33)]; [7.5, 30.2, 60, 119].forEach((w, i) => near(got[i], w, 0.05 * w, `${i}`))
+  // The finger comes in the middle of the note: from there on, and with no jump.
+  const d = new Hands('thud_m', { ...deep, tune: 100, hold: 0, decay: 1000, press_to: 'Ring', press_amt: 100 }); d.down(36, 127, 1).run(0.3); const y = d.run(0.02)[0]; d.press(127, 1); const z = d.run(0.02)[0]; near(M.db(M.peak(z) / M.peak(y)), -0.6, 0.6)
+  for (const [k, v] of [['decay', 4000], ['decay', 150], ['hold', 400]]) { const e = new Hands('thud_m', { ...deep, tune: 100, hold: 0, decay: 1000 }); e.down(36).run(0.3); const a = e.run(0.02)[0]; e.set(k, v); const b = e.run(0.01)[0]; assert.ok(M.seam(a, b) < 1.1 * M.maxStep(a), `${k}: ${M.seam(a, b) / M.maxStep(a)}`); assert.ok(M.peak(b) < 1.02 * M.peak(a), `${k} makes it louder`) }
+  console.log(`# dB a second with Decay 1 s and full pressure at 100, 33, 0, -33 %: ${got.map(x => x.toFixed(1)).join(', ')}`)
+})
+test('Drive, Tone and Shake follow the finger, bends are exact', () => {
+  const y = (to, amt, x, p = {}) => { const d = new Hands('thud_m', { ...deep, tune: 100, press_to: to, press_amt: amt, ...p }); d.press(x, 1).down(36, 127, 1).run(0.1); return d.run(0.4)[0] }, third = z => M.db(M.tone(z, 300).amp / M.tone(z, 100).amp)
+  const a = third(y('Drive', 100, 0)), b = third(y('Drive', 100, 127)); assert.ok(a < -45 && b > -25, `${a} ${b}`); near(M.db(M.peak(y('Drive', 100, 127)) / M.peak(y('Drive', 100, 0))), 0, 1.5, 'the peak stays'); const dull = third(y('Tone', -100, 127, { drive: 24, tone: 2000 })) - third(y('Tone', -100, 0, { drive: 24, tone: 2000 })); assert.ok(dull < -6, `${dull}`)
+  const v = y('Shake', 100, 127, { tune: 130, keys: 2 }), st = Array.from({ length: 18 }, (_, i) => 12 * Math.log2(pitch(v, i * 0.02, i * 0.02 + 0.035) / 130)); near(Math.max(...st), 0.6, 0.1); near(Math.min(...st), -0.6, 0.1)
+  let worst = 0; for (const s of [-7, -0.37, 5, 12]) { const d = new Hands('thud_m', deep); d.down(36, 100, 1).run(0.05); d.bend(s, 1).run(0.05); const e = cents(pitch(d.run(0.25)[0], 0, 0.25), 50 * 2 ** (s / 12)); worst = Math.max(worst, Math.abs(e)); near(e, 0, 1, `bend ${s}`) } console.log(`# third harmonic ${a.toFixed(0)} dB at rest, ${b.toFixed(0)} dB pressed into Drive; vibrato ${Math.min(...st).toFixed(2)} to ${Math.max(...st).toFixed(2)} semitones; bends within ${worst.toFixed(2)} cents`)
+})
+test('no gesture clicks, however suddenly it comes, and neither does the way back to a held key', () => {
+  const rows = []; for (const goal of ['Ring', 'Drive', 'Tone', 'Shake', 'Pitch']) { let worst = 0; for (const t of [0.2, 0.2037, 0.2076, 0.2115]) { const d = new Hands('thud_m', { ...plain, press_to: goal, press_amt: goal === 'Pitch' ? 17 : goal === 'Tone' ? -100 : 50 }); d.down(36, 127, 1).run(t); const y = d.run(0.05)[0]; d.press(127, 1); const z = d.run(0.005)[0]; d.run(0.05); worst = Math.max(worst, M.seam(y, z) / Math.max(M.maxStep(y), M.maxStep(d.run(0.05)[0]))) } rows.push(`${goal} ${worst.toFixed(2)}`); assert.ok(worst < 1.2, `${goal}: ${worst}`) }
+  console.log(`# largest step in the first 5 ms against the steepest step before or after: ${rows.join(', ')}`)
+})
+test('a pitch that arrives a moment before its strike does not spoil a slide', () => {
+  const d = voiceOf({ ...bare, bind: 1, glide: 100, hold: 0, decay: 500 }); d.on(36); d.run(0.2); d.set('pitch', 48); d.run(64 / SR); d.on(48); const y = d.run(0.05)[0]; assert.ok(M.peak(y) < 0.05, `no new hit: ${M.peak(y)}`)
+})
+test('nothing leaves above -1 dBFS, and below that the ceiling changes nothing', () => {
+  const open = swap('top > 0.89 ?', 'top > 1000000 ?'), tops = []; for (const p of [{ level: 12 }, { level: 12, drive: 30, click: 100, tone: 18000 }, { level: 12, drive: 0, click: 100, snap: 12000, tone: 18000, touch: 0 }]) { const d = new Hands('thud_m', p); for (const k of [36, 41, 47]) { d.down(k, 127, 1).press(127, 1).slide(127, 1); tops.push(top(d.run(0.2))) } } assert.ok(Math.max(...tops) <= 0.8901, tops.join(' '))
+  const a = voiceOf({}).on(36, 127).run(0.5)[0], c = compile(open); c.set('pitch', 36); c.set('velocity', 127); c.set('strike', 1); const b = c.process([], 24000)[0]; assert.ok(a.every((v, i) => v === b[i])); console.log(`# highest peak ${M.db(Math.max(...tops)).toFixed(2)} dBFS`)
+})
+
+test('every preset comes from its menu, sounds, is as loud as the others within 3 dB, stays below full scale and has no offset', () => {
+  assert.ok(presets.length >= 25); assert.equal(new Set(presets.map(p => p.name)).size, presets.length); const rows = []; let high = 0
+  for (const p of [null, ...presets]) {
+    const d = new Hands('thud_m'); if (p) { d.set(p.group, place(p)); for (const [k, v] of Object.entries(p.values)) { const c = d.params[k]; assert.equal(c.value, c.spec.parameter_enum ? c.spec.parameter_enum.indexOf(v) : v, `${p.name}: ${k}`) } d.run(0.1) }
+    const out = [[], []], add = y => { out[0].push(y[0]); out[1].push(y[1]) }; for (const [k, s] of [[48, 0.45], [48, 0.45], [51, 0.45], [46, 0.45]]) { d.down(k, 92); add(d.run(s)); d.up(k); add(d.run(s / 4)) }
+    const y = out.map(a => M.concat(...a)); assert.ok(M.finite(...y)); rows.push([p?.name ?? 'as it opens', loudness(y)]); assert.ok(Math.abs(M.mean(y[0])) < 0.05 * M.rms(y[0]) + 1e-4, `${rows.at(-1)[0]}: offset ${M.mean(y[0]) / M.rms(y[0])}`)
+    d.press(127); for (const k of [36, 48, 60]) { d.down(k, 127); high = Math.max(high, top(d.run(0.15))) }
+  }
+  const l = rows.map(r => r[1]); assert.ok(Math.max(...l) - Math.min(...l) < 3, rows.map(r => `${r[0]} ${r[1].toFixed(1)}`).join(', ')); assert.ok(high <= 0.8901, `${high}`); for (const g of menus) assert.ok(presets.filter(p => p.group === g).length >= 5, g)
+  console.log(`# ${presets.length} presets, loudest 400 ms ${Math.min(...l).toFixed(1)} to ${Math.max(...l).toFixed(1)} LUFS; hard keys, fully pressed, peak at ${M.db(high).toFixed(2)} dBFS`)
+})
+
+test('load: slow functions run only while something moves, and silence costs nothing', () => {
+  const show = ([a, b]) => `${a.toFixed(0)} + ${b.toFixed(1)}`, hit = load(code, {}, { from: 0, to: 0.06 }), tail = load(code, {}, { from: 0.1, to: 0.4 }); assert.ok(hit[0] < 320 && hit[1] < 14.9, show(hit)); assert.ok(tail[0] < 260 && tail[1] < 9.6, show(tail))
+  const d = new Hands('thud_m', { decay: 200 }); d.ran = 0; d.run(1); assert.equal(d.ran, 0, 'silent and asleep'); d.down(36).run(0.2); assert.equal(d.playing, 1); d.up(36).run(1.4); d.ran = 0; assert.equal(top(d.run(1)), 0); assert.equal(d.ran, 0); console.log(`# simple + slow operations a sample: the first 60 ms ${show(hit)}; after that ${show(tail)}. Asleep: nothing runs`)
+})
+test('the display shows the note and what its finger does', () => { const d = new Hands('thud_m', { keys: 'C1' }); d.down(38, 100, 1); const a = d.hero.paint(); assert.match(a, /55\.0 Hz/); assert.match(a, /Kick/); d.run(0.05); d.press(127, 1); const b = d.hero.paint(); assert.match(b, /Bass/); assert.notEqual(a, b) })
+test('a note without gestures sounds as it did before the fingers came', () => { console.log(`# four settings at 48 points each: at most ${asBefore('thud_m', code).toFixed(0)} dB below the peak apart`) })
+test('a finger that stops within 33 ms of the last picture is still shown', () => { const d = new Hands('thud_m'); d.down(48, 100, 1).run(0.05); d.press(60, 1); const a = d.hero.paint(); d.press(127, 1); assert.equal(d.hero.paint(), a, 'not at once'); d.run(0.05); const b = d.hero.paint(); assert.notEqual(b, a); d.run(0.2); assert.equal(d.hero.paint(), b) })
+test('a new hit takes its finger as it is, whatever the last finger did', () => {
+  const play = was => { const d = voiceOf({ ...bare, decay: 60, hold: 0 }); for (const [k, v] of Object.entries(was)) d.set(k, v); d.on(36); d.run(0.8); for (const k of Object.keys(was)) d.set(k, 0); d.on(40); return d.run(0.2)[0] }, a = play({ bend: 0 }), b = play({ bend: 7, push_in: 0.5, air: -0.5, glow: -0.5 })
+  const worst = Math.max(...a.map((x, i) => Math.abs(x - b[i]))) / M.peak(a); assert.ok(worst < 1e-6, `${worst}`)
+})

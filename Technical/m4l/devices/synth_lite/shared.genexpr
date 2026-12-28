@@ -1,0 +1,17 @@
+// The LFO that all notes share, before the voices: they hear it as in1, from -1 to 1, with its depth. It runs on while voices sleep.
+// @params
+// Counts the first keys after a rest, sent by logic.js: the wave begins again, so that it fits what is played.
+Param again(0, min=0, max=1000000000);
+History turn(0), held(0), x1(0);
+hit = change(again) != 0;
+beats = wobble_sync < 4 ? (wobble_sync == 1 ? 0.25 : wobble_sync == 2 ? 0.5 : 1) : wobble_sync == 4 ? 2 : wobble_sync == 5 ? 3 : 4;
+x = hit ? 0 : turn + (wobble_sync == 0 ? wobble_rate : beats * tempo * 0.016666666667) / samplerate;
+turn = fract(x);
+dice = noise();
+held = x >= 1 || hit ? dice : held;
+// Sine from two parabolas, falling ramp, square, a new random level each time.
+y = 2 * turn - 1;
+y = wobble_shape == 0 ? 4 * y * (abs(y) - 1) : wobble_shape == 1 ? -y : wobble_shape == 2 ? (turn < 0.5 ? 1 : -1) : held;
+// Rounded over 4 ms, so that no edge of it clicks.
+x1 = x1 + 250 / samplerate * (y * clamp(0.01 * wobble + deep, -1, 1) - x1);
+out1 = x1;

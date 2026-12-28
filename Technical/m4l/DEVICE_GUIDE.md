@@ -33,7 +33,7 @@ Copy the closest reference device and change it:
 | An audio effect | `devices/ebb` |
 | A MIDI Generator | `devices/spokes` |
 | A MIDI Transformation | `devices/pocket` |
-| An instrument | `devices/bend_m`, or the smaller test fixture `tests/fixtures/reed` |
+| An instrument | `devices/tine_m` with voices and fingers, or the small test fixture `tests/fixtures/fingers`, which uses all of it. Without fingers: `devices/bend_m`, `tests/fixtures/reed` |
 | A MIDI effect | `devices/onekey`, with a clock `devices/patternarp`, or the test fixture `tests/fixtures/mirror` |
 
 ## The definition
@@ -72,11 +72,13 @@ DEVICE = Device(
 | `macros` | The 8 parameters of the first Push bank, most important first (all of them if there are fewer than 8) |
 | `banks` | Further banks, `[(name, [ids])]`. Left out, they are made from the groups. At most 8 in total |
 | `hero_size` | Width of the display in effects, 168 by default. MIDI Tools ignore it |
-| `meters` | `{"duck": 3}` sends gen~ outlet 3 to the display about 30 times a second. Audio effects only |
+| `meters` | `{"duck": 3}` sends gen~ outlet 3 to the display about 30 times a second. Audio effects, and instruments with a `bus` |
 | `tempo=True` | Live's tempo as `Param tempo` |
 | `beat=True` | A 0 to 1 ramp every beat as `in3`. Audio effects only. **Unproven, see the risks** |
 | `clock="16n"` | MIDI effects: calls `tick(beats)` on that note value |
 | `shared` | Instruments: a second GenExpr file that runs once for all voices, see Audio |
+| `play` | Instruments: `Play(...)`, voices and fingers, see Notes and fingers |
+| `bus`, `presets` | With `play`: a GenExpr file behind all voices, and a JSON file of presets, see Notes and fingers |
 | `raw=True` | MIDI effects: the script gets every MIDI message, for MPE and pressure, see `builder/raw_prelude.js` |
 | `voices`, `latency` | Polyphony (8), and samples of delay to report to Live |
 | `opened_in_live` | Empty until a person has checked the device, then for example `"Live 12.3.2, 2027-01-10"` |
@@ -122,6 +124,18 @@ Define `draw(w, h)`. Available: `P` (parameters), `M` (meters), `V` (lists sent 
 - Do not call `mgraphics.redraw()` in `draw`. Do not animate with a timer.
 - Write ES5 in the display, so that it works with both engines.
 
+## Colours and Live's theme
+
+A device is saved in light colours and follows Live's theme by itself. You do nothing for it.
+
+- `builder/theme.js` is part of every display. It asks Max for `live_surface_bg`, the background of devices, once a second, works out the other colours, and sends them to the controls only when something has changed. A device without a display gets a small script for it.
+- `builder/theme.py` lists what follows: `ground`, `card`, `line`, `text`, `muted` and `glow` (the family colour, darkened behind white text). If you add a kind of control, add its colours there. `tests/test_builder.py` fails if one is forgotten.
+- The display keeps its family colour with ink on it in every theme. Use only `T.field`, `T.hi`, `T.lo` and `T.ink` in it.
+- If Max gives no answer, nothing is sent and the device looks as it was saved.
+- `js_harness/theme.test.mjs` measures every text of every device in nine themes: at least 4.5 to 1. To see one: `CT_THEME=dark CT_M4L_OUT=<build> node preview/render.mjs <folder> <slug>`; also `light`. The dark grey, 0.22, is what a public lab read in Max 9.2; the others are examples.
+
+Where this comes from, all read in published devices: one of Ableton's own devices (its connection kit for a robot) sends `textcolor r g b a` and `bgfillcolor r g b a` to its controls when `live.colors` reports a change; other public devices call `max.getcolor("live_...")` in their displays and ask again every second. We ask instead of using `live.colors`, because then a display and a silent failure need no further object.
+
 ## Audio (`dsp.genexpr`)
 
 The text is GenExpr, the language of gen~'s `codebox`. Order: your functions, a line `// @params`, declarations, code. The builder puts the `Param` lines at that mark and copies in the library functions you use:
@@ -137,7 +151,7 @@ The text is GenExpr, the language of gen~'s `codebox`. Order: your functions, a 
 
 Inputs are `in1`, `in2`; outputs `out1`, `out2`; meters from `out3`.
 
-In an instrument the file is **one voice**. It may use `pitch`, `velocity` (0 when released), `bend` in semitones and `strike`, which changes at every note-on (use `change(strike) != 0`). `out3` must be the envelope: the voice is freed when it stays below 0.00001 for 0.1 s, and half a second later it stops computing altogether. A note or a control wakes it. So:
+In an instrument the file is **one voice**. It may use `pitch`, `velocity` (0 when released), `bend` in semitones (with `play` also your goals) and `strike`, which changes at every note-on (use `change(strike) != 0`). `out3` must be the envelope: the voice is freed when it stays below 0.00001 for 0.1 s, and half a second later it stops computing altogether. A note or a control wakes it. So:
 
 - `out3` must stay up as long as anything can still be heard. Follow the sound itself if there is a delay behind the envelope (see `hollow_m`).
 - A stopped voice stands still: its phases and counters go on where they were. What must move alike in all voices, such as a chorus or a common drift, belongs in a file named in `shared`. Its `out1`, `out2` are `in1`, `in2` of every voice (see `hearth_m`).
@@ -158,6 +172,69 @@ Pitfalls. The checker catches those marked *.
 - Do not copy code from Cycling '74's genlib or gen~ exports.
 
 The renderer models only what is in `SUPPORTED` in `genexpr/genexpr.mjs`. Another operator needs an entry there and a test against its closed form.
+
+## Notes and fingers (`play`)
+
+Every new instrument should have this. A script (`builder/voices.js`) gives each note a voice and brings pressure, slide, bend, touch strip, wheel, pedals and release velocity to the notes they belong to. The voice only reads a few numbers.
+
+```python
+from builder import Device, Group, Play
+
+PLAY = Play(
+    goals={"bright": "Tone", "swell": "Level", "shake": "Pulse"},     # Params of the voice, and their names in the menus (6 characters)
+    shared=("shake",),                                                # one for all notes: goes to `bus` or `shared`
+    press=("swell", 60), slide=("bright", 40), wheel=("shake", 100),  # where each source goes at first, and how far in %
+    chord=True, mode=("poly", "mono", "legato"), ring=8,
+)
+DEVICE = Device(..., type="instrument", params=[..., *PLAY.params()], groups=[..., *PLAY.groups()], dsp="voice.genexpr", bus="bus.genexpr", play=PLAY, voices=16)
+```
+
+```
+hz = mtof(pitch + bend);                     // bend: semitones of this finger and the touch strip together
+level = velocity / 127 * (1 + swell);        // a goal is 0 at rest and goes from -1 to 1
+```
+
+The builder declares `bend` and the goals. Smooth them in the voice: `smooth(bend, 3)`, about 10 ms for the others. At `change(strike)` take the new value at once, or the note begins where the last finger was.
+
+| Source | Is | On Push | Without MPE |
+|---|---|---|---|
+| `press` | 0 to 1 | Press a held pad | Pressure per key (0xA0) or for the channel |
+| `slide` | 0 to 1 from the bottom of the pad; with `landing=True` -1 to 1 from where the finger landed | Finger up and down | Controller 74 |
+| `side` | Semitones | Finger left and right | None |
+| `strip` | -1 to 1; as pitch, times the bend range | Touch strip | Pitch wheel |
+| `wheel` | 0 to 1 | Touch strip when it is set to modulation | Controller 1 |
+| `lift` | -1 to 1, 0 at the usual 64 | Speed of letting go | Release velocity |
+
+| Field of `Play` | Meaning |
+|---|---|
+| `menus` | Sources that get a menu (Off, Pitch, the goals) and a depth. The others stay as you set them. All but `lift` by default |
+| `curves` | Sources that also get a curve: x to the power of 4^(curve/100). `press` and `slide` by default |
+| `chord` | Adds Chord (18 chords and Last Held), Spread and Strum. Every added note follows the finger of its key and ends with it. Live keeps the last held chord in the Set |
+| `mode` | `"poly"`, `"mono"`, `"legato"`, or a tuple for a menu. Mono strikes at each new key, Legato only when no other key is down. Letting go moves the pitch back without a new strike |
+| `priority` | One voice: `"last"`, `"low"` or `"high"` |
+| `pitch`, `raw` | Another name for `bend`; and sources that go to the voice as they are, `{"push": "press"}`, when the voice itself decides what they do (Tine) |
+| `ring` | Seconds a held note takes to fall by 60 dB, so that the module knows which note is the quietest |
+
+A bass: `Play(mode="legato", priority="low", press=("bite", 80), goals={"bite": "Drive"})` with `voices=1`. A kick: `Play(mode="mono")`.
+
+Rules that are built in:
+
+- **Voice for a new note**: where the same key still rings; else the one let go longest ago; else the quietest that only the pedal holds; else the quietest. The lowest note is taken last.
+- **Pressure** is the highest of key, finger channel and first channel. It falls to 0 when the finger leaves, even under the pedal. Slide and bend stay as the finger left them. The touch strip and the wheel still reach notes under the pedal.
+- **Several notes on one channel**, as some chord layouts send them, all follow what comes on that channel. Two fingers on one pitch are two notes.
+- **Bend range** is 48 semitones for a finger and 2 for the strip, until an MPE setting (RPN 6) or a range (RPN 0) says otherwise.
+- **Order**: what a finger says before its note counts from the first sample; what follows counts at once.
+- **Strum**: let go early and the rest is not played. With the pedal down it is.
+- Switching the device off, deleting it, and "all notes off" end every note and forget every finger and pedal.
+- A preset does not touch Chord, Spread and Strum.
+
+**How many voices.** 16 are enough for ten fingers and a pedal. With `chord`, ten keys of a five-note chord ask for 50. A silent voice costs nothing, so take 24 or 32 if one voice is light, and measure. Notes that find no voice take one by the rules above.
+
+A `script` is optional. It shares one scope with the module and may define `struck(voice)`, `moved()`, `changed(id, value)` and `loud(voice)`. It can read `stateOf`, `pitchOf`, `keyOf`, `velocityOf`, `pressOf`, `slideOf`, `P` and `wheel`, call `show(name, a, b, c, d)` for the display, and send to the bus with `outlet(1, name, value)`. See `devices/tine_m/logic.js`. **Make no lists, objects, functions or texts in `struck` and `moved`**: Max runs them in its MIDI thread, and cleaning up memory there would be heard. Never send to `poly~` (outlet 0) from anywhere else in the patch: it is told first which voice is meant, and a second sender could come in between.
+
+`presets="presets.json"` holds `{"presets": [{"name", "group", "values"}]}`. Make one menu for each group with `preset_menu(Path(__file__).with_name("presets.json"), group, name, what)`. Choosing a preset turns the controls. Opening a Set does not.
+
+`tests/fixtures/voices.test.mjs` compares the module with a second, independent description of what must sound, after every message. If you change the module, change nothing there first. `js_harness/hanging.test.mjs` plays 25 storms into every built instrument that uses it.
 
 ## Notes in MIDI Tools (`logic.js`)
 
@@ -250,6 +327,11 @@ Compare again with `python3 -I check/compare.py <folder of real devices>`. Real 
 | MIDI effects trust the middle outlet of `live.thisdevice` to say 1 when the device is on. Max's reference says so, and Ableton's own devices use it like that | **High: if it says 0 while the device is on, all MIDI effects are silent.** First line of the checklist |
 | Instruments: silent voices are stopped with `mute 1` to `thispoly~`. Max documents it; that a stopped voice still takes new parameter values is assumed, so controls wake it first | Medium. A voice might not wake up |
 | Instruments: signals shared by all voices enter through `in~ 2` and higher (Hearth M) | Low to medium. Documented, in no real device we have |
+| Instruments with `play`: one voice is reached with `target n`, then the message. Documented for `poly~`; the script alone sends there | Medium. If it fails, gestures reach the wrong note |
+| Instruments with `play`: Live sends MPE to a device whose patch says `is_mpe`: 1. A public lab saw it with Push 3, through `midiin`, in Note mode; in Session mode the pads send none | Low. If not, everything comes on channel 1 and only pressure per key stays apart |
+| Instruments with `play`: notes run in the MIDI thread (`immediate`). Whether `v8.codebox` obeys is not confirmed | Medium. Timing may be less exact; the notes are the same |
+| Colours: `max.getcolor("live_surface_bg")` gives the background of devices. A public lab read this name in Max 9.2 (grey, 0.22, in Max's default theme); the call is in public devices with other names of the same family | Low. If not, all devices stay light |
+| Colours: a panel takes `bgfillcolor r g b a`, as in one of Ableton's own devices | Low. If not, cards stay light under white text, so look at one dark theme first |
 | `live.remote~` (Lens): from memory, in no real file we have | High for Lens |
 | Instruments: the voice is a frozen `.maxpat` with our hashed name | Medium. Without it there is no sound |
 | MIDI Tools: tabs hide controls with `patcher.getnamed(...).hidden` | Medium. Tabs may do nothing, so only the first page shows. Two real devices set `hidden` from a script, neither a MIDI Tool |
@@ -268,7 +350,8 @@ Compare again with `python3 -I check/compare.py <folder of real devices>`. Real 
 - That Live opens the file, and that the Max console stays empty.
 - That gen~ compiles the code and sounds like our renderer.
 - That Live accepts the MIDI Tool reply, and that knobs rewrite the clip.
-- Fonts, colours, and how the display really looks.
+- Fonts, colours, and how the display really looks. That a change of Live's theme arrives within a second.
+- That each finger on Push reaches its own note, what Push sends for left and right, and how a chord of 10 fingers feels.
 - Recall in saved Sets, automation, undo, and Push banks.
 - Processor load, latency and timing under a real audio engine.
 - Everything on Push 3 standalone.

@@ -5,6 +5,9 @@
 // without delay in the loop, V. Zavalishin, "The Art of VA Filter Design". Band-limited steps: Valimaki, Pekonen, Nam,
 // "Perceptually informed synthesis of bandlimited classical waveforms using integrated polynomial interpolation", JASA 2012.
 // Clipper: Parker, Zavalishin, Le Bivic, DAFx-16.
+//
+// The finger on the sounding key: bend in semitones, open_up (Cutoff), whistle (Resonance), push_in (Drive), linger (Decay), shake (vibrato and wah).
+// A key that is let go while others are down hands the note back: then pitch changes without a strike, and the note slides there.
 
 // What a cubic B-spline step differs from a hard step, u samples from the edge.
 residue(u) {
@@ -50,6 +53,29 @@ clipper(x, fx, x1, f1) {
 	d = x - x1;
 	return abs(d) > 0.00001 ? (fx - f1) / d : tanh(0.5 * (x + x1));
 }
+// Glide with a shared coefficient. Starts at its target.
+ease(x, a) {
+	History y(0);
+	History live(0);
+	y = live ? y + a * (x - y) : x;
+	live = 1;
+	return y;
+}
+// The same for a finger, but a note that strikes takes it at once. One that slides goes on gliding.
+finger(x, a, jump) {
+	History y(0);
+	y = jump || abs(x - y) < 0.000001 ? x : y + a * (x - y);
+	return y;
+}
+// All peaks stay below -1 dBFS. Below that nothing changes, to the last bit. The gain follows the highest peak of the last 30 ms and lets go slowly.
+ceiling(x) {
+	History top(0);
+	History rest(0);
+	a = abs(x);
+	rest = a >= top ? 0 : rest + 1;
+	top = a >= top ? a : rest > 0.03 * samplerate ? top * (1 - 5 / samplerate) : top;
+	return x * (top > 0.89 ? 0.89 / top : 1);
+}
 // Two samples at twice the fast become one: allpass chains, 8 coefficients, 100 dB down above 28 kHz at 48 kHz
 // (Valenzuela and Constantinides, 1983).
 allpass(x, a) {
@@ -65,70 +91,147 @@ half(older, newer) {
 	return 0.5 * (p + q);
 }
 // @params
+// How hard the last blow was: logic.js says it again, because a key that goes down and up within one signal vector leaves a velocity of 0 here.
+Param knock(0, min=0, max=127);
+History brief(0);
 History phase(0);
 History goal(60);
 History now(60);
 History gated(0);
+History alone(0);
 History hard(0);
 History env(0);
 History charge(0);
 History amp(0);
+History wobble(0);
 History z1(0);
 History z2(0);
 History z3(0);
 History z4(0);
 History c1(0);
 History cf(0);
+// Coefficients: of the glides, and of what depends on controls alone.
+History count(0);
+History k1(0);
+History k4(0);
+History k10(0);
+History k15(0);
+History k20(0);
+History k90(0);
+History k_on(0);
+History k_off(0);
+History k_glide(0);
+History k_env(0);
+History force_was(-1);
+History push(0.001);
+History even(1);
+History loud_was(1000);
+History volume(0);
 
 dt = 1000 / samplerate;
+if (k20 == 0) {
+	k1 = 1 - exp(-1000 / (0.7 * samplerate));
+	k4 = 1 - exp(-1000 / (4 * samplerate));
+	k10 = 1 - exp(-1000 / (10 * samplerate));
+	k15 = 1 - exp(-1000 / (15 * samplerate));
+	k20 = 1 - exp(-1000 / (20 * samplerate));
+	k90 = 1 - exp(-dt / 90);
+	k_on = 1 - exp(-dt / 0.8);
+}
 struck = change(strike) != 0;
-down = velocity > 0;
-wants = slide_by == 0 ? velocity < 50 : slide_by == 1 ? 1 : slide_by == 2;
+// Such a note sounds for 10 ms.
+brief = struck ? (velocity == 0) * 0.01 * samplerate : max(brief - 1, 0);
+down = velocity > 0 || brief > 0;
+blow = velocity > 0 ? velocity : knock;
+wants = slide_by == 0 ? blow < 50 : slide_by == 1 ? 1 : slide_by == 2;
 joins = struck && gated && wants;
 hit = struck && !joins;
 gated = down;
-goal = struck ? pitch : goal;
-now = hit ? goal : now + (goal - now) * (1 - exp(-3 * dt / glide));
-hard = struck ? clamp((velocity - 100) / 20, 0, 1) : hard;
-a = hard * smooth(accent, 20) * 0.01;
+hard = struck ? clamp((blow - 100) / 20, 0, 1) : hard;
+a = hard * ease(accent, k20) * 0.01;
+lasting = finger(linger, k10, hit);
+// Every 32 samples, and at a strike.
+if (struck || count == 0) {
+	k_glide = 1 - exp(-3 * dt / glide);
+	k_off = 1 - exp(-dt / (fall / 6.907755));
+	// An accent shortens the filter envelope to at most 200 ms.
+	long = decay * exp2(3 * lasting);
+	span = long > 200 ? long * pow(200 / long, a) : long;
+	k_env = exp(-3 * dt / span);
+}
+count = count >= 31 ? 0 : count + 1;
+// A pitch that comes without a strike counts after 2 ms, so that one that is only a moment ahead of its strike does no harm.
+alone = struck || pitch == goal ? 0 : alone + dt;
+goal = struck || alone > 2 ? pitch : goal;
+// Never means never: a note that is handed back jumps.
+now = hit || slide_by == 3 ? goal : now + (goal - now) * k_glide;
 
-// Filter envelope. An accent shortens it to at most 200 ms and charges a capacitor that needs longer than a step to empty.
-span = decay > 200 ? decay * pow(200 / decay, a) : decay;
-env = hit ? 1 : env * exp(-3 * dt / span);
-charge = charge + (a * env - charge) * (1 - exp(-dt / 90));
-open = smooth(env, 0.7);
-amp = amp + ((down ? 1 : 0) - amp) * (1 - exp(-dt / (down ? 0.8 : fall / 6.907755)));
+// Filter envelope. An accent charges a capacitor that needs longer than a step to empty.
+env = hit ? 1 : env * k_env;
+charge = charge + (a * env - charge) * k90;
+open = ease(env, k1);
+amp = amp + ((down ? 1 : 0) - amp) * (down ? k_on : k_off);
 
 // Oscillator and filter, twice per sample.
 fast = 2 * samplerate;
-hz = clamp(mtof(now + tune + smooth(bend, 5)), 8, samplerate * 0.2);
+wobble = fract(wobble + 5.5 / samplerate);
+shaken = finger(shake, k10, hit);
+sway = 0;
+if (shaken != 0) {
+	sway = 0.6 * shaken * sin(twopi * wobble);
+}
+hz = clamp(mtof(now + tune + finger(bend, k4, hit) + sway), 8, samplerate * 0.2);
 d = hz / fast;
 t1 = fract(phase + d);
 t2 = fract(t1 + d);
 phase = t2;
-w = smooth(form, 20) * 0.01;
-base = smooth(cutoff, 15);
-f = clamp(base * exp2(5 * smooth(env_mod, 15) * 0.01 * open + a * open + 4 * charge), 20, samplerate * 0.36);
+w = ease(form, k20) * 0.01;
+base = ease(cutoff, k15);
+// Reso takes the way that is left, whatever Resonance is: up to the point where the filter whistles by itself, with the oscillator stepping back so that
+// it does not hide the whistle, or down to no resonance and half an octave darker. Half the way brings three quarters.
+whistled = finger(whistle, k10, hit);
+whistled = whistled * (2 - abs(whistled));
+f = clamp(base * exp2(5 * ease(env_mod, k15) * 0.01 * open + a * open + 4 * charge + 4 * finger(open_up, k10, hit) + sway + 0.5 * min(whistled, 0)), 20, samplerate * 0.36);
 g = tan(pi * f / fast) * sqrt1_2;
-r = smooth(resonance, 15) * 0.01;
+ring = clamp(ease(resonance, k15) * 0.01, 0, 1);
+r = whistled > 0 ? ring + whistled * (1 - ring) : ring * (1 + whistled);
 k = 17.4 * r;
-feed = 0.7 * (1 + 0.3 * k);
+feed = 0.7 * (1 + 0.3 * k) * (1 - 0.7 * max(whistled, 0));
 y1, z1, z2, z3, z4 = ladder(feed * osc(t1, d, w), g, k, z1, z2, z3, z4);
 y2, z1, z2, z3, z4 = ladder(feed * osc(t2, d, w), g, k, z1, z2, z3, z4);
 
 // Amplifier and distortion.
-gain = amp * (1 + 1.2 * a * open);
-push = max(dbtoa(smooth(drive, 20)) - 1, 0.001);
+gain = amp * (1 + 1.2 * a * open) * (1 + 0.6 * max(whistled, 0));
+own = ease(drive, k20);
+force = clamp(own + 24 * finger(push_in, k10, hit), 0, 48);
+if (force != force_was) {
+	// The clipper remembers its last input in units of push, so that goes along. From Drive 0 one sample can triple push, which clicked.
+	c1 = c1 / push;
+	push = max(dbtoa(force) - 1, 0.001);
+	c1 = c1 * push;
+	cf = logcosh(c1);
+	even = 1 / tanh(0.7 * push);
+	// Drive under the finger adds dirt and not loudness: a tone of 0.2, about what the filter lets through, stays as loud as it was.
+	if (force != own) {
+		plain = max(dbtoa(own) - 1, 0.001);
+		even = tanh(0.2 * plain) / (tanh(0.7 * plain) * tanh(0.2 * push));
+	}
+	force_was = force;
+}
+loud = ease(level, k20);
+if (loud != loud_was) {
+	volume = dbtoa(loud);
+	loud_was = loud;
+}
 q1 = y1 * gain * push;
 q2 = y2 * gain * push;
 f1 = logcosh(q1);
 f2 = logcosh(q2);
 // Scaled before the halfband, whose memory would otherwise jump when Drive is turned.
-n = 1 / tanh(0.7 * push);
-y = half(n * clipper(q1, f1, c1, cf), n * clipper(q2, f2, q1, f1));
+y = half(even * clipper(q1, f1, c1, cf), even * clipper(q2, f2, q1, f1));
 c1 = q2;
 cf = f2;
 // A lopsided wave leaves the clipper with an offset, hence the DC blocker.
-out1 = nodc(y) * 0.35 * (1 - 0.0104 * min(smooth(drive, 20), 24)) * dbtoa(smooth(level, 20));
+out1 = ceiling(nodc(y) * 0.35 * (1 - 0.0104 * min(force, 24)) * volume);
 out2 = out1;
 out3 = amp;

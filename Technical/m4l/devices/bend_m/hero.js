@@ -1,7 +1,9 @@
 // Left: how the phase of line A runs, bent, against the straight line of a sine. Right: the two lines mixed, at the start of a note
-// (bold) and where it settles.
+// (bold) and where it settles. Both follow the finger on the latest note.
 var NAMES = ["Saw", "Square", "Pulse", "Reso Saw", "Reso Tri", "Reso Wide"];
-function reach(m) { return 1 + m * (P.peak - 1); }
+var peak = 14;
+function reach(m) { return 1 + m * (peak - 1); }
+function part(x) { return Math.max(0, Math.min(1, x)); }
 function phase(p, s, m) {
   var k = Math.max(0.5 * (1 - m), 0.02), h = 2 * p;
   if (s === 0) return p < k ? 0.5 * p / k : 0.5 + 0.5 * (p - k) / (1 - k);
@@ -17,7 +19,9 @@ function wave(p, s, m) {
 }
 function draw(w, h) {
   var top = 48, low = h - 24, size = low - top, left = 12, x0 = left + size + 14, wide = w - 12 - x0, mid = (top + low) / 2, i, p;
-  var rest = P.warp / 100, start = Math.max(0, Math.min(1, rest + P.sweep / 100)), a = Math.cos(P.balance / 100 * Math.PI / 2), b = Math.sin(P.balance / 100 * Math.PI / 2), wet = P.ring / 100 * Math.PI / 2;
+  var f = V.finger || [0, 0, 0, 0], bend = P.warp / 100 + f[0], rest = part(bend), start = part(bend + P.sweep / 100), turn = part(P.balance / 100 + f[3]) * Math.PI / 2, wet = part(P.ring / 100 + f[2]) * Math.PI / 2;
+  var a = Math.cos(turn), b = Math.sin(turn);
+  peak = Math.max(1, Math.min(64, P.peak * Math.pow(2, 2 * f[1])));
   // The lines drift against each other; the picture shows them in step, with the interval but without the detune.
   var ratio = Math.pow(2, P.interval / 12);
   function mix(p, m) { var u = wave(p, P.shape_a, m), v = wave(p * ratio, P.shape_b, m); return Math.max(-1, Math.min(1, ((a * u + b * v) * Math.cos(wet) + u * v * Math.sin(wet)) / 1.9)); }
@@ -35,8 +39,8 @@ function draw(w, h) {
   bar(x0, mid - 0.4, wide, 0.8, 0.35);
   path(faint, 1.4, 0.5);
   path(bold, 2.4, 1);
-  label("Bend M", 12, 24, 18);
-  label(NAMES[P.shape_a] + (P.ring > 50 ? " x " : " + ") + NAMES[P.shape_b], w - 12, 24, 10, 1, 0.85);
+  label("Phase", 12, 24, 18);
+  label(NAMES[P.shape_a] + (wet > Math.PI / 4 ? " x " : " + ") + NAMES[P.shape_b], w - 12, 24, 10, 1, 0.85);
   label("phase of A", left, h - 8, 10, 0, 0.85);
   label("start bold, settled thin", w - 12, h - 8, 10, 1, 0.85);
 }

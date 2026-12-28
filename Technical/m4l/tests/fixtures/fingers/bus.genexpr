@@ -1,0 +1,4 @@
+// All voices together.
+gain = smooth(dbtoa(level), 10) * (1 - 0.1 * shake);
+out1 = in1 * gain;
+out2 = in2 * gain;

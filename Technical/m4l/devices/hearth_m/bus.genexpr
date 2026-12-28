@@ -1,0 +1,140 @@
+// What all keys share, as in the real machine: a four-stage phaser, an ensemble of three delay lines, width, output level and a ceiling.
+// The keys come in mono, so in2 is silent. One second after the last sound almost all of it stops; only the slow swings go on, so that a chord meets them where they are.
+// Ensemble of three delay lines a third of a turn apart with a slow and a fast swing: common description of 1970s string machines, our own numbers.
+
+// The cosine of x turns, from a polynomial of our own that is right to 2e-15 and costs a third of cos().
+turned(x) {
+	u = 0.25 - abs(x - floor(x + 0.5));
+	w = u * u;
+	v = w * w;
+	low = 6.283185307179585 - 41.341702240398284 * w + v * (81.60524927557977 - 76.70585968962867 * w);
+	return u * (low + v * v * (42.05868995395094 - 15.09450614073429 * w + v * (3.817365633469135 - 0.6925067010720717 * w)));
+}
+// The end of the way out: a limiter turns everything down while the peak is above 0.7 of full scale (-3.1 dBFS). What is too quick for it is bent, so that
+// nothing passes 0.98, however many keys and however hard.
+ceiling(x) {
+	a = abs(x);
+	over = a - 0.7;
+	return a < 0.7 ? x : sign(x) * (0.7 + 0.28 * over / (over + 0.28));
+}
+// @params
+Delay line(samplerate * 0.03);
+History quiet(1000000000), fresh(1), count(0);
+History deep(0), ddeep(0), amount(0), damount(0), wide(0), dwide(0), gain(0), dgain(0), stir(0), hurry(1);
+History a1(0), a2(0), a3(0), a4(0), back(0), lx(0), ly(0), rx(0), ry(0), even(0.6), deven(0), tall(0), kup(0.02), kfall(0.9999);
+
+sweeping = phasor(0.16);
+slow = phasor(speed * hurry);
+fast = phasor(7.7 * sqrt(speed * hurry));
+x = fixnan(in1 + in2);
+quiet = abs(x) > 0.000001 ? 0 : quiet + 1;
+awake = quiet < samplerate;
+wet = 0;
+t1 = 9;
+t2 = 9;
+t3 = 9;
+if (awake) {
+	if (count <= 0) {
+		// Every control glides: 20 ms, in straight lines between control steps.
+		block = 32;
+		count = block;
+		ease = fresh ? 1 : 1 - exp(-block / (0.02 * samplerate));
+		per = ease / block;
+		// The finger or wheel that is led to Swirl deepens and hurries the ensemble and brings the phaser in. Below 0 all of it comes to rest.
+		stir = stir + (swirl - stir) * ease;
+		hurry = exp2(1.6 * stir);
+		goal = clamp(depth * 0.01 + 0.4 * stir * (stir > 0 ? 1 : 2.5), 0, 1.4);
+		deep = fresh ? goal : deep;
+		ddeep = (goal - deep) * per;
+		// Three lines that stand still add up to more than three that wander apart. This keeps the level where it is, whatever Ensemble says.
+		goal = 0.6 - 0.168 * max(1 - 3.3 * goal, 0);
+		even = fresh ? goal : even;
+		deven = (goal - even) * per;
+		goal = clamp(phaser * 0.01 + 0.5 * stir, 0, 1);
+		amount = fresh ? goal : amount;
+		damount = (goal - amount) * per;
+		goal = width * 0.01 * 0.7;
+		wide = fresh ? goal : wide;
+		dwide = (goal - wide) * per;
+		goal = 0.052 * dbtoa(level);
+		gain = fresh ? goal : gain;
+		dgain = (goal - gain) * per;
+		fresh = 0;
+		kup = 1 - exp(-1 / (0.001 * samplerate));
+		kfall = exp(-1 / (0.12 * samplerate));
+	}
+	count = count - 1;
+	even = even + deven;
+	deep = deep + ddeep;
+	amount = amount + damount;
+	wide = wide + dwide;
+	gain = gain + dgain;
+	// Phaser: four allpasses of the first order, each turns the phase by 90 degrees at a pitch that wanders over three octaves, 0.16 Hz.
+	g = tan(pi * 750 * exp2(1.5 * turned(sweeping - 0.25)) / samplerate);
+	g = g / (1 + g);
+	y = x + 0.45 * amount * back;
+	v = (y - a1) * g;
+	z = v + a1;
+	a1 = z + v;
+	y = 2 * z - y;
+	v = (y - a2) * g;
+	z = v + a2;
+	a2 = z + v;
+	y = 2 * z - y;
+	v = (y - a3) * g;
+	z = v + a3;
+	a3 = z + v;
+	y = 2 * z - y;
+	v = (y - a4) * g;
+	z = v + a4;
+	a4 = z + v;
+	back = 2 * z - y;
+	wet = (x + amount * back) / (1 + 0.4 * amount);
+	// Ensemble. Each line swings slowly and shimmers fast, a third of a turn after the one before: sin(x +- 120 degrees) = -sin(x) / 2 +- cos(x) sqrt(3) / 2.
+	main = 2.6 * turned(slow - 0.25) + 0.2 * turned(fast - 0.25);
+	quad = 0.8660254 * (2.6 * turned(slow) + 0.2 * turned(fast));
+	t1 = 9 + deep * main;
+	t2 = 9 + deep * (quad - 0.5 * main);
+	t3 = 9 - deep * (quad + 0.5 * main);
+}
+line.write(wet);
+t1 = line.read(mstosamps(t1), interp="spline");
+t2 = line.read(mstosamps(t2), interp="spline");
+t3 = line.read(mstosamps(t3), interp="spline");
+l = 0;
+r = 0;
+if (awake) {
+	side = wide * (t1 - t3);
+	sum = even * (t1 + t2 + t3);
+	// Out with everything below 5 Hz.
+	keep = 1 - twopi * 5 / samplerate;
+	ly = sum + side - lx + keep * ly;
+	lx = sum + side;
+	ry = sum - side - rx + keep * ry;
+	rx = sum - side;
+	l = ly * gain;
+	r = ry * gain;
+	x = max(abs(l), abs(r));
+	tall = x > tall ? tall + (x - tall) * kup : tall * kfall;
+	x = tall > 0.7 ? 0.7 / tall : 1;
+	l = ceiling(l * x);
+	r = ceiling(r * x);
+} else {
+	count = 0;
+	fresh = 1;
+	a1 = 0;
+	a2 = 0;
+	a3 = 0;
+	a4 = 0;
+	back = 0;
+	lx = 0;
+	ly = 0;
+	rx = 0;
+	ry = 0;
+	tall = 0;
+}
+out1 = l;
+out2 = r;
+// For the display, looked at 30 times a second: where both swings stand, in turns, and nothing while it sleeps.
+out3 = awake ? slow : -1;
+out4 = awake ? fast : -1;

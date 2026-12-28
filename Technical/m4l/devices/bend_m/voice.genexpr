@@ -1,25 +1,52 @@
-// Two phase distortion lines, their product, and one envelope. Everything up to the mix runs at twice the sample rate.
+// One note: two phase distortion lines, their product, and one envelope. Everything up to the mix runs at twice the sample rate.
 // Phase distortion: a cosine read with a phase that runs fast in one part of the period and slowly in the rest. Principle from
 // M. Ishibashi, "Electronic Musical Instrument", US patent 4,658,691 (1987, expired), and V. Lazzarini, J. Timoney,
 // "New Perspectives on Distortion Synthesis for Virtual Analog Oscillators", Computer Music Journal 34(1), 2010.
 // Against aliasing no fast part is shorter than four samples, no pulse shorter than twelve, and the ringing stays below a third of the sample rate.
 // Halfband: Valenzuela and Constantinides, 1983.
 
-// One line at phase p with a phase step of d. shape 0 saw, 1 square, 2 pulse, 3 to 5 a ringing cosine under a window that
-// falls to zero at the end of each period: a ramp, a triangle, a flat half with a ramp. m is the bend, top the highest harmonic.
-line(p, d, shape, m, top) {
-	k = min(max(0.5 * (1 - m), 4 * d), 0.5);
-	h = 2 * p;
-	up = p < k ? 0.5 * p / k : 0.5 + 0.5 * (p - k) / (1 - k);
-	hold = 0.5 * (floor(h) + min(0.5 * fract(h) / k, 1));
-	n = min(max(k, max(6 * d, 0.04)), 0.5);
-	once = min(0.5 * p / n, 1);
-	ring_at = p * min(1 + m * (top - 1), max(1 / (6 * d), 1));
-	c = cos(twopi * (shape == 0 ? up : shape == 1 ? hold : shape == 2 ? once : ring_at));
-	window = shape == 3 ? 1 - p : shape == 4 ? 1 - abs(h - 1) : min(2 - h, 1);
-	// Each shape without its offset, and scaled to about the same loudness.
-	plain = shape == 1 ? -0.8 * c : shape == 2 ? 1 - 2 * n - c : -c;
-	return shape < 3 ? plain : 1.25 * (window * (1 - c) - (shape == 5 ? 0.75 : 0.5));
+// The cosine of x turns, from a polynomial of our own that is right to 2e-15 and costs a third of cos().
+turned(x) {
+	u = 0.25 - abs(x - floor(x + 0.5));
+	w = u * u;
+	v = w * w;
+	low = 6.283185307179585 - 41.341702240398284 * w + v * (81.60524927557977 - 76.70585968962867 * w);
+	return u * (low + v * v * (42.05868995395094 - 15.09450614073429 * w + v * (3.817365633469135 - 0.6925067010720717 * w)));
+}
+// One line at two phases, one after the other, d apart. shape 0 saw, 1 square, 2 pulse, 3 to 5 a ringing cosine under a window that
+// falls to zero at the end of each period: a ramp, a triangle, a flat half with a ramp. m is the bend, top the highest harmonic, roof
+// the highest that the sample rate allows. Each shape comes without its offset, and scaled to about the same loudness.
+line(p, q, d, shape, m, top, roof) {
+	y = 0;
+	z = 0;
+	if (shape < 3) {
+		k = min(max(0.5 * (1 - m), 4 * d), 0.5);
+		if (shape == 0) {
+			y = -turned(p < k ? 0.5 * p / k : 0.5 + 0.5 * (p - k) / (1 - k));
+			z = -turned(q < k ? 0.5 * q / k : 0.5 + 0.5 * (q - k) / (1 - k));
+		} else {
+			if (shape == 1) {
+				h = 2 * p;
+				y = -0.8 * turned(0.5 * (floor(h) + min(0.5 * fract(h) / k, 1)));
+				h = 2 * q;
+				z = -0.8 * turned(0.5 * (floor(h) + min(0.5 * fract(h) / k, 1)));
+			} else {
+				n = min(max(k, max(6 * d, 0.04)), 0.5);
+				y = 1 - 2 * n - turned(min(0.5 * p / n, 1));
+				z = 1 - 2 * n - turned(min(0.5 * q / n, 1));
+			}
+		}
+	} else {
+		turns = min(1 + m * (top - 1), roof);
+		centre = shape == 5 ? 0.75 : 0.5;
+		h = 2 * p;
+		w = shape == 3 ? 1 - p : shape == 4 ? 1 - abs(h - 1) : min(2 - h, 1);
+		y = 1.25 * (w * (1 - turned(p * turns)) - centre);
+		h = 2 * q;
+		w = shape == 3 ? 1 - q : shape == 4 ? 1 - abs(h - 1) : min(2 - h, 1);
+		z = 1.25 * (w * (1 - turned(q * turns)) - centre);
+	}
+	return y, z;
 }
 allpass(x, a) {
 	History x1(0);
@@ -35,61 +62,126 @@ half(older, newer) {
 	return 0.5 * (p + q);
 }
 // @params
-History pa(0);
-History pb(0);
-History key(60);
-History hard(0);
-History env(0);
-History rising(0);
-History fresh(0);
-History soft(0);
+History pa(0), pb(0), key(60), hard(0), env(0), rising(0), fresh(0), soft(0);
+// What the knobs and the finger ask for. It is worked out every 32 samples and goes there in straight lines.
+History count(0), born(0), bent(0), shaken(0), wob(0);
+History base(0), dbase(0), push(0), dpush(0), top(14), dtop(0), da(0), dda(0), db(0), ddb(0), roof_a(1), roof_b(1);
+History la(0), dla(0), ra(0), dra(0), lb(0), dlb(0), rb(0), drb(0), times(0), dtimes(0), vol(1), dvol(0);
+History rise(0), fade(0), falling(0), lag(0), use_a(1), use_b(1);
 
-dt = 1000 / samplerate;
 struck = change(strike) != 0;
 down = velocity > 0;
-key = struck ? pitch : key;
 hard = struck ? 1 - touch * 0.01 * (1 - velocity / 127) : hard;
-
 // A silent voice starts both lines at phase 0, so that equal notes sound equal. A ringing one goes on without a click.
 start = struck && env < 0.0001;
+
+if (struck || count <= 0) {
+	block = 32;
+	count = block;
+	dt = 1000 / samplerate;
+	// A finger that comes new to a silent voice counts at once, one that takes a ringing voice within 3 ms.
+	now = start || born == 0;
+	ease = now ? 1 : 1 - exp(-block * dt / (struck ? 1.5 : 12));
+	per = ease / block;
+	// Only one voice alone slides from key to key.
+	key = glide == 0 || now || (struck && mode == 0) ? pitch : key + (pitch - key) * (1 - exp(-3 * block * dt / glide));
+	bent = struck || now ? bend : bent + (bend - bent) * (1 - exp(-block * dt / 4));
+	shaken = shaken + (shake - shaken) * ease;
+	wob = start ? 0 : fract(wob + 5.6 * block / samplerate);
+	st = key + bent + 0.6 * shaken * sin(twopi * wob);
+	goal = 0.5 * min(mtof(st), samplerate * 0.2) / samplerate;
+	other = 0.5 * min(mtof(st + interval + detune * 0.01), samplerate * 0.2) / samplerate;
+	// Pitch jumps at a new key and is drawn out by a finger that slides.
+	jump = struck || now;
+	da = jump ? goal : da;
+	db = jump ? other : db;
+	dda = (goal - da) / block;
+	ddb = (other - db) / block;
+	roof_a = max(1 / (6 * goal), 1);
+	roof_b = max(1 / (6 * other), 1);
+
+	goal = warp * 0.01 + bright;
+	base = now ? goal : base;
+	dbase = (goal - base) * per;
+	goal = sweep * 0.01 * hard;
+	push = struck ? goal : push;
+	dpush = (goal - push) * per;
+	goal = clamp(peak * exp2(2 * whistle), 1, 64);
+	top = now ? goal : top;
+	dtop = (goal - top) * per;
+
+	// Equal power between the lines, and from the lines to their product.
+	turn = clamp(balance * 0.01 + lean, 0, 1) * halfpi;
+	wet = clamp(ring * 0.01 + chime, 0, 1) * halfpi;
+	wide = width * 0.01;
+	ga = cos(turn) * cos(wet);
+	gb = sin(turn) * cos(wet);
+	goal = ga * (1 + wide);
+	la = now ? goal : la;
+	dla = (goal - la) * per;
+	goal = ga * (1 - wide);
+	ra = now ? goal : ra;
+	dra = (goal - ra) * per;
+	goal = gb * (1 - wide);
+	lb = now ? goal : lb;
+	dlb = (goal - lb) * per;
+	goal = gb * (1 + wide);
+	rb = now ? goal : rb;
+	drb = (goal - rb) * per;
+	goal = sin(wet);
+	times = now ? goal : times;
+	dtimes = (goal - times) * per;
+	// Ring leaves two tones of half the level for two lines, and narrow pulses are weak. A finger that asks for them must not make the note sink.
+	goal = dbtoa(level) * clamp(rest * 0.01 + swell, 0, 2) * (1 + 0.65 * clamp(chime, 0, 1) + 0.2 * clamp(bright, 0, 1));
+	vol = now ? goal : vol;
+	dvol = (goal - vol) * per;
+	// A line that nobody hears is not worked out.
+	mixed = abs(times) + abs(dtimes) > 0.000001;
+	use_a = mixed || la + ra + abs(dla) + abs(dra) > 0.000001;
+	use_b = mixed || lb + rb + abs(dlb) + abs(drb) > 0.000001;
+
+	rise = dt / attack;
+	fade = exp(-3 * dt / decay);
+	falling = exp(-6.907755 * dt / fall);
+	lag = 1 - exp(-dt / 0.5);
+	born = 1;
+}
+count = count - 1;
+base = base + dbase;
+push = push + dpush;
+top = top + dtop;
+la = la + dla;
+ra = ra + dra;
+lb = lb + dlb;
+rb = rb + drb;
+times = times + dtimes;
+vol = vol + dvol;
+da = da + dda;
+db = db + ddb;
+
 rising = struck ? 1 : env >= 1 || !down ? 0 : rising;
 held = sustain * 0.01;
-env = rising ? min(env + dt / attack, 1) : down ? env + (held - env) * (1 - exp(-3 * dt / decay)) : env * exp(-6.907755 * dt / fall);
-fresh = struck ? 1 : fresh * exp(-3 * dt / decay);
-soft = start ? 0 : soft + (fresh - soft) * (1 - exp(-dt / 0.5));
-m = clamp(smooth(warp, 20) * 0.01 + smooth(sweep, 20) * 0.01 * hard * soft, 0, 1);
+env = rising ? min(env + rise, 1) : down ? env + (held - env) * (1 - fade) : env * falling;
+fresh = struck ? 1 : fresh * fade;
+soft = start ? 0 : soft + (fresh - soft) * lag;
+m = clamp(base + push * soft, 0, 1);
 
-wheel = smooth(bend, 5);
-ha = min(mtof(key + wheel), samplerate * 0.2);
-hb = min(mtof(key + wheel + interval + smooth(detune, 20) * 0.01), samplerate * 0.2);
-da = 0.5 * ha / samplerate;
-db = 0.5 * hb / samplerate;
 a1 = start ? 0 : fract(pa + da);
 b1 = start ? 0 : fract(pb + db);
-a2 = fract(a1 + da);
-b2 = fract(b1 + db);
-pa = a2;
-pb = b2;
-top = smooth(peak, 20);
-u1 = line(a1, da, shape_a, m, top);
-u2 = line(a2, da, shape_a, m, top);
-v1 = line(b1, db, shape_b, m, top);
-v2 = line(b2, db, shape_b, m, top);
-
-// Equal power between the lines, and from the lines to their product.
-turn = smooth(balance, 20) * 0.01 * halfpi;
-wet = smooth(ring, 20) * 0.01 * halfpi;
-both = cos(wet);
-times = sin(wet);
-wide = smooth(spread, 20) * 0.01;
-ga = cos(turn) * both;
-gb = sin(turn) * both;
-la = ga * (1 + wide);
-ra = ga * (1 - wide);
-lb = gb * (1 - wide);
-rb = gb * (1 + wide);
+pa = fract(a1 + da);
+pb = fract(b1 + db);
+u1 = 0;
+u2 = 0;
+v1 = 0;
+v2 = 0;
+if (use_a) {
+	u1, u2 = line(a1, pa, da, shape_a, m, top, roof_a);
+}
+if (use_b) {
+	v1, v2 = line(b1, pb, db, shape_b, m, top, roof_b);
+}
 // The envelope comes before the halfband, so that a silent voice has nothing left in its memory.
-gain = 0.115 * env * hard * dbtoa(smooth(level, 20));
+gain = 0.115 * env * hard * vol;
 left = half(gain * (la * u1 + lb * v1 + times * u1 * v1), gain * (la * u2 + lb * v2 + times * u2 * v2));
 right = half(gain * (ra * u1 + rb * v1 + times * u1 * v1), gain * (ra * u2 + rb * v2 + times * u2 * v2));
 out1 = nodc(left);

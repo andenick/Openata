@@ -1,67 +1,52 @@
-// Six sines in a ring, each bending the phase of the next, feed a chamber of four echoes, which bends all their phases in turn.
+// One key of the drone: six sines in a ring, each bending the phase of the next, feed a chamber of four echoes, which bends all their phases in turn.
+// Every key has a ring, a chamber and a finger of its own. out1 is the middle, out2 the sides, out3 how loud it still is. bus.genexpr does the rest.
 // Sources: J. M. Chowning, "The Synthesis of Complex Audio Spectra by Means of Frequency Modulation", JAES 21(7), 1973;
 // N. Tomisawa, US patent 4,249,447, 1981 (expired): averaging two samples keeps a phase feedback loop from buzzing at half the
 // sampling rate; J.-M. Jot and A. Chaigne, "Digital Delay Networks for Designing Artificial Reverberators", AES 90, 1991 (the loss
 // of each echo line follows from its length); S. K. Park and K. W. Miller, "Random number generators: good ones are hard to
 // find", CACM 31(10), 1988. The layout of the network is our own.
-// Cost, counted from the code: about 730 simple operations and memory accesses a sample, of which 37 are exponentials, sines or
-// roots, and four short delays. There is only ever one voice, however many keys are held.
 
-// A smooth random path from -1 to 1. Each move takes 1 / hz seconds. fresh starts it again from its number.
-wander(hz, start, fresh) {
-	History p(0);
-	History a(0);
-	History b(0);
-	History s(1);
-	first = (start * 16807) % 2147483647;
-	next = (s * 16807) % 2147483647;
-	p = fresh ? 0 : p + hz / samplerate;
-	turn = p >= 1;
-	a = fresh ? start / 1073741823.5 - 1 : turn ? b : a;
-	b = fresh ? first / 1073741823.5 - 1 : turn ? next / 1073741823.5 - 1 : b;
-	s = fresh ? first : turn ? next : s;
-	p = turn ? 0 : p;
-	return a + (b - a) * p * p * (3 - 2 * p);
-}
-// One voice of the ring. Slides to its pitch, given in octaves, and returns its sine and the average of the last two.
-singer(target, slew, off, bent) {
-	History octave(0);
-	History p(0);
-	History last(0);
-	octave = octave + slew * (target - octave);
-	hz = min(440 * exp2(octave + off), 0.4 * samplerate);
-	p = fract(p + hz / samplerate);
-	// Bent less when it is high, or the sidebands would fold back.
-	low = min(2000 / hz, 1);
-	y = sin(twopi * p + bent * low * low);
-	m = 0.5 * (y + last);
-	last = y;
-	return y, m;
-}
-// One echo line of the chamber: mirrors at the ends lose a little, more in the treble.
-wall(x, seconds, loss, dark) {
-	Delay air(samplerate * 0.12);
-	History low(0);
-	y = air.read(seconds * samplerate, interp="none");
-	low = low + dark * (y - low);
-	air.write(x);
-	return low * exp2(loss * seconds);
+// The cosine of x turns, from a polynomial of our own that is right to 2e-15 and costs a third of cos().
+turned(x) {
+	u = 0.25 - abs(x - floor(x + 0.5));
+	w = u * u;
+	v = w * w;
+	low = 6.283185307179585 - 41.341702240398284 * w + v * (81.60524927557977 - 76.70585968962867 * w);
+	return u * (low + v * v * (42.05868995395094 - 15.09450614073429 * w + v * (3.817365633469135 - 0.6925067010720717 * w)));
 }
 // @params
-// log2 of the six voices over the key, for each of the eight stacks.
+// Sent by logic.js. stay: with Hold on, a voice sounds on after its key is up, until this goes to 0. place: which of the paths of Drift it takes.
+// knock: how hard the last blow was. Key up sets velocity to 0, and when both come in one instant this is all that is left of the blow.
+Param knock(0, min=0, max=127);
+Param stay(1, min=0, max=1);
+Param place(0, min=0, max=64);
+// log2 of the six voices over the key, for each of the eight stacks. How far Detune takes each voice, and how fast each one drifts.
 Data ratio(48);
 Data lean(6);
-History ready(0);
-History env(0);
-History open(0);
-History heard(0);
-History ringer(0);
-History echoing(0);
-History w1(0);
-History w2(0);
-History w3(0);
-History w4(0);
-History loud(0);
+Data haste(6);
+// Of each voice at the end of the running control step: octave, where that goes, and its random path: how far on, from, to, number. Then the results.
+Data octave(6);
+Data aim(6);
+Data along(6);
+Data from(6);
+Data into(6);
+Data number(6);
+Data path(6);
+Data tune(6);
+Data soft(6);
+Delay air1(samplerate * 0.12);
+Delay air2(samplerate * 0.12);
+Delay air3(samplerate * 0.12);
+Delay air4(samplerate * 0.12);
+History ready(0), env(0), open(0), least(0), heard(0), ringer(0), echoing(0), loud(0), rising(0), falling(0), keep(0), dark(0);
+History count(0), born(0), bent(0), far(0), pull(0), dull(0), room(0);
+History p1(0), p2(0), p3(0), p4(0), p5(0), p6(0), l1(0), l2(0), l3(0), l4(0), l5(0), l6(0);
+History f1(0), df1(0), f2(0), df2(0), f3(0), df3(0), f4(0), df4(0), f5(0), df5(0), f6(0), df6(0);
+History b1(0), db1(0), b2(0), db2(0), b3(0), db3(0), b4(0), db4(0), b5(0), db5(0), b6(0), db6(0);
+History v1(0), dv1(0), v2(0), dv2(0), v3(0), dv3(0), v4(0), dv4(0), v5(0), dv5(0), v6(0), dv6(0);
+History cr(0), dcr(0), ch(0), dch(0), g(0.1), dg(0), amp(1), damp(0), dry(1), ddry(0), wetter(0), dwetter(0);
+History g1(0), dg1(0), g2(0), dg2(0), g3(0), dg3(0), g4(0), dg4(0), w1(0), w2(0), w3(0), w4(0), t1(0), t2(0), t3(0), t4(0);
+History mx(0), my(0), sx(0), sy(0), ex(0), ey(0), ox(0), oy(0), ma(0), mb(0), sa(0), sb(0);
 
 if (ready == 0) {
 	for (i = 0; i < 6; i += 1) {
@@ -76,81 +61,285 @@ if (ready == 0) {
 		poke(ratio, log2(i == 4 ? 2.5 : third > 0 ? third : 1.75), 36 + i);
 		poke(ratio, log2(i == 0 ? 1 : i == 1 ? 2 : i == 2 ? 3 : i == 3 ? 5 : i == 4 ? 7 : 9), 42 + i);
 		poke(lean, i == 0 ? 0 : i == 1 ? 0.55 : i == 2 ? -0.7 : i == 3 ? 1 : i == 4 ? -0.45 : -1, i);
+		poke(haste, i == 0 ? 0.71 : i == 1 ? 1.13 : i == 2 ? 0.89 : i == 3 ? 1.37 : i == 4 ? 1 : 1.49, i);
+		poke(number, 1, i);
 	}
+	dark = 1 - exp(-twopi * 5200 / samplerate);
+	keep = 1 - twopi * 5 / samplerate;
 }
 ready = 1;
 struck = change(strike) != 0;
 fresh = struck && env < 0.0001;
-open = struck ? 1 : velocity == 0 && !hold ? 0 : open;
-heard = struck ? 1 - touch * 0.01 * (1 - velocity / 127) : heard;
-env = open ? env + (heard * heard - env) * (1 - exp(-2.302585 / (attack * samplerate))) : env * exp(-6.907755 / (release * samplerate));
+// However short the key, the note lasts 20 ms.
+least = struck ? 0.02 * samplerate : max(least - 1, 0);
+open = struck ? 1 : velocity == 0 && least == 0 && !(hold && stay) ? 0 : open;
+heard = struck ? 1 - touch * 0.01 * (1 - (velocity > 0 ? velocity : knock) / 127) : heard;
 
-// Where the voices go. A drone that starts from silence starts in tune.
-base = (pitch - 69 + smooth(bend, 5)) / 12;
-slew = fresh || glide == 0 ? 1 : 1 - exp(-3 / (glide * samplerate));
-from = stack * 6;
-far = smooth(drift * 0.01, 50);
-pull = smooth(detune, 50) / 1200;
-roam = 1 / pace;
-number = 1 + seed * 7919;
-r1 = wander(roam * 0.71, number, fresh);
-r2 = wander(roam * 1.13, number + 104729, fresh);
-r3 = wander(roam * 0.89, number + 209458, fresh);
-r4 = wander(roam * 1.37, number + 314187, fresh);
-r5 = wander(roam, number + 418916, fresh);
-r6 = wander(roam * 1.49, number + 523645, fresh);
-wobble = far * 0.0125;
+// What the knobs, the drift and the finger ask for is worked out every 32 samples and goes there in straight lines. A new key cuts the step short.
+if (struck || count <= 0) {
+	part = !fresh && count > 0;
+	now = born == 0 || fresh;
+	block = now ? 1 : part ? count : 32;
+	dt = 1000 / samplerate;
+	rising = 1 - exp(-2.302585 / (attack * samplerate));
+	falling = exp(-6.907755 / (release * samplerate));
+	ease = now ? 1 : 1 - exp(-block * dt / 12);
+	per = ease / block;
+	slower = now ? 1 : 1 - exp(-block * dt / 50);
 
-// The ring. Cross follows a curve, so that the soft half of the dial is wide. It reaches 3 radians.
-bend_by = smooth(cross * sqrt(cross) * 0.003, 30);
-chamber = smooth(again * again * 0.0004, 30) * echoing;
-y1, m1 = singer(base + peek(ratio, from), slew, pull * peek(lean, 0) + wobble * r1, bend_by * ringer + chamber);
-y2, m2 = singer(base + peek(ratio, from + 1), slew, pull * peek(lean, 1) + wobble * r2, bend_by * m1 - chamber);
-y3, m3 = singer(base + peek(ratio, from + 2), slew, pull * peek(lean, 2) + wobble * r3, bend_by * m2 + chamber);
-y4, m4 = singer(base + peek(ratio, from + 3), slew, pull * peek(lean, 3) + wobble * r4, bend_by * m3 - chamber);
-y5, m5 = singer(base + peek(ratio, from + 4), slew, pull * peek(lean, 4) + wobble * r5, bend_by * m4 + chamber);
-y6, m6 = singer(base + peek(ratio, from + 5), slew, pull * peek(lean, 5) + wobble * r6, bend_by * m5 - chamber);
-ringer = m6;
+	// Where the voices go. A drone that starts from silence starts in tune.
+	bent = now ? bend : bent + (bend - bent) * (1 - exp(-block * dt / 5));
+	base = (pitch - 69 + bent) / 12;
+	left = fresh || glide == 0 ? 0 : exp(-3 * block / (glide * samplerate));
+	back = part && glide > 0 ? exp(min(3 * count / (glide * samplerate), 40)) : 1;
+	far = far + (clamp(drift * 0.01 + roam, 0, 1) - far) * slower;
+	pull = pull + (clamp(detune + 50 * loose, -50, 50) / 1200 - pull) * slower;
+	wobble = far * 0.0125;
+	start = 1 + seed * 7919 + place * 611953;
+	for (i = 0; i < 6; i += 1) {
+		// A smooth random path from -1 to 1, on for as many samples as the step has. It turns at the same sample as if it were worked out for each.
+		stride = peek(haste, i) / (pace * samplerate);
+		on = peek(along, i) + (part ? 0 : block * stride);
+		if (fresh) {
+			first = start + i * 104729;
+			next = (first * 16807) % 2147483647;
+			poke(from, first / 1073741823.5 - 1, i);
+			poke(into, next / 1073741823.5 - 1, i);
+			poke(number, next, i);
+			on = 0;
+		} else {
+			if (on >= 1) {
+				next = (peek(number, i) * 16807) % 2147483647;
+				poke(from, peek(into, i), i);
+				poke(into, next / 1073741823.5 - 1, i);
+				poke(number, next, i);
+				on = floor((on - 1) / stride + 0.000001) * stride;
+			}
+		}
+		poke(along, on, i);
+		r = peek(from, i) + (peek(into, i) - peek(from, i)) * on * on * (3 - 2 * on);
+		poke(path, r, i);
+		// Glide, worked out for the end of the step.
+		goal = base + peek(ratio, stack * 6 + i);
+		o = peek(aim, i) + (peek(octave, i) - peek(aim, i)) * back;
+		o = goal + (o - goal) * left;
+		poke(aim, goal, i);
+		poke(octave, o, i);
+		hz = min(440 * exp2(o + pull * peek(lean, i) + wobble * r), 0.4 * samplerate);
+		poke(tune, hz / samplerate, i);
+		// Bent less when it is high, or the sidebands would fold back.
+		low = min(2000 / hz, 1);
+		poke(soft, low * low, i);
+	}
+	goal = peek(tune, 0);
+	f1 = now ? goal : f1;
+	df1 = (goal - f1) / block;
+	goal = peek(soft, 0);
+	b1 = now ? goal : b1;
+	db1 = (goal - b1) / block;
+	goal = peek(tune, 1);
+	f2 = now ? goal : f2;
+	df2 = (goal - f2) / block;
+	goal = peek(soft, 1);
+	b2 = now ? goal : b2;
+	db2 = (goal - b2) / block;
+	goal = peek(tune, 2);
+	f3 = now ? goal : f3;
+	df3 = (goal - f3) / block;
+	goal = peek(soft, 2);
+	b3 = now ? goal : b3;
+	db3 = (goal - b3) / block;
+	goal = peek(tune, 3);
+	f4 = now ? goal : f4;
+	df4 = (goal - f4) / block;
+	goal = peek(soft, 3);
+	b4 = now ? goal : b4;
+	db4 = (goal - b4) / block;
+	goal = peek(tune, 4);
+	f5 = now ? goal : f5;
+	df5 = (goal - f5) / block;
+	goal = peek(soft, 4);
+	b5 = now ? goal : b5;
+	db5 = (goal - b5) / block;
+	goal = peek(tune, 5);
+	f6 = now ? goal : f6;
+	df6 = (goal - f6) / block;
+	goal = peek(soft, 5);
+	b6 = now ? goal : b6;
+	db6 = (goal - b6) / block;
+	// Each voice also breathes, on the path of another one. The two highest are softer.
+	dip = 0.45 * far;
+	goal = (1 - dip * (1 + peek(path, 3)));
+	v1 = now ? goal : v1;
+	dv1 = (goal - v1) / block;
+	goal = (1 - dip * (1 + peek(path, 4)));
+	v2 = now ? goal : v2;
+	dv2 = (goal - v2) / block;
+	goal = 0.8 * (1 - dip * (1 + peek(path, 5)));
+	v3 = now ? goal : v3;
+	dv3 = (goal - v3) / block;
+	goal = 0.7 * (1 - dip * (1 + peek(path, 0)));
+	v4 = now ? goal : v4;
+	dv4 = (goal - v4) / block;
+	goal = 0.55 * (1 - dip * (1 + peek(path, 1)));
+	v5 = now ? goal : v5;
+	dv5 = (goal - v5) / block;
+	goal = 0.45 * (1 - dip * (1 + peek(path, 2)));
+	v6 = now ? goal : v6;
+	dv6 = (goal - v6) / block;
 
-// Each voice also breathes, on the path of another one. The two highest are softer.
-dip = 0.45 * far;
-y1 = y1 * (1 - dip * (1 + r4));
-y2 = y2 * (1 - dip * (1 + r5));
-y3 = y3 * (1 - dip * (1 + r6)) * 0.8;
-y4 = y4 * (1 - dip * (1 + r1)) * 0.7;
-y5 = y5 * (1 - dip * (1 + r2)) * 0.55;
-y6 = y6 * (1 - dip * (1 + r3)) * 0.45;
-mid = y1 + y2 + y3 + y4 + y5 + y6;
-side = 0.5 * y2 - 0.6 * y3 + 0.7 * y4 - 0.8 * y5 + 0.9 * y6;
-corner = smooth(tone, 30) * exp2(far * 0.6 * r5);
-mid = svf(nodc(mid), corner, 0.8) * env;
-side = svf(nodc(side), corner, 0.8) * env;
+	// Cross follows a curve, so that the soft half of the dial is wide. It reaches 3 radians. Here all angles are in turns.
+	// The finger goes the part it asks for of the way that is left: at 100 % to the end of the dial, at -100 % to 0. So it never stands at the end too soon.
+	goal = cross + (snarl > 0 ? 100 - cross : cross) * snarl;
+	// A finger that adds Cross pushes the sound upwards, where a dark Tone would swallow it: the note would sink. So it opens the filter and lifts the level too.
+	more = max(goal - cross, 0) * 0.01;
+	goal = goal * sqrt(goal) * 0.003 / twopi;
+	cr = now ? goal : cr;
+	dcr = (goal - cr) * per;
+	goal = again + (feed > 0 ? 100 - again : again) * feed;
+	lift = 1 + 0.5 * more + 0.3 * max(goal - again, 0) * 0.01;
+	goal = goal * goal * 0.0004 / twopi;
+	ch = now ? goal : ch;
+	dch = (goal - ch) * per;
+	dull = dull + (log2(tone) + 3 * bright + 5 * more - dull) * ease;
+	goal = tan(pi * clamp(exp2(dull + far * 0.6 * peek(path, 4)), 5, samplerate * 0.45) / samplerate);
+	g = now ? goal : g;
+	dg = (goal - g) / block;
+	goal = clamp(rest * 0.01 + swell, 0, 2) * lift;
+	amp = now ? goal : amp;
+	damp = (goal - amp) * per;
 
-// The chamber: four lines that pass everything on to each other (a Householder mirror) and lose what the length asks for.
-room = smooth(space * 0.01, 50);
-seconds = 0.4 * exp2(6 * room);
-loss = -9.965784 / seconds;
-dark = 1 - exp(-twopi * 5200 / samplerate);
+	// The chamber loses what the length asks for. A long one gathers more; wetter holds its level.
+	room = room + (space * 0.01 - room) * slower;
+	seconds = 0.4 * exp2(6 * room);
+	loss = -9.965784 / seconds;
+	goal = 1 - 0.25 * room;
+	ddry = (goal - dry) / block;
+	goal = room * 0.86 / pow(1 + 0.55 * seconds, 0.75);
+	dwetter = (goal - wetter) / block;
+	dg1 = (exp2(loss * 0.0411) - g1) / block;
+	dg2 = (exp2(loss * 0.0533) - g2) / block;
+	dg3 = (exp2(loss * 0.0677) - g3) / block;
+	dg4 = (exp2(loss * 0.0893) - g4) / block;
+	count = block;
+	born = 1;
+}
+count = count - 1;
+env = open ? env + (heard * heard - env) * rising : env * falling;
+cr = cr + dcr;
+ch = ch + dch;
+g = g + dg;
+amp = amp + damp;
+dry = dry + ddry;
+wetter = wetter + dwetter;
+g1 = g1 + dg1;
+g2 = g2 + dg2;
+g3 = g3 + dg3;
+g4 = g4 + dg4;
+
+// The ring. Each voice hears the average of the last two samples of the one before it. Everything that is known before that one is done is added first,
+// because the six wait for each other and that waiting is most of the cost. A quarter of a turn makes a sine of the cosine.
+chamber = ch * echoing;
+f1 = f1 + df1;
+b1 = b1 + db1;
+v1 = v1 + dv1;
+p1 = fract(p1 + f1);
+h = 0.5 * cr * b1;
+s1 = turned(p1 - 0.25 + chamber * b1 + h * (l6 + ringer));
+f2 = f2 + df2;
+b2 = b2 + db2;
+v2 = v2 + dv2;
+p2 = fract(p2 + f2);
+h = 0.5 * cr * b2;
+s2 = turned((p2 - 0.25 - chamber * b2 + h * l1) + h * s1);
+f3 = f3 + df3;
+b3 = b3 + db3;
+v3 = v3 + dv3;
+p3 = fract(p3 + f3);
+h = 0.5 * cr * b3;
+s3 = turned((p3 - 0.25 + chamber * b3 + h * l2) + h * s2);
+f4 = f4 + df4;
+b4 = b4 + db4;
+v4 = v4 + dv4;
+p4 = fract(p4 + f4);
+h = 0.5 * cr * b4;
+s4 = turned((p4 - 0.25 - chamber * b4 + h * l3) + h * s3);
+f5 = f5 + df5;
+b5 = b5 + db5;
+v5 = v5 + dv5;
+p5 = fract(p5 + f5);
+h = 0.5 * cr * b5;
+s5 = turned((p5 - 0.25 + chamber * b5 + h * l4) + h * s4);
+f6 = f6 + df6;
+b6 = b6 + db6;
+v6 = v6 + dv6;
+p6 = fract(p6 + f6);
+h = 0.5 * cr * b6;
+s6 = turned((p6 - 0.25 - chamber * b6 + h * l5) + h * s5);
+y1 = s1 * v1;
+y2 = s2 * v2;
+y3 = s3 * v3;
+y4 = s4 * v4;
+y5 = s5 * v5;
+y6 = s6 * v6;
+ringer = l6;
+l1 = s1;
+l2 = s2;
+l3 = s3;
+l4 = s4;
+l5 = s5;
+l6 = s6;
+
+// Out with everything below 5 Hz, then the low-pass of the second order (state variable, trapezoidal), then the envelope.
+x = y1 + y2 + y3 + y4 + y5 + y6;
+my = x - mx + keep * my;
+mx = x;
+x = 0.5 * y2 - 0.6 * y3 + 0.7 * y4 - 0.8 * y5 + 0.9 * y6;
+sy = x - sx + keep * sy;
+sx = x;
+k = g + 1.25;
+d = 1 / (1 + g * k);
+play = env * amp;
+hp = (my - k * ma - mb) * d;
+bp = g * hp + ma;
+lp = g * bp + mb;
+ma = g * hp + bp;
+mb = g * bp + lp;
+mid = lp * play;
+hp = (sy - k * sa - sb) * d;
+bp = g * hp + sa;
+lp = g * bp + sb;
+sa = g * hp + bp;
+sb = g * bp + lp;
+side = lp * play;
+
+// The chamber: four lines that pass everything on to each other (a Householder mirror) and lose a little at the ends, more in the treble.
 sum = 0.5 * (w1 + w2 + w3 + w4);
-d1 = wall(mid + side + w1 - sum, 0.0411, loss, dark);
-d2 = wall(mid - side + w2 - sum, 0.0533, loss, dark);
-d3 = wall(-mid + side + w3 - sum, 0.0677, loss, dark);
-d4 = wall(-mid - side + w4 - sum, 0.0893, loss, dark);
-w1 = d1;
-w2 = d2;
-w3 = d3;
-w4 = d4;
-// A long chamber gathers more. This holds its level.
-wetter = room * 0.86 / pow(1 + 0.55 * seconds, 0.75);
-echoing = tanh(nodc(d1 - d3 + 0.7 * (d2 - d4)) * 0.6);
-wetM = (d1 + d2 - d3 - d4) * 0.5 * wetter;
-wetS = (d1 - d2 + d3 - d4) * 0.5 * wetter;
-
-out = 0.08 * smooth(dbtoa(level), 20);
-wide = smooth(width * 0.01, 20);
-m = nodc(mid * (1 - 0.25 * room) + wetM);
-s = (side + wetS) * wide;
-out1 = (m + s) * out;
-out2 = (m - s) * out;
-loud = max(max(abs(m) + abs(s), open ? 0.001 : 0), loud * (1 - 8 / samplerate));
+t1 = t1 + dark * (air1.read(0.0411 * samplerate, interp="none") - t1);
+t2 = t2 + dark * (air2.read(0.0533 * samplerate, interp="none") - t2);
+t3 = t3 + dark * (air3.read(0.0677 * samplerate, interp="none") - t3);
+t4 = t4 + dark * (air4.read(0.0893 * samplerate, interp="none") - t4);
+air1.write(mid + side + w1 - sum);
+air2.write(mid - side + w2 - sum);
+air3.write(-mid + side + w3 - sum);
+air4.write(-mid - side + w4 - sum);
+w1 = t1 * g1;
+w2 = t2 * g2;
+w3 = t3 * g3;
+w4 = t4 * g4;
+x = w1 - w3 + 0.7 * (w2 - w4);
+ey = x - ex + keep * ey;
+ex = x;
+// Nobody hears the way back when Feedback is at 0.
+echoing = 0;
+if (ch + abs(dch) > 0) {
+	echoing = tanh(ey * 0.6);
+}
+x = mid * dry + (w1 + w2 - w3 - w4) * 0.5 * wetter;
+oy = x - ox + keep * oy;
+ox = x;
+s = side + (w1 - w2 + w3 - w4) * 0.5 * wetter;
+out1 = oy;
+out2 = s;
+loud = max(max(abs(oy) + abs(s), open ? 0.001 : 0), loud * (1 - 8 / samplerate));
 out3 = loud;

@@ -55,8 +55,8 @@ export class Canvas {
 }
 
 export class Script {
-  /** emit(outlet, atoms) receives output. Options: clock, size [w, h] for v8ui, live (a Live, or path -> object) for LiveAPI, patcher. max.time is the clock. */
-  constructor(code, emit = () => {}, { clock = new Clock(), size, live = {}, patcher, name = 'script.js' } = {}) {
+  /** emit(outlet, atoms) receives output. Options: clock, size [w, h] for v8ui, live (a Live, or path -> object) for LiveAPI, patcher, colours (name -> [r, g, b, a], what max.getcolor knows). max.time is the clock. */
+  constructor(code, emit = () => {}, { clock = new Clock(), size, live = {}, patcher, colours, name = 'script.js' } = {}) {
     const self = this, set = live instanceof Live ? live : new Live(live); this.posts = []; this.errors = []; live = set.objects
     this.canvas = size && new Canvas(...size)
     const flat = a => a.flatMap(x => Array.isArray(x) || x?.constructor?.name === 'Array' ? [...x] : [x])
@@ -66,7 +66,7 @@ export class Script {
       execute() { this.f.apply(this.o, this.a) } cancel() { if (this.e) this.e.off = true; this.running = false } freepeer() { this.cancel() } }
     class LiveAPI { constructor(cb, p) { if (typeof cb === 'string') p = cb; else this.cb = cb; this.path = p; this.id = live[p] ? 1 : 0 } goto(p) { this.path = p; this.id = live[p] ? 1 : 0 } get(k) { return [].concat(live[this.path]?.[k] ?? []) } set(k, v) { set.set(this.path, k, v) } call() {} tell() { this.cb?.([this.p, ...this.get(this.p)]) } set property(k) { this.p = k; if (k && !set.watchers.includes(this)) set.watchers.push(this); if (k) this.tell() } get property() { return this.p } }
     this.g = vm.createContext({
-      inlets: 1, outlets: 1, inlet: 0, autowatch: 0, jsarguments: [name], messagename: '', Dict, Task, LiveAPI, max: Object.defineProperty({ version: 919 }, 'time', { get: () => clock.now, configurable: true, enumerable: true }), patcher, console,
+      inlets: 1, outlets: 1, inlet: 0, autowatch: 0, jsarguments: [name], messagename: '', Dict, Task, LiveAPI, max: Object.defineProperty({ version: 919, ...(colours ? { getcolor: name => colours[name] } : {}) }, 'time', { get: () => clock.now, configurable: true, enumerable: true }), patcher, console,
       outlet(i, ...a) { if (!(i < self.g.outlets)) throw new Error(`outlet ${i} does not exist`); a = flat(a); if (a.some(x => x === undefined || (typeof x === 'object' && x !== null))) throw new Error(`outlet ${i} sent ${JSON.stringify(a)}: only numbers and strings can leave a script`); if (a.some(x => typeof x === 'number' && !Number.isFinite(x))) throw new Error(`outlet ${i} sent a number that is not finite`); emit(i, a) },
       post: (...a) => self.posts.push(a.join(' ')), error: (...a) => self.errors.push(a.join(' ')), arrayfromargs: (...a) => a.flatMap(x => Object.prototype.toString.call(x) === '[object Arguments]' ? [...x] : [x]), setinletassist() {}, setoutletassist() {}, messnamed() {}, notifyclients() {},
       ...(this.canvas ? { mgraphics: this.canvas, box: { rect: [0, 0, ...size] } } : {}),
