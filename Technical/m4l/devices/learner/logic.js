@@ -13,8 +13,8 @@ function run(notes, ctx, P) {
   var cut = P.keep ? from + Math.round((to - from) * P.keep / 100 * (to - from < 4 ? 4 : 1)) / (to - from < 4 ? 4 : 1) : from;
   var first = src.list.filter(function (e) { return e.at >= cut * TICKS - 1; })[0];
   var out = src.list.filter(function (e) { return e.at < cut * TICKS - 1; }).map(function (e) { return { at: e.at, token: e.token, kept: true }; }), kept = out.length;
-  if (cut < to - 1e-6) write(out, src, first ? first.at : Math.round(cut * TICKS), Math.round(to * TICKS), P, ctx, rnd);
-  picture(src, out, kept);
+  var longest = cut < to - 1e-6 ? write(out, src, first ? first.at : Math.round(cut * TICKS), Math.round(to * TICKS), P, ctx, rnd) : 0;
+  picture(src, out, kept, longest);
   return play(out.slice(kept), src, from, to, notes.filter(function (n) { return n.mute || snap(n.start_time) < cut * TICKS - 1; }), rnd);
 }
 
@@ -48,28 +48,32 @@ function mod(a, b) { return ((a % b) + b) % b; }
 
 // ---------------------------------------------------------------- the model
 function build(src, P, ctx) {
-  var m = { after: {}, gaps: {}, places: {}, options: [], index: {} }, list = src.list, n = src.n, i, k, p;
+  var m = { after: {}, gaps: {}, places: {}, options: [], index: {}, prior: {}, base: {}, rhythm: {} }, list = src.list, n = src.n, i, k, p;
   var option = function (token, pitches) { if (m.index[token] === undefined) { m.index[token] = m.options.length; m.options.push(pitches); } };
   var file = function (table, key, i) { (table[key] = table[key] || []).push(i); };
+  src.positions = [];
   for (i = 0; i < n; i++) {
     var e = list[i], key = "", before = list[(i + n - 1) % n].gap;
-    option(e.token, e.pitches); e.option = m.index[e.token];
+    option(e.token, e.pitches); e.option = m.index[e.token]; file(src.positions, e.option, i);
     for (k = 1; k <= P.memory; k++) { key = list[(i + k * n - k) % n].token + "|" + key; file(m.after, key, i); }
     file(m.gaps, "", i);
-    [["b", e.beat], ["bg", e.beat + "_" + before], ["m", e.bar], ["mg", e.bar + "_" + before]].forEach(function (c) { file(m.gaps, c[0] + c[1], i); });
+    file(m.gaps, "b" + e.beat, i); file(m.gaps, "bg" + e.beat + "_" + before, i);
+    file(m.gaps, "m" + e.bar, i); file(m.gaps, "mg" + e.bar + "_" + before, i);
     m.places[e.beat] = true;
   }
   // A line of single notes may also use notes that the clip does not have. Chords and drums keep to what they heard.
   if (src.single) for (p = Math.max(0, src.low - P.range); p <= Math.min(127, src.high + P.range); p++) if (ctx.scaleOn ? toScale(p, ctx) === p : src.names[p % 12]) option(String(p), [p]);
-  m.seen = {}; m.steps = []; m.usual = [];
+  m.counts = []; m.seen = {}; m.steps = []; m.usual = [];
   list.forEach(function (e) { if (m.seen[e.gap] === undefined) { m.seen[e.gap] = m.steps.length; m.steps.push(e.gap); m.usual.push(0); } m.usual[m.seen[e.gap]] += 1 / n; });
   return m;
 }
 // Adds one context's counts to a distribution. Novelty bends the share that is passed down. Method C counts how many different
 // notes followed; because ours are weighted by place, we take their effective number, 1 / sum of squared shares.
 function blend(p, counts, total, seen, bend) {
-  var kinds = total * total / counts.reduce(function (s, c) { return s + c * c; }, 0), escape = Math.pow(kinds / (seen + kinds), bend);
-  for (var i = 0; i < p.length; i++) p[i] = escape * p[i] + (1 - escape) * counts[i] / total;
+  var squared = 0, i;
+  for (i = 0; i < counts.length; i++) squared += counts[i] * counts[i];
+  var kinds = total * total / squared, escape = Math.pow(kinds / (seen + kinds), bend);
+  for (i = 0; i < p.length; i++) p[i] = escape * p[i] + (1 - escape) * counts[i] / total;
 }
 function even(p) { var s = p.reduce(function (a, b) { return a + b; }, 0) || 1; return p.map(function (v) { return v / s; }); }
 function pick(p, rnd) {
@@ -79,23 +83,33 @@ function pick(p, rnd) {
   return -1;
 }
 function pitchOdds(m, src, past, at, P, bend) {
-  var prev = past.length ? past[past.length - 1].split(",").map(Number) : null, top = prev && prev[prev.length - 1], link = P.link / 100, beat = mod(at, TICKS), bar = mod(at, 4 * TICKS), key = "", k, i;
-  var p = even(m.options.map(function (o) { var d = top === null ? 0 : Math.abs(o[o.length - 1] - top); return d ? Math.exp(-d / 4) : 0.4; }));
+  var prev = past.length ? m.options[m.index[past[past.length - 1]]] : null, top = prev && prev[prev.length - 1], link = P.link / 100, beat = mod(at, TICKS), bar = mod(at, 4 * TICKS), key = "", k, i;
+  if (!m.prior[top]) m.prior[top] = even(m.options.map(function (o) { var d = top === null ? 0 : Math.abs(o[o.length - 1] - top); return d ? Math.exp(-d / 4) : 0.4; }));
+  var p = m.prior[top].slice();
   for (k = 0; k <= P.memory && k <= past.length; k++) {
     if (k) key = past[past.length - k] + "|" + key;
-    var list = k ? m.after[key] : m.gaps[""], counts = m.options.map(function () { return 0; }), total = 0, there = 0;
+    // The counts without a preceding note depend only on the place in the bar.
+    var base = m.base[bar];
+    if (!k && base) { blend(p, base.counts, base.total, base.seen, bend); continue; }
+    var list = k ? m.after[key] : m.gaps[""], total = 0, there = 0;
     if (!list) break;
+    var counts = k ? m.counts : [];
+    for (i = 0; i < p.length; i++) counts[i] = 0;
     for (i = 0; i < list.length; i++) {
       var e = src.list[list[i]], fit = (e.beat === beat ? 0.4 : 0) + (e.bar === bar ? 0.6 : 0), w = 1 + link * (10 * fit - 0.8), o = e.option;
       counts[o] += w; total += w; there += fit;
     }
     // A context that was heard elsewhere in the bar says less, by as much as Link asks.
-    blend(p, counts, total, list.length * (1 - 0.9 * link) + 0.9 * link * there, bend);
+    var seen = list.length * (1 - 0.9 * link) + 0.9 * link * there;
+    if (!k) m.base[bar] = { counts: counts, total: total, seen: seen };
+    blend(p, counts, total, seen, bend);
   }
   return p;
 }
 function gapOdds(m, src, at, before, P, bend) {
-  var beat = mod(at, TICKS), bar = mod(at, 4 * TICKS), seen = m.seen, gaps = m.steps, p = m.usual.slice();
+  var beat = mod(at, TICKS), bar = mod(at, 4 * TICKS), seen = m.seen, gaps = m.steps, last = m.rhythm[bar];
+  if (last && last.before === before) return last;
+  var p = m.usual.slice();
   ["b" + beat, "bg" + beat + "_" + before, "m" + bar, "mg" + bar + "_" + before].forEach(function (key) {
     var list = m.gaps[key], counts;
     if (!list) return;
@@ -104,26 +118,36 @@ function gapOdds(m, src, at, before, P, bend) {
     blend(p, counts, list.length, list.length, bend);
   });
   // Density tilts towards short or long steps. Landing where the clip never plays is unlikely.
-  return { gaps: gaps, p: p.map(function (v, i) { return v * Math.pow(gaps[i] / TICKS, -P.density / 100 * 2) * (m.places[mod(at + gaps[i], TICKS)] ? 1 : 0.05); }) };
+  return m.rhythm[bar] = { before: before, gaps: gaps, p: p.map(function (v, i) { return v * Math.pow(gaps[i] / TICKS, -P.density / 100 * 2) * (m.places[mod(at + gaps[i], TICKS)] ? 1 : 0.05); }) };
 }
 
 // ---------------------------------------------------------------- writing
-// run_[j] is the length of the run of written notes that ends now and matches the clip up to its note j, in pitch and in rhythm.
-function follow_(src, run_, gap, option) {
-  var n = src.n, next = new Array(n);
-  for (var j = 0; j < n; j++) next[j] = src.list[j].option !== option ? 0 : 1 + (gap === src.list[(j + n - 1) % n].gap ? run_[(j + n - 1) % n] : 0);
-  return next;
+// Only positions with the same pitch or chord can end a matching run. Alternate two rows and clear only the entries used last time.
+function runs(src) { return { lengths: src.list.map(function () { return 0; }), positions: [], longest: 0 }; }
+function follow_(src, run_, gap, option, next) {
+  var i, j, prev, n;
+  for (i = 0; i < next.positions.length; i++) next.lengths[next.positions[i]] = 0;
+  next.positions = src.positions[option] || []; next.longest = 0;
+  for (i = 0; i < next.positions.length; i++) {
+    j = next.positions[i]; prev = j ? j - 1 : src.n - 1;
+    n = 1 + (gap === src.list[prev].gap ? run_.lengths[prev] : 0);
+    next.lengths[j] = n;
+    if (n > next.longest) next.longest = n;
+  }
 }
-function longest(run_) { var m = 0; for (var i = 0; i < run_.length; i++) if (run_[i] > m) m = run_[i]; return m; }
 // Options that would make a run longer than the limit.
 function barred(src, run_, gap, limit_) {
-  var out = {}, n = src.n;
-  for (var j = 0; j < n; j++) if (run_[j] >= limit_ && src.list[j].gap === gap) out[src.list[(j + 1) % n].option] = true;
+  var out = {}, j;
+  if (run_.longest < limit_) return out;
+  for (var i = 0; i < run_.positions.length; i++) {
+    j = run_.positions[i];
+    if (run_.lengths[j] >= limit_ && src.list[j].gap === gap) out[src.list[(j + 1) % src.n].option] = true;
+  }
   return out;
 }
 function write(out, src, start, stop, P, ctx, rnd) {
-  var m = build(src, P, ctx), bend = Math.pow(2, 1 - P.novelty / 25), run_ = src.list.map(function () { return 0; }), kept = out.length, form = [0, 4, 8, 16][P.phrase] * TICKS, origin = Math.round(ctx.start * TICKS);
-  var past = (kept ? out : src.list).slice(-P.memory).map(function (e) { return e.token; }), at = start, gap = kept ? start - out[kept - 1].at : 0, before = src.list[src.n - 1].gap, forced = null, older = 0, back = run_;
+  var m = build(src, P, ctx), bend = Math.pow(2, 1 - P.novelty / 25), run_ = runs(src), most = 0, kept = out.length, form = [0, 4, 8, 16][P.phrase] * TICKS, origin = Math.round(ctx.start * TICKS);
+  var past = (kept ? out : src.list).slice(-P.memory).map(function (e) { return e.token; }), at = start, gap = kept ? start - out[kept - 1].at : 0, before = src.list[src.n - 1].gap, forced = null, older = 0, back = runs(src);
   while (at < stop && out.length < MOST) {
     var bar = barred(src, run_, gap, P.copies), option = forced && !bar[m.index[forced]] ? m.index[forced] : -1;
     if (option < 0) {
@@ -137,7 +161,9 @@ function write(out, src, start, stop, P, ctx, rnd) {
     }
     var token = m.options[option].join();
     out.push({ at: at, token: token, option: option, gap: gap });
-    back = run_; run_ = follow_(src, run_, gap, option);
+    if (run_.longest > most) most = run_.longest;
+    follow_(src, run_, gap, option, back);
+    var swap = back; back = run_; run_ = swap;
     past.push(token); if (past.length > P.memory) past.shift();
     // The next time: from the phrase before, if this phrase repeats it, or from the model.
     forced = null;
@@ -150,7 +176,13 @@ function write(out, src, start, stop, P, ctx, rnd) {
     if (!next) { var g = gapOdds(m, src, at, before, P, bend); next = g.gaps[pick(g.p, rnd)]; }
     before = gap = next; at += next;
   }
-  if (P.ending && out.length > kept) home(out, src, P, ctx, m, back, stop);
+  // Home can change the last note. Only its row needs to be checked again for the display.
+  if (P.ending && out.length > kept) {
+    home(out, src, P, ctx, m, back, stop);
+    var last = out[out.length - 1];
+    follow_(src, back, last.gap, last.option, run_);
+  }
+  return Math.max(most, run_.longest);
 }
 // Ends on the root (or the first chord, if there is a beat of room; a drum loop has none), in the nearest place that the limit on copies allows.
 function home(out, src, P, ctx, m, back, stop) {
@@ -204,12 +236,11 @@ function lift(notes, line) {
   return notes;
 }
 // For the display: how often each pair of notes follows each other, in the clip and in the new part, and the longest copy.
-function picture(src, out, kept) {
-  var tokens = {}, order = [], run_ = src.list.map(function () { return 0; }), most = 0, i;
+function picture(src, out, kept, most) {
+  var tokens = {}, order = [];
   src.list.concat(out).forEach(function (e) { if (!tokens[e.token]) { tokens[e.token] = 1; order.push(e.token); } });
   order.sort(function (a, b) { var x = a.split(","), y = b.split(","); return x[x.length - 1] - y[y.length - 1] || x[0] - y[0]; });
   order.forEach(function (t, i) { tokens[t] = i; });
   var pairs = function (list) { var c = {}, l = []; for (var i = 1; i < list.length; i++) { var k = tokens[list[i - 1].token] * 1000 + tokens[list[i].token]; c[k] = (c[k] || 0) + 1; } for (var k in c) l.push([Math.floor(k / 1000), k % 1000, c[k]]); l.sort(function (a, b) { return b[2] - a[2]; }); return [].concat.apply([order.length], l.slice(0, 60)); };
-  for (i = kept; i < out.length; i++) { run_ = follow_(src, run_, i > kept ? out[i].at - out[i - 1].at : 0, out[i].option); most = Math.max(most, longest(run_)); }
   show("heard", pairs(src.list)); show("wrote", pairs(out.slice(kept))); show("info", [most, out.length - kept]);
 }
