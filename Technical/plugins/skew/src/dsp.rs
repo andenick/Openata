@@ -33,6 +33,8 @@ pub struct Skew {
     env: EnvelopeFollower,
     follow: f32,
     time: OnePoleSmoother,
+    next_tap: f32,
+    crossfade: u32,
     late: OnePoleSmoother,
     low_on: OnePoleSmoother,
     ring: OnePoleSmoother,
@@ -64,6 +66,8 @@ impl Skew {
             env: EnvelopeFollower::new(Detector::Peak),
             follow: 0.0,
             time: OnePoleSmoother::new(1.0),
+            next_tap: 0.0,
+            crossfade: 0,
             late: OnePoleSmoother::new(0.0),
             low_on: OnePoleSmoother::new(0.0),
             ring: OnePoleSmoother::new(0.0),
@@ -74,6 +78,32 @@ impl Skew {
             edge: OnePoleSmoother::new(21.0),
             toned: f32::NAN,
         }
+    }
+    /// Small adjustments still slide the read head. For a large jump, sweeping
+    /// through the entire buffer would turn even a low note into a sharp chirp.
+    /// Fade between two stationary taps instead. If the control keeps moving,
+    /// finish this fade before picking the latest destination. Complementary
+    /// weights keep a correlated pair from adding gain inside the feedback loop.
+    fn taps(&mut self, goal: f32) -> (f32, f32, f32) {
+        let old = self.time.value();
+        let length = (self.sr * 0.016).round().max(1.0) as u32;
+        if self.crossfade == 0 && (goal - old).abs() > 0.004 * self.sr {
+            self.next_tap = goal;
+            self.crossfade = length;
+        }
+        if self.crossfade != 0 {
+            self.crossfade -= 1;
+            let u = 1.0 - self.crossfade as f32 / length as f32;
+            if self.crossfade == 0 {
+                self.time.reset(self.next_tap);
+            }
+            return (old, self.next_tap, u * u * (3.0 - 2.0 * u));
+        }
+        let time = self.time.tick(goal);
+        if (time - goal).abs() < 0.02 {
+            self.time.reset(goal);
+        }
+        (self.time.value(), 0.0, 0.0)
     }
     fn delay_samples(&self, c: &Ctx) -> f32 {
         let ms = match c.choice(SYNC) {
@@ -127,6 +157,7 @@ impl Processor for Skew {
             s.lp.reset();
             s.hp.reset();
         }
+        self.crossfade = 0;
         self.lfo.reset();
         self.env.reset();
         (self.first, self.loop_level, self.follow) = (true, 0.0, 0.0);
@@ -195,15 +226,7 @@ impl Processor for Skew {
             // Width turns the right side's shift around until it runs the other way.
             hz = [base, base * (1.0 - 2.0 * w * (1.0 - ring))];
             let apart = (0.25 * w * ring) as f64;
-            let time = {
-                let t = self.time.tick(goal);
-                if (t - goal).abs() < 0.02 {
-                    self.time.reset(goal);
-                    goal
-                } else {
-                    t
-                }
-            };
+            let (time, next, blend) = self.taps(goal);
             let (late, low_on) = (self.late.tick(late), self.low_on.tick(low));
             hold = if self.loop_level > CEILING { CEILING / self.loop_level } else { 1.0 };
             let fb = fb.tick() * hold;
@@ -215,7 +238,10 @@ impl Processor for Skew {
                 self.side[1].phase += (gap - gap.round()) * 2.0 / c.sr as f64;
             }
             for (k, s) in self.side.iter_mut().enumerate() {
-                let back = s.line.read_cubic(time - 1.0 - lat as f32);
+                let mut back = s.line.read_cubic(time - 1.0 - lat as f32);
+                if blend > 0.0 {
+                    back += blend * (s.line.read_cubic(next - 1.0 - lat as f32) - back);
+                }
                 let mut x_in = input[k];
                 let mut keep = 0.0;
                 if low_on > 1e-4 {

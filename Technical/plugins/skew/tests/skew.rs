@@ -208,3 +208,37 @@ fn turning_knobs_does_not_click() {
     println!("random changes: {:.0} dB above 6 kHz", hiss(&y) + 8.0);
     assert!(hiss(&y) + 8.0 < -38.0);
 }
+
+/// Large jumps must not drag a read head through hundreds of milliseconds
+/// of feedback audio in a few samples. Use the same two positions for both paths.
+#[test]
+fn wide_delay_jumps_keep_a_low_tone_clean() {
+    let x = sine(220.0, 0.25, SR, 2.0);
+    for steps in [false, true] {
+        let mut r = rig(&[]);
+        let delay = r.shared.index_of("delay").unwrap();
+        if steps {
+            let mut movement = ct_core::Movement::default();
+            for (i, v) in movement.steps.iter_mut().enumerate() {
+                *v = if i % 2 == 0 { 1.0 } else { -1.0 };
+            }
+            movement.step_glide = 0.0;
+            movement.step_length = 11;
+            assert!(movement.connect(ct_core::Source::Steps, delay, 0.35));
+            r.shared.set_movement(movement);
+            r.shared.store_norm(delay, 0.5);
+        }
+        let mut y = Vec::new();
+        for (i, block) in x.chunks(12_000).enumerate() {
+            r.transport.beat = i as f64 * 0.5;
+            if !steps {
+                r.shared.store_norm(delay, if i % 2 == 0 { 0.85 } else { 0.15 });
+            }
+            y.extend(r.mono(block));
+        }
+        let level = db(peak(&y));
+        let excess = hiss(&y) - level;
+        println!("Steps {steps}, delay jump high band {excess:.1} dB relative to peak");
+        assert!(level > -30.0 && excess < -55.0);
+    }
+}
