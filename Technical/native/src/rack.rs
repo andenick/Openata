@@ -71,6 +71,20 @@ struct Rack {
     settings: Vec<Vec<(f32, f32)>>,
 }
 impl Processor for Rack {
+    fn finish_overlap(&self, left: &mut [f32], right: &mut [f32]) {
+        if self.headroom.is_some() {
+            for (l, r) in left.iter_mut().zip(right) {
+                let peak = l.abs().max(r.abs());
+                // Both parts already have a ceiling. Protect only new peaks
+                // above that ceiling when the two signals overlap.
+                if peak > 0.99 {
+                    let gain = (0.99 + 0.009 * ((peak - 0.99) / 0.009).tanh()) / peak;
+                    *l *= gain;
+                    *r *= gain;
+                }
+            }
+        }
+    }
     fn prepare(&mut self, sr: f32) {
         for s in &mut self.stages {
             s.processor.prepare(sr);

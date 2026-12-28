@@ -135,26 +135,32 @@ impl PluginDef {
         }
         let p = v["params"].as_object().ok_or("preset has no params object")?;
         let number = |x: &serde_json::Value| x.as_f64().map(|x| x as f32);
+        let selector = self.params.iter().find(|s| s.is_selector());
+        let mode = selector.map_or(0, |s| {
+            p.get(s.id).and_then(number)
+                .filter(|x| x.is_finite() && *x >= 0. && x.round() < s.host.unwrap().modes as f32)
+                .map_or(s.default as usize, |x| x.round() as usize)
+        });
         let read = |(i, s): (usize, &ParamSpec)| {
+            if s.is_selector() { return s.to_norm(mode as f32); }
             if s.transient { return s.to_norm(s.default); }
-            let Some(plain) = p.get(s.id).and_then(number) else { return s.to_norm(s.default) };
+            let Some(plain) = p.get(s.id).and_then(number) else { return s.default_in(mode) };
             // A position counts only if it still means the value: people edit files, and ranges change.
             // Two systems may work out the value a hair apart.
             let same = |n: &f32| (0.0..=1.0).contains(n) && (s.to_plain(*n) - plain).abs() <= 1e-6 * plain.abs().max(s.min().abs());
             v["positions"].get(i).and_then(number).filter(same).unwrap_or_else(|| s.to_norm(plain))
         };
         let mut positions: Vec<_> = self.params.iter().enumerate().map(read).collect();
-        if let Some(s) = self.params.iter().find(|s| s.is_selector()) {
+        if let Some(s) = selector {
             let len = self.params.len();
             let count = len * s.host.unwrap().modes;
-            if let Some(v) = v["positions"].as_array().filter(|v| v.len() == len + count) {
-                for (i, x) in v[len..].iter().enumerate() {
-                    let p = &self.params[i % len];
-                    let default = p.to_norm(p.default);
-                    positions.push(if p.transient { default } else {
-                        number(x).filter(|n| (0.0..=1.0).contains(n)).unwrap_or(default)
-                    });
-                }
+            // Earlier sessions stored the visible controls only. Reset every
+            // inactive bank, even if the host reuses the plugin instance.
+            let saved = v["positions"].as_array().filter(|v| v.len() == len + count);
+            for i in 0..count {
+                let p = &self.params[i % len];
+                let value = saved.filter(|_| !p.transient).and_then(|a| number(&a[len + i]));
+                positions.push(value.filter(|n| (0.0..=1.0).contains(n)).unwrap_or_else(|| p.default_in(i / len)));
             }
         }
         Ok(positions)

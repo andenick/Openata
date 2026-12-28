@@ -54,6 +54,65 @@ static void exercise(const clap_plugin_t *p, const clap_plugin_params_t *params)
     assert(read(990)==0);
 }
 
+// A host can reset while processing and send the next attack immediately.
+static float play_block(const clap_plugin_t *p, bool retrigger) {
+    const unsigned frames = retrigger ? 1024 : 2048;
+    assert(p->activate(p, 48000, 1, frames));
+    assert(p->start_processing(p));
+    float left[2048]{}, right[2048]{};
+    float *stereo[] = {left, right};
+    clap_audio_buffer_t buffer{};
+    buffer.data32 = stereo;
+    buffer.channel_count = 2;
+    std::vector<clap_event_note_t> notes(retrigger ? 8 : 1);
+    for (unsigned i=0; i<notes.size(); ++i) {
+        auto &n = notes[i];
+        n.header.type = CLAP_EVENT_NOTE_ON;
+        n.header.size = sizeof n;
+        n.channel = 1 + i;
+        n.note_id = 10 + i;
+        n.key = retrigger ? 48 + i : 60;
+        n.velocity = retrigger ? 1.0 : 0.8;
+    }
+    clap_input_events_t input{};
+    input.ctx = &notes;
+    input.size = [](const clap_input_events_t *e) {
+        return uint32_t(static_cast<const std::vector<clap_event_note_t> *>(e->ctx)->size());
+    };
+    input.get = [](const clap_input_events_t *e, uint32_t i) {
+        const auto &v = *static_cast<const std::vector<clap_event_note_t> *>(e->ctx);
+        return i < v.size() ? &v[i].header : nullptr;
+    };
+    clap_output_events_t output{};
+    output.try_push = [](const clap_output_events_t *, const clap_event_header_t *) { return true; };
+    clap_process_t block{};
+    block.frames_count = frames;
+    block.audio_outputs = &buffer;
+    block.audio_outputs_count = 1;
+    block.in_events = &input;
+    block.out_events = &output;
+    float peak = 0;
+    for (unsigned k=0; k<=(unsigned)retrigger; ++k) {
+        if (k) p->reset(p);
+        block.steady_time = k * frames;
+        assert(p->process(p, &block) != CLAP_PROCESS_ERROR);
+        peak = 0;
+        for (const auto channel : stereo) {
+            for (unsigned i=0; i<frames; ++i) {
+                assert(std::isfinite(channel[i]));
+                peak = std::max(peak, std::abs(channel[i]));
+            }
+        }
+        if (retrigger) {
+            printf("CLAP Chip Synth %s peak %.6f\n", k ? "retrigger" : "attack", peak);
+            assert(peak > 0.1f && peak <= 1.f);
+        }
+    }
+    p->stop_processing(p);
+    p->deactivate(p);
+    return peak;
+}
+
 // Recall a recording from short host reads. The test waveform is digital silence.
 // Clearing it must make the built-in piano audible again on the next activation.
 static void check_recording(const clap_plugin_t *p) {
@@ -80,45 +139,7 @@ static void check_recording(const clap_plugin_t *p) {
         assert(state->save(p, &stream));
         return text;
     };
-    auto peak = [&]() {
-        assert(p->activate(p, 48000, 1, 2048));
-        assert(p->start_processing(p));
-        float left[2048]{}, right[2048]{};
-        float *stereo[] = {left, right};
-        clap_audio_buffer_t buffer{};
-        buffer.data32 = stereo;
-        buffer.channel_count = 2;
-        clap_event_note_t note{};
-        note.header.type = CLAP_EVENT_NOTE_ON;
-        note.header.size = sizeof note;
-        note.channel = 1;
-        note.note_id = 10;
-        note.key = 60;
-        note.velocity = 0.8;
-        clap_input_events_t input{};
-        input.ctx = &note;
-        input.size = [](const clap_input_events_t *) { return 1u; };
-        input.get = [](const clap_input_events_t *e, uint32_t i) {
-            return i == 0 ? &static_cast<const clap_event_note_t *>(e->ctx)->header : nullptr;
-        };
-        clap_output_events_t output{};
-        output.try_push = [](const clap_output_events_t *, const clap_event_header_t *) { return true; };
-        clap_process_t block{};
-        block.frames_count = 2048;
-        block.audio_outputs = &buffer;
-        block.audio_outputs_count = 1;
-        block.in_events = &input;
-        block.out_events = &output;
-        assert(p->process(p, &block) != CLAP_PROCESS_ERROR);
-        p->stop_processing(p);
-        p->deactivate(p);
-        float value = 0;
-        for (auto x : left) {
-            assert(std::isfinite(x));
-            value = std::max(value, std::abs(x));
-        }
-        return value;
-    };
+    auto peak = [&]() { return play_block(p, false); };
     // 4096 mono frames at 48 kHz. One project, one recording, no external path.
     auto original = save();
     const std::string wave = "524946462420000057415645666d7420100000000100010080bb000000770100020010006461746100200000" + std::string(16384, '0');
@@ -130,7 +151,13 @@ static void check_recording(const clap_plugin_t *p) {
     assert(load(original) && save().find("embedded_wav") == std::string::npos);
     if (!std::getenv("OPENATA_SAMPLER_WAV")) assert(peak() > 0.01);
     assert(load(restored) && peak() == 0);
-    puts("CLAP Sampler playback and recording recall passed");
+    for (const char *params : {"{}", "{\"mode\":7}"}) {
+        assert(load("{\"plugin\":\"sampler\",\"params\":{\"mode\":1,\"start\":0.77},\"embedded_wav\":\"" + wave + "\"}"));
+        assert(peak() == 0);
+        assert(load(std::string("{\"plugin\":\"sampler\",\"params\":") + params + "}"));
+        assert(save() == original);
+    }
+    puts("CLAP Sampler playback, recording recall and legacy bank reset passed");
 }
 
 int main(int argc, char **argv) {
@@ -173,6 +200,7 @@ int main(int argc, char **argv) {
         assert(!params->get_value(p,0,&ignored));
         if (!strcmp(d->id,"org.openata.synth")) exercise(p,params);
         if (!strcmp(d->id,"org.openata.sampler")) check_recording(p);
+        if (!strcmp(d->id,"org.openata.chip-synth")) play_block(p, true);
         p->destroy(p);
     }
     entry->deinit();

@@ -145,6 +145,9 @@ fn read_choice(options: &[&str], text: &str) -> Option<usize> {
 }
 
 impl ParamSpec {
+    pub(crate) fn default_in(&self, mode: usize) -> f32 {
+        self.host.and_then(|h| h.defaults.get(mode)).copied().unwrap_or_else(|| self.to_norm(self.default))
+    }
     pub fn is_selector(&self) -> bool {
         self.host.is_some_and(|h| h.modes > 0)
     }

@@ -101,8 +101,18 @@ impl Sample {
                     if count > (n - 4) / 24 {
                         return Err("truncated cue markers");
                     }
-                    for i in 0..count.min(64 - cues.len()) {
-                        cues.push(u32at(start + 4 + i * 24 + 20))
+                    // Keep the earliest 63 distinct positive offsets across all
+                    // chunks. Out-of-range offsets sort last and are dropped in
+                    // analyse once the frame count is known.
+                    for i in 0..count {
+                        let offset = u32at(start + 4 + i * 24 + 20);
+                        if offset > 0
+                            && let Err(at) = cues.binary_search(&offset)
+                            && at < 63
+                        {
+                            cues.insert(at, offset);
+                            cues.truncate(63);
+                        }
                     }
                 }
                 _ => {}

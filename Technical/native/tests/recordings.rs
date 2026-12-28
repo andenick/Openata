@@ -7,7 +7,10 @@ use std::sync::{Arc, atomic::Ordering::Relaxed};
 static COUNT: ct_test::CountingAlloc = ct_test::CountingAlloc;
 
 fn plugin(slug: &str) -> &'static Plugin {
-    openata::plugins().iter().find(|p| p.def.slug == slug).unwrap()
+    openata::plugins()
+        .iter()
+        .find(|p| p.def.slug == slug)
+        .unwrap()
 }
 
 fn fixture(amplitude: i16) -> Vec<u8> {
@@ -53,8 +56,19 @@ fn play(e: &mut Engine) -> [f32; 2048] {
         },
     };
     let before = ct_test::allocations();
-    e.process(&mut l, &mut r, None, &[event], Transport::default(), &mut vec![]);
-    assert_eq!(before, ct_test::allocations(), "memory work on sample handoff");
+    e.process(
+        &mut l,
+        &mut r,
+        None,
+        &[event],
+        Transport::default(),
+        &mut vec![],
+    );
+    assert_eq!(
+        before,
+        ct_test::allocations(),
+        "memory work on sample handoff"
+    );
     assert!(l.iter().chain(&r).all(|x| x.is_finite()));
     l
 }
@@ -142,5 +156,56 @@ fn invalid_or_cross_device_state_cannot_replace_a_good_recording() {
     let synth = &plugin("synth").def;
     let mut v = good.clone();
     v["plugin"] = "synth".into();
-    assert!(synth.restore_project(&Shared::new(synth.params), &v).is_err());
+    assert!(
+        synth
+            .restore_project(&Shared::new(synth.params), &v)
+            .is_err()
+    );
+}
+
+#[test]
+fn cue_limit_counts_unique_in_range_positions_across_chunks() {
+    let mut bytes = fixture(1000);
+    let mut offsets = vec![0u32, 90_000];
+    offsets.extend([123; 70]);
+    offsets.extend((1..=80).rev());
+    bytes.extend(b"cue ");
+    bytes.extend((4 + offsets.len() as u32 * 24).to_le_bytes());
+    bytes.extend((offsets.len() as u32).to_le_bytes());
+    for offset in offsets {
+        bytes.extend([0u8; 20]);
+        bytes.extend(offset.to_le_bytes());
+    }
+    let size = bytes.len() as u32 - 8;
+    bytes[4..8].copy_from_slice(&size.to_le_bytes());
+    let decoded = Sample::wav(&bytes).unwrap();
+    assert_eq!(decoded.cues, (1..=63).collect::<Vec<_>>());
+    assert_eq!(Sample::wav(decoded.bytes()).unwrap().cues, decoded.cues);
+}
+
+#[test]
+fn legacy_sessions_cannot_inherit_inactive_controls_or_reserved_modes() {
+    let d = &plugin("sampler").def;
+    let shared = Arc::new(Shared::new(d.params));
+    let mode = d.params.iter().position(|p| p.is_selector()).unwrap();
+    let start = shared.index_of("start").unwrap();
+    for selector in [None, Some(11)] {
+        shared.store_plain(mode, 1.);
+        shared.store_norm(start, 0.77);
+        shared.set_recording(Some(Sample::wav(&fixture(17000)).unwrap()));
+        drop(active(&shared));
+        let mut state = serde_json::json!({"plugin":"sampler","params":{}});
+        if let Some(value) = selector {
+            state["params"][d.params[mode].id] = value.into();
+        }
+        d.restore_project(&shared, &state).unwrap();
+        assert_eq!(shared.mode(), 0);
+        assert!(shared.media.current().is_none());
+        let clean = Shared::new(d.params);
+        for i in 0..=1 {
+            shared.store_plain(mode, i as f32);
+            clean.store_plain(mode, i as f32);
+            assert_eq!(shared.norm(start), clean.norm(start));
+        }
+    }
 }

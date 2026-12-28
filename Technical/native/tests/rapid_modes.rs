@@ -84,3 +84,44 @@ fn rapid_return_cannot_revive_a_released_key_or_pedal() {
         }
     }
 }
+
+#[test]
+fn chip_synth_reset_and_retrigger_share_one_output_ceiling() {
+    let d = &openata::plugins()
+        .iter()
+        .find(|p| p.def.slug == "chip-synth")
+        .unwrap()
+        .def;
+    let attacks: Vec<_> = (0..8)
+        .map(|i| Timed {
+            at: 0,
+            note: Note::On {
+                key: 48 + i,
+                ch: 1 + i,
+                vel: 1.,
+            },
+        })
+        .collect();
+    for sr in [44100., 48000., 96000.] {
+        let mut engine = Engine::new(d, Arc::new(Shared::new(d.params)));
+        engine.prepare(sr);
+        for n in [1024, 1024, 38, 93, 1024] {
+            let mut l = vec![0.; n];
+            let mut r = vec![0.; n];
+            engine.process(
+                &mut l,
+                &mut r,
+                None,
+                &attacks,
+                Transport::default(),
+                &mut vec![],
+            );
+            let peak = l.iter().chain(&r).fold(0f32, |p, x| p.max(x.abs()));
+            assert!(peak <= 1., "{sr} Hz, {n} frames, peak {peak}");
+            if n == 1024 {
+                assert!(peak > 0.1);
+            }
+            engine.stop();
+        }
+    }
+}

@@ -150,7 +150,7 @@ impl Shared {
         let selector = specs.iter().position(|s| s.is_selector());
         let modes = selector.map_or(0, |i| specs[i].host.unwrap().modes);
         let banks = (0..modes).flat_map(|m| specs.iter().map(move |s| {
-            AtomicF32::new(s.host.and_then(|h| h.defaults.get(m)).copied().unwrap_or_else(|| s.to_norm(s.default)))
+            AtomicF32::new(s.default_in(m))
         })).collect();
         Self {
             specs, selector, banks,

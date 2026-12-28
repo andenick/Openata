@@ -189,6 +189,8 @@ impl Ctx<'_> {
 
 /// The DSP of one plugin. No allocation, locking or panicking inside `process`.
 pub trait Processor: Send {
+    /// Apply any output ceiling to a reset tail mixed with the next attack.
+    fn finish_overlap(&self, _left: &mut [f32], _right: &mut [f32]) {}
     /// Opt in to one project-local sample. Return the same slot for the engine's lifetime.
     fn recording(&mut self) -> Option<&mut Option<Arc<crate::media::Sample>>> { None }
     /// Called before processing and whenever the sample rate changes. Allocate here.
@@ -663,10 +665,12 @@ impl Engine {
             let (cl, cr) = (&mut l[pos..pos + n], &mut r[pos..pos + n]);
             self.chunk(transport, sidechain.map(|(a, b)| (&a[pos..pos + n], &b[pos..pos + n])), cl, cr);
             if self.faded < self.fade[0].len() {
-                for (x, old) in [cl, cr].into_iter().zip(&self.fade) {
+                let overlap = n.min(self.fade[0].len() - self.faded);
+                for (x, old) in [&mut *cl, &mut *cr].into_iter().zip(&self.fade) {
                     x.iter_mut().zip(&old[self.faded..]).for_each(|(x, o)| *x += o);
                 }
-                self.faded = (self.faded + n).min(self.fade[0].len());
+                self.proc.finish_overlap(&mut cl[..overlap], &mut cr[..overlap]);
+                self.faded += overlap;
             }
             for t in &self.chunk_out {
                 if out.len() < out.capacity() {
