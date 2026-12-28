@@ -4449,6 +4449,7 @@ dependencies = [
 name = "openata"
 version = "0.1.0"
 dependencies = [
+ "ct-analysis",
  "ct-core",
  "ct-plugin",
  "ct-registry",

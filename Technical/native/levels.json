@@ -1,0 +1,785 @@
+{
+  "bank_sha256": "e67c7f73352d92e4c702383672235212eb7c55482d201f03c34d1f123fcfcebf",
+  "results": [
+    {
+      "effect": false,
+      "name": "Felt to Foil",
+      "normal": {
+        "dbtp": -12.89,
+        "lufs": -22.62
+      },
+      "strong": {
+        "dbtp": -5.0,
+        "lufs": -26.6
+      },
+      "tool": "electric-piano"
+    },
+    {
+      "effect": false,
+      "name": "Deep keel",
+      "normal": {
+        "dbtp": -6.69,
+        "lufs": -10.56
+      },
+      "strong": {
+        "dbtp": -5.89,
+        "lufs": -8.63
+      },
+      "tool": "fm-bass-drums"
+    },
+    {
+      "effect": false,
+      "name": "Frayed wire",
+      "normal": {
+        "dbtp": -7.08,
+        "lufs": -23.42
+      },
+      "strong": {
+        "dbtp": -5.33,
+        "lufs": -22.05
+      },
+      "tool": "fm-bass-drums"
+    },
+    {
+      "effect": false,
+      "name": "Recess",
+      "normal": {
+        "dbtp": -6.65,
+        "lufs": -21.27
+      },
+      "strong": {
+        "dbtp": -4.01,
+        "lufs": -20.89
+      },
+      "tool": "fm-bass-drums"
+    },
+    {
+      "effect": false,
+      "name": "Hollow vowel",
+      "normal": {
+        "dbtp": -7.66,
+        "lufs": -14.26
+      },
+      "strong": {
+        "dbtp": -5.16,
+        "lufs": -10.33
+      },
+      "tool": "fm-bass-drums"
+    },
+    {
+      "effect": false,
+      "name": "Rubber mallet",
+      "normal": {
+        "dbtp": -6.93,
+        "lufs": -20.51
+      },
+      "strong": {
+        "dbtp": -0.84,
+        "lufs": -19.13
+      },
+      "tool": "fm-bass-drums"
+    },
+    {
+      "effect": false,
+      "name": "Knock and ring",
+      "normal": {
+        "dbtp": -6.66,
+        "lufs": -21.32
+      },
+      "strong": {
+        "dbtp": -0.98,
+        "lufs": -14.64
+      },
+      "tool": "fm-bass-drums"
+    },
+    {
+      "effect": false,
+      "name": "Loose wire",
+      "normal": {
+        "dbtp": -8.73,
+        "lufs": -23.55
+      },
+      "strong": {
+        "dbtp": -4.19,
+        "lufs": -18.08
+      },
+      "tool": "fm-bass-drums"
+    },
+    {
+      "effect": false,
+      "name": "Dry rim",
+      "normal": {
+        "dbtp": -8.99,
+        "lufs": -28.18
+      },
+      "strong": {
+        "dbtp": -6.58,
+        "lufs": -23.15
+      },
+      "tool": "fm-bass-drums"
+    },
+    {
+      "effect": false,
+      "name": "Folded foil",
+      "normal": {
+        "dbtp": -9.63,
+        "lufs": -27.45
+      },
+      "strong": {
+        "dbtp": -4.93,
+        "lufs": -15.46
+      },
+      "tool": "fm-bass-drums"
+    },
+    {
+      "effect": false,
+      "name": "Open bronze",
+      "normal": {
+        "dbtp": -8.67,
+        "lufs": -22.08
+      },
+      "strong": {
+        "dbtp": -4.56,
+        "lufs": -9.28
+      },
+      "tool": "fm-bass-drums"
+    },
+    {
+      "effect": false,
+      "name": "Iron tongue",
+      "normal": {
+        "dbtp": -11.24,
+        "lufs": -21.75
+      },
+      "strong": {
+        "dbtp": -6.42,
+        "lufs": -16.3
+      },
+      "tool": "fm-bass-drums"
+    },
+    {
+      "effect": false,
+      "name": "Loose spring",
+      "normal": {
+        "dbtp": -8.35,
+        "lufs": -22.25
+      },
+      "strong": {
+        "dbtp": -2.79,
+        "lufs": -16.88
+      },
+      "tool": "fm-bass-drums"
+    },
+    {
+      "effect": true,
+      "name": "Clean shimmer",
+      "normal": {
+        "dbtp": -17.15,
+        "lufs": -26.91
+      },
+      "strong": {
+        "dbtp": -15.32,
+        "lufs": -25.0
+      },
+      "tool": "guitar-fx"
+    },
+    {
+      "effect": true,
+      "name": "Short slap",
+      "normal": {
+        "dbtp": -13.84,
+        "lufs": -20.47
+      },
+      "strong": {
+        "dbtp": -13.08,
+        "lufs": -19.4
+      },
+      "tool": "guitar-fx"
+    },
+    {
+      "effect": true,
+      "name": "Worn cabinet",
+      "normal": {
+        "dbtp": -13.04,
+        "lufs": -19.58
+      },
+      "strong": {
+        "dbtp": -12.16,
+        "lufs": -19.38
+      },
+      "tool": "guitar-fx"
+    },
+    {
+      "effect": true,
+      "name": "Slow glass",
+      "normal": {
+        "dbtp": -16.6,
+        "lufs": -27.71
+      },
+      "strong": {
+        "dbtp": -14.72,
+        "lufs": -25.48
+      },
+      "tool": "guitar-fx"
+    },
+    {
+      "effect": true,
+      "name": "Dry punch",
+      "normal": {
+        "dbtp": -13.5,
+        "lufs": -19.94
+      },
+      "strong": {
+        "dbtp": -13.07,
+        "lufs": -19.26
+      },
+      "tool": "guitar-fx"
+    },
+    {
+      "effect": true,
+      "name": "Big room",
+      "normal": {
+        "dbtp": -14.36,
+        "lufs": -22.02
+      },
+      "strong": {
+        "dbtp": -13.88,
+        "lufs": -20.64
+      },
+      "tool": "guitar-fx"
+    },
+    {
+      "effect": false,
+      "name": "Hushed choir",
+      "normal": {
+        "dbtp": -21.44,
+        "lufs": -34.4
+      },
+      "strong": {
+        "dbtp": -8.64,
+        "lufs": -21.28
+      },
+      "tool": "layer-synth"
+    },
+    {
+      "effect": false,
+      "name": "Cellar organ",
+      "normal": {
+        "dbtp": -20.15,
+        "lufs": -29.06
+      },
+      "strong": {
+        "dbtp": -8.89,
+        "lufs": -19.89
+      },
+      "tool": "layer-synth"
+    },
+    {
+      "effect": false,
+      "name": "Rising dust",
+      "normal": {
+        "dbtp": -17.99,
+        "lufs": -29.13
+      },
+      "strong": {
+        "dbtp": -7.0,
+        "lufs": -17.84
+      },
+      "tool": "layer-synth"
+    },
+    {
+      "effect": false,
+      "name": "Wide felt",
+      "normal": {
+        "dbtp": -22.72,
+        "lufs": -35.07
+      },
+      "strong": {
+        "dbtp": -11.25,
+        "lufs": -24.18
+      },
+      "tool": "layer-synth"
+    },
+    {
+      "effect": false,
+      "name": "Clockwork",
+      "normal": {
+        "dbtp": -17.68,
+        "lufs": -35.44
+      },
+      "strong": {
+        "dbtp": -7.66,
+        "lufs": -22.83
+      },
+      "tool": "layer-synth"
+    },
+    {
+      "effect": false,
+      "name": "Signal flare",
+      "normal": {
+        "dbtp": -19.61,
+        "lufs": -28.23
+      },
+      "strong": {
+        "dbtp": -7.16,
+        "lufs": -18.78
+      },
+      "tool": "layer-synth"
+    },
+    {
+      "effect": false,
+      "name": "Night train",
+      "normal": {
+        "dbtp": -22.12,
+        "lufs": -33.12
+      },
+      "strong": {
+        "dbtp": -9.22,
+        "lufs": -23.49
+      },
+      "tool": "layer-synth"
+    },
+    {
+      "effect": false,
+      "name": "String and stone",
+      "normal": {
+        "dbtp": -18.51,
+        "lufs": -34.47
+      },
+      "strong": {
+        "dbtp": -6.89,
+        "lufs": -20.49
+      },
+      "tool": "layer-synth"
+    },
+    {
+      "effect": false,
+      "name": "Glass canopy",
+      "normal": {
+        "dbtp": -18.59,
+        "lufs": -29.58
+      },
+      "strong": {
+        "dbtp": -7.36,
+        "lufs": -18.24
+      },
+      "tool": "layer-synth"
+    },
+    {
+      "effect": false,
+      "name": "Thin ice",
+      "normal": {
+        "dbtp": -16.04,
+        "lufs": -29.61
+      },
+      "strong": {
+        "dbtp": -6.2,
+        "lufs": -15.9
+      },
+      "tool": "layer-synth"
+    },
+    {
+      "effect": false,
+      "name": "Ink wash",
+      "normal": {
+        "dbtp": -24.87,
+        "lufs": -34.01
+      },
+      "strong": {
+        "dbtp": -12.17,
+        "lufs": -24.67
+      },
+      "tool": "layer-synth"
+    },
+    {
+      "effect": false,
+      "name": "Bright steps",
+      "normal": {
+        "dbtp": -17.35,
+        "lufs": -34.49
+      },
+      "strong": {
+        "dbtp": -7.83,
+        "lufs": -21.73
+      },
+      "tool": "layer-synth"
+    },
+    {
+      "effect": true,
+      "name": "Double quartet",
+      "normal": {
+        "dbtp": -14.78,
+        "lufs": -29.07
+      },
+      "strong": {
+        "dbtp": -8.99,
+        "lufs": -22.83
+      },
+      "tool": "multi-fx"
+    },
+    {
+      "effect": true,
+      "name": "High ceiling",
+      "normal": {
+        "dbtp": -14.36,
+        "lufs": -28.56
+      },
+      "strong": {
+        "dbtp": -6.57,
+        "lufs": -22.51
+      },
+      "tool": "multi-fx"
+    },
+    {
+      "effect": true,
+      "name": "Resonant frame",
+      "normal": {
+        "dbtp": -13.24,
+        "lufs": -27.08
+      },
+      "strong": {
+        "dbtp": -7.69,
+        "lufs": -21.17
+      },
+      "tool": "multi-fx"
+    },
+    {
+      "effect": true,
+      "name": "Frosted cloud",
+      "normal": {
+        "dbtp": -15.45,
+        "lufs": -29.66
+      },
+      "strong": {
+        "dbtp": -9.18,
+        "lufs": -23.67
+      },
+      "tool": "multi-fx"
+    },
+    {
+      "effect": true,
+      "name": "Brass swell",
+      "normal": {
+        "dbtp": -13.75,
+        "lufs": -26.73
+      },
+      "strong": {
+        "dbtp": -10.55,
+        "lufs": -21.34
+      },
+      "tool": "multi-fx"
+    },
+    {
+      "effect": true,
+      "name": "Hard front",
+      "normal": {
+        "dbtp": -14.29,
+        "lufs": -27.31
+      },
+      "strong": {
+        "dbtp": -11.4,
+        "lufs": -21.87
+      },
+      "tool": "multi-fx"
+    },
+    {
+      "effect": true,
+      "name": "Lift",
+      "normal": {
+        "dbtp": -16.57,
+        "lufs": -29.27
+      },
+      "strong": {
+        "dbtp": -8.75,
+        "lufs": -22.83
+      },
+      "tool": "multi-fx"
+    },
+    {
+      "effect": true,
+      "name": "Descent",
+      "normal": {
+        "dbtp": -16.48,
+        "lufs": -29.68
+      },
+      "strong": {
+        "dbtp": -8.76,
+        "lufs": -23.1
+      },
+      "tool": "multi-fx"
+    },
+    {
+      "effect": true,
+      "name": "Four shadows",
+      "normal": {
+        "dbtp": -14.58,
+        "lufs": -27.91
+      },
+      "strong": {
+        "dbtp": -9.82,
+        "lufs": -22.3
+      },
+      "tool": "multi-fx"
+    },
+    {
+      "effect": true,
+      "name": "Cold wire",
+      "normal": {
+        "dbtp": -16.09,
+        "lufs": -32.14
+      },
+      "strong": {
+        "dbtp": -10.87,
+        "lufs": -26.69
+      },
+      "tool": "multi-fx"
+    },
+    {
+      "effect": true,
+      "name": "Full stack",
+      "normal": {
+        "dbtp": -13.31,
+        "lufs": -18.47
+      },
+      "strong": {
+        "dbtp": -11.39,
+        "lufs": -16.23
+      },
+      "tool": "multi-fx"
+    },
+    {
+      "effect": true,
+      "name": "Small radio",
+      "normal": {
+        "dbtp": -15.01,
+        "lufs": -26.99
+      },
+      "strong": {
+        "dbtp": -10.0,
+        "lufs": -22.11
+      },
+      "tool": "multi-fx"
+    },
+    {
+      "effect": false,
+      "name": "Quiet upright",
+      "normal": {
+        "dbtp": -13.73,
+        "lufs": -25.52
+      },
+      "strong": {
+        "dbtp": -0.18,
+        "lufs": -11.34
+      },
+      "tool": "sampler"
+    },
+    {
+      "effect": false,
+      "name": "Covered strings",
+      "normal": {
+        "dbtp": -16.08,
+        "lufs": -27.6
+      },
+      "strong": {
+        "dbtp": -0.18,
+        "lufs": -12.67
+      },
+      "tool": "sampler"
+    },
+    {
+      "effect": false,
+      "name": "Small stage",
+      "normal": {
+        "dbtp": -13.14,
+        "lufs": -22.76
+      },
+      "strong": {
+        "dbtp": -0.18,
+        "lufs": -8.06
+      },
+      "tool": "sampler"
+    },
+    {
+      "effect": false,
+      "name": "Glass orchard",
+      "normal": {
+        "dbtp": -11.68,
+        "lufs": -24.57
+      },
+      "strong": {
+        "dbtp": -0.18,
+        "lufs": -9.48
+      },
+      "tool": "sampler"
+    },
+    {
+      "effect": false,
+      "name": "Breathing pipes",
+      "normal": {
+        "dbtp": -12.18,
+        "lufs": -17.78
+      },
+      "strong": {
+        "dbtp": -0.17,
+        "lufs": -3.25
+      },
+      "tool": "sampler"
+    },
+    {
+      "effect": false,
+      "name": "Cut metal",
+      "normal": {
+        "dbtp": -11.39,
+        "lufs": -24.84
+      },
+      "strong": {
+        "dbtp": -0.17,
+        "lufs": -9.98
+      },
+      "tool": "sampler"
+    },
+    {
+      "effect": false,
+      "name": "Soft pick",
+      "normal": {
+        "dbtp": -15.47,
+        "lufs": -27.13
+      },
+      "strong": {
+        "dbtp": -0.18,
+        "lufs": -12.91
+      },
+      "tool": "sampler"
+    },
+    {
+      "effect": false,
+      "name": "Empty stairwell",
+      "normal": {
+        "dbtp": -16.51,
+        "lufs": -20.99
+      },
+      "strong": {
+        "dbtp": -0.17,
+        "lufs": -5.51
+      },
+      "tool": "sampler"
+    },
+    {
+      "effect": false,
+      "name": "Loose string",
+      "normal": {
+        "dbtp": -12.32,
+        "lufs": -19.59
+      },
+      "strong": {
+        "dbtp": -0.17,
+        "lufs": -4.77
+      },
+      "tool": "sampler"
+    },
+    {
+      "effect": false,
+      "name": "Fingertips",
+      "normal": {
+        "dbtp": -14.3,
+        "lufs": -29.32
+      },
+      "strong": {
+        "dbtp": -0.18,
+        "lufs": -17.3
+      },
+      "tool": "sampler"
+    },
+    {
+      "effect": false,
+      "name": "Eight cuts",
+      "normal": {
+        "dbtp": -12.96,
+        "lufs": -20.42
+      },
+      "strong": {
+        "dbtp": -11.48,
+        "lufs": -15.41
+      },
+      "tool": "sampler"
+    },
+    {
+      "effect": false,
+      "name": "Hit finder",
+      "normal": {
+        "dbtp": -12.96,
+        "lufs": -32.21
+      },
+      "strong": {
+        "dbtp": -9.95,
+        "lufs": -19.87
+      },
+      "tool": "sampler"
+    },
+    {
+      "effect": false,
+      "name": "Tin fragments",
+      "normal": {
+        "dbtp": -12.96,
+        "lufs": -18.82
+      },
+      "strong": {
+        "dbtp": -11.37,
+        "lufs": -15.21
+      },
+      "tool": "sampler"
+    },
+    {
+      "effect": false,
+      "name": "Marked phrases",
+      "normal": {
+        "dbtp": -12.96,
+        "lufs": -21.62
+      },
+      "strong": {
+        "dbtp": -11.41,
+        "lufs": -16.25
+      },
+      "tool": "sampler"
+    },
+    {
+      "effect": false,
+      "name": "Half-speed pluck",
+      "normal": {
+        "dbtp": -13.0,
+        "lufs": -18.29
+      },
+      "strong": {
+        "dbtp": -11.59,
+        "lufs": -15.69
+      },
+      "tool": "sampler"
+    },
+    {
+      "effect": false,
+      "name": "Skin repeats",
+      "normal": {
+        "dbtp": -12.96,
+        "lufs": -22.78
+      },
+      "strong": {
+        "dbtp": -11.32,
+        "lufs": -15.32
+      },
+      "tool": "sampler"
+    },
+    {
+      "effect": false,
+      "name": "Glass Bellows",
+      "normal": {
+        "dbtp": -10.96,
+        "lufs": -18.64
+      },
+      "strong": {
+        "dbtp": -0.03,
+        "lufs": -8.14
+      },
+      "tool": "synth"
+    }
+  ]
+}

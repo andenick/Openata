@@ -87,6 +87,15 @@ function search(){
         star.onclick=()=>{toggleFavourite(item);if(saved)search();else display()}
         add(actions,'button','Save settings ↓').onclick=()=>saveJSON(item.plugin+' - '+item.name.replace(/[^\p{L}\p{N} -]/gu,'_'),
           {format:'openata-source-preset',version:1,source:item,literalValuesOnly:true})
+        if(item.levels){
+          const {effect,normal,strong}=item.levels
+          row('h3','Measured levels')
+          const report=(label,reading)=>row('p',label+' · '+reading.lufs.toFixed(2)+' LUFS · '+reading.dbtp.toFixed(2)+' dBTP')
+          report(effect?'Half input':'One key',normal)
+          report(effect?'Full input':'Ten keys with pressure',strong)
+          row('small','Four seconds at 48 kHz. '+(effect?'Decaying test tones and impulse.':'Keys held for one second, then released.')+' Other playing can peak higher.')
+          if(Math.max(normal.dbtp,strong.dbtp)>-1)row('p','Less than 1 dB of peak headroom. Lower the track level before layering.')
+        }
         row('h3','Current controls')
         row('pre',Object.entries(item.values).map(([k,v])=>k+'   '+v).join('\n')||'See the plugin source for the settings.')
         if(item.movement){row('h3','Movement');row('pre',JSON.stringify(item.movement,null,2))}

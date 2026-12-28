@@ -19,4 +19,5 @@ serde_json.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
+ct-analysis.workspace = true
 ct-test.workspace = true

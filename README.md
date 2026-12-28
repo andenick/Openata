@@ -10,6 +10,7 @@ The [54-tool native preview](Technical/docs/NATIVE_PREVIEW.md) contains CLAP and
 - Try [Song Key](Outputs/Openata%20Extras/Song%20Key/README.md) for scale changes or [Effect Pads](Outputs/Openata%20Extras/Effect%20Pads/README.md) for pressure and slide control of 16 pads.
 - Choose a [drum layout](Outputs/Openata%20Drum%20Maps/README.md) with printable pad cards and REAPER note names.
 - Use the [125 Racks](Technical/tools/openata_racks/README.md) with Openata VST3. The [28 kits](Outputs/Openata%20Kits/README.md) include 111 track Racks and setup instructions.
+- Drop a WAV into [Openata Sample Import](Outputs/Openata%20Sample%20Import.html) to make a Sampler Rack with embedded audio or an SFZ mapping for another player.
 - Browse [Openata Studio](Outputs/Openata%20Studio.html) for 2,337 sound recipes, 324 rhythm references, per-drum timing and velocity editing, and MIDI file export.
 
 ## Earlier Common Tone baseline
@@ -34,6 +35,8 @@ The following table records the original suite. For the current preview, see the
 
 Open [Openata Studio.html](Outputs/Openata%20Studio.html) in a desktop browser for a searchable preset catalogue and rhythm library. Shape velocity, pin the kick, swing the hi-hat, inspect shared channel pressure, compare two meters, check a grid for Live 13 and save a copy for any host that imports Standard MIDI Files. The editor runs offline. Only opening a source link requires the web.
 
+Inspect the timing of an imported performance by drum role and subdivision. The 60 new sound recipes also show measured loudness and true peaks for two inputs. Check [the test signals](Technical/docs/NATIVE_PREVIEW.md#measured-levels) before comparing them.
+
 See [what to build next](Technical/docs/STUDIO_PLAN.md) and [the per-plugin backlog](Technical/docs/MIGRATION_BACKLOG.md). Regenerate the offline page with `python3 Technical/tools/studio/build.py`.
 
 ## Where things are
@@ -49,6 +52,7 @@ See [what to build next](Technical/docs/STUDIO_PLAN.md) and [the per-plugin back
 python3 Technical/scripts/openata.py --test
 python3 Technical/m4l/openata.py --test
 python3 Technical/tools/studio/build.py
+python3 Technical/tools/sample_import/build.py
 ```
 
 ## Build the earlier suite

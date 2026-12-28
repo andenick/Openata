@@ -1,6 +1,7 @@
 """Make a portable offline reference and MIDI editor directly from Openata's banks."""
 import hashlib
 import json
+import math
 from collections import Counter
 import re
 import sys
@@ -13,6 +14,27 @@ T = ROOT / 'Technical'
 
 def read(path):
     return json.loads(path.read_text(encoding='utf8'))
+
+
+BANK = T/'native/presets.json'
+LEVELS = T/'native/levels.json'
+
+
+def measured(rows, bank):
+    by_name = {(r['tool'], r['name']): r for r in rows}
+    expected = [(slug, p['name']) for slug, items in bank.items() for p in items]
+    if len(by_name) != len(rows) or len(rows) != len(expected) or set(by_name) != set(expected):
+        raise ValueError('Expected one measurement per new preset')
+    for r in rows:
+        for test in ('normal', 'strong'):
+            for field in ('dbtp', 'lufs'):
+                if not math.isfinite(r[test][field]):
+                    raise ValueError(f'Invalid reading for {r["name"]}')
+    return by_name
+
+
+def bank_id(bank):
+    return hashlib.sha256(json.dumps(bank, sort_keys=True).encode()).hexdigest()
 
 
 def catalogue():
@@ -34,11 +56,17 @@ def catalogue():
                 desc = re.search(r'desc:\s*"([^"]+)"', s)
                 values = {k: float(v) for k,v in re.findall(r'\("([^"]+)",\s*(-?\d+(?:\.\d+)?)\)',s)}
                 add(m[1], desc[1] if desc else '', 'Essentials', [], values)
-    for slug, bank in read(T/'native/presets.json').items():
+    native = read(BANK)
+    report = read(LEVELS)
+    if report['bank_sha256'] != bank_id(native):
+        raise ValueError('Bank changed. Refresh Studio with build.py --measure')
+    levels = measured(report['results'], native)
+    for slug, bank in native.items():
         target = next(t['name'] for t in tools if t['tool'] == slug)
         for p in bank:
             presets.append(dict(plugin='openata.'+slug, target=target, name=p['name'],
                                 desc=p['desc'], group=p['group'], tags=p['tags'],
+                                levels=levels[(slug, p['name'])],
                                 values=p['values'], movement=p.get('movement')))
     # A renamed preset can still be found by its controls. Never guess between duplicate states.
     def fingerprint(p):
@@ -72,6 +100,16 @@ def page(data):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:] == ['--measure']:
+        import subprocess
+        raw = subprocess.check_output(['cargo', 'run', '--locked', '-p', 'openata',
+                                       '--example', 'levels'], cwd=ROOT)
+        rows = json.loads(raw)
+        bank = read(BANK)
+        measured(rows, bank)
+        LEVELS.write_text(json.dumps(dict(bank_sha256=bank_id(bank), results=rows),
+                                     ensure_ascii=False, indent=2) + '\n', encoding='utf8')
+        sys.argv.pop()
     items = catalogue()
     out = Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'Outputs/Openata Studio.html'
     out.write_text(page(items), encoding='utf8')

@@ -8,6 +8,8 @@ on:
       - '.github/workflows/studio.yml'
       - 'Technical/m4l/**'
       - 'Technical/tools/studio/**'
+      - 'Technical/tools/sample_import/**'
+      - 'Technical/tools/openata_racks/**'
       - 'Technical/tools/drum_maps/**'
       - 'Technical/docs/tools.json'
       - 'Technical/data/**'
@@ -45,6 +47,10 @@ jobs:
         run: |
           python3 Technical/tools/drum_maps/build.py --check
           python3 -m unittest discover -s Technical/tools/drum_maps
+          python3 -m unittest discover -s Technical/tools/openata_racks
+          python3 Technical/tools/sample_import/build.py
+          node --test --test-isolation=none Technical/tools/sample_import/*.test.cjs
+          python3 Technical/tools/sample_import/test_import.py
           python3 Technical/tools/studio/build.py
           node --test --test-isolation=none Technical/tools/studio/*.test.cjs
           python3 Technical/docs/evidence/rebuild/scripts/check2.py --test
