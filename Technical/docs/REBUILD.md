@@ -446,6 +446,8 @@ At 04:21 on 28 December: 326 uncommitted entries, several builds running.
 
 ## 12. Questions only the owner can answer
 
+**Answered on 28 December 2026.** 1: yes. 2: FM gets its own tool, perhaps two; think more openly about what deserves its own. 3: decided by the coordinator, Step Synth. 4: yes, on 29 December. 5: Synth Lite must play chords, so it is built new. 6: decided after the test on the Push. The design round that follows from this may change sections 3, 6 and 8; until it is merged, `tools.json` shows the plan from before the answers.
+
 | # | Question | Recommendation | Without an answer |
 |---|---|---|---|
 | 1 | Are the homes of the eight unmentioned plugins right (section 2), above all Tracer as Modulation, mode Shaper? | Yes | As listed |

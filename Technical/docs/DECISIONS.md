@@ -93,6 +93,15 @@ Decided by the owner on 28 December 2026, after five rounds of suggestions. Ever
 | Which music? | Electronic, hip-hop, ambient and film, songs and bands | Preset groups cover all four |
 | When is the first test in Live? | Later, keep building | We extend and repair what exists. New plugins wait until someone has listened (Gate A) |
 | Buffer size in Live | Not known | Tests run at 64 samples, and the guide explains how to choose |
+| Plan for the 35 tools ([REBUILD.md](REBUILD.md)) | "Happy with where you place all the stuff. Take the answers that I already have and then go" | The homes of the eight extra plugins stand |
+| FM Synth | May be a tool of its own if its knobs differ from the other synths. Two FM synths are fine if each has its own controls, purpose and presets. "Think a little bit more openly" | FM leaves Digital Synth. Whether it becomes one or two tools, and what else deserves its own, is decided by the design round of 28 December |
+| Groovebox | "Whatever you think is more appropriate" | It becomes **Step Synth**, because it plays one sound with one pattern |
+| Synth Lite | "A synth should definitely have chords" | It is built new with many voices; Nettle M stays as its bass |
+| Pads and controls on Push | Pressure, slide, left and right, touch strip and knobs must each have a function, in chords "of any number and any magnitude", and perform well | Eight voices are too few. Every instrument gets a voice count, a gesture table and a load test with large chords |
+| Live and Push | The owner gives access on 29 December. Until then, build and test without it | **Gate A is lifted for building**: new tools may be built before anyone has listened. It still holds for the release |
+| Rhythms of the world | Research them all and build rhythm tools that also play Ableton's own sounds. The owner's collected sources are on the computer that has Live | Our data has a place for them; they are added when access is given |
+| A large orchestral and film instrument | Wanted, with many sounds and layered effects | Design round of 28 December |
+| Version for the major IDEs | "Just note that we're going to build that" | Noted in [briefs/ide_version.md](briefs/ide_version.md). Nothing is built now |
 
 ## Testing
 
