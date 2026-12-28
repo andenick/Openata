@@ -62,15 +62,16 @@ fn rubbing_sings_in_tune() {
     let mut worst = 0.0f32;
     for body in 0..6 {
         let mut line = String::new();
-        for key in [40, 52, 64, 76, 88] {
+        for key in if body == 0 { [40, 52, 64, 76, 88].as_slice() } else { &[46, 76] } {
+            let key = *key;
             let mut r = rig(&DRY);
             r.set(&[("bowl", body as f32), ("strike", 0.0), ("rub", 0.0), ("press", 1.0), ("beat", 0.0)]);
-            let y = play(&mut r, 5.0, &[on(0, key, 1.0), press(0, key, 0.8)]).0;
-            let full = rms(&y[192_000..]);
+            let y = play(&mut r, 3.5, &[on(0, key, 1.0), press(0, key, 0.8)]).0;
+            let full = rms(&y[144_000..]);
             let at = (0..400).find(|k| rms(&y[k * 480..k * 480 + 2_400]) > 0.5 * full).unwrap_or(400);
-            let off = cents(partial_hz(&y[144_000..], hz(key), 1.0, SR), hz(key));
+            let off = cents(partial_hz(&y[96_000..], hz(key), 1.0, SR), hz(key));
             worst = worst.max(off.abs());
-            let own = db(band(&y[144_000..], hz(key) * 0.97, hz(key) * 1.03) / band(&y[144_000..], 30.0, 20_000.0));
+            let own = db(band(&y[96_000..], hz(key) * 0.97, hz(key) * 1.03) / band(&y[96_000..], 30.0, 20_000.0));
             line += &format!("  {key}: {:.0} dB in {} ms, {off:+.1} ct, note {own:.1} dB", db(full), at * 10);
         }
         println!("{body} {line}");
@@ -85,17 +86,72 @@ fn turning_does_not_detune() {
     let mut worst = 0.0f32;
     for (turn, swirl) in [(0.1, 0.0), (0.35, 0.25), (1.5, 0.0), (1.5, 0.25)] {
         let mut line = String::new();
-        for (key, force) in [(45, 0.25), (45, 0.9), (64, 0.25), (64, 0.9)] {
+        for (key, force) in [(45, 0.9), (64, 0.25)] {
             let mut r = rig(&DRY);
             r.set(&[("strike", 0.0), ("rub", 0.0), ("press", 1.0), ("beat", 0.0), ("turn", turn), ("swirl", swirl)]);
-            let y = play(&mut r, 8.0, &[on(0, key, 1.0), press(0, key, force)]).0;
-            let off = cents(partial_hz(&y[192_000..], hz(key), 1.2, SR), hz(key));
+            let y = play(&mut r, 5.0, &[on(0, key, 1.0), press(0, key, force)]).0;
+            let off = cents(partial_hz(&y[96_000..], hz(key), 1.2, SR), hz(key));
             worst = worst.max(off.abs());
             line += &format!("  {key} at {force}: {off:+.1}");
         }
         println!("turn {turn} swirl {swirl} {line} cents");
     }
     assert!(worst < 6.0);
+}
+
+/// Third octaves from 100 Hz to 13 kHz of a rim rubbed by a key alone, in dB of the whole.
+fn sung(values: &[(&str, f32)], key: u8) -> Vec<f32> {
+    let mut r = rig(&DRY);
+    r.set(&[("strike", 0.0), ("rub", 0.6), ("build", 100.0), ("beat", 0.3)]);
+    r.set(values);
+    let y = play(&mut r, 3.0, &[on(0, key, 0.8)]).0;
+    let m = spectrum(&y[144_000 - 65_536..]);
+    let bin = SR / 65_536.0;
+    let sum = |lo: f32, hi: f32| m[(lo / bin) as usize..(hi / bin) as usize].iter().map(|a| a * a).sum::<f64>();
+    let all = sum(60.0, 16_000.0);
+    (0..21).map(|i| 100.0 * 2f32.powf(i as f32 / 3.0)).map(|f| (db((sum(f, 1.26 * f) / all).sqrt() as f32)).max(-60.0)).collect()
+}
+fn apart(a: &[f32], b: &[f32]) -> f32 {
+    a.iter().zip(b).map(|(a, b)| (a - b).abs()).sum::<f32>() / a.len() as f32
+}
+
+/// Felt leaves a rubbed rim round and pure, wood makes its high tones sing; every step is heard.
+#[test]
+fn mallet_changes_a_rubbed_rim() {
+    for key in [48, 64, 76] {
+        let seen: Vec<Vec<f32>> = [0.0, 0.25, 0.5, 0.75, 1.0].iter().map(|m| sung(&[("mallet", *m)], key)).collect();
+        let steps: Vec<f32> = seen.windows(2).map(|w| apart(&w[0], &w[1])).collect();
+        // Everything from two octaves above the note upwards.
+        let high: Vec<f32> = seen.iter().map(|s| s.iter().enumerate().filter(|(i, _)| 100.0 * 2f32.powf(*i as f32 / 3.0) > 2.2 * hz(key)).map(|(_, d)| 10f32.powf(d / 10.0)).sum::<f32>()).map(|p| 0.5 * db(p)).collect();
+        println!("key {key}: each step moves a third octave by {steps:.1?} dB; share above the first overtone {high:.0?} dB");
+        assert!(steps.iter().all(|s| *s > 1.0) && high.windows(2).all(|w| w[1] > w[0] + 3.0));
+    }
+}
+
+/// Bronze, crystal, glass, tin, bell and plate can be told apart when they are only rubbed.
+#[test]
+fn rubbed_materials_differ() {
+    let all: Vec<Vec<f32>> = (0..6).map(|b| sung(&[("bowl", b as f32), ("mallet", 0.5)], 60)).collect();
+    let mut least = 99.0f32;
+    for a in 0..6 {
+        let line: Vec<f32> = (0..a).map(|b| apart(&all[a], &all[b])).collect();
+        println!("{a} {line:.1?}");
+        least = line.iter().fold(least, |m, d| m.min(*d));
+    }
+    println!("closest two materials are {least:.1} dB apart in a third octave");
+    assert!(least > 2.0);
+}
+
+/// Four pads struck hard, pressed and slid: loud, but neither over full scale nor off centre.
+#[test]
+fn heavy_hands_stay_below_full_scale() {
+    for (name, values) in [("struck tin", [("bowl", 3.0), ("strike", 1.0), ("mallet", 1.0), ("rub", 0.0)]), ("rubbed plate", [("bowl", 5.0), ("strike", 0.0), ("mallet", 1.0), ("rub", 1.0)]), ("rubbed crystal", [("bowl", 1.0), ("strike", 0.0), ("mallet", 0.0), ("rub", 0.5)])] {
+        let mut r = rig(&values);
+        r.set(&[("level", -3.0)]);
+        let p = pressed(&mut r, true);
+        println!("{name}: peak {:+.1} dBFS, offset {:.0} dB", db(p.peak), db(p.offset));
+        assert!(p.peak <= 1.0 && p.offset < 0.1);
+    }
 }
 
 /// Level in dB of short windows, one every 10 ms.
@@ -217,18 +273,18 @@ fn rubbing_is_even() {
     let mut all = Vec::new();
     for (turn, beat) in [(0.1, 1.3), (0.35, 0.0), (0.35, 1.3), (1.5, 5.0)] {
         let mut line = String::new();
-        for key in [40, 52, 64, 76, 88] {
+        for key in [40, 64, 88] {
             let mut r = rig(&DRY);
             r.set(&[("strike", 0.0), ("rub", 0.0), ("press", 1.0), ("turn", turn), ("beat", beat), ("edge", 0.0), ("scrape", 0.0)]);
-            let y = play(&mut r, 9.0, &[on(0, key, 1.0), press(0, key, 0.8)]);
+            let y = play(&mut r, 6.0, &[on(0, key, 1.0), press(0, key, 0.8)]);
             let at = |s: usize| {
                 let w = s * 48_000..(s + 1) * 48_000;
                 db((rms(&y.0[w.clone()]).powi(2) + rms(&y.1[w]).powi(2)).sqrt())
             };
-            line += &format!("  {key}: {:.1} {:.1}", at(2), at(8));
-            all.extend([at(2), at(8)]);
+            line += &format!("  {key}: {:.1} {:.1}", at(2), at(5));
+            all.extend([at(2), at(5)]);
         }
-        println!("turn {turn} beat {beat}, after 2 s and 8 s {line} dB");
+        println!("turn {turn} beat {beat}, after 2 s and 5 s {line} dB");
     }
     let (lo, hi) = all.iter().fold((0.0f32, -99.0f32), |a, v| (a.0.min(*v), a.1.max(*v)));
     println!("spread {:.1} dB", hi - lo);

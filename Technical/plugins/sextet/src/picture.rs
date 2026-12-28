@@ -46,18 +46,19 @@ pub fn hero(h: &mut Hero) {
     let at: [Pos2; 6] = std::array::from_fn(|i| home[i] - vec2(0.0, (h.p(L1 + i) - 1.0) * PULL));
     let sounding = h.slot(6) > 0.0;
 
+    let levels = k.levels(k.harmonics);
     // How strongly each operator feeds the next is the weight of the line between them.
     for i in 0..6 {
         if op[i].to == 0 {
             // Heard: down to the ground.
             let (foot, line) = (pos2(at[i].x, r.bottom() - 18.0), |v: f32| (1.0 + 26.0 * v).min(24.0));
-            h.segment(at[i], foot, line(k.level_of(i, k.harmonics) * 0.6), 0.26);
+            h.segment(at[i], foot, line(levels[i] * 0.6), 0.26);
             if sounding {
                 h.segment(at[i], foot, line(h.slot(i)), 0.9);
             }
         }
         for t in (0..i).filter(|t| op[i].to & (1 << t) != 0) {
-            let still = k.level_of(i, k.harmonics);
+            let still = levels[i];
             let line = |v: f32| (1.0 + 6.0 * v).min(24.0);
             h.segment(at[i], at[t], line(still), 0.26);
             if sounding {

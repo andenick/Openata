@@ -77,7 +77,9 @@ fn cross_and_grit_change_tone_not_level() {
         // Alone: with Cross up there are overtones already and Grit adds few of its own.
         let y = rig(&[("drift", 0.0), ("feedback", 0.0), ("space", 0.0), ("tone", 8_000.0), ("cross", 0.0), ("shape", 0.0), (id, v)]).note(40, 1.0, 5.0, 5.0).0;
         let x = &y[48_000..];
-        (db(rms(x)), db(band(x, 500.0, 12_000.0) / band(x, 20.0, 12_000.0)))
+        // What can be heard, without a constant part: that one once hid how much Cross took away.
+        let heard = band(x, 20.0, 12_000.0);
+        (db(heard), db(band(x, 500.0, 12_000.0) / heard))
     };
     for (id, a, b) in [("cross", 0.0, 0.9), ("grit", 0.0, 24.0)] {
         let (lo, hi) = (at(id, a), at(id, b));
@@ -149,4 +151,62 @@ fn pressure_and_bend_belong_to_a_key() {
     let off = cents(partial_hz(&y[72_000..], up, 0.8, SR), 415.305);
     println!("pressed note {own:+.1} dB, the other {other:+.1} dB; its bend is {off:+.2} cents off");
     assert!(own > 20.0 && other.abs() < 1.5 && off.abs() < 2.0);
+}
+
+/// Constant part of a sound as a share of the whole.
+fn offset(x: &[f32]) -> f32 {
+    (x.iter().sum::<f32>() / x.len() as f32).abs() / rms(x)
+}
+
+/// Oscillators of the same pitch that bend each other lean to one side, and what goes into the lean
+/// is missing from the sound. Cross must leave neither an offset nor a hole.
+#[test]
+fn cross_leaves_no_offset_and_no_hole() {
+    let (mut worst, mut hole) = ((0.0f32, String::new()), (0.0f32, String::new()));
+    // Pairs lean most: without the make-up they lose 2.5 dB with Voicing at Fifths.
+    let mut pairs = 0.0f32;
+    for (voicing, name) in [(0.0, "Unison"), (1.0, "Octaves"), (2.0, "Fifths")] {
+        for wiring in [0.0, 1.0, 2.0, 3.0] {
+            let at = |cross: f32| {
+                let mut r = rig(&[("voicing", voicing), ("wiring", wiring), ("cross", cross), ("drift", 0.0), ("space", 0.0), ("feedback", 0.0), ("tone", 8_000.0), ("grit", 0.0), ("attack", 5.0)]);
+                let y = r.note(45, 1.0, 5.0, 5.0).0;
+                let x = &y[48_000..];
+                (x.chunks_exact(21_600).map(offset).fold(0.0, f32::max), db(band(x, 25.0, 16_000.0)))
+            };
+            let calm = at(0.0);
+            for cross in [0.3, 0.6, 1.0] {
+                let v = at(cross);
+                let name = format!("{name}, {}, Cross {cross}", ["Ring", "Pairs", "Star", "Web"][wiring as usize]);
+                println!("{name}: offset {:.0} dB, level {:+.1} dB", db(v.0), v.1 - calm.1);
+                if v.0 > worst.0 {
+                    worst = (v.0, name.clone());
+                }
+                if wiring == 1.0 {
+                    pairs = pairs.min(v.1 - calm.1);
+                }
+                if v.1 - calm.1 < hole.0 {
+                    hole = (v.1 - calm.1, name);
+                }
+            }
+        }
+    }
+    println!("largest offset {:.0} dB under the sound ({}), largest loss {:.1} dB ({}), of Pairs {pairs:.1} dB", db(worst.0), worst.1, hole.0, hole.1);
+    assert!(db(worst.0) < -20.0 && hole.0 > -3.0 && pairs > -2.0);
+}
+
+/// Once the last tail has gone the room rests too, and the next note is as loud as the first.
+#[test]
+fn rests_when_it_is_silent() {
+    let mut r = rig(&[("release", 50.0), ("attack", 20.0), ("space_decay", 0.4), ("feedback", 0.2), ("drift", 0.0)]);
+    let y = play(&mut r, 9.0, &[on(0, 60, 1.0), off(48000, 60), on(384000, 60, 1.0)]).0;
+    let (first, gap, again) = (&y[..48000], &y[360000..384000], &y[384000..]);
+    let change = db(rms(again)) - db(rms(first));
+    // Time for a tenth of a second, the quickest of many.
+    let mut time = |ev: &[Timed]| {
+        play(&mut r, 3.0, ev);
+        (0..20).map(|_| { let t = cpu_seconds(); play(&mut r, 0.1, &[]); cpu_seconds() - t }).fold(f64::MAX, f64::min)
+    };
+    let (quiet, busy) = (time(&[Timed { at: 0, note: Note::AllOff }]), time(&[on(0, 60, 1.0)]));
+    println!("loudest sample of the gap {:.1e}; the next note is {change:+.1} dB louder; silence costs {:.0} % of a note", peak(gap), 100.0 * quiet / busy);
+    assert!(gap.iter().all(|v| *v == 0.0) && change.abs() < 3.0 && quiet < 0.3 * busy);
 }

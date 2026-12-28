@@ -27,6 +27,8 @@ pub static ENGINES: [Info; 8] = [
     e("Fold", "folds", "folds open on every note", 0.7),
     e("Kit", "punch", "noise", 0.8),
 ];
+/// Position of Kit in the list: its drawings mean drums.
+pub const KIT: usize = 7;
 pub const NAMES: &[&str] = &["Squelch", "Swarm", "Twang", "Chip", "Bell", "Voice", "Fold", "Kit"];
 
 /// What the knobs, the finger and the step say, once per chunk.
@@ -82,6 +84,13 @@ pub struct Voice {
     clap_in: u32,
     rng: Rng,
     vib: f32,
+    /// What the wave leans to one side.
+    mean: f32,
+    /// Semitones a pattern's key tunes the drums.
+    tune: f32,
+    /// What this voice added to the bus last, and what is left of a sound that was cut off.
+    last: [f32; 2],
+    stump: [f32; 2],
     /// Smoothed copies of what would step.
     cut: f32,
     body: f32,
@@ -98,8 +107,30 @@ fn between(lo: f32, hi: f32, t: f32) -> f32 {
     lo * (hi / lo).powf(t)
 }
 
+/// Mean of Squelch's wave over one cycle: the area under its window times 1 - cos(k p). Left in, it
+/// would be an offset that every note switches on and off.
+fn squelch_mean(whistle: f32, bite: f32) -> f32 {
+    let (k, b) = (std::f32::consts::TAU * whistle, 0.6 * bite);
+    let (sin, cos) = k.sin_cos();
+    0.5 - b / 6.0 - ((1.0 + b) * (1.0 - cos) + 2.0 * b * (cos - sin / k)) / (k * k)
+}
+/// Fold is pushed off its middle by this many turns, for even harmonics.
+const FOLD_OFF: f32 = 0.04;
+/// Mean of Fold's wave. Its input is odd, so the two halves leave only a cosine.
+fn fold_mean(fold: f32) -> f32 {
+    static INPUT: std::sync::LazyLock<[f32; 32]> = std::sync::LazyLock::new(|| {
+        std::array::from_fn(|j| {
+            let t = (j as f32 + 0.5) / 32.0;
+            sin_turns(t) + 0.35 * sin_turns(0.5 * t)
+        })
+    });
+    sin_turns(FOLD_OFF) * INPUT.iter().map(|s| sin_turns(0.25 * fold * s + 0.25)).sum::<f32>() / 32.0
+}
+
 impl Voice {
     pub fn new(seed: u64) -> Self {
+        // Its table is worked out here and not on the audio thread.
+        fold_mean(0.0);
         Self {
             rate: 96_000.0,
             engine: 0,
@@ -121,6 +152,10 @@ impl Voice {
             clap_in: 0,
             rng: Rng::new(seed ^ 0x5a7c),
             vib: 0.0,
+            mean: 0.0,
+            tune: 0.0,
+            last: [0.0; 2],
+            stump: [0.0; 2],
             cut: 0.0,
             body: 0.0,
             fresh: true,
@@ -141,6 +176,7 @@ impl Voice {
         self.mouth.reset();
         self.amp.reset();
         self.vel = 0.0;
+        (self.last, self.stump) = ([0.0; 2], [0.0; 2]);
     }
     pub fn is_silent(&self) -> bool {
         !self.amp.is_active()
@@ -148,10 +184,14 @@ impl Voice {
     fn drum(&self) -> &'static Drum {
         &DRUMS[(self.note as i32).rem_euclid(12) as usize]
     }
-    pub fn start(&mut self, engine: usize, note: u8, vel: f32, d: &Dials, fresh: bool) {
+    pub fn start(&mut self, engine: usize, note: u8, vel: f32, d: &Dials, fresh: bool, tune: f32) {
+        self.tune = tune;
         let fresh = fresh || engine != self.engine;
         if fresh {
+            // Another engine takes over a sounding voice: let the old wave run out, or it clicks.
+            let cut = if self.is_silent() { [0.0; 2] } else { self.last };
             self.reset();
+            self.stump = cut;
             self.phase = [0.0; 2];
             for (k, o) in self.osc.iter_mut().enumerate() {
                 o.set_wave(match (engine, k) {
@@ -239,6 +279,7 @@ impl Voice {
             (from, (to - from) / n as f32)
         };
         let fresh = std::mem::take(&mut self.fresh);
+        let before = [l[n - 1], r[n - 1]];
         let mut g = g0;
         match self.engine {
             // A cosine restarted every cycle under a falling window (resonant phase distortion): a
@@ -251,6 +292,9 @@ impl Voice {
                 let (mut bite, dbite) = glide(&mut self.body, d.shape, fresh);
                 let sweep = 13.0 * d.motion * (0.3 + 0.7 * hard);
                 let top = (0.21 / inc).max(1.0);
+                let whistle = |form: f32, dip: f32| (1.0 + form + sweep * dip * dip).min(top);
+                let mean = squelch_mean(whistle(open, self.dip * self.dip_by.powi(n as i32)), d.shape);
+                let (mut mean, dmean) = glide(&mut self.mean, mean, fresh);
                 for i in 0..n {
                     self.phase[0] += inc;
                     self.phase[0] -= (self.phase[0] >= 1.0) as u32 as f32;
@@ -259,9 +303,9 @@ impl Voice {
                     bite += dbite;
                     g += dg;
                     let p = self.phase[0];
-                    let w = (1.0 + form + sweep * self.dip * self.dip).min(top);
+                    mean += dmean;
                     let window = (1.0 - p) * (1.0 - 0.6 * bite * p);
-                    let x = window * (1.0 + sin_turns(p * w - 0.25)) - 0.5 + 0.13 * bite;
+                    let x = window * (1.0 + sin_turns(p * whistle(form, self.dip) - 0.25)) - mean;
                     let x = 1.1 * x - 0.3 * sin_turns(p) + (0.1 + 0.55 * bite) * self.osc[0].tick();
                     let y = self.low[0].tick(x);
                     let a = self.amp.tick() * g * level;
@@ -370,6 +414,8 @@ impl Voice {
                 let (mut fold, dfold) = glide(&mut self.cut, 0.25 + 3.2 * d.shape * (0.5 + 0.5 * hard), fresh);
                 let sweep = 4.5 * d.motion * hard;
                 let soft = 1.0 - (-std::f32::consts::TAU * between(400.0, 16_000.0, (d.tone + 0.2 * hard).min(1.0)) / rate).exp();
+                let dip = self.dip * self.dip_by.powi(n as i32);
+                let (mut mean, dmean) = glide(&mut self.mean, fold_mean((self.cut + sweep * dip * dip).min(most)), fresh);
                 for i in 0..n {
                     g += dg;
                     fold += dfold;
@@ -377,8 +423,9 @@ impl Voice {
                     self.phase[0] = (self.phase[0] + inc).fract();
                     self.phase[1] = (self.phase[1] + 0.5 * inc).fract();
                     let s = sin_turns(self.phase[0]) + 0.35 * sin_turns(self.phase[1]);
-                    let x = sin_turns(0.25 * s * (fold + sweep * self.dip * self.dip).min(most) + 0.04);
-                    self.body += (x - self.body) * soft;
+                    let x = sin_turns(0.25 * s * (fold + sweep * self.dip * self.dip).min(most) + FOLD_OFF);
+                    mean += dmean;
+                    self.body += (x - mean - self.body) * soft;
                     let e = self.amp.tick() * g * level;
                     l[i] += self.body * e;
                     r[i] += self.body * e;
@@ -387,7 +434,7 @@ impl Voice {
             _ => {
                 let k = self.drum();
                 let octave = ((self.note / 12.0).floor() - 4.0).clamp(-1.0, 1.0) * 5.0;
-                let base = k.0 * ct_dsp::util::semitones_to_ratio(semis + octave) / rate;
+                let base = k.0 * ct_dsp::util::semitones_to_ratio(semis + octave + self.tune) / rate;
                 let punch = k.1 * (0.25 + 1.3 * d.shape) * (0.6 + 0.4 * hard);
                 let noise = k.8 * (0.35 + 1.0 * d.motion) * (0.5 + 0.5 * hard);
                 let bell = k.0 > 600.0;
@@ -430,6 +477,18 @@ impl Voice {
         }
         if self.engine == 4 && self.ring < 1e-5 {
             self.amp.reset();
+        }
+        self.last = [l[n - 1] - before[0], r[n - 1] - before[1]];
+        if self.stump != [0.0; 2] {
+            let by = fall(8.0, rate);
+            for (l, r) in l.iter_mut().zip(r.iter_mut()) {
+                self.stump = self.stump.map(|s| s * by);
+                *l += self.stump[0];
+                *r += self.stump[1];
+            }
+            if self.stump.iter().all(|s| s.abs() < 1e-6) {
+                self.stump = [0.0; 2];
+            }
         }
     }
 }

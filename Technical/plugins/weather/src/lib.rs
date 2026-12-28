@@ -2,7 +2,7 @@
 
 use ct_core::*;
 use ct_dsp::reverb::{Decay, Diffuser, Fdn8};
-use ct_dsp::util::{Rng, midi_to_hz, semitones_to_ratio};
+use ct_dsp::util::{DcBlock, Rng, midi_to_hz, semitones_to_ratio};
 use ct_ui::Plugin;
 
 mod picture;
@@ -48,6 +48,14 @@ const VOICES: usize = 8;
 /// Loudness of wind and of the biggest drop with their knobs at full.
 const WIND_FULL: f32 = 0.45;
 const RAIN_FULL: f32 = 1.4;
+/// The most that all winds together may reach (RMS, before Level).
+const AIR: f32 = 0.5;
+/// Gain that lets a total of `power` through unchanged while it is well below `room`, and never
+/// beyond it. Storms of several notes then share the sky instead of adding up.
+pub(crate) fn fit(power: f32, room: f32) -> f32 {
+    let x = power / (room * room);
+    (1.0 + x * x).sqrt().sqrt().recip()
+}
 const SEED: u64 = 0x7765_6174;
 /// Slots from here on hold pitch, level, focus and brightness of each voice, for the picture.
 const PUBLISHED: usize = 8;
@@ -98,10 +106,13 @@ struct Weather {
     rng: Rng,
     smear: [Diffuser; 2],
     room: Fdn8,
+    dc: [DcBlock; 2],
     serial: u32,
     last: usize,
     fell: f32,
     frames: u32,
+    /// Power of all winds in the last chunk.
+    blown: f32,
 }
 
 impl Weather {
@@ -115,10 +126,12 @@ impl Weather {
             rng: Rng::new(SEED),
             smear: [Diffuser::new(), Diffuser::new()],
             room: Fdn8::new(),
+            dc: [DcBlock::new(), DcBlock::new()],
             serial: 0,
             last: 0,
             fell: 0.0,
             frames: 0,
+            blown: 0.0,
         }
     }
 }
@@ -130,15 +143,17 @@ impl Processor for Weather {
         self.smear[1].prepare(sr, &[6.1, 9.7, 12.7]);
         self.room.prepare(sr, 85.0);
         self.room.set_modulation(0.25);
+        self.dc.iter_mut().for_each(|d| d.prepare(sr));
         self.reset();
     }
     fn reset(&mut self) {
         (self.voices, self.voice, self.rain) = (Voices::new(), still(), Rain::new());
         self.touch.reset();
         self.rng = Rng::new(SEED);
-        (self.serial, self.last, self.fell, self.frames) = (0, 0, 0.0, 0);
+        (self.serial, self.last, self.fell, self.frames, self.blown) = (0, 0, 0.0, 0, 0.0);
         self.smear.iter_mut().for_each(Diffuser::reset);
         self.room.reset();
+        self.dc.iter_mut().for_each(DcBlock::reset);
     }
     fn tail(&self) -> f32 {
         20.0
@@ -159,6 +174,7 @@ impl Processor for Weather {
         let (press_depth, slide_depth, vel_depth) = (c.get(PRESS), c.get(SLIDE), c.get(VEL));
         let swell = c.choice(PRESS_TO) == 1;
         let (surface, notes) = (c.choice(SURFACE), c.choice(NOTES));
+        let calm = fit(std::mem::take(&mut self.blown), AIR);
         for i in 0..VOICES {
             let started = self.voices.slot[i].started();
             let s = self.voices.slot[i];
@@ -204,6 +220,8 @@ impl Processor for Weather {
             v.hz = midi_to_hz(s.key as f32) * v.bend * lean;
             let blow = c.get(WIND) * (1.0 - tilt.max(0.0)) * (1.0 + 0.45 * storm);
             let level = WIND_FULL * blow * blow * (1.3 * gust).exp() * touch * v.round * s.to;
+            self.blown += level * level;
+            let level = level * calm;
             let spread = c.get(WIDTH);
             v.air = [level, focus, bright];
             v.wind.render(&Air { hz: v.hz, focus, bright, level, spread }, sr, l, r);
@@ -258,6 +276,8 @@ impl Processor for Weather {
         let [s0, s1] = &mut self.smear;
         for (l, r) in l.iter_mut().zip(r) {
             let (s, g) = (space.tick(), level.tick());
+            // Every drop begins by moving the same way, so a downpour would push to one side.
+            (*l, *r) = (self.dc[0].tick(*l), self.dc[1].tick(*r));
             let (wl, wr) = self.room.tick(s0.tick(*l) * s, s1.tick(*r) * s);
             let dry = 1.0 - 0.35 * s;
             *l = g * (*l * dry + 0.6 * wl);
@@ -305,11 +325,11 @@ pub static PLUGIN: Plugin = Plugin {
         presets: &[
             Preset { name: "Rain on a lake", desc: "Soft plops over a low breeze; hold a chord and let it move", values: &[("wind", 0.5), ("rain", 0.75), ("density", 9.0), ("focus", 0.45), ("ring", 700.0), ("colour", 0.35), ("space", 0.5), ("release", 2_500.0)] },
             Preset { name: "Whistling wind", desc: "A clear, airy lead for slow melodies; press for a storm", values: &[("wind", 0.8), ("rain", 0.0), ("focus", 0.9), ("colour", 0.2), ("gusts", 0.35), ("gust_speed", 0.8), ("attack", 160.0), ("release", 700.0), ("space", 0.45)] },
-            Preset { name: "Chimes in the garden", desc: "Long glass drops on a major scale, little wind", values: &[("wind", 0.3), ("rain", 0.8), ("density", 3.5), ("surface", 1.0), ("ring", 4_500.0), ("drop_notes", 3.0), ("colour", 0.5), ("space", 0.55), ("splash", 0.25)] },
-            Preset { name: "Storm by pressure", desc: "Nearly silent until you press; then wind and rain break loose", values: &[("wind", 0.85), ("rain", 0.75), ("density", 45.0), ("focus", 0.3), ("ring", 160.0), ("surface", 4.0), ("colour", 0.7), ("gusts", 0.8), ("gust_speed", 0.9), ("press_to", 1.0), ("press", 1.0), ("splash", 0.0), ("attack", 20.0)] },
+            Preset { name: "Chimes in the garden", desc: "Long glass drops on a major scale, little wind", values: &[("wind", 0.3), ("rain", 0.8), ("density", 3.5), ("surface", 1.0), ("ring", 4_500.0), ("drop_notes", 3.0), ("colour", 0.5), ("space", 0.55), ("splash", 0.25), ("level", -5.0)] },
+            Preset { name: "Storm by pressure", desc: "Far away until you press; then wind and rain break loose", values: &[("wind", 0.85), ("rain", 0.75), ("density", 45.0), ("focus", 0.3), ("ring", 160.0), ("surface", 4.0), ("colour", 0.7), ("gusts", 0.8), ("gust_speed", 0.9), ("press_to", 1.0), ("press", 0.8), ("splash", 0.0), ("attack", 20.0)] },
             Preset { name: "Campfire", desc: "Crackling embers over a low rush; untuned, for scenes", values: &[("wind", 0.45), ("rain", 0.95), ("density", 22.0), ("surface", 5.0), ("drop_notes", 6.0), ("focus", 0.1), ("colour", 0.55), ("gusts", 0.7), ("gust_speed", 1.6), ("ring", 60.0), ("space", 0.12), ("splash", 0.2)] },
             Preset { name: "Tin roof", desc: "Fast metallic patter in minor, plays like a busy arpeggio", values: &[("wind", 0.25), ("rain", 0.85), ("density", 28.0), ("surface", 2.0), ("ring", 240.0), ("drop_notes", 4.0), ("drop_octave", 0.0), ("colour", 0.6), ("space", 0.25), ("splash", 0.8)] },
-            Preset { name: "Marimba shower", desc: "Wooden drops with a firm first hit; playable as a mallet", values: &[("wind", 0.12), ("rain", 0.78), ("density", 5.0), ("surface", 3.0), ("ring", 1_600.0), ("drop_octave", 0.0), ("drop_notes", 1.0), ("splash", 1.0), ("colour", 0.5), ("space", 0.3), ("gusts", 0.3)] },
+            Preset { name: "Marimba shower", desc: "Wooden drops with a firm first hit; playable as a mallet", values: &[("wind", 0.12), ("rain", 0.78), ("density", 5.0), ("surface", 3.0), ("ring", 1_600.0), ("drop_octave", 0.0), ("drop_notes", 1.0), ("splash", 1.0), ("colour", 0.5), ("space", 0.3), ("gusts", 0.3), ("level", -5.0)] },
             Preset { name: "Cold front", desc: "Dark, wide air that hides the chord; for beds and risers", values: &[("wind", 0.9), ("rain", 0.2), ("focus", 0.22), ("colour", 0.25), ("gusts", 0.8), ("gust_speed", 0.15), ("attack", 1_800.0), ("release", 4_000.0), ("space", 0.6), ("space_decay", 9.0), ("press", 0.9), ("splash", 0.0)] },
         ],
         bank: include_str!("../presets.json"),

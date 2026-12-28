@@ -10,6 +10,8 @@ use ct_dsp::util::{fast_tanh, sin_turns};
 use std::sync::LazyLock;
 
 pub const VOICES: usize = 8;
+/// Seconds until the room has died away: two and a half times its decay to 60 dB down.
+const TAIL: f32 = 8.0;
 
 pub struct Loom {
     sr: f32,
@@ -26,6 +28,8 @@ pub struct Loom {
     bus: [[f32; 64]; 2],
     plate: Plate,
     space: bool,
+    /// Seconds since a voice sounded. The room rests once its tail is gone.
+    idle: f32,
     /// Table in use; a change fades through silence so that the waves never jump.
     bank: usize,
     fade: f32,
@@ -50,6 +54,7 @@ impl Loom {
             bus: [[0.0; 64]; 2],
             plate: Plate::new(),
             space: false,
+            idle: TAIL,
             bank: 0,
             fade: 1.0,
             age: 0,
@@ -75,13 +80,13 @@ impl Processor for Loom {
         self.held = [false; 128];
         self.down.iter_mut().for_each(Oversampler::reset);
         self.plate.reset();
-        (self.last, self.space, self.fade, self.age) = (-1.0, false, 1.0, 0);
+        (self.last, self.space, self.fade, self.age, self.idle) = (-1.0, false, 1.0, 0, TAIL);
     }
     fn latency(&self) -> usize {
         self.down[0].latency()
     }
     fn tail(&self) -> f32 {
-        8.0
+        TAIL
     }
     fn process(&mut self, c: &mut Ctx, l: &mut [f32], r: &mut [f32]) {
         let (sr, n) = (self.sr, c.n);
@@ -146,7 +151,11 @@ impl Processor for Loom {
         let hard = c.get(VELOCITY);
         let unison = c.int(UNISON).clamp(1, crate::voice::MOST as i32) as usize;
         let drive = c.get(DRIVE);
+        let faded: [f32; VOICES] = std::array::from_fn(|k| self.keys.gain(k));
         (0..n).for_each(|_| self.keys.tick());
+        // A gain that grew means that a stolen voice was handed over inside this chunk. Its new note starts with the
+        // next one, so the old one only has to finish fading, and the voice is not free.
+        let handed: [bool; VOICES] = std::array::from_fn(|k| self.keys.gain(k) > faded[k]);
 
         let m = n * self.over;
         self.bus[0][..m].fill(0.0);
@@ -155,7 +164,7 @@ impl Processor for Loom {
         for (k, v) in self.voices.iter_mut().enumerate() {
             c.viz.set(k * 4, 0.0);
             if v.is_silent() {
-                if self.keys.is_active(k) {
+                if self.keys.is_active(k) && !handed[k] {
                     self.keys.voice_finished(k);
                 }
                 continue;
@@ -187,13 +196,13 @@ impl Processor for Loom {
                 mode: c.choice(FILTER),
                 drive: ct_dsp::util::db_to_lin(drive),
                 sub: 0.55 * c.get(SUB),
-                level: self.keys.gain(k) * loud * strike * strike * self.fade,
+                level: if handed[k] { 0.0 } else { self.keys.gain(k) } * loud * strike * strike * self.fade,
                 glide: c.get(GLIDE),
                 env: [c.get(ATTACK), c.get(DECAY), c.get(SUSTAIN), c.get(RELEASE)],
             };
             let (a, b) = self.bus.split_at_mut(1);
             v.render(table, &aim, &mut a[0][..m], &mut b[0][..m]);
-            if v.is_silent() {
+            if v.is_silent() && !handed[k] {
                 self.keys.voice_finished(k);
             }
             c.viz.set(k * 4, v.shown[0] * loud.min(1.0));
@@ -213,13 +222,15 @@ impl Processor for Loom {
                 });
             }
         }
+        self.idle = if busy > 0 { 0.0 } else { (self.idle + n as f32 / sr).min(TAIL) };
         self.space |= c.get(SPACE) > 0.0;
+        let room = self.space && self.idle < TAIL;
         let mut space = c.ramp(SPACE);
         let mut level = c.ramp_db(LEVEL);
         for (l, r) in l.iter_mut().zip(r) {
             let (mut x, mut y) = (*l, *r);
             let s = space.tick();
-            if self.space {
+            if room {
                 let p = self.plate.tick(x * s, y * s);
                 (x, y) = (x + 0.8 * p.0, y + 0.8 * p.1);
             }

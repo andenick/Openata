@@ -91,7 +91,7 @@
   {"name": "Bowed by hand", "group": "Touch",
    "desc": "Notes begin as a whisper and pressure draws the bow; sliding up brightens the string",
    "tags": ["strings", "pressure", "swell", "expressive"],
-   "values": {"table": "Daybreak", "position": 0.55, "env_position": 0, "warp_type": "Bend", "warp": 0.1, "unison": 5, "detune": 11, "spread": 0.85, "sub": 0, "cutoff": 2300, "filter_env": 0, "resonance": 0.05, "attack": 25, "sustain": 1, "release": 420, "motion": 0.4, "motion_rate": 0.5, "space": 0.38, "press_to": "Swell", "press": 0.75, "slide_to": "Position", "slide": 0.4, "level": 2}},
+   "values": {"table": "Daybreak", "position": 0.3, "env_position": 0, "warp_type": "Bend", "warp": 0.1, "unison": 5, "detune": 11, "spread": 0.85, "sub": 0, "cutoff": 2300, "filter_env": 0, "resonance": 0.05, "attack": 25, "sustain": 1, "release": 420, "motion": 0.4, "motion_rate": 0.5, "space": 0.38, "press_to": "Swell", "press": 0.75, "slide_to": "Position", "slide": 0.6, "level": 2}},
   {"name": "Singer's hand", "group": "Touch",
    "desc": "Plain lead that only shakes when you press; slide up to change the vowel",
    "tags": ["lead", "vibrato", "pressure", "vocal"],

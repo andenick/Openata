@@ -28,14 +28,15 @@ params! {
     RELEASE = P::ms("release", "Release", 30.0, 6000.0, 190.0).group("Action").desc("How fast the felt damper stops the note after the key is let go, to 60 dB down.");
     ACTION = P::lin("action", "Key noise", 0.0, 1.0, 0.25).unit(Unit::Percent).group("Action").desc("Thump of the hammer and the damper.");
     VELOCITY = P::lin("velocity", "Velocity", 0.0, 1.0, 0.85).unit(Unit::Percent).group("Action").desc("How much touch changes level and tone. Lower it for an even part, keep it high to play from whisper to growl.");
+    WEAR = P::lin("wear", "Wear", 0.0, 1.0, 0.35).unit(Unit::Percent).group("Action").desc("How unevenly the keys are set up. At 0 % all are alike; higher, each key keeps its own small faults in pickup position, bell, ring time and level. The pitch stays exact. Counts from the next note.");
     TUNE = P::lin("tune", "Tune", -24.0, 24.0, 0.0).unit(Unit::Semi).group("Action").desc("Moves the whole keyboard up or down.");
     TONE = P::lin("tone", "Tone", -1.0, 1.0, 0.0).unit(Unit::Percent).group("Speaker").desc("Tilts the balance: left is warm, right is bright.");
     SPEAKER = P::lin("speaker", "Speaker", 0.0, 1.0, 0.4).unit(Unit::Percent).group("Speaker").desc("From the direct output to a miked cabinet with two 12-inch speakers: less sizzle, more middle.");
     CHORUS = P::lin("chorus", "Chorus", 0.0, 1.0, 0.0).unit(Unit::Percent).group("Speaker").desc("Slow stereo chorus after the speaker, for wide ballad sounds.");
     ROOM = P::lin("room", "Room", 0.0, 1.0, 0.15).unit(Unit::Percent).group("Speaker").desc("Amount of a medium room around the speaker.");
     LEVEL = P::db("level", "Level", -36.0, 12.0, 0.0).group("Speaker").desc("Output level. Turn it down for thick chords.");
-    PRESS_TO = P::choice("press_to", "Press to", &["Growl", "Hold", "Tremolo", "Mute", "Swell"], 0).group("Touch").desc("What pushing harder on a held pad does. Growl moves the pickup closer and keeps the note going. Hold drives the tine for endless notes. Swell mutes the hammer, so that pressure alone plays.");
-    PRESS = P::lin("press", "Press depth", -1.0, 1.0, 0.6).unit(Unit::Percent).group("Touch").desc("How strongly pressure acts. A negative Growl moves the pickup away and mellows the note.");
+    PRESS_TO = P::choice("press_to", "Press to", &["Growl", "Hold", "Tremolo", "Mute", "Swell"], 0).group("Touch").desc("What pushing harder on a held pad does. Growl moves the pickup closer and keeps the note going. Hold drives the tine for endless notes. Swell takes the hammer away, as far as Press depth says, and lets pressure bring the note in.");
+    PRESS = P::lin("press", "Press depth", -1.0, 1.0, 0.6).unit(Unit::Percent).group("Touch").desc("How strongly pressure acts. A negative Growl moves the pickup away and mellows the note. In Swell the part of the strike that is left: about a fifth at 80 %, next to nothing at 100 %.");
     SLIDE_TO = P::choice("slide_to", "Slide to", &["Offset", "Bell", "Tremolo"], 0).group("Touch").desc("What moving the finger up the pad does, on controllers that send it (MPE).");
     SLIDE = P::lin("slide", "Slide depth", -1.0, 1.0, 0.4).unit(Unit::Percent).group("Touch").desc("How strongly the finger's position acts.");
 }
@@ -94,7 +95,7 @@ fn play(c: &Ctx, f: &Finger) -> (Play, f32) {
         mute: push(3).abs(),
         offset: 2.0 * move_(0),
         bell: 2.0 * move_(1),
-        swell: c.choice(PRESS_TO) == 4,
+        swell: if c.choice(PRESS_TO) == 4 { c.get(PRESS).abs() } else { 0.0 },
     };
     (p, push(2).abs() + move_(2).abs())
 }
@@ -105,9 +106,11 @@ impl Processor for Tine {
         self.poly.prepare(sr);
         for k in 0..2 {
             self.amp[k].prepare(sr, 2, OversamplePhase::LowLatency);
-            self.dc[k].prepare(sr);
+            // A reed that swells moves the middle of its wave; at 5 Hz that was heard as a thump.
+            self.dc[k].prepare_with_cutoff(sr, 16.0);
             self.tilt[k].prepare(sr);
             self.chorus[k].prepare(sr, 40.0);
+            self.chorus[k].set(9.0, 2.4, 0.55, 0.0);
             self.chorus[k].lfo().set_phase_offset(0.25 * k as f32);
             for b in &mut self.cab[k] {
                 b.prepare(sr);
@@ -149,7 +152,6 @@ impl Processor for Tine {
     fn process(&mut self, c: &mut Ctx, l: &mut [f32], r: &mut [f32]) {
         let common = Common {
             sr: 2.0 * self.sr,
-            reed: c.get(TYPE),
             kind: c.choice(TYPE),
             hardness: c.get(HARDNESS),
             distance: c.get(DISTANCE),
@@ -160,6 +162,7 @@ impl Processor for Tine {
             action: c.get(ACTION),
             velocity: c.get(VELOCITY),
             tune: c.get(TUNE),
+            wear: c.get(WEAR),
             moved: c.any_changed(&[TYPE, DECAY, RELEASE, TUNE]),
         };
         self.phase = (self.phase + c.get(RATE) * c.n as f32 / self.sr).fract();
@@ -204,19 +207,22 @@ impl Processor for Tine {
 
         let busy = wide_l.iter().any(|x| *x != 0.0);
         self.still = if busy { 0.0 } else { self.still + n };
-        if self.still < 3.0 * self.sr {
-            if c.changed(TONE) || c.changed(CHORUS) {
-                for k in 0..2 {
-                    self.tilt[k].set(900.0, 7.0 * c.get(TONE));
-                    self.chorus[k].set(9.0, 2.4, 0.55, 0.0);
-                }
+        // Also while asleep: a change is told only once.
+        if c.changed(TONE) {
+            for k in 0..2 {
+                self.tilt[k].set(900.0, 7.0 * c.get(TONE));
             }
+        }
+        if self.still < 3.0 * self.sr {
             let (mut drive, mut level) = (c.ramp_db(DRIVE), c.ramp_db(LEVEL));
             let (mut speaker, mut chorus, mut room) = (c.ramp(SPEAKER), c.ramp(CHORUS), c.ramp(ROOM));
+            let drive: [f32; CHUNK] = std::array::from_fn(|i| if i < c.n { 0.55 * drive.tick() } else { 0.0 });
+            // The preamp's answer to a firm note stays where it was, whatever the drive.
+            let even = |d: f32| 0.125 / (0.45 * d).tanh();
+            let (from, to) = (even(drive[0]), even(drive[c.n - 1]));
             for i in 0..c.n {
-                let d = 0.55 * drive.tick();
-                // The preamp's answer to a firm note stays where it was, whatever the drive.
-                let g = 0.125 / (0.45 * d).tanh();
+                let d = drive[i];
+                let g = from + (to - from) * i as f32 / n;
                 let (s, ch, wet, out) = (speaker.tick(), 0.7 * chorus.tick(), room.tick(), level.tick());
                 let mut y = [0.0f32; 2];
                 for (k, wide) in [&wide_l, &wide_r].into_iter().enumerate() {
@@ -260,7 +266,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Stage bright", desc: "Hard tips and a clear bell that cut through a band", values: &[("hardness", 0.75), ("distance", 1.1), ("offset", 0.6), ("bell", 1.4), ("drive", 8.0), ("tremolo", 0.0), ("tone", 0.3), ("speaker", 0.1)] },
             Preset { name: "Reed soul", desc: "Nasal reed piano through a small amp, with slow pulse", values: &[("type", 1.0), ("hardness", 0.5), ("distance", 1.3), ("offset", 0.4), ("decay", 6000.0), ("bell", 0.5), ("drive", 12.0), ("tremolo", 0.4), ("rate", 5.6), ("stereo", 0.0), ("speaker", 0.8)] },
             Preset { name: "Dirty funk", desc: "Close pickup and hot preamp; short, barking comping", values: &[("hardness", 0.65), ("distance", 0.7), ("offset", 0.45), ("decay", 5000.0), ("drive", 19.0), ("tremolo", 0.0), ("speaker", 0.85), ("release", 90.0), ("action", 0.4)] },
-            Preset { name: "Played by pressure", desc: "Notes appear only as you press the pad; slow swells", values: &[("press_to", 4.0), ("press", 0.8), ("hardness", 0.3), ("distance", 1.2), ("offset", 0.7), ("bell", 0.3), ("release", 900.0), ("chorus", 0.5), ("room", 0.45), ("action", 0.0)] },
+            Preset { name: "Played by pressure", desc: "A soft touch of the note, then it swells as far as you press", values: &[("press_to", 4.0), ("press", 0.8), ("hardness", 0.3), ("distance", 1.2), ("offset", 0.7), ("bell", 0.3), ("release", 900.0), ("chorus", 0.5), ("room", 0.45), ("action", 0.0)] },
             Preset { name: "Music box", desc: "Tiny chimes an octave up, almost only bell", values: &[("tune", 12.0), ("hardness", 0.9), ("distance", 3.2), ("offset", 0.0), ("bell", 2.0), ("drive", 0.0), ("tremolo", 0.0), ("release", 1800.0), ("room", 0.5), ("speaker", 0.0), ("action", 0.5)] },
             Preset { name: "Chorus and glass", desc: "Polished ballad sound of the eighties: bell, chorus, no dirt", values: &[("hardness", 0.6), ("distance", 2.4), ("offset", 1.2), ("bell", 1.7), ("drive", 1.0), ("tremolo", 0.0), ("tone", 0.35), ("chorus", 0.8), ("speaker", 0.0), ("room", 0.35)] },
             Preset { name: "Broken reed bass", desc: "Overdriven low reeds for riffs and bass lines", values: &[("type", 1.0), ("tune", -12.0), ("hardness", 0.8), ("distance", 0.5), ("offset", 0.2), ("bell", 0.3), ("drive", 21.0), ("tremolo", 0.0), ("speaker", 1.0), ("tone", -0.2), ("release", 80.0)] },

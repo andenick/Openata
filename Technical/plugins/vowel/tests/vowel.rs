@@ -186,3 +186,83 @@ fn full_choir_fits() {
     println!("32 singers load one core {load:.0} %");
     assert!(load < 100.0);
 }
+
+/// Peak of four keys struck at full velocity and pressed to the bottom, in dBFS, before the ceiling can act: played
+/// with Level 24 dB down, and the 24 dB added again.
+fn dug_in(set: &[(&str, f32)], level: f32, v: f32) -> f32 {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    rig.set(set).set(&[("level", level - 24.0)]);
+    let z = vec![0.0; 72_000];
+    let keys = [48, 55, 60, 64];
+    let mut ev: Vec<Timed> = keys.iter().map(|k| on(0, *k, 1.0)).collect();
+    ev.extend((1..=40).filter(|_| v > 0.0).flat_map(|i| keys.map(|k| press(9_600 + 480 * i, k, v * i as f32 / 40.0))));
+    let (l, r) = rig.run(&z, &z, None, &ev);
+    db(peak(&l).max(peak(&r))) + 24.0
+}
+
+/// Opening the mouth and firming the folds adds treble and resonance. The singer holds back for it.
+#[test]
+fn a_dug_in_chord_is_stronger_but_not_a_burst() {
+    for (name, set) in [
+        ("default", vec![]),
+        ("Sing out 100 %", vec![("press", 1.0)]),
+        ("Sing out 100 % from a hum", vec![("press", 1.0), ("nose", 1.0), ("mouth", 0.0)]),
+        ("Sing out 100 % from oo", vec![("press", 1.0), ("tongue", 0.0), ("mouth", 0.0)]),
+        ("Sing out 100 % from ee, tense", vec![("press", 1.0), ("tongue", 1.0), ("mouth", 0.0), ("tension", 0.8), ("singers", 1.0)]),
+    ] {
+        let (rest, hard) = (dug_in(&set, 0.0, 0.0), dug_in(&set, 0.0, 1.0));
+        println!("{name}: four hard keys peak at {rest:+.1} dBFS, pressed at {hard:+.1}");
+        assert!(hard < 6.0, "{name}: {rest:+.1} to {hard:+.1} dBFS");
+    }
+}
+
+/// Press depth decides how low a swelling note starts, so a keyboard without pressure can still play it.
+#[test]
+fn swell_goes_by_its_depth() {
+    let level = |depth: f32, v: f32| {
+        let mut rig = plain(SR);
+        rig.set(&[("press_to", 3.0), ("press", depth)]);
+        let z = vec![0.0; 72_000];
+        db(rms(&rig.run(&z, &z, None, &[on(0, 57, 0.8), press(9_600, 57, v)]).0[36_000..]))
+    };
+    let full = level(0.0, 0.0);
+    let rest = [0.5, 0.8, 1.0, -1.0].map(|d| level(d, 0.0) - full);
+    let down = [0.5, 0.8, 1.0, -1.0].map(|d| level(d, 1.0) - full);
+    println!("against no swell: at rest {rest:.1?} dB, pressed {down:.1?} dB at depths 50, 80, 100 and -100 %");
+    assert!((-8.0..-4.0).contains(&rest[0]) && (-16.0..-10.0).contains(&rest[1]) && rest[2] < -24.0 && rest[3].abs() < 1.0);
+    assert!(down[..3].iter().all(|d| d.abs() < 1.0) && down[3] < -24.0);
+}
+
+/// The ceiling holds whatever the knobs say.
+#[test]
+fn the_ceiling_holds() {
+    let mut rig = plain(SR);
+    rig.set(&[("level", 6.0), ("press", 1.0)]);
+    let y = pressed(&mut rig, true).peak;
+    println!("loudest peak at Level +6 dB: {:.2} dBFS", db(y));
+    assert!(y > 0.6 && y <= 0.945);
+}
+
+/// A chord takes over voices whose notes die away at that very moment: its notes are heard, and they stop.
+#[test]
+fn a_taken_voice_keeps_its_new_note() {
+    const VOICES: u8 = 8;
+    let at = |t: f32| (t * SR) as u32;
+    let mut worst = (f32::MAX, 0.0f32);
+    for step in 0..72 {
+        // Three keys go up while the others stay down, and a little later three new ones are struck.
+        let t = 0.06 + step as f32 * 32.0 / SR;
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.set(&[("attack", 3.0), ("release", 20.0), ("room", 0.0), ("vibrato", 0.0), ("looseness", 0.0)]);
+        let mut ev: Vec<Timed> = (0..VOICES).flat_map(|i| [on(0, 36 + 2 * i, 0.8), off(at(if i < 3 { 0.06 } else { t + 0.02 }), 36 + 2 * i)]).collect();
+        // Only the last of the new keys is held, so that it can be heard alone.
+        ev.extend((VOICES..VOICES + 3).flat_map(|i| [on(at(t), 36 + 2 * i, 0.8), off(at(t + if i == VOICES + 2 { 0.3 } else { 0.02 }), 36 + 2 * i)]));
+        ev.sort_by_key(|e| e.at);
+        let still = vec![0.0; at(0.9) as usize];
+        let y = rig.run(&still, &still, None, &ev).0;
+        let level = |a: f32, b: f32| rms(&y[at(t + a) as usize..at(t + b) as usize]);
+        worst = (worst.0.min(level(0.2, 0.28)), worst.1.max(level(0.6, 0.7)));
+    }
+    println!("the new note is at least at {:.0} dB and leaves at most {:.0} dB behind", db(worst.0), db(worst.1));
+    assert!(worst.0 > 0.003 && worst.1 < 0.000_3);
+}

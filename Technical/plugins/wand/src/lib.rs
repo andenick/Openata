@@ -40,11 +40,12 @@ params! {
     SCALE = P::choice("scale", "Scale", &NAMES, 7).group("Scale").desc("Notes that Snap pulls to and Harmony moves in. Rast and Five equal have notes between the piano keys.");
     LOW = P::int("lowest", "Lowest note", 24, 84, 45).group("Scale").desc("MIDI note at the bottom of the hand's reach. 60 is middle C.");
     SPAN = P::int("octaves", "Octaves", 1, 5, 2).group("Scale").desc("How far the hand reaches. Two is easy to hit, four is a big gesture.");
-    PRESS_TO = P::choice("press_to", "Press to", &["Volume", "Vowel", "Vibrato", "Swell"], 0).group("Touch").desc("What pushing harder does. Volume: louder and brighter from where velocity left it. Vowel: opens towards ee. Swell: the finger is the volume, from almost nothing.");
-    PRESS = P::bipolar("press", "Press depth", 0.75).group("Touch").desc("How strongly pressure acts. Negative values make Volume and Vowel go the other way.");
+    PRESS_TO = P::choice("press_to", "Press to", &["Volume", "Vowel", "Vibrato", "Swell"], 0).group("Touch").desc("What pushing harder does. Volume: louder and brighter from where velocity left it. Vowel: opens towards ee. Swell: the finger is the volume, and Press depth says how little sounds without it.");
+    PRESS = P::bipolar("press", "Press depth", 0.75).group("Touch").desc("How strongly pressure acts. Negative values make Volume and Vowel go the other way. In Swell 80 % leaves a quiet note for keyboards without pressure, 100 % almost none.");
     SLIDE_TO = P::choice("slide_to", "Slide to", &["Vowel", "Tone", "Vibrato", "Air"], 0).group("Touch").desc("What moving the finger up the pad does, on controllers that send it (MPE).");
     SLIDE = P::bipolar("slide", "Slide depth", 0.5).group("Touch").desc("How strongly the finger's position acts.");
     DYNAMICS = P::pct("dynamics", "Dynamics", 0.6).group("Touch").desc("How much velocity sets the volume of a note.");
+    TUNE = P::lin("tune", "Tune", -24.0, 24.0, 0.0).unit(Unit::Semi).smooth(15.0).group("Player").desc("Moves everything that sounds up or down, after Snap and Scale, also while a note is held. Give it to a movement, a macro or the camera to bend notes.");
     GLIDE = P::skew("glide", "Glide", 0.0, 1500.0, 150.0, 85.0).unit(Unit::Ms).group("Player").desc("Time to slide to the next note. It slides whenever the last note is still sounding, so play legato, or raise Release and it always slides.");
     ATTACK = P::ms("attack", "Attack", 1.0, 2000.0, 18.0).group("Player").desc("Time for a note to come in.");
     RELEASE = P::ms("release", "Release", 10.0, 4000.0, 180.0).group("Player").desc("Time for a note to fade after the key is let go.");
@@ -289,6 +290,9 @@ impl Processor for Wand {
         self.vib = (self.vib + dt * c.get(VIB_RATE) * (1.0 + 0.10 * loose * d[2])).fract();
         let wave = sin_turns(self.vib);
         let pitch = pitch + (depth * wave + 5.0 * loose * d[0]) / 100.0;
+        // Tune comes last: it bends the note, and the scale stays where it is.
+        let tune = c.get(TUNE);
+        let pitch = pitch + tune;
 
         // --- Volume. ---
         let mut env = self.env.level();
@@ -300,10 +304,13 @@ impl Processor for Wand {
         }
         let dynamics = c.get(DYNAMICS);
         let strike = 1.0 - dynamics * (1.0 - self.vel);
-        let p = press.abs().min(1.0);
         let effort = match c.choice(PRESS_TO) {
             0 => (0.62 * strike + 0.6 * press).clamp(0.08, 1.2),
-            3 => 0.06 + 1.05 * p * (2.0 - p) * 0.9,
+            3 => {
+                let (p, depth) = (if self.keyed { self.finger.pressure } else { 0.0 }, c.get(PRESS).abs());
+                let rest = strike * (1.0 - 0.94 * depth.powf(1.26));
+                rest + (1.005 - rest) * p * (2.0 - p)
+            }
             _ => 0.72 * strike,
         };
         self.push = env * effort;
@@ -396,15 +403,16 @@ impl Processor for Wand {
         c.viz.set(0, if amp > 0.0 { main } else { 0.0 });
         c.viz.set(1, loud);
         c.viz.set(2, raw);
-        c.viz.set(3, pitch);
+        // The picture shows the place on the scale, before Tune.
+        c.viz.set(3, pitch - tune);
         for (i, p) in self.parts.iter().enumerate() {
             c.viz.set(4 + i, match p {
                 Part::Off => -1.0,
-                Part::Semis(s) => pitch + s,
-                Part::Steps(k) => scale.along(self.pitch, *k) + pitch - self.pitch,
+                Part::Semis(s) => pitch - tune + s,
+                Part::Steps(k) => scale.along(self.pitch, *k) + pitch - tune - self.pitch,
             });
         }
-        c.viz.set(7, self.pitch);
+        c.viz.set(7, self.pitch + tune);
         c.viz.set(6, if self.keyed { self.key as f32 } else { -1.0 });
     }
 }
@@ -416,15 +424,15 @@ pub static PLUGIN: Plugin = Plugin {
         kind: Kind::Instrument,
         family: Family::Synth,
         tagline: "A lead without frets, for a finger or a hand in the air",
-        guide: "Use Wand for theremin lines, wordless voices, sliding leads and basses, and for playing with the camera. Two ways to play. With keys or pads: each key plays its own note, legato notes slide in Glide time, pressure is the volume, and bending a pad moves through the scale as strongly as Snap says. Without keys: Hand is the pitch between Lowest note and Octaves above it, Lift is the volume; connect Hand to a camera hand height and Lift to hand open, or draw both. Set Root and Scale first when using Snap or Harmony. Tone goes from whistle to string, Voice adds a throat and Vowel says what it sings. Vibrato waits until the pitch stands still. Snap 0 with Glide 200 is a theremin, Snap 100 with Glide 0 a flute with steps.",
+        guide: "Use Wand for theremin lines, wordless voices, sliding leads and basses, and for playing with the camera. Two ways to play. With keys or pads: each key plays its own note, legato notes slide in Glide time, pressure is the volume, and bending a pad moves through the scale as strongly as Snap says. Without keys: Hand is the pitch between Lowest note and Octaves above it, Lift is the volume; connect Hand to a camera hand height and Lift to hand open, or draw both. Set Root and Scale first when using Snap or Harmony. Tone goes from whistle to string, Voice adds a throat and Vowel says what it sings. Vibrato waits until the pitch stands still. Tune shifts what sounds without leaving the scale's steps, so a movement or a hand can bend a held note. Snap 0 with Glide 200 is a theremin, Snap 100 with Glide 0 a flute with steps.",
         params: PARAMS,
         presets: &[
             Preset { name: "Moon song", desc: "Wordless voice that slides between notes; push to open up", values: &[("voice", 0.75), ("vowel", 0.38), ("tone", 0.4), ("double", 0.35), ("glide", 130.0), ("release", 320.0), ("room", 0.55), ("vibrato", 34.0)] },
-            Preset { name: "Old theremin", desc: "Bare valve tone with a trembling hand, no scale at all", values: &[("snap", 0.0), ("tone", 0.25), ("voice", 0.0), ("glide", 220.0), ("release", 260.0), ("vibrato", 55.0), ("looseness", 0.7), ("double", 0.0), ("air", 0.03), ("room", 0.45)] },
+            Preset { name: "Old theremin", desc: "Bare valve tone with a trembling hand, no scale at all", values: &[("snap", 0.0), ("tone", 0.25), ("voice", 0.0), ("glide", 220.0), ("release", 260.0), ("vibrato", 55.0), ("looseness", 0.7), ("double", 0.0), ("air", 0.03), ("room", 0.45), ("slide_to", 1.0), ("slide", 0.4)] },
             Preset { name: "Hand in the air", desc: "Plays without keys: move Hand, and give Lift to the camera", values: &[("lift", 0.6), ("snap", 0.8), ("octaves", 2.0), ("lowest", 57.0), ("harmony", 1.0), ("voice", 0.5), ("tone", 0.45), ("glide", 100.0), ("double", 0.5), ("room", 0.5)] },
-            Preset { name: "Finger is the volume", desc: "Bowed line from almost nothing to full under one finger", values: &[("press_to", 3.0), ("press", 1.0), ("tone", 0.75), ("voice", 0.2), ("vowel", 0.5), ("attack", 30.0), ("release", 250.0), ("glide", 90.0), ("room", 0.4)] },
+            Preset { name: "Finger is the volume", desc: "Bowed line that grows from quiet to full under one finger", values: &[("press_to", 3.0), ("press", 0.8), ("tone", 0.75), ("voice", 0.2), ("vowel", 0.5), ("attack", 30.0), ("release", 250.0), ("glide", 90.0), ("room", 0.4)] },
             Preset { name: "Three sisters", desc: "One finger sings three parts that stay in the scale", values: &[("harmony", 3.0), ("scale", 1.0), ("root", 0.0), ("voice", 0.85), ("vowel", 0.45), ("tone", 0.45), ("double", 0.3), ("glide", 110.0), ("release", 300.0), ("room", 0.45), ("vibrato", 20.0)] },
-            Preset { name: "Someone whistling", desc: "Pure tone with breath, best above C5", values: &[("tone", 0.0), ("voice", 0.0), ("air", 0.55), ("glide", 60.0), ("attack", 25.0), ("release", 90.0), ("vibrato", 30.0), ("double", 0.0), ("room", 0.4), ("level", 3.0)] },
+            Preset { name: "Someone whistling", desc: "Pure tone with breath, best above C5", values: &[("tone", 0.0), ("voice", 0.0), ("air", 0.55), ("glide", 60.0), ("attack", 25.0), ("release", 90.0), ("vibrato", 30.0), ("double", 0.0), ("room", 0.4), ("level", 3.0), ("slide_to", 2.0), ("slide", 0.5)] },
             Preset { name: "Sliding bass", desc: "Round low line; short glide, says wow when pushed", values: &[("tone", 0.6), ("voice", 0.45), ("vowel", 0.05), ("press_to", 1.0), ("press", 0.5), ("glide", 70.0), ("release", 80.0), ("attack", 3.0), ("vibrato", 0.0), ("double", 0.1), ("room", 0.05), ("lowest", 28.0), ("dynamics", 0.4)] },
             Preset { name: "Between the keys", desc: "Rast from D with quarter tones; bend a pad to find them", values: &[("scale", 10.0), ("root", 2.0), ("snap", 0.75), ("tone", 0.65), ("voice", 0.35), ("vowel", 0.62), ("glide", 60.0), ("attack", 6.0), ("vibrato", 22.0), ("room", 0.3)] },
         ],

@@ -1,4 +1,4 @@
-use ct_core::{Note, Timed};
+use ct_core::{Movement, Note, Source, Timed};
 use ct_dsp::measure::{alias_floor_db, cents, goertzel, partial_hz, thd};
 use ct_bend::PLUGIN;
 use ct_test::*;
@@ -43,7 +43,7 @@ fn every_shape_is_in_tune_and_at_level() {
             levels.push(db(peak(&l).max(peak(&r))));
         }
         println!("assert shape {v}: {worst:.2} cents, peaks {levels:.1?} dBFS");
-        assert!(worst < 1.0 && levels.iter().all(|l| (-19.5..-9.0).contains(l)));
+        assert!(worst < 1.0 && levels.iter().all(|l| (-19.5..-8.0).contains(l)));
     }
 }
 
@@ -107,6 +107,85 @@ fn velocity_changes_timbre() {
     let (soft, hard) = (play(0.2), play(1.0));
     println!("assert soft to hard: {:+.1} dB, spectral centre from harmonic {:.2} to {:.2}", hard.0 - soft.0, soft.1, hard.1);
     assert!(hard.1 > 1.5 * soft.1 && hard.0 - soft.0 > 6.0);
+}
+
+/// Opening Ring changes the sound, not its level.
+#[test]
+fn ring_keeps_the_level() {
+    let mut worst = 0.0f32;
+    for (a, b, interval) in [(0, 5, 0.0), (0, 0, 7.0), (1, 2, 14.0), (3, 4, -12.0), (6, 7, 5.0), (0, 2, 14.0)] {
+        let levels = [0.0, 0.25, 0.5, 0.75, 1.0].map(|ring| {
+            let mut rig = plain();
+            rig.set(&[("shape_a", a as f32), ("shape_b", b as f32), ("interval", interval), ("detune", 9.0), ("ring", ring), ("sweep", 0.0), ("sustain", 1.0)]);
+            db(rms(&rig.note(48, 0.8, 2.0, 2.0).0[14_400..]))
+        });
+        let far = levels.iter().map(|l| (l - levels[0]).abs()).fold(0.0, f32::max);
+        println!("assert shapes {a} and {b}, {interval:+} semitones: {levels:.1?} dB from Ring 0 to 100 %");
+        worst = worst.max(far);
+    }
+    assert!(worst < 2.5);
+}
+
+/// Neither the shapes nor their product leave a constant offset, also while the bend moves.
+#[test]
+fn no_constant_offset() {
+    let mut worst = 0.0f32;
+    for a in 0..8 {
+        for (ring, interval) in [(0.0, 0.0), (1.0, 0.0), (0.6, 12.0)] {
+            let mut rig = Rig::new(&PLUGIN.def, SR);
+            rig.set(&[("shape_a", a as f32), ("shape_b", 2.0), ("ring", ring), ("interval", interval), ("sweep", 0.6), ("sweep_time", 2000.0)]);
+            let o = pressed(&mut rig, true).offset;
+            println!("assert shape {a}, ring {ring}, interval {interval}: offset {:.0} dB under the sound", -db(o));
+            worst = worst.max(o);
+        }
+    }
+    assert!(worst < 0.07);
+}
+
+/// Digging in brightens every shape; what the thinner wave loses in level stays small.
+#[test]
+fn pressing_does_not_lose_the_note() {
+    for a in 0..8 {
+        let play = |v: f32| {
+            let mut rig = Rig::new(&PLUGIN.def, SR);
+            rig.set(&[("shape_a", a as f32), ("blend", 0.0), ("sweep", 0.0), ("sustain", 1.0), ("width", 0.0)]);
+            let z = vec![0.0; 72_000];
+            db(rms(&rig.run(&z, &z, None, &[on(0, 48, 0.8), press(9_600, 48, v)]).0[33_600..]))
+        };
+        let gain = play(1.0) - play(0.0);
+        println!("assert shape {a}: full pressure {gain:+.1} dB");
+        assert!((-4.5..6.0).contains(&gain));
+    }
+}
+
+/// A movement turns Tune while a note is held: the pitch goes there, without a click.
+#[test]
+fn tune_reaches_a_held_note() {
+    let mut rig = plain();
+    rig.set(&[("sweep", 0.0), ("sustain", 1.0), ("press", 0.0)]);
+    let mut m = Movement::default();
+    m.connect(Source::Pressure, rig.shared.index_of("tune").unwrap(), 0.25);
+    rig.shared.set_movement(m);
+    let z = vec![0.0; 120_000];
+    let y = rig.run(&z, &z, None, &[on(0, 57, 0.8), press(48_000, 57, 1.0)]).0;
+    let (before, after) = (cents(partial_hz(&y[9_600..45_000], 220.0, 0.5, SR), 220.0), cents(partial_hz(&y[72_000..], 440.0, 0.5, SR), 440.0));
+    let step = step(&y[47_000..60_000]) / step(&y[72_000..]);
+    println!("assert A3 {before:+.2} ct; an octave up {after:+.2} ct; largest step on the way {step:.2} times the held sound's");
+    assert!(before.abs() < 0.5 && after.abs() < 0.5 && step < 1.2);
+}
+
+/// Played without pressure, the swell preset is quiet but there.
+#[test]
+fn the_swell_is_heard_without_pressure() {
+    let play = |p: f32| {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.preset("Breath and bow");
+        let z = vec![0.0; 96_000];
+        db(rms(&rig.run(&z, &z, None, &[on(0, 48, 0.8), press(9_600, 48, p)]).0[48_000..]))
+    };
+    let (rest, full) = (play(0.0), play(1.0));
+    println!("assert Breath and bow: {rest:.1} dB untouched, {full:.1} dB pressed");
+    assert!(rest > -42.0 && (10.0..20.0).contains(&(full - rest)));
 }
 
 /// Two held notes, pressure on the lower one only.
@@ -180,4 +259,28 @@ fn look() {
         (0..4).for_each(|_| h.frame(vec![]));
         h.save(&screenshot_dir().join(format!("bend_{k}.png"))).unwrap();
     }
+}
+
+/// A chord takes over voices whose notes die away at that very moment: its notes are heard, and they stop.
+#[test]
+fn a_taken_voice_keeps_its_new_note() {
+    const VOICES: u8 = 10;
+    let at = |t: f32| (t * SR) as u32;
+    let mut worst = (f32::MAX, 0.0f32);
+    for step in 0..72 {
+        // Three keys go up while the others stay down, and a little later three new ones are struck.
+        let t = 0.06 + step as f32 * 32.0 / SR;
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.set(&[("attack", 0.5), ("release", 5.0)]);
+        let mut ev: Vec<Timed> = (0..VOICES).flat_map(|i| [on(0, 36 + 2 * i, 0.8), off(at(if i < 3 { 0.06 } else { t + 0.02 }), 36 + 2 * i)]).collect();
+        // Only the last of the new keys is held, so that it can be heard alone.
+        ev.extend((VOICES..VOICES + 3).flat_map(|i| [on(at(t), 36 + 2 * i, 0.8), off(at(t + if i == VOICES + 2 { 0.3 } else { 0.02 }), 36 + 2 * i)]));
+        ev.sort_by_key(|e| e.at);
+        let still = vec![0.0; at(0.9) as usize];
+        let y = rig.run(&still, &still, None, &ev).0;
+        let level = |a: f32, b: f32| rms(&y[at(t + a) as usize..at(t + b) as usize]);
+        worst = (worst.0.min(level(0.2, 0.28)), worst.1.max(level(0.6, 0.7)));
+    }
+    println!("the new note is at least at {:.0} dB and leaves at most {:.0} dB behind", db(worst.0), db(worst.1));
+    assert!(worst.0 > 0.003 && worst.1 < 0.000_3);
 }

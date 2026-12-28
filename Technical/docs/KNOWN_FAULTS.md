@@ -24,34 +24,24 @@ Found by the people who built, tested and wrote presets for the plugins. "Measur
 
 ## Instruments
 
-Found while 850 instrument presets were being written. All measured unless marked "read".
+The faults found while 850 presets were being written are fixed, and tests in the plugins cover them (for Hearth "Out of a whisper", Mosaic "Wind lead" and Satchel "Lean in", which were too quiet until pressed, only the presets tool shows it). This is what a second check left open on 28 December 2026: ten keys, random pressure, slide and bends of an octave on every preset. All measured unless marked "read" or "team" (reported by the people who made the fixes, not measured again).
 
 | Plugin | Fault |
 |---|---|
-| Partials | Finger brightness was added after levelling: a pressed four-note chord reached +30 dBFS with default settings and full Press depth. Levelling per voice is in; test and presets still have to follow |
-| Vowel | No output protection. One pressed note reached +14 dBFS in drafts; built-in "Soprano line" +5.4, "Talking lead" +3.8 |
-| Weather | Nine presets pass +6 dBFS when four pads are struck and pressed hard: "Vinyl by the fire" +14.4, "Dry leaves underfoot" +10.5, the others +6.6 to +9.7 |
-| Orbit | Jumps of place or size on flat ground raise the gain up to 250 times for one chunk: +33 dBFS in chords, +18 for one note |
-| Reed | Low Breath with Press to Blow jumps in chords (+7.6 dBFS). Air at 100 % adds only 0.4 to 2.7 % noise, less than its text says. Mute makes it 4 to 8 dB louder |
-| Rosin | No output protection: four heavy players and four notes +12.5 dBFS. Position hardly changes the tone (872 to 825 Hz). Rosin knob does nothing to 60 %, then jumps |
-| Loom | Bend, Sync and Steps put a constant offset on the output (Bend at 80 %: 2 dB under the sound); Slide goes there by default |
-| Mist | Grains stick at both ends of the recording and give a constant offset. Read: `spawn()` moves the start after it was limited |
-| Hollow | Cross gives a constant offset stronger than the sound, and loses 6 dB |
-| Hearth | Registers add up without levelling (-29 to -6 LUFS at the same Level) |
-| Sextet | Harmonics makes voices with low ratios darker, although the text promises glassy |
-| Bend | Ring loses 7 to 8 dB as it opens |
-| Compass | Any Detune above 0 makes left and right almost unrelated, also in the bass; mixed corners swell and dip by 8 dB |
-| Anvil | The bow does not hold a note with String above 60 % and turns to hiss; Press goes there by default |
-| Mosaic | Mouth: Structure runs from closed to open and back, so full pressure ends where it began. Loudness differs between engines |
-| Thicket | Bite costs 4 to 8 dB |
-| Pixel | Bits at 1 is 7 dB louder; moving Shape through the stored waves loses 5 dB |
-| Bowl | Mallet does almost nothing to a rubbed rim; rubbed materials sound alike |
-| Tether | Press to Storm is weak (0.4 dB) |
-| Zither | Pick at 100 % gives a click 14 dB above the note. Slide to Place acts only when picked, which its text does not say |
-| Tine | In Swell the unpressed strike is fixed at 3 %, so it hardly sounds on a keyboard without pressure |
-| Vesper, Compass, Wand | No tune or transpose control, so movement and camera cannot bend a held note |
-| Vesper | Slide to Pulse width does nothing, without a hint, when no wave has a pulse |
-| Swell essentials | "Rises under the hand", "Out of a whisper", "Wind lead", "Lean in", "Played by pressure": -43 to -56 LUFS until pressed, so they seem broken on a keyboard without pressure. A depth of 0.8 keeps the effect |
+| Orbit | The ground tone can fall far below the second harmonic while a note is held, so a note may be heard an octave up: "Toy organ" on G flat 4 goes from 6 dB above it to 8 dB below, the default sound does the same around B 3 |
+| Mist, Mosaic, Bend, Pixel, Sextet, Compass, Orbit, Thicket, Vesper | No ceiling: ten keys played as hard as possible reach +2 to +6 dBFS. "Level" above its preset value takes them past +6 |
+| Partials, Vowel, Reed, Hearth, Rosin, Loom and others with a ceiling | The standard test sees only the ceiling, not how hard it is hit. It takes up to 11 dB off the largest Partials sounds and 7 dB off Vowel's hardest chords (team) |
+| Load | Above the goal of 3 % mean and 8 % worst block, ten keys, blocks of 64, busy machine: Vowel "One vowel to the next" 11.4 / 15.2 %, Reed "Two-bar tide of brass" 8.5 / 13.4, Sextet "Modem in a blender" 8.2 / 8.5, Loom "Hornets in a jar" 7.6 / 13.5, Rosin "The whole section breathes" 7.0 / 11.4, Partials "Every wire at once" 6.1 / 9.1 |
+| Mist "Counting radiation", Mosaic "Bell works, night shift" | Constant offset 19 and 20 dB under the sound under wild playing; the limit is 20 |
+| Mist "Hold it down", Mosaic "Talking pad" | 4 and 3 dB quieter when pressed (team) |
+| Bend, Bowl, Drawbar, Hearth, Loom, Nettle, Rudiment, Sextet, Vesper, Vowel | A negative Press or Slide depth does nothing when the knob it moves is already at zero, as with the default sound: Ring, Water, Rotor, Octave, Warp, Wave, Place, Clang, Cross mod, Nose. The interface does not say so |
+| Nettle | Glide and envelopes run up to 8 % faster in blocks that are no multiple of its step, such as 37 samples; blocks of 32 to 1024 are the same to the bit |
+| Anvil "Handbell row" | Pressing rubs the bell, and it then sings an octave above the struck note |
+| Palm, Rudiment | Very soft hits nearly vanish: hats at -62 dBFS with velocity 0.15 |
+| Rudiment | Closed tune also shifts the open hat (team) |
+| Rudiment, Vesper, Drawbar | A square LFO or a step that throws Drive from one end to the other overshoots by 7 to 8 dB for a moment, up to +1 dBFS, and clicks (Rudiment, Vesper: highs near -38 dBFS). Smooth movement is clean |
+| Tine, Reed, Zither | Pitch thrown over four octaves at once leaves a faint click (highs near -50 dBFS) |
+| All but Bend, Drawbar, Nettle, Palm, Partials, Rudiment, Sextet, Thud, Vesper | "All notes off" is an ordinary release and leaves echo and room alone, although the engine promises to stop everything now: sound for another 0.8 s (Reed) to 6.4 s (Bowl) |
 | Camera tilt sources | 0.5 for an upright hand but 0 with no hand, so a tilt route jumps when a hand appears |
 | Movement steps | With glide 0, a note exactly on the grid sometimes still gets the previous step |
 | Slowtime, reverse | After the very first start the window before is empty, so "Double-time lift" is silent for half a bar. It should play the present until there is a past |
@@ -65,7 +55,8 @@ Found while 850 instrument presets were being written. All measured unless marke
 | ct-dsp Hysteresis | Make-up gain jumps |
 | ct-dsp Lfo::sync_to_beats | Order of divisions differs from ct-core |
 | ct-dsp Osc | Its kernel folds back at 2x oversampling behind a saturator; Vesper has its own |
-| ct-dsp VoiceAllocator | Works per sample and cannot say whether a key is down. Several instruments carry their own copy of a replacement: merge them |
+| ct-dsp VoiceAllocator | Works per sample and cannot say whether a key is down. Several instruments carry their own copy of a replacement (`guard.rs`, `poly.rs`, `pool.rs`, `hands.rs`): merge them |
+| ct-dsp VoiceAllocator | `voice_finished` frees a voice that was just handed to a new note, if the old note dies away in the same 3 ms: the new note is silent, or never ends. Fourteen instruments did this; they now guard themselves, each with the test `a_taken_voice_keeps_its_new_note`. Reed, Tine and Zither have the guard too, but no case that failed without it. The guard belongs in the allocator and the test in `ct_test::standard` |
 | ct-ui | Lists of choices are cut short; empty right half in small groups; no clickable tiles or free dragging |
 | params! | Its constants silently replace constants of the same name from a glob import |
 | Wrapper (VST3) | Four faults with per-note pressure, bend and visible helper parameters. Patch written and tested, not built in yet: see `Technical/patches` (measured in a test host) |

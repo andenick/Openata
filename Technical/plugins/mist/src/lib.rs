@@ -1,9 +1,8 @@
 //! Mist: a granular instrument that makes its own recordings.
 
 use ct_core::*;
-use ct_dsp::filter::{Svf, SvfMode};
 use ct_dsp::reverb::{Decay, Diffuser, Fdn8};
-use ct_dsp::util::{Rng, midi_to_hz, semitones_to_ratio, sin_turns};
+use ct_dsp::util::{Rng, fast_tanh, midi_to_hz, semitones_to_ratio, sin_turns};
 use ct_ui::Plugin;
 
 mod picture;
@@ -38,7 +37,7 @@ params! {
     DECAY = P::skew("space_decay", "Space decay", 0.4, 20.0, 4.0, 4.5).unit(Unit::Sec).group("Output").desc("How long the reverb rings, to 60 dB down.");
     LEVEL = P::db("level", "Level", -36.0, 6.0, -8.0).group("Output").desc("Output level. A chord of four at full velocity stays below full scale at the default.");
 
-    PRESS_TO = P::choice("press_to", "Press to", &["Bloom", "Swell", "Position", "Vibrato"], 0).group("Touch").desc("What pushing harder on a held pad does. Bloom makes the cloud brighter, denser and more sparkling. Swell makes notes start quiet and lets pressure bring them in.");
+    PRESS_TO = P::choice("press_to", "Press to", &["Bloom", "Swell", "Position", "Vibrato"], 0).group("Touch").desc("What pushing harder on a held pad does. Bloom makes the cloud brighter, denser and more sparkling. Swell makes notes start quiet and lets pressure bring them in: all but silent at a depth of 100 %, playable without pressure at 80 %.");
     PRESS = P::bipolar("press", "Press depth", 0.6).group("Touch").desc("How strongly pressure acts. Negative values turn it around.");
     SLIDE_TO = P::choice("slide_to", "Slide to", &["Position", "Grain size", "Tone", "Sparkle"], 0).group("Touch").desc("What moving the finger up the pad does, on controllers that send it (MPE).");
     SLIDE = P::bipolar("slide", "Slide depth", 0.4).group("Touch").desc("How strongly the finger's position acts.");
@@ -46,10 +45,60 @@ params! {
 
 const VOICES: usize = 8;
 const GRAINS: usize = 128;
+/// Seconds of silence after which the room stops computing; far longer than any path through it.
+const REST: f32 = 1.0;
 /// Most grains one note may have sounding at once.
 const OVERLAP: f32 = (GRAINS / VOICES) as f32 - 2.0;
 /// Quarter notes between grains for each Timing after Free.
 const GRID: [f64; 6] = [1.0, 0.5, 1.0 / 3.0, 0.25, 1.0 / 6.0, 0.125];
+
+/// Samples of a recording that one chunk of one grain can touch, a little over four per sample played.
+const NEAR: usize = 5 * CHUNK;
+
+/// Sine of `x` turns. The series is that of ct-dsp's `sin_turns`; the rounding is done by adding and
+/// taking away a large number, because calling `round` would keep a loop from working four at a time.
+#[inline(always)]
+fn sine(x: f32) -> f32 {
+    const BIG: f32 = 12_582_912.0;
+    let t = x - ((x + BIG) - BIG);
+    let u = (0.25 - (t.abs() - 0.25).abs()) * std::f32::consts::TAU;
+    let q = u * u;
+    let y = u * (1.0 + q * (-1.0 / 6.0 + q * (1.0 / 120.0 + q * (-1.0 / 5040.0 + q * (1.0 / 362_880.0 - q * (1.0 / 39_916_800.0))))));
+    y.copysign(t)
+}
+
+/// Low-pass for both sides: ct-dsp's `Svf` with the two channels side by side.
+#[derive(Clone, Copy, Default)]
+struct Tone {
+    a: [f64; 2],
+    b: [f64; 2],
+}
+impl Tone {
+    fn run(&mut self, hz: f32, q: f32, sr: f32, x: &mut [f32], y: &mut [f32]) {
+        let g = (std::f64::consts::PI * hz as f64 / sr as f64).tan();
+        let a1 = 1.0 / (1.0 + g * (g + 1.0 / q as f64));
+        let (a2, a3) = (g * a1, g * g * a1);
+        for (x, y) in x.iter_mut().zip(y) {
+            let v = [*x as f64, *y as f64];
+            let mut out = [0.0; 2];
+            for s in 0..2 {
+                let v3 = v[s] - self.b[s];
+                let v1 = a1 * self.a[s] + a2 * v3;
+                out[s] = self.b[s] + a2 * self.a[s] + a3 * v3;
+                self.a[s] = 2.0 * v1 - self.a[s];
+                self.b[s] = 2.0 * out[s] - self.b[s];
+            }
+            (*x, *y) = (out[0] as f32, out[1] as f32);
+        }
+    }
+}
+
+/// Untouched up to full scale, then rounded off; never above +4 dBFS. Ten fingers pressed to the
+/// bottom add up to more than any single preset can be tuned for.
+#[inline]
+fn ceiling(x: f32) -> f32 {
+    if x.abs() <= 1.0 { x } else { x.signum() * (1.0 + 0.58 * fast_tanh((x.abs() - 1.0) / 0.58)) }
+}
 
 /// Height of a grain at `t` in 0..=1 of its life. `shape` moves the top from the end to the start.
 pub fn window(t: f32, shape: f32) -> f32 {
@@ -96,7 +145,7 @@ struct Voice {
     vibrato: f32,
     body: f32,
     body_gain: f32,
-    filter: [Svf; 2],
+    filter: Tone,
     hz: f32,
     place: f32,
 }
@@ -113,6 +162,8 @@ struct Mist {
     step: i64,
     smear: [Diffuser; 2],
     room: Fdn8,
+    /// Seconds in which nothing went in or came out. The room rests after one.
+    still: f32,
     last: usize,
     frames: u32,
 }
@@ -134,7 +185,7 @@ impl Mist {
                 vibrato: i as f32 * 0.13,
                 body: 0.0,
                 body_gain: 0.0,
-                filter: [Svf::new(), Svf::new()],
+                filter: Tone::default(),
                 hz: 0.0,
                 place: 0.0,
             }),
@@ -144,6 +195,7 @@ impl Mist {
             step: i64::MIN,
             smear: [Diffuser::new(), Diffuser::new()],
             room: Fdn8::new(),
+            still: REST,
             last: 0,
             frames: 0,
         }
@@ -187,9 +239,16 @@ impl Mist {
         let (root, rate) = self.bank.pick(self.voice[v].hz * tune);
         let travel = (c.size * self.sr * rate * RATE / self.sr).min(LEN as f32 * 0.9);
         let dir = if back < c.reverse { -1.0 } else { 1.0 };
-        let room = LEN as f32 - travel - 16.0;
-        let middle = (c.place + 0.5 * c.spray * scatter).clamp(0.0, 1.0) * LEN as f32;
-        let start = (middle - travel * 0.5).clamp(8.0, 8.0 + room) + if dir < 0.0 { travel } else { 0.0 };
+        // Lining up the phase moves a grain by half a turn at most, so it needs that much room on
+        // both sides; without it, grains would start beyond the ends of the recording.
+        let turn = RATE / self.bank.root[root];
+        let (low, high) = (8.0 + 0.5 * turn, LEN as f32 - 8.0 - 0.5 * turn - travel);
+        let rest = (c.place * LEN as f32 - travel * 0.5).clamp(low, high);
+        // Spray that would leave the recording is turned back into it. Grains near the ends then
+        // still read different places, instead of all the first or the last one.
+        let far = 0.5 * c.spray * scatter * LEN as f32;
+        let from = if (low..=high).contains(&(rest + far)) { rest + far } else { (rest - far).clamp(low, high) };
+        let start = from + if dir < 0.0 { travel } else { 0.0 };
         // Start in step with the note's own phase. Grains then support each other instead of
         // cancelling by chance, which is what makes most clouds of pure tones warble.
         let mut pos = (start + dir * travel * age) as f64;
@@ -219,7 +278,6 @@ impl Mist {
 impl Processor for Mist {
     fn prepare(&mut self, sr: f32) {
         self.sr = sr;
-        self.voice.iter_mut().for_each(|v| v.filter.iter_mut().for_each(|f| f.prepare(sr)));
         self.smear[0].prepare(sr, &[5.3, 8.9, 14.1]);
         self.smear[1].prepare(sr, &[6.1, 9.7, 12.7]);
         self.room.prepare(sr, 85.0);
@@ -230,7 +288,7 @@ impl Processor for Mist {
         for (i, v) in self.voice.iter_mut().enumerate() {
             (v.env, v.round, v.gain, v.until, v.body, v.body_gain) = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
             (v.clock, v.vibrato) = (i as f32 * 3.71, i as f32 * 0.13);
-            v.filter.iter_mut().for_each(Svf::reset);
+            v.filter = Tone::default();
         }
         self.voices = Voices::new();
         self.grains = [Grain::default(); GRAINS];
@@ -239,6 +297,7 @@ impl Processor for Mist {
         self.step = i64::MIN;
         self.smear.iter_mut().for_each(Diffuser::reset);
         self.room.reset();
+        self.still = REST;
         self.frames = 0;
     }
     fn tail(&self) -> f32 {
@@ -282,7 +341,7 @@ impl Processor for Mist {
                 v.finger.start(&self.touch, s.key);
                 if fresh {
                     (v.env, v.round, v.gain, v.body, v.body_gain, v.vel) = (0.0, 0.0, 0.0, 0.0, 0.0, s.vel);
-                    v.filter.iter_mut().for_each(Svf::reset);
+                    v.filter = Tone::default();
                     self.grains.iter_mut().filter(|g| g.voice as usize == i).for_each(|g| g.on = false);
                 }
             }
@@ -364,29 +423,35 @@ impl Processor for Mist {
             let speed = g.dir * (plan[g.voice as usize].0 * g.tune / self.bank.root[g.root as usize]).min(4.0) * RATE / sr;
             g.age += g.step * n as f32;
             let end = if g.age >= 1.0 { 0.0 } else { window(g.age, g.shape) };
-            // A bend may carry a grain to the edge of the recording; it then turns round.
+            // A bend may carry a grain to the edge of the recording; it then turns round, once.
             let ahead = g.pos + (speed * n as f32) as f64;
-            let speed = if ahead < 2.0 || ahead > (LEN - 4) as f64 {
+            let over = if speed < 0.0 { ahead < 2.0 } else { ahead > (LEN - 4) as f64 };
+            if over {
                 g.dir = -g.dir;
-                -speed
-            } else {
-                speed
-            };
-            let base = g.pos.floor() as isize;
-            let mut at = (g.pos - base as f64) as f32;
-            let (mut h, dh) = (g.height, (end - g.height) / n as f32);
+            }
+            let speed = if over { -speed } else { speed };
+            // The samples this chunk touches lie in one piece, so counting from its lower end keeps
+            // every position above zero, whichever way the grain runs.
+            let low = g.pos.min(g.pos + (speed * n as f32) as f64) as isize - 1;
+            let low = low.clamp(0, (LEN - NEAR) as isize) as usize;
+            let near = &rec[low..low + NEAR];
+            let from = (g.pos - low as f64) as f32;
+            let mut tap = [[0.0f32; CHUNK]; 5];
+            for i in 0..n {
+                let at = from + speed * i as f32;
+                let whole = (at as i32 as usize).clamp(1, NEAR - 3);
+                let [t, p, q, r, s] = &mut tap;
+                t[i] = at - whole as f32;
+                (p[i], q[i], r[i], s[i]) = (near[whole - 1], near[whole], near[whole + 1], near[whole + 2]);
+            }
+            let dh = (end - g.height) / n as f32;
             let [bl, br] = &mut bus[g.voice as usize];
-            for (bl, br) in bl[..n].iter_mut().zip(&mut br[..n]) {
-                let whole = at.floor();
-                let t = at - whole;
-                let k = (base + whole as isize - 1).clamp(0, LEN as isize - 4) as usize;
-                let y = &rec[k..k + 4];
-                let (a, b, d) = (0.5 * (y[2] - y[0]), y[0] - 2.5 * y[1] + 2.0 * y[2] - 0.5 * y[3], 0.5 * (y[3] - y[0]) + 1.5 * (y[1] - y[2]));
-                h += dh;
-                let x = (((d * t + b) * t + a) * t + y[1]) * h;
-                *bl += x * g.left;
-                *br += x * g.right;
-                at += speed;
+            for i in 0..n {
+                let (t, p, q, r, s) = (tap[0][i], tap[1][i], tap[2][i], tap[3][i], tap[4][i]);
+                let (a, b, d) = (0.5 * (r - p), p - 2.5 * q + 2.0 * r - 0.5 * s, 0.5 * (s - p) + 1.5 * (q - r));
+                let x = (((d * t + b) * t + a) * t + q) * (g.height + dh * (i as i32 + 1) as f32);
+                bl[i] += x * g.left;
+                br[i] += x * g.right;
             }
             g.pos += (speed * n as f32) as f64;
             g.height = end;
@@ -400,19 +465,26 @@ impl Processor for Mist {
             }
             let (hz, cutoff, from, to) = plan[i];
             let v = &mut self.voice[i];
-            v.filter.iter_mut().for_each(|f| f.set(SvfMode::Lowpass, cutoff, 0.6, 0.0));
-            let (mut g, dg) = (from, (to - from) / n as f32);
-            let (mut b, db) = (v.body_gain, (body - v.body_gain) / n as f32);
+            let [bl, br] = &mut bus[i];
+            let (b0, db) = (v.body_gain, (body - v.body_gain) / n as f32);
             v.body_gain = body;
             let step = hz / sr;
-            let [f0, f1] = &mut v.filter;
+            if b0 > 0.0 || db > 0.0 {
+                for (k, (l, r)) in bl[..n].iter_mut().zip(&mut br[..n]).enumerate() {
+                    let k = (k as i32 + 1) as f32;
+                    let at = v.body + step * k;
+                    let tone = (b0 + db * k) * (sine(at) + 0.12 * sine(2.0 * at));
+                    *l += tone;
+                    *r += tone;
+                }
+            }
+            v.body += step * n as f32;
+            v.filter.run(cutoff, 0.6, sr, &mut bl[..n], &mut br[..n]);
+            let dg = (to - from) / n as f32;
             for k in 0..n {
-                g += dg;
-                b += db;
-                v.body += step;
-                let tone = b * (sin_turns(v.body) + 0.12 * sin_turns(2.0 * v.body));
-                l[k] += g * f0.tick(bus[i][0][k] + tone);
-                r[k] += g * f1.tick(bus[i][1][k] + tone);
+                let g = from + dg * (k as i32 + 1) as f32;
+                l[k] += g * bl[k];
+                r[k] += g * br[k];
             }
             // Two turns, so that a fifth and an octave below keep their phase too.
             v.body %= 2.0;
@@ -422,16 +494,35 @@ impl Processor for Mist {
             }
         }
 
+        let playing = self.voices.slot.iter().any(|s| s.state != State::Free);
+        if playing {
+            self.still = 0.0;
+        } else if self.still >= REST {
+            l.fill(0.0);
+            r.fill(0.0);
+            self.publish(c, sounding);
+            return;
+        }
+        let mut most = 0.0f32;
         let (mut space, mut level) = (c.ramp(SPACE), c.ramp_db(LEVEL));
         let [s0, s1] = &mut self.smear;
         for (l, r) in l.iter_mut().zip(r) {
             let (s, g) = (space.tick(), level.tick());
             let (wl, wr) = self.room.tick(s0.tick(*l) * s, s1.tick(*r) * s);
             let dry = 1.0 - 0.4 * s;
-            *l = g * (*l * dry + 0.55 * wl);
-            *r = g * (*r * dry + 0.55 * wr);
+            most = most.max(wl.abs()).max(wr.abs());
+            *l = ceiling(g * (*l * dry + 0.55 * wl));
+            *r = ceiling(g * (*r * dry + 0.55 * wr));
         }
 
+        self.still = if most > 1e-6 { 0.0 } else { self.still + dt };
+        self.publish(c, sounding);
+    }
+}
+
+impl Mist {
+    fn publish(&mut self, c: &Ctx, sounding: usize) {
+        let sr = self.sr;
         self.frames += 1;
         if self.frames % 8 == 1 {
             let v = &self.voice[self.last];
@@ -460,7 +551,7 @@ pub static PLUGIN: Plugin = Plugin {
         params: PARAMS,
         presets: &[
             Preset { name: "Slow strings", desc: "Wide, warm string pad that keeps moving; long chords", values: &[("source", 0.0), ("position", 0.4), ("size", 380.0), ("density", 26.0), ("attack", 420.0), ("release", 1_800.0), ("sparkle", 0.1), ("tone", 2_600.0), ("space", 0.45), ("wander", 0.5)] },
-            Preset { name: "Choir by pressure", desc: "Silent until you press: the pads breathe a choir in and out", values: &[("source", 1.0), ("position", 0.35), ("size", 320.0), ("density", 24.0), ("attack", 30.0), ("release", 1_100.0), ("press_to", 1.0), ("press", 1.0), ("tone", 5_500.0), ("space", 0.5), ("sparkle", 0.05), ("detune", 10.0)] },
+            Preset { name: "Choir by pressure", desc: "Quiet until you press: the pads breathe a choir in and out", values: &[("source", 1.0), ("position", 0.35), ("size", 320.0), ("density", 24.0), ("attack", 30.0), ("release", 1_100.0), ("press_to", 1.0), ("press", 0.8), ("tone", 5_500.0), ("space", 0.5), ("sparkle", 0.05), ("detune", 10.0), ("level", -3.0)] },
             Preset { name: "Glass keys", desc: "Clear plucked grains for melodies and arpeggios", values: &[("source", 2.0), ("position", 0.45), ("size", 420.0), ("density", 7.0), ("shape", 0.95), ("attack", 3.0), ("release", 700.0), ("reverse", 0.0), ("body", 0.45), ("tone", 7_000.0), ("space", 0.4), ("wander", 0.15)] },
             Preset { name: "Pulse in sixteenths", desc: "Plucked reeds repeating in time with the song; hold a chord", values: &[("source", 3.0), ("position", 0.55), ("size", 150.0), ("timing", 4.0), ("shape", 0.9), ("attack", 3.0), ("release", 250.0), ("reverse", 0.0), ("spray", 0.5), ("sparkle", 0.25), ("interval", 3.0), ("tone", 2_800.0), ("space", 0.25), ("body", 0.0)] },
             Preset { name: "Frozen bells", desc: "Bells spread into a glittering haze two octaves high", values: &[("source", 4.0), ("position", 0.6), ("size", 260.0), ("density", 34.0), ("sparkle", 0.45), ("interval", 1.0), ("attack", 250.0), ("release", 3_500.0), ("tone", 9_000.0), ("space", 0.7), ("space_decay", 9.0), ("detune", 4.0)] },

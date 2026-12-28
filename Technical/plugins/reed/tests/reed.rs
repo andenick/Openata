@@ -180,3 +180,142 @@ fn stealing_is_silent() {
     println!("sharpest corner at the theft is {ratio:.2} times the chord's own");
     assert!(ratio < 1.5);
 }
+
+/// Peak of four keys struck at full velocity and pressed to the bottom, in dBFS, before the ceiling can act: played
+/// with Level 24 dB down, and the 24 dB added again.
+fn dug_in(set: &[(&str, f32)], level: f32, v: f32) -> f32 {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    rig.set(set).set(&[("level", level - 24.0)]);
+    let z = vec![0.0; 72_000];
+    let keys = [48, 55, 60, 64];
+    let mut ev: Vec<Timed> = keys.iter().map(|k| on(0, *k, 1.0)).collect();
+    ev.extend((1..=40).filter(|_| v > 0.0).flat_map(|i| keys.map(|k| press(9_600 + 480 * i, k, v * i as f32 / 40.0))));
+    let (l, r) = rig.run(&z, &z, None, &ev);
+    db(peak(&l).max(peak(&r))) + 24.0
+}
+
+/// Low breath that a finger blows up to full: every pipe gets stronger, none bursts.
+#[test]
+fn a_dug_in_chord_is_stronger_but_not_a_burst() {
+    for kind in 0..4 {
+        for breath in [0.05, 0.45] {
+            let set = [("instrument", kind as f32), ("play", 1.0), ("breath", breath), ("press", 1.0)];
+            let (rest, hard) = (dug_in(&set, 0.0, 0.0), dug_in(&set, 0.0, 1.0));
+            println!("{} at Breath {breath}: four hard keys peak at {rest:+.1} dBFS, pressed at {hard:+.1}", NAMES[kind]);
+            assert!(hard < 3.0 && hard > rest, "{} at Breath {breath}: {rest:+.1} to {hard:+.1} dBFS", NAMES[kind]);
+        }
+    }
+}
+
+/// Press depth decides how low a swelling note starts, so a keyboard without pressure can still play it.
+#[test]
+fn swell_goes_by_its_depth() {
+    let level = |depth: f32, v: f32| {
+        let mut rig = plain(SR, 1);
+        rig.set(&[("press_to", 3.0), ("press", depth), ("breath", 0.95), ("dynamics", 0.0)]);
+        let z = vec![0.0; 72_000];
+        db(rms(&rig.run(&z, &z, None, &[on(0, 57, 0.8), press(9_600, 57, v)]).0[36_000..]))
+    };
+    let full = level(0.0, 0.0);
+    let rest = [0.5, 0.8, 1.0].map(|d| level(d, 0.0) - full);
+    let down = [0.5, 0.8, 1.0].map(|d| level(d, 1.0) - full);
+    println!("against no swell: at rest {rest:.1?} dB, pressed {down:.1?} dB at depths 50, 80 and 100 %");
+    assert!((-16.0..-6.0).contains(&rest[0]) && (-26.0..-12.0).contains(&rest[1]) && rest[2] < -30.0);
+    assert!(down.iter().all(|d| d.abs() < 1.5) && level(-1.0, 0.0) - full > -1.5 && level(-1.0, 1.0) - full < -30.0);
+}
+
+/// Air goes from a clean note to more breath than note, at about the same loudness.
+#[test]
+fn air_is_heard() {
+    for kind in 0..4 {
+        let play = |air: f32| {
+            let mut rig = plain(SR, kind);
+            rig.set(&[("air", air)]);
+            let y = rig.note(57, 0.75, 1.6, 1.6).0[24_000..].to_vec();
+            let f = key_hz(57);
+            let own = (1..=80).map(|k| f * k as f32).filter(|f| *f < 20_000.0).map(|f| tone(&y, f, SR).powi(2) * 0.5).sum::<f32>();
+            (100.0 * (1.0 - own / rms(&y).powi(2)), db(rms(&y)))
+        };
+        let (none, some, full) = (play(0.0), play(0.22), play(1.0));
+        println!("{}: breath is {:.1}, {:.1} and {:.0} % of the sound at Air 0, 22 and 100 %; level moves by {:+.1} dB", NAMES[kind], none.0, some.0, full.0, full.1 - none.1);
+        assert!(none.0 < 1.5 && (0.3..12.0).contains(&some.0) && (50.0..80.0).contains(&full.0) && (full.1 - none.1).abs() < 2.0);
+    }
+}
+
+/// A mute changes the colour of the horn and never makes it louder.
+#[test]
+fn a_mute_is_not_a_boost() {
+    let mut worst = (0.0f32, 0.0f32);
+    for kind in 0..4 {
+        for key in [45, 60, 74] {
+            let level = |mute: f32| {
+                let mut rig = plain(SR, kind);
+                rig.set(&[("mute", mute)]);
+                db(rms(&rig.note(key, 0.8, 1.0, 1.0).0[24_000..]))
+            };
+            let open = level(0.0);
+            for m in [0.3, 0.6, 1.0] {
+                let d = level(m) - open;
+                worst = (worst.0.min(d), worst.1.max(d));
+            }
+        }
+    }
+    println!("muting changes the level by {:+.1} to {:+.1} dB", worst.0, worst.1);
+    assert!(worst.0 > -4.0 && worst.1 < 1.0);
+}
+
+/// The ceiling holds whatever the knobs say.
+#[test]
+fn the_ceiling_holds() {
+    let mut rig = plain(SR, 1);
+    rig.set(&[("level", 6.0), ("press", 1.0)]);
+    let y = pressed(&mut rig, true).peak;
+    println!("loudest peak at Level +6 dB: {:.2} dBFS", db(y));
+    assert!(y > 0.6 && y <= 0.945);
+}
+
+/// A clarinet's tube likes the twelfth almost as well as the note. No key may slip there while it is held, and none
+/// may stay silent, whatever lip and bell are set to.
+#[test]
+fn the_clarinet_keeps_to_its_note() {
+    let (mut worst, mut softest) = (0.0f32, 0.0f32);
+    for (lip, bell) in [(0.0, 0.5), (0.4, 0.5), (0.4, 0.9), (1.0, 0.0)] {
+        for key in [54, 57, 58, 68, 70, 78, 84] {
+            for breath in [0.05, 0.25, 0.42, 0.7, 1.0] {
+                let mut rig = plain(SR, 0);
+                rig.set(&[("lip", lip), ("bell", bell), ("breath", breath)]);
+                let y = rig.note(key, 0.8, 0.7, 0.7).0[19_200..33_600].to_vec();
+                let level = db(rms(&y));
+                assert!(level > -50.0, "lip {lip} bell {bell} breath {breath} key {key}: {level:.0} dBFS");
+                // Without the note itself the period would be a third as long.
+                let own = db(tone(&y, key_hz(key), SR)) - level;
+                assert!(own > -25.0, "lip {lip} bell {bell} breath {breath} key {key}: the note is {own:.0} dB under the sound");
+                (worst, softest) = (worst.min(own), softest.min(level));
+            }
+        }
+    }
+    println!("the note itself is never more than {:.0} dB under the whole sound; softest key {softest:.0} dBFS", -worst);
+}
+
+/// The same key struck again while it sounds: the old note ends in a short fade. A cut is an edge, and the fourth
+/// difference shows edges and hardly anything else.
+#[test]
+fn striking_a_sounding_key_does_not_click() {
+    let mut worst = 0.0f32;
+    for preset in ["Cup mute after midnight", "Flute by the window", "Slow clarinets"] {
+        for key in [41, 53, 67] {
+            for again in [0.083f32, 0.21, 0.45] {
+                let mut rig = Rig::new(&PLUGIN.def, SR);
+                rig.preset(preset);
+                let still = vec![0.0; (0.6 * SR) as usize];
+                let at = (again * SR) as u32;
+                let y = rig.run(&still, &still, None, &[on(0, key, 0.9), on(at, key, 0.9)]).0;
+                let edge = y[at as usize - 4..at as usize + 480].windows(5).map(|w| (w[0] - 4.0 * w[1] + 6.0 * w[2] - 4.0 * w[3] + w[4]).abs()).fold(0.0, f32::max);
+                println!("{preset}, key {key} again after {again} s: {:.1} dB", db(edge));
+                worst = worst.max(edge);
+            }
+        }
+    }
+    // Without the fade: 0.5 and 0.9.
+    assert!(worst < 0.04);
+}

@@ -185,3 +185,41 @@ fn all_sixteen_pads_sound() {
     println!("pads from C1: {peaks:.0?} dBFS");
     assert!(peaks.iter().all(|p| *p > -34.0));
 }
+
+/// Hands push one way only. The speaker must still come back to the middle, however fast they are.
+#[test]
+fn rolls_and_mallets_leave_no_offset() {
+    let mut worst = -200.0f32;
+    for (what, set) in [
+        ("a roll in thirty-seconds", vec![("press_to", 3.0), ("press", 0.6), ("roll", 4.0)]),
+        ("soft mallets that damp", vec![("skin", 0.0), ("hand", 0.0), ("tune", -7.0), ("press_to", 2.0), ("press", 1.0)]),
+    ] {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.set(&set);
+        let o = db(pressed(&mut rig, false).offset);
+        println!("{what}: offset {o:.0} dB under the sound");
+        worst = worst.max(o);
+    }
+    assert!(worst < -24.0);
+}
+
+/// A slap cracks: high tones of the rim, not a burst of hiss.
+#[test]
+fn slaps_crack() {
+    let y = play(&[BARE, &[("stroke", 3.0)]].concat(), 0.6, &[on(0, 48, 1.0)]);
+    let s = ct_dsp::measure::spectrum(&y[240..240 + 2_048]);
+    let at = |f: f32| (f * 2_048.0 / SR) as usize;
+    // How far the rim modes stand above what lies between them, 5 to 47 ms after the hit.
+    let edge: Vec<f32> = [12, 13, 14]
+        .iter()
+        .map(|&k| {
+            let f = hz(48) * ratio(k, 0.45);
+            let near = s[at(f) - 3..=at(f) + 3].iter().copied().fold(0.0, f64::max);
+            let mut floor: Vec<f64> = s[at(f * 0.86)..at(f * 0.93)].iter().chain(&s[at(f * 1.08)..at(f * 1.15)]).copied().collect();
+            floor.sort_by(f64::total_cmp);
+            db((near / floor[floor.len() / 2]) as f32)
+        })
+        .collect();
+    println!("rim modes stand {edge:.0?} dB above the hiss of a slap");
+    assert!(edge.iter().all(|e| *e > 6.0));
+}

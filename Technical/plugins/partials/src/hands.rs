@@ -88,14 +88,22 @@ impl<const N: usize> Hands<N> {
         let mut from = 0;
         for i in 0..c.n {
             self.va.tick();
-            // A stolen voice has just faded out: finish it before its new note begins.
-            if let Some(e) = self.va.next_event() {
-                if let VoiceEvent::Start { voice, .. } = e {
-                    self.hand[voice].gain[1] = 0.0;
+            // Stolen voices have just faded out, several at once if a chord was struck: finish all of them before
+            // their new notes begin.
+            if let Some(first) = self.va.next_event() {
+                let mut waiting = [None; N];
+                let (mut next, mut count) = (Some(first), 0);
+                while let Some(e) = next {
+                    if let VoiceEvent::Start { voice, .. } = e {
+                        self.hand[voice].gain[1] = 0.0;
+                    }
+                    waiting[count] = Some(e);
+                    count += 1;
+                    next = if count < N { self.va.next_event() } else { None };
                 }
                 self.render(from, i, bank);
                 from = i;
-                self.event(e, bank);
+                waiting.into_iter().flatten().for_each(|e| self.event(e, bank));
                 self.events(bank);
             }
             for (v, h) in self.hand.iter_mut().enumerate() {
@@ -114,7 +122,8 @@ impl<const N: usize> Hands<N> {
             }
             let h = &mut self.hand[v];
             h.pitch = self.va.pitch(v) + h.finger.bend;
-            if !bank.render(v, h, from, to) {
+            // At gain 0 the voice already belongs to a note that has yet to start.
+            if !bank.render(v, h, from, to) && h.gain[1] > 0.0 {
                 self.va.voice_finished(v);
             }
             h.gain[0] = h.gain[1];

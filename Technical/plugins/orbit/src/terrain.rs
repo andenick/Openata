@@ -8,12 +8,16 @@ use std::sync::OnceLock;
 pub const NAMES: &[&str] = &["Hills", "Dunes", "Ripples", "Ridges", "Terraces", "Peaks", "Canyon", "Moor"];
 /// Points along one side of the tile.
 pub const N: usize = 64;
+/// Each row is stored with its first three points again at the end, so that four neighbours are
+/// always in one piece.
+const ROW: usize = N + 3;
+const GRID: usize = ROW * N;
 pub const LEVELS: usize = 5;
 /// Finest detail of each level, in waves per tile.
 pub const DETAIL: f32 = 20.0;
 
 pub struct Terrain {
-    /// `LEVELS` grids of `N * N` heights, one after another.
+    /// `LEVELS` grids of `N` rows, one after another.
     z: Vec<f32>,
 }
 
@@ -82,7 +86,7 @@ impl Terrain {
         g.iter_mut().for_each(|v| *v -= mean);
         let top = g.iter().fold(0.0f32, |a, v| a.max(v.abs()));
         g.iter_mut().for_each(|v| *v /= top);
-        let mut z = Vec::with_capacity(N * N * LEVELS);
+        let mut z = Vec::with_capacity(GRID * LEVELS);
         for l in 0..LEVELS {
             // A Gaussian that has fallen by 20 dB at this level's finest detail.
             let k = DETAIL / (1 << l) as f32;
@@ -105,7 +109,11 @@ impl Terrain {
                     })
                     .collect()
             };
-            z.extend(pass(&pass(&g, 1, 0), 0, 1));
+            let worn = pass(&pass(&g, 1, 0), 0, 1);
+            for row in worn.chunks_exact(N) {
+                z.extend_from_slice(row);
+                z.extend_from_slice(&row[..ROW - N]);
+            }
         }
         Self { z }
     }
@@ -115,30 +123,30 @@ impl Terrain {
     pub fn at(&self, x: f32, y: f32, level: f32) -> f32 {
         let split = |v: f32| {
             let v = v * N as f32;
-            let i = v.floor();
-            let t = v - i;
+            // Rounding down by hand: the library's way is a function call on older processors.
+            let i = v as i32 - (v < 0.0) as i32;
+            let t = v - i as f32;
             let (s, t2) = (1.0 - t, t * t);
             let s2 = s * s;
             let w = [s2 * s / 6.0, (4.0 - 6.0 * t2 + 3.0 * t2 * t) / 6.0, (4.0 - 6.0 * s2 + 3.0 * s2 * s) / 6.0, t2 * t / 6.0];
-            (i as i32, w)
+            (i, w)
         };
         let ((ix, wx), (iy, wy)) = (split(x), split(y));
         let l = level.clamp(0.0, (LEVELS - 1) as f32 - 1e-3);
-        let (l0, f) = (l as usize, l.fract());
-        let (a, b) = (&self.z[l0 * N * N..(l0 + 1) * N * N], &self.z[(l0 + 1) * N * N..(l0 + 2) * N * N]);
+        let l0 = l as usize;
+        let f = l - l0 as f32;
         let m = N - 1;
-        let cols = [0, 1, 2, 3].map(|k| (ix + k - 1) as usize & m);
-        let mut sum = 0.0;
+        let col = (ix - 1) as usize & m;
+        // Four neighbours lie side by side, so that they can be read and added in one go.
+        let mut sum = [0.0f32; 4];
         for (j, wy) in wy.iter().enumerate() {
-            let row = ((iy + j as i32 - 1) as usize & m) * N;
-            let mut s = 0.0;
-            for (c, wx) in cols.iter().zip(&wx) {
-                let k = row + c;
-                s += wx * (a[k] + f * (b[k] - a[k]));
+            let k = l0 * GRID + ((iy + j as i32 - 1) as usize & m) * ROW + col;
+            let (a, b) = (&self.z[k..k + 4], &self.z[k + GRID..k + GRID + 4]);
+            for c in 0..4 {
+                sum[c] += wy * (a[c] + f * (b[c] - a[c]));
             }
-            sum += wy * s;
         }
-        sum
+        (sum[0] * wx[0] + sum[1] * wx[1]) + (sum[2] * wx[2] + sum[3] * wx[3])
     }
 }
 

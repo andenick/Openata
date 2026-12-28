@@ -2,15 +2,17 @@
 //! make a line out of notes: slides between overlapping notes, and accents that pile up.
 
 mod diode;
+mod down;
 mod picture;
 
 use ct_core::*;
 use ct_dsp::osc::poly_blep;
-use ct_dsp::shape::{Adaa1, OversamplePhase, Oversampler, Tanh};
+use ct_dsp::shape::{Adaa1, Tanh};
 use ct_dsp::synth::{StartKind, VoiceAllocator, VoiceEvent, VoiceMode};
 use ct_dsp::util::{DcBlock, fast_tanh, sin_turns, smoothstep};
 use ct_ui::Plugin;
 pub use diode::{Diode, SING, gain_at};
+use down::Down;
 
 params! {
     CUTOFF = P::hz("cutoff", "Cutoff", 40.0, 8000.0, 260.0).desc("Where the filter rests between hits. Low is dark and round, high is bright. The envelope opens it from here.");
@@ -29,7 +31,7 @@ params! {
     FROM = P::pct("accent_from", "Accent from", 0.72).group("Voice").desc("Hits harder than this velocity are accents. Raise it if too many notes jump out.");
     LEVEL = P::db("level", "Level", -36.0, 6.0, -5.0).group("Voice").desc("Output level. An ordinary hit peaks a few dB below this, an accent close to it.");
     PRESS_TO = P::choice("press_to", "Press to", &["Open", "Growl", "Vibrato", "Swell"], 0).group("Touch").desc("What pushing harder on a held pad does. Open lifts the filter, Growl adds resonance and overdrive, Swell makes pressure the volume.");
-    PRESS = P::bipolar("press", "Press depth", 0.5).group("Touch").desc("How strongly pressure acts. Negative values close the filter or calm the sound instead.");
+    PRESS = P::bipolar("press", "Press depth", 0.5).group("Touch").desc("How strongly pressure acts. Negative values close the filter or calm the sound instead. In Swell only the amount counts: 100 % is silent until you press.");
     SLIDE_TO = P::choice("slide_to", "Slide to", &["Resonance", "Decay", "Wave", "Cutoff"], 0).group("Touch").desc("What moving the finger up the pad does, on controllers that send it (MPE).");
     SLIDE = P::bipolar("slide", "Slide depth", 0.4).group("Touch").desc("How strongly the finger's position acts.");
 }
@@ -42,6 +44,10 @@ const PULSE: f64 = 0.47;
 const OS: usize = 4;
 /// Samples between updates of cutoff, pitch and envelopes.
 const STEP: usize = 4;
+/// Chunks after the last sound in which the filters behind the overdrive fall silent.
+const RING: u32 = 100;
+/// Most samples of one chunk at the inner rate.
+const MOST: usize = 32 * OS;
 
 /// Knob to loop gain: even steps in how sharp it sounds rather than in feedback.
 pub(crate) fn loop_gain(res: f32) -> f32 {
@@ -81,7 +87,9 @@ struct Nettle {
     ladder: Diode,
     couple: f64,
     edges: [f64; 2],
-    os: Oversampler,
+    down_filter: Down,
+    /// Chunks until the filters have rung out.
+    ringing: u32,
     clip: Adaa1<Tanh>,
     dc: DcBlock,
     ghost: [f32; 2],
@@ -119,7 +127,8 @@ impl Nettle {
             ladder,
             couple: 0.0,
             edges: [0.0; 2],
-            os: Oversampler::new(),
+            down_filter: Down::new(OS),
+            ringing: 0,
             clip: Adaa1::new(Tanh),
             dc: DcBlock::new(),
             ghost: [0.0; 2],
@@ -172,21 +181,19 @@ fn accent(vel: f32, from: f32) -> f32 {
 impl Processor for Nettle {
     fn prepare(&mut self, sr: f32) {
         self.sr = sr;
-        self.os.prepare(sr, OS, OversamplePhase::LowLatency);
         self.voice.prepare(sr);
         self.dc.prepare_with_cutoff(sr, 12.0);
         self.reset();
     }
     fn reset(&mut self) {
         let sr = self.sr;
-        let (mut os, mut dc, mut voice) = (std::mem::replace(&mut self.os, Oversampler::new()), self.dc.clone(), self.voice.clone());
-        os.reset();
+        let (mut dc, mut voice) = (self.dc.clone(), self.voice.clone());
         dc.reset();
         voice.reset();
-        *self = Self { sr, os, dc, voice, ..Self::new() };
+        *self = Self { sr, dc, voice, ..Self::new() };
     }
     fn latency(&self) -> usize {
-        self.os.latency()
+        self.down_filter.latency()
     }
     fn tail(&self) -> f32 {
         1.5
@@ -202,9 +209,16 @@ impl Processor for Nettle {
             }
             self.env = 0.0;
             // Fade what the overdrive's filters still hold.
-            for (l, r) in l.iter_mut().zip(r) {
-                let y = self.dc.tick(self.os.tick(0.0, |x| x));
-                (*l, *r) = (y, y);
+            if self.ringing > 0 {
+                self.ringing -= 1;
+                self.down_filter.run(&mut [[0.0; MOST]; 2], l, r);
+                for (l, r) in l.iter_mut().zip(r) {
+                    let y = self.dc.tick(*l);
+                    (*l, *r) = (y, y);
+                }
+            } else {
+                l.fill(0.0);
+                r.fill(0.0);
             }
             self.charge *= (-(c.n as f32) / (0.22 * self.sr)).exp();
             self.publish(c, 0.0);
@@ -244,7 +258,8 @@ impl Processor for Nettle {
         let gh = (std::f64::consts::PI * (LOOP_HP / sr) as f64).tan();
         let block = 1.0 - (-std::f64::consts::TAU * 22.0 / sr as f64).exp();
         let round = 1.0 - (-std::f64::consts::TAU * (24_000.0 / sr as f64).min(0.4)).exp();
-        let mut level = c.ramp_db(LEVEL);
+        self.ringing = RING;
+        let mut bus = [[0.0f32; MOST]; 2];
         let mut pos = 0;
         while pos < c.n {
             let n = STEP.min(c.n - pos);
@@ -277,35 +292,37 @@ impl Processor for Nettle {
             let feed = 0.3 * (1.0 + 0.11 * k);
             let m = (n * OS) as f64;
             let (dg, dk, da) = ((g - self.g) / m, (k - self.k) / m, (gain - self.gain) / m as f32);
-            for i in pos..pos + n {
-                let (ladder, phase, octave, couple) = (&mut self.ladder, &mut self.phase, &mut self.octave, &mut self.couple);
-                let (gg, kk, aa, clip, edges) = (&mut self.g, &mut self.k, &mut self.gain, &mut self.clip, &mut self.edges);
-                let y = self.os.tick(0.0, |_| {
-                    *phase += inc as f64;
-                    if *phase >= 1.0 {
-                        *phase -= 1.0;
-                        *octave = -*octave;
-                    }
-                    let edge = |p: f64| 2.0 * p - 1.0 - poly_blep(p as f32, inc) as f64;
-                    let p2 = if *phase + PULSE >= 1.0 { *phase + PULSE - 1.0 } else { *phase + PULSE };
-                    let mut x = edge(*phase) - wave * edge(p2);
-                    if sub > 0.0 {
-                        // A step of 2 at every other wrap, softened like the saw's.
-                        let b = poly_blep(*phase as f32, inc) as f64;
-                        x += sub * *octave * if *phase < 0.5 { 1.0 + b } else { 1.0 - b };
-                    }
-                    *couple += (x - *couple) * block;
-                    // Real edges are not infinitely steep, and a hard one would alias in the ladder's tanh.
-                    edges[0] += (x - *couple - edges[0]) * round;
-                    edges[1] += (edges[0] - edges[1]) * round;
-                    (*gg, *kk, *aa) = (*gg + dg, *kk + dk, *aa + da);
-                    let v = ladder.tick(edges[1] * feed, *gg, *kk, gh) as f32;
-                    (clip.tick(v * 2.6 * *aa * push + bias) - skew) * trim
-                });
-                let y = self.dc.tick(y) * level.tick();
-                (l[i], r[i]) = (y, y);
+            let (phase, octave, couple) = (&mut self.phase, &mut self.octave, &mut self.couple);
+            let edges = &mut self.edges;
+            for out in &mut bus[0][pos * OS..(pos + n) * OS] {
+                *phase += inc as f64;
+                if *phase >= 1.0 {
+                    *phase -= 1.0;
+                    *octave = -*octave;
+                }
+                let edge = |p: f64| 2.0 * p - 1.0 - poly_blep(p as f32, inc) as f64;
+                let p2 = if *phase + PULSE >= 1.0 { *phase + PULSE - 1.0 } else { *phase + PULSE };
+                let mut x = edge(*phase) - if wave > 0.0 { wave * edge(p2) } else { 0.0 };
+                if sub > 0.0 {
+                    // A step of 2 at every other wrap, softened like the saw's.
+                    let b = poly_blep(*phase as f32, inc) as f64;
+                    x += sub * *octave * if *phase < 0.5 { 1.0 + b } else { 1.0 - b };
+                }
+                *couple += (x - *couple) * block;
+                // Real edges are not infinitely steep, and a hard one would alias in the ladder's tanh.
+                edges[0] += (x - *couple - edges[0]) * round;
+                edges[1] += (edges[0] - edges[1]) * round;
+                (self.g, self.k, self.gain) = (self.g + dg, self.k + dk, self.gain + da);
+                let v = self.ladder.tick(edges[1] * feed, self.g, self.k, gh) as f32;
+                *out = (self.clip.tick(v * 2.6 * self.gain * push + bias) - skew) * trim;
             }
             pos += n;
+        }
+        self.down_filter.run(&mut bus, l, r);
+        let mut level = c.ramp_db(LEVEL);
+        for (l, r) in l.iter_mut().zip(r) {
+            let y = self.dc.tick(*l) * level.tick();
+            (*l, *r) = (y, y);
         }
         let hz = 440.0 * semis(rest + reach * self.env + ACCENT_REACH * acc * self.charge);
         if self.hit > 0.3 && self.kick > 0.2 && hz >= self.ghost[0] * self.ghost[1] {
@@ -345,8 +362,8 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Round weight", desc: "Plain deep bass with an octave below; sits under a busy mix", values: &[("level", -8.5), ("cutoff", 190.0), ("resonance", 0.12), ("env", 14.0), ("decay", 300.0), ("sub", 0.7), ("wave", 0.35), ("accent", 0.25), ("drive", 6.0), ("sustain", 0.9), ("release", 60.0)] },
             Preset { name: "Dry pluck", desc: "Short, clicking pluck for fast sixteenths", values: &[("cutoff", 130.0), ("resonance", 0.5), ("env", 46.0), ("decay", 120.0), ("sustain", 0.0), ("release", 60.0), ("accent", 0.7), ("drive", 7.0)] },
             Preset { name: "Slow yowl", desc: "Long filter falls and lazy slides, for half-time lines", values: &[("cutoff", 170.0), ("resonance", 0.8), ("env", 44.0), ("decay", 1900.0), ("slide_time", 240.0), ("wave", 0.5), ("sustain", 0.9), ("release", 180.0), ("drive", 14.0)] },
-            Preset { name: "Breathing pad", desc: "A whisper until you press: pressure plays the volume, slide sharpens it", values: &[("cutoff", 600.0), ("resonance", 0.55), ("env", 8.0), ("decay", 900.0), ("level", -1.0), ("press_to", 3.0), ("press", 0.93), ("slide", 0.6), ("sustain", 1.0), ("release", 260.0), ("slide_time", 160.0), ("wave", 0.6), ("sub", 0.4), ("drive", 12.0)] },
-            Preset { name: "Whistle tip", desc: "Filter on the edge of singing, for bleeps and high riffs", values: &[("level", -8.0), ("cutoff", 900.0), ("resonance", 1.0), ("env", 18.0), ("decay", 500.0), ("key_follow", 1.0), ("wave", 1.0), ("drive", 3.0), ("accent", 0.5)] },
+            Preset { name: "Breathing pad", desc: "A whisper until you press: pressure plays the volume, slide sharpens it", values: &[("cutoff", 600.0), ("resonance", 0.55), ("env", 8.0), ("decay", 900.0), ("level", -1.0), ("press_to", 3.0), ("press", 0.8), ("slide", 0.6), ("sustain", 1.0), ("release", 260.0), ("slide_time", 160.0), ("wave", 0.6), ("sub", 0.4), ("drive", 12.0)] },
+            Preset { name: "Whistle tip", desc: "Filter on the edge of singing, for bleeps and high riffs", values: &[("level", -8.0), ("cutoff", 900.0), ("resonance", 1.0), ("env", 18.0), ("decay", 500.0), ("key_follow", 1.0), ("wave", 1.0), ("drive", 3.0), ("accent", 0.5), ("slide_to", 3.0), ("slide", 0.3)] },
         ],
         bank: include_str!("../presets.json"),
         meters: &[

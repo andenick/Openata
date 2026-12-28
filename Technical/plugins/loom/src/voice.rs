@@ -1,7 +1,10 @@
 //! One note: up to seven readers on the same table, a drive, a filter for each side.
+//!
+//! Everything runs a chunk at a time: first the envelope, then one reader after the other, then the
+//! drive, the filter and the ceiling. Short loops over arrays are several times quicker than one
+//! long loop that does it all for each sample.
 
-use crate::waves::{Choice, Place, Table, Warp};
-use ct_dsp::filter::{Svf, SvfMode};
+use crate::waves::{Copies, LONG, Place, Places, Table, Warp, copy, sine};
 use ct_dsp::synth::Adsr;
 use ct_dsp::util::{Rng, fast_tanh, sin_turns};
 
@@ -33,6 +36,88 @@ pub struct Aim {
     pub env: [f32; 4],
 }
 
+/// Takes the constant part out of one side: a first-order high-pass that follows the mean of four
+/// samples at a time, which costs a third of doing it for each. Longer pieces would be cheaper
+/// still, but they turn the partials near their own rate into a faint second tone.
+#[derive(Clone, Copy, Default)]
+struct Lean(f32);
+impl Lean {
+    /// `k`: share of the way it goes in one sample.
+    fn take(&mut self, x: &mut [f32], k: f32) {
+        let mut lean = self.0;
+        let mut fours = x.chunks_exact_mut(4);
+        for c in &mut fours {
+            let step = ((c[0] + c[1] + c[2] + c[3]) * 0.25 - lean) * k;
+            for (v, i) in c.iter_mut().zip([1.0, 2.0, 3.0, 4.0]) {
+                *v -= lean + step * i;
+            }
+            lean += 4.0 * step;
+        }
+        for v in fours.into_remainder() {
+            lean += (*v - lean) * k;
+            *v -= lean;
+        }
+        self.0 = lean;
+    }
+}
+
+/// tan(x) for 0..1.26, to four parts in a million, which is far less than a cent of the corner.
+fn tan(x: f64) -> f64 {
+    let q = x * x;
+    x * (945.0 + q * (q - 105.0)) / (945.0 + q * (15.0 * q - 420.0))
+}
+
+/// Coefficients of a state-variable filter by the trapezoidal rule (A. Simper, 2013), worked out
+/// once for both sides and both stages. Written as a matrix on the two states, which gives the same
+/// numbers as ct-dsp's `Svf` with fewer steps that wait for each other.
+#[derive(Clone, Copy)]
+struct Cut {
+    a: [f64; 3],
+    b: [f64; 3],
+    m: [f64; 3],
+}
+impl Cut {
+    /// `g`: tan(pi f / rate). Modes as in [`Aim`].
+    fn new(mode: usize, g: f64, q: f32) -> Self {
+        let k = 1.0 / (q as f64).max(0.025);
+        let a = 1.0 / (1.0 + g * (g + k));
+        let m = match mode {
+            2 => [0.0, 0.5 * k, 0.0],
+            3 => [1.0, -0.5 * k, -0.5],
+            _ => [0.0, 0.0, 0.5],
+        };
+        let ga = 2.0 * g * a;
+        Self { a: [2.0 * a - 1.0, -ga, ga], b: [ga, 1.0 - g * ga, g * ga], m }
+    }
+}
+/// What one stage remembers of both sides.
+#[derive(Clone, Copy, Default)]
+struct Stage {
+    a: [f64; 2],
+    b: [f64; 2],
+}
+impl Stage {
+    #[inline(always)]
+    fn tick(&mut self, c: &Cut, x: [f64; 2]) -> [f64; 2] {
+        let mut out = [0.0; 2];
+        for s in 0..2 {
+            let (a, b) = (self.a[s], self.b[s]);
+            self.a[s] = (c.a[0] * a + c.a[1] * b) + c.a[2] * x[s];
+            self.b[s] = (c.b[0] * a + c.b[1] * b) + c.b[2] * x[s];
+            out[s] = c.m[0] * x[s] + c.m[1] * (self.a[s] + a) + c.m[2] * (self.b[s] + b);
+        }
+        out
+    }
+}
+
+/// The envelope takes a step every four samples and runs straight in between.
+#[derive(Clone, Copy, Default)]
+struct Stairs {
+    now: f32,
+    rise: f32,
+    left: u32,
+}
+
 pub struct Voice {
     rate: f32,
     pub note: f32,
@@ -40,9 +125,19 @@ pub struct Voice {
     /// Pitch now, on its way to `note`.
     pitch: f32,
     phase: [f32; MOST],
+    copy: [Copies; MOST],
     sub: f32,
     pub amp: Adsr,
-    filter: [[Svf; 2]; 2],
+    /// Times the envelope is set to.
+    times: [f32; 4],
+    stairs: Stairs,
+    filter: [Stage; 2],
+    /// Offset of the bent wave, left and right, and of what drive and ceiling make of it.
+    lean: [[Lean; 2]; 2],
+    /// The wave has been bent in this note, so the first of the two is at work.
+    bent: bool,
+    /// 1 at the start of a note, 0 after 60 ms.
+    young: f32,
     now: Aim,
     fresh: bool,
     rng: Rng,
@@ -54,6 +149,13 @@ pub struct Voice {
     mirrored: bool,
 }
 
+/// Phases in 0..1, starting at `p` and going on by `inc`.
+fn run(p: f32, inc: f32, out: &mut [f32]) {
+    for (i, v) in out.iter_mut().enumerate() {
+        let x = p + inc * (i as i32) as f32;
+        *v = x - (x as i32) as f32;
+    }
+}
 /// Resonance knob to Q.
 pub fn quality(res: f32) -> f32 {
     0.6 * (res * 5.2).exp2()
@@ -72,9 +174,15 @@ impl Voice {
             vel: 0.0,
             pitch: 60.0,
             phase: [0.0; MOST],
+            copy: [Copies::only(0); MOST],
             sub: 0.0,
             amp: Adsr::new(),
-            filter: std::array::from_fn(|_| std::array::from_fn(|_| Svf::new())),
+            times: [-1.0; 4],
+            stairs: Stairs::default(),
+            filter: [Stage::default(); 2],
+            lean: [[Lean::default(); 2]; 2],
+            bent: false,
+            young: 0.0,
             now: Aim::default(),
             fresh: true,
             drift: [rng.uniform(), rng.uniform()],
@@ -87,12 +195,14 @@ impl Voice {
     }
     pub fn prepare(&mut self, rate: f32) {
         self.rate = rate;
-        self.amp.prepare(rate);
-        self.filter.iter_mut().flatten().for_each(|f| f.prepare(rate));
+        self.amp.prepare(rate / 4.0);
+        self.times = [-1.0; 4];
+        self.reset();
     }
     pub fn reset(&mut self) {
         self.amp.reset();
-        self.filter.iter_mut().flatten().for_each(Svf::reset);
+        self.stairs = Stairs::default();
+        (self.filter, self.lean, self.bent) = Default::default();
         self.vel = 0.0;
     }
     pub fn is_silent(&self) -> bool {
@@ -125,19 +235,33 @@ impl Voice {
     pub fn render(&mut self, table: &Table, aim: &Aim, l: &mut [f32], r: &mut [f32]) {
         let n = l.len();
         let secs = n as f32 / self.rate;
-        let [a, d, s, rel] = aim.env;
-        self.amp.set(a, d, s, rel);
+        if self.times != aim.env {
+            self.times = aim.env;
+            let [a, d, s, r] = aim.env;
+            self.amp.set(a, d, s, r);
+        }
         let glide = if aim.glide < 1.0 { 1.0 } else { 1.0 - (-secs * 3000.0 / aim.glide).exp() };
         self.pitch += (self.note - self.pitch) * glide;
-        if self.fresh {
-            self.fresh = false;
+        let first = std::mem::replace(&mut self.fresh, false);
+        if first {
             self.now = *aim;
             self.count = aim.unison as f32;
         }
-        // The envelope is read at both ends of the chunk; between them everything glides.
-        let e0 = self.amp.level();
         let was = self.now;
         self.now = *aim;
+        // Position and warp read the envelope once per chunk, the filter every eight samples.
+        let mut s = self.stairs;
+        let e0 = s.now;
+        let mut env = [0.0f32; LONG];
+        for e in &mut env[..n] {
+            if s.left == 0 {
+                (s.rise, s.left) = ((self.amp.tick() - s.now) * 0.25, 4);
+            }
+            s.now += s.rise;
+            s.left -= 1;
+            *e = s.now;
+        }
+        self.stairs = s;
         // Readers that join or leave do so over 20 ms.
         let count = self.count;
         let to = aim.unison as f32;
@@ -148,93 +272,112 @@ impl Voice {
         let place_warp = |a: &Aim, e: f32| (a.warp + a.env_warp * e).clamp(0.0, 1.0);
         let place_pos = |a: &Aim, e: f32| (a.position + a.env_position * e).clamp(0.0, 1.0);
         let w0 = place_warp(&was, e0);
-        let p0 = place_pos(&was, e0);
         let warp = Warp::new(aim.warp_kind, 0.5 * (w0 + place_warp(aim, e0)), hz / self.rate);
         let norm = 1.0 / (0.35 + 0.65 * count).sqrt();
-        let mut inc = [0.0f32; MOST];
-        let mut copy = [Choice::default(); MOST];
-        let mut pan = [(0.0f32, 0.0f32); MOST];
+        let step = 1.0 / n as f32;
+
+        let (position0, position) = (place_pos(&was, e0), place_pos(aim, e0));
+        let place = Places::new(position0, position, n);
+        self.bent |= warp.kind > 0;
+        let mut out = [[0.0f32; LONG]; 2];
+        // The first cycle in 32 points, to know at the start of a note where it leans.
+        let mut cycle = [[0.0f32; 32]; 2];
+        let [x, y] = &mut out;
         for k in 0..used {
             // Reader 0 sits in the middle; the others alternate outwards.
-            let x = if used < 2 { 0.0 } else { seat(if k == 0 { used / 2 } else if k <= used / 2 { k - 1 } else { k }, used) };
-            let f = hz * ct_dsp::util::semitones_to_ratio(0.01 * aim.detune * x);
-            inc[k] = f / self.rate;
-            copy[k] = Choice::new(inc[k] * (1.0 + 0.8 * (warp.steep - 1.0)));
+            let seat = if used < 2 { 0.0 } else { seat(if k == 0 { used / 2 } else if k <= used / 2 { k - 1 } else { k }, used) };
+            let inc = hz * ct_dsp::util::semitones_to_ratio(0.01 * aim.detune * seat) / self.rate;
+            let want = copy(inc * (1.0 + 0.8 * (warp.steep - 1.0)));
+            if first {
+                self.copy[k] = Copies::only(want);
+            }
+            let copy = self.copy[k].next(want, n, 0.008 * self.rate);
             // Neighbours in pitch stand on opposite sides, and every second voice is mirrored, so
             // that no speaker is always the flat one.
-            let order = ((x * 0.5 + 0.5) * (used - 1) as f32).round() as usize;
+            let order = ((seat * 0.5 + 0.5) * (used - 1) as f32).round() as usize;
             let flip = if (order.min(used - 1 - order) % 2 == 0) == self.mirrored { 1.0 } else { -1.0 };
-            let side = x.signum() * x.abs().sqrt() * aim.spread * flip;
+            let side = seat.signum() * seat.abs().sqrt() * aim.spread * flip;
             let weight = (count - k as f32).clamp(0.0, 1.0) * norm;
-            pan[k] = (weight * (1.0 - side).min(1.0), weight * (1.0 + side).min(1.0));
+            let pan = [weight * (1.0 - side).min(1.0), weight * (1.0 + side).min(1.0)];
+            if first && (self.bent || aim.drive > 1.0) {
+                warp.sketch(table, self.phase[k], Place::new(position), pan, &mut cycle);
+            }
+
+            let (mut at, mut loud) = ([0.0f32; LONG], [1.0f32; LONG]);
+            run(self.phase[k], inc, &mut at[..n]);
+            self.phase[k] = (self.phase[k] + inc * n as f32).fract();
+            warp.bend(&mut at[..n], &mut loud[..n]);
+            table.add(copy, &at[..n], &loud[..n], &place, pan, &mut x[..n], &mut y[..n]);
         }
-        let step = 1.0 / n as f32;
-        let mut position = p0;
-        let dpos = (place_pos(aim, e0) - p0) * step;
-        let mut level = was.level;
-        let dlevel = (aim.level - was.level) * step;
-        let mut cut = was.cutoff;
-        let dcut = (aim.cutoff - was.cutoff) * step;
-        let mut q = was.q;
-        let dq = (aim.q - was.q) * step;
         let drive = aim.drive;
         let make = 1.0 / (1.0 + 0.55 * (drive - 1.0));
-        let modes = [SvfMode::Lowpass, SvfMode::Lowpass, SvfMode::Bandpass, SvfMode::Highpass];
-        let mode = modes[aim.mode.min(3)];
+        // Bent waves lean to one side, and so does what drive makes of any uneven wave. Known before
+        // the first sample, so that a note does not start with a thump; followed from then on.
+        if first {
+            for (s, x) in cycle.iter().enumerate() {
+                let bent = x.iter().sum::<f32>() / x.len() as f32;
+                let driven = x.iter().map(|x| fast_tanh((x - bent) * drive)).sum::<f32>() / x.len() as f32;
+                self.lean[0][s] = Lean(bent);
+                // Band and high-pass stop it by themselves.
+                self.lean[1][s] = Lean(if aim.mode < 2 { 1.6 * fast_tanh(driven * make * 0.625) } else { 0.0 });
+            }
+        }
+        let slow = |hz: f32| std::f32::consts::TAU * hz / self.rate;
+        // What the filter does to a bent wave cannot be known beforehand, so the second one hurries
+        // at first: its corner falls from 20 to 2.5 Hz. Unbent notes keep all of their bass.
+        let hurry = if !self.bent { 0.0 } else if first { 1.0 } else { self.young };
+        let settle = slow(2.5 + 17.5 * hurry);
+        if self.bent {
+            for (v, lean) in out.iter_mut().zip(&mut self.lean[0]) {
+                lean.take(&mut v[..n], slow(4.0));
+            }
+        }
+
+        let sub_inc = 0.5 * hz / self.rate;
+        let mut turn = [0.0f32; LONG];
+        run(self.sub, sub_inc, &mut turn[..n]);
+        self.sub = (self.sub + sub_inc * n as f32).fract();
+        for v in &mut out {
+            for (v, t) in v[..n].iter_mut().zip(&turn) {
+                *v += aim.sub * sine(*t);
+            }
+            if drive > 1.0 {
+                v[..n].iter_mut().for_each(|v| *v = fast_tanh(*v * drive) * make);
+            }
+        }
+
         let twice = aim.mode == 0;
+        let (dcut, dq) = ((aim.cutoff - was.cutoff) * step, (aim.q - was.q) * step);
+        let [x, y] = &mut out;
+        for (b, (x, y)) in x[..n].chunks_mut(8).zip(y[..n].chunks_mut(8)).enumerate() {
+            let i = (b * 8) as f32 + 1.0;
+            let e = if b == 0 { e0 } else { env[b * 8 - 1] };
+            let f = (was.cutoff + i * dcut + aim.env_cutoff * e).clamp(4.6, 14.2).exp2().min(0.4 * self.rate);
+            let g = tan(std::f64::consts::PI * f as f64 / self.rate as f64);
+            let ring = Cut::new(aim.mode, g, was.q + i * dq);
+            // The first of two stages stays flat, the second rings.
+            let flat = Cut::new(aim.mode, g, 0.56);
+            let [one, two] = &mut self.filter;
+            for (x, y) in x.iter_mut().zip(y) {
+                let v = [*x as f64, *y as f64];
+                let v = if twice { two.tick(&ring, one.tick(&flat, v)) } else { one.tick(&ring, v) };
+                (*x, *y) = (v[0] as f32, v[1] as f32);
+            }
+        }
         // The level of a resonant filter's band output already follows its Q.
         let trim = if aim.mode == 2 { 1.3 } else { 1.0 };
-        let sub_inc = 0.5 * hz / self.rate;
-        let mut e = e0;
-        for i in 0..n {
-            position += dpos;
-            level += dlevel;
-            cut += dcut;
-            q += dq;
-            if i % 8 == 0 {
-                let f = (cut + aim.env_cutoff * e).clamp(4.6, 14.2).exp2().min(0.4 * self.rate);
-                // The first of two stages stays flat, the second rings.
-                let (q0, q1) = if twice { (0.56, q) } else { (q, q) };
-                for ch in &mut self.filter {
-                    ch[0].set(mode, f, q0, 0.0);
-                    if twice {
-                        ch[1].set(mode, f, q1, 0.0);
-                    }
-                }
+        let dlevel = (aim.level - was.level) * step;
+        for (v, (lean, to)) in out.iter_mut().zip(self.lean[1].iter_mut().zip([l, r])) {
+            // Resonance is held in by a soft ceiling rather than by the output.
+            v[..n].iter_mut().for_each(|v| *v = 1.6 * fast_tanh(*v * 0.625) * trim);
+            lean.take(&mut v[..n], settle);
+            for (i, ((to, v), e)) in to.iter_mut().zip(v).zip(&env).enumerate() {
+                *to += *v * e * (was.level + dlevel * (i as i32 + 1) as f32);
             }
-            let place = Place::new(position);
-            let (mut x, mut y) = (0.0, 0.0);
-            for k in 0..used {
-                let p = self.phase[k];
-                self.phase[k] = p + inc[k];
-                if self.phase[k] >= 1.0 {
-                    self.phase[k] -= 1.0;
-                }
-                let (at, g) = warp.at(p);
-                let v = table.read(copy[k], at, place) * g;
-                x += v * pan[k].0;
-                y += v * pan[k].1;
-            }
-            self.sub += sub_inc;
-            self.sub -= (self.sub >= 1.0) as u32 as f32;
-            let s = aim.sub * sin_turns(self.sub);
-            let mut out = [x + s, y + s];
-            e = self.amp.tick();
-            for (v, f) in out.iter_mut().zip(&mut self.filter) {
-                if drive > 1.0 {
-                    *v = fast_tanh(*v * drive) * make;
-                }
-                *v = f[0].tick(*v);
-                if twice {
-                    *v = f[1].tick(*v);
-                }
-                // Resonance is held in by a soft ceiling rather than by the output.
-                *v = 1.6 * fast_tanh(*v * 0.625) * trim;
-            }
-            l[i] += out[0] * e * level;
-            r[i] += out[1] * e * level;
         }
-        self.shown = [e, position, (cut + aim.env_cutoff * e).clamp(4.6, 14.2)];
+        self.young = (hurry - secs / 0.06).max(0.0);
+        let e = env[n - 1];
+        self.shown = [e, position, (aim.cutoff + aim.env_cutoff * e).clamp(4.6, 14.2)];
     }
     pub fn release(&mut self) {
         self.amp.release();

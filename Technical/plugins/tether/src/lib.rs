@@ -1,5 +1,6 @@
 //! Tether: scanned synthesis. A slow string moves by itself; the keys read its shape as a wave.
 
+mod guard;
 mod picture;
 mod poly;
 mod string;
@@ -9,8 +10,9 @@ use ct_core::*;
 use ct_dsp::reverb::Plate;
 use ct_dsp::util::sin_turns;
 use ct_ui::Plugin;
+use guard::Guard;
 use poly::{Do, Poly};
-use string::{Law, Material, PATHS, REST, WAVES};
+use string::{Law, Material, PATHS, REST, STEPS, WAVES};
 use voice::{Common, Kit, Play, Voice};
 
 params! {
@@ -37,9 +39,9 @@ params! {
     VELOCITY = P::lin("velocity", "Velocity", 0.0, 1.0, 0.7).unit(Unit::Percent).group("Output").desc("How much touch changes level, hammer and filter.");
     TUNE = P::lin("tune", "Tune", -24.0, 24.0, 0.0).unit(Unit::Semi).group("Output").desc("Moves the whole keyboard up or down.");
     LEVEL = P::db("level", "Level", -36.0, 12.0, 0.0).group("Output").desc("Output level. Turn it down for thick chords.");
-    PRESS_TO = P::choice("press_to", "Press to", &["Push", "Storm", "Brighten", "Vibrato", "Swell"], 0).group("Touch").desc("What pressing harder on a held pad does. Push lifts the string at Place, and it swings back when you let go. Storm shakes it. Swell lets pressure alone bring the note in.");
-    PRESS = P::lin("press", "Press depth", -1.0, 1.0, 0.6).unit(Unit::Percent).group("Touch").desc("How strongly pressure acts. A negative Push presses down instead of lifting.");
-    SLIDE_TO = P::choice("slide_to", "Slide to", &["Place", "Scan path", "Filter"], 0).group("Touch").desc("What moving the finger up the pad does, on controllers that send it (MPE).");
+    PRESS_TO = P::choice("press_to", "Press to", &["Push", "Storm", "Brighten", "Vibrato", "Swell"], 0).group("Touch").desc("What pressing harder on a held pad does. Push lifts the string at Place, and it swings back when you let go. Storm throws the whole string about, rougher, faster and louder the harder you press. Swell keeps the note quiet until you press.");
+    PRESS = P::lin("press", "Press depth", -1.0, 1.0, 0.6).unit(Unit::Percent).group("Touch").desc("How strongly pressure acts. A negative Push presses down instead of lifting. Swell is almost silent without pressure at 100 % and 14 dB down at 80 %.");
+    SLIDE_TO = P::choice("slide_to", "Slide to", &["Place", "Scan path", "Filter"], 0).group("Touch").desc("What moving the finger up the pad does, on controllers that send it (MPE). Place is where the next stroke, or a finger that pushes, meets the string.");
     SLIDE = P::lin("slide", "Slide depth", -1.0, 1.0, 0.4).unit(Unit::Percent).group("Touch").desc("How strongly the finger's position acts.");
 }
 
@@ -53,6 +55,10 @@ struct Tether {
     kit: Kit,
     law: Law,
     vibrato: f32,
+    /// Samples since the first voice's turn to move its string. The others follow evenly spread, or
+    /// a chord would do all its work in one block.
+    clock: usize,
+    guard: Guard,
     room: Plate,
     still: f32,
     shown: usize,
@@ -68,6 +74,8 @@ impl Tether {
             kit: Kit::new(),
             law: Law::new(),
             vibrato: 0.0,
+            clock: 0,
+            guard: Guard::new(),
             room: Plate::new(),
             still: 1e9,
             shown: 0,
@@ -82,14 +90,17 @@ fn play(c: &Ctx, f: &Finger) -> Play {
     let move_ = |k: usize| if c.choice(SLIDE_TO) == k { slide } else { 0.0 };
     Play {
         bend: f.bend,
-        push: 1.5 * push(0) + if c.choice(PRESS_TO) == 4 { 0.6 * press } else { 0.0 },
-        storm: 0.05 * push(1).abs(),
+        push: 1.5 * push(0) + 0.6 * push(4),
+        storm: push(1).abs().min(1.0),
         bright: 4.0 * push(2) + 4.0 * move_(2),
         vibrato: 0.7 * push(3),
         place: move_(0),
         path: move_(1),
-        // Without any pressure a whisper remains, so that the player knows the note is there.
-        swell: (c.choice(PRESS_TO) == 4).then(|| 0.02 + 1.3 * press.abs()),
+        // The depth is how much of the note waits for the finger.
+        swell: (c.choice(PRESS_TO) == 4).then(|| {
+            let (d, p) = (c.get(PRESS).abs().min(1.0), f.pressure);
+            1.3 * (1.0 - d + d * p * (0.5 + 0.5 * p)).max(0.01)
+        }),
     }
 }
 
@@ -108,7 +119,8 @@ impl Processor for Tether {
             v.clear(SEED + k as u64);
         }
         self.room.reset();
-        self.vibrato = 0.0;
+        self.guard = Guard::new();
+        (self.vibrato, self.clock) = (0.0, 0);
         self.still = 1e9;
         self.since_drawn = 0;
     }
@@ -120,14 +132,19 @@ impl Processor for Tether {
         if c.any_changed(&[MOTION, TENSION, STIFF, SETTLE, WIND]) {
             self.law.set(&Material { motion: c.get(MOTION), tension: c.get(TENSION), stiffness: c.get(STIFF), settle: c.get(SETTLE), wind: c.get(WIND) });
         }
+        if c.any_changed(&[REST_KIND, REST_LEVEL]) {
+            self.law.set_rest(c.choice(REST_KIND), c.get(REST_LEVEL));
+        }
+        let hop = (self.sr / STEPS).round() as usize;
+        let clock = self.clock;
+        self.clock = (self.clock + c.n) % hop;
+        let mut now = 0;
         let common = Common {
             sr: self.sr,
             hammer: c.get(HAMMER),
             place: c.get(PLACE),
             path: c.get(PATH),
             path_kind: c.choice(PATH_KIND),
-            rest: c.choice(REST_KIND),
-            rest_level: c.get(REST_LEVEL),
             cutoff: c.get(CUTOFF),
             resonance: c.get(RESONANCE),
             follow: c.get(FOLLOW),
@@ -143,12 +160,16 @@ impl Processor for Tether {
             let (p, voice) = (play(ctx, finger), &mut voices[v]);
             match what {
                 Do::Start { key, vel, fresh } => {
-                    voice.start(kit, &common, &p, key, vel, fresh);
+                    let late = clock + now + hop - v * hop / VOICES;
+                    voice.start(kit, law, late, &common, &p, key, vel, fresh);
                     *shown = v;
                 }
                 Do::Release => voice.release(),
                 Do::Cut => voice.cut(),
-                Do::Render { from, to, gain } => return voice.render(kit, law, &common, &p, &mut l[from..to], &mut r[from..to], gain),
+                Do::Render { from, to, gain } => {
+                    now = to;
+                    return voice.render(kit, law, &common, &p, &mut l[from..to], &mut r[from..to], gain);
+                }
             }
             true
         });
@@ -160,9 +181,10 @@ impl Processor for Tether {
                 let (a, b) = (*l * 0.19, *r * 0.19);
                 let (wl, wr) = self.room.tick(a, b);
                 let (wet, g) = (room.tick(), level.tick());
-                *l = soft((a * (1.0 - 0.3 * wet) + wl * wet * 1.2) * g);
-                *r = soft((b * (1.0 - 0.3 * wet) + wr * wet * 1.2) * g);
+                *l = (a * (1.0 - 0.3 * wet) + wl * wet * 1.2) * g;
+                *r = (b * (1.0 - 0.3 * wet) + wr * wet * 1.2) * g;
             }
+            self.guard.run(l, r, self.sr);
         }
 
         self.since_drawn += c.n;
@@ -190,12 +212,6 @@ impl Processor for Tether {
 }
 const CURVE: usize = ct_core::viz::CURVE;
 
-/// Straight up to -3 dBFS, then rounds off, so that eight loud notes do not clip the host.
-fn soft(x: f32) -> f32 {
-    let a = x.abs();
-    if a <= 0.7 { x } else { (0.7 + 0.28 * ct_dsp::util::fast_tanh((a - 0.7) / 0.28)).copysign(x) }
-}
-
 pub static PLUGIN: Plugin = Plugin {
     def: PluginDef {
         slug: "tether",
@@ -210,8 +226,8 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Rubber bass", desc: "Round bass with a wobble that settles into a saw", values: &[("motion", 3.2), ("hammer", 0.45), ("tension", 0.25), ("settle", 0.8), ("wind", 0.0), ("path", 0.0), ("cutoff", 950.0), ("resonance", 0.3), ("rest_level", 0.6), ("tune", -12.0), ("spread", 3.0), ("room", 0.0), ("release", 120.0), ("follow", 0.3)] },
             Preset { name: "Glass loom", desc: "Bright plucks full of shimmer, for arpeggios", values: &[("motion", 5.5), ("hammer", 0.82), ("tension", 0.6), ("stiffness", 0.45), ("settle", 1.4), ("wind", 0.05), ("cutoff", 9000.0), ("rest", 1.0), ("rest_level", 0.35), ("decay", 900.0), ("sustain", 0.12), ("release", 700.0), ("room", 0.4)] },
             Preset { name: "Bent reed lead", desc: "Hollow, vocal lead; press to push the string", values: &[("motion", 1.1), ("hammer", 0.6), ("rest", 4.0), ("rest_level", 0.75), ("path", 0.55), ("path_kind", 2.0), ("settle", 2.0), ("wind", 0.1), ("cutoff", 4200.0), ("sustain", 0.9), ("release", 220.0), ("press", 0.9)] },
-            Preset { name: "Played by pressure", desc: "Appears only as you press; pushing opens the tone", values: &[("press_to", 4.0), ("press", 0.8), ("motion", 0.5), ("hammer", 0.4), ("wind", 0.25), ("sustain", 1.0), ("attack", 20.0), ("release", 900.0), ("cutoff", 2600.0), ("room", 0.45)] },
-            Preset { name: "Storm wire", desc: "Rough, fast string for drones and noise beds", values: &[("motion", 17.0), ("hammer", 0.9), ("tension", 0.8), ("stiffness", 0.7), ("settle", 30.0), ("wind", 0.7), ("path", 0.4), ("path_kind", 1.0), ("cutoff", 5200.0), ("rest_level", 0.2), ("sustain", 1.0), ("press_to", 1.0), ("level", -3.0)] },
+            Preset { name: "Played by pressure", desc: "Quiet until you press, then it rises and the string bulges", values: &[("press_to", 4.0), ("press", 0.8), ("motion", 0.5), ("hammer", 0.4), ("wind", 0.25), ("sustain", 1.0), ("attack", 20.0), ("release", 900.0), ("cutoff", 2600.0), ("room", 0.45)] },
+            Preset { name: "Storm wire", desc: "Rough, fast string for drones and noise beds", values: &[("motion", 17.0), ("hammer", 0.9), ("tension", 0.8), ("stiffness", 0.7), ("settle", 30.0), ("wind", 0.7), ("path", 0.4), ("path_kind", 1.0), ("cutoff", 5200.0), ("rest_level", 0.2), ("sustain", 1.0), ("press_to", 1.0), ("press", 1.0), ("level", -3.0)] },
             Preset { name: "Breathing organ", desc: "Steady, reedy chord sound with a gentle pulse", values: &[("motion", 0.8), ("hammer", 0.2), ("tension", 0.0), ("stiffness", 0.0), ("settle", 40.0), ("wind", 0.08), ("rest", 2.0), ("rest_level", 0.9), ("path", 0.35), ("sustain", 1.0), ("release", 180.0), ("cutoff", 5000.0), ("spread", 5.0)] },
             Preset { name: "Dry twig", desc: "Tiny percussive tick with a pitch, almost no tail", values: &[("motion", 9.0), ("hammer", 0.95), ("rest", 0.0), ("settle", 0.18), ("wind", 0.0), ("cutoff", 7000.0), ("decay", 160.0), ("sustain", 0.0), ("release", 90.0), ("room", 0.3), ("spread", 0.0)] },
         ],

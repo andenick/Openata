@@ -1,8 +1,10 @@
-//! Sixteen single-cycle waves, and the sets that put four of them on the map.
+//! Sixteen single-cycle waves, the sets that put four of them on the map, and what a mixture of
+//! the four has to be scaled by to stay level.
 
-use ct_dsp::osc::Wavetable;
-use ct_dsp::util::Rng;
 use ct_dsp::Complex;
+use ct_dsp::delay::hermite;
+use ct_dsp::osc::{Wavetable, WavetableOsc};
+use ct_dsp::util::Rng;
 use std::sync::OnceLock;
 
 /// Choices for one corner. The first leaves the corner to the chosen set.
@@ -96,18 +98,86 @@ fn spectrum(wave: usize) -> Vec<Complex<f32>> {
         .collect()
 }
 
+/// Weight of a frequency in loudness (IEC 61672, curve A), as an amplitude.
+fn weight(hz: f32) -> f32 {
+    let f2 = hz * hz;
+    1.259 * 12194f32.powi(2) * f2 * f2 / ((f2 + 424.36) * ((f2 + 11599.3) * (f2 + 544_496.4)).sqrt() * (f2 + 12194f32.powi(2)))
+}
 /// A-weighted loudness of a spectrum played at 220 Hz, as an amplitude.
 fn loudness(s: &[Complex<f32>]) -> f32 {
-    let weight = |hz: f32| {
-        let f2 = hz * hz;
-        1.259 * 12194f32.powi(2) * f2 * f2 / ((f2 + 424.36) * ((f2 + 11599.3) * (f2 + 544_496.4)).sqrt() * (f2 + 12194f32.powi(2)))
-    };
     s.iter().enumerate().take(90).map(|(i, c)| c.norm_sqr() * weight(220.0 * (i + 1) as f32).powi(2)).sum::<f32>().sqrt()
 }
 
+/// Half-octave steps from 1024 harmonics down to one.
+const LEVELS: usize = 21;
+/// Harmonics that count when two waves are compared.
+const HEARD: usize = 64;
+
+/// One wave at every bandwidth, laid out so that four neighbours are read at once.
+pub struct Wave {
+    levels: Vec<Level>,
+    spectrum: [Complex<f32>; HEARD],
+}
+struct Level {
+    /// A phase in 32 bits shifted by this gives the place in the table.
+    shift: u32,
+    /// One sample before the cycle and two after it.
+    data: Vec<f32>,
+}
+impl Wave {
+    fn new(s: &[Complex<f32>]) -> Self {
+        let table = Wavetable::from_spectra(&[s.to_vec()]);
+        // Read every bandwidth of the shared table on its own grid, which copies it exactly.
+        let mut o = WavetableOsc::new();
+        o.prepare(1.0);
+        let levels = (0..LEVELS)
+            .map(|l| {
+                o.set_freq(((l as f32 - 0.75) * 0.5).exp2() / (2048.0 * 1.001));
+                let h = o.harmonics(&table);
+                let size = (5 * h).max((32 * h).min(2048)).next_power_of_two();
+                let mut read = |i: usize| {
+                    o.reset();
+                    o.tick_pm(&table, (i % size) as f32 / size as f32)
+                };
+                Level { shift: 32 - size.trailing_zeros(), data: (0..size + 3).map(|i| read(i + size - 1)).collect() }
+            })
+            .collect();
+        Self { levels, spectrum: std::array::from_fn(|h| s[h]) }
+    }
+    /// Adds this wave to `out`, starting at `phase` and moving by `inc`, both in 2^-32 turns, while
+    /// its gain goes from `from` to `to`.
+    #[inline]
+    pub fn add(&self, level: usize, mut phase: u32, inc: u32, (from, to): (f32, f32), out: &mut [f32]) {
+        let l = &self.levels[level.min(LEVELS - 1)];
+        let (data, up) = (&l.data[..], 32 - l.shift);
+        let (mut g, step) = (from, (to - from) / out.len() as f32);
+        for o in out {
+            let i = (phase >> l.shift) as usize;
+            let t = (phase << up) as f32 * (1.0 / 4_294_967_296.0);
+            let s = &data[i..i + 4];
+            g += step;
+            *o += g * hermite(s[0], s[1], s[2], s[3], t);
+            phase = phase.wrapping_add(inc);
+        }
+    }
+    /// The whole wave at `phase` in turns, for drawing.
+    pub fn sample(&self, phase: f32) -> f32 {
+        let l = &self.levels[0];
+        let x = phase.fract() * (l.data.len() - 3) as f32;
+        let (i, t) = (x as usize, x.fract());
+        l.data[i + 1] + t * (l.data[i + 2] - l.data[i + 1])
+    }
+}
+/// The brightest level whose top harmonic stays below half the sample rate, for a phase that moves
+/// by `inc` 2^-32 turns per sample.
+pub fn level_for(inc: u32) -> usize {
+    let x = 2.0 * (inc as f32 * (2048.0 * 1.001 / 4_294_967_296.0)).max(1e-6).log2();
+    x.ceil().clamp(0.0, (LEVELS - 1) as f32) as usize
+}
+
 /// One table per wave, shared by every instance and by the picture.
-pub fn tables() -> &'static [Wavetable] {
-    static T: OnceLock<Vec<Wavetable>> = OnceLock::new();
+pub fn tables() -> &'static [Wave] {
+    static T: OnceLock<Vec<Wave>> = OnceLock::new();
     T.get_or_init(|| {
         (0..WAVES)
             .map(|w| {
@@ -117,10 +187,63 @@ pub fn tables() -> &'static [Wavetable] {
                 let power = s.iter().map(|c| c.norm_sqr()).sum::<f32>().sqrt();
                 let k = 0.7 / (power * loudness(&s) / 0.31).sqrt();
                 s.iter_mut().for_each(|c| *c *= k);
-                Wavetable::from_spectra(&[s])
+                Wave::new(&s)
             })
             .collect()
     })
+}
+
+/// Keeps every place on the map as loud as the corners around it.
+///
+/// The four waves start together and stay together, so their harmonics add as amplitudes where
+/// they agree in phase and cancel where they do not. How much is known from their spectra: it is
+/// summed here once for every pair, as power and as loudness, whenever a corner changes.
+#[derive(Clone, Copy)]
+pub struct Blend {
+    corner: [(usize, f32); 4],
+    power: [[f32; 4]; 4],
+    loud: [[f32; 4]; 4],
+    /// Level of each corner alone.
+    own: [f32; 4],
+}
+impl Blend {
+    pub fn new(corner: [(usize, f32); 4]) -> Self {
+        let mut b = Self { corner, power: [[0.0; 4]; 4], loud: [[0.0; 4]; 4], own: [1.0; 4] };
+        for i in 0..4 {
+            for j in i..4 {
+                let (low, high) = if corner[i].1 <= corner[j].1 { (corner[i], corner[j]) } else { (corner[j], corner[i]) };
+                // Only octaves share harmonics exactly; every other interval beats and adds as power.
+                let apart = (high.1 - low.1) / 12.0;
+                if apart.fract() != 0.0 || apart > 6.0 {
+                    continue;
+                }
+                let step = 1usize << apart as usize;
+                let (a, c) = (&tables()[low.0].spectrum, &tables()[high.0].spectrum);
+                let base = 220.0 * 2f32.powf(low.1 / 12.0);
+                let (mut p, mut q) = (0.0, 0.0);
+                for h in 0..HEARD / step {
+                    let both = c[h].re * a[(h + 1) * step - 1].re + c[h].im * a[(h + 1) * step - 1].im;
+                    p += both;
+                    q += both * weight(base * ((h + 1) * step) as f32).powi(2);
+                }
+                (b.power[i][j], b.power[j][i], b.loud[i][j], b.loud[j][i]) = (p, p, q, q);
+            }
+        }
+        b.own = std::array::from_fn(|k| (b.power[k][k] * b.loud[k][k]).max(1e-9).powf(0.25));
+        b
+    }
+    pub fn is_for(&self, corner: &[(usize, f32); 4]) -> bool {
+        self.corner == *corner
+    }
+    /// Shares of the four corners (SW, SE, NW, NE) at a place on the map.
+    pub fn shares(&self, x: f32, y: f32) -> [f32; 4] {
+        let w = [(1.0 - x) * (1.0 - y), x * (1.0 - y), (1.0 - x) * y, x * y];
+        let sum = |m: &[[f32; 4]; 4]| (0..4).map(|i| w[i] * (0..4).map(|j| w[j] * m[i][j]).sum::<f32>()).sum::<f32>().max(1e-9);
+        let want: f32 = (0..4).map(|k| w[k] * self.own[k]).sum();
+        // Waves that cancel are not lifted by more than 6 dB.
+        let k = (want / (sum(&self.power) * sum(&self.loud)).sqrt().sqrt()).min(2.0);
+        w.map(|v| v * k)
+    }
 }
 
 #[cfg(test)]
@@ -129,7 +252,7 @@ mod tests {
     #[test]
     fn waves_are_level() {
         for (w, t) in tables().iter().enumerate() {
-            let x: Vec<f32> = (0..2048).map(|i| t.sample(0, i as f32 / 2048.0)).collect();
+            let x: Vec<f32> = (0..2048).map(|i| t.sample(i as f32 / 2048.0)).collect();
             let (pk, rms) = (x.iter().fold(0.0f32, |a, v| a.max(v.abs())), (x.iter().map(|v| v * v).sum::<f32>() / 2048.0).sqrt());
             println!("load {:<10} peak {pk:.2} rms {rms:.2}", CHOICES[w + 1]);
             assert!(pk < 2.2 && rms > 0.2);

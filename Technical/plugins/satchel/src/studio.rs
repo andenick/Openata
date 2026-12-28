@@ -1,7 +1,7 @@
 //! Joins the parts: keys drive the sequencer, the sequencer drives eight voices, then pressure
 //! punches in and a little echo and room follow.
 
-use crate::engines::{Dials, Voice};
+use crate::engines::{Dials, KIT as KIT_AT, Voice};
 use crate::punch::{Press, Punch};
 use crate::seq::{Out, Pattern, STEPS, Seq, snap};
 use crate::*;
@@ -9,10 +9,17 @@ use ct_dsp::delay::DelayLine;
 use ct_dsp::reverb::Plate;
 use ct_dsp::shape::{OversamplePhase, Oversampler};
 use ct_dsp::synth::{StartKind, VoiceAllocator, VoiceEvent};
-use ct_dsp::util::sin_turns;
+use ct_dsp::util::{DcBlock, sin_turns};
 
 const VOICES: usize = 8;
 pub const RATES: [(f64, &str); 6] = [(1.0, "1/4"), (0.5, "1/8"), (1.0 / 3.0, "1/8 triplet"), (0.25, "1/16"), (1.0 / 6.0, "1/16 triplet"), (0.125, "1/32")];
+
+/// A pad that is only held rests on the sensor, and a strike bounces on it. Pressure punches in above
+/// this share of its range, and only once the strike is over.
+pub const REST: f32 = 0.3;
+const STRIKE_S: [f32; 2] = [0.10, 0.16];
+/// How far a Swell is open for a latched pattern, which has no finger on it.
+const NO_FINGER: f32 = 0.6;
 
 struct Echo {
     line: [DelayLine; 2],
@@ -35,10 +42,17 @@ pub struct Satchel {
     /// The hardest pressed finger, for the punch-ins, and the last one, for slide.
     push: f32,
     last: u8,
+    slide: f32,
     held: [bool; 128],
+    /// When each key went down, in samples since the start.
+    struck: [u64; 128],
+    clock: u64,
+    /// Beat at which patterns begin: 0 in a song, the first key when the song is stopped.
+    origin: f64,
     pedal: bool,
     was: usize,
     down: [Oversampler; 2],
+    dc: [DcBlock; 2],
     bus: [[f32; 64]; 2],
     punch: Punch,
     echo: Echo,
@@ -61,10 +75,15 @@ impl Satchel {
             touch: Touch::default(),
             push: 0.0,
             last: 60,
+            slide: 0.0,
             held: [false; 128],
+            struck: [0; 128],
+            clock: 0,
+            origin: 0.0,
             pedal: false,
             was: 1,
             down: [Oversampler::new(), Oversampler::new()],
+            dc: [DcBlock::new(), DcBlock::new()],
             bus: [[0.0; 64]; 2],
             punch: Punch::new(),
             echo: Echo { line: [DelayLine::new(), DelayLine::new()], time: 0.0, soft: [0.0; 2] },
@@ -73,7 +92,9 @@ impl Satchel {
         }
     }
     fn pattern(c: &Ctx, slide: f32) -> Pattern {
-        let scale = c.choice(SCALE);
+        let kit = c.choice(ENGINE) == KIT_AT;
+        // Drums have names, not intervals: no scale may swap them.
+        let scale = if kit { 0 } else { c.choice(SCALE) };
         let ratchet = if c.choice(SLIDE_TO) == 2 { 1 + ((slide * c.get(SLIDE).abs() * 2.0).min(1.0) * 3.0).round() as u32 } else { 1 };
         Pattern {
             pitch: std::array::from_fn(|k| snap(c.int(PITCH_1 + k), scale)),
@@ -83,6 +104,7 @@ impl Satchel {
             beats: RATES[c.choice(RATE).min(5)].0,
             swing: c.get(SWING) as f64,
             repeats: ratchet,
+            kit,
         }
     }
     /// Sound from sample `a` to `b` of this chunk.
@@ -91,13 +113,21 @@ impl Satchel {
         if a == b {
             return;
         }
+        let patterned = c.choice(MODE) > 0;
         while let Some(e) = self.keys.next_event() {
             match e {
                 VoiceEvent::Start { voice, note, velocity, kind } => {
                     let key = self.from[note as usize];
                     self.source[voice] = key;
                     self.fingers[voice].start(&self.touch, key);
-                    self.voices[voice].start(c.choice(ENGINE), note, velocity, d, kind == StartKind::Fresh);
+                    if patterned {
+                        // The finger was there before the step, so the step does not fade in.
+                        self.fingers[voice].pressure = if self.held[key as usize & 127] { self.touch.pressure(key) } else { NO_FINGER };
+                    }
+                    // A pattern of drums is tuned by the key: C as they are, up to six semitones either way.
+                    let above = (key % 12) as f32;
+                    let tune = if patterned { if above > 6.0 { above - 12.0 } else { above } } else { 0.0 };
+                    self.voices[voice].start(c.choice(ENGINE), note, velocity, d, kind == StartKind::Fresh, tune);
                     if kind == StartKind::Fresh {
                         self.gain[voice] = -1.0;
                     }
@@ -106,11 +136,15 @@ impl Satchel {
             }
         }
         // Allocator gains (fades of stolen voices) move over the stretch.
+        let faded: [f32; VOICES] = std::array::from_fn(|k| self.keys.gain(k));
         (a..b).for_each(|_| self.keys.tick());
+        // A gain that grew means that a stolen voice was handed over inside this stretch. Its new note starts with the
+        // next one, so the old one only has to finish fading, and the voice is not free.
+        let handed: [bool; VOICES] = std::array::from_fn(|k| self.keys.gain(k) > faded[k]);
         let (from, to) = (a * self.over, b * self.over);
         for (k, v) in self.voices.iter_mut().enumerate() {
             if v.is_silent() {
-                if self.keys.is_active(k) {
+                if self.keys.is_active(k) && !handed[k] {
                     self.keys.voice_finished(k);
                 }
                 continue;
@@ -119,14 +153,14 @@ impl Satchel {
             let f = &mut self.fingers[k];
             f.follow(&self.touch, key, self.held[key as usize & 127], b - a, self.sr);
             let p = f.pressure;
-            // Without a finger on the pad (latched) a swell stays where it is.
+            // Once the finger is up, a ringing note keeps the level it had.
             let rise = 1.0 - 0.98 * swell + swell * 1.1 * p * (0.3 + 0.7 * p);
-            let goal = self.keys.gain(k) * rise;
+            let goal = if handed[k] { 0.0 } else { self.keys.gain(k) * rise };
             let start = if self.gain[k] < 0.0 { goal } else { self.gain[k] };
             self.gain[k] = goal;
             let (l, r) = self.bus.split_at_mut(1);
             v.render(d, f.bend + vibrato, [start, goal], &mut l[0][from..to], &mut r[0][from..to]);
-            if v.is_silent() {
+            if v.is_silent() && !handed[k] {
                 self.keys.voice_finished(k);
             }
         }
@@ -140,6 +174,7 @@ impl Processor for Satchel {
         self.keys.prepare(sr);
         self.voices.iter_mut().for_each(|v| v.prepare(sr * self.over as f32));
         self.down.iter_mut().for_each(|d| d.prepare(sr, self.over, OversamplePhase::LowLatency));
+        self.dc.iter_mut().for_each(|d| d.prepare(sr));
         self.punch.prepare(sr);
         self.echo.line.iter_mut().for_each(|d| d.prepare(sr, 2000.0));
         self.plate.prepare(sr);
@@ -152,8 +187,10 @@ impl Processor for Satchel {
         self.voices.iter_mut().for_each(Voice::reset);
         self.touch.reset();
         self.held = [false; 128];
-        (self.push, self.pedal, self.space) = (0.0, false, false);
+        (self.push, self.slide, self.pedal, self.space) = (0.0, 0.0, false, false);
+        (self.struck, self.clock, self.origin) = ([0; 128], 0, 0.0);
         self.down.iter_mut().for_each(Oversampler::reset);
+        self.dc.iter_mut().for_each(DcBlock::reset);
         self.punch.reset();
         self.echo.line.iter_mut().for_each(DelayLine::reset);
         (self.echo.time, self.echo.soft) = (0.0, [0.0; 2]);
@@ -175,17 +212,24 @@ impl Processor for Satchel {
             self.keys.all_notes_off();
             self.was = mode;
         }
+        if c.transport.playing {
+            self.origin = 0.0;
+        }
         for note in c.notes {
             self.touch.note(note);
             match *note {
                 Note::On { key, vel, .. } => {
                     self.held[key as usize & 127] = true;
+                    self.struck[key as usize & 127] = self.clock;
                     self.last = key;
                     if mode == 0 {
                         self.from[key as usize & 127] = key;
                         self.keys.note_on(key, vel);
                     } else {
-                        self.seq.on(key, vel);
+                        if !self.seq.is_running() && !c.transport.playing {
+                            self.origin = c.transport.beat;
+                        }
+                        self.seq.on(key, vel, mode == 2);
                     }
                 }
                 Note::Off { key, .. } => {
@@ -209,8 +253,11 @@ impl Processor for Satchel {
             }
         }
         // The hardest finger punches in; it eases out on its own when all are up.
-        let hardest = (0..128u8).filter(|k| self.held[*k as usize]).map(|k| self.touch.pressure(k)).fold(0.0f32, f32::max);
-        self.push += (hardest - self.push) * (1.0 - (-(n as f32) / (0.006 * sr)).exp());
+        let since = |k: u8| ((self.clock - self.struck[k as usize]) as f32 / sr - STRIKE_S[0]) / (STRIKE_S[1] - STRIKE_S[0]);
+        let weight = (0..128u8).filter(|k| self.held[*k as usize]).map(|k| self.touch.pressure(k) * since(k).clamp(0.0, 1.0)).fold(0.0f32, f32::max);
+        let hardest = ((weight - REST) / (1.0 - REST)).max(0.0);
+        let near = 1.0 - (-(n as f32) / (0.006 * sr)).exp();
+        self.push += (hardest - self.push) * near;
         if self.push < 1e-3 && hardest == 0.0 {
             self.push = 0.0;
         }
@@ -220,7 +267,8 @@ impl Processor for Satchel {
         let press = Press { stutter: to(0, hit), dive: to(1, hit * depth.signum()), half: to(2, hit), crush: to(3, hit) };
         let swell = to(4, depth.abs());
 
-        let slide = self.touch.slide(self.last);
+        self.slide += (self.touch.slide(self.last) - self.slide) * near;
+        let slide = self.slide;
         let lean = slide * c.get(SLIDE);
         let two_bars = (c.transport.beat / 8.0).fract() as f32;
         let dials = Dials {
@@ -240,7 +288,7 @@ impl Processor for Satchel {
             let mut list = [Out::Off { note: 0 }; 16];
             for i in 0..n {
                 let mut count = 0;
-                self.seq.tick(c.beat_at(i), &pattern, |o| {
+                self.seq.tick(c.beat_at(i) - self.origin, &pattern, |o| {
                     if count < list.len() {
                         list[count] = o;
                         count += 1;
@@ -266,15 +314,17 @@ impl Processor for Satchel {
             let mut k = 0;
             let bus = &self.bus[ch];
             for y in out.iter_mut() {
-                *y = self.down[ch].tick(0.0, |_| {
+                let x = self.down[ch].tick(0.0, |_| {
                     k += 1;
                     bus[k - 1]
                 });
+                // Squelch and Fold lean to one side, which eats headroom and clicks.
+                *y = self.dc[ch].tick(x);
             }
         }
 
         let beat = 60.0 / c.transport.bpm * sr as f64;
-        self.punch.process(&press, beat, c.transport.beat, l, r);
+        self.punch.process(&press, beat, c.transport.beat - self.origin, l, r);
 
         // Dotted-eighth echo from side to side, and a small bright plate.
         let mut space = c.ramp(SPACE);
@@ -318,5 +368,8 @@ impl Processor for Satchel {
         c.viz.set(2, self.punch.zone as f32);
         c.viz.set(3, self.voices.iter().filter(|v| !v.is_silent()).count() as f32);
         c.viz.set(4, pattern.repeats as f32);
+        c.viz.set(5, weight);
+        c.viz.set(6, self.last as f32);
+        self.clock += n as u64;
     }
 }

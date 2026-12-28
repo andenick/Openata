@@ -55,14 +55,22 @@ pub struct Material {
     pub wind: f32,
 }
 
-/// One step of motion for every wave, shared by all voices.
+/// How high a full storm lifts the string (RMS), and how fast its gusts change, soft and full, in Hz.
+const GALE: f32 = 0.8;
+const GUSTS: (f32, f32) = (3.0, 14.0);
+
+/// One step of motion for every wave and the shape they return to, shared by all voices.
 pub struct Law {
     step: [[f32; 3]; WAVES],
     kick: [f32; WAVES],
+    rest: [(f32, f32); WAVES],
+    /// How much of a storm goes into each wave. Small ripples get less, but not much less, so that a
+    /// storm is rough as well as loud.
+    gust: [f32; WAVES],
 }
 impl Law {
     pub const fn new() -> Self {
-        Self { step: [[1.0, 0.0, 1.0]; WAVES], kick: [0.0; WAVES] }
+        Self { step: [[1.0, 0.0, 1.0]; WAVES], kick: [0.0; WAVES], rest: [(0.0, 0.0); WAVES], gust: [0.0; WAVES] }
     }
     /// Swings per second of wave `k` (from 1).
     pub fn speed(m: &Material, k: usize) -> f32 {
@@ -70,7 +78,13 @@ impl Law {
         let run = m.tension * m.tension;
         m.motion * ((1.0 - run) + run * f * f + 0.02 * m.stiffness * m.stiffness * f.powi(4)).sqrt()
     }
+    pub fn set_rest(&mut self, kind: usize, level: f32) {
+        self.rest = std::array::from_fn(|i| rest(kind, i + 1)).map(|r| (r.0 * level, r.1 * level));
+    }
     pub fn set(&mut self, m: &Material) {
+        let part = |i: usize| (i as f32 + 1.0).powf(-0.6);
+        let all = (0..WAVES).map(|i| part(i).powi(2)).sum::<f32>().sqrt();
+        self.gust = std::array::from_fn(|i| GALE * part(i) / all);
         let dt = 1.0 / STEPS;
         for i in 0..WAVES {
             let k = i + 1;
@@ -94,21 +108,21 @@ pub struct Slow {
     v: [(f32, f32); WAVES],
     /// Where a finger holds it.
     held: f32,
+    /// The wind of a storm: random numbers, smoothed once and twice, and how strong it blew last.
+    gust: [[(f32, f32); WAVES]; 2],
+    blown: f32,
 }
 impl Slow {
     pub const fn new() -> Self {
-        Self { x: [(0.0, 0.0); WAVES], v: [(0.0, 0.0); WAVES], held: 0.0 }
+        Self { x: [(0.0, 0.0); WAVES], v: [(0.0, 0.0); WAVES], held: 0.0, gust: [[(0.0, 0.0); WAVES]; 2], blown: 0.0 }
     }
     pub fn clear(&mut self) {
         *self = Self::new();
     }
     /// Put the string to rest in its rest shape.
-    pub fn settle(&mut self, kind: usize, level: f32) {
+    pub fn settle(&mut self, law: &Law) {
         self.clear();
-        for (i, x) in self.x.iter_mut().enumerate() {
-            let r = rest(kind, i + 1);
-            *x = (r.0 * level, r.1 * level);
-        }
+        self.x = law.rest;
     }
     pub fn hit(&mut self, b: &[(f32, f32); WAVES], level: f32) {
         for (x, b) in self.x.iter_mut().zip(b) {
@@ -122,15 +136,33 @@ impl Slow {
         }
     }
     /// One step. `push` is how far a finger lifts it with the bump `b`: going up it carries the
-    /// string along, letting go leaves the string to swing back by itself.
-    pub fn step(&mut self, law: &Law, kind: usize, level: f32, b: &[(f32, f32); WAVES], push: f32, storm: f32, rng: &mut Rng) {
+    /// string along, letting go leaves the string to swing back by itself. `storm`, 0..=1, throws it
+    /// about: every wave is carried to one random place after another, faster and further as it grows.
+    pub fn step(&mut self, law: &Law, b: &[(f32, f32); WAVES], push: f32, storm: f32, rng: &mut Rng) {
         let carried = (push - self.held).max(0.0);
         self.held = push;
+        if storm > 0.0 || self.blown > 0.0 {
+            // A second low-pass keeps the gusts round. Their size does not depend on their speed.
+            let k = 1.0 - (-TAU * (GUSTS.0 + (GUSTS.1 - GUSTS.0) * storm) / STEPS).exp();
+            let size = (12.0 / k).sqrt();
+            // The ear hears the first unrest at once, so a light touch adds only a little.
+            let blow = storm.powf(1.6);
+            for i in 0..WAVES {
+                let (x, y) = (self.gust[1][i], (size * rng.bipolar(), size * rng.bipolar()));
+                let g = &mut self.gust[0][i];
+                *g = (g.0 + k * (y.0 - g.0), g.1 + k * (y.1 - g.1));
+                let new = (x.0 + k * (g.0 - x.0), x.1 + k * (g.1 - x.1));
+                self.gust[1][i] = new;
+                self.x[i].0 += law.gust[i] * (blow * new.0 - self.blown * x.0);
+                self.x[i].1 += law.gust[i] * (blow * new.1 - self.blown * x.1);
+            }
+            self.blown = blow;
+        }
         for i in 0..WAVES {
-            let r = rest(kind, i + 1);
-            let to = (r.0 * level + b[i].0 * push, r.1 * level + b[i].1 * push);
+            let (r, g) = (law.rest[i], (law.gust[i] * self.blown * self.gust[1][i].0, law.gust[i] * self.blown * self.gust[1][i].1));
+            let to = (r.0 + b[i].0 * push + g.0, r.1 + b[i].1 * push + g.1);
             let [a, cross, d] = law.step[i];
-            let kick = law.kick[i] + storm / (i + 1) as f32;
+            let kick = law.kick[i];
             let (n0, n1) = if kick > 0.0 { (1.7 * kick * rng.bipolar(), 1.7 * kick * rng.bipolar()) } else { (0.0, 0.0) };
             let x = (self.x[i].0 + b[i].0 * carried - to.0, self.x[i].1 + b[i].1 * carried - to.1);
             let v = (self.v[i].0 + n0, self.v[i].1 + n1);

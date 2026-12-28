@@ -1,12 +1,14 @@
 //! Partials: additive synthesis with shaped and drawn spectra.
 
 mod bank;
+mod guard;
 mod hands;
 mod picture;
 
 use bank::{Core, DRAWN, Sound};
 use ct_core::*;
 use ct_ui::Plugin;
+use guard::Guard;
 use hands::Hands;
 
 const fn drawn(id: &'static str, name: &'static str, default: f32) -> P {
@@ -21,7 +23,7 @@ params! {
     FORMANT = P::hz("formant", "Formant", 150.0, 8000.0, 800.0).desc("Centre of a resonance that stays put while notes change, like a throat or a violin's body. Sweep it for vowels.");
     FADE = P::pct("fade", "Fade", 0.45).desc("How much sooner high partials die away than low ones. This is what makes a sound struck or plucked.");
     MORPH = P::pct("morph", "Morph", 0.0).desc("From the spectrum shaped by the knobs to the sixteen partials you drew.");
-    LEVEL = P::db("level", "Level", -36.0, 6.0, -8.0).desc("Output level. At -8 dB a chord of four stays clear of the ceiling.");
+    LEVEL = P::db("level", "Level", -36.0, 6.0, -11.0).desc("Output level. A chord too loud for 0 dBFS is held just below it; turn this down if it sounds squeezed.");
     DEPTH = P::db("formant_depth", "Formant depth", 0.0, 30.0, 9.0).group("Spectrum").desc("Strength of the resonance. 0 is none, 9 a body, 20 a clear vowel.");
     COUNT = P::lin("count", "Partials", 1.0, 96.0, 64.0).group("Spectrum").desc("How many partials there are at most. Few is pure and cheap to compute, many matters for low, bright notes.");
     DRIFT = P::pct("drift", "Drift", 0.3).group("Spectrum").desc("Every partial slowly breathes on its own, so that held notes keep changing.");
@@ -83,16 +85,19 @@ fn sound(p: &dyn Fn(usize) -> f32, wheel: f32) -> Sound {
 struct Partials {
     hands: Hands<{ bank::VOICES }>,
     core: Core,
+    guard: Guard,
 }
 
 impl Processor for Partials {
     fn prepare(&mut self, sr: f32) {
         self.hands.prepare(sr);
         self.core.prepare(sr);
+        self.guard.prepare(sr);
     }
     fn reset(&mut self) {
         self.hands.reset();
         self.core.reset();
+        self.guard.reset();
     }
     fn tail(&self) -> f32 {
         8.0
@@ -101,10 +106,11 @@ impl Processor for Partials {
         self.core.begin(sound(&|i| c.get(i), self.hands.touch.wheel), c.n);
         self.core.watch = self.hands.newest;
         self.hands.run(c, c.choice(MODE), c.get(GLIDE), &mut self.core);
+        self.core.finish();
         let mut level = c.ramp_db(LEVEL);
         for (i, (l, r)) in l.iter_mut().zip(r).enumerate() {
             let g = 0.62 * level.tick();
-            (*l, *r) = (self.core.out[0][i] * g, self.core.out[1][i] * g);
+            (*l, *r) = self.guard.tick(self.core.out[0][i] * g, self.core.out[1][i] * g);
         }
         let v = self.hands.newest;
         let on = self.hands.is_active(v);
@@ -129,13 +135,13 @@ pub static PLUGIN: Plugin = Plugin {
         guide: "Use Partials for clear plucks, glass and bell tones, breathing pads, vowels, clarinets, organs and pitched wind: sounds built from separate sine waves instead of filtered ones. Start with Tilt for brightness (-6 dB per octave is a sawtooth, -14 is soft) and Fade for how struck it sounds. Blur of 15 to 30 % keeps held notes alive; above 60 % it becomes a cloud. Formant with Formant depth of 12 dB or more gives vowels that stay put while notes change. Stretch above 30 % is bells; keep it near 0 for chords. For your own colour, paint the sixteen bars and turn Morph up. Pads want Attack above 200 ms, Sustain above 70 % and some Bloom. It never aliases, at any setting. The voices meter helps to judge processor use: lower Partials to 32 if it matters.",
         params: PARAMS,
         presets: &[
-            Preset { name: "Morning glass", desc: "Clear, soft plucks with a breath of air, for arpeggios and chords", values: &[("tilt", -9.0), ("fade", 0.6), ("blur", 0.15), ("formant", 1400.0), ("formant_depth", 7.0), ("sustain", 0.15), ("decay", 3500.0), ("release", 1400.0)] },
-            Preset { name: "Many voices", desc: "Slow wordless choir; slide or Formant changes the vowel", values: &[("tilt", -8.0), ("blur", 0.52), ("formant", 720.0), ("formant_depth", 17.0), ("attack", 350.0), ("sustain", 0.95), ("fade", 0.15), ("release", 1500.0), ("bloom", 0.25), ("width", 1.0), ("press_to", 1.0), ("press", 0.35)] },
-            Preset { name: "Hollow wood", desc: "Odd partials only: a warm clarinet-like lead", values: &[("tilt", -9.0), ("odd_even", -0.95), ("blur", 0.12), ("formant", 1100.0), ("formant_depth", 8.0), ("attack", 30.0), ("sustain", 0.9), ("fade", 0.2), ("release", 160.0), ("mode", 2.0), ("glide", 40.0), ("width", 0.3)] },
+            Preset { name: "Morning glass", desc: "Clear, soft plucks with a breath of air, for arpeggios and chords", values: &[("tilt", -9.0), ("fade", 0.6), ("blur", 0.15), ("formant", 1400.0), ("formant_depth", 7.0), ("sustain", 0.15), ("decay", 3500.0), ("release", 1400.0), ("level", -8.0)] },
+            Preset { name: "Many voices", desc: "Slow wordless choir; slide or Formant changes the vowel", values: &[("tilt", -8.0), ("blur", 0.52), ("formant", 720.0), ("formant_depth", 17.0), ("attack", 350.0), ("sustain", 0.95), ("fade", 0.15), ("release", 1500.0), ("bloom", 0.25), ("width", 1.0), ("press_to", 1.0), ("press", 0.35), ("level", -12.0)] },
+            Preset { name: "Hollow wood", desc: "Odd partials only: a warm clarinet-like lead", values: &[("tilt", -9.0), ("odd_even", -0.95), ("blur", 0.12), ("formant", 1100.0), ("formant_depth", 8.0), ("attack", 30.0), ("sustain", 0.9), ("fade", 0.2), ("release", 160.0), ("mode", 2.0), ("glide", 40.0), ("width", 0.3), ("level", -10.0)] },
             Preset { name: "Bent bells", desc: "Stretched partials that ring for seconds", values: &[("tilt", -5.0), ("stretch", 0.62), ("fade", 0.7), ("blur", 0.05), ("formant", 2400.0), ("formant_depth", 4.0), ("sustain", 0.0), ("decay", 9000.0), ("release", 5000.0), ("count", 28.0), ("drift", 0.45)] },
-            Preset { name: "Drawn organ", desc: "Your sixteen bars, steady, with a slow shimmer", values: &[("morph", 1.0), ("blur", 0.1), ("fade", 0.0), ("sustain", 1.0), ("formant_depth", 0.0), ("release", 180.0), ("drift", 0.5), ("attack", 6.0)] },
-            Preset { name: "Wind with a note", desc: "Fully blurred: pitched air, brought in by pressure", values: &[("blur", 1.0), ("tilt", -5.0), ("formant", 1800.0), ("formant_depth", 14.0), ("attack", 200.0), ("sustain", 1.0), ("fade", 0.1), ("release", 2200.0), ("press_to", 3.0), ("press", 0.9), ("width", 1.0), ("level", -4.0)] },
-            Preset { name: "Wire bass", desc: "Bright low string with every partial decaying by itself", values: &[("tilt", -5.0), ("count", 96.0), ("fade", 0.8), ("stretch", 0.12), ("formant", 420.0), ("formant_depth", 11.0), ("sustain", 0.25), ("decay", 5000.0), ("release", 140.0), ("blur", 0.05), ("width", 0.25), ("mode", 2.0), ("glide", 30.0), ("velocity", 0.8)] },
+            Preset { name: "Drawn organ", desc: "Your sixteen bars, steady, with a slow shimmer", values: &[("morph", 1.0), ("blur", 0.1), ("fade", 0.0), ("sustain", 1.0), ("formant_depth", 0.0), ("release", 180.0), ("drift", 0.5), ("attack", 6.0), ("level", -13.5)] },
+            Preset { name: "Wind with a note", desc: "Fully blurred: pitched air, brought in by pressure", values: &[("blur", 1.0), ("tilt", -5.0), ("formant", 1800.0), ("formant_depth", 14.0), ("attack", 200.0), ("sustain", 1.0), ("fade", 0.1), ("release", 2200.0), ("press_to", 3.0), ("press", 0.8), ("width", 1.0), ("level", -8.0)] },
+            Preset { name: "Wire bass", desc: "Bright low string with every partial decaying by itself", values: &[("tilt", -5.0), ("count", 96.0), ("fade", 0.8), ("stretch", 0.12), ("formant", 420.0), ("formant_depth", 11.0), ("sustain", 0.25), ("decay", 5000.0), ("release", 140.0), ("blur", 0.05), ("width", 0.25), ("mode", 2.0), ("glide", 30.0), ("velocity", 0.8), ("level", -5.0)] },
             Preset { name: "Opening flower", desc: "Pad whose harmonics arrive one after another", values: &[("bloom", 0.85), ("attack", 250.0), ("sustain", 1.0), ("fade", 0.1), ("tilt", -5.5), ("blur", 0.35), ("release", 3000.0), ("formant", 1000.0), ("formant_depth", 10.0), ("width", 1.0), ("drift", 0.5)] },
         ],
         bank: include_str!("../presets.json"),
@@ -144,7 +150,7 @@ pub static PLUGIN: Plugin = Plugin {
             MeterSpec { slot: 1, id: "pitch", unit: "key", desc: "MIDI key of the newest note with bend and glide, 0 when silent." },
         ],
         sidechain: false,
-        new: || Box::new(Partials { hands: Hands::new(), core: Core::new() }),
+        new: || Box::new(Partials { hands: Hands::new(), core: Core::new(), guard: Guard::new() }),
     },
     hero: picture::hero,
     hero_params: &[D1..D1 + DRAWN],

@@ -87,25 +87,35 @@ impl<const N: usize> Poly<N> {
         let mut from = 0;
         while from < c.n {
             let before: [f32; N] = std::array::from_fn(|v| self.va.gain(v));
-            let (mut to, mut event) = (from, None);
+            // What starts at the end of this piece: one voice, or several if a chord took over a chord.
+            let (mut to, mut event, mut next, mut count) = (from, None, [None; N], 0);
             while to < c.n && event.is_none() {
                 self.va.tick();
                 to += 1;
                 event = self.va.next_event();
+                // Notes come at the start of a chunk, so without a fade the rest is as now.
+                if event.is_none() && (0..N).all(|v| self.va.gain(v) >= 1.0) {
+                    to = c.n;
+                }
+            }
+            while let Some(e) = event {
+                next[count] = Some(e);
+                count += 1;
+                event = if count < N { self.va.next_event() } else { None };
             }
             for v in 0..N {
                 if !self.va.is_active(v) {
                     continue;
                 }
-                let restarts = matches!(event, Some(VoiceEvent::Start { voice, .. }) if voice == v);
+                let restarts = next.iter().flatten().any(|e| matches!(e, VoiceEvent::Start { voice, .. } if *voice == v));
                 let gain = (before[v], if restarts { 0.0 } else { self.va.gain(v).max(0.0) });
                 if !f(v, &self.finger[v], Do::Render { from, to, gain }) && !restarts {
                     self.va.voice_finished(v);
                 }
             }
-            while let Some(e) = event {
+            next.into_iter().flatten().for_each(|e| self.event(e, &mut f));
+            while let Some(e) = self.va.next_event() {
                 self.event(e, &mut f);
-                event = self.va.next_event();
             }
             from = to;
         }

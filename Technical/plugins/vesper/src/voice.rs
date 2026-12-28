@@ -28,6 +28,9 @@ pub struct Waves {
     pub sub: f32,
 }
 impl Waves {
+    pub fn is_silent(&self) -> bool {
+        self.saw == 0.0 && self.pulse == 0.0 && self.tri == 0.0 && self.sub == 0.0
+    }
     #[inline]
     pub fn add(&mut self, d: &Self) {
         self.saw += d.saw;
@@ -58,6 +61,12 @@ impl Vco {
         self.high = true;
         self.blep.reset();
     }
+    /// Runs on unheard for `n` samples.
+    pub fn skip(&mut self, inc: f64, n: usize) {
+        self.phase = (self.phase + inc * n as f64).fract();
+        self.high = true;
+        self.blep.reset();
+    }
     /// Triangle of the running phase, not band-limited: the modulator for cross modulation.
     #[inline]
     pub fn mellow(&self) -> f32 {
@@ -74,6 +83,11 @@ impl Vco {
     fn go(&mut self, len: f64, after: f64, inc: f64, pw: f64, w: &Waves) -> Option<f32> {
         let p0 = self.phase;
         let mut p1 = p0 + inc * len;
+        // Nothing happens at most samples.
+        if p1 < 1.0 && self.high == (p1 < pw) && (w.tri == 0.0 || p0 >= 0.5 || p1 < 0.5) {
+            self.phase = p1;
+            return None;
+        }
         let per = 1.0 / inc.max(1e-9);
         let mut wrapped = None;
         if self.high && p1 >= pw {
@@ -171,8 +185,9 @@ impl Env {
                 }
             }
             2 => {
-                self.level += t.decay * (t.sustain - self.level);
-                if self.level < 1e-5 {
+                // Aim a hair below, so that a pluck ends 80 dB down instead of creeping on unheard.
+                self.level += t.decay * (t.sustain - 1e-4 - self.level);
+                if self.level <= 0.0 {
                     (self.level, self.stage) = (0.0, 0);
                 }
             }
@@ -220,24 +235,33 @@ pub struct Taps {
     pub band: f32,
     pub high: f32,
 }
+/// One value for each of four voices, which are computed together.
+pub type Four = [f32; 4];
+#[inline(always)]
+fn each(f: impl Fn(usize) -> f32) -> Four {
+    [f(0), f(1), f(2), f(3)]
+}
+/// The filters of four voices and the amplifiers behind them.
 #[derive(Clone, Copy, Default)]
 pub struct Filter {
     /// Four poles.
-    s: [f32; 4],
+    s: [Four; 4],
     /// Two poles.
-    b: f32,
-    l: f32,
+    b: Four,
+    l: Four,
+    /// Mean before the amplifier and behind it.
+    dc: [Four; 2],
 }
 /// Filter settings for one host sample.
 #[derive(Clone, Copy, Default)]
 pub struct Tune {
-    g: f32,
-    big: f32,
-    feed: f32,
-    solve: f32,
-    damp: f32,
-    guess: f32,
-    makeup: f32,
+    g: Four,
+    big: Four,
+    feed: Four,
+    solve: Four,
+    damp: Four,
+    guess: Four,
+    makeup: Four,
 }
 /// Loop gain at which four poles sing.
 pub const EDGE: f32 = 4.0;
@@ -248,60 +272,70 @@ pub fn loop_gain(res: f32) -> f32 {
 /// Resonance knob to damping of the 12 dB filter, singing from 96 %.
 pub fn damping(res: f32) -> f32 {
     let r = 1.0 - res / 0.96;
-    if r > 0.0 { 1.6 * r * (0.55 + 0.45 * r) } else { 1.6 * r }
+    1.6 * r * if r > 0.0 { 0.55 + 0.45 * r } else { 1.0 }
 }
 /// How much of the level that resonance takes from the 24 dB filter is given back.
 pub const KEEP: f32 = 0.5;
 impl Tune {
-    #[inline]
-    pub fn new(g: f32, res: f32) -> Self {
-        let big = g / (1.0 + g);
-        let feed = loop_gain(res);
-        let b2 = big * big;
-        let damp = damping(res);
-        Self { g, big, feed, solve: 1.0 / (1.0 + feed * b2 * b2), damp, guess: 1.0 / (1.0 + g * (g + damp)), makeup: 1.0 + KEEP * feed }
+    #[inline(always)]
+    pub fn new(g: Four, res: Four) -> Self {
+        let big = each(|k| g[k] / (1.0 + g[k]));
+        let feed = each(|k| loop_gain(res[k]));
+        let solve = each(|k| 1.0 / (1.0 + feed[k] * (big[k] * big[k]) * (big[k] * big[k])));
+        let damp = each(|k| damping(res[k]));
+        let guess = each(|k| 1.0 / (1.0 + g[k] * (g[k] + damp[k])));
+        Self { g, big, feed, solve, damp, guess, makeup: each(|k| 1.0 + KEEP * feed[k]) }
     }
 }
 impl Filter {
-    #[inline]
-    pub fn tick(&mut self, x: f32, t: &Tune, taps: &Taps) -> f32 {
-        let mut out = 0.0;
+    /// Forget one voice.
+    pub fn clear(&mut self, k: usize) {
+        self.s.iter_mut().chain([&mut self.b, &mut self.l]).chain(&mut self.dc).for_each(|v| v[k] = 0.0);
+    }
+    #[inline(always)]
+    pub fn tick(&mut self, x: Four, t: &Tune, taps: &Taps) -> Four {
+        let mut out = [0.0; 4];
         if taps.four > 0.0 {
             // Four one-pole stages in a loop, solved without delay for the linear part; the sum at
             // the input saturates. That one nonlinearity bounds the loop and, having no memory,
             // leaves the pitch of self-oscillation alone.
-            let g = t.big;
-            let s = &mut self.s;
-            let sum = (1.0 - g) * (g * (g * (g * s[0] + s[1]) + s[2]) + s[3]);
-            let mut v = soft((x * t.makeup - t.feed * sum) * t.solve);
+            let (g, s) = (&t.big, &mut self.s);
+            let sum = each(|k| (1.0 - g[k]) * (g[k] * (g[k] * (g[k] * s[0][k] + s[1][k]) + s[2][k]) + s[3][k]));
+            let mut v = each(|k| soft((x[k] * t.makeup[k] - t.feed[k] * sum[k]) * t.solve[k]));
             for s in s.iter_mut() {
-                let d = g * (v - *s);
-                v = *s + d;
-                *s = v + d;
+                let d = each(|k| g[k] * (v[k] - s[k]));
+                v = each(|k| s[k] + d[k]);
+                *s = each(|k| v[k] + d[k]);
             }
-            out = v * taps.four;
+            out = each(|k| v[k] * taps.four);
         }
         if taps.four < 1.0 {
             // State-variable filter whose damping grows with the energy in it.
-            let x = soft(x);
-            let v3 = x - self.l;
+            let x = each(|k| soft(x[k]));
+            let v3 = each(|k| x[k] - self.l[k]);
             // Where the band signal is about to be, so that the damping is not a sample late.
-            let b = (self.b + t.g * v3) * t.guess;
-            let k = t.damp + 0.9 * b * b;
-            let a = 1.0 / (1.0 + t.g * (t.g + k));
-            let b = a * (self.b + t.g * v3);
-            let l = self.l + t.g * b;
-            self.b = 2.0 * b - self.b;
-            self.l = 2.0 * l - self.l;
-            out += l * taps.low + b * taps.band + (x - k * b - l) * taps.high;
+            let b = each(|k| (self.b[k] + t.g[k] * v3[k]) * t.guess[k]);
+            let damp = each(|k| t.damp[k] + 0.9 * b[k] * b[k]);
+            let a = each(|k| 1.0 / (1.0 + t.g[k] * (t.g[k] + damp[k])));
+            let b = each(|k| a[k] * (self.b[k] + t.g[k] * v3[k]));
+            let l = each(|k| self.l[k] + t.g[k] * b[k]);
+            self.b = each(|k| 2.0 * b[k] - self.b[k]);
+            self.l = each(|k| 2.0 * l[k] - self.l[k]);
+            out = each(|k| out[k] + l[k] * taps.low + b[k] * taps.band + (x[k] - damp[k] * b[k] - l[k]) * taps.high);
         }
         out
     }
-}
-/// The amplifier behind the filter saturates too, which puts back an edge the filter cannot dull.
-#[inline]
-pub fn amplifier(x: f32, push: f32) -> f32 {
-    tanh(x * push)
+    /// The amplifier behind the filter saturates too, which puts back an edge the filter cannot
+    /// dull. The mean, below about 6 Hz, is taken away on both sides: before, so that it saturates
+    /// evenly, and behind, because a lopsided wave comes out with a new offset, which would thump
+    /// with the envelope. `slow` is the share of the way the means go per sample.
+    #[inline(always)]
+    pub fn amplify(&mut self, x: Four, push: f32, slow: f32) -> Four {
+        let [a, b] = self.dc;
+        let y = each(|k| tanh((x[k] - a[k]) * push));
+        self.dc = [each(|k| a[k] + (x[k] - a[k]) * slow), each(|k| b[k] + (y[k] - b[k]) * slow)];
+        each(|k| y[k] - b[k])
+    }
 }
 /// Small-signal gain of the filter as it is heard, for drawing. `w` is frequency over cutoff.
 pub fn response(w: f32, res: f32, taps: &Taps) -> f32 {

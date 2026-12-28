@@ -1,4 +1,4 @@
-use ct_core::{Note, Timed};
+use ct_core::{Movement, Note, Source, Timed};
 use ct_dsp::measure::{alias_floor_db, cents, goertzel, partial_hz};
 use ct_sextet::PLUGIN;
 use ct_test::*;
@@ -67,25 +67,47 @@ fn side_bands_follow_bessel() {
     assert!(e1.abs() < 0.05 && e2.abs() < 0.1);
 }
 
+/// Loudest line below 16 kHz that is more than 20 Hz away from every harmonic of `f`, in dB under the
+/// loudest of all. Closer lines are the skirts of a harmonic whose level moves during the window.
+fn stray(x: &[f32], f: f32) -> f32 {
+    let s = ct_dsp::measure::spectrum(x);
+    let (mut top, mut other) = (1e-30f64, 1e-30f64);
+    for (i, m) in s.iter().enumerate() {
+        let hz = i as f64 * SR as f64 / x.len() as f64;
+        let k = hz / f as f64;
+        top = top.max(*m);
+        if hz > 30.0 && hz < 16_000.0 && (k - k.round()).abs() * f as f64 > 20.0 {
+            other = other.max(*m);
+        }
+    }
+    (20.0 * (other / top).log10()) as f32
+}
+
+/// Early, while modulators are strongest and levels still move, and again when the sound has settled,
+/// which only voices from the growl bass on do: the others die away.
 #[test]
 fn aliasing_is_kept_down() {
-    for (name, set) in [("default", vec![]), ("wide open", vec![("brightness", 1.0), ("feedback", 1.0), ("harmonics", 0.5)])] {
-        let mut worst = (-200.0f32, 0, 0);
+    for (name, limits, set) in [("default", [-90.0, -120.0], vec![]), ("wide open", [-65.0, -100.0], vec![("brightness", 1.0), ("feedback", 1.0), ("harmonics", 0.5)])] {
+        let mut worst = [(-200.0f32, 0, 0); 2];
         for v in [0, 3, 5, 6, 7, 8, 9, 10] {
             for key in [73, 87, 99] {
                 let mut rig = plain();
                 rig.set(&[("voice", v as f32), ("press", 0.0)]).set(&set);
                 // Half ratios are harmonics of the octave below.
                 let f = hz(key) * 0.5;
-                let y = rig.note(key, 1.0, 1.7, 1.7).0;
-                let a = alias_floor_db(&y[12_000..77_536], f, SR, 16_000.0);
-                if a > worst.0 {
-                    worst = (a, v, key);
+                let y = rig.note(key, 1.0, 3.5, 3.5).0;
+                let settled = if v < 6 { -200.0 } else { alias_floor_db(&y[96_000..161_536], f, SR, 16_000.0) };
+                for (w, a) in worst.iter_mut().zip([stray(&y[12_000..77_536], f), settled]) {
+                    if a > w.0 {
+                        *w = (a, v, key);
+                    }
                 }
             }
         }
-        println!("assert alias floor {name}: {:.0} dB (voice {}, key {})", worst.0, worst.1, worst.2);
-        assert!(worst.0 < if name == "default" { -80.0 } else { -60.0 });
+        for ((what, w), limit) in ["early", "settled"].iter().zip(worst).zip(limits) {
+            println!("assert alias floor {name}, {what}: {:.0} dB (voice {}, key {})", w.0, w.1, w.2);
+            assert!(w.0 < limit);
+        }
     }
 }
 
@@ -109,6 +131,76 @@ fn velocity_changes_timbre() {
     let (soft, hard) = (play(0.2), play(1.0));
     println!("assert soft to hard: {:+.1} dB, spectral centre from harmonic {:.2} to {:.2}", hard.0 - soft.0, soft.1, hard.1);
     assert!(hard.1 > 1.5 * soft.1 && hard.0 - soft.0 > 6.0);
+}
+
+/// Centre of the spectrum in Hz.
+fn centre(x: &[f32]) -> f32 {
+    let s = ct_dsp::measure::spectrum(x);
+    // By amplitude rather than power, or the fundamental decides alone; the floor is left out.
+    let top = s.iter().fold(0.0f64, |a, m| a.max(*m));
+    let (a, b) = s.iter().enumerate().filter(|(_, m)| **m > 1e-3 * top).fold((0.0, 1e-20), |(a, b), (i, m)| (a + i as f64 * m, b + m));
+    (a / b * SR as f64 / x.len() as f64) as f32
+}
+
+/// Harmonics to the right is glassier and to the left warmer, whichever voice is chosen.
+#[test]
+fn harmonics_leans_every_voice() {
+    let (mut worst, mut bad) = (0.0f32, false);
+    for v in 0..12 {
+        let [low, mid, high] = [-1.0, 0.0, 1.0].map(|h| {
+            let mut rig = plain();
+            rig.set(&[("voice", v as f32), ("harmonics", h)]);
+            let y = rig.note(48, 0.8, 1.2, 1.2).0;
+            (centre(&y[480..8_672]), db(rms(&y[2_400..42_368])))
+        });
+        println!("assert voice {v:>2}: centre {:.0}, {:.0}, {:.0} Hz; level {:+.1}, {:+.1} dB against the middle", low.0, mid.0, high.0, low.1 - mid.1, high.1 - mid.1);
+        bad |= !(mid.0 > 1.05 * low.0 && high.0 > 1.08 * mid.0);
+        worst = worst.max((low.1 - mid.1).abs()).max((high.1 - mid.1).abs());
+    }
+    assert!(worst < 3.0 && !bad);
+}
+
+/// Whole-number ratios make a constant offset inside the voice; none of it may leave the plugin.
+#[test]
+fn no_constant_offset() {
+    let mut worst = 0.0f32;
+    for v in 0..12 {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.set(&[("voice", v as f32)]);
+        worst = worst.max(pressed(&mut rig, true).offset);
+    }
+    println!("assert largest constant offset of twelve pressed voices: {:.0} dB under the sound", -db(worst));
+    assert!(worst < 0.06);
+}
+
+/// A movement turns Tune while a note is held: the pitch goes there, without a click.
+#[test]
+fn tune_reaches_a_held_note() {
+    let mut rig = plain();
+    rig.set(&[("voice", 9.0), ("brightness", 0.0), ("press", 0.0)]);
+    let mut m = Movement::default();
+    m.connect(Source::Pressure, rig.shared.index_of("tune").unwrap(), 0.25);
+    rig.shared.set_movement(m);
+    let z = vec![0.0; 144_000];
+    let y = rig.run(&z, &z, None, &[on(0, 57, 0.8), press(72_000, 57, 1.0)]).0;
+    let (before, after) = (cents(partial_hz(&y[38_000..70_000], 220.0, 0.5, SR), 220.0), cents(partial_hz(&y[96_000..], 440.0, 0.5, SR), 440.0));
+    let step = step(&y[71_000..84_000]) / step(&y[96_000..]);
+    println!("assert A3 {before:+.2} ct; an octave up {after:+.2} ct; largest step on the way {step:.2} times the held sound's");
+    assert!(before.abs() < 0.5 && after.abs() < 0.5 && step < 1.2);
+}
+
+/// Played without pressure, the swell preset is quiet but there.
+#[test]
+fn the_swell_is_heard_without_pressure() {
+    let play = |p: f32| {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.preset("Brass from nothing");
+        let z = vec![0.0; 96_000];
+        db(rms(&rig.run(&z, &z, None, &[on(0, 48, 0.8), press(9_600, 48, p)]).0[48_000..]))
+    };
+    let (rest, full) = (play(0.0), play(1.0));
+    println!("assert Brass from nothing: {rest:.1} dB untouched, {full:.1} dB pressed");
+    assert!(rest > -42.0 && (10.0..20.0).contains(&(full - rest)));
 }
 
 /// Two held notes, pressure on the lower one only.
@@ -181,4 +273,28 @@ fn look() {
         (0..4).for_each(|_| h.frame(vec![]));
         h.save(&screenshot_dir().join(format!("sextet_{k}.png"))).unwrap();
     }
+}
+
+/// A chord takes over voices whose notes die away at that very moment: its notes are heard, and they stop.
+#[test]
+fn a_taken_voice_keeps_its_new_note() {
+    const VOICES: u8 = 12;
+    let at = |t: f32| (t * SR) as u32;
+    let mut worst = (f32::MAX, 0.0f32);
+    for step in 0..72 {
+        // Three keys go up while the others stay down, and a little later three new ones are struck.
+        let t = 0.06 + step as f32 * 32.0 / SR;
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.set(&[("attack", 0.0), ("release", 0.1)]);
+        let mut ev: Vec<Timed> = (0..VOICES).flat_map(|i| [on(0, 36 + 2 * i, 0.8), off(at(if i < 3 { 0.06 } else { t + 0.02 }), 36 + 2 * i)]).collect();
+        // Only the last of the new keys is held, so that it can be heard alone.
+        ev.extend((VOICES..VOICES + 3).flat_map(|i| [on(at(t), 36 + 2 * i, 0.8), off(at(t + if i == VOICES + 2 { 0.3 } else { 0.02 }), 36 + 2 * i)]));
+        ev.sort_by_key(|e| e.at);
+        let still = vec![0.0; at(0.9) as usize];
+        let y = rig.run(&still, &still, None, &ev).0;
+        let level = |a: f32, b: f32| rms(&y[at(t + a) as usize..at(t + b) as usize]);
+        worst = (worst.0.min(level(0.2, 0.28)), worst.1.max(level(0.6, 0.7)));
+    }
+    println!("the new note is at least at {:.0} dB and leaves at most {:.0} dB behind", db(worst.0), db(worst.1));
+    assert!(worst.0 > 0.003 && worst.1 < 0.000_3);
 }

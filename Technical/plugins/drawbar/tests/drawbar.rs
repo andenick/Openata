@@ -204,6 +204,55 @@ fn the_amp_does_not_alias() {
     assert!(worst < -70.0);
 }
 
+/// A setting of a factory preset in plain units.
+fn setting(p: &ct_core::Entry, id: &str) -> f32 {
+    let i = PLUGIN.def.params.iter().position(|s| s.id == id).unwrap();
+    PLUGIN.def.params[i].to_plain(p.sound.knobs[i])
+}
+/// The organs made for pads must play on a keyboard without pressure too.
+#[test]
+fn swell_presets_play_without_pressure() {
+    for p in PLUGIN.def.library().iter().filter(|p| setting(p, "press_to") == 2.0 && setting(p, "press") > 0.0) {
+        let play = |v: f32| {
+            let mut rig = Rig::new(&PLUGIN.def, SR);
+            rig.preset(&p.name);
+            let z = vec![0.0; 72_000];
+            let y = rig.run(&z, &z, None, &[on(0, 48, 0.8), on(0, 55, 0.8), press(100, 48, v), press(100, 55, v)]).0;
+            db(rms(&y[24_000..]))
+        };
+        let (rest, full) = (play(0.0), play(1.0));
+        println!("assert {}: {rest:.1} dB at rest, {full:.1} dB under full pressure", p.name);
+        assert!(rest > -36.0 && full - rest > 8.0 && full - rest < 18.0);
+    }
+}
+
+/// The scanner's line of coils darkens along its way, so vibrato is also a tremolo of the top.
+#[test]
+fn vibrato_pulses_in_the_top() {
+    let swing = |key: u8, bar: usize, mode: f32| {
+        let mut rig = bare(only(bar, 8.0));
+        rig.set(&[("vibrato", mode)]);
+        let y = rig.note(key, 0.8, 1.5, 1.5).0;
+        let l: Vec<f32> = y[24_000..67_200].chunks(1_200).map(|c| db(rms(c))).collect();
+        l.iter().fold(-200.0f32, |a, v| a.max(*v)) - l.iter().fold(200.0f32, |a, v| a.min(*v))
+    };
+    let (top, low, off) = (swing(90, 5, 3.0), swing(60, 2, 3.0), swing(90, 5, 0.0));
+    println!("assert Vibrato 3 swings 5.9 kHz by {top:.1} dB and 262 Hz by {low:.1} dB; off {off:.2} dB");
+    assert!((1.5..5.0).contains(&top) && low < 0.8 && off < 0.1);
+}
+
+/// With nothing to play the amp and the speaker rest. Neither falling asleep nor waking clicks.
+#[test]
+fn rests_and_wakes_without_a_click() {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    rig.set(&[("click", 0.0), ("percussion", 0.0), ("bar_1", 0.0)]);
+    let z = vec![0.0; 192_000];
+    let y = rig.run(&z, &z, None, &[on(0, 48, 0.8), off(48_000, 48), on(144_000, 48, 0.8)]).0;
+    let (first, gap, again) = (step(&y[..48_000]), peak(&y[96_000..144_000]), step(&y[144_000..]));
+    println!("assert silence at {:.0} dBFS, second start steps {:.2} times the first", db(gap), again / first);
+    assert!(gap < 1e-6 && again < 1.3 * first);
+}
+
 /// Not a test: pictures with keys held.
 #[test]
 #[ignore = "draws pictures"]
@@ -217,4 +266,28 @@ fn look() {
         (0..4).for_each(|_| h.frame(vec![]));
         h.save(&screenshot_dir().join(format!("drawbar_{k}.png"))).unwrap();
     }
+}
+
+/// A chord takes over voices whose notes die away at that very moment: its notes are heard, and they stop.
+#[test]
+fn a_taken_voice_keeps_its_new_note() {
+    const VOICES: u8 = 24;
+    let at = |t: f32| (t * SR) as u32;
+    let mut worst = (f32::MAX, 0.0f32);
+    for step in 0..72 {
+        // Three keys go up while the others stay down, and a little later three new ones are struck.
+        let t = 0.06 + step as f32 * 32.0 / SR;
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.set(&[("release", 3.0), ("vibrato", 0.0)]);
+        let mut ev: Vec<Timed> = (0..VOICES).flat_map(|i| [on(0, 36 + 2 * i, 0.8), off(at(if i < 3 { 0.06 } else { t + 0.02 }), 36 + 2 * i)]).collect();
+        // Only the last of the new keys is held, so that it can be heard alone.
+        ev.extend((VOICES..VOICES + 3).flat_map(|i| [on(at(t), 36 + 2 * i, 0.8), off(at(t + if i == VOICES + 2 { 0.3 } else { 0.02 }), 36 + 2 * i)]));
+        ev.sort_by_key(|e| e.at);
+        let still = vec![0.0; at(0.9) as usize];
+        let y = rig.run(&still, &still, None, &ev).0;
+        let level = |a: f32, b: f32| rms(&y[at(t + a) as usize..at(t + b) as usize]);
+        worst = (worst.0.min(level(0.2, 0.28)), worst.1.max(level(0.6, 0.7)));
+    }
+    println!("the new note is at least at {:.0} dB and leaves at most {:.0} dB behind", db(worst.0), db(worst.1));
+    assert!(worst.0 > 0.003 && worst.1 < 0.000_3);
 }

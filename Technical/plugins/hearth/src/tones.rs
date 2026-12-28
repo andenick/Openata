@@ -103,10 +103,36 @@ pub struct Bow {
     pub dynamics: f32,
     /// Octaves that Tone moves the brass filter.
     pub tone: f32,
+    /// The same for the lowpasses of the strings, as a ratio.
+    pub open: f32,
     /// Pressure and slide, each to one place: brightness, octave, swell, vibrato, tremolo.
     pub press: [f32; 5],
     pub slide: [f32; 5],
     pub wheel: f32,
+}
+
+/// The registers at their defaults, which set the scale: what [`Bow::mix`] is then.
+const PLAIN: [f32; 4] = [0.2, 0.8, 0.253, 0.0];
+/// Lowpass corners of the registers at the middle of Tone, and how loud each is against the others after its body.
+pub const CORNERS: [f32; 3] = [2400.0, 6200.0, 9500.0];
+const WEIGHT: [f32; 4] = [0.62, 0.6, 0.55, 1.05];
+
+/// Share of a saw's power above harmonic `h`, where all of it is 1.645 (the sum of 1 / n^2).
+#[inline]
+fn above(h: f32) -> f32 {
+    1.0 / (h.max(0.0) + 0.608)
+}
+/// Power of one key, predicted from what its registers let through. `tone` moves all lowpasses by octaves, `tilt`
+/// is the finger's treble gain above 900 Hz, `lip` the corner of the brass.
+fn power(hz: f32, mix: &[f32; 4], tone: f32, tilt: f32, lip: f32) -> f32 {
+    let mut sum = 0.0;
+    for (k, f) in [0.5, 1.0, 2.0].into_iter().enumerate() {
+        let f = hz * f;
+        let (knee, top) = (above(900.0 / f), above(CORNERS[k] * tone / f));
+        let through = (1.645 - knee) + tilt * tilt * (knee - top).max(0.0);
+        sum += (mix[k] * WEIGHT[k]).powi(2) * through.max(0.02);
+    }
+    sum + (mix[3] * WEIGHT[3]).powi(2) * (1.645 - above(lip / hz)).max(0.02)
 }
 
 pub const KEYS: usize = 32;
@@ -128,6 +154,8 @@ pub struct Key {
     blow: f32,
     shake: f32,
     age: f32,
+    /// Power of this key and stroke with the registers at their defaults and no finger.
+    plain: f32,
     /// Last values, to glide from.
     gain: [f32; 4],
     fresh: bool,
@@ -149,6 +177,7 @@ impl Key {
             blow: 0.0,
             shake: k as f32 * 0.618,
             age: 0.0,
+            plain: 1.0,
             gain: [0.0; 4],
             fresh: true,
         }
@@ -198,7 +227,8 @@ impl Key {
         self.finger.follow(touch, self.key, self.held, n, sr);
         let (p, s) = (self.finger.pressure, self.finger.slide);
         let to = |k: usize| b.press[k] * p + b.slide[k] * s;
-        let bright = 3.0 * to(0) + b.dynamics * 3.2 * (self.vel - 0.6);
+        let stroke = b.dynamics * 3.2 * (self.vel - 0.6);
+        let bright = 3.0 * to(0) + stroke;
         let octave = to(1).clamp(0.0, 1.0);
         // Swell: silent but for a whisper until pressed.
         let depth = b.press[2].abs();
@@ -224,7 +254,19 @@ impl Key {
         let tilt = bright.exp2();
         let half = &g.half[self.key as usize & 127];
 
-        let goal = [b.mix[0] * loud * (1.0 - 0.6 * octave), b.mix[1] * loud * (1.0 - 0.3 * octave), (b.mix[2] + 0.9 * octave) * loud, b.mix[3] * loud];
+        // Registers, Tone, the finger's treble and its octave all add sound. The key is levelled for what they add, or
+        // one patch would be five times as loud as the next and a pressed chord would hit the ceiling. The finger is
+        // held back less than the knobs: it is meant to be heard.
+        let mix = [b.mix[0] * (1.0 - 0.6 * octave), b.mix[1] * (1.0 - 0.3 * octave), b.mix[2] + 0.9 * octave, b.mix[3]];
+        let brass = |bright: f32| (8.2 + b.tone * 0.8 + 2.9 * self.blow + bright * 0.9 + 0.25 * (self.key as f32 - 60.0) / 12.0).exp2();
+        let lip = brass(bright);
+        if self.fresh {
+            self.plain = power(hz, &PLAIN, 1.0, stroke.exp2(), 1000.0);
+        }
+        let still = power(hz, &b.mix, b.open, stroke.exp2(), brass(stroke));
+        let now = if tilt == stroke.exp2() && octave == 0.0 { still } else { power(hz, &mix, b.open, tilt, lip) };
+        let even = loud * (still / self.plain + 1e-3).powf(-0.4) * ((now + 1e-3) / (still + 1e-3)).powf(-0.28);
+        let goal = mix.map(|m| m * even);
         if self.fresh {
             self.gain = goal;
             self.fresh = false;
@@ -247,8 +289,7 @@ impl Key {
             let up = 1.0 - (-dt / (0.02 + 0.0012 * b.attack)).exp();
             let to = if sounding { 0.75 + 0.35 * (-self.age * 2.2).exp() } else { 0.25 };
             self.blow += (to - self.blow) * up;
-            let cut = (8.2 + b.tone * 0.8 + 2.9 * self.blow + bright * 0.9 + 0.25 * (self.key as f32 - 60.0) / 12.0).exp2();
-            self.lip.set(SvfMode::Lowpass, cut.clamp(150.0, 0.4 * sr), 1.25, 0.0);
+            self.lip.set(SvfMode::Lowpass, lip.clamp(150.0, 0.4 * sr), 1.25, 0.0);
         }
         for i in 0..n {
             self.level = (self.level + (aim - self.level) * rate).min(1.0);

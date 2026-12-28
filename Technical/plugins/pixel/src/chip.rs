@@ -76,10 +76,17 @@ pub fn quantise(x: f32, bits: f32) -> f32 {
     let n = (bits.exp2() - 1.0).max(1.0);
     ((x * 0.5 + 0.5) * n).round() / n * 2.0 - 1.0
 }
-/// Volume to steps of the same size; the quietest one above silence never rounds away.
+/// Volume to the nearest of a few even steps; the quietest one above silence never rounds away.
 pub fn stepped(v: f32, bits: f32) -> f32 {
     let n = (bits.exp2() - 1.0).max(1.0);
-    if v < 0.004 { 0.0 } else { (v * n).ceil() / n }
+    if v < 0.004 { 0.0 } else { (v * n).round().max(1.0) / n }
+}
+/// What to multiply a wave with so that all are equally strong, whatever Shape and Bits made of it.
+/// A coarse triangle is nearly a square and a busy stored wave has high peaks and little body.
+pub fn evened(table: &[f32; STEPS]) -> f32 {
+    let mean = table.iter().sum::<f32>() / STEPS as f32;
+    let power = table.iter().map(|v| (v - mean) * (v - mean)).sum::<f32>() / STEPS as f32;
+    0.87 / power.sqrt().max(0.2)
 }
 
 /// Shift register: length in bits, second tap, and clocks per turn of the played note, chosen so

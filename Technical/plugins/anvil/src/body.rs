@@ -1,5 +1,6 @@
 //! What vibrates: 32 modes that glide from a string over a bar, a skin and a plate to a bell.
 
+use ct_core::CHUNK;
 use std::sync::LazyLock;
 
 pub const MODES: usize = 32;
@@ -55,17 +56,70 @@ pub fn decay(t60: f32, ln: f32, bright: f32) -> f32 {
     t60 * (-ln.max(0.0) * (1.7 - 1.45 * bright)).exp()
 }
 
+/// Four modes side by side, as a processor likes them.
+#[derive(Clone, Copy)]
+struct Four {
+    re: [f32; 4],
+    im: [f32; 4],
+    c: [f32; 4],
+    s: [f32; 4],
+    /// Force to velocity, at the contact point.
+    into: [f32; 4],
+    l: [f32; 4],
+    r: [f32; 4],
+}
+
+impl Four {
+    /// Velocity (`re`) is what radiates, and unlike displacement it has no offset under a bow.
+    #[inline(always)]
+    fn step(&mut self, force: f32) {
+        let (mut re, mut im) = ([0.0f32; 4], [0.0f32; 4]);
+        for k in 0..4 {
+            let x = self.re[k] + self.into[k] * force;
+            re[k] = x * self.c[k] - self.im[k] * self.s[k];
+            im[k] = x * self.s[k] + self.im[k] * self.c[k];
+        }
+        (self.re, self.im) = (re, im);
+    }
+}
+/// Fours of modes a bow feels.
+const LOW: usize = 4;
+
+/// What the modes add up to for each ear, still in four parts.
+pub struct Ears {
+    l: [[f32; 4]; CHUNK],
+    r: [[f32; 4]; CHUNK],
+}
+impl Ears {
+    pub const fn new() -> Self {
+        Self { l: [[0.0; 4]; CHUNK], r: [[0.0; 4]; CHUNK] }
+    }
+    #[inline]
+    pub fn at(&self, i: usize) -> (f32, f32) {
+        let (l, r) = (&self.l[i % CHUNK], &self.r[i % CHUNK]);
+        (l[0] + l[1] + l[2] + l[3], r[0] + r[1] + r[2] + r[3])
+    }
+}
+
+#[inline(always)]
+fn dot(a: &[f32; 4], b: &[f32; 4]) -> f32 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]
+}
+/// a += b c
+#[inline(always)]
+fn add(a: &mut [f32; 4], b: &[f32; 4], c: &[f32; 4]) {
+    for k in 0..4 {
+        a[k] += b[k] * c[k];
+    }
+}
+
 #[derive(Clone, Copy)]
 pub struct Bank {
-    re: [f32; MODES],
-    im: [f32; MODES],
-    c: [f32; MODES],
-    s: [f32; MODES],
-    /// Force to velocity, at the contact point.
-    into: [f32; MODES],
-    l: [f32; MODES],
-    r: [f32; MODES],
+    fours: [Four; MODES / 4],
+    /// Fours in use.
     count: usize,
+    /// What the bow feels of modes 1 to 15.
+    felt: f32,
 }
 
 pub struct Tuning<'a> {
@@ -80,75 +134,85 @@ pub struct Tuning<'a> {
 
 impl Bank {
     pub const fn new() -> Self {
-        let z = [0.0; MODES];
-        Self { re: z, im: z, c: z, s: z, into: z, l: z, r: z, count: 0 }
+        let z = [0.0; 4];
+        Self { fours: [Four { re: z, im: z, c: z, s: z, into: z, l: z, r: z }; MODES / 4], count: 0, felt: 0.0 }
     }
     pub fn clear(&mut self) {
-        (self.re, self.im) = ([0.0; MODES], [0.0; MODES]);
+        self.fours.iter_mut().for_each(|f| (f.re, f.im) = ([0.0; 4], [0.0; 4]));
+        self.felt = 0.0;
     }
     pub fn tune(&mut self, t: &Tuning) {
         let (w, limit) = (std::f32::consts::TAU * t.hz / t.sr, (0.44 * t.sr).min(19_000.0));
         let mut count = 0;
         let mut sum = 0.0;
         for i in 0..MODES {
+            let (f, k) = (&mut self.fours[i / 4], i % 4);
             let ratio = t.ln[i].exp();
             if t.hz * ratio > limit {
-                (self.re[i], self.im[i], self.c[i], self.s[i], self.into[i]) = (0.0, 0.0, 0.0, 0.0, 0.0);
+                (f.re[k], f.im[k], f.c[k], f.s[k], f.into[k]) = (0.0, 0.0, 0.0, 0.0, 0.0);
                 continue;
             }
             count = i + 1;
             let r = (-6.907_755 / (decay(t.t60, t.ln[i], t.bright) * t.sr)).exp();
             let (s, c) = (w as f64 * ratio as f64).sin_cos();
-            (self.c[i], self.s[i]) = ((r as f64 * c) as f32, (r as f64 * s) as f32);
+            (f.c[k], f.s[k]) = ((r as f64 * c) as f32, (r as f64 * s) as f32);
             let a = weight(i, t.position) * (t.ln[i].max(-0.7) * (0.4 * t.bright - 0.65)).exp();
-            self.into[i] = a;
+            f.into[k] = a;
             sum += a * a;
             // Neighbouring modes lean to opposite sides; the lowest stays in the middle.
             let pan = if i == 0 { 0.0 } else { t.width * [0.7, -0.7, 0.35, -0.95, 0.95, -0.35][i % 6] };
-            (self.l[i], self.r[i]) = ((0.5 * (1.0 - pan)).sqrt() * 1.414, (0.5 * (1.0 + pan)).sqrt() * 1.414);
+            (f.l[k], f.r[k]) = ((0.5 * (1.0 - pan)).sqrt() * 1.414, (0.5 * (1.0 + pan)).sqrt() * 1.414);
         }
-        self.count = count.next_multiple_of(4).min(MODES);
+        self.count = count.div_ceil(4);
         // Moving the strike or the shape should change colour, not level.
         let g = 1.0 / (0.35 + sum).sqrt();
-        self.into.iter_mut().for_each(|a| *a *= g);
+        self.fours.iter_mut().flat_map(|f| &mut f.into).for_each(|a| *a *= g);
     }
     /// Velocity the bow feels. It listens mostly to the lowest mode: when it follows all of them, a
     /// dense body such as a bell pulls the note up to 14 cents off.
     #[inline]
     pub fn velocity(&self) -> f32 {
-        let mut v = 0.0;
-        for i in 1..self.count.min(16) {
-            v += self.re[i] * self.into[i];
-        }
-        self.re[0] + 0.2 * v
+        self.fours[0].re[0] + 0.2 * self.felt
     }
     pub fn first(&self) -> f32 {
-        self.into[0]
+        self.fours[0].into[0]
     }
     /// Strength with which a unit force moves the contact point.
     pub fn mobility(&self) -> f32 {
-        self.into[..self.count.min(16)].iter().map(|g| g * g).sum()
+        self.fours[..self.count.min(4)].iter().flat_map(|f| f.into).map(|g| g * g).sum()
     }
+    /// One sample of the sixteen lowest modes, for a bow that has to feel at once what it does.
+    /// Sample `at` of the chunk goes to `out`.
     #[inline]
-    pub fn tick(&mut self, force: f32) -> (f32, f32) {
-        let (mut l, mut r) = ([0.0f32; 4], [0.0f32; 4]);
-        let mut i = 0;
-        while i + 4 <= self.count {
-            for k in 0..4 {
-                let m = i + k;
-                let re = self.re[m] + self.into[m] * force;
-                let im = re * self.s[m] + self.im[m] * self.c[m];
-                let re = re * self.c[m] - self.im[m] * self.s[m];
-                (self.re[m], self.im[m]) = (re, im);
-                // Velocity is what radiates, and unlike displacement it has no offset under a bow.
-                l[k] += re * self.l[m];
-                r[k] += re * self.r[m];
-            }
-            i += 4;
+    pub fn tick(&mut self, force: f32, at: usize, out: &mut Ears) {
+        let (l, r) = (&mut out.l[at % CHUNK], &mut out.r[at % CHUNK]);
+        let mut felt = 0.0;
+        for f in &mut self.fours[..LOW] {
+            f.step(force);
+            add(l, &f.re, &f.l);
+            add(r, &f.re, &f.r);
+            felt += dot(&f.re, &f.into);
         }
-        (l[0] + l[1] + l[2] + l[3], r[0] + r[1] + r[2] + r[3])
+        self.felt = felt - self.fours[0].re[0] * self.fours[0].into[0];
+    }
+    /// The rest of a chunk whose forces are known: the high modes, and the low ones too unless
+    /// [`tick`](Self::tick) did them already.
+    pub fn run(&mut self, low_done: bool, force: &[f32], out: &mut Ears) {
+        let from = if low_done { LOW } else { 0 };
+        for f in &mut self.fours[from..self.count.clamp(from, MODES / 4)] {
+            let mut own = *f;
+            for ((force, l), r) in force.iter().zip(&mut out.l).zip(&mut out.r) {
+                own.step(*force);
+                add(l, &own.re, &own.l);
+                add(r, &own.re, &own.r);
+            }
+            (f.re, f.im) = (own.re, own.im);
+        }
+        if !low_done {
+            self.felt = self.fours[..LOW].iter().map(|f| dot(&f.re, &f.into)).sum::<f32>() - self.fours[0].re[0] * self.fours[0].into[0];
+        }
     }
     pub fn amplitude(&self, i: usize) -> f32 {
-        self.re[i].hypot(self.im[i])
+        self.fours[i / 4].re[i % 4].hypot(self.fours[i / 4].im[i % 4])
     }
 }

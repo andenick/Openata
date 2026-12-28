@@ -1,10 +1,12 @@
 //! Twelve small engines. Each turns the same three knobs into something of its own: Structure says
 //! what the sound is made of, Brightness how much of it is heard, Texture how restless it is.
 
-use ct_dsp::filter::{FormantBank, Svf, SvfMode};
+use crate::lanes::{Lean, Mouth, Twin, nearest, sine, whole};
+use ct_core::CHUNK;
 use ct_dsp::osc::{Osc, Wave};
 use ct_dsp::physical::{KarplusString, ModalBank, ModalShape};
-use ct_dsp::util::{DcBlock, Rng, sin_turns, smoothstep};
+use ct_dsp::util::{Rng, sin_turns, smoothstep};
+use std::f32::consts::TAU;
 
 pub const NAMES: &[&str] = &["Pair", "Swarm", "Fold", "Ratio", "Mouth", "Chord", "Partials", "Pluck", "Bars", "Air", "Dust", "Digital"];
 /// What Structure, Brightness and Texture turn in each engine.
@@ -13,7 +15,7 @@ pub const MEANING: [[&str; 3]; 12] = [
     ["spread", "filter", "turbulence"],
     ["symmetry", "folds", "growl"],
     ["ratio", "modulation", "feedback"],
-    ["vowel", "head size", "breath"],
+    ["vowel, oo to ah", "head size", "breath"],
     ["chord", "filter", "ensemble"],
     ["spacing", "tilt", "shimmer"],
     ["pick place", "pick", "scrape"],
@@ -22,8 +24,8 @@ pub const MEANING: [[&str; 3]; 12] = [
     ["scatter", "grain tone", "density"],
     ["window", "resonance", "crunch"],
 ];
-/// Brings the engines to the same loudness, in dB. Measured by the test `engines_are_level`.
-const TRIM: [f32; 12] = [1.4, 9.4, -0.7, -2.2, 10.1, 3.9, 1.2, 6.5, 3.5, 4.6, 7.7, 0.6];
+/// Brings the engines to the same loudness, in dB. Measured by the test `engines_are_equally_loud`.
+const TRIM: [f32; 12] = [1.4, 6.4, -0.7, -1.9, 10.3, 3.8, 2.0, 2.7, 3.7, 3.1, 6.0, 0.9];
 
 const PARTIALS: usize = 16;
 const MODES: usize = 20;
@@ -60,8 +62,9 @@ pub struct Engine {
     phase: [f64; PARTIALS],
     slow: [f32; PARTIALS],
     osc: [Osc; 7],
-    svf: [[Svf; 3]; 2],
-    mouth: FormantBank,
+    /// Low-pass, or three resonances.
+    svf: [Twin; 3],
+    mouth: Mouth,
     string: KarplusString,
     modes: ModalBank,
     tuned: [f32; 4],
@@ -72,7 +75,7 @@ pub struct Engine {
     mallet: f32,
     held: f32,
     /// Fold, Ratio and Digital lean to one side; this takes the lean out before the envelope.
-    dc: [DcBlock; 2],
+    dc: [Lean; 2],
     rng: Rng,
 }
 
@@ -112,8 +115,8 @@ impl Engine {
             phase: [0.0; PARTIALS],
             slow: std::array::from_fn(|_| rng.uniform()),
             osc: std::array::from_fn(|_| Osc::new(Wave::Saw)),
-            svf: std::array::from_fn(|_| std::array::from_fn(|_| Svf::new())),
-            mouth: FormantBank::new(),
+            svf: [Twin::default(); 3],
+            mouth: Mouth::default(),
             string: KarplusString::new(seed + 1),
             modes: ModalBank::new(),
             tuned: [-1.0; 4],
@@ -123,16 +126,13 @@ impl Engine {
             pulse: (0.0, 0.0),
             mallet: 0.0,
             held: 0.0,
-            dc: [DcBlock::new(), DcBlock::new()],
+            dc: [Lean::default(); 2],
             rng,
         }
     }
     pub fn prepare(&mut self, sr: f32) {
         self.sr = sr;
         self.osc.iter_mut().for_each(|o| o.prepare(sr));
-        self.svf.iter_mut().flatten().for_each(|f| f.prepare(sr));
-        self.mouth.prepare(sr);
-        self.dc.iter_mut().for_each(|d| d.prepare(sr));
         self.string.prepare(sr, 16.0);
         self.modes.prepare(sr, MODES);
         self.reset(0);
@@ -145,8 +145,8 @@ impl Engine {
         self.tuned = [-1.0; 4];
         self.held = 0.0;
         self.next = 0.0;
-        self.svf.iter_mut().flatten().for_each(|f| f.reset());
-        self.dc.iter_mut().for_each(|d| d.reset());
+        self.svf.iter_mut().for_each(Twin::clear);
+        self.dc = Default::default();
         match self.kind {
             0 | 1 | 4 | 5 => {
                 for (k, o) in self.osc.iter_mut().enumerate() {
@@ -155,7 +155,7 @@ impl Engine {
                     // A swarm that starts together would bark.
                     o.set_phase(if self.kind == 1 { (k as f32 * 0.618).fract() } else { 0.5 });
                 }
-                self.mouth.reset();
+                self.mouth.clear();
             }
             7 => self.string.reset(),
             8 => {
@@ -181,7 +181,8 @@ impl Engine {
             l[j] += a * amp[j] * trim;
             r[j] += b * amp[j] * trim;
         };
-        let at = |p: (f32, f32), j: usize| p.0 + (p.1 - p.0) * (j + 1) as f32 * step;
+        let at = |p: (f32, f32), j: usize| p.0 + (p.1 - p.0) * (j as i32 + 1) as f32 * step;
+        let (mut out, mut out_r) = ([0.0f32; CHUNK], [0.0f32; CHUNK]);
         match self.kind {
             // Two oscillators, one filter for each ear.
             0 => {
@@ -190,15 +191,16 @@ impl Engine {
                 self.osc[1].set_freq(hz * exp2(apart / 12.0));
                 self.osc[1].set_pulse_width(0.5 - 0.44 * x);
                 let cut = (hz.max(60.0).sqrt() * 12.0 * exp2(6.6 * b - 0.6)).min(0.45 * sr);
-                self.svf.iter_mut().for_each(|f| f[0].set(SvfMode::Lowpass, cut, 1.0, 0.0));
+                self.svf[0].set(cut, 1.0, sr);
                 for j in 0..n {
                     let (a, c) = (self.osc[0].tick() * 0.5, self.osc[1].tick() * 0.42);
-                    put(j, self.svf[0][0].tick(a + 0.7 * c), self.svf[1][0].tick(0.7 * a + c));
+                    let [y, z] = self.svf[0].tick([a + 0.7 * c, 0.7 * a + c]).0;
+                    put(j, y, z);
                 }
             }
             1 => {
                 let cut = (hz.max(60.0).sqrt() * 14.0 * exp2(6.4 * b - 0.6)).min(0.45 * sr);
-                self.svf.iter_mut().for_each(|f| f[0].set(SvfMode::Lowpass, cut, 0.8, 0.0));
+                self.svf[0].set(cut, 0.8, sr);
                 let wide = 0.02 + 0.5 * s * s;
                 // Past two thirds some bees leave for other octaves.
                 let leave = smoothstep(((s - 0.66) / 0.3).clamp(0.0, 1.0)) * 12.0;
@@ -217,49 +219,63 @@ impl Engine {
                         a += v * (1.0 - pan);
                         c += v * pan;
                     }
-                    put(j, self.svf[0][0].tick(a), self.svf[1][0].tick(c));
+                    let [y, z] = self.svf[0].tick([a, c]).0;
+                    put(j, y, z);
                 }
             }
             // sin(depth * sin): the spectrum of phase modulation, so depth sets the bandwidth.
             2 => {
                 let most = (room - 3.0).clamp(0.4, 13.0);
+                let (from, half) = (self.phase[0] as f32, 0.5 * inc as f32);
+                self.phase[0] = (self.phase[0] + inc * 0.5 * n as f64).fract();
                 for j in 0..n {
                     let (s, b, x) = (at(t.structure, j), at(t.bright, j), at(t.texture, j));
-                    let p = self.phase[0];
-                    self.phase[0] = (p + inc * 0.5).fract();
-                    let wave = sin_turns((p * 2.0).fract() as f32);
-                    let growl = 1.0 + 0.85 * x * sin_turns(p as f32);
-                    let depth = ((0.9 + 12.0 * b * b) * growl).min(most) / std::f32::consts::TAU;
+                    let p = from + half * (j as i32) as f32;
+                    let wave = sine(p * 2.0);
+                    let growl = 1.0 + 0.85 * x * sine(p);
+                    let depth = ((0.9 + 12.0 * b * b) * growl).min(most) / TAU;
                     let lean = 0.25 * s;
-                    let y = sin_turns(depth * wave + lean);
-                    let z = sin_turns(depth * wave * (1.0 - 0.12 * s) + lean);
-                    put(j, self.dc[0].tick(y * 0.8), self.dc[1].tick(z * 0.8));
+                    out[j] = sine(depth * wave + lean) * 0.8;
+                    out_r[j] = sine(depth * wave * (1.0 - 0.12 * s) + lean) * 0.8;
                 }
+                self.dc[0].take(&mut out[..n], sr);
+                self.dc[1].take(&mut out_r[..n], sr);
+                (0..n).for_each(|j| put(j, out[j], out_r[j]));
             }
             3 => {
                 let ratio = stops(s, &RATIOS);
                 let most = ((room - 1.0) / ratio.max(1.0) - 1.0).clamp(0.05, 9.0);
-                for j in 0..n {
-                    let (b, x) = (at(t.bright, j), at(t.texture, j));
-                    let depth = (0.15 + 8.5 * b * b).min(most) / std::f32::consts::TAU;
+                let from = [0, 1, 2].map(|k| self.phase[k] as f32);
+                let steps = [inc, inc * ratio as f64, 0.31 / sr as f64];
+                for (p, d) in self.phase.iter_mut().zip(steps) {
+                    *p = (*p + d * n as f64).fract();
+                }
+                let [carry, modulate, slow] = steps.map(|d| d as f32);
+                // The modulator hears itself, so it goes first and one sample at a time.
+                let mut m = [0.0f32; CHUNK];
+                for (j, m) in m[..n].iter_mut().enumerate() {
+                    let x = at(t.texture, j);
                     // The mean of the last two outputs keeps strong feedback from hunting.
                     let back = 0.2 * x * x * (self.last[0] + self.last[1]) * 0.5;
-                    let m = sin_turns(self.phase[1] as f32 + back);
-                    self.last = [m, self.last[0]];
-                    let c = self.phase[0] as f32;
-                    // A little of a second, slower modulator widens the image without hollowing it.
-                    let wide = 0.02 * sin_turns(self.phase[2] as f32);
-                    let (y, z) = (sin_turns(c + depth * m + wide), sin_turns(c + depth * m - wide));
-                    put(j, self.dc[0].tick(y * 0.8), self.dc[1].tick(z * 0.8));
-                    self.phase[0] = (self.phase[0] + inc).fract();
-                    self.phase[1] = (self.phase[1] + inc * ratio as f64).fract();
-                    self.phase[2] = (self.phase[2] + 0.31 / sr as f64).fract();
+                    *m = sine(from[1] + modulate * j as f32 + back);
+                    self.last = [*m, self.last[0]];
                 }
+                for j in 0..n {
+                    let (b, i) = (at(t.bright, j), (j as i32) as f32);
+                    let depth = (0.15 + 8.5 * b * b).min(most) / TAU;
+                    // A little of a second, slower modulator widens the image without hollowing it.
+                    let wide = 0.02 * sine(from[2] + slow * i);
+                    let c = from[0] + carry * i + depth * m[j];
+                    (out[j], out_r[j]) = (sine(c + wide) * 0.8, sine(c - wide) * 0.8);
+                }
+                self.dc[0].take(&mut out[..n], sr);
+                self.dc[1].take(&mut out_r[..n], sr);
+                (0..n).for_each(|j| put(j, out[j], out_r[j]));
             }
             4 => {
                 self.osc[0].set_freq(hz);
-                self.mouth.set(s * 9.0, exp2(1.3 * b - 0.45), 1.0 - 0.4 * x);
-                self.svf[0][0].set(SvfMode::Lowpass, 450.0 * exp2(5.2 * b), 0.6, 0.0);
+                self.mouth.set(s, exp2(1.3 * b - 0.45), 1.0 - 0.4 * x, sr);
+                self.svf[0].set(450.0 * exp2(5.2 * b), 0.6, sr);
                 for j in 0..n {
                     let x = at(t.texture, j);
                     let tone = self.osc[0].tick();
@@ -267,7 +283,7 @@ impl Engine {
                     let breath = self.rng.bipolar() * (0.4 + 0.6 * (0.5 - 0.5 * tone)) * 1.6;
                     let src = tone * (1.0 - 0.85 * x) + breath * x;
                     let y = self.mouth.tick(src) + 0.05 * tone;
-                    let y = self.svf[0][0].tick(y) * 1.5;
+                    let y = self.svf[0].tick([y, y]).0[0] * 1.5;
                     put(j, y, y);
                 }
             }
@@ -285,11 +301,12 @@ impl Engine {
                     o.set_pulse_width(0.42 - 0.3 * x * (0.5 + 0.5 * sin_turns(self.slow[k])));
                 }
                 let cut = (hz.max(60.0).sqrt() * 13.0 * exp2(6.6 * b - 0.5)).min(0.45 * sr);
-                self.svf.iter_mut().for_each(|f| f[0].set(SvfMode::Lowpass, cut, 0.8, 0.0));
+                self.svf[0].set(cut, 0.8, sr);
                 for j in 0..n {
                     let y = self.osc.each_mut().map(|o| o.tick());
                     let side = |a: usize| 0.22 * y[0] + 0.18 * y[a] + 0.16 * y[a + 1] + 0.14 * y[a + 2];
-                    put(j, self.svf[0][0].tick(side(1)), self.svf[1][0].tick(side(4)));
+                    let [y, z] = self.svf[0].tick([side(1), side(4)]).0;
+                    put(j, y, z);
                 }
             }
             // Sixteen partials as turning pointers.
@@ -412,19 +429,24 @@ impl Engine {
                 let up = stops(s, &[2.0, 1.5, 3.0, 4.0, 2.5]);
                 let q = 90.0 * exp2(-5.2 * x);
                 let boost = (q * 0.5).sqrt().max(0.7) * (3000.0 / hz).sqrt().clamp(0.5, 4.0);
-                for f in &mut self.svf {
-                    f[0].set(SvfMode::Bandpass, hz, q, 0.0);
-                    f[1].set(SvfMode::Bandpass, hz * up, q, 0.0);
-                    f[2].set(SvfMode::Bandpass, hz * up * 2.0, q * 0.5, 0.0);
-                }
+                let [low, mid, high] = &mut self.svf;
+                low.set(hz, q, sr);
+                mid.set(hz * up, q, sr);
+                high.set(hz * up * 2.0, q * 0.5, sr);
+                // A band of noise is as strong as it is wide, and the upper ones are the widest.
+                // Without this, Brightness is a volume knob and pressing blows the sound up.
+                let even = |b: f32| {
+                    let (a, c, d) = (1.0 - 0.45 * b, 0.75 * b, 0.6 * b * b);
+                    (a * a + up * (c * c + 4.0 * d * d)).sqrt().recip()
+                };
+                let even = (even(t.bright.0), even(t.bright.1));
                 for j in 0..n {
                     let b = at(t.bright, j);
-                    let mut y = [0.0; 2];
-                    for (y, f) in y.iter_mut().zip(&mut self.svf) {
-                        let e = self.rng.bipolar() * boost;
-                        *y = f[0].tick(e) * (1.0 - 0.45 * b) + b * (0.75 * f[1].tick(e) + 0.6 * b * f[2].tick(e)) + 0.03 * b * b * e;
-                    }
-                    put(j, y[0] * 1.6, y[1] * 1.6);
+                    let e = [self.rng.bipolar() * boost, self.rng.bipolar() * boost];
+                    let (f0, f1, f2) = (low.tick(e).1, mid.tick(e).1, high.tick(e).1);
+                    let y = [0, 1].map(|s| f0[s] * (1.0 - 0.45 * b) + b * (0.75 * f1[s] + 0.6 * b * f2[s]) + 0.03 * b * b * e[s]);
+                    let g = 1.6 * at(even, j);
+                    put(j, y[0] * g, y[1] * g);
                 }
             }
             10 => {
@@ -448,49 +470,56 @@ impl Engine {
                     let long = (2.4 / rate).clamp(0.05, 0.4) * self.rng.range(0.6, 1.4);
                     self.sow(st, loud, hz, long, sr);
                 }
-                for j in 0..n {
-                    let depth = (0.05 + 7.0 * at(t.bright, j).powf(1.5)) / std::f32::consts::TAU;
-                    let (mut a, mut c) = (0.0, 0.0);
-                    for g in &mut self.grains {
-                        if g.level > 4e-4 {
-                            g.phase = (g.phase + g.inc).fract();
-                            // Grains lose their edge as they fade, like struck glass.
-                            let deep = depth * g.level.min(1.0) * (0.25 / g.inc).min(1.0);
-                            let y = sin_turns(g.phase + deep * sin_turns(g.phase * 2.0)) * g.level * g.rise;
-                            g.level *= g.fall;
-                            g.rise += (1.0 - g.rise) * 0.02;
-                            a += y * (1.0 - g.pan);
-                            c += y * g.pan;
-                        }
-                    }
-                    put(j, a, c);
+                let mut depth = [0.0f32; CHUNK];
+                for (j, d) in depth[..n].iter_mut().enumerate() {
+                    let b = at(t.bright, j).max(0.0);
+                    *d = (0.05 + 7.0 * b * b.sqrt()) / TAU;
                 }
+                for g in self.grains.iter_mut().filter(|g| g.level > 4e-4) {
+                    let edge = (0.25 / g.inc).min(1.0);
+                    let (mut level, mut rise) = ([0.0f32; CHUNK], [0.0f32; CHUNK]);
+                    for (l, r) in level[..n].iter_mut().zip(&mut rise) {
+                        (*l, *r) = (g.level, g.rise);
+                        g.level *= g.fall;
+                        g.rise += (1.0 - g.rise) * 0.02;
+                    }
+                    for j in 0..n {
+                        let p = g.phase + g.inc * (j as i32 + 1) as f32;
+                        // Grains lose their edge as they fade, like struck glass.
+                        let deep = depth[j] * level[j].min(1.0) * edge;
+                        let y = sine(p + deep * sine(p * 2.0)) * level[j] * rise[j];
+                        out[j] += y * (1.0 - g.pan);
+                        out_r[j] += y * g.pan;
+                    }
+                    g.phase = (g.phase + g.inc * n as f32).fract();
+                }
+                (0..n).for_each(|j| put(j, out[j], out_r[j]));
             }
             // A sine that restarts with every cycle inside a window that ends at zero.
             _ => {
                 let most = (room * 0.5).clamp(1.0, 24.0);
+                let (from, d) = (self.phase[0] as f32, inc as f32);
+                self.phase[0] = (self.phase[0] + inc * n as f64).fract();
+                // Crushing: so many steps in time per cycle, so many in height.
+                let crush = x > 0.02;
+                let grid = (6.0 * exp2(6.0 * (1.0 - x))).round();
+                let bits = exp2(8.0 - 6.0 * x);
                 for j in 0..n {
                     let (s, b, x) = (at(t.structure, j), at(t.bright, j), at(t.texture, j));
-                    let mut p = self.phase[0] as f32;
-                    self.phase[0] = (self.phase[0] + inc).fract();
-                    if x > 0.02 {
-                        let grid = (6.0 * exp2(6.0 * (1.0 - x))).round();
-                        p = (p * grid).floor() / grid;
-                    }
+                    let p = from + d * (j as i32) as f32;
+                    let p = p - whole(p);
+                    let p = if crush { whole(p * grid) / grid } else { p };
                     let k = (1.0 + 23.0 * b * b).min(most);
                     let saw = 1.0 - p;
                     let tri = 1.0 - (2.0 * p - 1.0).abs();
                     let flat = (3.0 * (1.0 - p)).min(1.0);
                     let w = if s < 0.5 { saw + (tri - saw) * 2.0 * s } else { tri + (flat - tri) * (2.0 * s - 1.0) };
-                    let mut y = w * sin_turns(k * p) * 0.95;
-                    if x > 0.02 {
-                        let bits = exp2(8.0 - 6.0 * x);
-                        let rough = (y * bits).round() / bits;
-                        y += (rough - y) * (x * 4.0).min(1.0);
-                    }
-                    let y = self.dc[0].tick(y);
-                    put(j, y, y);
+                    let y = w * sine(k * p) * 0.95;
+                    let rough = if crush { nearest(y * bits) / bits } else { y };
+                    out[j] = y + (rough - y) * (x * 4.0).min(1.0);
                 }
+                self.dc[0].take(&mut out[..n], sr);
+                (0..n).for_each(|j| put(j, out[j], out[j]));
             }
         }
     }

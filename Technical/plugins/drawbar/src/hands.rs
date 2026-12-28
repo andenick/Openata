@@ -1,5 +1,5 @@
 //! Voices under fingers: allocation, glide, pedal, stealing, pressure, slide, bend and vibrato.
-//! The same file serves Sextet, Bend and Partials.
+//! Began as the file of Sextet, Bend and Partials; this copy also rests when nothing fades.
 
 use ct_core::{Ctx, Finger, Note, Touch};
 use ct_dsp::synth::{StartKind, VoiceAllocator, VoiceEvent, VoiceMode};
@@ -79,7 +79,10 @@ impl<const N: usize> Hands<N> {
             }
         }
         self.events(bank);
-        for h in &mut self.hand {
+        for (v, h) in self.hand.iter_mut().enumerate() {
+            if !self.va.is_active(v) {
+                continue;
+            }
             h.finger.follow(&self.touch, h.note, h.held, c.n, c.sr);
             (h.press, h.slide) = (h.finger.pressure, h.finger.slide);
             h.lfo = (h.lfo + 5.4 * c.n as f32 / c.sr).fract();
@@ -88,18 +91,32 @@ impl<const N: usize> Hands<N> {
         let mut from = 0;
         for i in 0..c.n {
             self.va.tick();
-            // A stolen voice has just faded out: finish it before its new note begins.
-            if let Some(e) = self.va.next_event() {
-                if let VoiceEvent::Start { voice, .. } = e {
-                    self.hand[voice].gain[1] = 0.0;
+            // Stolen voices have just faded out, several at once if a chord was struck: finish all of them before
+            // their new notes begin.
+            if let Some(first) = self.va.next_event() {
+                let mut waiting = [None; N];
+                let (mut next, mut count) = (Some(first), 0);
+                while let Some(e) = next {
+                    if let VoiceEvent::Start { voice, .. } = e {
+                        self.hand[voice].gain[1] = 0.0;
+                    }
+                    waiting[count] = Some(e);
+                    count += 1;
+                    next = if count < N { self.va.next_event() } else { None };
                 }
                 self.render(from, i, bank);
                 from = i;
-                self.event(e, bank);
+                waiting.into_iter().flatten().for_each(|e| self.event(e, bank));
                 self.events(bank);
             }
+            let mut fading = false;
             for (v, h) in self.hand.iter_mut().enumerate() {
                 h.gain[1] = self.va.gain(v).max(0.0);
+                fading |= h.gain[1] < 1.0;
+            }
+            // Notes come at the start of a chunk, so without a fade or a glide the rest is as now.
+            if !fading && glide_ms < 0.5 {
+                break;
             }
         }
         self.render(from, c.n, bank);
@@ -114,7 +131,8 @@ impl<const N: usize> Hands<N> {
             }
             let h = &mut self.hand[v];
             h.pitch = self.va.pitch(v) + h.finger.bend;
-            if !bank.render(v, h, from, to) {
+            // At gain 0 the voice already belongs to a note that has yet to start.
+            if !bank.render(v, h, from, to) && h.gain[1] > 0.0 {
                 self.va.voice_finished(v);
             }
             h.gain[0] = h.gain[1];

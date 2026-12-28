@@ -219,3 +219,29 @@ fn swell_is_played_by_pressure() {
     println!("no pressure {none:.0} dB, half {half:.1} dB, full {full:.1} dB");
     assert!(none < -90.0 && full - half > 4.0 && full > -26.0);
 }
+
+/// Played without pressure, the swell preset is quiet but there.
+#[test]
+fn the_swell_is_heard_without_pressure() {
+    let play = |p: f32| {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.preset("Breathing pad");
+        let z = vec![0.0; 96_000];
+        let on = Timed { at: 0, note: Note::On { key: 40, vel: 0.8, ch: 0 } };
+        db(rms(&rig.run(&z, &z, None, &[on, press(9_600, 40, p)]).0[48_000..]))
+    };
+    let (rest, full) = (play(0.0), play(1.0));
+    println!("assert Breathing pad: {rest:.1} dB untouched, {full:.1} dB pressed");
+    assert!(rest > -36.0 && (9.0..20.0).contains(&(full - rest)));
+}
+
+/// After the last note the output becomes exactly zero, which is also when the filters stop working.
+#[test]
+fn silence_is_silent() {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    let y = rig.note(40, 1.0, 0.3, 3.0).0;
+    let last = y.iter().rposition(|v| *v != 0.0).unwrap_or(0);
+    let step = (last - 200..last).map(|i| (y[i + 1] - y[i]).abs()).fold(0.0, f32::max);
+    println!("assert silent after {:.2} s, last step {:.0} dB", last as f32 / SR, db(step));
+    assert!((last as f32) < 2.5 * SR && step < 1e-5);
+}

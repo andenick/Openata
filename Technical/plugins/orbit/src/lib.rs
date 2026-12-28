@@ -7,9 +7,10 @@ mod view;
 use ct_core::*;
 use ct_dsp::reverb::Plate;
 use ct_dsp::synth::{Adsr, StartKind, VoiceEvent};
-use ct_dsp::util::{DcBlock, midi_to_hz, sin_turns};
+use ct_dsp::util::{DcBlock, fast_tanh, midi_to_hz, sin_turns};
 use ct_ui::Plugin;
 use pool::{Pool, VOICES};
+use std::sync::LazyLock;
 use terrain::{DETAIL, LEVELS, Terrain, terrains};
 
 params! {
@@ -88,21 +89,25 @@ impl Path {
     /// Mean and deviation of the heights along the path, and the cosine and sine parts of the
     /// played note in them, from 24 places.
     pub fn survey(&self, land: &Terrain, petals: i32, level: f32) -> Survey {
+        self.survey_of(petals, |p| land.at(p[0], p[1], level))
+    }
+    fn survey_of(&self, petals: i32, height: impl Fn([f32; 2]) -> f32) -> Survey {
         let (mut sum, mut sq, mut c, mut s) = (0.0, 0.0, 0.0, 0.0);
-        for k in 0..24 {
-            let t = k as f32 / 24.0;
-            let p = self.at(t, petals);
-            let z = land.at(p[0], p[1], level);
+        let turns = (petals - 1).max(0) as usize;
+        for (k, a) in PLACES.iter().enumerate() {
+            let z = height(self.place(*a, PLACES[k * turns % PLACES.len()]));
             sum += z;
             sq += z * z;
-            c += z * sin_turns(t + 0.25);
-            s += z * sin_turns(t);
+            c += z * a[0];
+            s += z * a[1];
         }
         let mean = sum / 24.0;
         let dev = (sq / 24.0 - mean * mean).max(0.0).sqrt().max(0.004);
         Survey { mean, dev, note: [c / 12.0 / dev, s / 12.0 / dev] }
     }
 }
+/// Cosine and sine of 24 even steps round the circle.
+static PLACES: LazyLock<[[f32; 2]; 24]> = LazyLock::new(|| std::array::from_fn(|k| [sin_turns(k as f32 / 24.0 + 0.25), sin_turns(k as f32 / 24.0)]));
 pub struct Survey {
     pub mean: f32,
     pub dev: f32,
@@ -135,7 +140,11 @@ struct Side {
     phase: f64,
     path: Path,
     mean: f32,
-    gain: f32,
+    /// How far the heights lie from `mean`: the sound is divided by it. It grows as fast as the path
+    /// moves and shrinks slowly, so that a note thrown off flat ground does not keep the gain it
+    /// needed there.
+    reach: f32,
+    even: f32,
     tone: [f32; 2],
 }
 struct Voice {
@@ -173,6 +182,7 @@ const PLATE_S: f32 = 2.4;
 
 impl Orbit {
     fn new() -> Self {
+        LazyLock::force(&PLACES);
         Self {
             sr: 48_000.0,
             pool: Pool::new(),
@@ -203,6 +213,13 @@ impl Orbit {
     }
 }
 
+/// Heights up to four deviations pass as they are. What lies beyond can only be a cliff crossed
+/// within one chunk, and is rounded off below six.
+#[inline]
+fn within_reach(x: f32) -> f32 {
+    let over = x.abs() - 4.0;
+    if over <= 0.0 { x } else { (4.0 + 2.0 * fast_tanh(0.5 * over)).copysign(x) }
+}
 /// Multiply two complex numbers.
 #[inline]
 fn turn(a: [f32; 2], b: [f32; 2]) -> [f32; 2] {
@@ -348,20 +365,30 @@ impl Processor for Orbit {
                 path.centre[0] += lean * width * 0.035;
                 path.centre[1] -= lean * width * 0.02;
                 // Even out the level and take away the mean height, or every hill would thump.
-                let look = path.survey(land, petals, wear);
+                let look = if swap.1 >= 1.0 {
+                    path.survey(land, petals, wear)
+                } else {
+                    // Two terrains at once: what counts is the ground between them.
+                    path.survey_of(petals, |p| {
+                        let was = old.at(p[0], p[1], wear);
+                        was + (land.at(p[0], p[1], wear) - was) * swap.1
+                    })
+                };
                 let (tone, even) = look.body(body);
-                let (mean, gain) = (look.mean, even / look.dev);
                 let tone = tone.map(|t| t * even);
                 if first {
-                    (s.path, s.mean, s.gain, s.tone) = (path, mean, gain, tone);
+                    (s.path, s.mean, s.reach, s.even, s.tone) = (path, look.mean, look.dev, even, tone);
                 }
                 let from = *s;
                 s.path = path;
-                s.mean += (mean - s.mean) * even_out;
-                s.gain += (gain - s.gain) * even_out;
+                s.mean += (look.mean - s.mean) * even_out;
+                s.even += (even - s.even) * even_out;
                 for k in 0..2 {
                     s.tone[k] += (tone[k] - s.tone[k]) * even_out;
                 }
+                // The mean follows with a delay, and that delay is part of the distance.
+                let reach = (look.dev * look.dev + (look.mean - s.mean).powi(2)).sqrt();
+                s.reach = if reach > s.reach { reach } else { s.reach + (reach - s.reach) * even_out };
                 let inc = hz as f64 * (1.0 + lean as f64 * width as f64 * 0.0026) / sr as f64;
                 let q = (petals - 1) as f64;
                 let (mut a, mut b) = (unit(s.phase), unit(s.phase * q));
@@ -370,16 +397,16 @@ impl Processor for Orbit {
                 let mut buf = [0.0f32; 32];
                 for (j, (o, amp)) in buf[..n].iter_mut().zip(&amp).enumerate() {
                     let t = (j + 1) as f32 * step;
+                    let mix = |a: f32, b: f32| a + (b - a) * t;
                     let p = from.path.towards(&s.path, t).place(a, b);
-                    let w = wear0 + (wear - wear0) * t;
+                    let w = mix(wear0, wear);
                     let mut z = land.at(p[0], p[1], w);
                     if swap.0 < 1.0 {
                         let was = old.at(p[0], p[1], w);
                         z = was + (z - was) * (swap.0 + (swap.1 - swap.0) * t);
                     }
-                    let z = (z - from.mean - (s.mean - from.mean) * t) * (from.gain + (s.gain - from.gain) * t);
-                    let tone = [0, 1].map(|k| (from.tone[k] + (s.tone[k] - from.tone[k]) * t) * a[k]);
-                    *o = (z + tone[0] + tone[1]) * amp;
+                    let z = within_reach((z - mix(from.mean, s.mean)) / mix(from.reach, s.reach)) * mix(from.even, s.even);
+                    *o = (z + mix(from.tone[0], s.tone[0]) * a[0] + mix(from.tone[1], s.tone[1]) * a[1]) * amp;
                     a = turn(a, da);
                     b = turn(b, db);
                 }
@@ -397,7 +424,7 @@ impl Processor for Orbit {
                 c.viz.set(slot + k, x);
             }
             if !v.amp.is_active() {
-                self.pool.va.voice_finished(i);
+                self.pool.finished(i);
             }
             if i == self.newest {
                 c.viz.set(NEWEST_SIZE, size);
@@ -440,7 +467,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Valley choir", desc: "Slow vocal pad that drifts over soft hills", values: &[("terrain", 0.0), ("size", 0.26), ("loops", 0.35), ("erosion", 0.05), ("east", 0.55), ("north", 0.35), ("travel", 0.5), ("travel_time", 14_000.0), ("release", 2400.0), ("attack", 700.0), ("sustain", 0.9), ("fall", -0.6), ("spin", 0.05), ("width", 0.8), ("space", 0.42)] },
             Preset { name: "Glass marbles", desc: "Clear struck keys with a ringing edge that fades first", values: &[("terrain", 5.0), ("size", 0.13), ("loops", 0.55), ("petals", 5.0), ("erosion", 0.1), ("east", 0.3), ("north", 0.62), ("travel", 0.06), ("release", 1300.0), ("attack", 1.0), ("decay", 2600.0), ("sustain", 0.0), ("fall", 1.3), ("body", 0.5), ("spin", 0.0), ("space", 0.34)] },
             Preset { name: "Rope bass", desc: "Deep mono bass; pressing widens the swing until it growls", values: &[("terrain", 1.0), ("size", 0.12), ("loops", 0.1), ("stretch", 0.25), ("erosion", 0.2), ("east", 0.2), ("north", 0.5), ("travel", 0.05), ("body", 0.75), ("voices", 2.0), ("glide", 60.0), ("attack", 1.5), ("decay", 700.0), ("sustain", 0.75), ("fall", 1.2), ("release", 110.0), ("press", 0.8), ("width", 0.15), ("space", 0.0), ("level", 3.0)] },
-            Preset { name: "Breath over dunes", desc: "Played by pressure alone: lean in to swell, slide for colour", values: &[("terrain", 1.0), ("size", 0.2), ("loops", 0.25), ("erosion", 0.25), ("east", 0.55), ("north", 0.2), ("travel", 0.2), ("press_to", 3.0), ("press", 1.0), ("slide_to", 1.0), ("slide", 0.6), ("attack", 25.0), ("sustain", 1.0), ("fall", 0.0), ("release", 900.0), ("width", 0.6), ("space", 0.38)] },
+            Preset { name: "Breath over dunes", desc: "Distant until you lean in; slide for colour", values: &[("terrain", 1.0), ("size", 0.2), ("loops", 0.25), ("erosion", 0.25), ("east", 0.55), ("north", 0.2), ("travel", 0.2), ("press_to", 3.0), ("press", 0.8), ("slide_to", 1.0), ("slide", 0.6), ("attack", 25.0), ("sustain", 1.0), ("fall", 0.0), ("release", 900.0), ("width", 0.6), ("space", 0.38), ("level", -2.0)] },
             Preset { name: "Copper lead", desc: "Nasal, singing mono lead with glide and vibrato on pressure", values: &[("terrain", 4.0), ("size", 0.24), ("loops", 0.42), ("petals", 4.0), ("erosion", 0.18), ("east", 0.44), ("north", 0.7), ("travel", 0.1), ("voices", 2.0), ("glide", 90.0), ("press_to", 2.0), ("press", 0.45), ("attack", 8.0), ("sustain", 0.9), ("release", 220.0), ("body", 0.2), ("space", 0.26)] },
             Preset { name: "Wobbling plate", desc: "Orbit turns three times in two seconds, for uneasy chords", values: &[("terrain", 2.0), ("size", 0.18), ("loops", 0.3), ("petals", 2.0), ("stretch", 0.1), ("spin", 1.5), ("erosion", 0.15), ("east", 0.6), ("north", 0.52), ("travel", 0.25), ("travel_time", 6000.0), ("attack", 40.0), ("sustain", 0.85), ("fall", 0.3), ("release", 900.0), ("width", 0.7)] },
             Preset { name: "Moor storm", desc: "Wide orbits over rough land: loud, torn and never the same twice", values: &[("terrain", 7.0), ("size", 0.42), ("loops", 0.7), ("petals", 6.0), ("erosion", 0.0), ("east", 0.5), ("north", 0.3), ("travel", 0.9), ("travel_time", 3500.0), ("spin", 0.35), ("attack", 20.0), ("sustain", 0.9), ("fall", 0.0), ("release", 500.0), ("body", 0.15), ("width", 1.0), ("level", -2.0), ("press_to", 1.0)] },

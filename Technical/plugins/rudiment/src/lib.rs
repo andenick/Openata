@@ -1,5 +1,6 @@
 //! Rudiment: a synthesised drum kit of eight voices for sixteen pads.
 
+mod bronze;
 mod drum;
 mod picture;
 pub mod recipe;
@@ -9,7 +10,7 @@ use ct_dsp::filter::TiltEq;
 use ct_dsp::osc::{Osc, Wave};
 use ct_dsp::reverb::{Decay, Diffuser, EarlyReflections, Fdn8, Room};
 use ct_dsp::shape::{Adaa1, OversamplePhase, Oversampler, Tanh};
-use ct_dsp::util::{PanLaw, Rng};
+use ct_dsp::util::{DcBlock, PanLaw, Rng};
 use ct_ui::Plugin;
 use drum::Slot;
 use recipe::*;
@@ -59,7 +60,7 @@ params! {
     CLAP_LEVEL = level("clap_level", "Clap level").group("Clap");
     DROP = P::pct("drop", "Drop", 0.4).group("Toms").desc("How far the toms' pitch falls after the hit.");
     TOM_LEVEL = level("tom_level", "Tom level").group("Toms");
-    HAT_METAL = P::pct("metal", "Metal", 0.6).group("Hats").desc("Hats and cymbals from soft noise to clanging metal.");
+    HAT_METAL = P::pct("metal", "Metal", 0.6).group("Hats").desc("Hats from soft noise to clanging metal, cymbals from breathy to full bronze.");
     CLOSED_LEVEL = level("closed_level", "Closed level").group("Hats");
     OPEN_LEVEL = level("open_level", "Open level").group("Hats");
     PING = P::pct("ping", "Ping", 0.4).group("Cymbals").desc("The stick on the cymbal: how much clear tone stands out of the wash. Strongest on the ride.");
@@ -92,11 +93,17 @@ struct Rudiment {
     pedal: bool,
     rng: Rng,
     cluster: [Osc; 6],
+    /// Tuning the cluster has now, in semitones.
+    semis: f32,
     early: EarlyReflections,
     smear: Diffuser,
     late: Fdn8,
     /// Samples of silence sent to the room; it sleeps after its tail.
     quiet: u32,
+    /// Samples since the clipper and its filters had anything to do.
+    idle: u32,
+    /// Every kick starts with a push the same way, and the clipper bends that into an offset.
+    rest: [DcBlock; 2],
     tilt: [TiltEq; 2],
     os: [Oversampler; 2],
     clip: [Adaa1<Tanh>; 2],
@@ -111,10 +118,13 @@ impl Rudiment {
             pedal: false,
             rng: Rng::new(0x7275_6469),
             cluster: std::array::from_fn(|_| Osc::new(Wave::Square)),
+            semis: 0.0,
             early: EarlyReflections::new(),
             smear: Diffuser::new(),
             late: Fdn8::new(),
             quiet: u32::MAX,
+            idle: 0,
+            rest: [DcBlock::new(), DcBlock::new()],
             tilt: [TiltEq::new(), TiltEq::new()],
             os: [Oversampler::new(), Oversampler::new()],
             clip: [Adaa1::new(Tanh), Adaa1::new(Tanh)],
@@ -154,6 +164,7 @@ impl Processor for Rudiment {
             o.prepare(sr);
             o.set_freq(414.0 * r);
         }
+        self.semis = 0.0;
         self.early.prepare(sr);
         self.early.set_room(&Room { size_m: [5.2, 6.8, 2.9], source: [0.45, 0.35, 0.3], listener: [0.55, 0.62, 0.45], reflection: 0.72, damping_hz: 6500.0 });
         self.smear.prepare(sr, &[2.9, 4.3, 7.1]);
@@ -162,6 +173,7 @@ impl Processor for Rudiment {
         self.late.set_size(0.8);
         self.late.set_decay(Decay { low_s: 0.5, mid_s: 0.55, high_s: 0.24, low_hz: 220.0, high_hz: 3800.0 });
         for k in 0..2 {
+            self.rest[k].prepare_with_cutoff(sr, 12.0);
             self.tilt[k].prepare(sr);
             self.os[k].prepare(sr, 2, OversamplePhase::LowLatency);
         }
@@ -178,6 +190,7 @@ impl Processor for Rudiment {
         self.late.reset();
         self.quiet = u32::MAX;
         for k in 0..2 {
+            self.rest[k].reset();
             self.tilt[k].reset();
             self.os[k].reset();
             self.clip[k].reset();
@@ -227,21 +240,19 @@ impl Processor for Rudiment {
 
         let n = c.n;
         let get = |i: usize| c.get(i);
-        let (mut dry, mut hats, mut crash, mut mono) = ([[0.0f32; CHUNK]; 2], [0.0f32; CHUNK], [0.0f32; CHUNK], [0.0f32; CHUNK]);
-        // The square waves run only while something metal sounds. They are never restarted: each
+        let (mut dry, mut hats, mut mono) = ([[0.0f32; CHUNK]; 2], [0.0f32; CHUNK], [0.0f32; CHUNK]);
+        // The square waves run only while a hat sounds. They are never restarted: each
         // hit catches them at a different moment.
-        if self.slots[HOME[CLOSED].0..].iter().any(|s| s.on) {
-            if c.any_changed(&[TUNE, CLOSED_TUNE]) {
-                let t = ((c.get(TUNE) + c.get(CLOSED_TUNE)) / 12.0).exp2();
+        if self.slots[HOME[CLOSED].0..HOME[CYMBAL].0].iter().any(|s| s.on) {
+            let semis = c.get(TUNE) + c.get(CLOSED_TUNE);
+            if semis != self.semis {
+                self.semis = semis;
                 for (o, r) in self.cluster.iter_mut().zip(CLUSTER) {
-                    o.set_freq(414.0 * r * t);
+                    o.set_freq(414.0 * r * (semis / 12.0).exp2());
                 }
             }
-            for i in 0..n {
-                let q = std::array::from_fn::<f32, 6, _>(|k| self.cluster[k].tick());
-                hats[i] = q.iter().sum::<f32>() * 0.4;
-                // Products of pairs fill the gaps between the partials, for the denser cymbals.
-                crash[i] = 0.5 * hats[i] + 0.55 * (q[0] * q[3] + q[1] * q[4] + q[2] * q[5]);
+            for hats in &mut hats[..n] {
+                *hats = self.cluster.iter_mut().map(|q| q.tick()).sum::<f32>() * 0.4;
             }
         }
         let room = c.get(ROOM);
@@ -251,8 +262,7 @@ impl Processor for Rudiment {
             let d = s.pad.drum;
             if s.on || s.ghosting() {
                 any = true;
-                let metal = if d == CYMBAL { &crash } else { &hats };
-                s.render(c, &get, metal, &mut mono[..n]);
+                s.render(c, &get, &hats, &mut mono[..n]);
                 let side = if d == TOM { s.pad.semis / 16.0 } else if s.pad.kind > 0 && d == CYMBAL { 0.55 } else { PAN[d] };
                 let (gl, gr) = PanLaw::EqualPower.gains(side * c.get(WIDTH));
                 let wet = if d == KICK { 0.35 } else { 1.0 };
@@ -284,14 +294,18 @@ impl Processor for Rudiment {
                 self.tilt[k].set(1100.0, 14.0 * tone);
             }
         }
-        for i in 0..n {
+        let heard = |x: &[f32]| x[..n].iter().any(|v| v.abs() > 1e-7);
+        self.idle = if heard(&dry[0]) || heard(&dry[1]) { 0 } else { self.idle.saturating_add(n as u32) };
+        // An eighth of a second of silence empties the filters; then the whole bus rests.
+        let awake = (self.idle as f32) < 0.125 * self.sr;
+        for i in (0..n).filter(|_| awake) {
             let (d, g) = (drive.tick() * 0.5, level.tick());
             // Keeps the level of an ordinary hit where it was.
             let back = 0.24 / ct_dsp::util::fast_tanh(0.24 * d);
             for (k, out) in [&mut *l, &mut *r].into_iter().enumerate() {
                 let x = self.tilt[k].tick(dry[k][i]);
                 let clip = &mut self.clip[k];
-                out[i] = self.os[k].tick(x, |v| clip.tick(v * d)) * back * g;
+                out[i] = self.rest[k].tick(self.os[k].tick(x, |v| clip.tick(v * d))) * back * g;
             }
         }
         let voices = &self.slots;
@@ -314,9 +328,9 @@ pub static PLUGIN: Plugin = Plugin {
         presets: &[
             Preset { name: "Studio skins", desc: "Played-in kit with skins, wires and a little room, for grooves", values: &[("material", 0.5), ("snap", 0.55), ("room", 0.28), ("human", 0.45), ("drive", 5.0), ("punch", 0.38), ("kick_tune", 2.0), ("kick_length", 0.8), ("wires", 0.6), ("metal", 0.42)] },
             Preset { name: "Round machine", desc: "Pure tones and soft noise, long kick; for electro, trap and house", values: &[("material", 0.0), ("snap", 0.35), ("room", 0.04), ("human", 0.05), ("kick_length", 1.9), ("kick_tune", -1.0), ("punch", 0.35), ("wires", 0.5), ("metal", 0.75), ("drive", 3.0)] },
-            Preset { name: "Tight and dry", desc: "Short, close and bright, leaves room for everything else", values: &[("length", 0.55), ("snap", 0.75), ("room", 0.03), ("tone", 0.2), ("human", 0.15), ("material", 0.25), ("drive", 8.0)] },
+            Preset { name: "Tight and dry", desc: "Short, close and bright, leaves room for everything else", values: &[("length", 0.55), ("snap", 0.75), ("room", 0.03), ("tone", 0.2), ("human", 0.15), ("material", 0.25), ("drive", 8.0), ("level", -2.0)] },
             Preset { name: "Crushed room", desc: "Hard-driven kit with the room pumping up between hits", values: &[("drive", 24.0), ("room", 0.6), ("material", 0.45), ("snap", 0.6), ("tone", -0.1), ("human", 0.4), ("level", 0.0)] },
-            Preset { name: "Dust and tape", desc: "Dark, slow and soft for lo-fi and half-time beats", values: &[("tone", -0.6), ("tune", -3.0), ("snap", 0.25), ("room", 0.22), ("material", 0.4), ("human", 0.6), ("drive", 12.0), ("metal", 0.3), ("length", 0.85)] },
+            Preset { name: "Dust and tape", desc: "Dark, slow and soft for lo-fi and half-time beats", values: &[("tone", -0.6), ("tune", -3.0), ("snap", 0.25), ("room", 0.22), ("material", 0.4), ("human", 0.6), ("drive", 12.0), ("metal", 0.3), ("length", 0.85), ("closed_level", 6.0), ("open_level", 5.0), ("cymbal_level", 3.0)] },
             Preset { name: "Struck metal", desc: "Everything rings like pipes and plates; industrial and IDM", values: &[("material", 1.0), ("metal", 1.0), ("snap", 0.65), ("length", 0.8), ("drive", 10.0), ("room", 0.3), ("wood", 0.0), ("ping", 0.9)] },
             Preset { name: "Warehouse four", desc: "Heavy long kick, wide claps and sharp hats for techno", values: &[("kick_length", 1.35), ("kick_level", 2.0), ("punch", 0.7), ("material", 0.15), ("drive", 14.0), ("hands", 0.7), ("clap_length", 1.4), ("closed_length", 0.7), ("tone", 0.1), ("room", 0.2), ("human", 0.1)] },
             Preset { name: "Talking toms", desc: "Pressure bends the pitch and the finger opens the tone, for hand playing", values: &[("press_to", 1.0), ("press", 0.6), ("slide", 0.8), ("material", 0.5), ("drop", 0.7), ("tom_length", 1.6), ("room", 0.25), ("snap", 0.4)] },

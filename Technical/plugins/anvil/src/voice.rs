@@ -1,8 +1,8 @@
 //! One struck, scraped or bowed object: an exciter, a tuned string and the bank of modes.
 
-use crate::body::{Bank, MODES, Tuning, log_ratios};
-use ct_dsp::delay::DelayLine;
-use ct_dsp::physical::KarplusString;
+use crate::string::{Echo, Wire};
+use crate::body::{Bank, Ears, MODES, Tuning, log_ratios};
+use ct_core::CHUNK;
 use ct_dsp::util::{Rng, midi_to_hz, sin_turns};
 
 /// Settings every voice shares, read once per chunk.
@@ -45,8 +45,14 @@ pub struct Play {
 
 pub struct Voice {
     pub bank: Bank,
-    string: KarplusString,
-    comb: DelayLine,
+    string: Wire,
+    echo: Echo,
+    /// Where the string is struck or bowed, in samples from its end.
+    place: f32,
+    /// How far the string swings, falling slowly.
+    swing: f32,
+    /// Force of the bow on the string, averaged over the width of its hair.
+    hair: f32,
     rng: Rng,
     pub key: f32,
     pub hz: f32,
@@ -64,7 +70,6 @@ pub struct Voice {
     scrape: f32,
     noise: f32,
     noise_low: f32,
-    last: f32,
     shelf: [f32; 2],
     glare: f32,
     since: usize,
@@ -82,8 +87,11 @@ impl Voice {
     pub fn new(seed: u64) -> Self {
         Self {
             bank: Bank::new(),
-            string: KarplusString::new(seed),
-            comb: DelayLine::new(),
+            string: Wire::new(),
+            echo: Echo::new(),
+            place: 0.0,
+            swing: 0.0,
+            hair: 0.0,
             rng: Rng::new(seed),
             key: 60.0,
             hz: 261.6,
@@ -98,7 +106,6 @@ impl Voice {
             scrape: 0.0,
             noise: 0.0,
             noise_low: 0.0,
-            last: 0.0,
             shelf: [0.0; 2],
             glare: 0.0,
             since: 0,
@@ -111,8 +118,9 @@ impl Voice {
         }
     }
     pub fn prepare(&mut self, sr: f32) {
-        self.string.prepare(sr, 20.0);
-        self.comb.prepare(sr, 60.0);
+        self.string.prepare(sr, 16.0);
+        // Half a swing of the lowest note.
+        self.echo.prepare(sr / 32.0);
         self.clear();
     }
     pub fn reseed(&mut self, seed: u64) {
@@ -120,10 +128,11 @@ impl Voice {
     }
     pub fn clear(&mut self) {
         self.bank.clear();
-        self.string.reset();
-        self.comb.reset();
+        self.string.clear();
+        self.echo.clear();
+        (self.place, self.swing, self.hair) = (0.0, 0.0, 0.0);
         (self.left, self.rub, self.bow, self.scrape, self.noise, self.noise_low) = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-        (self.last, self.shelf, self.glare, self.loud) = (0.0, [0.0; 2], 0.0, 0.0);
+        (self.shelf, self.glare, self.loud) = ([0.0; 2], 0.0, 0.0);
         (self.held, self.cut, self.ringing) = (false, false, 0.0);
     }
     pub fn start(&mut self, c: &Common, p: &Play, key: u8, vel: f32, fresh: bool) {
@@ -166,8 +175,7 @@ impl Voice {
         self.bank.tune(&Tuning { hz: self.hz, sr: c.sr, ln: &ln, t60: self.t60, bright, position, width: c.width });
         self.into0 = self.bank.mobility().max(0.05);
         if c.string > 0.0 {
-            self.string.set_freq(self.hz);
-            self.string.set_decay(self.t60, 0.25 + 0.7 * bright);
+            self.string.tune(c.sr, self.hz, self.t60, 0.25 + 0.7 * bright, self.swing < 1e-4);
         }
         (self.tuned, self.stale, self.since) = (*p, false, 0);
     }
@@ -203,7 +211,8 @@ impl Voice {
         let noise_string = 0.9 * (period / ring).sqrt().min(0.7) * self.vel;
         let noise_k = 1.0 - (-std::f32::consts::TAU * (500.0 * 28f32.powf(hard)).min(0.4 * sr) / sr).exp();
         // Bodies without harmonic partials answer a bow with one tone only, so they are bowed faster.
-        let bow_speed = 0.55 * (0.35 + 0.65 * self.vel) * (1.0 + 1.5 * sin_turns(0.5 * (c.shape + p.shape).clamp(0.0, 1.0)));
+        let hand = 0.55 * (0.35 + 0.65 * self.vel);
+        let bow_speed = hand * (1.0 + 1.5 * sin_turns(0.5 * (c.shape + p.shape).clamp(0.0, 1.0)));
         // A bow that grips harder than this per radian of the note drags the pitch down.
         // It also slips off a body that already swings much faster than the bow, which keeps long
         // decays from piling up energy in modes the bow barely feels.
@@ -212,13 +221,38 @@ impl Voice {
         let grip = std::f32::consts::TAU / period * (0.2 + 0.28 * hard) * slips;
         let strike = c.strike * self.touch * self.vel * self.vel.sqrt();
         let to_string = 0.33 * (period * self.contact).sqrt();
-        let comb = (period * (0.02 + 0.96 * c.position)).max(1.0);
+        // Where the string is touched. It glides, so that a finger can move a bow that is playing.
+        let to = (period * (0.02 + 0.96 * (c.position + p.position).clamp(0.0, 0.5))).max(1.0);
+        if self.place == 0.0 {
+            self.place = to;
+        }
+        let glide = (to - self.place) * (n as f32 * follow).min(1.0) / n as f32;
+        // With little String the bow is on the body, with much of it on the string itself, whose
+        // waves travel to both ends and back. A bow on the body cannot drive a string: the two
+        // answer it at different moments, and nothing but hiss is left.
+        let wire = ((s - 0.25) / 0.35).clamp(0.0, 1.0);
+        let wire = wire * wire * (3.0 - 2.0 * wire);
+        let fall = (-1.0 / (0.12 * sr)).exp();
+        let bite = (0.4 * (262.0 / self.hz).sqrt()).clamp(0.3, 0.8) * (0.6 + 0.8 * hard);
         let couple = s * 6.0 / ring;
+        let on_wire = 1.15 * hand / bow_speed;
+        let hair_k = 1.0 - (-std::f32::consts::TAU * (1200.0 * 8f32.powf(hard)).min(0.4 * sr) / sr).exp();
         let glare_k = follow;
         let shelf_k = 1.0 - (-std::f32::consts::TAU * 900.0 / sr).exp();
         let (mut g, dg) = (gain.0, (gain.1 - gain.0) / n as f32);
         let mut loud = 0.0f32;
-        for (l, r) in l.iter_mut().zip(r.iter_mut()) {
+        // Only a bow on the body has to know at once how the body answers.
+        let feels = wire < 1.0 && self.bow.max(bow_to) > 1e-4;
+        let (mut forces, mut wires) = ([0.0f32; CHUNK], [0.0f32; CHUNK]);
+        let mut ears = Ears::new();
+        let mut back = [0.0f32; CHUNK];
+        let mut known = 0;
+        let bend = self.string.glide(n);
+        for i in 0..n {
+            if s > 0.0 && i == known {
+                known = (i + self.string.ahead()).min(n);
+                self.string.back(&mut back[i..known], bend);
+            }
             let mut hit = 0.0;
             if self.left > 0.0 {
                 let w = sin_turns(0.5 * self.left / self.contact);
@@ -228,6 +262,13 @@ impl Voice {
             self.rub += (hold - self.rub) * rise;
             self.bow += (bow_to - self.bow) * follow;
             self.scrape += (scrape_to - self.scrape) * follow;
+            // What was done to the string, and how it moved, comes back from the near end.
+            let mut echo = [0.0; 2];
+            if s > 0.0 {
+                self.place += glide;
+                echo = self.echo.read(self.place);
+            }
+            let mut bowed = 0.0;
             let (mut force, mut pluck) = (hit * (1.0 - 0.6 * s), hit * to_string);
             if self.scrape > 1e-4 {
                 self.noise += (self.rng.bipolar() - self.noise) * noise_k;
@@ -239,23 +280,50 @@ impl Voice {
             if self.bow > 1e-4 {
                 // Stick and slip: friction is strongest just before the bow loses its grip.
                 let speed = bow_speed * self.bow * self.rub * (1.0 + 0.12 * self.rng.bipolar());
-                let v = if s > 0.0 { (1.0 - s) * self.bank.velocity() + s * self.last } else { self.bank.velocity() };
-                let slip = (speed - v) / (0.55 * speed + 0.02);
-                let f = (speed - v) / (1.0 + slip * slip) * grip;
-                force += f / self.bank.first().max(0.08);
-                // One pass of the string answers a full period, so its share is larger but stays below one.
-                pluck += (speed - v) / (1.0 + slip * slip) * 0.3 * self.bow.min(1.0) * slips;
+                if wire < 1.0 {
+                    let v = self.bank.velocity();
+                    let slip = (speed - v) / (0.55 * speed + 0.02);
+                    let f = (speed - v) / (1.0 + slip * slip) * (1.0 - wire);
+                    force += f * grip / self.bank.first().max(0.08);
+                    // The string takes its share of that until it swings as widely as the bow moves.
+                    // The bow does not feel it, because its answer comes a period late and drags the
+                    // pitch.
+                    let full = self.swing / (2.0 * speed + 1e-6);
+                    pluck += f * 0.3 * self.bow.min(1.0) * slips / (1.0 + full * full);
+                }
+                if wire > 0.0 {
+                    // Whatever the body is, the string is a string.
+                    let speed = speed * on_wire;
+                    let v = back[i] - echo[1];
+                    let slip = (speed - v) / (0.45 * speed + 0.02);
+                    // It bites harder until the string swings, or low strings would speak slowly.
+                    let eager = 1.0 + 2.0 * (1.0 - self.swing / (1.5 * speed + 1e-6)).max(0.0);
+                    self.hair += ((speed - v) / (1.0 + slip * slip) * bite * eager - self.hair) * hair_k;
+                    bowed = self.hair * wire;
+                }
             }
             let mut string = 0.0;
             if s > 0.0 {
-                self.comb.push(pluck);
-                string = self.string.tick(pluck - 0.8 * self.comb.read_linear(comb));
-                self.last = string;
+                string = back[i] + pluck + bowed - echo[0];
+                self.string.push(string);
+                self.echo.push(0.8 * pluck + bowed, string);
+                self.swing = string.abs().max(self.swing * fall);
                 force += string * couple;
             }
-            let (ml, mr) = self.bank.tick(force);
-            let modal = 1.0 - 0.55 * s;
-            let (mut a, mut b) = (ml * modal + string * s, mr * modal + string * s);
+            (forces[i], wires[i]) = (force, string);
+            if feels {
+                self.bank.tick(force, i, &mut ears);
+            }
+        }
+        if s > 0.0 {
+            self.string.arrive();
+        }
+        self.bank.run(feels, &forces[..n], &mut ears);
+        let modal = 1.0 - 0.55 * s;
+        for (i, (l, r)) in l.iter_mut().zip(r.iter_mut()).enumerate() {
+            let string = wires[i] * s;
+            let (ml, mr) = ears.at(i);
+            let (mut a, mut b) = (ml * modal + string, mr * modal + string);
             self.glare += (p.glare - self.glare) * glare_k;
             self.shelf[0] += (a - self.shelf[0]) * shelf_k;
             self.shelf[1] += (b - self.shelf[1]) * shelf_k;

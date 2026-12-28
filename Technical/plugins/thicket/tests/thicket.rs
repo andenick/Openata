@@ -110,6 +110,35 @@ fn level_holds() {
     assert!(hi - lo < 5.0);
 }
 
+/// Loudness as the ear weighs it, in dB.
+fn loudness(x: &[f32]) -> f32 {
+    let mut m = ct_dsp::meter::LoudnessMeter::new();
+    m.prepare(SR);
+    x.iter().for_each(|v| m.tick(*v, *v));
+    m.integrated().unwrap_or(-99.0)
+}
+
+/// Bite spreads a note upwards, and the filter then takes away what it spread. The level must not
+/// go with it: the knob, a press or a slide should change the colour.
+#[test]
+fn bite_keeps_the_level() {
+    let mut worst = 0.0f32;
+    for edge in [0.2, 0.42, 0.9] {
+        for cutoff in [900.0, 3_200.0, 12_000.0] {
+            for key in [36, 50, 64] {
+                let level: Vec<f32> = (0..=4)
+                    .map(|b| loudness(&still(&[("edge", edge), ("cutoff", cutoff), ("bite", b as f32 * 0.25)]).note(key, 0.8, 1.2, 1.2).0[9_600..]))
+                    .collect();
+                let off = level.iter().map(|v| (v - level[0]).abs()).fold(0.0, f32::max);
+                worst = worst.max(off);
+                println!(" edge {edge:.2}, cutoff {cutoff:>6.0}, key {key}: {}", level.iter().map(|v| format!("{v:.1} ")).collect::<String>());
+            }
+        }
+    }
+    println!(" load Bite from end to end moves the loudness by {worst:.1} dB at most, over three edges, cutoffs and keys");
+    assert!(worst < 3.0);
+}
+
 /// A purring high note has nothing between its harmonics.
 #[test]
 fn alias_floor() {
@@ -123,7 +152,8 @@ fn alias_floor() {
     assert!(worst < -60.0);
 }
 
-/// The two sides of a stormy note are strangers unless Herd pulls them together.
+/// The two sides of a stormy note are strangers unless Herd pulls them together. Not measured at an
+/// Edge of 76 or 89 %: there both sides repeat the same few turns and may fall together by chance.
 #[test]
 fn herd_gathers_the_sides() {
     let alike = |edge: f32, herd: f32| {
@@ -132,7 +162,7 @@ fn herd_gathers_the_sides() {
         let (l, r) = (&l[48_000..], &r[48_000..]);
         dot(l, r) / (dot(l, l) * dot(r, r)).sqrt()
     };
-    let (purr, wild, held) = (alike(0.2, 0.0), alike(0.9, 0.0), alike(0.9, 1.0));
+    let (purr, wild, held) = (alike(0.2, 0.0), alike(0.83, 0.0), alike(0.83, 1.0));
     println!(" load left and right are alike: purr {purr:.3}, storm {wild:.3}, storm with Herd {held:.3}");
     assert!(purr > 0.99 && wild < 0.95 && held > 0.99);
 }
@@ -218,4 +248,28 @@ fn views() {
     for p in PLUGIN.def.presets {
         screenshot(&PLUGIN, Some(p.name), true, &format!("thicket_{}.png", p.name.replace(' ', "_")));
     }
+}
+
+/// A chord takes over voices whose notes die away at that very moment: its notes are heard, and they stop.
+#[test]
+fn a_taken_voice_keeps_its_new_note() {
+    const VOICES: u8 = 8;
+    let at = |t: f32| (t * SR) as u32;
+    let mut worst = (f32::MAX, 0.0f32);
+    for step in 0..72 {
+        // Three keys go up while the others stay down, and a little later three new ones are struck.
+        let t = 0.06 + step as f32 * 32.0 / SR;
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.set(&[("attack", 1.0), ("release", 10.0), ("space", 0.0)]);
+        let mut ev: Vec<Timed> = (0..VOICES).flat_map(|i| [on(0, 36 + 2 * i, 0.8), off(at(if i < 3 { 0.06 } else { t + 0.02 }), 36 + 2 * i)]).collect();
+        // Only the last of the new keys is held, so that it can be heard alone.
+        ev.extend((VOICES..VOICES + 3).flat_map(|i| [on(at(t), 36 + 2 * i, 0.8), off(at(t + if i == VOICES + 2 { 0.3 } else { 0.02 }), 36 + 2 * i)]));
+        ev.sort_by_key(|e| e.at);
+        let still = vec![0.0; at(0.9) as usize];
+        let y = rig.run(&still, &still, None, &ev).0;
+        let level = |a: f32, b: f32| rms(&y[at(t + a) as usize..at(t + b) as usize]);
+        worst = (worst.0.min(level(0.2, 0.28)), worst.1.max(level(0.6, 0.7)));
+    }
+    println!("the new note is at least at {:.0} dB and leaves at most {:.0} dB behind", db(worst.0), db(worst.1));
+    assert!(worst.0 > 0.003 && worst.1 < 0.000_3);
 }

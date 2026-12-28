@@ -27,12 +27,19 @@ fn table(h: &mut Hero, r: Rect) {
     let origin = |t: f32| pos2(base.x + t * dx, base.y - t * dy);
     let wave = |t: f32, warp: &Warp| -> Vec<Pos2> {
         let o = origin(t);
-        (0..=POINTS)
+        let wave: Vec<f32> = (0..=POINTS)
             .map(|i| {
-                let p = i as f32 / POINTS as f32;
-                let (q, g) = warp.at(p.min(0.9999));
-                let y = bank.table.draw(t, q) * g;
-                pos2(o.x + p * w, o.y - (y / (0.75 + 0.35 * y.abs())) * tall * 0.9)
+                let (q, g) = warp.at((i as f32 / POINTS as f32).min(0.9999));
+                bank.table.draw(t, q) * g
+            })
+            .collect();
+        // A voice takes out what leans to one side, so the picture does too.
+        let lean = if warp.kind == 0 { 0.0 } else { wave[..POINTS].iter().sum::<f32>() / POINTS as f32 };
+        wave.iter()
+            .enumerate()
+            .map(|(i, y)| {
+                let y = y - lean;
+                pos2(o.x + i as f32 / POINTS as f32 * w, o.y - (y / (0.75 + 0.35 * y.abs())) * tall * 0.9)
             })
             .collect()
     };

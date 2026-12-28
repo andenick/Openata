@@ -11,20 +11,20 @@ use ct_core::*;
 use ct_ui::Plugin;
 
 params! {
-    ENGINE = P::choice("engine", "Engine", engines::NAMES, 0).desc("Eight instruments: Squelch (whistling digital sweeps), Swarm (many saws), Twang (plucked string), Chip (pulse), Bell, Voice, Fold (warm folding bass) and Kit (twelve drums, one per note name).");
+    ENGINE = P::choice("engine", "Engine", engines::NAMES, 0).desc("Eight instruments: Squelch (whistling digital sweeps), Swarm (many saws), Twang (plucked string), Chip (pulse), Bell, Voice, Fold (warm folding bass) and Kit (twelve drums, tuned by the key you hold).");
     TONE = P::pct("tone", "Tone", 0.42).desc("Dark to bright, in every engine.");
     SHAPE = P::pct("shape", "Shape", 0.35).desc("The character of the engine. The picture says what it means: bite, detune, pulse width, metal, vowel, folds or punch.");
     MOTION = P::pct("motion", "Motion", 0.45).desc("What moves inside each note or along with the song. The picture says what it means in this engine.");
     TAIL = P::pct("tail", "Tail", 0.32).desc("How long notes ring: dry clicks on the left, long washes on the right.");
     SPACE = P::pct("space", "Space", 0.22).desc("Dotted-eighth echo from side to side, and a small bright room.");
-    MODE = P::choice("mode", "Sequencer", &["Off", "Held", "Latch"], 1).desc("Off: play the engine from the keys. Held: the pattern runs while a key is down, moved to that key. Latch: it keeps running after you let go, until the next key. The sustain pedal latches too.");
+    MODE = P::choice("mode", "Sequencer", &["Off", "Held", "Latch"], 1).desc("Off: play the engine from the keys. Held: the pattern runs while a key is down, moved to that key. Latch: it keeps running after you let go, until the next key; the same key again stops it. The sustain pedal latches too.");
     LEVEL = P::db("level", "Level", -24.0, 6.0, 0.0).desc("Output level. Loud peaks are rounded off gently.");
     RATE = P::choice("rate", "Step", &["1/4", "1/8", "1/8 triplet", "1/16", "1/16 triplet", "1/32"], 3).group("Sequence").desc("Length of one step. Always locked to the song.");
     LENGTH = P::int("length", "Length", 1, 16, 16).group("Sequence").desc("Steps before the pattern starts over. Odd numbers wander against the beat.");
     SWING = P::pct("swing", "Swing", 0.18).group("Sequence").desc("Delays every second step. 66 % is a triplet feel.");
-    SCALE = P::choice("scale", "Scale", &["Every note", "Major", "Minor", "Major five", "Minor five", "Dorian"], 4).group("Sequence").desc("Moves drawn pitches to the nearest note of this scale above the played key, so any drawing is in key. Use Every note for Kit.");
-    PRESS_TO = P::choice("press_to", "Press to", &["Stutter", "Dive", "Half speed", "Crush", "Swell"], 0).group("Touch").desc("What pressing harder punches in, on everything that sounds. Stutter repeats the last beat in ever smaller pieces, Dive drops a filter, Half speed drags the tape, Crush breaks it into bits. Swell instead brings each note up from a whisper.");
-    PRESS = P::bipolar("press", "Press depth", 0.5).group("Touch").desc("How strongly pressure acts. 50 % uses the whole range of the pad. A negative Dive climbs instead of falling.");
+    SCALE = P::choice("scale", "Scale", &["Every note", "Major", "Minor", "Major five", "Minor five", "Dorian"], 4).group("Sequence").desc("Moves drawn pitches to the nearest note of this scale above the played key, so any drawing is in key. Kit ignores it, because its steps are drums.");
+    PRESS_TO = P::choice("press_to", "Press to", &["Stutter", "Dive", "Half speed", "Crush", "Swell"], 0).group("Touch").desc("What pressing harder punches in, on everything that sounds, from about a third of the pad's range so that you can hold a pattern without it. Stutter repeats in ever smaller pieces, Dive drops a filter, Half speed drags the tape, Crush breaks it into bits. Swell instead brings each note up with your finger.");
+    PRESS = P::bipolar("press", "Press depth", 0.5).group("Touch").desc("How strongly pressure acts. 50 % reaches the full effect at the bottom of the pad, more gets there sooner. A negative Dive climbs instead of falling.");
     SLIDE_TO = P::choice("slide_to", "Slide to", &["Tone", "Shape", "Repeats"], 0).group("Touch").desc("What moving the finger up the pad does, on controllers that send it (MPE). Repeats strikes every step up to four times.");
     SLIDE = P::bipolar("slide", "Slide depth", 0.4).group("Touch").desc("How strongly the finger's position acts.");
     PITCH_1 = P::int("pitch_1", "Pitch 1", -12, 12, 0).unit(Unit::Semi).group("Steps").desc("Pitch of step 1, counted from the key you play and moved to the nearest note of the scale.");
@@ -135,7 +135,7 @@ static LEAN: Values = draw(
     [0, 12, 7, 0, 3, 12, 10, 7, 0, 12, 7, 5, 3, 0, 10, 12],
     [80, 60, 60, 60, 80, 60, 60, 60, 80, 60, 60, 60, 80, 60, 60, 60],
     [90, 40, 50, 40, 80, 40, 50, 40, 90, 40, 50, 40, 80, 40, 60, 60],
-    [("engine", 1.0), ("press_to", 4.0), ("press", 1.0), ("tone", 0.5), ("shape", 0.5), ("motion", 0.4), ("tail", 0.45), ("space", 0.45), ("slide_to", 2.0), ("swing", 0.1)],
+    [("engine", 1.0), ("press_to", 4.0), ("press", 0.8), ("tone", 0.5), ("shape", 0.5), ("motion", 0.4), ("tail", 0.45), ("space", 0.45), ("slide_to", 2.0), ("swing", 0.1)],
 );
 
 pub static PLUGIN: Plugin = Plugin {
@@ -145,16 +145,16 @@ pub static PLUGIN: Plugin = Plugin {
         kind: Kind::Instrument,
         family: Family::Synth,
         tagline: "Pocket studio: eight engines, 16 drawn steps, punch-in press",
-        guide: "Use Satchel to find a riff quickly: hold one key and the drawn pattern runs in time with the song, moved to that key; hold several for chords. Choose Engine first, then Tone, Shape, Motion and Tail, which mean similar things everywhere. Draw pitch, gate and accent in the picture; a gate of 0 is a rest. Scale keeps any drawing in key, so set it to match the song (Minor five fits almost anything minor, Every note is for Kit). Patterns read the song position, so they start in the middle of a bar if the song is there. Length 7 or 13 makes a short pattern wander. Pressing the pad harder punches in an effect on everything; letting go returns to the pattern exactly where it would have been. For ordinary playing set Sequencer to Off. Kit maps drums to note names: C kick, C# rim, D and D# snares, E clap, F closed hat, F# shaker, G open hat, G# cowbell, A and A# toms, B zap; play it from a C.",
+        guide: "Use Satchel to find a riff quickly: hold one key and the drawn pattern runs in time with the song, moved to that key; hold several for chords. Choose Engine first, then Tone, Shape, Motion and Tail, which mean similar things everywhere. Draw pitch, gate and accent in the picture; a gate of 0 is a rest. Scale keeps any drawing in key, so set it to match the song (Minor five fits almost anything minor, Every note is for Kit). Patterns read the song position, so they start in the middle of a bar if the song is there. Length 7 or 13 makes a short pattern wander. Pressing the pad harder, past about a third of its range, punches in an effect on everything; letting go returns to the pattern exactly where it would have been. While the song is stopped a pattern begins at its first step. For ordinary playing set Sequencer to Off. Kit names drums by the drawn pitch: 0 kick, 1 rim, 2 and 3 snares, 4 clap, 5 closed hat, 6 shaker, 7 open hat, 8 cowbell, 9 and 10 toms, 11 zap. Any key plays the same beat, one key at a time, and tunes it: C as it is, others up to six semitones up or down. With Sequencer off the drums lie on C to B.",
         params: PARAMS,
         presets: &[
-            Preset { name: "Kit in a bag", desc: "Drum pattern from one held C; press for fills and rolls", values: &KIT },
+            Preset { name: "Kit in a bag", desc: "Drum pattern from any one held pad; press for fills and rolls", values: &KIT },
             Preset { name: "Marble run", desc: "Thirteen bells that never line up with the bar", values: &MARBLES },
             Preset { name: "Rubber walk", desc: "Folding bass line with swing; press to drop the filter", values: &RUBBER },
             Preset { name: "Paper choir", desc: "Slow sung melody in eighths; press to drag it to half speed", values: &CHOIR },
             Preset { name: "Seven around", desc: "Plucked strings in a circle of seven steps", values: &CIRCLES },
             Preset { name: "Arcade ladder", desc: "Fast major chip arpeggio; press to crush it", values: &ARCADE },
-            Preset { name: "Lean in", desc: "Whispering swarm that only pressure brings up", values: &LEAN },
+            Preset { name: "Lean in", desc: "Distant swarm that pressure brings to the front", values: &LEAN },
             Preset { name: "Plain keys", desc: "Sequencer off: play the squelch as a small synth", values: &[("mode", 0.0), ("tone", 0.35), ("tail", 0.55), ("motion", 0.6), ("space", 0.3), ("press_to", 1.0)] },
         ],
         bank: include_str!("../presets.json"),

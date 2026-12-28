@@ -1,21 +1,22 @@
 //! Mosaic: twelve small engines behind the same three knobs.
 
 pub mod engines;
+mod lanes;
 mod pool;
 mod view;
 
 use ct_core::*;
-use ct_dsp::filter::{Svf, SvfMode};
 use ct_dsp::reverb::Plate;
 use ct_dsp::synth::{Adsr, StartKind, VoiceEvent};
 use ct_dsp::util::{Rng, midi_to_hz, sin_turns};
 use ct_ui::Plugin;
 use engines::{Engine, NAMES, Turn};
+use lanes::{Twin, sine};
 use pool::{Pool, VOICES};
 
 params! {
     ENGINE = P::choice("engine", "Engine", NAMES, 4).desc("What makes the sound. All engines share the three knobs that follow. Click a tile to change it, even while notes sound.");
-    STRUCTURE = P::pct("structure", "Structure", 0.42).desc("What the sound is made of: the interval, the chord, the vowel, the material. The pad's lower edge names it for each engine.");
+    STRUCTURE = P::pct("structure", "Structure", 0.42).desc("What the sound is made of: the interval, the chord, the vowel, the material. The pad's lower edge names it for each engine. In Mouth it opens the mouth, from oo and ee to a wide ah.");
     BRIGHT = P::pct("brightness", "Brightness", 0.36).desc("How much of the high end is heard: filter, folds, modulation depth or mallet, by engine.");
     TEXTURE = P::pct("texture", "Texture", 0.14).desc("From calm to restless: pulse width, turbulence, breath, scrape, grain density or bit crush, by engine.");
     SNAP = P::bipolar("snap", "Snap", 0.3).desc("Opens Brightness at the start of a note and lets it close again. Negative values start dark and open up.");
@@ -30,7 +31,7 @@ params! {
     RATE = P::skew("drift_rate", "Drift rate", 0.02, 12.0, 1.0, 0.35).unit(Unit::Hz).group("Motion").desc("How fast Drift wanders. Slow is weather, fast is a tremble.");
     SCATTER = P::pct("scatter", "Scatter", 0.12).group("Motion").desc("Starts every note at a slightly different place, so that repeated notes are never the same twice.");
     WIDTH = P::pct("width", "Width", 0.6).group("Motion").desc("Spreads the notes and the two sides of each engine. Zero is mono.");
-    PRESS_TO = P::choice("press_to", "Press to", &["Dig in", "Brightness", "Texture", "Structure", "Vibrato", "Swell"], 0).group("Touch").desc("What pushing harder on a held pad does. Dig in raises Brightness and Texture together. Swell makes the note's level follow your finger.");
+    PRESS_TO = P::choice("press_to", "Press to", &["Dig in", "Brightness", "Texture", "Structure", "Vibrato", "Swell"], 0).group("Touch").desc("What pushing harder on a held pad does. Dig in raises Brightness and Texture together. Swell makes the note's level follow your finger: all but silent at a depth of 100 %, playable without pressure at 80 %.");
     PRESS = P::bipolar("press", "Press depth", 0.6).group("Touch").desc("How strongly pressure acts. Negative values turn it around.");
     SLIDE_TO = P::choice("slide_to", "Slide to", &["Structure", "Brightness", "Texture"], 0).group("Touch").desc("What moving the finger up the pad does, on controllers that send it (MPE).");
     SLIDE = P::bipolar("slide", "Slide depth", 0.4).group("Touch").desc("How strongly the finger's position acts.");
@@ -50,7 +51,7 @@ pub const NOW: usize = 34; // three slots: the newest note's three knobs
 struct Voice {
     engine: Engine,
     amp: Adsr,
-    gate: [Svf; 2],
+    gate: Twin,
     knobs: [f32; 3],
     /// Phases and rates of the drift, new for every note.
     walk: [[f32; 2]; 3],
@@ -59,7 +60,7 @@ struct Voice {
     snap: f32,
     vel: f32,
     vib: f32,
-    sub: f64,
+    sub: f32,
     pan: f32,
     hz: f32,
     level: f32,
@@ -91,7 +92,7 @@ impl Mosaic {
                 .map(|k| Voice {
                     engine: Engine::new(k as u64 * 31 + 7),
                     amp: Adsr::new(),
-                    gate: [Svf::new(), Svf::new()],
+                    gate: Twin::default(),
                     knobs: [0.0; 3],
                     walk: [[0.0; 2]; 3],
                     pace: [1.0; 3],
@@ -125,7 +126,6 @@ impl Processor for Mosaic {
         for v in &mut self.voices {
             v.engine.prepare(sr);
             v.amp.prepare(sr);
-            v.gate.iter_mut().for_each(|g| g.prepare(sr));
         }
         self.plate.prepare(sr);
         self.plate.set(PLATE_S, 18.0, 8500.0, 4000.0, 0.5);
@@ -158,7 +158,7 @@ impl Processor for Mosaic {
                 if how == StartKind::Fresh {
                     v.engine.reset(kind);
                     v.amp.reset();
-                    v.gate.iter_mut().for_each(|g| g.reset());
+                    v.gate.clear();
                     (v.fresh, v.swap, v.vib, v.sub) = (true, 1.0, 0.0, 0.0);
                     v.walk = std::array::from_fn(|_| [rng.uniform(), rng.uniform()]);
                     v.pace = std::array::from_fn(|_| rng.range(0.7, 1.4));
@@ -256,14 +256,18 @@ impl Processor for Mosaic {
             // Quiet is dark: the gate's cutoff follows the envelope. Then the sub and the place.
             let shade = colour * (1.0 - v.amp.level().min(1.0)).powi(2);
             let cut = (20_000.0 * (-(shade * 6.5)).exp2()).max(hz * 1.2).min(0.45 * sr);
-            v.gate.iter_mut().for_each(|g| g.set(SvfMode::Lowpass, cut, 0.6, 0.0));
-            let low = 0.5 * hz as f64 / sr as f64;
+            v.gate.set(cut, 0.6, sr);
+            let low = 0.5 * hz / sr;
             let place = v.pan * width * 0.7;
             let (gl, gr) = (((1.0 - place) * 0.5).sqrt() * 1.414, ((1.0 + place) * 0.5).sqrt() * 1.414);
+            for (a, b) in a[..n].iter_mut().zip(&mut b[..n]) {
+                [*a, *b] = v.gate.tick([*a, *b]).0;
+            }
+            let turned = v.sub;
+            v.sub = (v.sub + low * n as f32).fract();
             for j in 0..n {
-                let s = sin_turns(v.sub as f32) * sub * amp[j] * 0.8;
-                v.sub = (v.sub + low).fract();
-                let (x, y) = (v.gate[0].tick(a[j]), v.gate[1].tick(b[j]));
+                let s = sine(turned + low * (j as i32) as f32) * sub * amp[j] * 0.8;
+                let (x, y) = (a[j], b[j]);
                 let (m, d) = ((x + y) * 0.5, (x - y) * 0.5 * width * 1.5);
                 l[j] += ((m + d) * gl + s) * 0.18;
                 r[j] += ((m - d) * gr + s) * 0.18;
@@ -276,7 +280,7 @@ impl Processor for Mosaic {
                 v.strike = Some(0.6 * v.vel);
             }
             if !v.amp.is_active() {
-                self.pool.va.voice_finished(i);
+                self.pool.finished(i);
             }
             if i == self.newest {
                 (0..3).for_each(|k| c.viz.set(NOW + k, v.knobs[k]));
@@ -307,14 +311,14 @@ pub static PLUGIN: Plugin = Plugin {
         guide: "Use Mosaic when you want a new sound quickly. Pick one of twelve engines, then play three knobs: Structure is what the sound is made of, Brightness how much high end it has, Texture how restless it is. They mean the same in every engine, so changing the engine keeps the intent of a patch. For keys use Ratio, Pluck or Bars; for pads Mouth, Swarm, Partials or Air; for bass Pair, Fold or Digital with Sub up; for rhythm and haze Dust. Press on a pad digs in (brighter and rougher), slide moves Structure.",
         params: PARAMS,
         presets: &[
-            Preset { name: "Talking pad", desc: "Soft choir whose vowels drift apart; press to open the mouth", values: &[("engine", 4.0), ("structure", 0.35), ("brightness", 0.4), ("texture", 0.2), ("snap", 0.0), ("drift", 0.6), ("drift_rate", 0.18), ("attack", 450.0), ("sustain", 0.95), ("release", 1800.0), ("space", 0.45), ("width", 0.9)] },
-            Preset { name: "Clay marimba", desc: "Struck bars from felt to steel, by how hard you play", values: &[("engine", 8.0), ("structure", 0.33), ("brightness", 0.35), ("texture", 0.0), ("snap", 0.0), ("drift", 0.05), ("decay", 1800.0), ("release", 500.0), ("velocity", 0.9), ("press_to", 2.0), ("press", 0.8), ("space", 0.2), ("sub", 0.0)] },
+            Preset { name: "Talking pad", desc: "Soft choir whose vowels drift apart; press to open the mouth", values: &[("engine", 4.0), ("structure", 0.35), ("press_to", 3.0), ("press", 0.6), ("brightness", 0.4), ("texture", 0.2), ("snap", 0.0), ("drift", 0.6), ("drift_rate", 0.18), ("attack", 450.0), ("sustain", 0.95), ("release", 1800.0), ("space", 0.45), ("width", 0.9), ("level", -1.2)] },
+            Preset { name: "Clay marimba", desc: "Struck bars from felt to steel, by how hard you play", values: &[("engine", 8.0), ("structure", 0.33), ("brightness", 0.35), ("texture", 0.0), ("snap", 0.0), ("drift", 0.05), ("decay", 1800.0), ("release", 500.0), ("velocity", 0.9), ("press_to", 2.0), ("press", 0.8), ("space", 0.2), ("sub", 0.0), ("level", -0.2)] },
             Preset { name: "Folded bass", desc: "Mono bass that folds over itself when you lean on it", values: &[("engine", 2.0), ("structure", 0.3), ("brightness", 0.26), ("texture", 0.08), ("snap", 0.55), ("snap_time", 220.0), ("drift", 0.08), ("sub", 0.5), ("sustain", 0.8), ("release", 120.0), ("voices", 2.0), ("glide", 45.0), ("space", 0.04), ("width", 0.25)] },
-            Preset { name: "Glass tines", desc: "Bright two-operator keys with a hard, clean strike", values: &[("engine", 3.0), ("structure", 0.4), ("brightness", 0.3), ("texture", 0.05), ("snap", 0.5), ("snap_time", 180.0), ("attack", 1.0), ("decay", 2600.0), ("sustain", 0.0), ("release", 600.0), ("velocity", 0.9), ("colour", 0.5), ("sub", 0.0)] },
-            Preset { name: "Wind lead", desc: "Played by pressure alone: breath swells with your finger", values: &[("engine", 9.0), ("structure", 0.0), ("brightness", 0.45), ("texture", 0.12), ("snap", 0.0), ("attack", 40.0), ("sustain", 1.0), ("release", 350.0), ("press_to", 5.0), ("press", 1.0), ("slide_to", 1.0), ("space", 0.5), ("sub", 0.0)] },
-            Preset { name: "Swarm wall", desc: "Wide, loud stack of saws; press for turbulence", values: &[("engine", 1.0), ("structure", 0.55), ("brightness", 0.62), ("texture", 0.12), ("snap", 0.25), ("attack", 4.0), ("sustain", 0.85), ("release", 400.0), ("press_to", 2.0), ("width", 1.0), ("space", 0.25), ("sub", 0.35), ("level", -3.0)] },
-            Preset { name: "Rain on tin", desc: "Grains of the held chord fall faster the harder you press", values: &[("engine", 10.0), ("structure", 0.5), ("brightness", 0.35), ("texture", 0.45), ("snap", 0.0), ("drift", 0.5), ("sustain", 1.0), ("release", 1500.0), ("press_to", 2.0), ("press", 0.9), ("width", 1.0), ("space", 0.5), ("sub", 0.0)] },
-            Preset { name: "Prepared string", desc: "Plucked near the bridge, then scraped under pressure", values: &[("engine", 7.0), ("structure", 0.8), ("brightness", 0.6), ("texture", 0.0), ("snap", 0.0), ("drift", 0.1), ("decay", 3500.0), ("release", 250.0), ("press_to", 2.0), ("press", 1.0), ("space", 0.22), ("sub", 0.05), ("level", -6.0)] },
+            Preset { name: "Glass tines", desc: "Bright two-operator keys with a hard, clean strike", values: &[("engine", 3.0), ("structure", 0.4), ("brightness", 0.3), ("texture", 0.05), ("snap", 0.5), ("snap_time", 180.0), ("attack", 1.0), ("decay", 2600.0), ("sustain", 0.0), ("release", 600.0), ("velocity", 0.9), ("colour", 0.5), ("sub", 0.0), ("level", -0.3)] },
+            Preset { name: "Wind lead", desc: "Played by pressure: quiet breath swells with your finger", values: &[("engine", 9.0), ("structure", 0.0), ("brightness", 0.45), ("texture", 0.12), ("snap", 0.0), ("attack", 40.0), ("sustain", 1.0), ("release", 350.0), ("press_to", 5.0), ("press", 0.8), ("slide_to", 1.0), ("space", 0.5), ("sub", 0.0), ("level", 1.5)] },
+            Preset { name: "Swarm wall", desc: "Wide, loud stack of saws; press for turbulence", values: &[("engine", 1.0), ("structure", 0.55), ("brightness", 0.62), ("texture", 0.12), ("snap", 0.25), ("attack", 4.0), ("sustain", 0.85), ("release", 400.0), ("press_to", 2.0), ("width", 1.0), ("space", 0.25), ("sub", 0.35), ("level", 0.0)] },
+            Preset { name: "Rain on tin", desc: "Grains of the held chord fall faster the harder you press", values: &[("engine", 10.0), ("structure", 0.5), ("brightness", 0.35), ("texture", 0.45), ("snap", 0.0), ("drift", 0.5), ("sustain", 1.0), ("release", 1500.0), ("press_to", 2.0), ("press", 0.9), ("width", 1.0), ("space", 0.5), ("sub", 0.0), ("level", 1.7)] },
+            Preset { name: "Prepared string", desc: "Plucked near the bridge, then scraped under pressure", values: &[("engine", 7.0), ("structure", 0.8), ("brightness", 0.6), ("texture", 0.0), ("snap", 0.0), ("drift", 0.1), ("decay", 3500.0), ("release", 250.0), ("press_to", 2.0), ("press", 1.0), ("space", 0.22), ("sub", 0.05), ("level", -2.2)] },
         ],
         bank: include_str!("../presets.json"),
         meters: &[

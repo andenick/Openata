@@ -1,5 +1,6 @@
 //! Bend: phase distortion with two lines.
 
+mod down;
 mod hands;
 mod line;
 mod picture;
@@ -23,7 +24,7 @@ params! {
     INTERVAL = P::lin("interval", "B interval", -24.0, 24.0, 0.0).unit(Unit::Semi).group("Lines").desc("Pitch of line B against line A. 12 is an octave up, 7 a fifth. With Ring, odd values make bells.");
     DETUNE = P::skew("detune", "Detune", 0.0, 50.0, 12.0, 9.0).unit(Unit::Cents).group("Lines").desc("Difference in tuning between the lines. A few cents breathe slowly, 20 is wide and sour.");
     OFFSET = P::bipolar("b_offset", "B offset", 0.0).group("Lines").desc("Makes line B brighter or duller than line A, so that the two move at different heights.");
-    RING = P::pct("ring", "Ring", 0.0).group("Lines").desc("Multiplies the lines with each other. Hollow on the same pitch, clangorous when B interval is not an octave.");
+    RING = P::pct("ring", "Ring", 0.0).group("Lines").desc("Multiplies the lines with each other. Hollow on the same pitch, clangorous when B interval is not an octave. The level stays about the same.");
     CHORUS = P::pct("chorus", "Chorus", 0.4).group("Lines").desc("A slow stereo chorus that makes thin sounds wide.");
     PRESS_TO = P::choice("press_to", "Press to", &["Distortion", "Resonance", "Vibrato", "Swell", "Ring"], 0).group("Touch").desc("What pushing into a held pad does. Distortion also lifts notes that have faded. Swell makes notes start quiet and lets the finger bring them in.");
     PRESS = P::bipolar("press", "Press depth", 0.5).group("Touch").desc("How strongly pressure acts. Negative turns it around.");
@@ -38,10 +39,12 @@ params! {
     WIDTH = P::pct("width", "Width", 0.6).group("Voices").desc("Places line A to the left and line B to the right.");
     MODE = P::choice("mode", "Play", &["Poly", "Mono", "Legato"], 0).group("Voices").desc("Poly plays chords. Mono restarts every note. Legato slides between overlapping notes without a new attack.");
     GLIDE = P::skew("glide", "Glide", 0.0, 1000.0, 120.0, 0.0).unit(Unit::Ms).group("Voices").desc("Time to slide from one note to the next.");
+    TUNE = P::lin("tune", "Tune", -24.0, 24.0, 0.0).unit(Unit::Semi).group("Voices").desc("Moves the whole keyboard up or down, also while notes sound: let a movement or the camera bend a held chord.");
 }
 
 fn sound(p: &dyn Fn(usize) -> f32, wheel: f32) -> Sound {
     Sound {
+        tune: p(TUNE),
         shape: [p(SHAPE_A) as usize % NAMES.len(), p(SHAPE_B) as usize % NAMES.len()],
         dist: p(DIST),
         offset: p(OFFSET),
@@ -95,8 +98,14 @@ impl Processor for Bend {
     fn process(&mut self, c: &mut Ctx, l: &mut [f32], r: &mut [f32]) {
         self.core.sound = sound(&|i| c.get(i), self.hands.touch.wheel);
         self.hands.run(c, c.choice(MODE), c.get(GLIDE), &mut self.core);
-        self.core.finish(l, r);
         let (mut wet, mut level) = (c.ramp(CHORUS), c.ramp_db(LEVEL));
+        let (mut l, mut r) = (l, r);
+        if !self.core.finish(l, r) {
+            l.fill(0.0);
+            r.fill(0.0);
+            // Nothing sounds and the chorus has run empty.
+            (l, r) = (&mut [], &mut []);
+        }
         for (l, r) in l.iter_mut().zip(r) {
             let (w, g) = (0.75 * wet.tick(), 0.62 * level.tick());
             let (x, y) = (self.dc[0].tick(*l), self.dc[1].tick(*r));
@@ -120,17 +129,17 @@ pub static PLUGIN: Plugin = Plugin {
         kind: Kind::Instrument,
         family: Family::Synth,
         tagline: "Phase distortion synth with two lines",
-        guide: "Use Bend for glassy sweeps, hollow basses, thin funky leads, toy brass and resonant pads that sound like a filter but cut cleaner. A sine is bent into a brighter wave; Distortion is where that settles, Sweep is how far each note opens first, and Sweep time how long it takes to come back. Choose two shapes, then Blend them. For a filter-like sweep take a Comb shape or raise Resonance above 40 %. For bass use Saw or Square, Sweep time 150 to 400 ms, B interval -12 and Legato. For bells set Ring to 60 % or more and B interval to 7 or 14. Press into a held pad to bend further. The bend meter shows the distortion of the newest note right now.",
+        guide: "Use Bend for glassy sweeps, hollow basses, thin funky leads, toy brass and resonant pads that sound like a filter but cut cleaner. A sine is bent into a brighter wave; Distortion is where that settles, Sweep is how far each note opens first, and Sweep time how long it takes to come back. Choose two shapes, then Blend them. For a filter-like sweep take a Comb shape or raise Resonance above 40 %. For bass use Saw or Square, Sweep time 150 to 400 ms, B interval -12 and Legato. For bells set Ring to 60 % or more and B interval to 7 or 14. Press into a held pad to bend further. Tune moves held chords when a movement or the camera turns it. The bend meter shows the distortion of the newest note right now.",
         params: PARAMS,
         presets: &[
-            Preset { name: "Plastic sunset", desc: "Wide resonant pad that slowly closes, for chords", values: &[("shape_b", 6.0), ("distortion", 0.24), ("sweep", 0.6), ("sweep_time", 4200.0), ("sweep_rise", 180.0), ("attack", 90.0), ("sustain", 0.9), ("release", 1400.0), ("chorus", 0.65), ("resonance", 0.45), ("detune", 12.0)] },
+            Preset { name: "Plastic sunset", desc: "Wide resonant pad that slowly closes, for chords", values: &[("shape_b", 6.0), ("distortion", 0.24), ("sweep", 0.6), ("sweep_time", 4200.0), ("sweep_rise", 180.0), ("attack", 90.0), ("sustain", 0.9), ("release", 1400.0), ("chorus", 0.65), ("resonance", 0.45), ("detune", 12.0), ("level", -8.3)] },
             Preset { name: "Rubber band", desc: "Funky plucked bass with a quick snap", values: &[("shape_b", 1.0), ("interval", -12.0), ("distortion", 0.18), ("sweep", 0.7), ("sweep_time", 260.0), ("sustain", 0.4), ("decay", 700.0), ("release", 90.0), ("chorus", 0.0), ("width", 0.0), ("mode", 2.0), ("glide", 35.0), ("detune", 0.0)] },
             Preset { name: "Toy brass", desc: "Bright synthetic horns that bloom after the attack", values: &[("shape_b", 0.0), ("distortion", 0.45), ("resonance", 0.08), ("sweep", 0.38), ("sweep_time", 700.0), ("sweep_rise", 70.0), ("attack", 18.0), ("sustain", 0.85), ("release", 220.0), ("detune", 14.0), ("width", 0.8)] },
             Preset { name: "Glass organ", desc: "Hollow, steady tone for arpeggios and pop chords", values: &[("shape_a", 1.0), ("shape_b", 3.0), ("distortion", 0.3), ("resonance", 0.0), ("sweep", 0.2), ("sweep_time", 90.0), ("sustain", 1.0), ("release", 160.0), ("interval", 12.0), ("blend", 0.35)] },
             Preset { name: "Whistling comb", desc: "Lead that screams when pressed; resonance follows the finger", values: &[("shape_a", 5.0), ("shape_b", 7.0), ("resonance", 0.9), ("distortion", 0.3), ("sweep", 0.3), ("sweep_time", 500.0), ("press", 0.7), ("mode", 2.0), ("glide", 60.0), ("sustain", 0.95), ("chorus", 0.2)] },
             Preset { name: "Ice bells", desc: "Ring-modulated bells for sparse melodies", values: &[("shape_a", 0.0), ("shape_b", 2.0), ("ring", 0.8), ("interval", 14.0), ("distortion", 0.05), ("sweep", 0.4), ("sweep_time", 1600.0), ("sustain", 0.0), ("decay", 4500.0), ("release", 2500.0), ("resonance", 0.1), ("blend", 0.3)] },
-            Preset { name: "Breath and bow", desc: "Silent until pressed; pressure brings the note in and holds it", values: &[("shape_a", 4.0), ("shape_b", 0.0), ("press_to", 3.0), ("press", 0.95), ("sustain", 1.0), ("distortion", 0.35), ("sweep", 0.1), ("release", 500.0), ("chorus", 0.5), ("velocity", 0.3)] },
-            Preset { name: "Opening door", desc: "Starts as a sine and brightens for seconds, for drones and builds", values: &[("shape_a", 2.0), ("shape_b", 6.0), ("distortion", 0.8), ("sweep", -0.8), ("sweep_time", 7000.0), ("sustain", 1.0), ("resonance", 0.6), ("release", 1800.0), ("attack", 40.0), ("detune", 16.0)] },
+            Preset { name: "Breath and bow", desc: "Quiet until pressed; pressure brings the note in and holds it", values: &[("shape_a", 4.0), ("shape_b", 0.0), ("press_to", 3.0), ("press", 0.8), ("sustain", 1.0), ("distortion", 0.35), ("sweep", 0.1), ("release", 500.0), ("chorus", 0.5), ("velocity", 0.3)] },
+            Preset { name: "Opening door", desc: "Starts as a sine and brightens for seconds, for drones and builds", values: &[("shape_a", 2.0), ("shape_b", 6.0), ("distortion", 0.8), ("sweep", -0.8), ("sweep_time", 7000.0), ("sustain", 1.0), ("resonance", 0.6), ("release", 1800.0), ("attack", 40.0), ("detune", 16.0), ("level", -8.5)] },
         ],
         bank: include_str!("../presets.json"),
         meters: &[

@@ -21,6 +21,7 @@ pub fn hero(h: &mut Hero) {
     let stage = Rect::from_min_max(full.min, pos2(full.left() + 300.0, full.bottom()));
     let plot = Rect::from_min_max(pos2(stage.right() + 34.0, full.top()), full.max);
     voices(h, stage);
+    tune(h, Rect::from_min_max(pos2(stage.right() - 4.0, full.top()), pos2(stage.right() + 20.0, full.bottom())));
     filter(h, plot);
 }
 
@@ -71,6 +72,20 @@ fn voices(h: &mut Hero, r: Rect) {
         Some((WIDTH, &|x| ((x - mid.x) / half_w).clamp(0.0, 1.0))),
         Some((DETUNE, &|y| unsquash((mid.y - y) / half_h).max(0.0) / reach)),
     );
+}
+
+/// A rail for Tune, two octaves each way, in whole semitones when dragged.
+fn tune(h: &mut Hero, r: Rect) {
+    let st = h.p(TUNE);
+    let (x, mid, half) = (r.left() + 6.0, r.center().y - 8.0, r.height() * 0.5 - 14.0);
+    let y = |st: f32| mid - st / 24.0 * half;
+    h.segment(pos2(x, y(-24.0)), pos2(x, y(24.0)), 2.0, 0.3);
+    for k in [-24, -12, 0, 12, 24] {
+        h.segment(pos2(x - 5.0, y(k as f32)), pos2(x + 5.0, y(k as f32)), if k == 0 { 2.0 } else { 1.0 }, 0.6);
+    }
+    let text = if st.abs() < 0.05 { "Tune".to_string() } else if (st - st.round()).abs() < 0.05 { format!("{st:+.0} st") } else { format!("{st:+.1} st") };
+    h.note(pos2(x, r.bottom()), Align2::CENTER_BOTTOM, text);
+    h.handle(pos2(x, y(st)), 7.0, None, Some((TUNE, &|py| ((mid - py) / half * 24.0).round())));
 }
 
 fn filter(h: &mut Hero, r: Rect) {

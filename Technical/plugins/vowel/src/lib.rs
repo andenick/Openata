@@ -1,5 +1,6 @@
 //! Vowel: a singing throat. Pulses from the vocal folds travel through a tube shaped by tongue and lips.
 
+mod guard;
 mod picture;
 pub mod tract;
 mod voice;
@@ -8,6 +9,7 @@ use ct_core::*;
 use ct_dsp::reverb::Plate;
 use ct_dsp::synth::{StartKind, VoiceAllocator, VoiceEvent, VoiceMode};
 use ct_ui::Plugin;
+use guard::Guard;
 use voice::{Common, SINGERS, Voice};
 
 params! {
@@ -23,8 +25,8 @@ params! {
     NASAL = P::pct("nose", "Nose", 0.0).group("Voice").desc("Opens the way to the nose. Up to a half is French; past two thirds the lips close and it becomes a hum.");
     CONSONANT = P::choice("consonant", "Begins with", &["Vowel only", "M", "N", "L", "W", "Y", "D", "B", "H", "S", "Varied"], 0).group("Voice").desc("What the mouth does before the vowel on each new note. Varied picks one at random, for nonsense syllables. H and S come before the pitch; the others sound at once.");
     CONS_MS = P::ms("consonant_time", "Consonant time", 30.0, 400.0, 110.0).group("Voice").desc("How long the consonant takes to open into the vowel.");
-    PRESS_TO = P::choice("press_to", "Press to", &["Sing out", "Vibrato", "Breath", "Swell"], 0).group("Touch").desc("What pushing harder does. Sing out opens the mouth, firms the voice and gets louder. Swell makes the whole note follow the finger, from silence.");
-    PRESS = P::bipolar("press", "Press depth", 0.7).group("Touch").desc("How strongly pressure acts. Negative values turn Sing out and Breath around.");
+    PRESS_TO = P::choice("press_to", "Press to", &["Sing out", "Vibrato", "Breath", "Swell"], 0).group("Touch").desc("What pushing harder does. Sing out opens the mouth, firms the voice and gets louder. Swell makes the whole note follow the finger.");
+    PRESS = P::bipolar("press", "Press depth", 0.7).group("Touch").desc("How strongly pressure acts. With Swell, 80 % starts a note 13 dB down and 100 % 30 dB down. Negative values turn the direction around.");
     SLIDE_TO = P::choice("slide_to", "Slide to", &["Tongue", "Throat", "Nose", "Vibrato"], 0).group("Touch").desc("What moving the finger up the pad does, on controllers that send it (MPE). Tongue talks: ah to eh, oo to ee.");
     SLIDE = P::bipolar("slide", "Slide depth", 0.6).group("Touch").desc("How strongly the finger's position acts.");
     DYNAMICS = P::pct("dynamics", "Dynamics", 0.6).group("Touch").desc("How much playing softer darkens and quietens the voice.");
@@ -36,7 +38,7 @@ params! {
     VIB_DELAY = P::skew("vibrato_after", "Vibrato after", 0.0, 2000.0, 400.0, 300.0).unit(Unit::Ms).group("Player").desc("How long a note stays straight before vibrato grows in.");
     LOOSE = P::pct("looseness", "Looseness", 0.4).group("Player").desc("Human error: sliding up into notes, drifting pitch, and singers who differ from each other. 0 is a machine.");
     SPREAD = P::pct("spread", "Spread", 0.7).group("Output").desc("How far apart the singers stand.");
-    LEVEL = P::db("level", "Level", -36.0, 12.0, 0.0).group("Output").desc("Output level. One note at full velocity peaks near -12 dBFS at 0 dB.");
+    LEVEL = P::db("level", "Level", -36.0, 12.0, 0.0).group("Output").desc("Output level. One note at full velocity peaks near -12 dBFS at 0 dB. Chords louder than that are held below 0 dBFS; turn this down if they sound squeezed.");
 }
 
 pub const VOICES: usize = 8;
@@ -53,6 +55,7 @@ struct Vowel {
     wet: f32,
     newest: usize,
     turn: usize,
+    guard: Guard,
 }
 
 impl Vowel {
@@ -68,6 +71,7 @@ impl Vowel {
             wet: 0.0,
             newest: 0,
             turn: 0,
+            guard: Guard::new(),
         }
     }
     fn apply(&mut self, e: VoiceEvent, c: &Ctx) {
@@ -88,6 +92,7 @@ impl Processor for Vowel {
     fn prepare(&mut self, sr: f32) {
         self.sr = sr;
         self.plate.prepare(sr);
+        self.guard.prepare(sr);
         self.reset();
     }
     fn reset(&mut self) {
@@ -98,6 +103,7 @@ impl Processor for Vowel {
         }
         self.touch.reset();
         self.plate.reset();
+        self.guard.reset();
         (self.held, self.ring, self.newest, self.turn) = ([false; 128], 0.0, 0, 0);
     }
     fn tail(&self) -> f32 {
@@ -156,9 +162,12 @@ impl Processor for Vowel {
             let v = &mut self.voices[i];
             let held = self.held[(v.key & 127) as usize];
             let gain = if ends { 0.0 } else { self.alloc.gain(i) };
-            v.render(c, &k, &self.touch, held, self.alloc.pitch(i), gain, l, r);
+            // The allocator already has the pitch of the new note.
+            let pitch = if ends { v.pitch } else { self.alloc.pitch(i) };
+            v.render(c, &k, &self.touch, held, pitch, gain, l, r);
             active += 1;
-            if !v.active() {
+            // Handed over means taken, even if the old note died away at this very moment.
+            if !v.active() && !ends {
                 self.alloc.voice_finished(i);
             }
         }
@@ -186,8 +195,7 @@ impl Processor for Vowel {
         let mut level = c.ramp_db(LEVEL);
         for (l, r) in l.iter_mut().zip(r) {
             let g = level.tick();
-            *l *= g;
-            *r *= g;
+            (*l, *r) = self.guard.tick(*l * g, *r * g);
         }
 
         // --- What the picture and agents see: the voice that spoke last. ---
@@ -220,8 +228,8 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Evening choir", desc: "Warm section of four on ah and oh, for slow chords", values: &[("singers", 4.0), ("tongue", 0.12), ("mouth", 0.6), ("tension", 0.35), ("breath", 0.3), ("attack", 90.0), ("release", 500.0), ("vibrato", 22.0), ("looseness", 0.55), ("room", 0.45), ("spread", 0.9)] },
             Preset { name: "Soprano line", desc: "Trained solo voice with ring; overlap notes to slide", values: &[("singers", 1.0), ("tongue", 0.2), ("mouth", 0.75), ("size", 14.0), ("tension", 0.55), ("breath", 0.12), ("ring", 0.75), ("vibrato", 45.0), ("play", 1.0), ("glide", 90.0), ("room", 0.4)] },
             Preset { name: "Hum", desc: "Closed lips; press and the mouth opens into a full voice", values: &[("singers", 3.0), ("tongue", 0.1), ("mouth", 0.0), ("nose", 1.0), ("tension", 0.4), ("breath", 0.1), ("attack", 60.0), ("release", 500.0), ("press", 1.0)] },
-            Preset { name: "Finger swell", desc: "Silent until you press; the finger is the breath", values: &[("press_to", 3.0), ("press", 1.0), ("singers", 3.0), ("tongue", 0.05), ("mouth", 0.7), ("attack", 20.0), ("release", 700.0), ("room", 0.5), ("vibrato", 30.0)] },
-            Preset { name: "Nonsense syllables", desc: "Da na ya la: a different consonant on every note", values: &[("consonant", 10.0), ("singers", 2.0), ("tongue", 0.35), ("mouth", 0.8), ("tension", 0.55), ("breath", 0.15), ("attack", 8.0), ("release", 120.0), ("consonant_time", 90.0), ("room", 0.15)] },
+            Preset { name: "Finger swell", desc: "Soft until you press; the finger is the breath", values: &[("press_to", 3.0), ("press", 0.8), ("singers", 3.0), ("tongue", 0.05), ("mouth", 0.7), ("attack", 20.0), ("release", 700.0), ("room", 0.5), ("vibrato", 30.0)] },
+            Preset { name: "Nonsense syllables", desc: "Da na ya la: a different consonant on every note", values: &[("consonant", 10.0), ("singers", 2.0), ("tongue", 0.35), ("mouth", 0.8), ("tension", 0.55), ("breath", 0.15), ("attack", 8.0), ("release", 120.0), ("consonant_time", 90.0), ("room", 0.15), ("level", -2.0)] },
             Preset { name: "Robot monk", desc: "Machine-straight bass drone; slide for overtone vowels", values: &[("singers", 1.0), ("size", 20.0), ("tension", 0.85), ("breath", 0.0), ("vibrato", 0.0), ("looseness", 0.0), ("tongue", 0.0), ("mouth", 0.2), ("ring", 0.9), ("slide", 1.0), ("room", 0.35)] },
             Preset { name: "Whisper", desc: "Almost only air, shaped by the vowel; pads and transitions", values: &[("breath", 1.0), ("tension", 0.1), ("singers", 4.0), ("tongue", 0.6), ("mouth", 0.5), ("attack", 200.0), ("release", 900.0), ("room", 0.55)] },
             Preset { name: "Talking lead", desc: "Pressed solo voice that says wah when you push", values: &[("singers", 1.0), ("play", 1.0), ("glide", 50.0), ("tongue", 0.0), ("mouth", 0.05), ("tension", 0.75), ("breath", 0.0), ("press", 1.0), ("slide", 1.0), ("consonant", 4.0), ("consonant_time", 140.0), ("room", 0.12), ("vibrato", 15.0), ("level", 6.0)] },

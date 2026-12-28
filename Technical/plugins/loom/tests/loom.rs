@@ -225,3 +225,81 @@ fn tables_are_quick_to_make() {
     println!("{} tables ready after {:.0} ms", names.len(), (cpu_seconds() - t) * 1e3);
     assert_eq!(names, NAMES);
 }
+
+/// Constant part of a sound as a share of the whole.
+fn offset(x: &[f32]) -> f32 {
+    (x.iter().sum::<f32>() / x.len() as f32).abs() / rms(x)
+}
+
+/// A warped wave no longer spends half its time above zero. The difference is inaudible, but it
+/// eats headroom and thumps when it comes and goes, so none of it may reach the output.
+#[test]
+fn warps_leave_no_offset() {
+    let mut worst = (0.0f32, String::new());
+    let mut thump = (0.0f32, String::new());
+    let mut cases: Vec<(f32, usize, f32, f32)> = vec![(1.0, 0, 0.0, 24.0)];
+    for table in [0.0, 1.0, 5.0] {
+        for k in 1..WARPS.len() {
+            cases.extend([(table, k, 0.4, 0.0), (table, k, 0.8, 0.0), (table, k, 1.0, 6.0)]);
+        }
+    }
+    for (table, k, amount, drive) in cases {
+        let name = format!("{} {amount} on {} with {drive} dB of drive", WARPS[k], NAMES[table as usize]);
+        let y = play(&mut bare(&[("table", table), ("position", 0.6), ("warp_type", k as f32), ("warp", amount), ("drive", drive)]), 1.1, &[on(0, 45, 0.8)]);
+        // Eleven periods in 100 ms at the start, then fifty.
+        let (start, held) = (offset(&y[..4_800]), offset(&y[24_000..45_818]));
+        if held > worst.0 {
+            worst = (held, name.clone());
+        }
+        if start > thump.0 {
+            thump = (start, name);
+        }
+    }
+    println!("largest offset of a held note {:.1} dB under it ({}), in the first 100 ms {:.1} dB ({})", db(worst.0), worst.1, db(thump.0), thump.1);
+    assert!(db(worst.0) < -40.0 && db(thump.0) < -18.0);
+}
+
+/// Taking the offset out must not take the bass with it.
+#[test]
+fn the_lowest_string_keeps_its_weight() {
+    // The first wave of Stairs is almost a sine.
+    let at = |key: u8, hz: f32| db(goertzel(&play(&mut bare(&[("table", 4.0), ("position", 0.0), ("filter", 1.0)]), 2.0, &[on(0, key, 0.8)])[48_000..], hz, SR));
+    let (low, mid) = (at(28, 41.203), at(64, 329.63));
+    println!("41 Hz against 330 Hz: {:+.2} dB", low - mid);
+    assert!((low - mid).abs() < 0.3);
+}
+
+/// Once the last tail has gone, nothing is computed any more, and the next note is as loud as the first.
+#[test]
+fn rests_when_it_is_silent() {
+    let mut r = Rig::new(&PLUGIN.def, SR);
+    let y = play(&mut r, 11.0, &[on(0, 60, 1.0), off(48000, 60), on(480000, 60, 1.0)]);
+    let (first, gap, again) = (&y[..48000], &y[456000..480000], &y[480000..]);
+    let change = db(rms(again)) - db(rms(first));
+    println!("loudest sample of the gap {:.1e}; the next note is {change:+.1} dB louder", peak(gap));
+    assert!(gap.iter().all(|v| *v == 0.0) && change.abs() < 3.0);
+}
+
+/// A chord takes over voices whose notes die away at that very moment: its notes are heard, and they stop.
+#[test]
+fn a_taken_voice_keeps_its_new_note() {
+    const VOICES: u8 = 8;
+    let at = |t: f32| (t * SR) as u32;
+    let mut worst = (f32::MAX, 0.0f32);
+    for step in 0..72 {
+        // Three keys go up while the others stay down, and a little later three new ones are struck.
+        let t = 0.06 + step as f32 * 32.0 / SR;
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.set(&[("attack", 0.5), ("release", 5.0), ("space", 0.0)]);
+        let mut ev: Vec<Timed> = (0..VOICES).flat_map(|i| [on(0, 36 + 2 * i, 0.8), off(at(if i < 3 { 0.06 } else { t + 0.02 }), 36 + 2 * i)]).collect();
+        // Only the last of the new keys is held, so that it can be heard alone.
+        ev.extend((VOICES..VOICES + 3).flat_map(|i| [on(at(t), 36 + 2 * i, 0.8), off(at(t + if i == VOICES + 2 { 0.3 } else { 0.02 }), 36 + 2 * i)]));
+        ev.sort_by_key(|e| e.at);
+        let still = vec![0.0; at(0.9) as usize];
+        let y = rig.run(&still, &still, None, &ev).0;
+        let level = |a: f32, b: f32| rms(&y[at(t + a) as usize..at(t + b) as usize]);
+        worst = (worst.0.min(level(0.2, 0.28)), worst.1.max(level(0.6, 0.7)));
+    }
+    println!("the new note is at least at {:.0} dB and leaves at most {:.0} dB behind", db(worst.0), db(worst.1));
+    assert!(worst.0 > 0.003 && worst.1 < 0.000_3);
+}

@@ -11,9 +11,11 @@ const RES: usize = 256;
 const RING: usize = 64;
 const CUT: f64 = 0.54;
 
-/// For `u` samples before the edge: value of the smoothed unit step, and of its integral. Behind
-/// the edge both follow by symmetry.
-static KERNEL: LazyLock<Vec<[f32; 2]>> = LazyLock::new(|| {
+/// The smoothed unit step and its integral for one place of the edge between two samples: values
+/// this far, and up to [`HALF`] - 1 samples further, before the edge. Behind it both follow by
+/// symmetry.
+type Row = [[f32; HALF]; 2];
+static KERNEL: LazyLock<Vec<Row>> = LazyLock::new(|| {
     let bessel = |x: f64| {
         let (mut sum, mut t) = (1.0, 1.0);
         for k in 1..40 {
@@ -42,13 +44,13 @@ static KERNEL: LazyLock<Vec<[f32; 2]>> = LazyLock::new(|| {
     }
     // The whole kernel integrates to 1, so half of it to a half.
     let k = 0.5 / step;
-    let mut v: Vec<[f32; 2]> = rows.iter().rev().map(|r| [(r.0 * k) as f32, (r.1 * k) as f32]).collect();
-    v.push([0.0; 2]);
-    v
+    // One more row than there are places, to interpolate towards.
+    let at = |i: usize| rows.len().checked_sub(i + 1).map_or((0.0, 0.0), |i| rows[i]);
+    (0..=RES + 1).map(|i| [std::array::from_fn(|m| (at(i + m * RES).0 * k) as f32), std::array::from_fn(|m| (at(i + m * RES).1 * k) as f32)]).collect()
 });
 
 pub struct Edges {
-    kernel: &'static [[f32; 2]],
+    kernel: &'static [Row],
     buf: [f32; RING],
     pos: usize,
 }
@@ -63,18 +65,21 @@ impl Edges {
     /// the current sample.
     #[inline]
     pub fn add(&mut self, ago: f32, height: f32, bend: f32) {
+        if height == 0.0 && bend == 0.0 {
+            return;
+        }
         let ago = ago.clamp(0.0, 1.0);
         let (a, b) = (ago * RES as f32, (1.0 - ago) * RES as f32);
         let (ia, ib) = (a as usize, b as usize);
         let (fa, fb) = (a - ia as f32, b - ib as f32);
-        let read = |i: usize, f: f32| {
-            let (p, q) = (self.kernel[i], self.kernel[i + 1]);
-            [p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1])]
+        let row = |i: usize, f: f32, by: f32, up: f32| -> [f32; HALF] {
+            let (p, q) = (&self.kernel[i], &self.kernel[i + 1]);
+            std::array::from_fn(|m| by * (p[1][m] + f * (q[1][m] - p[1][m])) + up * (p[0][m] + f * (q[0][m] - p[0][m])))
         };
+        let (after, before) = (row(ia, fa, bend, -height), row(ib, fb, bend, height));
         for m in 0..HALF {
-            let (after, before) = (read(m * RES + ia, fa), read(m * RES + ib, fb));
-            self.buf[(self.pos + HALF + m) & (RING - 1)] += bend * after[1] - height * after[0];
-            self.buf[(self.pos + HALF - 1 - m) & (RING - 1)] += bend * before[1] + height * before[0];
+            self.buf[(self.pos + HALF + m) & (RING - 1)] += after[m];
+            self.buf[(self.pos + HALF - 1 - m) & (RING - 1)] += before[m];
         }
     }
     /// Takes the plain sample, returns the clean one from [`HALF`] samples ago.

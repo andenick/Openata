@@ -7,7 +7,7 @@ use ct_core::*;
 use ct_dsp::filter::TiltEq;
 use ct_dsp::reverb::{Decay, Diffuser, EarlyReflections, Fdn8, Room};
 use ct_dsp::shape::{Adaa1, OversamplePhase, Oversampler, Tanh};
-use ct_dsp::util::{PanLaw, Rng};
+use ct_dsp::util::{DcBlock, PanLaw, Rng};
 use ct_ui::Plugin;
 use skin::*;
 
@@ -19,7 +19,7 @@ params! {
     BODY = P::pct("body", "Body", 0.5).desc("The air inside the drum, an octave below the skin. Loudest in bass strokes at the centre.");
     SLAP = P::pct("slap", "Slap", 0.5).desc("The crack of fingers on the skin. Strongest in slaps, a light touch in all other strokes.");
     ROOM = P::pct("room", "Room", 0.18).desc("The room around the drums, from close to far.");
-    LEVEL = P::db("level", "Level", -36.0, 6.0, -7.0).desc("Output level. A firm hit peaks near this, minus a few dB.");
+    LEVEL = P::db("level", "Level", -36.0, 6.0, -4.0).desc("Output level. A firm hit peaks about 9 dB below this, a slap a little higher.");
     STROKE = P::choice("stroke", "Stroke", &["By touch", "Bass", "Open", "Slap", "Mute"], 0).group("Hands").desc("By touch: soft hits mute, firm ones ring open, hard ones slap, and sliding up the pad moves to the bass at the centre. The others fix one stroke.");
     PLACE = P::pct("place", "Place", 0.7).group("Hands").desc("Where open strokes land, from the centre to the rim. Each place wakes other overtones.");
     MUTE_BELOW = P::pct("mute_below", "Mute below", 0.24).group("Hands").desc("Hits softer than this are muted touches, for the quiet notes between the beats.");
@@ -43,8 +43,8 @@ params! {
 }
 
 const HEADS: usize = 10;
-/// Seen modes: 0 to 12 of the low drum, 13 to 25 of the high one.
-const SEEN: usize = MODES;
+/// Seen modes: 0 to 11 of the low drum, 12 to 23 of the high one.
+const SEEN: usize = 12;
 const HZ: usize = 28;
 const KIND: usize = 29;
 const PEAK: usize = 30;
@@ -55,6 +55,7 @@ const GAIN: f32 = 0.34;
 struct Drums {
     sr: f32,
     shapes: Shapes,
+    table: Table,
     heads: [Head; HEADS],
     /// The head last struck on the low and on the high drum.
     last: [usize; 2],
@@ -64,6 +65,11 @@ struct Drums {
     smear: Diffuser,
     late: Fdn8,
     quiet: u32,
+    /// Samples since the clipper and its filters had anything to do.
+    idle: u32,
+    /// Hands always push down, so quick rolls and mallets would leave the skin, and the speaker,
+    /// standing off centre. Air carries movement, not position.
+    rest: [DcBlock; 2],
     tilt: [TiltEq; 2],
     os: [Oversampler; 2],
     clip: [Adaa1<Tanh>; 2],
@@ -74,6 +80,7 @@ impl Drums {
         Self {
             sr: 48_000.0,
             shapes: Shapes::new(),
+            table: Table::new(0.45),
             heads: std::array::from_fn(|i| Head::new(i as u64)),
             last: [0; 2],
             touch: Touch::default(),
@@ -82,13 +89,15 @@ impl Drums {
             smear: Diffuser::new(),
             late: Fdn8::new(),
             quiet: u32::MAX,
+            idle: 0,
+            rest: std::array::from_fn(|_| DcBlock::new()),
             tilt: [TiltEq::new(), TiltEq::new()],
             os: [Oversampler::new(), Oversampler::new()],
             clip: [Adaa1::new(Tanh), Adaa1::new(Tanh)],
         }
     }
     fn air(c: &Ctx) -> Air {
-        Air { skin: c.get(TUNED), ring: c.get(RING), body: c.get(BODY), slap: c.get(SLAP), buzz: c.get(BUZZ), give: c.get(GIVE) }
+        Air { ring: c.get(RING), body: c.get(BODY), slap: c.get(SLAP), buzz: c.get(BUZZ), give: c.get(GIVE) }
     }
     fn strike(&mut self, c: &Ctx, key: u8, vel: f32) -> usize {
         let pads = c.choice(LAYOUT) == 1;
@@ -145,6 +154,7 @@ impl Processor for Drums {
         self.late.set_size(0.75);
         self.late.set_decay(Decay { low_s: 0.5, mid_s: 0.6, high_s: 0.25, low_hz: 220.0, high_hz: 3500.0 });
         for k in 0..2 {
+            self.rest[k].prepare_with_cutoff(sr, 14.0);
             self.tilt[k].prepare(sr);
             self.os[k].prepare(sr, 2, OversamplePhase::LowLatency);
         }
@@ -160,6 +170,7 @@ impl Processor for Drums {
         self.late.reset();
         self.quiet = u32::MAX;
         for k in 0..2 {
+            self.rest[k].reset();
             self.tilt[k].reset();
             self.os[k].reset();
             self.clip[k].reset();
@@ -211,6 +222,7 @@ impl Processor for Drums {
             }
         }
         let air = Self::air(c);
+        self.table.follow(c.get(TUNED));
         let width = c.get(WIDTH);
         let (mut dry, mut send, mut mono) = ([[0.0f32; CHUNK]; 2], [0.0f32; CHUNK], [0.0f32; CHUNK]);
         let mut any = false;
@@ -242,7 +254,7 @@ impl Processor for Drums {
                 continue;
             }
             any = true;
-            h.render(&air, palm, &mut mono[..n]);
+            h.render(&air, &self.table, palm, &mut mono[..n]);
             let side = if h.id >= 128 { if h.low { -0.7 } else { 0.7 } } else { ((h.note - 57.0) / 18.0).clamp(-1.0, 1.0) };
             let (gl, gr) = PanLaw::EqualPower.gains(side * width);
             for i in 0..n {
@@ -263,27 +275,31 @@ impl Processor for Drums {
                 dry[1][i] += EARLY * er + LATE * lr;
             }
         }
-        let mut drive = c.ramp_db(DRIVE);
-        let mut level = c.ramp_db(LEVEL);
         if c.changed(TONE) {
             let tone = c.get(TONE);
             self.tilt.iter_mut().for_each(|t| t.set(900.0, 14.0 * tone));
         }
+        let heard = |x: &[f32]| x[..n].iter().any(|v| v.abs() > 1e-7);
+        self.idle = if heard(&dry[0]) || heard(&dry[1]) { 0 } else { self.idle.saturating_add(n as u32) };
         let mut top = 0.0f32;
-        for i in 0..n {
+        // An eighth of a second of silence empties the filters; then the whole bus rests.
+        let awake = (self.idle as f32) < 0.125 * self.sr;
+        let mut drive = c.ramp_db(DRIVE);
+        let mut level = c.ramp_db(LEVEL);
+        for i in (0..n).filter(|_| awake) {
             let (d, g) = (drive.tick() * 0.5, level.tick());
             // Keeps the level of an ordinary hit where it was.
             let back = 0.3 / ct_dsp::util::fast_tanh(0.3 * d);
             for (k, out) in [&mut *l, &mut *r].into_iter().enumerate() {
                 let x = self.tilt[k].tick(dry[k][i]);
                 let clip = &mut self.clip[k];
-                out[i] = self.os[k].tick(x, |v| clip.tick(v * d)) * back * g;
+                out[i] = self.rest[k].tick(self.os[k].tick(x, |v| clip.tick(v * d))) * back * g;
                 top = top.max(x.abs());
             }
         }
         for (d, i) in self.last.into_iter().enumerate() {
             let h = &self.heads[i];
-            for k in 0..MODES {
+            for k in 0..SEEN {
                 c.viz.set(d * SEEN + k, if h.on && h.low == (d == 0) { h.im[k] / GAIN } else { 0.0 });
             }
             if h.on && h.age <= n as u32 {
@@ -308,13 +324,13 @@ pub static PLUGIN: Plugin = Plugin {
         params: PARAMS,
         presets: &[
             Preset { name: "Two hands talking", desc: "Round, dry skins for grooves; soft hits mute, hard hits crack", values: &[("skin", 0.3), ("ring", 0.8), ("hand", 0.55), ("body", 0.6), ("slap", 0.65), ("room", 0.22), ("human", 0.45)] },
-            Preset { name: "Singing skins", desc: "Clear tuned notes over a deep bass that bends when you lean on it", values: &[("skin", 1.0), ("ring", 1.9), ("hand", 0.62), ("body", 0.35), ("slap", 0.35), ("press", 0.7), ("give", 0.45), ("room", 0.2), ("split", 58.0)] },
+            Preset { name: "Singing skins", desc: "Clear tuned notes over a deep bass that bends when you lean on it", values: &[("skin", 1.0), ("ring", 1.9), ("hand", 0.62), ("body", 0.35), ("slap", 0.35), ("press", 0.7), ("give", 0.45), ("room", 0.2), ("split", 58.0), ("level", -3.0)] },
             Preset { name: "Courtyard circle", desc: "Two drums on sixteen pads: deep bass, open tones and sharp slaps", values: &[("layout", 1.0), ("skin", 0.12), ("ring", 0.7), ("body", 1.0), ("slap", 0.9), ("hand", 0.7), ("high_tune", 4.0), ("low_tune", -2.0), ("room", 0.35), ("drive", 8.0)] },
             Preset { name: "Frame and jingles", desc: "Large thin skin with rattling rings, dark and ceremonial", values: &[("skin", 0.0), ("ring", 1.7), ("buzz", 0.32), ("tune", -5.0), ("body", 0.3), ("slap", 0.4), ("hand", 0.4), ("room", 0.4), ("give", 0.5)] },
-            Preset { name: "Fingertips", desc: "Close, soft and quick; made for rolling sixteenths under a song", values: &[("hand", 0.35), ("ring", 0.5), ("skin", 0.6), ("slap", 0.25), ("mute_below", 0.4), ("slap_from", 1.0), ("room", 0.06), ("velocity", 0.6), ("level", -5.0)] },
+            Preset { name: "Fingertips", desc: "Close, soft and quick; made for rolling sixteenths under a song", values: &[("hand", 0.35), ("ring", 0.5), ("skin", 0.6), ("slap", 0.25), ("mute_below", 0.4), ("slap_from", 1.0), ("room", 0.06), ("velocity", 0.6), ("level", -2.0)] },
             Preset { name: "Rubbed skin", desc: "Press a held pad and the drum moans; slide and lean to shape it", values: &[("press_to", 4.0), ("press", 0.9), ("ring", 2.6), ("skin", 0.7), ("body", 0.6), ("room", 0.45), ("slide_to", 1.0), ("slide", 0.5), ("slap", 0.3), ("velocity", 1.0)] },
             Preset { name: "Endless roll", desc: "Hold and press: rolls in time that swell from touches to slaps", values: &[("press_to", 3.0), ("press", 0.6), ("roll", 3.0), ("skin", 0.4), ("ring", 0.9), ("human", 0.6), ("room", 0.3), ("slap", 0.6)] },
-            Preset { name: "Iron pots", desc: "Hard-driven, long rough tones for industrial and ambient beats", values: &[("skin", 0.0), ("ring", 3.6), ("hand", 1.0), ("drive", 18.0), ("body", 0.0), ("slap", 0.8), ("tone", 0.15), ("place", 0.92), ("room", 0.5), ("give", 0.1)] },
+            Preset { name: "Iron pots", desc: "Hard-driven, long rough tones for industrial and ambient beats", values: &[("skin", 0.0), ("ring", 3.6), ("hand", 1.0), ("drive", 18.0), ("body", 0.0), ("slap", 0.8), ("tone", 0.15), ("place", 0.92), ("room", 0.5), ("give", 0.1), ("level", -1.5)] },
         ],
         bank: include_str!("../presets.json"),
         meters: &[

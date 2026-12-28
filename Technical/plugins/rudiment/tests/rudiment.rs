@@ -222,3 +222,102 @@ fn alias_floor_of_the_drive() {
     println!("{f0:.0} Hz tom with 24 dB of drive: aliases at {a:.0} dB");
     assert!(a < -50.0);
 }
+
+/// Level of one band of `x` in dB, in windows of `ms`.
+fn band(x: &[f32], hz: f32, ms: usize) -> Vec<f32> {
+    use ct_dsp::filter::{Svf, SvfMode};
+    let mut f = [Svf::new(), Svf::new()];
+    for f in &mut f {
+        f.prepare(SR);
+        f.set(SvfMode::Bandpass, hz, 1.4, 0.0);
+    }
+    let y: Vec<f32> = x.iter().map(|v| {
+        let v = f[0].tick(*v);
+        f[1].tick(v)
+    }).collect();
+    y.chunks(48 * ms).map(|c| db(rms(c))).collect()
+}
+/// Milliseconds until a band has fallen 20 dB from its top.
+fn fall(x: &[f32], hz: f32) -> f32 {
+    let l = band(x, hz, 20);
+    let (at, top) = l.iter().enumerate().fold((0, -200.0f32), |a, (i, v)| if *v > a.1 { (i, *v) } else { a });
+    (l.iter().rposition(|v| *v > top - 20.0).unwrap() - at) as f32 * 20.0
+}
+
+/// A cymbal is a sheet of metal: many partials without a common pitch, the top arrives late and
+/// dies first, and a second hit adds to the first.
+#[test]
+fn cymbals_ring_like_a_sheet() {
+    let one = play(BARE, 3.0, &[on(0, 49, 1.0)]);
+    let (low, high) = (fall(&one, 1_500.0), fall(&one, 9_000.0));
+    let early = band(&one, 9_000.0, 5);
+    let late = early.iter().enumerate().fold((0, -200.0f32), |a, (i, v)| if *v > a.1 { (i, *v) } else { a }).0 * 5;
+    // Peaks of the spectrum between 1 and 8 kHz that stand 6 dB above their surroundings.
+    let s = ct_dsp::measure::spectrum(&one[24_000..24_000 + 32_768]);
+    let bin = SR / 32_768.0;
+    let at = |hz: f32| (hz / bin) as usize;
+    let peaks = (at(1_000.0)..at(8_000.0)).filter(|&i| {
+        let near = &s[i - 12..=i + 12];
+        s[i] == near.iter().copied().fold(0.0, f64::max) && s[i] > 2.0 * near.iter().sum::<f64>() / 25.0
+    }).count();
+    println!("crash falls 20 dB in {low:.0} ms at 1.5 kHz and {high:.0} ms at 9 kHz; its top peaks after {late} ms; {peaks} partials between 1 and 8 kHz");
+    assert!(low > 1.5 * high && high > 80.0 && (5..60).contains(&late) && peaks > 24);
+
+    // A soft touch on a loud, ringing crash.
+    let two = play(BARE, 1.5, &[on(0, 49, 1.0), on(24_000, 49, 0.2)]);
+    let (before, after) = (db(rms(&two[21_600..24_000])), db(rms(&two[24_480..26_880])));
+    println!("a soft hit on a ringing crash changes it by {:+.1} dB", after - before);
+    assert!((-2.0..6.0).contains(&(after - before)));
+}
+
+/// Every pad on its own at the same touch, as the loudest 400 ms by the broadcast loudness curve.
+#[test]
+fn the_kit_is_balanced() {
+    let loud = |key: u8| {
+        let mut m = ct_dsp::meter::LoudnessMeter::new();
+        m.prepare(SR);
+        let y = Rig::new(&PLUGIN.def, SR).note(key, 0.8, 0.1, 1.5);
+        y.0.iter().zip(&y.1).enumerate().fold(-120.0f32, |a, (i, (l, r))| {
+            m.tick(*l, *r);
+            if i % 480 == 0 { a.max(m.momentary()) } else { a }
+        })
+    };
+    let snare = loud(38);
+    // Decibels against the snare: a usual mix has the beat in front and the metal behind it.
+    let want = [(36, 0.0, 4.0), (37, -7.0, -1.0), (39, -4.0, 2.0), (40, -4.0, 2.0), (41, -2.0, 3.0), (45, -2.0, 3.0), (50, -2.0, 3.0), (42, -12.0, -6.0), (44, -14.0, -8.0), (46, -7.0, -2.0), (49, -1.0, 4.0), (51, -7.0, -2.0), (53, -7.0, -1.0), (56, -6.0, 0.0)];
+    let got = want.map(|(k, ..)| loud(k) - snare);
+    println!("against the snare: {}", want.iter().zip(got).map(|(w, g)| format!("{} {g:+.1}", w.0)).collect::<Vec<_>>().join(", "));
+    for ((key, lo, hi), g) in want.into_iter().zip(got) {
+        assert!((lo..=hi).contains(&g), "key {key} is {g:+.1} dB against the snare");
+    }
+}
+
+/// The squares behind the hats sleep between hits. A knob turned meanwhile must not be lost.
+#[test]
+fn hats_follow_tuning_made_in_silence() {
+    let play = |wait: usize| {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.set(BARE);
+        let z = vec![0.0; 12_000];
+        rig.run(&z, &z, None, &[]);
+        rig.set(&[("closed_tune", 7.0), ("metal", 1.0), ("material", 0.5)]);
+        rig.run(&z[..wait], &z[..wait], None, &[]);
+        let y = rig.run(&z, &z, None, &[on(0, 46, 0.8)]).0;
+        // The sixth square of the cluster, seven semitones up, against its place without tuning.
+        let line = |semis: f32| ct_dsp::measure::goertzel(&y[..9_600], 9.0 * 414.0 * 2.536 * 2f32.powf(semis / 12.0), SR);
+        db(line(7.0) / line(0.0))
+    };
+    let (at_once, later) = (play(0), play(9_600));
+    println!("partial at its new place against the old one: {at_once:.0} dB when struck at once, {later:.0} dB after a pause");
+    assert!(later > 6.0 && (later - at_once).abs() < 12.0);
+}
+
+/// Slow kicks rolled hard start with the same push every time. The speaker must stay centred.
+#[test]
+fn slow_kicks_leave_no_offset() {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    rig.preset("Earth mover");
+    let o = db(pressed(&mut rig, false).offset);
+    println!("the slowest kit pressed hard: offset {o:.0} dB under the sound");
+    assert!(o < -22.0);
+}

@@ -1,15 +1,18 @@
 //! Phase distortion: a cosine read at an uneven speed. Every shape is a continuous function of the
 //! phase and of `d`, the distortion, so nothing clicks while it moves.
 
+use crate::down::Down;
 use crate::hands::{Bank, Hand};
 use ct_core::CHUNK;
-use ct_dsp::shape::{OversamplePhase, Oversampler};
 use ct_dsp::synth::{Adsr, StartKind};
 use ct_dsp::util::midi_to_hz;
+use std::sync::OnceLock;
 
 pub const VOICES: usize = 10;
 const MAX: usize = CHUNK * 4;
 const TURN: f32 = 4_294_967_296.0;
+/// Chunks after the last voice in which the down-sampling filters fall silent.
+const RING: u32 = 200;
 /// Fastest the fast part of a cycle may run, in Hz. Sets how bright the shapes get.
 const FASTEST: f32 = 11_000.0;
 /// The resonance climbs from the first to this harmonic as the distortion opens.
@@ -81,8 +84,64 @@ pub fn wave(s: usize, p: f32, d: f32, res: f32) -> f32 {
     y + res * w * w * 1.1 * cosine(p * r - 0.25)
 }
 
+/// Points of distortion at which the shapes are measured.
+const STOPS: usize = 161;
+/// Mean and mean square of every shape, as polynomials in the resonance: a wave is one curve plus
+/// `res` times another.
+fn measured() -> &'static [[[f32; 5]; STOPS]; 8] {
+    static T: OnceLock<Box<[[[f32; 5]; STOPS]; 8]>> = OnceLock::new();
+    T.get_or_init(|| {
+        const N: usize = 256;
+        let mut t = Box::new([[[0.0; 5]; STOPS]; 8]);
+        for (s, t) in t.iter_mut().enumerate() {
+            for (k, t) in t.iter_mut().enumerate() {
+                let d = k as f32 / (STOPS - 1) as f32 * 0.985;
+                for i in 0..N {
+                    let p = (i as f32 + 0.5) / N as f32;
+                    let a = wave(s, p, d, 0.0);
+                    let b = wave(s, p, d, 1.0) - a;
+                    t.iter_mut().zip([a, b, a * a, 2.0 * a * b, b * b]).for_each(|(t, v)| *t += v / N as f32);
+                }
+            }
+        }
+        t
+    })
+}
+/// Mean of a line and the RMS of what remains without it.
+pub fn stats(s: usize, d: f32, res: f32) -> (f32, f32) {
+    let x = d.clamp(0.0, 0.985) / 0.985 * (STOPS - 1) as f32;
+    let i = (x as usize).min(STOPS - 2);
+    let (a, b, t) = (&measured()[s][i], &measured()[s][i + 1], x - i as f32);
+    let v: [f32; 5] = std::array::from_fn(|k| a[k] + (b[k] - a[k]) * t);
+    let mean = v[0] + res * v[1];
+    (mean, (v[2] + res * (v[3] + res * v[4]) - mean * mean).max(1e-4).sqrt())
+}
+/// How two lines are put together.
+#[derive(Clone, Copy, Default)]
+pub struct Mix {
+    /// Constant part of each line, to be taken away: it would thump with every move of the bend.
+    pub mean: [f32; 2],
+    pub gain: [f32; 2],
+    /// Gain of the product of both.
+    pub ring: f32,
+}
+pub fn mix(s: [usize; 2], d: [f32; 2], res: [f32; 2], blend: f32, ring: f32) -> Mix {
+    let [(ma, a), (mb, b)] = [0, 1].map(|i| stats(s[i], d[i], res[i]));
+    // A line that gets thin as it opens is lifted, by two fifths of what it loses. All of it would let
+    // the narrow pulse, which is all peak, tower over the rest.
+    let lift = |rms: f32| (std::f32::consts::FRAC_1_SQRT_2 / rms).clamp(1.0, 4.0).powf(0.4);
+    let (ga, gb) = ((1.0 - blend) * lift(a), blend * lift(b));
+    // The product is as loud as the lines it replaces, but for two thin ones, which are silent most
+    // of the time and would need tall peaks for it. Halfway there both share the level.
+    let lines = ((ga * a).powi(2) + (gb * b).powi(2)).sqrt();
+    let k = 1.0 / ((1.0 - ring).powi(2) + ring * ring).sqrt();
+    Mix { mean: [ma, mb], gain: [ga * (1.0 - ring) * k, gb * (1.0 - ring) * k], ring: ring * k * (lines / (a * b)).min(1.5) }
+}
+
 #[derive(Clone, Copy, Default)]
 pub struct Sound {
+    /// Added to every note, in semitones.
+    pub tune: f32,
     pub shape: [usize; 2],
     pub dist: f32,
     /// Added to line B's distortion.
@@ -116,24 +175,28 @@ struct Voice {
     /// Sweep envelope: rising or falling, and where it is.
     rising: bool,
     bend: f32,
-    /// Distortion of both lines, resonance of A, gains of A, B and ring, resonance of B at the end of the last segment.
-    was: Option<[f32; 7]>,
+    /// Distortion and resonance of both lines and their mix at the end of the last segment.
+    was: Option<([f32; 2], [f32; 2], Mix)>,
+    /// Slow mean of the product: lines on the same pitch multiply into a constant offset.
+    still: f32,
     loud: f32,
     shape: [usize; 2],
     swap: f32,
 }
 impl Voice {
     fn new() -> Self {
-        Self { phase: [0; 2], env: Adsr::new(), vel: 0.0, quick: false, rising: false, bend: 0.0, was: None, loud: 0.0, shape: [0; 2], swap: 1.0 }
+        Self { phase: [0; 2], env: Adsr::new(), vel: 0.0, quick: false, rising: false, bend: 0.0, was: None, still: 0.0, loud: 0.0, shape: [0; 2], swap: 1.0 }
     }
 }
 
 pub struct Core {
     sr: f32,
-    os: [Oversampler; 2],
+    down: Down,
     factor: usize,
     voice: Vec<Voice>,
     pub sound: Sound,
+    /// Chunks until the filters below have rung out; 0 when nothing sounds.
+    ringing: u32,
     bus: [[f32; MAX]; 2],
     /// Distortion of both lines and resonance in the voice that was rendered, for the picture.
     pub seen: [[f32; 3]; VOICES],
@@ -143,41 +206,40 @@ impl Core {
     pub fn new() -> Self {
         Self {
             sr: 48_000.0,
-            os: [Oversampler::new(), Oversampler::new()],
+            down: Down::new(4),
             factor: 4,
             voice: vec![Voice::new(); VOICES],
             sound: Sound::default(),
+            ringing: 0,
             bus: [[0.0; MAX]; 2],
             seen: [[0.0; 3]; VOICES],
         }
     }
     pub fn prepare(&mut self, sr: f32) {
         self.sr = sr;
+        measured();
         self.factor = if sr < 60_000.0 { 4 } else if sr < 120_000.0 { 2 } else { 1 };
-        self.os.iter_mut().for_each(|o| o.prepare(sr, self.factor, OversamplePhase::LowLatency));
+        self.down = Down::new(self.factor);
         self.reset();
     }
     pub fn reset(&mut self) {
-        self.os.iter_mut().for_each(Oversampler::reset);
+        self.down.reset();
         for v in &mut self.voice {
             *v = Voice::new();
             v.env.prepare(self.sr);
         }
         self.bus = [[0.0; MAX]; 2];
+        self.ringing = 0;
         self.seen = [[0.0; 3]; VOICES];
     }
-    pub fn finish(&mut self, l: &mut [f32], r: &mut [f32]) {
-        let f = self.factor;
-        for ((os, bus), out) in self.os.iter_mut().zip(&mut self.bus).zip([l, r]) {
-            for (y, x) in out.iter_mut().zip(bus.chunks_exact_mut(f)) {
-                let mut k = 0;
-                *y = os.tick(0.0, |_| {
-                    k += 1;
-                    x[k - 1]
-                });
-                x.fill(0.0);
-            }
+    /// Mix of all voices at the host's rate; clears the bus. False when all is silent.
+    pub fn finish(&mut self, l: &mut [f32], r: &mut [f32]) -> bool {
+        if self.ringing == 0 {
+            return false;
         }
+        self.ringing -= 1;
+        self.down.run(&mut self.bus, l, r);
+        true
     }
 }
 
@@ -190,7 +252,7 @@ fn fill<const S: usize>(out: &mut [f32], start: u32, inc: u32, d: [f32; 2], res:
         let t = (j + 1) as f32;
         let p = start.wrapping_add(inc.wrapping_mul(j as u32 + 1));
         // The top 24 bits fit an f32 exactly, so p never reaches 1.
-        let p = (p >> 8) as f32 * (1.0 / 16_777_216.0);
+        let p = (p >> 8) as i32 as f32 * (1.0 / 16_777_216.0);
         *y = wave(S, p, d[0] + dd * t, res[0] + dr * t);
     }
 }
@@ -200,7 +262,7 @@ impl Bank for Core {
         let s = &mut self.voice[v];
         if kind == StartKind::Fresh {
             s.env.reset();
-            (s.phase, s.was, s.bend, s.loud) = ([0x4000_0000; 2], None, 0.0, 0.0);
+            (s.phase, s.was, s.still, s.bend, s.loud) = ([0x4000_0000; 2], None, 0.0, 0.0, 0.0);
             (s.shape, s.swap) = (self.sound.shape, 1.0);
         }
         if kind != StartKind::Legato {
@@ -216,6 +278,7 @@ impl Bank for Core {
         let (f, sr, k) = (self.factor, self.sr, self.sound);
         let n = (to - from) * f;
         let ms = (to - from) as f32 * 1000.0 / sr;
+        self.ringing = RING;
         let s = &mut self.voice[v];
         if s.shape != k.shape {
             s.swap -= ms / 4.0;
@@ -246,7 +309,7 @@ impl Bank for Core {
         let res = (k.res + press(1) + slide(1)).clamp(0.0, 1.0);
         let ring = (k.ring + press(4)).clamp(0.0, 1.0);
 
-        let pitch = hand.pitch + vib;
+        let pitch = hand.pitch + k.tune + vib;
         let hz = [midi_to_hz(pitch - 0.005 * k.detune), midi_to_hz(pitch + k.interval + 0.005 * k.detune)].map(|h| h.min(0.4 * sr));
         // Never faster than FASTEST: the shapes get rounder towards the top of the keyboard.
         let most = |line: usize| {
@@ -267,7 +330,8 @@ impl Bank for Core {
         let d = [ear(open).min(most(0)), ear(open + k.offset).min(most(1))];
         // The whistle fades before it climbs out of hearing.
         let sing = |i: usize| if s.shape[i] < 5 { res * ((15_000.0 - hz[i] * (1.0 + d[i] * TOP)) / 6_000.0).clamp(0.0, 1.0) } else { res };
-        let now = [d[0], d[1], sing(0), 1.0 - blend, blend, ring, sing(1)];
+        let res2 = [sing(0), sing(1)];
+        let now = (d, res2, mix(s.shape, d, res2, blend, ring));
         let was = s.was.replace(now).unwrap_or(now);
         self.seen[v] = [d[0], d[1], res];
 
@@ -291,11 +355,11 @@ impl Bank for Core {
             let inc = (hz[i] / (f as f32 * sr) * TURN) as u32;
             let (start, y) = (s.phase[i], &mut y[..n]);
             s.phase[i] = start.wrapping_add(inc.wrapping_mul(n as u32));
-            let quiet = 3 + i;
-            if now[quiet] == 0.0 && was[quiet] == 0.0 && now[5] == 0.0 && was[5] == 0.0 {
+            let used = |m: &Mix| m.gain[i] + m.ring > 0.0;
+            if !used(&now.2) && !used(&was.2) {
                 continue;
             }
-            let (d, r) = ([was[i], now[i]], [was[[2, 6][i]], now[[2, 6][i]]]);
+            let (d, r) = ([was.0[i], now.0[i]], [was.1[i], now.1[i]]);
             match s.shape[i] {
                 0 => fill::<0>(y, start, inc, d, r),
                 1 => fill::<1>(y, start, inc, d, r),
@@ -309,17 +373,36 @@ impl Bank for Core {
         }
         let over = 1.0 / n as f32;
         let ramp = |a: f32, b: f32| (a, (b - a) * over);
-        let (a, b, x, g) = (ramp(was[3], now[3]), ramp(was[4], now[4]), ramp(was[5], now[5]), ramp(g0, g1));
+        let (m0, m1) = (&was.2, &now.2);
+        let [ma, mb] = [0, 1].map(|i| ramp(m0.mean[i], m1.mean[i]));
+        let [a, b] = [0, 1].map(|i| ramp(m0.gain[i], m1.gain[i]));
+        let (x, g) = (ramp(m0.ring, m1.ring), ramp(g0, g1));
         let (near, far) = (0.5 + 0.5 * k.width, 0.5 - 0.5 * k.width);
+        // What the two lines amount to in one channel.
+        let share = (0.5 * (near * near + far * far)).sqrt();
+        let at = |r: (f32, f32), j: usize| r.0 + r.1 * (j + 1) as f32;
+        let [la, lb] = &mut line;
+        let (la, lb) = (&mut la[..n], &mut lb[..n]);
+        for (j, (a, b)) in la.iter_mut().zip(lb.iter_mut()).enumerate() {
+            (*a, *b) = (*a - at(ma, j), *b - at(mb, j));
+        }
+        let mut both = [0.0f32; MAX];
+        if m0.ring + m1.ring > 0.0 {
+            // High-pass at 20 Hz, below any note the product can have.
+            let slow = std::f32::consts::TAU * 20.0 / (f as f32 * sr);
+            for (y, (a, b)) in both.iter_mut().zip(la.iter().zip(lb.iter())) {
+                let v = a * b - s.still;
+                s.still += slow * v;
+                *y = v;
+            }
+        }
         let [bl, br] = &mut self.bus;
         let (bl, br) = (&mut bl[from * f..to * f], &mut br[from * f..to * f]);
-        for j in 0..n {
-            let t = (j + 1) as f32;
-            let at = |r: (f32, f32)| r.0 + r.1 * t;
-            let (ya, yb, x, g) = (line[0][j], line[1][j], at(x), at(g));
-            let (pa, pb, both) = (ya * at(a) * (1.0 - x), yb * at(b) * (1.0 - x), ya * yb * x * 0.55);
-            bl[j] += (pa * near + pb * far + both * 0.5) * g;
-            br[j] += (pa * far + pb * near + both * 0.5) * g;
+        for (j, (((l, r), (ya, yb)), both)) in bl.iter_mut().zip(br).zip(la.iter().zip(lb.iter())).zip(&both).enumerate() {
+            let g = at(g, j);
+            let (pa, pb, both) = (ya * at(a, j), yb * at(b, j), both * at(x, j) * share);
+            *l += (pa * near + pb * far + both) * g;
+            *r += (pa * far + pb * near + both) * g;
         }
         s.env.is_active()
     }

@@ -1,6 +1,7 @@
 //! The sequencer. Steps are read off the song's beat, never counted, so a pattern is always where
 //! the song is, loops exactly and survives jumps. The first key down sounds at once; from then on
-//! the grid takes over.
+//! the grid takes over. Beats are counted from the start of the song, or from the first key while the
+//! song is stopped.
 
 pub const STEPS: usize = 16;
 const KEYS: usize = 6;
@@ -32,6 +33,8 @@ pub struct Pattern {
     /// How late every second step is, as a share of half a step.
     pub swing: f64,
     pub repeats: u32,
+    /// The drawing names drums, not intervals: every key plays the same drums, one key at a time.
+    pub kit: bool,
 }
 impl Pattern {
     fn start(&self, k: i64) -> f64 {
@@ -52,12 +55,20 @@ pub enum Out {
     Off { note: u8 },
 }
 
+#[derive(Clone, Copy)]
+struct Key {
+    key: u8,
+    vel: f32,
+    /// A finger is on it. Without one it is latched.
+    down: bool,
+}
+const NONE: Key = Key { key: 0, vel: 0.0, down: false };
+
 pub struct Seq {
-    /// Key and velocity.
-    held: [(u8, f32); KEYS],
+    held: [Key; KEYS],
     count: usize,
-    /// How many of them have a finger on them.
-    down: usize,
+    /// The pad that has just stopped a latched pattern and is still down.
+    stopper: Option<Key>,
     /// Step and repeat that last sounded.
     now: (i64, u32),
     fresh: bool,
@@ -68,7 +79,7 @@ pub struct Seq {
 }
 impl Seq {
     pub fn new() -> Self {
-        Self { held: [(0, 0.0); KEYS], count: 0, down: 0, now: (i64::MIN, 0), fresh: false, last_beat: 0.0, ringing: [0; KEYS], rings: 0, off_at: 0.0 }
+        Self { held: [NONE; KEYS], count: 0, stopper: None, now: (i64::MIN, 0), fresh: false, last_beat: 0.0, ringing: [0; KEYS], rings: 0, off_at: 0.0 }
     }
     pub fn is_running(&self) -> bool {
         self.count > 0
@@ -76,42 +87,59 @@ impl Seq {
     pub fn step(&self) -> i64 {
         self.now.0
     }
-    pub fn on(&mut self, key: u8, vel: f32) {
-        if self.down == 0 {
+    fn remove(&mut self, i: usize) {
+        self.held.copy_within(i + 1..self.count, i);
+        self.count -= 1;
+    }
+    fn find(&self, key: u8) -> Option<usize> {
+        self.held[..self.count].iter().position(|h| h.key == key)
+    }
+    /// With `toggle`, a second tap on the only latched key ends the pattern.
+    pub fn on(&mut self, key: u8, vel: f32, toggle: bool) {
+        let new = Key { key, vel, down: true };
+        if !self.held[..self.count].iter().any(|h| h.down) {
+            if toggle && self.count == 1 && self.held[0].key == key {
+                self.count = 0;
+                self.stopper = Some(new);
+                return;
+            }
             // A new hand replaces what was latched.
             self.fresh |= self.count == 0;
             self.count = 0;
         }
-        if let Some(i) = self.held[..self.count].iter().position(|h| h.0 == key) {
-            self.held.copy_within(i + 1..self.count, i);
-            self.count -= 1;
-            self.down = self.down.saturating_sub(1);
+        // It was the first pad of a new chord, not a stop.
+        if let Some(k) = self.stopper.take().filter(|k| k.key != key) {
+            self.held[0] = k;
+            self.count = 1;
+        }
+        if let Some(i) = self.find(key) {
+            self.remove(i);
         }
         if self.count == KEYS {
-            self.held.copy_within(1.., 0);
-            self.count -= 1;
-            self.down -= 1;
+            self.remove(0);
         }
-        self.held[self.count] = (key, vel);
+        self.held[self.count] = new;
         self.count += 1;
-        self.down += 1;
     }
     pub fn off(&mut self, key: u8, latch: bool) {
-        let Some(i) = self.held[..self.count].iter().position(|h| h.0 == key) else { return };
-        self.down = self.down.saturating_sub(1);
-        if !latch {
-            self.held.copy_within(i + 1..self.count, i);
-            self.count -= 1;
+        self.stopper = self.stopper.filter(|k| k.key != key);
+        let Some(i) = self.find(key) else { return };
+        if latch {
+            self.held[i].down = false;
+        } else {
+            self.remove(i);
         }
     }
     /// The latch was let go: drop everything without a finger on it.
     pub fn unlatch(&mut self) {
-        if self.down == 0 {
-            self.count = 0;
+        for i in (0..self.count).rev() {
+            if !self.held[i].down {
+                self.remove(i);
+            }
         }
     }
     pub fn stop(&mut self) {
-        (self.count, self.down) = (0, 0);
+        (self.count, self.stopper) = (0, None);
     }
     fn silence(&mut self, mut out: impl FnMut(Out)) {
         for &note in &self.ringing[..self.rings] {
@@ -156,12 +184,19 @@ impl Seq {
         if press && self.off_at < beat + 0.35 * part {
             self.off_at = beat + 0.35 * part;
         }
-        for &(key, vel) in &self.held[..self.count] {
-            let note = (key as i32 + p.pitch[i]).clamp(0, 127) as u8;
+        let first = if p.kit { self.count - 1 } else { 0 };
+        for &Key { key, vel, .. } in &self.held[first..self.count] {
+            let home = if p.kit { key - key % 12 } else { key };
+            // Out of range it stays the same note in the nearest octave.
+            let note = match home as i32 + p.pitch[i] {
+                n if n < 0 => n + 12,
+                n if n > 127 => n - 12,
+                n => n,
+            };
             let vel = (vel * (0.45 + 0.65 * p.accent[i]) * if sub > 0 { 0.8 } else { 1.0 }).clamp(0.05, 1.0);
-            self.ringing[self.rings] = note;
+            self.ringing[self.rings] = note as u8;
             self.rings += 1;
-            out(Out::On { note, from: key, vel });
+            out(Out::On { note: note as u8, from: key, vel });
         }
     }
 }

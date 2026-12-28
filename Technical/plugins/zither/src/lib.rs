@@ -1,5 +1,6 @@
 //! Zither: plucked courses over strings that ring along, with a finger pressing behind the bridge.
 
+mod guard;
 mod picture;
 mod poly;
 mod string;
@@ -8,8 +9,9 @@ mod voice;
 use ct_core::*;
 use ct_dsp::filter::{Svf, SvfMode};
 use ct_dsp::reverb::Plate;
-use ct_dsp::util::midi_to_hz;
+use ct_dsp::util::{DcBlock, midi_to_hz};
 use ct_ui::Plugin;
+use guard::Guard;
 use poly::{Do, Poly};
 use string::{HALO, Loop, NAMES, halo_key};
 use voice::{Common, Play, Voice};
@@ -34,9 +36,9 @@ params! {
     WIDTH = P::lin("width", "Width", 0.0, 1.0, 0.8).unit(Unit::Percent).group("Output").desc("Spreads the sympathetic strings from left to right. The played ones stay near the middle.");
     VELOCITY = P::lin("velocity", "Velocity", 0.0, 1.0, 0.8).unit(Unit::Percent).group("Output").desc("How much playing softer lowers the level and softens the pick.");
     LEVEL = P::db("level", "Level", -36.0, 12.0, 0.0).group("Output").desc("Output level. Turn it down for thick chords.");
-    PRESS_TO = P::choice("press_to", "Press to", &["Bend", "Tremolo", "Shimmer", "Mute", "Swell"], 0).group("Touch").desc("What pushing harder on a held pad does. Bend presses the string behind its bridge and raises the note. Tremolo picks again and again. Shimmer feeds the sympathetic strings. Swell bows the string, with no pluck at all.");
-    PRESS = P::lin("press", "Press depth", -1.0, 1.0, 0.5).unit(Unit::Percent).group("Touch").desc("How strongly pressure acts. Bend reaches four semitones at 100 %, so 50 % is a whole tone. Negative bends down.");
-    SLIDE_TO = P::choice("slide_to", "Slide to", &["Buzz", "Strum", "Mute", "Place"], 0).group("Touch").desc("What moving the finger up the pad does, on controllers that send it (MPE). Strum runs across the sympathetic strings like a hand over a harp.");
+    PRESS_TO = P::choice("press_to", "Press to", &["Bend", "Tremolo", "Shimmer", "Mute", "Swell"], 0).group("Touch").desc("What pushing harder on a held pad does. Bend presses the string behind its bridge and raises the note. Tremolo picks again and again. Shimmer feeds the sympathetic strings. Swell bows the string instead of plucking it, softly until you press.");
+    PRESS = P::lin("press", "Press depth", -1.0, 1.0, 0.5).unit(Unit::Percent).group("Touch").desc("How strongly pressure acts. Bend reaches four semitones at 100 %, so 50 % is a whole tone. Negative bends down. With Swell a note without pressure is silent at 100 % and 14 dB down at 80 %.");
+    SLIDE_TO = P::choice("slide_to", "Slide to", &["Buzz", "Strum", "Mute", "Place"], 0).group("Touch").desc("What moving the finger up the pad does, on controllers that send it (MPE). Strum runs across the sympathetic strings like a hand over a harp. Place moves the next pluck, and thins or hollows a string that rings already.");
     SLIDE = P::lin("slide", "Slide depth", -1.0, 1.0, 0.4).unit(Unit::Percent).group("Touch").desc("How strongly the finger's position acts.");
 }
 
@@ -65,6 +67,8 @@ struct Zither {
     strum: [(i32, f32); VOICES],
     body: [Svf; 6],
     room: Plate,
+    dc: [DcBlock; 2],
+    guard: Guard,
     still: f32,
     shown: usize,
     since_drawn: usize,
@@ -80,6 +84,8 @@ impl Zither {
             strum: [(0, 0.0); VOICES],
             body: std::array::from_fn(|_| Svf::new()),
             room: Plate::new(),
+            dc: std::array::from_fn(|_| DcBlock::new()),
+            guard: Guard::new(),
             still: 1e9,
             shown: 0,
             since_drawn: 0,
@@ -110,10 +116,12 @@ fn play(c: &Ctx, f: &Finger) -> Play {
         tremolo: 1.4 * push(1).abs(),
         shimmer: 5.0 * push(2),
         mute: push(3).abs() + move_(2).abs(),
-        bow: 1.3 * push(4).abs(),
+        bow: push(4).abs(),
         buzz: 1.6 * move_(0),
         place: 0.5 * move_(3),
-        swell: c.choice(PRESS_TO) == 4,
+        listen: c.choice(SLIDE_TO) == 3,
+        // At 80 % a note without pressure is about 14 dB down; at 100 % it waits in silence.
+        rest: if c.choice(PRESS_TO) == 4 { 1.0 - c.get(PRESS).abs() } else { -1.0 },
     }
 }
 
@@ -127,6 +135,7 @@ impl Processor for Zither {
             b.prepare(sr);
             b.set(SvfMode::Bandpass, hz, q, 0.0);
         }
+        self.dc.iter_mut().for_each(|d| d.prepare_with_cutoff(sr, 18.0));
         self.room.prepare(sr);
         self.room.set(1.9, 10.0, 9000.0, 4800.0, 0.35);
         self.reset();
@@ -144,6 +153,8 @@ impl Processor for Zither {
         self.strum = [(0, 0.0); VOICES];
         self.body.iter_mut().for_each(|b| b.reset());
         self.room.reset();
+        self.dc.iter_mut().for_each(|d| d.reset());
+        self.guard = Guard::new();
         self.still = 1e9;
         self.since_drawn = 0;
     }
@@ -248,13 +259,15 @@ impl Processor for Zither {
                     right += y * if k % 2 == 0 { 0.55 } else { 1.0 };
                 }
                 let amount = 1.5 * boxed.tick();
-                let a = 0.08 * ((dry[i] + l[i]) * (1.0 - 0.25 * amount) + left * amount);
-                let b = 0.08 * ((dry[i] + r[i]) * (1.0 - 0.25 * amount) + right * amount);
+                // A string that is retuned while it swings is left with a constant pull to one side.
+                let a = 0.08 * self.dc[0].tick((dry[i] + l[i]) * (1.0 - 0.25 * amount) + left * amount);
+                let b = 0.08 * self.dc[1].tick((dry[i] + r[i]) * (1.0 - 0.25 * amount) + right * amount);
                 let (wl, wr) = self.room.tick(a, b);
                 let (wet, g) = (room.tick(), level.tick());
-                l[i] = soft((a * (1.0 - 0.3 * wet) + wl * wet * 1.1) * g);
-                r[i] = soft((b * (1.0 - 0.3 * wet) + wr * wet * 1.1) * g);
+                l[i] = (a * (1.0 - 0.3 * wet) + wl * wet * 1.1) * g;
+                r[i] = (b * (1.0 - 0.3 * wet) + wr * wet * 1.1) * g;
             }
+            self.guard.run(&mut l[..n], &mut r[..n], sr);
         }
 
         self.since_drawn += n;
@@ -277,12 +290,6 @@ impl Processor for Zither {
     }
 }
 
-/// Straight up to -3 dBFS, then rounds off, so that eight loud notes do not clip the host.
-fn soft(x: f32) -> f32 {
-    let a = x.abs();
-    if a <= 0.7 { x } else { (0.7 + 0.28 * ct_dsp::util::fast_tanh((a - 0.7) / 0.28)).copysign(x) }
-}
-
 pub static PLUGIN: Plugin = Plugin {
     def: PluginDef {
         slug: "zither",
@@ -298,7 +305,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Morning drone", desc: "Sitar-like buzz with long sympathetic strings in Phrygian", values: &[("pick", 0.7), ("place", 0.08), ("decay", 9000.0), ("release", 4000.0), ("tone", 0.75), ("buzz", 0.7), ("sympathy", 0.75), ("scale", 7.0), ("halo", 14.0), ("low", 1.0), ("twang", 0.3), ("press", 0.8), ("level", -4.0)] },
             Preset { name: "Open harp", desc: "Soft fingers in the middle of long strings, wide and calm", values: &[("pick", 0.22), ("place", 0.36), ("decay", 8000.0), ("release", 7000.0), ("tone", 0.58), ("course", 0.0), ("twang", 0.0), ("sympathy", 0.35), ("room", 0.45), ("box", 0.55)] },
             Preset { name: "Dry lute", desc: "Close, quick plucks without halo, for riffs", values: &[("pick", 0.6), ("place", 0.17), ("decay", 1500.0), ("release", 160.0), ("tone", 0.45), ("sympathy", 0.0), ("room", 0.06), ("box", 0.65), ("course", 1.0)] },
-            Preset { name: "Played by pressure", desc: "No pluck: press the pad to bow the string and its halo", values: &[("press_to", 4.0), ("press", 0.75), ("decay", 6000.0), ("release", 2500.0), ("tone", 0.55), ("sympathy", 0.7), ("halo", 12.0), ("room", 0.45)] },
+            Preset { name: "Played by pressure", desc: "No pluck but a soft bow: press, and the string and its halo swell", values: &[("press_to", 4.0), ("press", 0.8), ("decay", 6000.0), ("release", 2500.0), ("tone", 0.55), ("sympathy", 0.7), ("halo", 12.0), ("room", 0.45)] },
             Preset { name: "Mandolin storm", desc: "Press for fast tremolo picking, louder and quicker with weight", values: &[("press_to", 1.0), ("press", 0.8), ("pick", 0.78), ("place", 0.1), ("decay", 1800.0), ("release", 300.0), ("tone", 0.7), ("course", 7.0), ("sympathy", 0.2), ("tune", 12.0)] },
             Preset { name: "Halo only", desc: "The note itself is short; what rings is the scale behind it", values: &[("pick", 0.55), ("decay", 350.0), ("release", 200.0), ("sympathy", 1.0), ("halo", 20.0), ("scale", 4.0), ("tone", 0.7), ("room", 0.5), ("press_to", 2.0), ("press", 1.0)] },
         ],

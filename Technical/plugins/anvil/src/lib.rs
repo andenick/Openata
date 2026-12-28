@@ -1,15 +1,19 @@
 //! Anvil: strike, scrape or bow an object that glides from a string to a bell.
 
 mod body;
+mod guard;
 mod picture;
 mod poly;
+mod string;
 mod voice;
 
 use body::{MODES, NAMES, log_ratios, weight};
 use ct_core::*;
 use ct_dsp::filter::{Svf, SvfMode};
 use ct_dsp::reverb::Plate;
+use ct_dsp::util::DcBlock;
 use ct_ui::Plugin;
+use guard::Guard;
 use poly::{Do, Poly};
 use voice::{Common, Play, Voice};
 
@@ -20,7 +24,7 @@ params! {
     DECAY = P::ms("decay", "Decay", 50.0, 30_000.0, 2600.0).desc("Time for the lowest partial of C2 (key 48) to fall by 60 dB while the key is held. Higher keys ring shorter, lower keys longer.");
     POSITION = P::lin("position", "Position", 0.0, 0.5, 0.18).unit(Unit::Percent).desc("Where it is struck, from the edge (0 %) to the middle (50 %). The edge is thin and bright, the middle hollow and round.");
     SCRAPE = P::lin("scrape", "Scrape", 0.0, 1.0, 0.0).unit(Unit::Percent).desc("Rubs the object with noise for as long as the key is held. Breath, sand and wind through a pipe.");
-    BOW = P::lin("bow", "Bow", 0.0, 1.0, 0.0).unit(Unit::Percent).desc("Draws a bow across it for as long as the key is held, for singing, endless notes. Pressure adds to this when Press to is Bow.");
+    BOW = P::lin("bow", "Bow", 0.0, 1.0, 0.0).unit(Unit::Percent).desc("Draws a bow across it for as long as the key is held, for singing, endless notes. From about half of String on, the bow is on the string. Pressure adds to this when Press to is Bow.");
     STRING = P::lin("string", "String", 0.0, 1.0, 0.18).unit(Unit::Percent).desc("Stretches a string over the object, tuned to the note. The string is heard and shakes the body. High gives piano, dulcimer and harp-like tones.");
     STRIKE = P::db("strike", "Strike", -40.0, 6.0, 0.0).group("Exciter").desc("Level of the mallet blow. At the minimum only Scrape and Bow remain.");
     GRIT = P::lin("grit", "Grit", 0.0, 1.0, 0.15).unit(Unit::Percent).group("Exciter").desc("Roughens the blow with noise, as if the mallet were a stick, a brush or a chain.");
@@ -35,8 +39,8 @@ params! {
     ROOM_S = P::skew("room_time", "Room time", 0.2, 12.0, 2.0, 1.8).unit(Unit::Sec).group("Body").desc("How long the room rings.");
     VELOCITY = P::lin("velocity", "Velocity", 0.0, 1.0, 0.75).unit(Unit::Percent).group("Output").desc("How much playing softer lowers the level and softens the mallet. At 0 % every hit is full.");
     LEVEL = P::db("level", "Level", -36.0, 12.0, 0.0).group("Output").desc("Output level. Turn it down for thick chords.");
-    PRESS_TO = P::choice("press_to", "Press to", &["Bow", "Brighten", "Bend", "Damp", "Swell"], 0).group("Touch").desc("What pushing harder on a held pad does. Bow keeps the struck note singing. Swell mutes the strike, so that pressure alone plays the sound.");
-    PRESS = P::lin("press", "Press depth", -1.0, 1.0, 0.6).unit(Unit::Percent).group("Touch").desc("How strongly pressure acts. Bend reaches an octave at 100 %. Negative values turn Bend and Brighten around.");
+    PRESS_TO = P::choice("press_to", "Press to", &["Bow", "Brighten", "Bend", "Damp", "Swell"], 0).group("Touch").desc("What pushing harder on a held pad does. Bow keeps the struck note singing. Swell mutes the strike and bows softly until you press.");
+    PRESS = P::lin("press", "Press depth", -1.0, 1.0, 0.6).unit(Unit::Percent).group("Touch").desc("How strongly pressure acts. Bend reaches an octave at 100 %. Negative values turn Bend and Brighten around. With Swell a note without pressure is silent at 100 % and 14 dB down at 80 %.");
     SLIDE_TO = P::choice("slide_to", "Slide to", &["Position", "Shape", "Brightness", "Decay"], 0).group("Touch").desc("What moving the finger up the pad does, on controllers that send it (MPE).");
     SLIDE = P::lin("slide", "Slide depth", -1.0, 1.0, 0.4).unit(Unit::Percent).group("Touch").desc("How strongly the finger's position acts.");
 }
@@ -49,7 +53,10 @@ struct Anvil {
     poly: Poly<VOICES>,
     voices: Vec<Voice>,
     body: [Svf; 6],
+    /// A bow and a rubbing hand push to one side.
+    dc: [DcBlock; 2],
     room: Plate,
+    guard: Guard,
     /// Samples since the room last had something to do.
     still: f32,
     shown: usize,
@@ -63,7 +70,9 @@ impl Anvil {
             poly: Poly::new(),
             voices: (0..VOICES).map(|v| Voice::new(0xA417 + v as u64)).collect(),
             body: std::array::from_fn(|_| Svf::new()),
+            dc: std::array::from_fn(|_| DcBlock::new()),
             room: Plate::new(),
+            guard: Guard::new(),
             still: 0.0,
             shown: 0,
             since_drawn: 0,
@@ -75,9 +84,11 @@ fn play(c: &Ctx, f: &Finger) -> Play {
     let (press, slide) = (f.pressure * c.get(PRESS), f.slide * c.get(SLIDE));
     let push = |k: usize| if c.choice(PRESS_TO) == k { press } else { 0.0 };
     let move_ = |k: usize| if c.choice(SLIDE_TO) == k { slide } else { 0.0 };
+    let swell = c.choice(PRESS_TO) == 4;
     Play {
         bend: f.bend + 12.0 * push(2),
-        bow: 1.3 * push(0).abs() + 1.5 * push(4).abs(),
+        // Swell at 80 % leaves a note without pressure about 14 dB down; at 100 % it waits in silence.
+        bow: 1.3 * push(0).abs() + if swell { 1.15 * (1.0 - c.get(PRESS).abs() + push(4).abs()) } else { 0.0 },
         scrape: 0.5 * push(4).abs(),
         damp: push(3).abs(),
         glare: 4.0 * push(1).max(-0.2),
@@ -85,7 +96,7 @@ fn play(c: &Ctx, f: &Finger) -> Play {
         shape: move_(1),
         bright: move_(2) + 0.5 * push(1),
         decay: move_(3),
-        swell: c.choice(PRESS_TO) == 4,
+        swell,
     }
 }
 
@@ -95,6 +106,7 @@ impl Processor for Anvil {
         self.poly.prepare(sr);
         self.voices.iter_mut().for_each(|v| v.prepare(sr));
         self.body.iter_mut().for_each(|b| b.prepare(sr));
+        self.dc.iter_mut().for_each(|d| d.prepare_with_cutoff(sr, 18.0));
         self.room.prepare(sr);
         self.reset();
     }
@@ -105,7 +117,9 @@ impl Processor for Anvil {
             v.clear();
         }
         self.body.iter_mut().for_each(|b| b.reset());
+        self.dc.iter_mut().for_each(|d| d.reset());
         self.room.reset();
+        self.guard = Guard::new();
         self.still = 1e9;
         self.since_drawn = 0;
     }
@@ -162,7 +176,7 @@ impl Processor for Anvil {
         let awake = self.still < (c.get(ROOM_S) * 1.5 + 0.2) * self.sr || l.iter().any(|x| *x != 0.0);
         if awake {
             for (l, r) in l.iter_mut().zip(r.iter_mut()) {
-                let (mut a, mut b) = (*l * 0.24, *r * 0.24);
+                let (mut a, mut b) = (self.dc[0].tick(*l) * 0.24, self.dc[1].tick(*r) * 0.24);
                 let m = 0.5 * (a + b);
                 peak = peak.max(m.abs());
                 let (mut left, mut right) = (0.0, 0.0);
@@ -177,9 +191,10 @@ impl Processor for Anvil {
                 let (wl, wr) = self.room.tick(a, b);
                 let wet = room.tick();
                 let g = level.tick();
-                *l = soft((a * (1.0 - 0.3 * wet) + wl * wet * 1.1) * g);
-                *r = soft((b * (1.0 - 0.3 * wet) + wr * wet * 1.1) * g);
+                *l = (a * (1.0 - 0.3 * wet) + wl * wet * 1.1) * g;
+                *r = (b * (1.0 - 0.3 * wet) + wr * wet * 1.1) * g;
             }
+            self.guard.run(l, r, self.sr);
             self.still = if peak > 1e-5 { 0.0 } else { self.still + c.n as f32 };
         }
 
@@ -196,12 +211,6 @@ impl Processor for Anvil {
     }
 }
 
-/// Straight up to -3 dBFS, then rounds off, so that eight loud notes do not clip the host.
-fn soft(x: f32) -> f32 {
-    let a = x.abs();
-    if a <= 0.7 { x } else { (0.7 + 0.28 * ct_dsp::util::fast_tanh((a - 0.7) / 0.28)).copysign(x) }
-}
-
 pub static PLUGIN: Plugin = Plugin {
     def: PluginDef {
         slug: "anvil",
@@ -214,9 +223,9 @@ pub static PLUGIN: Plugin = Plugin {
         presets: &[
             Preset { name: "Rosewood", desc: "Warm marimba with a felt mallet; press to make it sing", values: &[("shape", 0.25), ("hardness", 0.34), ("bright", 0.3), ("decay", 1700.0), ("string", 0.1), ("box", 0.5)] },
             Preset { name: "Temple bell", desc: "Long bronze bell with a soft beater, for intros and drones", values: &[("shape", 1.0), ("hardness", 0.4), ("bright", 0.62), ("decay", 14000.0), ("release", 9000.0), ("string", 0.0), ("position", 0.12), ("level", -3.0), ("box", 0.15), ("room", 0.4), ("room_time", 4.0)] },
-            Preset { name: "Hammered wire", desc: "Dulcimer and prepared piano: steel strings over a wooden box", values: &[("shape", 0.03), ("hardness", 0.74), ("bright", 0.72), ("decay", 5200.0), ("release", 500.0), ("string", 0.85), ("position", 0.13), ("level", -5.0), ("grit", 0.25), ("box", 0.55), ("box_tone", 170.0)] },
+            Preset { name: "Hammered wire", desc: "Dulcimer and prepared piano: steel strings over a wooden box", values: &[("shape", 0.03), ("hardness", 0.74), ("bright", 0.72), ("decay", 5200.0), ("release", 500.0), ("string", 0.85), ("position", 0.13), ("level", -6.5), ("grit", 0.25), ("box", 0.55), ("box_tone", 170.0)] },
             Preset { name: "Glass harp", desc: "Bowed glass that swells slowly; pads and film cues", values: &[("shape", 0.31), ("strike", -40.0), ("bow", 0.55), ("rise", 420.0), ("bright", 0.8), ("decay", 7000.0), ("release", 2600.0), ("stretch", -0.15), ("string", 0.0), ("room", 0.42), ("room_time", 4.5), ("press_to", 1.0)] },
-            Preset { name: "Played by pressure", desc: "Silent until you press the pad; pressure is the bow", values: &[("press_to", 4.0), ("press", 0.75), ("shape", 0.06), ("string", 0.5), ("bright", 0.6), ("decay", 3500.0), ("release", 1200.0), ("room", 0.35), ("room_time", 3.0)] },
+            Preset { name: "Played by pressure", desc: "A soft bow until you press the pad; pressure makes it sing", values: &[("press_to", 4.0), ("press", 0.8), ("shape", 0.06), ("string", 0.5), ("bright", 0.6), ("decay", 3500.0), ("release", 1200.0), ("room", 0.35), ("room_time", 3.0)] },
             Preset { name: "Frame drum", desc: "Tuned skin with a dry thump; pressure bends the pitch", values: &[("shape", 0.5), ("hardness", 0.45), ("bright", 0.22), ("decay", 620.0), ("position", 0.16), ("string", 0.0), ("grit", 0.45), ("box", 0.6), ("box_tone", 95.0), ("press_to", 2.0), ("press", 0.4)] },
             Preset { name: "Struck sheet", desc: "Hard metal plate for industrial hits and accents", values: &[("shape", 0.78), ("hardness", 0.92), ("bright", 0.85), ("decay", 6500.0), ("release", 2500.0), ("stretch", 0.2), ("level", -4.0), ("grit", 0.6), ("string", 0.0), ("width", 1.0), ("room", 0.35)] },
             Preset { name: "Breath in a pipe", desc: "Airy scraped tone, between flute and wind", values: &[("shape", 0.0), ("strike", -18.0), ("scrape", 0.75), ("rise", 160.0), ("hardness", 0.5), ("bright", 0.35), ("decay", 900.0), ("release", 350.0), ("string", 0.35), ("position", 0.3), ("room", 0.4), ("press_to", 1.0)] },

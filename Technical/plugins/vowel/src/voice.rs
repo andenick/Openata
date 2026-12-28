@@ -1,6 +1,6 @@
 //! The singer: what a person does between "sing this note" and the throat moving.
 
-use crate::tract::{L0, N, Shape, Tract, areas, response};
+use crate::tract::{L0, N, Shape, Tract, areas, power, response};
 use crate::*;
 use ct_dsp::synth::Adsr;
 use ct_dsp::util::{Rng, sin_turns};
@@ -88,6 +88,8 @@ pub struct Voice {
     env: Adsr,
     pub finger: Finger,
     pub key: u8,
+    /// Key and glide of the last chunk, for a note that is ending.
+    pub pitch: f32,
     vel: f32,
     /// Seconds since the note began.
     age: f32,
@@ -101,6 +103,9 @@ pub struct Voice {
     env_now: f32,
     even: f32,
     even_goal: f32,
+    /// What the finger adds to the level, taken back.
+    tame: f32,
+    tame_goal: f32,
 }
 
 /// Settings shared by all voices in one chunk.
@@ -134,7 +139,7 @@ impl Voice {
         };
         let singers = std::array::from_fn(&mut singer);
         let shown = Shape { area: areas(0.2, 0.5, 0.4), nose: 0.0, length: L0, hz: 220.0, tension: 0.4, voice: 0.0, breath: 0.0, hiss: 0.0, hiss_at: 24, edge: 1.0 };
-        Self { singers, env: Adsr::new(), finger: Finger::default(), key: 60, vel: 0.8, age: 0.0, syl: None, level: 0.0, gain: 0.0, shown, mouth: (0.2, 0.5), rng, env_now: 0.0, even: 0.0, even_goal: 0.0 }
+        Self { singers, env: Adsr::new(), finger: Finger::default(), key: 60, pitch: 60.0, vel: 0.8, age: 0.0, syl: None, level: 0.0, gain: 0.0, shown, mouth: (0.2, 0.5), rng, env_now: 0.0, even: 0.0, even_goal: 0.0, tame: 1.0, tame_goal: 1.0 }
     }
     pub fn prepare(&mut self, sr: f32) {
         self.env.prepare(sr);
@@ -147,6 +152,7 @@ impl Voice {
         self.env.is_active()
     }
     pub fn start(&mut self, key: u8, vel: f32, fresh: bool, c: &Ctx, touch: &Touch) {
+        self.pitch = key as f32;
         (self.key, self.vel, self.age, self.gain) = (key, vel, 0.0, 1.0);
         self.finger.start(touch, key);
         let loose = c.get(LOOSE);
@@ -180,6 +186,7 @@ impl Voice {
 
     /// Adds this voice to `mix` (one lane per singer). `gain` is where the stealing fade ends.
     pub fn render(&mut self, c: &Ctx, k: &Common, touch: &Touch, held: bool, pitch: f32, gain: f32, l: &mut [f32], r: &mut [f32]) {
+        self.pitch = pitch;
         self.finger.follow(touch, self.key, held, c.n, k.sr);
         let (press, slide) = (self.finger.pressure * c.get(PRESS), self.finger.slide * c.get(SLIDE));
         let to = |i: usize, n: usize, v: f32| if c.choice(i) == n { v } else { 0.0 };
@@ -189,22 +196,62 @@ impl Voice {
 
         // --- Mouth. ---
         let sing = to(PRESS_TO, 0, press);
-        let mut front = (c.get(FRONT) + to(SLIDE_TO, 0, slide)).clamp(0.0, 1.0);
-        let mut open = c.get(OPEN) + 0.45 * sing - 0.12 * dynamics * soft;
         let note = pitch + self.finger.bend;
         let hz = 440.0 * 2f32.powf((note - 69.0) / 12.0);
-        // Low keys sing with longer throats: a bass is a bigger person than a soprano.
-        let mut length = c.get(SIZE) * 2f32.powf((60.0 - note) / 12.0 * 0.15 - 0.5 * to(SLIDE_TO, 1, slide));
-        // On high notes a singer opens the mouth so that the first resonance stays above the note
-        // (J. Sundberg, "The Acoustics of the Singing Voice", 1977); past that the larynx rises.
-        let need = (hz * 1.03 * length / L0 / 275.0).ln() / (735.0f32 / 275.0).ln();
-        open = (open.max(need)).clamp(0.0, 1.0);
-        if need > 1.0 {
-            length = length.min(L0 * 735.0 / (hz * 1.03));
-        }
-        let length = length.clamp(8.0, 25.0);
+        let ring = c.get(RING);
+        // Tongue, jaw and throat with and without the finger.
+        let mouth = |sing: f32, slide: f32| {
+            let front = (c.get(FRONT) + to(SLIDE_TO, 0, slide)).clamp(0.0, 1.0);
+            // Low keys sing with longer throats: a bass is a bigger person than a soprano.
+            let mut length = c.get(SIZE) * 2f32.powf((60.0 - note) / 12.0 * 0.15 - 0.5 * to(SLIDE_TO, 1, slide));
+            // On high notes a singer opens the mouth so that the first resonance stays above the note
+            // (J. Sundberg, "The Acoustics of the Singing Voice", 1977); past that the larynx rises.
+            let need = (hz * 1.03 * length / L0 / 275.0).ln() / (735.0f32 / 275.0).ln();
+            let open = (c.get(OPEN) + 0.45 * sing - 0.12 * dynamics * soft).max(need).clamp(0.0, 1.0);
+            if need > 1.0 {
+                length = length.min(L0 * 735.0 / (hz * 1.03));
+            }
+            (front, open, length.clamp(8.0, 25.0))
+        };
+        let (mut front, mut open, length) = mouth(sing, slide);
+        // --- Folds. ---
+        let folds = |sing: f32, more: f32| {
+            let tension = (c.get(TENSION) + 0.45 * sing - 0.35 * dynamics * soft).clamp(0.0, 1.0);
+            let breath = (c.get(BREATH) + more).clamp(0.0, 1.0);
+            (tension, breath * breath, (1.0 - 0.9 * dynamics * soft + 2.8 * sing).max(0.0))
+        };
+        let more = to(PRESS_TO, 2, press);
+        let (tension, breath, edge) = folds(sing, more);
+        let air = |tension: f32, breath: f32| 0.28 * (breath * (1.3 - 0.6 * tension) + 0.012);
 
-        self.level_by_ear(c, k, &areas(front, open, c.get(RING)), length, hz, open);
+        // --- Level. ---
+        let new = self.age <= k.dt * 1.5;
+        // Neighbouring keys take turns, so that a chord does not do this all in one block.
+        let turn = k.turn + (self.key ^ (self.key >> 2)) as usize;
+        let touched = sing != 0.0 || more != 0.0 || slide != 0.0;
+        let look = new || c.changed(FRONT) || turn % 8 == 0;
+        if look || (touched && turn % 4 == 0) {
+            let (f, o, len) = mouth(0.0, 0.0);
+            let area = areas(f, o, ring);
+            if look {
+                self.level_by_ear(&area, len, hz, o);
+            }
+            self.tame_goal = 1.0;
+            if touched {
+                // The finger opens the mouth and firms the folds, and both reach resonances and treble that were not
+                // there before. A singer would hold back; how much is known from the two spectra.
+                let (t, b, e) = folds(0.0, 0.0);
+                let still = Shape { area, length: len, hz, tension: t, voice: 0.175 * (1.0 - 0.55 * b), breath: air(t, b), edge: e, ..self.shown };
+                let area = areas(front, open, ring + 0.25 * sing);
+                let now = Shape { area, length, hz, tension, voice: 0.175 * (1.0 - 0.55 * breath), breath: air(tension, breath), edge, ..still };
+                self.tame_goal = (power(&now) / power(&still).max(1e-12)).max(1e-6).powf(-0.38).clamp(0.02, 4.0);
+            }
+        }
+        if new {
+            (self.even, self.tame) = (self.even_goal, self.tame_goal);
+        }
+        self.even += (self.even_goal - self.even) * (k.dt / 0.04).min(1.0);
+        self.tame += (self.tame_goal - self.tame) * (k.dt / 0.008).min(1.0);
         // --- Consonant: closed for a third of its length, then it opens into the vowel. ---
         let span = c.get(CONS_MS) * 1e-3 * (1.0 + 0.4 * soft);
         let shut = match self.syl {
@@ -226,7 +273,7 @@ impl Voice {
             front += (u - front) * shut;
             open += (v - open) * shut;
         }
-        let mut area = areas(front, open, c.get(RING) + 0.25 * sing);
+        let mut area = areas(front, open, ring + 0.25 * sing);
         if hum > 0.0 {
             for a in &mut area[N - 2..] {
                 *a += (0.002 - *a) * hum;
@@ -247,19 +294,24 @@ impl Voice {
             hiss_at = ((s.place * N as f32) as usize + 1).min(N - 1);
         }
 
-        // --- Folds. ---
-        let tension = (c.get(TENSION) + 0.45 * sing - 0.35 * dynamics * soft).clamp(0.0, 1.0);
-        let swell = if c.choice(PRESS_TO) == 3 { let p = press.abs().min(1.0); 0.03 + 0.97 * p * (2.0 - p) } else { 1.0 };
-        let loud = (1.0 - 0.75 * dynamics * soft) * (1.0 + 0.3 * sing) * swell;
-        let breath = (c.get(BREATH) + to(PRESS_TO, 2, press)).clamp(0.0, 1.0);
+        // Swell starts the note low, by the depth, and lets the finger bring it up. Turned around, it takes it away.
+        let swell = if c.choice(PRESS_TO) == 3 {
+            let (d, p) = (c.get(PRESS), self.finger.pressure);
+            let p = if d < 0.0 { 1.0 - p } else { p };
+            1.0 - 0.97 * d.abs() * (1.0 - p) * (1.0 - p)
+        } else {
+            1.0
+        };
+        let effort = if sing > 0.0 { 1.0 + 0.8 * sing } else { 1.0 + 0.6 * sing };
+        let loud = (1.0 - 0.75 * dynamics * soft) * effort * swell;
         for _ in 0..c.n {
             self.env_now = self.env.tick();
         }
         // A little push at the front of the note, then it settles.
         let push = 1.0 + 0.25 * self.vel * (-self.age * 7.0).exp();
         let e = self.env_now * push * loud;
-        let even = self.even;
-        let base = Shape { area, nose, length, hz, tension, voice: 0.175 * e * even * voiced, breath: 0.0, hiss: 0.09 * hiss * e * even, hiss_at, edge: (1.0 - 0.9 * dynamics * soft + 2.8 * sing).max(0.0) };
+        let even = self.even * self.tame;
+        let base = Shape { area, nose, length, hz, tension, voice: 0.175 * e * even * voiced, breath: 0.0, hiss: 0.09 * hiss * e * even, hiss_at, edge };
 
         // --- One pass per singer. ---
         let grow = ((self.age - c.get(VIB_DELAY) * 1e-3) / 0.45).clamp(0.0, 1.0);
@@ -281,8 +333,8 @@ impl Voice {
             shape.length *= 1.0 + 0.05 * loose * s.size;
             shape.tension = (tension + 0.06 * loose * sway + 0.0008 * depth * wave).clamp(0.0, 1.0);
             // Soft folds leak, pressed folds do not.
-            shape.breath = 0.28 * e * even * (breath * breath * (1.3 - 0.6 * tension) + 0.012 + puff);
-            shape.voice *= level * (1.0 - 0.55 * breath * breath);
+            shape.breath = e * even * (air(tension, breath) + 0.28 * puff);
+            shape.voice *= level * (1.0 - 0.55 * breath);
             shape.breath *= level;
             shape.hiss *= on;
             let lane = &mut lane[..c.n];
@@ -307,16 +359,9 @@ impl Voice {
     }
     /// A note that lands on a resonance is up to 20 dB louder than one that misses it. A singer
     /// evens that out by ear; so does this, from the strength of the first harmonics.
-    fn level_by_ear(&mut self, c: &Ctx, k: &Common, area: &[f32; N], length: f32, hz: f32, open: f32) {
-        let new = self.age <= k.dt * 1.5;
-        if new || c.changed(FRONT) || (k.turn + self.key as usize) % 8 == 0 {
-            let power: f32 = (1..=6).map(|h| (response(area, length, hz * h as f32) / h as f32).powi(2)).sum();
-            self.even_goal = (0.35 + 0.25 * open) / power.sqrt().max(0.1).powf(0.85);
-        }
-        if new {
-            self.even = self.even_goal;
-        }
-        self.even += (self.even_goal - self.even) * (k.dt / 0.04).min(1.0);
+    fn level_by_ear(&mut self, area: &[f32; N], length: f32, hz: f32, open: f32) {
+        let power: f32 = (1..=6).map(|h| (response(area, length, hz * h as f32) / h as f32).powi(2)).sum();
+        self.even_goal = (0.35 + 0.25 * open) / power.sqrt().max(0.1).powf(0.85);
     }
     /// Loudness of the voice now, for choosing which one to show.
     pub fn level(&self) -> f32 {

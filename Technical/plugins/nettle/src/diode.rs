@@ -18,14 +18,16 @@ pub struct Diode {
     t: [f64; 5],
 }
 
-/// tanh(x) / x, a Pade form good to 1e-4.
-#[inline]
-fn slope(x: f64) -> f64 {
-    let q = x * x;
-    if q > 24.0 {
-        return 1.0 / q.sqrt();
-    }
-    (135_135.0 + q * (17_325.0 + q * (378.0 + q))) / (135_135.0 + q * (62_370.0 + q * (3_150.0 + q * 28.0)))
+/// tanh(x) / x, a Pade form good to 1e-4. Eight at once, in single precision, because that takes
+/// little longer than one; the capacitors themselves stay in double precision.
+#[inline(always)]
+fn slopes(x: [f32; 8]) -> [f32; 8] {
+    x.map(|x| {
+        let q = x * x;
+        let (a, b) = (135_135.0 + q * (17_325.0 + q * (378.0 + q)), 135_135.0 + q * (62_370.0 + q * (3_150.0 + q * 28.0)));
+        let far = q > 24.0;
+        (if far { 1.0 } else { a }) / (if far { q.sqrt() } else { b })
+    })
 }
 
 impl Diode {
@@ -46,18 +48,19 @@ impl Diode {
         // Two passes: the first with the previous conductances, the second with corrected ones.
         for _ in 0..2 {
             let [t0, t1, t2, t3, t4] = self.t.map(|t| t * g);
-            let d1 = 1.0 / (1.0 + 2.0 * t1);
-            let (a1, b1, c1) = (d1 * (s[0] + 2.0 * t0 * (x + kk * self.low)), d1 * 2.0 * t1, -d1 * 2.0 * t0 * kk);
-            let d2 = 1.0 / (1.0 + t1 + t2 - t1 * b1);
-            let (a2, b2, c2) = (d2 * (s[1] + t1 * a1), d2 * t2, d2 * t1 * c1);
-            let d3 = 1.0 / (1.0 + t2 + t3 - t2 * b2);
-            let (a3, b3) = (d3 * (s[2] + t2 * a2), d3 * (t3 + t2 * c2));
-            v[3] = (s[3] + t3 * a3) / (1.0 + t3 + t4 - t3 * b3);
-            v[2] = a3 + b3 * v[3];
-            v[1] = a2 + b2 * v[2] + c2 * v[3];
-            v[0] = a1 + b1 * v[1] + c1 * v[3];
+            // Elimination row by row, v1 = (a1 + b1 v2 + c1 v4) / d1 and so on, without dividing until
+            // the last: divisions are slow, and one that waits for another is slower still.
+            let (a1, b1, c1, d1) = (s[0] + 2.0 * t0 * (x + kk * self.low), 2.0 * t1, -2.0 * t0 * kk, 1.0 + 2.0 * t1);
+            let (a2, b2, c2, d2) = (s[1] * d1 + t1 * a1, t2 * d1, t1 * c1, (1.0 + t1 + t2) * d1 - t1 * b1);
+            let (a3, b3, d3) = (s[2] * d2 + t2 * a2, t3 * d2 + t2 * c2, (1.0 + t2 + t3) * d2 - t2 * b2);
+            v[3] = (s[3] * d3 + t3 * a3) / ((1.0 + t3 + t4) * d3 - t3 * b3);
+            let r = [d1, d2, d3].map(|d| 1.0 / d);
+            v[2] = (a3 + b3 * v[3]) * r[2];
+            v[1] = (a2 + b2 * v[2] + c2 * v[3]) * r[1];
+            v[0] = (a1 + b1 * v[1] + c1 * v[3]) * r[0];
             let fb = kk * (v[3] - self.low);
-            self.t = [slope(x - fb), slope(v[0] - v[1]), slope(v[1] - v[2]), slope(v[2] - v[3]), slope(v[3])];
+            let t = slopes([(x - fb) as f32, (v[0] - v[1]) as f32, (v[1] - v[2]) as f32, (v[2] - v[3]) as f32, v[3] as f32, 0.0, 0.0, 0.0]);
+            self.t = std::array::from_fn(|i| t[i] as f64);
         }
         for (s, v) in self.s.iter_mut().zip(v) {
             *s = 2.0 * v - *s;

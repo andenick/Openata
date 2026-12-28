@@ -152,6 +152,96 @@ fn nothing_runs_away() {
     assert!(db(top) + 36.0 < 18.0);
 }
 
+/// Share of what lies between the harmonics, in dB: hiss, or a note that is not held.
+fn hiss(y: &[f32], hz: f32) -> f32 {
+    let x = &y[y.len() - 65_536..];
+    let bin = SR as f64 / x.len() as f64;
+    let (mut all, mut off) = (1e-12, 0.0);
+    for (i, a) in ct_dsp::measure::spectrum(x).iter().enumerate() {
+        let f = i as f64 * bin;
+        if (0.5 * hz as f64..16_000.0).contains(&f) {
+            all += a * a;
+            let k = (f / hz as f64).round();
+            if (f - k * hz as f64).abs() > 4.0 + 0.006 * k * hz as f64 {
+                off += a * a;
+            }
+        }
+    }
+    db((off / all).sqrt() as f32)
+}
+
+/// The bow holds a note with any amount of String, and in tune.
+#[test]
+fn bow_holds_a_string() {
+    let mut worst = (-200.0f32, 0.0f32);
+    for string in [0.0, 0.18, 0.4, 0.6, 0.8, 1.0] {
+        let mut row = vec![];
+        for key in [36, 60, 84] {
+            let y = plain(&[("shape", 0.0), ("string", string), ("strike", -40.0), ("bow", 0.6), ("release", 900.0)]).note(key, 0.8, 2.5, 2.5).0;
+            let (h, c) = (hiss(&y, key_hz(key)), off_by(&y[60_000..], key_hz(key)));
+            row.push((h, c, db(rms(&y[60_000..]))));
+            worst = (worst.0.max(h), worst.1.max(c.abs()));
+        }
+        println!(" load String {string}: hiss in dB, cents, level in dB {row:.1?}");
+        let level = row.iter().map(|r| r.2).sum::<f32>() / 3.0;
+        assert!((-28.0..-12.0).contains(&level));
+    }
+    assert!(worst.0 < -20.0 && worst.1 < 6.0);
+}
+
+/// Pressing a struck string, as Press to does by default, keeps it singing.
+#[test]
+fn pressure_bows_a_struck_string() {
+    let run = |v: f32| {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.preset("Hammered wire");
+        let z = vec![0.0; 120_000];
+        rig.run(&z, &z, None, &[on(0, 52, 0.8), press(9_600, 52, v)]).0
+    };
+    let (still, sung) = (run(0.0), run(1.0));
+    let (more, h) = (db(rms(&sung[96_000..]) / rms(&still[96_000..])), hiss(&sung, key_hz(52)));
+    println!(" load a pressed wire: {more:+.1} dB after 2 s, hiss {h:.1} dB");
+    assert!(more > 12.0 && h < -20.0);
+}
+
+/// Swell at 80 % still plays on a keyboard without pressure.
+#[test]
+fn swell_plays_without_pressure() {
+    for name in ["Played by pressure", "Only the finger"] {
+        let level = |v: f32| {
+            let mut rig = Rig::new(&PLUGIN.def, SR);
+            rig.preset(name);
+            let z = vec![0.0; 144_000];
+            db(rms(&rig.run(&z, &z, None, &[on(0, 57, 0.8), press(4_800, 57, v)]).0[96_000..]))
+        };
+        let (rest, full) = (level(0.0), level(1.0));
+        println!(" load {name}: without pressure {rest:.1} dB, with all of it {full:.1} dB");
+        assert!(rest > -42.0 && (8.0..24.0).contains(&(full - rest)));
+    }
+}
+
+/// Four loud notes together are turned down, not bent out of shape.
+#[test]
+fn loud_chords_stay_clean() {
+    let play = |level: f32| {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.set(&[("level", level), ("shape", 1.0), ("hardness", 0.2), ("decay", 9_000.0), ("string", 0.0)]);
+        let z = vec![0.0; 48_000];
+        rig.run(&z, &z, None, &[on(0, 48, 1.0), on(0, 55, 1.0), on(0, 60, 1.0), on(0, 64, 1.0)]).0
+    };
+    let (quiet, loud) = (play(-24.0), play(9.0));
+    // What is left of the loud chord once the quiet one, at the best level for each 5 ms, is taken out.
+    let (mut left, mut all) = (0.0, 1e-12);
+    for (a, b) in quiet.chunks(240).zip(loud.chunks(240)) {
+        let g = a.iter().zip(b).map(|(a, b)| a * b).sum::<f32>() / a.iter().map(|a| a * a).sum::<f32>().max(1e-12);
+        left += a.iter().zip(b).map(|(a, b)| (b - g * a).powi(2)).sum::<f32>();
+        all += b.iter().map(|b| b * b).sum::<f32>();
+    }
+    let bent = db((left / all).sqrt());
+    println!(" load a hard chord with Level up: {:+.1} dBFS, {bent:.1} dB of it is distortion", db(peak(&loud)));
+    assert!(peak(&loud) < 1.0 && bent < -28.0);
+}
+
 /// Not a check: a table of level and colour for every preset, for tuning by eye.
 #[test]
 #[ignore = "prints a survey"]
@@ -189,4 +279,28 @@ fn survey() {
         let y = make().run(&z, &z, None, &ev).0;
         println!(" press {:.0} to {:.0} dB c{:.0}", db(rms(&y[18_000..24_000])), db(rms(&y[60_000..])), centroid(&y[60_000..]));
     }
+}
+
+/// A chord takes over voices whose notes die away at that very moment: its notes are heard, and they stop.
+#[test]
+fn a_taken_voice_keeps_its_new_note() {
+    const VOICES: u8 = 8;
+    let at = |t: f32| (t * SR) as u32;
+    let mut worst = (f32::MAX, 0.0f32);
+    for step in 0..72 {
+        // Three keys go up while the others stay down, and a little later three new ones are struck.
+        let t = 0.06 + step as f32 * 32.0 / SR;
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.set(&[("release", 30.0), ("room", 0.0)]);
+        let mut ev: Vec<Timed> = (0..VOICES).flat_map(|i| [on(0, 36 + 2 * i, 0.8), off(at(if i < 3 { 0.06 } else { t + 0.02 }), 36 + 2 * i)]).collect();
+        // Only the last of the new keys is held, so that it can be heard alone.
+        ev.extend((VOICES..VOICES + 3).flat_map(|i| [on(at(t), 36 + 2 * i, 0.8), off(at(t + if i == VOICES + 2 { 0.3 } else { 0.02 }), 36 + 2 * i)]));
+        ev.sort_by_key(|e| e.at);
+        let still = vec![0.0; at(0.9) as usize];
+        let y = rig.run(&still, &still, None, &ev).0;
+        let level = |a: f32, b: f32| rms(&y[at(t + a) as usize..at(t + b) as usize]);
+        worst = (worst.0.min(level(0.2, 0.28)), worst.1.max(level(0.6, 0.7)));
+    }
+    println!("the new note is at least at {:.0} dB and leaves at most {:.0} dB behind", db(worst.0), db(worst.1));
+    assert!(worst.0 > 0.003 && worst.1 < 0.000_3);
 }

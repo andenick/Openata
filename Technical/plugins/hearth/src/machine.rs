@@ -1,7 +1,8 @@
 //! Keys into registers, registers through their fixed filters, then ensemble, phaser and room.
 
 use crate::bucket::{Bucket, Filters};
-use crate::tones::{Bow, Generators, KEYS, Key, Phases, warm_up};
+use crate::guard::Guard;
+use crate::tones::{Bow, CORNERS, Generators, KEYS, Key, Phases, warm_up};
 use crate::*;
 use ct_dsp::filter::{Biquad, BiquadCoeffs as B};
 use ct_dsp::reverb::Plate;
@@ -84,6 +85,9 @@ pub struct Hearth {
     plate: Plate,
     space: bool,
     dc: [Biquad; 2],
+    guard: Guard,
+    /// Samples since anything was heard, below -120 dBFS.
+    quiet: usize,
 }
 
 impl Hearth {
@@ -111,6 +115,8 @@ impl Hearth {
             plate: Plate::new(),
             space: false,
             dc: [Biquad::new(), Biquad::new()],
+            guard: Guard::new(),
+            quiet: 0,
         }
     }
     fn press(&mut self, key: u8, vel: f32) {
@@ -131,9 +137,9 @@ impl Hearth {
         let sr = self.sr;
         let low = |hz: f32| B::lowpass(sr, (hz * tone.exp2()).clamp(200.0, 0.42 * sr), 0.7);
         let set = [
-            [B::highpass(sr, 45.0, 0.7), B::peak(sr, 270.0, 1.1, 5.0 * body), B::peak(sr, 1100.0, 1.4, -4.0 * body), low(2400.0)],
-            [B::highpass(sr, 110.0, 0.7), B::peak(sr, 520.0, 1.0, -4.0 * body), B::peak(sr, 1500.0, 1.2, 6.0 * body), low(6200.0)],
-            [B::highpass(sr, 300.0, 0.7), B::peak(sr, 900.0, 1.0, -5.0 * body), B::peak(sr, 3100.0, 1.3, 6.0 * body), low(9500.0)],
+            [B::highpass(sr, 45.0, 0.7), B::peak(sr, 270.0, 1.1, 5.0 * body), B::peak(sr, 1100.0, 1.4, -4.0 * body), low(CORNERS[0])],
+            [B::highpass(sr, 110.0, 0.7), B::peak(sr, 520.0, 1.0, -4.0 * body), B::peak(sr, 1500.0, 1.2, 6.0 * body), low(CORNERS[1])],
+            [B::highpass(sr, 300.0, 0.7), B::peak(sr, 900.0, 1.0, -5.0 * body), B::peak(sr, 3100.0, 1.3, 6.0 * body), low(CORNERS[2])],
             [B::highpass(sr, 90.0, 0.7), B::peak(sr, 1300.0, 1.1, 5.0 * body), B::peak(sr, 420.0, 1.2, 2.0 * body), low(8000.0)],
         ];
         for (row, set) in self.body.iter_mut().zip(set) {
@@ -153,6 +159,7 @@ impl Processor for Hearth {
         self.lines.iter_mut().for_each(Bucket::prepare);
         self.plate.prepare(sr);
         self.plate.set(2.6, 18.0, 8000.0, 4200.0, 0.6);
+        self.guard.prepare(sr);
         for d in &mut self.dc {
             d.prepare(sr);
             d.set(B::highpass(sr, 18.0, 0.7));
@@ -166,6 +173,8 @@ impl Processor for Hearth {
         self.lines.iter_mut().for_each(Bucket::reset);
         self.phaser = Phaser::default();
         self.plate.reset();
+        self.guard.reset();
+        self.quiet = 0;
         self.dc.iter_mut().for_each(Biquad::reset);
         (self.pedal, self.tuned, self.space, self.hum, self.sweep) = (false, false, false, 0.0, [0.0; 2]);
     }
@@ -222,6 +231,7 @@ impl Processor for Hearth {
             release: c.get(RELEASE),
             dynamics: c.get(DYNAMICS),
             tone,
+            open: tone.exp2(),
             press: spread(PRESS_TO, PRESS),
             slide,
             wheel: self.touch.wheel,
@@ -230,13 +240,56 @@ impl Processor for Hearth {
         self.phases.fill(&mut self.gen_, &self.keys, n);
         let mut bus = [[0.0f32; 32]; 4];
         let mut open = 0.0f32;
+        let mut played = fresh;
         for k in self.keys.iter_mut().filter(|k| !k.is_silent()) {
             k.render(&self.phases, &bow, &self.touch, sr, &mut bus, n);
             open = open.max(k.level);
+            played = true;
         }
+        let rates = [c.get(SLOW_RATE), c.get(FAST_RATE)];
+        for (p, hz) in self.sweep.iter_mut().zip(rates) {
+            *p = (*p + (hz * n as f32 / sr) as f64).fract();
+        }
+        // The ensemble and the room cost more than the keys. Half a second after the last sound they rest.
+        if played {
+            self.quiet = 0;
+        }
+        if self.quiet < (0.5 * sr) as usize {
+            self.cabinet(c, &bus, open, fresh, l, r);
+            let loud = l.iter().chain(r.iter()).any(|v| v.abs() > 1e-6);
+            self.quiet = if loud { 0 } else { self.quiet + n };
+        } else {
+            l.fill(0.0);
+            r.fill(0.0);
+        }
+
+        c.viz.set(0, self.sweep[0] as f32);
+        c.viz.set(1, self.sweep[1] as f32);
+        c.viz.set(2, open);
+        for k in 0..12 {
+            c.viz.set(4 + k, self.gen_.cents[k]);
+        }
+        let mut count = 0;
+        for (i, k) in self.keys.iter().enumerate() {
+            let on = k.level > 1e-3;
+            count += on as usize;
+            if i < 16 {
+                c.viz.set(16 + 3 * i, if on { k.key as f32 + k.finger.bend } else { -1.0 });
+                c.viz.set(17 + 3 * i, k.level);
+                c.viz.set(18 + 3 * i, k.finger.pressure);
+            }
+        }
+        c.viz.set(3, count as f32);
+    }
+}
+
+impl Hearth {
+    /// Everything after the keys: the registers' bodies, the ensemble, phaser, room and level.
+    fn cabinet(&mut self, c: &Ctx, bus: &[[f32; 32]; 4], open: f32, fresh: bool, l: &mut [f32], r: &mut [f32]) {
+        let (sr, n, age) = (self.sr, c.n, c.get(AGE));
         let gains = [0.62, 0.6, 0.55, 1.05];
         let mut x = [0.0f32; 32];
-        for ((row, bus), g) in self.body.iter_mut().zip(&bus).zip(gains) {
+        for ((row, bus), g) in self.body.iter_mut().zip(bus).zip(gains) {
             for i in 0..n {
                 x[i] += g * row.iter_mut().fold(bus[i], |v, f| f.tick(v));
             }
@@ -245,10 +298,6 @@ impl Processor for Hearth {
         // Three bucket-brigade lines a third of a turn apart.
         let (through, depth) = ensemble(c.get(ENSEMBLE));
         let wide = c.get(SPREAD);
-        let rates = [c.get(SLOW_RATE), c.get(FAST_RATE)];
-        for (p, hz) in self.sweep.iter_mut().zip(rates) {
-            *p = (*p + (hz * n as f32 / sr) as f64).fract();
-        }
         let flutter = c.get(FLUTTER);
         let goal: [f32; 3] = std::array::from_fn(|k| delay_ms(k, self.sweep[0] as f32, self.sweep[1] as f32, depth, flutter));
         if fresh {
@@ -262,6 +311,7 @@ impl Processor for Hearth {
         let hiss = self.hum * age * age * 0.012;
         let (side, mid) = (0.62 + 0.23 * wide, 0.62 - 0.12 * wide);
         let other = 0.62 * (1.0 - wide);
+        let stages = self.filters.stages(CENTRE as f64 * 1e-3);
         for i in 0..n {
             self.wet += dwet;
             let dry = x[i];
@@ -270,7 +320,7 @@ impl Processor for Hearth {
                 self.delay[k] += glide[k];
                 let feed = 0.8 * dry + hiss * self.rng.bipolar();
                 // Charges saturate gently, more so in an old machine.
-                y[k] = 1.25 * self.lines[k].tick(&self.filters, feed, self.delay[k] as f64 * 1e-3, CENTRE as f64 * 1e-3, |v| v - 0.12 * age * v * v * v / (1.0 + v * v));
+                y[k] = 1.25 * self.lines[k].tick(&self.filters, feed, self.delay[k] as f64 * 1e-3, stages, |v| v - 0.12 * age * v * v * v / (1.0 + v * v));
             }
             let straight = dry * (1.0 - self.wet);
             l[i] = straight + self.wet * (side * y[0] + mid * y[1] + other * y[2]);
@@ -294,26 +344,7 @@ impl Processor for Hearth {
                 (x, y) = (x + 0.75 * p.0, y + 0.75 * p.1);
             }
             let g = level.tick() * 0.125;
-            let clip = |v: f32| if v.abs() < 0.5 { v } else { v.signum() * (0.5 + 0.5 * fast_tanh((v.abs() - 0.5) * 2.0)) };
-            (*l, *r) = (clip(x * g), clip(y * g));
+            (*l, *r) = self.guard.tick(x * g, y * g);
         }
-
-        c.viz.set(0, self.sweep[0] as f32);
-        c.viz.set(1, self.sweep[1] as f32);
-        c.viz.set(2, open);
-        for k in 0..12 {
-            c.viz.set(4 + k, self.gen_.cents[k]);
-        }
-        let mut count = 0;
-        for (i, k) in self.keys.iter().enumerate() {
-            let on = k.level > 1e-3;
-            count += on as usize;
-            if i < 16 {
-                c.viz.set(16 + 3 * i, if on { k.key as f32 + k.finger.bend } else { -1.0 });
-                c.viz.set(17 + 3 * i, k.level);
-                c.viz.set(18 + 3 * i, k.finger.pressure);
-            }
-        }
-        c.viz.set(3, count as f32);
     }
 }

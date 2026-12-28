@@ -2,20 +2,22 @@
 
 use ct_core::*;
 use ct_dsp::reverb::{Decay, Diffuser, Fdn8};
-use ct_dsp::util::{midi_to_hz, sin_turns};
+use ct_dsp::util::{DcBlock, midi_to_hz, sin_turns};
 use ct_ui::Plugin;
 
+mod guard;
 mod picture;
 mod rim;
 mod voices;
+use guard::Guard;
 use rim::{BOWLS, Hand, MODES, Rim};
 use voices::{State, Voices};
 
 params! {
-    BODY = P::choice("bowl", "Bowl", BOWLS, 0).desc("What the rim is made of. Bronze is rich, crystal nearly pure, glass clear and quick, tin bright, the bell almost in tune with itself.");
+    BODY = P::choice("bowl", "Bowl", BOWLS, 0).desc("What the rim is made of. Bronze is rich, crystal nearly pure, glass clear and quick, tin bright and buzzing, the bell almost in tune with itself.");
     STRIKE = P::pct("strike", "Strike", 0.6).desc("How hard the mallet hits at the start of a note. At zero nothing is struck and only rubbing makes sound.");
     RUB = P::pct("rub", "Rub", 0.1).desc("How strongly the rim is rubbed while a key is held, before any pressure. At zero the note is only struck and rings out.");
-    HARD = P::pct("mallet", "Mallet", 0.35).desc("From soft felt to bare wood. Hard mallets bring out the high tones and more edge when rubbing.");
+    HARD = P::pct("mallet", "Mallet", 0.35).desc("From soft felt to bare wood. Struck, hard mallets are brighter. Rubbed, felt leaves one round tone, and wood makes the high tones sing along and the edge buzz.");
     RING = P::skew("ring", "Ring", 0.3, 40.0, 6.0, 9.0).unit(Unit::Sec).desc("How long the bowl rings by itself, to 60 dB down around middle C. Higher notes are shorter.");
     BEAT = P::skew("beat", "Beat", 0.0, 12.0, 1.5, 1.3).unit(Unit::Hz).desc("How often a second the ringing swells and sinks, because no bowl is perfectly round. Zero is steady.");
     OVERTONES = P::pct("overtones", "Overtones", 0.55).desc("Loudness of the higher tones against the lowest one, which carries the pitch.");
@@ -35,9 +37,9 @@ params! {
     DECAY = P::skew("space_decay", "Space decay", 0.4, 20.0, 4.0, 4.5).unit(Unit::Sec).group("Output").desc("How long the reverb rings, to 60 dB down.");
     LEVEL = P::db("level", "Level", -36.0, 6.0, -9.0).group("Output").desc("Output level. Long rings pile up, so leave some room.");
 
-    PRESS_TO = P::choice("press_to", "Press to", &["Rub", "Swell", "Mallet", "Water"], 0).group("Touch").desc("What pushing harder on a held pad does. Rub sets the rim singing under your finger. Swell makes notes start quiet and lets pressure bring them in. Water tilts the bowl.");
+    PRESS_TO = P::choice("press_to", "Press to", &["Rub", "Swell", "Mallet", "Water"], 0).group("Touch").desc("What pushing harder on a held pad does. Rub sets the rim singing under your finger. Swell makes notes start quiet and lets pressure bring them in. Mallet hardens the next stroke, and a rim that is being rubbed at once. Water tilts the bowl.");
     PRESS = P::bipolar("press", "Press depth", 0.8).group("Touch").desc("How strongly pressure acts. Negative values turn it around.");
-    SLIDE_TO = P::choice("slide_to", "Slide to", &["Mallet", "Water", "Beat", "Turn"], 0).group("Touch").desc("What moving the finger up the pad does, on controllers that send it (MPE).");
+    SLIDE_TO = P::choice("slide_to", "Slide to", &["Mallet", "Water", "Beat", "Turn"], 0).group("Touch").desc("What moving the finger up the pad does, on controllers that send it (MPE). Mallet counts at the stroke or on a rubbed rim, Turn only on a rubbed rim.");
     SLIDE = P::bipolar("slide", "Slide depth", 0.5).group("Touch").desc("How strongly the finger's position acts.");
 }
 
@@ -67,6 +69,9 @@ struct Bowl {
     touch: Touch,
     smear: [Diffuser; 2],
     room: Fdn8,
+    /// A mallet pushes the rim to one side as well, which makes no sound.
+    still: [DcBlock; 2],
+    guard: Guard,
     last: usize,
     frames: u32,
 }
@@ -81,6 +86,8 @@ impl Bowl {
             touch: Touch::default(),
             smear: [Diffuser::new(), Diffuser::new()],
             room: Fdn8::new(),
+            still: [DcBlock::new(), DcBlock::new()],
+            guard: Guard::new(),
             last: 0,
             frames: 0,
         }
@@ -102,6 +109,8 @@ impl Processor for Bowl {
         self.touch.reset();
         self.smear.iter_mut().for_each(Diffuser::reset);
         self.room.reset();
+        self.still.iter_mut().for_each(|d| d.prepare_with_cutoff(self.sr, 18.0));
+        self.guard = Guard::new();
         (self.last, self.frames) = (0, 0);
     }
     fn tail(&self) -> f32 {
@@ -174,6 +183,7 @@ impl Processor for Bowl {
                 // A mallet that goes round faster has to pull the pattern along faster.
                 gather: 22.0 * p.rub * p.rub + 80.0 * p.rub * turn,
                 contact: p.contact,
+                lean: p.contact * p.rub * p.rub,
                 build: c.get(BUILD) * 0.001 * (1.6 - 1.3 * p.rub).max(0.3),
                 turn,
                 scrape: c.get(SCRAPE),
@@ -196,14 +206,18 @@ impl Processor for Bowl {
             }
         }
         let (mut space, mut level) = (c.ramp(SPACE), c.ramp_db(LEVEL));
+        for (d, x) in self.still.iter_mut().zip([&mut *l, &mut *r]) {
+            x.iter_mut().for_each(|x| *x = d.tick(*x));
+        }
         let [s0, s1] = &mut self.smear;
-        for (l, r) in l.iter_mut().zip(r) {
+        for (l, r) in l.iter_mut().zip(r.iter_mut()) {
             let (s, g) = (space.tick(), level.tick());
             let (wl, wr) = self.room.tick(s0.tick(*l) * s, s1.tick(*r) * s);
             let dry = 1.0 - 0.3 * s;
             *l = g * (*l * dry + 0.55 * wl);
             *r = g * (*r * dry + 0.55 * wr);
         }
+        self.guard.run(l, r, sr);
         self.publish(c);
     }
 }
@@ -243,7 +257,7 @@ pub static PLUGIN: Plugin = Plugin {
         params: PARAMS,
         presets: &[
             Preset { name: "Temple bowl", desc: "Deep bronze struck with felt; press to make it sing", values: &[("ring", 16.0), ("beat", 0.8), ("mallet", 0.25), ("overtones", 0.6), ("space", 0.45), ("rub", 0.1), ("damp", 0.0)] },
-            Preset { name: "Rubbed by pressure", desc: "Nothing is struck: only pressing a pad makes the glass sing", values: &[("bowl", 2.0), ("strike", 0.02), ("rub", 0.03), ("press", 1.0), ("build", 160.0), ("ring", 4.0), ("overtones", 0.4), ("edge", 0.35), ("beat", 0.6), ("space", 0.5)] },
+            Preset { name: "Rubbed by pressure", desc: "Nothing is struck: the glass hums faintly until you press, then it sings", values: &[("bowl", 2.0), ("strike", 0.0), ("rub", 0.28), ("press", 0.75), ("build", 160.0), ("ring", 4.0), ("overtones", 0.4), ("edge", 0.35), ("beat", 0.6), ("space", 0.5)] },
             Preset { name: "Glass choir", desc: "Bowed glasses for slow chords; held keys sing by themselves", values: &[("bowl", 2.0), ("strike", 0.0), ("rub", 0.55), ("press", 0.45), ("build", 260.0), ("ring", 2.5), ("beat", 0.9), ("edge", 0.25), ("overtones", 0.35), ("damp", 0.2), ("space", 0.55), ("space_decay", 7.0)] },
             Preset { name: "Crystal pool", desc: "Nearly pure tones that beat slowly, wide and very long", values: &[("bowl", 1.0), ("ring", 26.0), ("beat", 0.45), ("strike", 0.5), ("mallet", 0.15), ("overtones", 0.3), ("rub", 0.25), ("swirl", 0.6), ("space", 0.5), ("damp", 0.0)] },
             Preset { name: "Water bowl", desc: "Pitch sinks and sloshes as you press; strange and playful", values: &[("press_to", 3.0), ("press", 1.0), ("water", 0.15), ("strike", 0.75), ("rub", 0.0), ("mallet", 0.5), ("ring", 7.0), ("beat", 2.5), ("space", 0.35)] },

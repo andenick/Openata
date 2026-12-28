@@ -107,6 +107,82 @@ fn bend_is_in_tune() {
     assert!(c.abs() < 1.0);
 }
 
+/// Share of what lies between the harmonics, in dB: a still wave has none, a tossed one much.
+fn unrest(y: &[f32], hz: f32) -> f32 {
+    let x = &y[y.len() - 65_536..];
+    let m = ct_dsp::measure::spectrum(x);
+    let bin = SR as f64 / x.len() as f64;
+    let (mut all, mut off) = (1e-12, 0.0);
+    for (i, a) in m.iter().enumerate() {
+        let f = i as f64 * bin;
+        if (0.5 * hz as f64..12_000.0).contains(&f) {
+            all += a * a;
+            if (f - (f / hz as f64).round() * hz as f64).abs() > 2.5 {
+                off += a * a;
+            }
+        }
+    }
+    db((off / all).sqrt() as f32)
+}
+
+/// Storm must be felt from the first touch to the last: more restless with every step, and louder.
+#[test]
+fn storm_grows_with_pressure() {
+    for key in [48, 60] {
+        let seen: Vec<(f32, f32)> = [0.0, 0.33, 0.67, 1.0]
+            .iter()
+            .map(|v| {
+                let mut rig = plain(&[("press_to", 1.0), ("press", 1.0), ("cutoff", 3_200.0), ("motion", 0.45)]);
+                let z = vec![0.0; 144_000];
+                let y = rig.run(&z, &z, None, &[on(0, key, 0.8), press(9_600, key, *v)]).0;
+                (unrest(&y, key_hz(key)), db(rms(&y[78_464..])))
+            })
+            .collect();
+        println!(" load key {key}: between the harmonics, and level, in dB {seen:.1?}");
+        assert!(seen.windows(2).all(|w| w[1].0 > w[0].0 + 0.5 && w[1].1 > w[0].1 + 0.5));
+        assert!(seen[3].0 > seen[0].0 + 15.0 && seen[3].1 > seen[0].1 + 4.0 && seen[3].1 < seen[0].1 + 14.0);
+    }
+}
+
+/// Swell at 80 % still plays on a keyboard without pressure.
+#[test]
+fn swell_plays_without_pressure() {
+    let level = |v: f32| {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.preset("Played by pressure");
+        let z = vec![0.0; 96_000];
+        db(rms(&rig.run(&z, &z, None, &[on(0, 57, 0.8), press(4_800, 57, v)]).0[48_000..]))
+    };
+    let (rest, full) = (level(0.0), level(1.0));
+    println!(" load without pressure {rest:.1} dB, with all of it {full:.1} dB");
+    assert!(rest > -45.0 && (10.0..20.0).contains(&(full - rest)));
+}
+
+/// Eight strings take turns, so that no block of 32 samples has to move all of them.
+#[test]
+fn chords_do_not_work_in_bursts() {
+    const N: usize = 750;
+    let mut best = [f64::MAX; N];
+    for _ in 0..6 {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        let ev: Vec<Timed> = (0..8).map(|k| on(0, 40 + 5 * k, 0.8)).collect();
+        let mut out = Vec::with_capacity(4_096);
+        for (b, best) in best.iter_mut().enumerate() {
+            let (mut l, mut r) = ([0.0; 32], [0.0; 32]);
+            let t = cpu_seconds();
+            rig.engine.process(&mut l, &mut r, None, if b == 0 { &ev } else { &[] }, rig.transport, &mut out);
+            *best = best.min(cpu_seconds() - t);
+        }
+    }
+    let mean = best[8..].iter().sum::<f64>() / (N - 8) as f64;
+    // The very longest may have been disturbed by another program every time.
+    let mut sorted = best[8..].to_vec();
+    sorted.sort_by(f64::total_cmp);
+    let worst = sorted[sorted.len() - 8];
+    println!(" load eight notes, blocks of 32: {:.1} % on average, {:.1} % in the longest", mean * 1.5e5, worst * 1.5e5);
+    assert!(worst < 2.0 * mean);
+}
+
 /// Any string, from slack to a steel rod in a gale, stays within bounds for ten seconds.
 #[test]
 fn no_string_runs_away() {
@@ -164,4 +240,28 @@ fn survey() {
         let y = make().run(&z, &z, None, &ev).0;
         println!(" press {:.0} to {:.0} dB c{:.0}", db(rms(&y[18_000..24_000])), db(rms(&y[60_000..])), centroid(&y[60_000..]));
     }
+}
+
+/// A chord takes over voices whose notes die away at that very moment: its notes are heard, and they stop.
+#[test]
+fn a_taken_voice_keeps_its_new_note() {
+    const VOICES: u8 = 8;
+    let at = |t: f32| (t * SR) as u32;
+    let mut worst = (f32::MAX, 0.0f32);
+    for step in 0..72 {
+        // Three keys go up while the others stay down, and a little later three new ones are struck.
+        let t = 0.06 + step as f32 * 32.0 / SR;
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.set(&[("attack", 1.0), ("release", 5.0), ("room", 0.0)]);
+        let mut ev: Vec<Timed> = (0..VOICES).flat_map(|i| [on(0, 36 + 2 * i, 0.8), off(at(if i < 3 { 0.06 } else { t + 0.02 }), 36 + 2 * i)]).collect();
+        // Only the last of the new keys is held, so that it can be heard alone.
+        ev.extend((VOICES..VOICES + 3).flat_map(|i| [on(at(t), 36 + 2 * i, 0.8), off(at(t + if i == VOICES + 2 { 0.3 } else { 0.02 }), 36 + 2 * i)]));
+        ev.sort_by_key(|e| e.at);
+        let still = vec![0.0; at(0.9) as usize];
+        let y = rig.run(&still, &still, None, &ev).0;
+        let level = |a: f32, b: f32| rms(&y[at(t + a) as usize..at(t + b) as usize]);
+        worst = (worst.0.min(level(0.2, 0.28)), worst.1.max(level(0.6, 0.7)));
+    }
+    println!("the new note is at least at {:.0} dB and leaves at most {:.0} dB behind", db(worst.0), db(worst.1));
+    assert!(worst.0 > 0.003 && worst.1 < 0.000_3);
 }

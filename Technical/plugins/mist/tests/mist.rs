@@ -1,6 +1,7 @@
 use ct_core::{Note, Timed};
 use ct_dsp::measure::{cents, partial_hz, spectrum};
 use ct_mist::PLUGIN;
+use ct_mist::sources::{LEN, RATE, bank};
 use ct_test::*;
 
 #[global_allocator]
@@ -203,4 +204,65 @@ fn held_notes_do_not_warble() {
         println!("{name}: level spread {spread:.2} dB");
         assert!(spread < 3.0);
     }
+}
+
+/// Constant part of a sound as a share of the whole.
+fn offset(x: &[f32]) -> f32 {
+    (x.iter().sum::<f32>() / x.len() as f32).abs() / rms(x)
+}
+
+/// Grains that start at either end of the recording have to play it, not rest on its last sample.
+/// The recordings themselves are not equally loud everywhere, so their own level is taken off.
+#[test]
+fn grains_play_on_at_both_ends() {
+    let (mut worst, mut quiet) = ((0.0f32, String::new()), (0.0f32, String::new()));
+    for src in [0.0, 2.0, 3.0] {
+        for (size, reverse) in [(60.0, 0.0), (250.0, 0.5), (900.0, 1.0)] {
+            for key in [31, 48, 67] {
+                let at = |p: f32| {
+                    let mut r = rig(&PLAIN);
+                    r.set(&[("source", src), ("position", p), ("size", size), ("reverse", reverse), ("press", 0.0)]);
+                    let y = r.note(key, 1.0, 2.0, 2.0).0;
+                    (y[24_000..].chunks_exact(21_600).map(offset).fold(0.0, f32::max), db(rms(&y[24_000..])))
+                };
+                let (root, rate) = bank().pick(440.0 * 2f32.powf((key as f32 - 69.0) / 12.0));
+                let travel = size * 0.001 * RATE * rate;
+                let own = |p: f32| {
+                    let from = (p * LEN as f32 - travel * 0.5).clamp(0.0, LEN as f32 - travel) as usize;
+                    db(rms(&bank().recording(src as usize, root)[from..from + travel as usize]))
+                };
+                let middle = at(0.5).1 - own(0.5);
+                for p in [0.0, 1.0] {
+                    let end = at(p);
+                    let name = format!("source {src}, key {key}, {size} ms, position {p}");
+                    if end.0 > worst.0 {
+                        worst = (end.0, name.clone());
+                    }
+                    let less = end.1 - own(p) - middle;
+                    if less < quiet.0 {
+                        quiet = (less, name);
+                    }
+                }
+            }
+        }
+    }
+    println!("largest offset at the ends {:.0} dB under the sound ({}); quietest end {:+.1} dB against the middle, for what is recorded there ({})", db(worst.0), worst.1, quiet.0, quiet.1);
+    assert!(db(worst.0) < -40.0 && quiet.0 > -6.0);
+}
+
+/// Once the last tail has gone the room rests too, and the next note is as loud as the first.
+#[test]
+fn rests_when_it_is_silent() {
+    let mut r = rig(&[("release", 50.0), ("attack", 20.0), ("space_decay", 0.4)]);
+    let y = play(&mut r, 7.0, &[on(0, 60, 1.0), off(48000, 60), on(288000, 60, 1.0)]).0;
+    let (first, gap, again) = (&y[..48000], &y[264000..288000], &y[288000..]);
+    let change = db(rms(again)) - db(rms(first));
+    // Time for a tenth of a second, the quickest of many.
+    let mut time = |ev: &[Timed]| {
+        play(&mut r, 3.0, ev);
+        (0..20).map(|_| { let t = cpu_seconds(); play(&mut r, 0.1, &[]); cpu_seconds() - t }).fold(f64::MAX, f64::min)
+    };
+    let (quiet, busy) = (time(&[Timed { at: 0, note: Note::AllOff }]), time(&[on(0, 60, 1.0)]));
+    println!("loudest sample of the gap {:.1e}; the next note is {change:+.1} dB louder; silence costs {:.0} % of a note", peak(gap), 100.0 * quiet / busy);
+    assert!(gap.iter().all(|v| *v == 0.0) && change.abs() < 3.0 && quiet < 0.3 * busy);
 }

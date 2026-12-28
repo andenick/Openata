@@ -39,7 +39,8 @@ fn fall(t: f32, curve: f32) -> f32 {
     let k = 0.05 + 9.0 * curve;
     ((-k * t).exp() - (-k).exp()) / (1.0 - (-k).exp())
 }
-/// Level at `ms`: hold, then -60 dB at `hold + decay`.
+/// Level at `ms`: hold, then -60 dB at `hold + decay`. For the picture; the sound counts it down
+/// sample by sample, so that a finger can shorten what is left but never bring back what is gone.
 fn body(ms: f32, hold: f32, decay: f32) -> f32 {
     if ms < hold { 1.0 } else { (-6.907_755 * (ms - hold) / decay).exp() }
 }
@@ -48,6 +49,8 @@ struct Thud {
     sr: f32,
     /// Milliseconds since the hit; negative means silent.
     ms: f32,
+    /// Level of the body, 1 at the hit.
+    level: f32,
     phase: f64,
     vel: f32,
     key: f32,
@@ -75,6 +78,7 @@ impl Thud {
         Self {
             sr: 48_000.0,
             ms: -1.0,
+            level: 0.0,
             phase: 0.0,
             vel: 0.0,
             key: 36.0,
@@ -103,7 +107,7 @@ impl Thud {
         }
         self.key_now = self.key;
         self.ghost += self.last;
-        (self.ms, self.phase, self.vel, self.release, self.click_phase) = (0.0, 0.0, vel, 1.0, 0.0);
+        (self.ms, self.level, self.phase, self.vel, self.release, self.click_phase) = (0.0, 1.0, 0.0, vel, 1.0, 0.0);
         self.click_bp = [0.0; 2];
     }
     /// Repeat the hit while the pad is pressed, on the song's grid, starting with the next step.
@@ -183,6 +187,7 @@ impl Processor for Thud {
         let lp = 1.0 - (-std::f32::consts::TAU * c.get(TONE).min(0.45 * self.sr) / self.sr).exp();
         let dc = 1.0 - (-std::f32::consts::TAU * 6.0 / self.sr).exp();
         let fade = (-dt / 1.0).exp();
+        let fall_off = (-6.907_755 * dt / decay).exp();
         let (mut drive, mut level) = (c.ramp_db(DRIVE), c.ramp_db(LEVEL));
         for (l, r) in l.iter_mut().zip(r) {
             let mut x = 0.0;
@@ -192,8 +197,10 @@ impl Processor for Thud {
                 let hz = (c.get(TUNE) * 2f32.powf(semis / 12.0)).min(0.4 * self.sr);
                 self.phase = (self.phase + (hz / self.sr) as f64).fract();
                 // 0.3 ms rise: long enough not to tick, short enough not to soften.
-                let level = body(self.ms, hold, decay);
-                let env = level * (self.ms / 0.3).min(1.0) * self.release;
+                if self.ms >= hold {
+                    self.level *= fall_off;
+                }
+                let env = self.level * (self.ms / 0.3).min(1.0) * self.release;
                 x = (std::f64::consts::TAU * self.phase).sin() as f32 * env * soft;
                 if self.ms < click_len * 7.0 {
                     let e = (-self.ms / (click_len * 0.4)).exp() * click;
@@ -209,7 +216,7 @@ impl Processor for Thud {
                     self.release *= (-dt / 6.0).exp();
                 }
                 self.ms += dt;
-                if level < 1e-5 || self.release < 1e-4 {
+                if self.level < 1e-5 || self.release < 1e-4 {
                     self.ms = -1.0;
                 }
             }
@@ -254,17 +261,19 @@ fn hero(h: &mut Hero) {
     let mid = r.center().y;
     let amp = r.height() * 0.46;
     // The hit itself, drawn with the same formulas the sound uses.
-    let (mut phase, mut t, mut wave) = (0.0f32, 0.0f32, Vec::with_capacity(1600));
-    let dt = 0.02f32.max(total / 30_000.0);
+    let (mut phase, mut t, mut wave) = (0.0f32, 0.0f32, vec![pos2(r.left(), mid)]);
+    let mut dt = 0.02;
     while t < total {
-        let hz = tune * 2f32.powf(punch * fall(t / sweep, curve) / 12.0);
+        let hz = tune * 2f32.powf(punch * fall((t + 0.5 * dt) / sweep, curve) / 12.0);
         phase = (phase + hz * dt / 1000.0).fract();
+        t += dt;
         let v = ((std::f32::consts::TAU * phase).sin() * body(t, hold, decay) * drive).tanh() / drive.tanh();
         let p = pos2(x(t), mid - v * amp);
         if wave.last().is_none_or(|q: &Pos2| p.x - q.x > 0.5) {
             wave.push(p);
         }
-        t += dt;
+        // A pixel further, or a 48th of a cycle where that is shorter.
+        dt = (2.0 * (t * total).sqrt() / r.width()).min(1000.0 / (48.0 * hz)).max(0.02);
     }
     h.line_a(wave, 1.5, 0.45);
     // Pitch, over five octaves above rest.

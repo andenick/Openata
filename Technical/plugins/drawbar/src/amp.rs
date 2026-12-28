@@ -111,10 +111,15 @@ impl Amp {
 
 pub const VIBRATO: &[&str] = &["Off", "Vibrato 1", "Vibrato 2", "Vibrato 3", "Chorus 1", "Chorus 2", "Chorus 3"];
 
-/// A short delay line whose tap is swept up and down seven times a second. Mixed with the direct
-/// sound it becomes a chorus.
+/// Upper limit of the line of coils at its start and at its far end, in Hz.
+const COILS: [f32; 2] = [13_000.0, 4_300.0];
+
+/// A line of coils whose tap is swept up and down seven times a second. The further along, the
+/// later and the darker, so the top pulses while the pitch swings. Mixed with the direct sound it
+/// becomes a chorus.
 pub struct Scanner {
     line: DelayLine,
+    dull: f32,
     lfo: Phasor,
     sr: f32,
     depth: f32,
@@ -124,7 +129,7 @@ pub struct Scanner {
 }
 impl Scanner {
     pub fn new() -> Self {
-        Self { line: DelayLine::new(), lfo: Phasor::new(), sr: 48_000.0, depth: 0.0, dry: 1.0, wet: 0.0, glide: 0.0 }
+        Self { line: DelayLine::new(), dull: 0.0, lfo: Phasor::new(), sr: 48_000.0, depth: 0.0, dry: 1.0, wet: 0.0, glide: 0.0 }
     }
     pub fn prepare(&mut self, sr: f32) {
         self.sr = sr;
@@ -136,22 +141,30 @@ impl Scanner {
     }
     pub fn reset(&mut self) {
         self.line.reset();
-        (self.depth, self.dry, self.wet) = (0.0, 1.0, 0.0);
+        (self.depth, self.dry, self.wet, self.dull) = (0.0, 1.0, 0.0, 0.0);
     }
     pub fn process(&mut self, x: &mut [f32], mode: usize) {
         let depth = [0.0, 0.35, 0.7, 1.1][if mode == 0 { 0 } else { (mode - 1) % 3 + 1 }] * 0.001 * self.sr;
         let (dry, wet) = if mode == 0 { (1.0, 0.0) } else if mode < 4 { (0.0, 1.0) } else { (0.62, 0.62) };
+        if self.wet < 1e-4 && wet == 0.0 {
+            // Off: only the line is kept filled.
+            (self.depth, self.dry, self.wet, self.dull) = (0.0, 1.0, 0.0, 0.0);
+            x.iter().for_each(|v| self.line.push(*v));
+            return;
+        }
+        // One pole per end; in between, a straight line is close enough to the ear.
+        let pole = COILS.map(|hz| 1.0 - (-TAU * hz / self.sr).exp());
+        let full = 1.1e-3 * self.sr;
         for v in x {
             self.depth += (depth - self.depth) * self.glide;
             self.dry += (dry - self.dry) * self.glide;
             self.wet += (wet - self.wet) * self.glide;
             self.line.push(*v);
             let t = self.lfo.tick();
-            if self.wet > 1e-4 {
-                // Between a triangle, as the scanner moves, and a sine, as its capacitors overlap.
-                let at = 2.0 + self.depth * (0.5 + 0.25 * (sin_turns(t) + triangle(t)));
-                *v = self.dry * *v + self.wet * self.line.read_cubic(at);
-            }
+            // Between a triangle, as the scanner moves, and a sine, as its capacitors overlap.
+            let at = self.depth * (0.5 + 0.25 * (sin_turns(t) + triangle(t)));
+            self.dull += (pole[0] + (pole[1] - pole[0]) * at / full) * (self.line.read_cubic(2.0 + at) - self.dull);
+            *v = self.dry * *v + self.wet * self.dull;
         }
     }
 }

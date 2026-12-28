@@ -6,12 +6,13 @@ A lead with no frets. Keys, a sliding finger and a hand in the air all move the 
 
 - **Who decides the pitch.** A key, while one is held or still ringing. Otherwise the hand: Hand is the pitch, Lift the volume, both ordinary parameters that camera, recorded movement, a macro or the mouse can drive. The instrument reports a tail longer than any set, so that it is not put to sleep: a hand sends no notes that would wake it.
 - **Snap.** The distance between two neighbouring notes of the scale is bent by a power curve, `(2t)^(1/(1-snap))` up to the middle and mirrored after it: a ramp at 0, steps at 100. A held key counts as a note of the scale, so accidentals stay where they are. From 80 up the border has some give, so that a trembling hand does not flicker between two notes. Quick small movements of a finger pass through, or strong Snap would swallow its vibrato.
+- **Tune** shifts what sounds by up to two octaves, after Snap and vibrato. The scale stays where it is, so a hand or a movement on Tune bends like the arm of a guitar, all harmony parts with it.
 - **Slides.** A new key keeps the sounding pitch as a remainder that runs out along a smooth curve in exactly the Glide time. Hand and bend go around this and are only smoothed.
 - **Vibrato** waits until the pitch has stood still for an eighth of a second, as players of fretless instruments do.
 - **Tone.** Five wavetable frames with aligned phases: sine, valve theremin, soft saw, bowed string, narrow pulse. Louder is further along. The throat is five parallel resonances from Peterson and Barney's vowels (JASA 1952); the mouth opens before the note passes its first resonance (J. Sundberg 1977). Its level follows the tone without it, so Voice changes colour and not loudness.
 - **Harmony** moves by steps of the scale, also between notes, so parts slide in parallel and land together.
 - **Scales** include Rast, with its quarter tones, and five equal steps, because this instrument can sing them. The step sizes are the usual textbook roundings.
-- **Touch.** Volume, Vowel, Vibrato, Swell. Slide moves vowel, tone, vibrato or air.
+- **Touch.** Volume, Vowel, Vibrato, Swell. Under Swell the unpressed note keeps a share of its level that Press depth decides. Slide moves vowel, tone, vibrato or air.
 
 ## Measured
 
@@ -27,9 +28,11 @@ A lead with no frets. Keys, a sliding finger and a hand in the air all move the 
 | Full pressure on the sounding key | brighter, not only louder | fundamental +7 dB, seventh harmonic +18 dB |
 | Pressure on another key | nothing | bit for bit the same |
 | Sharpest corner while pressing, against the note held hard | 1.15 | 1.00 |
-| Swell, no pressure to full | 24 dB | 37 dB |
-| Load, test build | 15 % | 1.9 % |
-| Worst block of 64 samples | 100 % | 2 % |
+| Swell, no pressure to full, at Press depth 80 and 100 % | 10 and 24 dB | 18 and 39 dB |
+| The same, unpressed note against Volume | above -16 dB at 80 % | -10 and -30 dB |
+| Tune by 5.4 semitones while a note is held: own pitch, harmony part | 0.5 cent | 0.0, 0.0 cents |
+| An LFO at depth 25 % on Tune | 24 semitones in all, no steps | 45.0 to 69.0, at most 0.15 semitones in 2 ms |
+| Load, optimised build | 15 % | 1.6 %, worst block of 64 samples 2 % |
 
 ## Limits
 

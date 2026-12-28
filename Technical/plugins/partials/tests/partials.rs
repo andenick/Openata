@@ -76,7 +76,8 @@ fn there_is_no_aliasing() {
     let mut worst = -200.0f32;
     for key in [73, 87, 99, 111] {
         let mut rig = plain();
-        rig.set(&[("tilt", 0.0), ("count", 96.0), ("sustain", 1.0), ("fade", 0.0)]);
+        // Low enough for the ceiling to do nothing: this is about the oscillators.
+        rig.set(&[("tilt", 0.0), ("count", 96.0), ("sustain", 1.0), ("fade", 0.0), ("level", -24.0)]);
         let y = rig.note(key, 1.0, 1.7, 1.7).0;
         worst = worst.max(alias_floor_db(&y[12_000..77_536], hz(key), SR, 20_000.0));
     }
@@ -179,6 +180,50 @@ fn stealing_and_switching_do_not_click() {
     assert!(steal < 1.8 * still && switch < 1.8 * still);
 }
 
+/// Peak of four keys struck at full velocity and pressed to the bottom, in dBFS, before the ceiling can act: played
+/// with Level 24 dB down, and the 24 dB added again.
+fn dug_in(set: &[(&str, f32)], level: f32, v: f32) -> f32 {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    rig.set(set).set(&[("level", level - 24.0)]);
+    let z = vec![0.0; 72_000];
+    let keys = [48, 55, 60, 64];
+    let mut ev: Vec<Timed> = keys.iter().map(|k| on(0, *k, 1.0)).collect();
+    ev.extend((1..=40).filter(|_| v > 0.0).flat_map(|i| keys.map(|k| press(9_600 + 480 * i, k, v * i as f32 / 40.0))));
+    let (l, r) = rig.run(&z, &z, None, &ev);
+    db(peak(&l).max(peak(&r))) + 24.0
+}
+
+/// What the finger brightens is taken back in level, so the hardest chord stays a chord and not a burst.
+#[test]
+fn a_dug_in_chord_is_stronger_but_not_a_burst() {
+    // A formant of 30 dB on level partials is a peak of its own before anything is pressed.
+    for (name, most, set) in [
+        ("default", 6.0, vec![]),
+        ("Brightness 100 %", 6.0, vec![("press", 1.0)]),
+        ("Brightness 100 %, Formant depth 30 dB", 12.0, vec![("press", 1.0), ("formant_depth", 30.0), ("tilt", 0.0)]),
+        ("Formant 100 %, depth 30 dB", 12.0, vec![("press_to", 1.0), ("press", 1.0), ("formant_depth", 30.0)]),
+    ] {
+        let (rest, hard) = (dug_in(&set, -11.0, 0.0), dug_in(&set, -11.0, 1.0));
+        println!("assert {name}: four hard keys peak at {rest:+.1} dBFS, pressed at {hard:+.1}");
+        assert!(hard < most && hard - rest < 8.0, "{name}: {rest:+.1} to {hard:+.1} dBFS");
+    }
+}
+
+/// The ceiling holds whatever the knobs say, and does nothing to a chord below it.
+#[test]
+fn the_ceiling_holds() {
+    let play = |level: f32| {
+        let mut rig = plain();
+        rig.set(&[("sustain", 1.0), ("level", level)]);
+        let z = vec![0.0; 48_000];
+        rig.run(&z, &z, None, &[on(0, 48, 1.0), on(0, 55, 1.0), on(0, 60, 1.0), on(0, 64, 1.0)]).0
+    };
+    let (low, high) = (play(-20.0), play(6.0));
+    let same = play(-26.0).iter().zip(&low).map(|(a, b)| (a * 10f32.powf(0.3) - b).abs()).fold(0.0, f32::max);
+    println!("assert peak at Level +6 dB {:.2} dBFS, change below the knee {:.0} dB", db(peak(&high)), db(same));
+    assert!(peak(&high) <= 0.945 && peak(&low) < 0.6 && same < 1e-4);
+}
+
 /// Not a test: pictures with notes held. `CT_SCREENSHOTS=/tmp/x cargo test -p ct-sextet -- --ignored look`
 #[test]
 #[ignore = "draws pictures"]
@@ -192,4 +237,28 @@ fn look() {
         (0..4).for_each(|_| h.frame(vec![]));
         h.save(&screenshot_dir().join(format!("partials_{k}.png"))).unwrap();
     }
+}
+
+/// A chord takes over voices whose notes die away at that very moment: its notes are heard, and they stop.
+#[test]
+fn a_taken_voice_keeps_its_new_note() {
+    const VOICES: u8 = 10;
+    let at = |t: f32| (t * SR) as u32;
+    let mut worst = (f32::MAX, 0.0f32);
+    for step in 0..72 {
+        // Three keys go up while the others stay down, and a little later three new ones are struck.
+        let t = 0.06 + step as f32 * 32.0 / SR;
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.set(&[("attack", 0.0), ("release", 5.0)]);
+        let mut ev: Vec<Timed> = (0..VOICES).flat_map(|i| [on(0, 36 + 2 * i, 0.8), off(at(if i < 3 { 0.06 } else { t + 0.02 }), 36 + 2 * i)]).collect();
+        // Only the last of the new keys is held, so that it can be heard alone.
+        ev.extend((VOICES..VOICES + 3).flat_map(|i| [on(at(t), 36 + 2 * i, 0.8), off(at(t + if i == VOICES + 2 { 0.3 } else { 0.02 }), 36 + 2 * i)]));
+        ev.sort_by_key(|e| e.at);
+        let still = vec![0.0; at(0.9) as usize];
+        let y = rig.run(&still, &still, None, &ev).0;
+        let level = |a: f32, b: f32| rms(&y[at(t + a) as usize..at(t + b) as usize]);
+        worst = (worst.0.min(level(0.2, 0.28)), worst.1.max(level(0.6, 0.7)));
+    }
+    println!("the new note is at least at {:.0} dB and leaves at most {:.0} dB behind", db(worst.0), db(worst.1));
+    assert!(worst.0 > 0.003 && worst.1 < 0.000_3);
 }

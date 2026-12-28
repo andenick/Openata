@@ -1,6 +1,6 @@
 //! One key: its string, the wave read from it, and two scanners.
 
-use crate::string::{Law, STEPS, Slow, bump, path};
+use crate::string::{Law, STEPS, Slow, WAVES, bump, path};
 use ct_dsp::filter::{Svf, SvfMode};
 use ct_dsp::synth::Adsr;
 use ct_dsp::util::{Rng, midi_to_hz};
@@ -18,8 +18,12 @@ pub struct Kit {
     table: Arc<dyn ComplexToReal<f32>>,
     small: Vec<Complex<f32>>,
     large: Vec<Complex<f32>>,
+    /// The shape, with one place before and two behind it, so that reading needs no wrap.
     line: Vec<f32>,
     read: Vec<f32>,
+    /// Where the scanner reads, for the path and amount in `walked`.
+    walk: Vec<(u16, f32)>,
+    walked: (usize, f32),
     scratch: Vec<Complex<f32>>,
 }
 impl Kit {
@@ -30,8 +34,10 @@ impl Kit {
         Self {
             small: shape.make_input_vec(),
             large: table.make_input_vec(),
-            line: vec![0.0; SHAPE],
+            line: vec![0.0; SHAPE + 3],
             read: vec![0.0; SHAPE],
+            walk: vec![(0, 0.0); SHAPE],
+            walked: (0, 0.0),
             scratch: vec![Complex::default(); n],
             shape,
             look,
@@ -51,12 +57,20 @@ impl Kit {
             for (k, x) in slow.x.iter().enumerate() {
                 self.small[k + 1] = Complex::new(0.5 * x.0, -0.5 * x.1);
             }
-            let _ = self.shape.process_with_scratch(&mut self.small, &mut self.line, &mut self.scratch);
-            for (i, y) in self.read.iter_mut().enumerate() {
-                let at = path(kind, amount, i as f32 / SHAPE as f32).rem_euclid(1.0) * SHAPE as f32;
-                let (j, u) = (at as usize, at.fract());
-                let p = |o: usize| self.line[(j + SHAPE + o - 1) % SHAPE];
-                *y = ct_dsp::delay::hermite(p(0), p(1), p(2), p(3), u);
+            let _ = self.shape.process_with_scratch(&mut self.small, &mut self.line[1..=SHAPE], &mut self.scratch);
+            self.line[0] = self.line[SHAPE];
+            self.line[SHAPE + 1] = self.line[1];
+            self.line[SHAPE + 2] = self.line[2];
+            if self.walked != (kind, amount) {
+                self.walked = (kind, amount);
+                for (i, w) in self.walk.iter_mut().enumerate() {
+                    let at = path(kind, amount, i as f32 / SHAPE as f32).rem_euclid(1.0) * SHAPE as f32;
+                    *w = ((at as usize & (SHAPE - 1)) as u16, at.fract());
+                }
+            }
+            for (y, (j, u)) in self.read.iter_mut().zip(&self.walk) {
+                let p = &self.line[*j as usize..*j as usize + 4];
+                *y = ct_dsp::delay::hermite(p[0], p[1], p[2], p[3], *u);
             }
             let _ = self.look.process_with_scratch(&mut self.read, &mut self.small, &mut self.scratch);
             for k in 1..=limit {
@@ -77,8 +91,6 @@ pub struct Common {
     pub place: f32,
     pub path: f32,
     pub path_kind: usize,
-    pub rest: usize,
-    pub rest_level: f32,
     pub cutoff: f32,
     pub resonance: f32,
     pub follow: f32,
@@ -113,6 +125,9 @@ pub struct Voice {
     phase: [f32; 2],
     filter: [Svf; 2],
     env: Adsr,
+    /// The finger's bump on the string, and the place and width it was made for.
+    bump: [(f32, f32); WAVES],
+    bumped: (f32, f32),
     key: f32,
     pub hz: f32,
     vel: f32,
@@ -134,6 +149,8 @@ impl Voice {
             phase: [0.0; 2],
             filter: [Svf::new(), Svf::new()],
             env: Adsr::new(),
+            bump: [(0.0, 0.0); WAVES],
+            bumped: (f32::NAN, 0.0),
             key: 60.0,
             hz: 261.6,
             vel: 0.0,
@@ -161,12 +178,13 @@ impl Voice {
     fn pitch(&mut self, c: &Common, p: &Play) {
         self.hz = midi_to_hz(self.key + c.tune + p.bend + p.vibrato * c.wave).clamp(8.0, 0.4 * c.sr);
     }
-    pub fn start(&mut self, kit: &mut Kit, c: &Common, p: &Play, key: u8, vel: f32, fresh: bool) {
+    /// `late` is how many samples ago this voice's turn to move its string was.
+    pub fn start(&mut self, kit: &mut Kit, law: &Law, late: usize, c: &Common, p: &Play, key: u8, vel: f32, fresh: bool) {
         self.key = key as f32;
         self.vel = 1.0 - c.velocity * (1.0 - vel);
         self.pitch(c, p);
         if fresh {
-            self.slow.settle(c.rest, c.rest_level);
+            self.slow.settle(law);
             self.env.reset();
             self.filter.iter_mut().for_each(|f| f.reset());
             self.phase = [0.0; 2];
@@ -179,7 +197,7 @@ impl Voice {
             let limit = self.limit(c);
             kit.scan(&self.slow, c.path_kind, (c.path + p.path).clamp(0.0, 1.0), limit, &mut self.new);
             self.old.copy_from_slice(&self.new);
-            self.since = 0;
+            self.since = late % self.hop;
         }
         self.env.set(c.env[0], c.env[1], c.env[2], c.env[3]);
         self.env.trigger();
@@ -211,9 +229,11 @@ impl Voice {
             if self.since >= self.hop {
                 self.since = 0;
                 std::mem::swap(&mut self.old, &mut self.new);
-                let place = c.place + p.place;
-                let b = bump(place, (c.hammer + 0.25).min(1.0));
-                self.slow.step(law, c.rest, c.rest_level, &b, p.push, p.storm, &mut self.rng);
+                let at = (c.place + p.place, (c.hammer + 0.25).min(1.0));
+                if self.bumped != at {
+                    (self.bump, self.bumped) = (bump(at.0, at.1), at);
+                }
+                self.slow.step(law, &self.bump, p.push, p.storm, &mut self.rng);
                 let limit = self.limit(c);
                 kit.scan(&self.slow, c.path_kind, (c.path + p.path).clamp(0.0, 1.0), limit, &mut self.new);
             }

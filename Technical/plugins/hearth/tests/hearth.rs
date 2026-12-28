@@ -6,6 +6,8 @@ use ct_test::*;
 #[global_allocator]
 static A: CountingAlloc = CountingAlloc;
 const SR: f32 = 48_000.0;
+/// Default of the Level knob.
+const LEVEL: f32 = 0.0;
 
 #[test]
 fn standard() {
@@ -161,6 +163,48 @@ fn stealing_and_repeats_do_not_click() {
     assert!(steal < 1.6 && again < 1.3);
 }
 
+/// Peak of four keys struck at full velocity and pressed to the bottom, in dBFS, before the ceiling can act: played
+/// with Level 24 dB down, and the 24 dB added again.
+fn dug_in(set: &[(&str, f32)], level: f32, v: f32) -> f32 {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    rig.set(set).set(&[("level", level - 24.0)]);
+    let z = vec![0.0; 72_000];
+    let keys = [48, 55, 60, 64];
+    let mut ev: Vec<Timed> = keys.iter().map(|k| on(0, *k, 1.0)).collect();
+    ev.extend((1..=40).filter(|_| v > 0.0).flat_map(|i| keys.map(|k| press(9_600 + 480 * i, k, v * i as f32 / 40.0))));
+    let (l, r) = rig.run(&z, &z, None, &ev);
+    db(peak(&l).max(peak(&r))) + 24.0
+}
+
+/// Registers colour the sound: one or all of them, about as loud.
+#[test]
+fn registers_do_not_add_up_in_level() {
+    let play = |low: f32, middle: f32, high: f32, brass: f32| {
+        let mut rig = bare(&[("low", low), ("middle", middle), ("high", high), ("brass", brass)]);
+        let y = play(&mut rig, 1.5, &[on(0, 48, 0.8), on(0, 55, 0.8), on(0, 60, 0.8), on(0, 64, 0.8)]).0;
+        db(rms(&y[24_000..]))
+    };
+    let all = [(1.0, 0.0, 0.0, 0.0), (0.0, 1.0, 0.0, 0.0), (0.0, 0.0, 1.0, 0.0), (0.0, 0.0, 0.0, 1.0), (0.5, 0.8, 0.5, 0.0), (1.0, 1.0, 1.0, 0.0), (1.0, 1.0, 1.0, 1.0)].map(|(a, b, c, d)| play(a, b, c, d));
+    let (lo, hi) = all.iter().fold((99.0f32, -99.0f32), |a, v| (a.0.min(*v), a.1.max(*v)));
+    println!("cello, strings, violin, brass, a mix, three, all four: {all:.1?} dB, {:.1} apart", hi - lo);
+    assert!(hi - lo < 8.0);
+}
+
+/// Pressure brightens, doubles or swells a chord without a burst.
+#[test]
+fn a_dug_in_chord_is_stronger_but_not_a_burst() {
+    for (name, most, set) in [
+        ("default", 6.0, vec![]),
+        ("Brightness 100 %", 6.0, vec![("press", 1.0)]),
+        ("Octave 100 %", 6.0, vec![("press_to", 1.0), ("press", 1.0)]),
+        ("Brightness 100 %, all registers", 9.0, vec![("press", 1.0), ("low", 1.0), ("middle", 1.0), ("high", 1.0), ("brass", 1.0)]),
+    ] {
+        let (rest, hard) = (dug_in(&set, LEVEL, 0.0), dug_in(&set, LEVEL, 1.0));
+        println!("{name}: four hard keys peak at {rest:+.1} dBFS, pressed at {hard:+.1}");
+        assert!(hard < most && hard - rest < 10.0, "{name}: {rest:+.1} to {hard:+.1} dBFS");
+    }
+}
+
 /// Not a test: pictures while playing, for reviewing the drawing.
 #[test]
 #[ignore = "draws pictures"]
@@ -175,4 +219,31 @@ fn look() {
         (0..6).for_each(|_| h.frame(vec![]));
         h.save(&screenshot_dir().join(format!("hearth_{}.png", if preset.is_empty() { "default".into() } else { preset.replace(' ', "_") }))).unwrap();
     }
+}
+#[test]
+fn the_ceiling_holds() {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    rig.set(&[("level", 6.0), ("press", 1.0)]);
+    let y = pressed(&mut rig, true).peak;
+    println!("loudest peak at Level +6 dB: {:.2} dBFS", db(y));
+    assert!(y > 0.6 && y <= 0.945);
+}
+/// The ensemble and the room once cost as much in silence as under a chord.
+#[test]
+fn it_rests_in_silence_and_wakes_cleanly() {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    rig.set(&[("release", 60.0), ("space", 0.3)]);
+    let first = play(&mut rig, 1.0, &[on(0, 60, 0.8), off(24_000, 60)]).0;
+    let mut quiet = play(&mut rig, 12.0, &[]).0;
+    let quiet = quiet.split_off(quiet.len() - 48_000);
+    let spent = |rig: &mut Rig, ev: &[Timed]| {
+        let t = cpu_seconds();
+        let y = play(rig, 2.0, ev).0;
+        (cpu_seconds() - t, y)
+    };
+    let (idle, _) = spent(&mut rig, &[]);
+    let (busy, again) = spent(&mut rig, &[on(0, 60, 0.8)]);
+    let step = |y: &[f32]| y.windows(2).map(|w| (w[1] - w[0]).abs()).fold(0.0, f32::max);
+    println!("silence costs {:.0} % of one held key; steepest step of the note after it {:.2} times the first", 100.0 * idle / busy, step(&again[..24_000]) / step(&first[..24_000]));
+    assert!(quiet.iter().all(|v| *v == 0.0) && idle < 0.4 * busy && step(&again[..24_000]) < 1.5 * step(&first[..24_000]));
 }

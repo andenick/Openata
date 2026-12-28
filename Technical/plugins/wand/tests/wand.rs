@@ -193,8 +193,56 @@ fn pressure_is_the_volume() {
     println!("sharpest corner while pressing is {ratio:.2} times that of the note held hard");
     assert!(ratio < 1.15);
 
-    let y = play(&[("press_to", 3.0), ("press", 1.0)], &[on(0, 57, 0.8), press(36_000, 57, 1.0)]);
-    let grew = db(rms(&y[48_000..])) - db(rms(&y[24_000..36_000]));
-    println!("swell grows {grew:.0} dB");
-    assert!(grew > 24.0);
+    let swell = |depth: f32| {
+        let y = play(&[("press_to", 3.0), ("press", depth)], &[on(0, 57, 0.8), press(36_000, 57, 1.0)]);
+        (db(rms(&y[24_000..36_000])), db(rms(&y[48_000..])))
+    };
+    let (part, all, plain) = (swell(0.8), swell(1.0), db(rms(&soft[24_000..36_000])));
+    println!("swell grows {:.0} dB at depth 80 %, {:.0} dB at 100 %; unpressed it is {:.0} and {:.0} dB below Volume", part.1 - part.0, all.1 - all.0, plain - part.0, plain - all.0);
+    assert!(all.1 - all.0 > 24.0 && part.1 - part.0 > 10.0 && plain - part.0 < 16.0 && (part.1 - all.1).abs() < 1.0);
+}
+
+/// Tune shifts what sounds, not the scale: exactly, in all parts, and in the middle of a note.
+#[test]
+fn tune_bends_a_held_note() {
+    let mut rig = plain(SR);
+    rig.set(&[("snap", 1.0), ("harmony", 1.0), ("scale", 7.0), ("root", 9.0)]);
+    let z = vec![0.0; 48_000];
+    rig.run(&z, &z, None, &[on(0, 57, 0.8)]);
+    rig.set(&[("tune", 5.4)]);
+    let y = rig.run(&z, &z, None, &[]).0;
+    let want = key_hz(57) * 2f32.powf(5.4 / 12.0);
+    let (own, below) = (cents(&y[12_000..], want, SR), cents(&y[12_000..], 0.5 * want, SR));
+    println!("a held A3 tuned up by 5.4 semitones is {own:+.1} cents off, the octave below it {below:+.1}");
+    assert!(own.abs() <= 0.5 && below.abs() <= 0.5);
+
+    // The built-in movement reaches it while the note is held, without steps.
+    let mut rig = plain(SR);
+    let mut m = ct_core::Movement::default();
+    (m.lfo[0].sync, m.lfo[0].hz) = (false, 1.0);
+    let at = PLUGIN.def.params.iter().position(|p| p.id == "tune").unwrap();
+    assert!(m.connect(ct_core::Source::Lfo(0), at, 0.25));
+    rig.shared.set_movement(m);
+    let t = track(&mut rig, 2.0, &[on(0, 57, 0.8)]);
+    let (lo, hi) = t[250..].iter().fold((200.0f32, 0.0f32), |a, v| (a.0.min(*v), a.1.max(*v)));
+    let jump = t[250..].windows(2).fold(0.0f32, |a, w| a.max((w[1] - w[0]).abs()));
+    println!("an LFO at depth 25 % moves it from {lo:.1} to {hi:.1}, at most {jump:.2} semitones in 2 ms");
+    assert!((hi - 69.0).abs() < 0.3 && (lo - 45.0).abs() < 0.3 && jump < 0.25);
+}
+
+/// A setting of a factory preset in plain units.
+fn setting(p: &ct_core::Entry, id: &str) -> f32 {
+    let i = PLUGIN.def.params.iter().position(|s| s.id == id).unwrap();
+    PLUGIN.def.params[i].to_plain(p.sound.knobs[i])
+}
+/// Presets made for pads must play on a keyboard without pressure too.
+#[test]
+fn swell_presets_play_without_pressure() {
+    for p in PLUGIN.def.library().iter().filter(|p| setting(p, "press_to") == 3.0) {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.preset(&p.name);
+        let l = db(peak(&rig.note(60, 0.8, 1.0, 1.0).0));
+        println!("{} unpressed peaks at {l:.0} dBFS", p.name);
+        assert!(l > -32.0, "{} is nearly silent without pressure", p.name);
+    }
 }

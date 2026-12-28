@@ -9,19 +9,23 @@ const LANES: usize = 2 * MODES;
 pub const BOWLS: &[&str] = &["Bronze bowl", "Crystal bowl", "Wine glass", "Tin cup", "Bell", "Glass plate"];
 
 /// Frequencies against the lowest mode, how much weaker each mode sounds, and how much faster than
-/// the lowest it dies per octave above it.
+/// the lowest it dies per octave above it. Then what a mallet that rubs brings out: how much of the
+/// higher modes, how much of its own sticking and slipping, and how high its scraping lies.
 pub struct Body {
     pub ratio: [f32; MODES],
     pub fall: f32,
     pub loss: f32,
+    pub sing: f32,
+    pub reed: f32,
+    pub dust: f32,
 }
 pub const BODIES: [Body; 6] = [
-    Body { ratio: [1.0, 2.76, 5.14, 8.05, 11.43, 15.2], fall: 0.62, loss: 0.75 },
-    Body { ratio: [1.0, 2.64, 4.86, 7.6, 10.8, 14.4], fall: 0.36, loss: 1.05 },
-    Body { ratio: [1.0, 2.32, 4.25, 6.63, 9.38, 12.6], fall: 0.45, loss: 0.9 },
-    Body { ratio: [1.0, 2.83, 5.42, 8.77, 12.86, 17.7], fall: 0.8, loss: 0.55 },
-    Body { ratio: [1.0, 2.0, 2.4, 3.0, 4.0, 5.33], fall: 0.72, loss: 0.7 },
-    Body { ratio: [1.0, 1.73, 2.33, 3.91, 4.11, 6.3], fall: 0.66, loss: 0.85 },
+    Body { ratio: [1.0, 2.76, 5.14, 8.05, 11.43, 15.2], fall: 0.62, loss: 0.75, sing: 1.0, reed: 1.0, dust: 0.7 },
+    Body { ratio: [1.0, 2.64, 4.86, 7.6, 10.8, 14.4], fall: 0.36, loss: 1.05, sing: 0.25, reed: 0.35, dust: 0.45 },
+    Body { ratio: [1.0, 2.32, 4.25, 6.63, 9.38, 12.6], fall: 0.45, loss: 0.9, sing: 0.6, reed: 0.7, dust: 1.7 },
+    Body { ratio: [1.0, 2.83, 5.42, 8.77, 12.86, 17.7], fall: 0.8, loss: 0.55, sing: 2.2, reed: 1.8, dust: 1.5 },
+    Body { ratio: [1.0, 2.0, 2.4, 3.0, 4.0, 5.33], fall: 0.72, loss: 0.7, sing: 1.2, reed: 0.8, dust: 0.8 },
+    Body { ratio: [1.0, 1.73, 2.33, 3.91, 4.11, 6.3], fall: 0.66, loss: 0.85, sing: 1.6, reed: 1.4, dust: 1.2 },
 ];
 /// How far apart each pair is, against the lowest one.
 const APART: [f32; MODES] = [1.0, 1.37, 0.81, 1.9, 1.23, 2.4];
@@ -47,6 +51,8 @@ pub struct Hand {
     pub gather: f32,
     /// 0 when the mallet is off the rim, 1 when it is on.
     pub contact: f32,
+    /// How firmly the mallet lies on the rim, 0..=1.
+    pub lean: f32,
     /// Seconds until the rim sings.
     pub build: f32,
     pub turn: f32,
@@ -56,6 +62,18 @@ pub struct Hand {
     pub width: f32,
     pub gain: f32,
     pub fade: [f32; 2],
+}
+
+/// Sum of the products, four at a time, which the processor does at once.
+#[inline]
+fn dot(a: &[f32; LANES], b: &[f32; LANES]) -> f32 {
+    let mut s = [0.0f32; 4];
+    for (a, b) in a.as_chunks::<4>().0.iter().zip(b.as_chunks::<4>().0) {
+        for i in 0..4 {
+            s[i] += a[i] * b[i];
+        }
+    }
+    s[0] + s[1] + s[2] + s[3]
 }
 
 pub struct Rim {
@@ -78,6 +96,10 @@ pub struct Rim {
     speed: f32,
     contact: f32,
     press: f32,
+    /// The bowl that `shape` belongs to, and for each of its modes the logarithm of its ratio, how
+    /// loud it is and how fast it dies.
+    known: usize,
+    shape: [[f32; MODES]; 3],
 }
 impl Rim {
     pub fn new(seed: u64) -> Self {
@@ -97,6 +119,8 @@ impl Rim {
             speed: 0.0,
             contact: 0.0,
             press: 0.0,
+            known: usize::MAX,
+            shape: [[0.0; MODES]; 3],
         }
     }
     pub fn still(&mut self) {
@@ -125,9 +149,14 @@ impl Rim {
     }
     pub fn render(&mut self, h: &Hand, sr: f32, l: &mut [f32], r: &mut [f32]) {
         let body = &BODIES[h.body];
+        if self.known != h.body {
+            self.known = h.body;
+            self.shape = [body.ratio.map(f32::ln), body.ratio.map(|r| r.powf(-body.fall)), body.ratio.map(|r| r.powf(body.loss))];
+        }
+        let [high, loudness, losses] = self.shape;
         let n = l.len() as f32;
-        let (mut cos, mut sin, mut hold, mut wl, mut wr, mut wi) =
-            ([0.0f32; LANES], [0.0f32; LANES], [0.0f32; LANES], [0.0f32; LANES], [0.0f32; LANES], [0.0f32; LANES]);
+        let (mut cos, mut sin, mut hold, mut wl, mut wr, mut wi, mut sung) =
+            ([0.0f32; LANES], [0.0f32; LANES], [0.0f32; LANES], [0.0f32; LANES], [0.0f32; LANES], [0.0f32; LANES], [0.0f32; LANES]);
         // A turning pattern, heard with one half a quarter period late, comes out lower by its turns
         // times its lobes, like a passing car. With Swirl up it splits evenly to both sides instead.
         // This is the balance of the two, taken back below so that Turn does not detune the note.
@@ -139,8 +168,14 @@ impl Rim {
             let hz = h.hz * ratio + (k + 2) as f32 * passing;
             // Modes the ear or the converter cannot follow fade out before they would fold.
             let audible = ((0.42 * sr.min(48_000.0) - hz) / 2_000.0).clamp(0.0, 1.0);
-            let decay = (-6.9 * ratio.powf(body.loss) / (h.ring * sr)).exp();
-            let loud = if k == 0 { 1.0 } else { ratio.powf(-body.fall) * h.overtones } * audible;
+            // A mallet on the rim swallows part of the short waves.
+            let loss = (6.9 * losses[k] / h.ring + if k == 0 { 0.0 } else { 5.0 * h.lean }) / sr;
+            let decay = (-loss).exp();
+            let loud = if k == 0 { 1.0 } else { loudness[k] * h.overtones } * audible;
+            // Hard mallets chatter, and that keeps the higher modes singing; felt lets them sleep.
+            // Noise of this strength holds a mode with this loss at a fixed share of the lowest.
+            let share = if k == 0 { 0.0 } else { body.sing * (0.006 + 0.5 * h.hard.powf(1.2)) * (-1.5 * (1.0 - h.hard) * high[k]).exp() };
+            let chatter = share.min(0.7) * (2.0 * loss * 3.0).sqrt() * audible;
             let away = 0.5 * h.beat * APART[k];
             // Neighbouring modes lean to different sides.
             let side = if k % 2 == 0 { 1.0 } else { -1.0 } * h.width * if k == 0 { 0.25 } else { 0.6 };
@@ -148,7 +183,8 @@ impl Rim {
                 let i = k + j * MODES;
                 let a = TAU * (hz + sign * away).clamp(1.0, 0.45 * sr) / sr;
                 (cos[i], sin[i]) = (a.cos() * decay, a.sin() * decay);
-                hold[i] = ratio.powf(-1.1 + 0.5 * h.hard) * audible;
+                hold[i] = ((-1.1 + 0.5 * h.hard) * high[k]).exp() * audible;
+                sung[i] = chatter;
                 let p = side * if j == 0 { 1.0 } else { -1.0 };
                 (wl[i], wr[i]) = (loud * (1.0 - p), loud * (1.0 + p));
             }
@@ -166,8 +202,21 @@ impl Rim {
             (along[k], across[k]) = (sin_turns(m * self.angle + 0.25), sin_turns(m * self.angle));
             hold[k] *= along[k];
             hold[k + MODES] *= across[k];
+            sung[k] *= along[k];
+            sung[k + MODES] *= across[k];
         }
+        // The mallet bridges short waves, so chattering high tones hardly upset its grip.
+        let felt: [f32; LANES] = std::array::from_fn(|i| hold[i] * if i % MODES == 0 { 1.0 } else { 0.02 });
+        // What each side hears of a mode and of its quadrature.
+        let (rl, rr): ([f32; LANES], [f32; LANES]) = (std::array::from_fn(|i| wl[i] * (1.0 - wi[i])), std::array::from_fn(|i| wr[i] * (1.0 - wi[i])));
+        let (il, ir): ([f32; LANES], [f32; LANES]) = (std::array::from_fn(|i| wl[i] * wi[i]), std::array::from_fn(|i| wr[i] * wi[i]));
         let gather = h.gather / sr;
+        let (mut keep, mut swap) = ([0.0f32; LANES], [0.0f32; LANES]);
+        for k in 0..MODES {
+            (keep[k], keep[k + MODES]) = (gather * across[k] * across[k], gather * along[k] * along[k]);
+            swap[k] = gather * across[k] * along[k];
+            swap[k + MODES] = swap[k];
+        }
         // Friction strong enough to make up for the losses and to build within the time asked.
         // A mode cannot be driven up in a few periods without being pulled flat, so low bowls
         // answer more slowly, and once the rim swings only enough friction stays to keep it going.
@@ -181,8 +230,10 @@ impl Rim {
         let (g0, g1) = (self.gain * h.fade[0], h.gain * h.fade[1]);
         (self.speed, self.contact, self.gain) = (h.speed, h.contact, h.gain);
         let rubbing = c0 > 1e-4 || h.contact > 1e-4;
-        let grain = 1.0 - (-TAU * (900.0 + 5_000.0 * h.hard) / sr).exp();
-        let dull = 1.0 - (-TAU * (1_200.0 + 7_000.0 * h.hard) / sr).exp();
+        let grain = 1.0 - (-TAU * (600.0 + 6_000.0 * h.hard) * body.dust / sr).exp();
+        // What is heard of the sticking and slipping goes from a hum to a buzz.
+        let dull = 1.0 - (-TAU * (500.0 * 24f32.powf(h.hard)).max(1.5 * h.hz) / sr).exp();
+        let edge = h.edge * body.reed * (0.4 + 1.1 * h.hard);
         let thin = 1.0 - (-TAU * 0.6 * h.hz / sr).exp();
         for (t, (l, r)) in l.iter_mut().zip(r).enumerate() {
             let t = (t + 1) as f32;
@@ -201,43 +252,35 @@ impl Rim {
                 self.left -= 1.0;
             }
             if rubbing {
+                // The same for both halves of every pair, laid out as `re` and `im` are.
                 for v in [&mut self.re, &mut self.im] {
-                    let (a, b) = v.split_at_mut(MODES);
-                    for k in 0..MODES {
-                        let stray = gather * (b[k] * along[k] - a[k] * across[k]);
-                        a[k] += stray * across[k];
-                        b[k] -= stray * along[k];
+                    let other: [f32; LANES] = std::array::from_fn(|i| v[(i + MODES) % LANES]);
+                    for i in 0..LANES {
+                        v[i] += other[i] * swap[i] - v[i] * keep[i];
                     }
                 }
                 let speed = (v0 + dv * t).max(1e-4);
-                let mut rim = 0.0;
-                for (x, w) in self.re.iter().zip(&hold) {
-                    rim += x * w;
-                }
-                self.grind += (self.rng.bipolar() - self.grind) * grain;
+                let rim = dot(&self.re, &felt);
+                let dust = self.rng.bipolar();
+                self.grind += (dust - self.grind) * grain;
                 // Friction rises until the rim slips and falls again beyond that. The falling part
                 // is what feeds the rim.
                 let slip = (speed - rim) / (GRIP * speed);
                 let mu = 2.0 * slip / (1.0 + slip * slip);
                 let on = c0 + dc * t;
                 let force = (press + dp * t) * speed * on * (mu + 0.25 * (0.2 + h.scrape) * self.grind);
-                for (x, w) in self.re.iter_mut().zip(&hold) {
-                    *x += force * w;
+                let dust = dust * speed * on;
+                for ((x, w), s) in self.re.iter_mut().zip(&hold).zip(&sung) {
+                    *x += force * w + dust * s;
                 }
                 // The contact itself is heard too: the jerks of sticking and slipping, and grit.
                 self.low += (mu - self.low) * dull;
                 self.base += (self.low - self.base) * thin;
-                heard += speed * on * (h.edge * 0.55 * (self.low - self.base) + 0.16 * h.scrape * self.grind);
-            }
-            let (mut a, mut b) = (heard, heard);
-            for i in 0..LANES {
-                let y = self.re[i] * (1.0 - wi[i]) + self.im[i] * wi[i];
-                a += y * wl[i];
-                b += y * wr[i];
+                heard += speed * on * (edge * 0.55 * (self.low - self.base) + 0.16 * h.scrape * self.grind);
             }
             let g = g0 + (g1 - g0) * t / n;
-            *l += g * a;
-            *r += g * b;
+            *l += g * (heard + dot(&self.re, &rl) + dot(&self.im, &il));
+            *r += g * (heard + dot(&self.re, &rr) + dot(&self.im, &ir));
         }
     }
 }

@@ -8,8 +8,8 @@
 
 use ct_dsp::delay::hermite;
 use ct_dsp::osc::{Wavetable, WavetableOsc};
-use ct_dsp::util::{Rng, flush32};
-use std::sync::{Arc, OnceLock};
+use ct_dsp::util::{Rng, flush32, sin_turns};
+use std::sync::OnceLock;
 
 /// Pieces of tube.
 pub const N: usize = 28;
@@ -109,6 +109,85 @@ pub fn response(area: &[f32; N], length: f32, hz: f32) -> f32 {
     gain * (out.0 * out.0 + out.1 * out.1).sqrt() / (d.0 * d.0 + d.1 * d.1).sqrt().max(1e-6)
 }
 
+/// Harmonics listened to when a voice's power is predicted. Each of the higher ones stands for its neighbours.
+const HEARD: [f32; 24] = [
+    1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 12.0, 14.0, 16.0, 19.0, 22.0, 26.0, 30.0, 35.0, 41.0, 48.0, 56.0, 65.0, 76.0, 88.0,
+];
+/// Strength of those harmonics in every pulse of the table, from breathy to pressed.
+fn strengths() -> &'static [[f32; 24]; 8] {
+    static S: OnceLock<[[f32; 24]; 8]> = OnceLock::new();
+    S.get_or_init(|| {
+        PULSES.map(|rd| {
+            let x = pulse(rd);
+            let n = x.len() as f64;
+            HEARD.map(|h| {
+                let (mut c, mut s) = (0.0, 0.0);
+                for (i, v) in x.iter().enumerate() {
+                    let (b, a) = (std::f64::consts::TAU * h as f64 * i as f64 / n).sin_cos();
+                    (c, s) = (c + a * *v as f64, s + b * *v as f64);
+                }
+                (2.0 * (c * c + s * s).sqrt() / n) as f32
+            })
+        })
+    })
+}
+/// Mean square of the sound of one singer, predicted: the pulses and the breath through [`response`] and past the
+/// microphone, harmonic by harmonic. `voice`, `breath` and `edge` are those of [`Shape`].
+#[allow(clippy::needless_range_loop)] // lines of numbers that the compiler works on side by side
+pub fn power(s: &Shape) -> f32 {
+    const M: usize = HEARD.len();
+    let turn = s.hz * s.length / (N as f32 * C);
+    let (mut c, mut z) = ([0.0f32; M], [0.0f32; M]);
+    for j in 0..M {
+        let t = (turn * HEARD[j]).min(0.25);
+        (c[j], z[j]) = (sin_turns(t + 0.25), sin_turns(t));
+    }
+    let area = &s.area;
+    let a = lip_coef(area[N - 1]);
+    let (mut fr, mut fi, mut br, mut bi) = ([1.0f32; M], [0.0f32; M], [0.0f32; M], [0.0f32; M]);
+    let mut leaves = [0.0f32; M];
+    for j in 0..M {
+        let den = (1.0 - (1.0 - a) * c[j], (1.0 - a) * z[j]);
+        let m = LIPS * a / (den.0 * den.0 + den.1 * den.1);
+        (br[j], bi[j]) = (den.0 * m, -den.1 * m);
+        leaves[j] = (1.0 - br[j]) * (1.0 - br[j]) + bi[j] * bi[j];
+    }
+    for i in (0..N).rev() {
+        let (k, q) = if i > 0 { ((area[i - 1] - area[i]) / (area[i - 1] + area[i]), 0.5 * (area[i - 1] + area[i]) / area[i - 1]) } else { (0.0, 1.0) };
+        for j in 0..M {
+            let f = ((fr[j] * c[j] - fi[j] * z[j]) / WALL, (fr[j] * z[j] + fi[j] * c[j]) / WALL);
+            let b = ((br[j] * c[j] + bi[j] * z[j]) * WALL, (bi[j] * c[j] - br[j] * z[j]) * WALL);
+            (fr[j], fi[j]) = ((f.0 + k * b.0) * q, (f.1 + k * b.1) * q);
+            (br[j], bi[j]) = ((b.0 + k * f.0) * q, (b.1 + k * f.1) * q);
+        }
+    }
+    let gain = area[N - 1] / area[0].max(0.05);
+    let table = strengths();
+    let at = s.tension.clamp(0.0, 1.0) * 7.0;
+    let (row, part) = ((at as usize).min(6), at - (at as usize).min(6) as f32);
+    let (low, high) = (&table[row], &table[row + 1]);
+    // White noise after its filter, seen through the opening and closing folds, in the band one harmonic stands for.
+    let (voice, air) = (0.5 * s.voice * s.voice, s.breath * s.breath * 0.327 * turn);
+    let mut sum = 0.0;
+    for j in 0..M {
+        // Nothing above 9 kHz or a quarter of the tube's rate counts.
+        if HEARD[j] * s.hz > 9000.0 || HEARD[j] * turn > 0.24 {
+            break;
+        }
+        let d = (fr[j] - FOLDS * br[j], fi[j] - FOLDS * bi[j]);
+        let tube = gain * gain * leaves[j] / (d.0 * d.0 + d.1 * d.1).max(1e-9);
+        // The treble lift of `run`: 1 + edge (1 - 0.2 / (1 - 0.8 z^-1)).
+        let e = (1.0 - 0.8 * c[j], 0.8 * z[j]);
+        let m = 0.2 * s.edge / (e.0 * e.0 + e.1 * e.1);
+        let lift = (1.0 + s.edge - m * e.0).powi(2) + (m * e.1).powi(2);
+        let near = if j == 0 { 1.0 } else if j + 1 < M { 0.5 * (HEARD[j + 1] - HEARD[j - 1]) } else { 12.0 };
+        let pulse = low[j] + part * (high[j] - low[j]);
+        let hiss = 0.3025 / (1.2025 - 0.9 * c[j]);
+        sum += near * tube * lift * (voice * pulse * pulse + air * hiss);
+    }
+    sum
+}
+
 const WALL: f32 = 0.9965;
 const LIPS: f32 = -0.985;
 const FOLDS: f32 = 0.93;
@@ -146,10 +225,79 @@ fn pulse(rd: f64) -> Vec<f32> {
     let rms = (x.iter().map(|v| v * v).sum::<f64>() / S as f64).sqrt();
     x.iter().map(|v| (v / rms) as f32).collect()
 }
-/// Pulses from breathy to pressed, band-limited for every pitch. Built once, off the audio thread.
-pub fn pulses() -> Arc<Wavetable> {
-    static T: OnceLock<Arc<Wavetable>> = OnceLock::new();
-    T.get_or_init(|| Arc::new(Wavetable::from_cycles(&[2.7, 2.1, 1.6, 1.2, 0.9, 0.68, 0.5, 0.38].map(pulse)))).clone()
+/// The shape numbers of the table, from breathy to pressed.
+const PULSES: [f64; 8] = [2.7, 2.1, 1.6, 1.2, 0.9, 0.68, 0.5, 0.38];
+const HARMONICS: f32 = 1024.0;
+/// Copies of the pulses for higher and higher notes, half an octave apart.
+const LEVELS: usize = 21;
+struct Level {
+    size: usize,
+    /// Eight pulses, each with one sample before it and two after it.
+    data: Vec<f32>,
+}
+/// Pulses from breathy to pressed, band-limited for every pitch. Built once, off the audio thread, from the suite's
+/// own wavetable. Laid out here so that the four samples a singer needs come out of two pulses at once: he reads
+/// 50,000 to 90,000 times a second and changes pulse and copy only from chunk to chunk.
+fn pulses() -> &'static [Level] {
+    static T: OnceLock<Vec<Level>> = OnceLock::new();
+    T.get_or_init(|| {
+        let table = Wavetable::from_cycles(&PULSES.map(pulse));
+        let mut osc = WavetableOsc::new();
+        osc.prepare(48_000.0);
+        (0..LEVELS)
+            .map(|l| {
+                let harmonics = (HARMONICS * (-0.5 * l as f32).exp2()).round() as usize;
+                let size = (harmonics * 5).max((harmonics * 32).min(2048)).next_power_of_two();
+                // A pitch at which the oscillator reads this copy alone.
+                osc.set_freq(48_000.0 * (0.5 * (l as f32 - 0.75).max(-20.0)).exp2() / (2.002 * HARMONICS));
+                let mut data = Vec::with_capacity(PULSES.len() * (size + 3));
+                for row in 0..PULSES.len() {
+                    osc.set_position(row as f32 / (PULSES.len() - 1) as f32);
+                    for i in 0..size + 3 {
+                        osc.set_phase(((i + size - 1) % size) as f32 / size as f32);
+                        data.push(osc.tick(&table));
+                    }
+                }
+                Level { size, data }
+            })
+            .collect()
+    })
+}
+/// Where in the table a singer reads during one chunk.
+#[derive(Clone, Copy)]
+struct Needle {
+    near: &'static Level,
+    far: &'static Level,
+    /// Share of the darker copy.
+    fade: f32,
+    row: usize,
+    /// Share of the more pressed pulse.
+    part: f32,
+}
+impl Needle {
+    fn new(levels: &'static [Level], inc: f32, tension: f32) -> Self {
+        // Copy l holds 1024 / 2^(l/2) harmonics; the highest must stay below half the tube's rate.
+        let x = (2.0 * (inc * 2.002 * HARMONICS).max(1e-6).log2()).max(0.0);
+        let l = x.ceil().min((LEVELS - 1) as f32);
+        let at = tension.clamp(0.0, 1.0) * (PULSES.len() - 1) as f32;
+        let row = (at as usize).min(PULSES.len() - 2);
+        let fade = if x > 0.0 && l < (LEVELS - 1) as f32 { (1.0 - 2.0 * (l - x)).max(0.0) } else { 0.0 };
+        Self { near: &levels[l as usize], far: &levels[(l as usize + 1).min(LEVELS - 1)], fade, row, part: at - row as f32 }
+    }
+    #[inline]
+    fn read(&self, phase: f32) -> f32 {
+        let look = |l: &Level| {
+            let x = phase * l.size as f32;
+            let i = (x as usize).min(l.size - 1);
+            let row = l.size + 3;
+            let at = self.row * row + i;
+            let (Some(a), Some(b)) = (l.data.get(at..at + 4), l.data.get(at + row..at + row + 4)) else { return 0.0 };
+            let y: [f32; 4] = std::array::from_fn(|j| a[j] + self.part * (b[j] - a[j]));
+            hermite(y[0], y[1], y[2], y[3], x - i as f32)
+        };
+        let y = look(self.near);
+        if self.fade > 0.0 { y + self.fade * (look(self.far) - y) } else { y }
+    }
 }
 
 /// What the player wants from the tube during one chunk.
@@ -172,10 +320,17 @@ pub struct Shape {
     pub edge: f32,
 }
 
+const SPAN: usize = 128;
+const ROOM: usize = SPAN - N - 1;
+
 #[derive(Clone)]
 pub struct Tract {
-    f: [f32; N],
-    b: [f32; N],
+    /// Waves towards the lips, from `at` on, and back towards the folds, from `ROOM - at` on. Every step moves them
+    /// by one piece, so the window moves and the waves stay where they are.
+    f: [f32; SPAN],
+    b: [f32; SPAN],
+    at: usize,
+    /// Reflection behind each piece.
     k: [f32; N],
     nf: [f32; NOSE],
     nb: [f32; NOSE],
@@ -186,9 +341,8 @@ pub struct Tract {
     nostril: f32,
     out_gain: f32,
     gains: [f32; 4],
-    osc: WavetableOsc,
-    table: Arc<Wavetable>,
-    phase: f32,
+    levels: &'static [Level],
+    phase: f64,
     rng: Rng,
     noise: f32,
     hist: [f32; 4],
@@ -200,11 +354,11 @@ pub struct Tract {
 
 impl Tract {
     pub fn new(seed: u64) -> Self {
-        let mut osc = WavetableOsc::new();
-        osc.prepare(48_000.0);
+        strengths();
         Self {
-            f: [0.0; N],
-            b: [0.0; N],
+            f: [0.0; SPAN],
+            b: [0.0; SPAN],
+            at: ROOM,
             k: [0.0; N],
             nf: [0.0; NOSE],
             nb: [0.0; NOSE],
@@ -215,8 +369,7 @@ impl Tract {
             nostril: 0.0,
             out_gain: 1.0,
             gains: [0.0; 4],
-            osc,
-            table: pulses(),
+            levels: pulses(),
             phase: 0.0,
             rng: Rng::new(seed),
             noise: 0.0,
@@ -229,11 +382,10 @@ impl Tract {
     }
     /// Silence. `phase` staggers singers so that they do not start in step.
     pub fn reset(&mut self, phase: f32) {
-        (self.f, self.b, self.nf, self.nb) = ([0.0; N], [0.0; N], [0.0; NOSE], [0.0; NOSE]);
+        (self.f, self.b, self.at, self.nf, self.nb) = ([0.0; SPAN], [0.0; SPAN], ROOM, [0.0; NOSE], [0.0; NOSE]);
         (self.lip, self.nostril, self.noise, self.nose_rings, self.dc, self.dull) = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
         (self.hist, self.gains, self.fresh) = ([0.0; 4], [0.0; 4], true);
-        self.phase = phase;
-        self.osc.set_phase(phase);
+        self.phase = phase as f64;
     }
     /// Adds one chunk to `out`.
     pub fn run(&mut self, s: &Shape, sr: f32, out: &mut [f32]) {
@@ -241,64 +393,80 @@ impl Tract {
         let step = rate / sr;
         let steps = 1.0 / (out.len() as f32 * step);
         let a = &s.area;
+        // The last piece ends at the lips, which have their own reflection.
         let mut goal = [0.0; N];
         for i in 1..N {
-            goal[i] = (a[i - 1] - a[i]) / (a[i - 1] + a[i]);
+            goal[i - 1] = (a[i - 1] - a[i]) / (a[i - 1] + a[i]);
         }
         let (lip_a, gain) = (lip_coef(a[N - 1]), a[N - 1] / a[0].max(0.05));
         if self.fresh {
             (self.k, self.lip_a, self.out_gain, self.nose, self.fresh) = (goal, lip_a, gain, s.nose, false);
         }
         let mut dk = [0.0; N];
-        for i in 1..N {
+        for i in 0..N {
             dk[i] = (goal[i] - self.k[i]) * steps;
         }
+        let moving = goal != self.k;
         let (d_lip, d_gain, d_nose) = ((lip_a - self.lip_a) * steps, (gain - self.out_gain) * steps, (s.nose - self.nose) * steps);
         let want = [s.voice, s.breath, s.hiss, s.edge];
         let dg: [f32; 4] = std::array::from_fn(|i| (want[i] - self.gains[i]) * steps);
-        self.osc.set_position(s.tension);
-        self.osc.set_freq(s.hz * 48_000.0 / rate);
         let inc = (s.hz / rate).min(0.4);
+        let needle = Needle::new(self.levels, inc, s.tension);
         let branch = s.nose > 1e-3 || self.nose > 1e-3 || self.nose_rings > 1e-4;
         let (up, down) = (a[VELUM - 1], a[VELUM]);
         for o in out {
             self.pos += step;
             while self.pos >= 1.0 {
                 self.pos -= 1.0;
-                for i in 1..N {
-                    self.k[i] += dk[i];
+                if moving {
+                    for (k, d) in self.k.iter_mut().zip(&dk) {
+                        *k += d;
+                    }
                 }
                 self.lip_a += d_lip;
                 self.out_gain += d_gain;
                 for i in 0..4 {
                     self.gains[i] += dg[i];
                 }
-                self.phase += inc;
-                self.phase -= self.phase.floor();
+                let pulse = needle.read(self.phase as f32);
+                self.phase += inc as f64;
+                if self.phase >= 1.0 {
+                    self.phase -= 1.0;
+                }
                 // Breath is loudest while the folds stand open, in the second half of the cycle.
-                let open = 4.0 * self.phase * (1.0 - self.phase);
+                let phase = self.phase as f32;
+                let open = 4.0 * phase * (1.0 - phase);
                 let white = self.rng.bipolar();
                 self.noise += 0.55 * (white - self.noise);
                 let air = self.noise * self.gains[1] * (0.25 + 0.75 * open * open);
-                let source = self.osc.tick(&self.table) * self.gains[0] + air;
+                let source = pulse * self.gains[0] + air;
                 // Scattering. Both waves move by one piece per step.
-                let (f0, bn) = (self.f, self.b);
-                self.f[0] = FOLDS * bn[0] + source;
-                for i in 1..N {
-                    let w = self.k[i] * (f0[i - 1] - bn[i]);
-                    self.f[i] = (f0[i - 1] + w) * WALL;
-                    self.b[i - 1] = (bn[i] + w) * WALL;
+                if self.at == 0 {
+                    self.f.copy_within(..N, ROOM);
+                    self.b.copy_within(ROOM..ROOM + N, 0);
+                    self.at = ROOM;
                 }
+                let (from, back) = (self.at, ROOM - self.at);
+                let (first, end) = (self.b[back], self.f[from + N - 1]);
+                let velum = (self.f[from + VELUM - 1], self.b[back + VELUM]);
+                let (f, b) = (&mut self.f[from..from + N], &mut self.b[back + 1..back + 1 + N]);
+                for ((f, b), k) in f.iter_mut().zip(b).zip(&self.k) {
+                    let w = k * (*f - *b);
+                    *f = (*f + w) * WALL;
+                    *b = (*b + w) * WALL;
+                }
+                self.at -= 1;
+                self.f[self.at] = FOLDS * first + source;
                 if self.gains[2] > 1e-5 {
-                    self.f[s.hiss_at] += (white - self.noise) * self.gains[2];
+                    self.f[self.at + s.hiss_at] += (white - self.noise) * self.gains[2];
                 }
-                let end = f0[N - 1];
                 self.lip += self.lip_a * (end - self.lip);
-                self.b[N - 1] = LIPS * self.lip;
-                let mut y = self.out_gain * (end - self.b[N - 1]);
+                let mouth = LIPS * self.lip;
+                self.b[back + N] = mouth;
+                let mut y = self.out_gain * (end - mouth);
                 if branch {
                     self.nose = (self.nose + d_nose).max(0.0);
-                    y += self.breathe(f0[VELUM - 1], bn[VELUM], up, down, a[0]);
+                    y += self.breathe(velum.0, velum.1, up, down, a[0]);
                 }
                 self.dc += 0.0012 * (y - self.dc);
                 // A close microphone lifts the treble, and effort lifts it further.
@@ -315,18 +483,26 @@ impl Tract {
     /// Three-way junction at the soft palate, and the nose behind it. Replaces the two-way result.
     fn breathe(&mut self, from_folds: f32, from_lips: f32, up: f32, down: f32, a0: f32) -> f32 {
         const AREA: [f32; NOSE] = [1.0, 1.6, 2.3, 2.9, 3.3, 3.4, 3.3, 3.0, 2.6, 2.2, 1.8, 1.4, 1.1, 0.8, 0.6];
+        /// Reflection behind each piece. The first piece is the opening itself, so its own depends on Nose.
+        const K: [f32; NOSE] = {
+            let (mut k, mut i) = ([0.0; NOSE], 1);
+            while i < NOSE - 1 {
+                k[i] = (AREA[i] - AREA[i + 1]) / (AREA[i] + AREA[i + 1]);
+                i += 1;
+            }
+            k
+        };
         let old = (self.nf, self.nb);
         let p = 2.0 * (up * from_folds + down * from_lips + self.nose * old.1[0]) / (up + down + self.nose);
-        self.b[VELUM - 1] = (p - from_folds) * WALL;
-        self.f[VELUM] = (p - from_lips) * WALL;
+        self.b[ROOM - self.at + VELUM - 1] = (p - from_folds) * WALL;
+        self.f[self.at + VELUM] = (p - from_lips) * WALL;
         self.nf[0] = (p - old.1[0]) * 0.985;
-        for i in 1..NOSE {
-            // The first piece is the opening itself, so what passes scales with it.
-            let before = if i == 1 { self.nose } else { AREA[i - 1] };
-            let k = (before - AREA[i]) / (before + AREA[i]);
-            let w = k * (old.0[i - 1] - old.1[i]);
-            self.nf[i] = (old.0[i - 1] + w) * 0.985;
-            self.nb[i - 1] = (old.1[i] + w) * 0.985;
+        let mut k = K;
+        k[0] = (self.nose - AREA[1]) / (self.nose + AREA[1]);
+        for i in 0..NOSE - 1 {
+            let w = k[i] * (old.0[i] - old.1[i + 1]);
+            self.nf[i + 1] = (old.0[i] + w) * 0.985;
+            self.nb[i] = (old.1[i + 1] + w) * 0.985;
         }
         let end = old.0[NOSE - 1];
         self.nostril += 0.6 * (end - self.nostril);

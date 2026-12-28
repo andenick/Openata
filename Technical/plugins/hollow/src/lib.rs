@@ -1,7 +1,6 @@
 //! Hollow: a drone made by six oscillators that bend each other, inside a loop of delays.
 
 use ct_core::*;
-use ct_dsp::filter::{Svf, SvfMode};
 use ct_dsp::reverb::{Decay, Diffuser, Fdn8};
 use ct_dsp::shape::{OversamplePhase, Oversampler};
 use ct_dsp::util::{db_to_lin, fast_tanh, midi_to_hz, sin_turns};
@@ -11,7 +10,7 @@ mod keys;
 mod net;
 mod picture;
 use keys::{Keys, VOICINGS};
-use net::{Loops, NODES, Net, OVER, WIRINGS, wire};
+use net::{LONG, Lean, Loops, NODES, Net, OVER, Sight, Tone, WIRINGS, wire};
 
 params! {
     VOICING = P::choice("voicing", "Voicing", VOICINGS, 2).desc("Which intervals the six oscillators take around one key. With several keys held they are shared out among the keys first.");
@@ -38,7 +37,7 @@ params! {
     DECAY = P::skew("space_decay", "Space decay", 0.4, 20.0, 4.0, 6.0).unit(Unit::Sec).group("Output").desc("How long the reverb rings, to 60 dB down.");
     LEVEL = P::db("level", "Level", -36.0, 6.0, -8.0).group("Output").desc("Output level. The whole network shares it, so chords are no louder than single notes.");
 
-    PRESS_TO = P::choice("press_to", "Press to", &["Push", "Swell", "Tone", "Vibrato"], 0).group("Touch").desc("What pushing harder on a held pad does. Push drives that key's oscillators into their neighbours and opens the tone. Swell makes notes start quiet and lets pressure bring them in.");
+    PRESS_TO = P::choice("press_to", "Press to", &["Push", "Swell", "Tone", "Vibrato"], 0).group("Touch").desc("What pushing harder on a held pad does. Push drives that key's oscillators into their neighbours and opens the tone. Swell makes notes start quiet and lets pressure bring them in: all but silent at a depth of 100 %, playable without pressure at 80 %.");
     PRESS = P::bipolar("press", "Press depth", 0.6).group("Touch").desc("How strongly pressure acts. Negative values turn it around.");
     SLIDE_TO = P::choice("slide_to", "Slide to", &["Tone", "Cross", "Detune", "Feedback"], 0).group("Touch").desc("What moving the finger up the pad does, on controllers that send it (MPE).");
     SLIDE = P::bipolar("slide", "Slide depth", 0.4).group("Touch").desc("How strongly the finger's position acts.");
@@ -77,7 +76,8 @@ struct Hollow {
     loops: Loops,
     back: f32,
     over: [Oversampler; 2],
-    filter: [Svf; 2],
+    lean: [Lean; 2],
+    filter: Tone,
     env: f32,
     round: f32,
     /// Extra push after a stroke.
@@ -87,8 +87,12 @@ struct Hollow {
     gain: f32,
     smear: [Diffuser; 2],
     room: Fdn8,
+    /// Seconds in which nothing sounded or came back. Loops and room rest after one.
+    still: f32,
     camera: Camera,
 }
+/// Seconds of silence after which loops and room stop computing; longer than any path through them.
+const REST: f32 = 1.0;
 
 /// Copies one whole cycle of one node after the other, for the picture. Taking points from
 /// different cycles would show a shape that never was.
@@ -108,9 +112,9 @@ impl Default for Camera {
 }
 impl Camera {
     #[inline]
-    fn catch(&mut self, net: &Net, c: &Ctx) {
-        let w = &net.node[self.whose];
-        let k = ((w.phase * POINTS as f32) as usize).min(POINTS - 1);
+    fn catch(&mut self, seen: &Sight, c: &Ctx) {
+        let k = ((seen.phase[self.whose] * POINTS as f32) as usize).min(POINTS - 1);
+        let out = seen.out[self.whose];
         if k < self.last {
             if self.rolling {
                 let end = self.caught.clamp(1, POINTS);
@@ -128,7 +132,7 @@ impl Camera {
         if self.rolling {
             // High notes pass several points in one sample.
             while self.caught <= k {
-                self.cycle[self.caught] = w.out;
+                self.cycle[self.caught] = out;
                 self.caught += 1;
             }
         }
@@ -146,7 +150,8 @@ impl Hollow {
             loops: Loops::new(),
             back: 0.0,
             over: [Oversampler::new(), Oversampler::new()],
-            filter: [Svf::new(), Svf::new()],
+            lean: [Lean::default(); 2],
+            filter: Tone::default(),
             env: 0.0,
             round: 0.0,
             snarl: 0.0,
@@ -155,6 +160,7 @@ impl Hollow {
             gain: 0.0,
             smear: [Diffuser::new(), Diffuser::new()],
             room: Fdn8::new(),
+            still: REST,
             camera: Camera::default(),
         }
     }
@@ -168,10 +174,7 @@ impl Processor for Hollow {
     fn prepare(&mut self, sr: f32) {
         self.sr = sr;
         self.loops.prepare(sr);
-        for (o, f) in self.over.iter_mut().zip(&mut self.filter) {
-            o.prepare(sr, OVER, OversamplePhase::LowLatency);
-            f.prepare(sr);
-        }
+        self.over.iter_mut().for_each(|o| o.prepare(sr, OVER, OversamplePhase::LowLatency));
         self.smear[0].prepare(sr, &[5.3, 8.9, 14.1]);
         self.smear[1].prepare(sr, &[6.1, 9.7, 12.7]);
         self.room.prepare(sr, 85.0);
@@ -183,9 +186,10 @@ impl Processor for Hollow {
         self.touch.reset();
         self.loops.reset();
         self.over.iter_mut().for_each(Oversampler::reset);
-        self.filter.iter_mut().for_each(Svf::reset);
+        (self.filter, self.lean) = Default::default();
         self.smear.iter_mut().for_each(Diffuser::reset);
         self.room.reset();
+        self.still = REST;
         (self.back, self.env, self.round, self.snarl, self.vibrato, self.gain) = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
         self.camera = Camera::default();
     }
@@ -238,7 +242,8 @@ impl Processor for Hollow {
         // Tone and Feedback belong to the whole network and follow the hardest finger.
         let (mut push, mut slide_all, mut soft_all) = (0.0f32, 0.0f32, 1.0f32);
         let share = 0.42 / (nodes as f32).sqrt();
-        for (i, (p, w)) in self.player.iter_mut().zip(&mut self.net.node).enumerate() {
+        let w = &mut self.net;
+        for (i, p) in self.player.iter_mut().enumerate() {
             p.finger.follow(&self.touch, p.key, open, n, sr);
             p.pitch += (p.goal - p.pitch) * glide;
             p.part += (((i < nodes) as u8 as f32) - p.part) * quick;
@@ -261,24 +266,24 @@ impl Processor for Hollow {
             let spread = detune * (3.0 * to(SLIDE_TO, 2, slide)).exp2();
             let cents = spread * APART[i] + 9.0 * drift * wander + 45.0 * to(PRESS_TO, 3, press) * sin_turns(self.vibrato);
             p.hz = midi_to_hz(p.pitch + p.finger.bend + 0.01 * cents).min(0.4 * sr);
-            w.step = p.hz / (sr * OVER as f32);
+            w.step[i] = p.hz / (sr * OVER as f32);
             // High notes are bent less, or they would turn shrill.
             let calm = (220.0 / p.hz).powf(0.3).clamp(0.3, 1.3);
             let shove = to(PRESS_TO, 0, press);
             let bend = (cross + to(SLIDE_TO, 1, slide) - 0.45 * soft + 0.35 * shove + 0.16 * self.snarl * vel_depth).clamp(0.0, 1.3);
             let loud = if swell { if press_depth >= 0.0 { 1.0 - 0.97 * press_depth + press } else { 1.0 + press } } else { 1.0 };
             let level = p.part * (1.0 - 0.8 * drift * tide) * (1.0 - 0.7 * soft).powi(2) * loud.max(0.0) * (1.0 + 0.45 * shove);
-            w.depth = [w.depth[1], PUSH * bend.powf(1.2) * calm];
-            w.level = [w.level[1], level];
+            w.depth[1][i] = PUSH * bend.powf(1.2) * calm;
+            (w.level[0][i], w.level[1][i]) = (w.level[1][i], level);
             let a = 0.125 + 0.125 * PLACE[i] * c.get(WIDTH);
-            (w.left, w.right) = (share * sin_turns(0.25 - a), share * sin_turns(a));
+            (w.left[i], w.right[i]) = (share * sin_turns(0.25 - a), share * sin_turns(a));
             c.viz.set(PUBLISHED + 3 * i, level * self.round);
             c.viz.set(PUBLISHED + 3 * i + 1, p.hz);
-            c.viz.set(PUBLISHED + 3 * i + 2, w.depth[1] / PUSH);
+            c.viz.set(PUBLISHED + 3 * i + 2, w.depth[1][i] / PUSH);
         }
-        for (i, row) in self.net.wires.iter_mut().enumerate() {
-            for (j, x) in row.iter_mut().enumerate() {
-                *x += (wire(c.choice(WIRING), nodes, j, i) - *x) * quick;
+        for (from, row) in self.net.wires.iter_mut().enumerate() {
+            for (to, x) in row.iter_mut().enumerate() {
+                *x += (wire(c.choice(WIRING), nodes, from, to) - *x) * quick;
             }
         }
         // Each oscillator hears the others through a gentle low-pass, which keeps the web from hissing.
@@ -289,56 +294,75 @@ impl Processor for Hollow {
         let gain = 1.32 * loop_gain * (0.62 + 0.38 * self.round.min(1.0));
         let lift = 2.0 * to(PRESS_TO, 0, push) + 3.0 * to(PRESS_TO, 2, push) + 3.0 * to(SLIDE_TO, 0, slide_all) - 2.2 * soft_all.min(1.0) + 0.8 * self.snarl * vel_depth;
         let cutoff = (c.get(TONE) * lift.exp2()).clamp(40.0, 0.45 * sr.min(48_000.0));
-        self.filter.iter_mut().for_each(|f| f.set(SvfMode::Lowpass, cutoff, 0.85, 0.0));
         let lp = 1.0 - (-std::f32::consts::TAU * (cutoff * 0.8).min(7_000.0) / sr).exp();
         let hp = 1.0 - (-std::f32::consts::TAU * 45.0 / sr).exp();
         let length = c.get(LOOP) * 0.001 * sr;
-        let grit = db_to_lin(c.get(GRIT));
-        let (g0, dg) = (self.grit, (grit - self.grit) / n as f32);
-        self.grit = grit;
-        let (e0, de) = (self.gain, (self.round - self.gain) / n as f32);
+        // Divided by the answer to an ordinary level, so that Grit is not a volume knob.
+        let (d0, d1) = (self.grit, db_to_lin(c.get(GRIT)));
+        self.grit = d1;
+        let fix = |d: f32| 0.28 / fast_tanh(0.28 * d);
+        let (f0, f1) = (fix(d0), fix(d1));
+        let gain_now = (self.gain, self.round);
         self.gain = self.round;
         let silent = self.round < 1e-5 && !open;
-        let (shape, mut space, mut level) = (0.28 * c.get(SHAPE), c.ramp(SPACE), c.ramp_db(LEVEL));
+        if silent && self.still >= REST {
+            l.fill(0.0);
+            r.fill(0.0);
+            self.publish(c);
+            return;
+        }
+        let mut most = 0.0f32;
+        let step = 1.0 / n as f32;
+
+        // What comes back from the loops in this chunk; the network hears it one sample later.
+        let (mut bl, mut br) = ([0.0f32; CHUNK], [0.0f32; CHUNK]);
+        self.loops.read(length, lp, hp, &mut bl[..n], &mut br[..n]);
+        let (mut x, mut y) = ([0.0f32; CHUNK], [0.0f32; CHUNK]);
+        if silent {
+            self.back = bl[n - 1] + br[n - 1];
+        } else {
+            let mut back = [0.0f32; CHUNK];
+            for (t, b) in back[..n].iter_mut().enumerate() {
+                *b = 0.35 * loop_gain * self.back;
+                self.back = bl[t] + br[t];
+            }
+            let (mut fast, mut fast_r) = ([0.0f32; LONG], [0.0f32; LONG]);
+            let mut seen = [Sight::default(); CHUNK];
+            self.net.run(0.28 * c.get(SHAPE), &back[..n], dt, &mut fast, &mut fast_r, &mut seen[..n]);
+            for s in &seen[..n] {
+                self.camera.catch(s, c);
+            }
+            for ((fast, slow), over) in [(&mut fast, &mut x), (&mut fast_r, &mut y)].into_iter().zip(&mut self.over) {
+                for (k, v) in fast[..n * OVER].iter_mut().enumerate() {
+                    let at = (k / OVER + 1) as f32 * step;
+                    *v = fast_tanh(*v * (d0 + (d1 - d0) * at)) * (f0 + (f1 - f0) * at);
+                }
+                for (slow, pair) in slow[..n].iter_mut().zip(fast.chunks_exact(OVER)) {
+                    let mut k = 0;
+                    *slow = over.tick(0.0, |_| {
+                        k += 1;
+                        pair[(k - 1) % OVER]
+                    });
+                }
+            }
+            self.lean[0].take(&mut x[..n], dt);
+            self.lean[1].take(&mut y[..n], dt);
+        }
+        self.filter.run(cutoff, 0.85, sr, gain_now, &mut x[..n], &mut y[..n]);
+        self.loops.write(gain, &x[..n], &y[..n]);
+
+        let (mut space, mut level) = (c.ramp(SPACE), c.ramp_db(LEVEL));
         let [s0, s1] = &mut self.smear;
         for (t, (l, r)) in l.iter_mut().zip(r.iter_mut()).enumerate() {
-            let at = (t + 1) as f32 / n as f32;
-            let (mut x, mut y) = (0.0, 0.0);
-            if !silent {
-                let d = g0 + dg * (t + 1) as f32;
-                // Divided by the answer to an ordinary level, so that Grit is not a volume knob.
-                let fix = 0.28 / fast_tanh(0.28 * d);
-                let mut a = [(0.0f32, 0.0f32); OVER];
-                for a in &mut a {
-                    let (l, r) = self.net.tick(at, shape, 0.35 * loop_gain * self.back);
-                    *a = (fast_tanh(l * d) * fix, fast_tanh(r * d) * fix);
-                }
-                let mut k = 0;
-                x = self.over[0].tick(0.0, |_| {
-                    k += 1;
-                    a[(k - 1) % OVER].0
-                });
-                let mut k = 0;
-                y = self.over[1].tick(0.0, |_| {
-                    k += 1;
-                    a[(k - 1) % OVER].1
-                });
-            }
-            self.camera.catch(&self.net, c);
-            let e = e0 + de * (t + 1) as f32;
-            let (x, y) = (self.filter[0].tick(x * e), self.filter[1].tick(y * e));
-            let (bl, br) = self.loops.tick(x, y, gain, length, lp, hp);
-            self.back = bl + br;
-            let (x, y) = (x + 0.75 * loop_gain * bl, y + 0.75 * loop_gain * br);
+            let (x, y) = (x[t] + 0.75 * loop_gain * bl[t], y[t] + 0.75 * loop_gain * br[t]);
             let (s, g) = (space.tick(), level.tick());
             let (wl, wr) = self.room.tick(s0.tick(x) * s, s1.tick(y) * s);
             let dry = 1.0 - 0.35 * s;
+            most = most.max(x.abs()).max(y.abs()).max(wl.abs()).max(wr.abs());
             *l = g * (x * dry + 0.6 * wl);
             *r = g * (y * dry + 0.6 * wr);
         }
-        for w in &mut self.net.node {
-            w.depth[0] = w.depth[1];
-        }
+        self.still = if silent && most < 1e-6 { self.still + dt } else { 0.0 };
         self.publish(c);
     }
 }
@@ -362,8 +386,8 @@ pub static PLUGIN: Plugin = Plugin {
         params: PARAMS,
         presets: &[
             Preset { name: "Cave of fifths", desc: "Wide, slowly breathing drone from a single low key", values: &[("voicing", 2.0), ("cross", 0.4), ("feedback", 0.5), ("drift", 0.7), ("tone", 1_600.0), ("loop", 210.0), ("glide", 500.0), ("attack", 900.0), ("release", 4_000.0), ("space", 0.5)] },
-            Preset { name: "Calm organ", desc: "Clear and steady, for chords under a voice or a lead", values: &[("voicing", 1.0), ("cross", 0.12), ("feedback", 0.12), ("drift", 0.25), ("detune", 4.0), ("shape", 0.1), ("grit", 0.0), ("tone", 4_000.0), ("glide", 60.0), ("attack", 60.0), ("release", 700.0), ("space", 0.35)] },
-            Preset { name: "Wake it by pressure", desc: "Nearly silent until you press; each finger lifts its own voices", values: &[("press_to", 1.0), ("press", 1.0), ("voicing", 3.0), ("cross", 0.5), ("feedback", 0.4), ("tone", 3_200.0), ("attack", 20.0), ("release", 1_200.0), ("space", 0.5), ("drift", 0.3)] },
+            Preset { name: "Calm organ", desc: "Clear and steady, for chords under a voice or a lead", values: &[("voicing", 1.0), ("cross", 0.12), ("feedback", 0.12), ("drift", 0.25), ("detune", 4.0), ("shape", 0.1), ("grit", 0.0), ("tone", 4_000.0), ("glide", 60.0), ("attack", 60.0), ("release", 700.0), ("space", 0.35), ("slide_to", 2.0), ("slide", 0.25)] },
+            Preset { name: "Wake it by pressure", desc: "Quiet until you press; each finger lifts its own voices", values: &[("press_to", 1.0), ("press", 0.8), ("voicing", 3.0), ("cross", 0.5), ("feedback", 0.4), ("tone", 3_200.0), ("attack", 20.0), ("release", 1_200.0), ("space", 0.5), ("drift", 0.3), ("level", -4.0)] },
             Preset { name: "Growling bass", desc: "Three voices, hard and close; dig in for more teeth", values: &[("voices", 3.0), ("voicing", 1.0), ("wiring", 0.0), ("cross", 0.7), ("feedback", 0.1), ("loop", 12.0), ("grit", 14.0), ("drift", 0.15), ("detune", 5.0), ("tone", 1_100.0), ("glide", 70.0), ("attack", 6.0), ("release", 220.0), ("space", 0.08), ("level", -4.0), ("width", 0.3), ("press", 0.9), ("velocity", 0.8)] },
             Preset { name: "Singing loop", desc: "Feedback on the edge of howling; hold one note and wait", values: &[("voicing", 0.0), ("cross", 0.3), ("feedback", 0.88), ("loop", 46.0), ("tone", 2_800.0), ("drift", 0.6), ("detune", 11.0), ("shape", 0.5), ("attack", 1_500.0), ("release", 3_000.0), ("space", 0.45)] },
             Preset { name: "Endless minor", desc: "Holds itself; play a chord and it slides there by itself", values: &[("hold", 1.0), ("voicing", 4.0), ("glide", 3_500.0), ("cross", 0.35), ("feedback", 0.45), ("drift", 0.8), ("tone", 1_900.0), ("attack", 2_500.0), ("release", 8_000.0), ("space", 0.6), ("space_decay", 11.0)] },

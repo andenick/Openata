@@ -1,4 +1,4 @@
-//! Copied from the Sway plugin of this suite, unchanged in substance; see NOTES.md.
+//! Copied from the Sway plugin of this suite; only the way the wanted length is handed over differs, see NOTES.md.
 //!
 //! A bucket-brigade delay between two continuous-time filters.
 //!
@@ -114,11 +114,11 @@ impl Bucket {
         (self.stages, self.phase, self.held) = (0.0, 0.0, 0.0);
         (self.x, self.y) = ([(0.0, 0.0); 3], [(0.0, 0.0); 3]);
     }
-    /// One sample. `delay` is where the sweep is now and `centre` where it rests, in seconds.
+    /// One sample. `delay` is where the sweep is now, in seconds, and `want` the stages for where it rests, see
+    /// [`Filters::stages`]: rounding is slow, and once per chunk is enough.
     /// `cell` is applied to every charge on its way in.
     #[inline]
-    pub fn tick(&mut self, f: &Filters, x: f32, delay: f64, centre: f64, mut cell: impl FnMut(f32) -> f32) -> f32 {
-        let want = f.stages(centre);
+    pub fn tick(&mut self, f: &Filters, x: f32, delay: f64, want: f64, mut cell: impl FnMut(f32) -> f32) -> f32 {
         if self.stages == 0.0 {
             self.stages = want;
         }

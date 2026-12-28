@@ -127,5 +127,5 @@
   {"name": "Cowbell emergency", "group": "Extreme",
    "desc": "Bells, zaps and rims hammered in thirty-seconds with a seven-step limp",
    "tags": ["industrial", "percussion", "fast", "cowbell"],
-   "values": {"rate": "1/32", "tone": 0.85, "shape": 1, "motion": 0.7, "tail": 0.3, "space": 0.1, "swing": 0, "press_to": "Crush", "engine": "Kit", "scale": "Every note", "pitch_1": 8, "accent_1": 1, "pitch_2": 11, "gate_2": 0.55, "accent_2": 0.44, "pitch_3": 8, "gate_3": 0.55, "accent_3": 0.78, "pitch_4": 1, "gate_4": 0.55, "accent_4": 0.89, "pitch_5": 0, "gate_5": 0.55, "accent_5": 0.56, "pitch_6": 8, "gate_6": 0.55, "accent_6": 0.67, "pitch_7": 11, "gate_7": 0.55, "accent_7": 0.78, "length": 7, "level": -1}}
+   "values": {"rate": "1/32", "tone": 0.85, "shape": 1, "motion": 0.7, "tail": 0.3, "space": 0.1, "swing": 0, "press_to": "Crush", "engine": "Kit", "scale": "Every note", "pitch_1": 8, "accent_1": 1, "pitch_2": 11, "gate_2": 0.55, "accent_2": 0.44, "pitch_3": 8, "gate_3": 0.55, "accent_3": 0.78, "pitch_4": 1, "gate_4": 0.55, "accent_4": 0.89, "pitch_5": 0, "gate_5": 0.55, "accent_5": 0.56, "pitch_6": 8, "gate_6": 0.55, "accent_6": 0.67, "pitch_7": 11, "gate_7": 0.55, "accent_7": 0.78, "length": 7, "level": -1, "slide": -0.5}}
 ]}

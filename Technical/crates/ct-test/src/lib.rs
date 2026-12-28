@@ -180,6 +180,74 @@ pub fn phrase(sr: f32, secs: f32) -> Vec<Timed> {
     v
 }
 
+/// Two bars of a plain beat on the General MIDI keys, for drum instruments.
+pub fn beat(sr: f32, secs: f32) -> Vec<Timed> {
+    let mut v = vec![];
+    for step in 0.. {
+        let t = step as f32 * 0.125;
+        if t + 0.1 >= secs {
+            break;
+        }
+        let s = step % 16;
+        let mut hit = |key: u8, vel: f32| {
+            v.push(on((t * sr) as u32, key, vel));
+            v.push(off(((t + 0.1) * sr) as u32, key));
+        };
+        if [0, 6, 10].contains(&s) {
+            hit(36, 0.9);
+        }
+        if s == 4 || s == 12 {
+            hit(38, 0.85);
+        }
+        if s == 12 {
+            hit(39, 0.7);
+        }
+        if s % 2 == 0 {
+            hit(if s == 14 { 46 } else { 42 }, 0.6);
+        }
+        if s == 7 {
+            hit(37, 0.5);
+        }
+    }
+    v.sort_by_key(|t| t.at);
+    v
+}
+/// The phrase that suits an instrument.
+pub fn play(def: &PluginDef, sr: f32, secs: f32) -> Vec<Timed> {
+    if def.family == ct_core::Family::Drum && def.kind == Kind::Instrument { beat(sr, secs) } else { phrase(sr, secs) }
+}
+/// What four pads do when they are struck hard, then pressed to the bottom, and slid to the top if `slide`.
+/// This is the loudest thing a player's hand does, and what a pressure-sensitive pad does all the time.
+pub struct Pressed {
+    pub peak: f32,
+    /// Constant offset as a share of the sound, in its worst half second. It is inaudible, eats headroom and clicks.
+    pub offset: f32,
+}
+pub fn pressed(rig: &mut Rig, slide: bool) -> Pressed {
+    let sr = rig.sr;
+    let keys: [u8; 4] = if rig.engine.def.family == ct_core::Family::Drum { [36, 38, 42, 46] } else { [48, 55, 60, 64] };
+    let mut ev: Vec<Timed> = keys.iter().map(|k| on(0, *k, 1.0)).collect();
+    for i in 1..=40u32 {
+        let (at, v) = ((0.2 * sr) as u32 + i * (0.01 * sr) as u32, i as f32 / 40.0);
+        for k in keys {
+            ev.push(Timed { at, note: Note::Pressure { v, ch: 0, key: Some(k) } });
+            if slide {
+                ev.push(Timed { at, note: Note::Timbre { v: 0.5 + 0.5 * v, ch: 0, key: Some(k) } });
+            }
+        }
+    }
+    let z = vec![0.0; (1.8 * sr) as usize];
+    let out = rig.run(&z, &z, None, &ev);
+    let offset = |x: &[f32]| {
+        x.chunks_exact((0.45 * sr) as usize).filter(|c| rms(c) > 3e-3).map(|c| (c.iter().sum::<f32>() / c.len() as f32).abs() / rms(c)).fold(0.0, f32::max)
+    };
+    Pressed { peak: peak(&out.0).max(peak(&out.1)), offset: offset(&out.0).max(offset(&out.1)) }
+}
+/// Loudest a pressed chord may get: +6 dBFS.
+pub const PRESSED_LIMIT: f32 = 2.0;
+/// Largest constant offset: -20 dB under the sound.
+pub const OFFSET_LIMIT: f32 = 0.1;
+
 fn finite(x: &(Vec<f32>, Vec<f32>)) -> bool {
     x.0.iter().chain(&x.1).all(|v| v.is_finite())
 }
@@ -193,7 +261,8 @@ fn feed(rig: &mut Rig, secs: f32, seed: u64) -> (Vec<f32>, Vec<f32>) {
         }
         _ => {
             let z = vec![0.0; (sr * secs) as usize];
-            rig.run(&z, &z, None, &phrase(sr, secs))
+            let notes = play(rig.engine.def, sr, secs);
+            rig.run(&z, &z, None, &notes)
         }
     }
 }
@@ -412,6 +481,27 @@ fn sound(p: &'static Plugin, bad: &mut Vec<String>) {
         } else if rms(&out.0).max(rms(&out.1)) < 1e-4 {
             bad.push(format!("preset {}: silent", pr.name));
         }
+    }
+    // Hard hands: a full chord, struck and pressed. Pressing may bring a sound out, not blow it up.
+    if d.kind == Kind::Instrument {
+        let mut hot = (0.0f32, "");
+        for pr in d.library() {
+            for slide in [false, true] {
+                let mut rig = Rig::new(d, 48_000.0);
+                rig.preset(&pr.name);
+                let Pressed { peak: pk, offset } = pressed(&mut rig, slide);
+                if offset > OFFSET_LIMIT {
+                    bad.push(format!("preset {}: constant offset {:.0} dB under the sound{}", pr.name, db(offset), if slide { " when slid up" } else { "" }));
+                }
+                if pk > hot.0 {
+                    hot = (pk, &pr.name);
+                }
+                if !(pk <= PRESSED_LIMIT) {
+                    bad.push(format!("preset {}: a pressed chord{} peaks at {:+.1} dBFS", pr.name, if slide { " slid up" } else { "" }, db(pk)));
+                }
+            }
+        }
+        println!("{:<12} loudest pressed chord {:+.1} dBFS ({})", d.slug, db(hot.0), hot.1);
     }
     // Sample rates.
     for sr in [44_100.0, 96_000.0, 192_000.0] {

@@ -4,6 +4,16 @@ use crate::string::Loop;
 use ct_dsp::delay::DelayLine;
 use ct_dsp::util::{Rng, midi_to_hz, sin_turns};
 
+/// Place of the pick or bow as a share of the string's length.
+fn spot(c: &Common, p: &Play) -> f32 {
+    0.02 + 0.96 * (c.place + p.place).clamp(0.0, 0.5)
+}
+/// Samples after the pick has left until the last of it has passed the dispersion.
+const RUNOUT: f32 = 400.0;
+/// Steps of the dispersion and how strong each is under the hardest pick.
+const SPREAD: usize = 6;
+const STIFF: f32 = 0.7;
+
 pub struct Common {
     pub sr: f32,
     pub pick: f32,
@@ -26,7 +36,10 @@ pub struct Play {
     pub buzz: f32,
     pub place: f32,
     pub bow: f32,
-    pub swell: bool,
+    /// The slide moves the place, also on a string that rings.
+    pub listen: bool,
+    /// Level of a bowed note that nobody presses, or a negative number without the bow.
+    pub rest: f32,
 }
 
 pub struct Voice {
@@ -44,6 +57,13 @@ pub struct Voice {
     contact: f32,
     force: f32,
     soft: [f32; 2],
+    /// Where the string was plucked last, and what the finger hears of it since it moved on.
+    plucked: f32,
+    ear: DelayLine,
+    heard: (f32, f32),
+    /// The pluck on its way along a stiff string, and how stiff it is.
+    spread: [f32; SPREAD],
+    stiff: f32,
     twang: f32,
     held: bool,
     cut: bool,
@@ -71,6 +91,11 @@ impl Voice {
             contact: 1.0,
             force: 0.0,
             soft: [0.0; 2],
+            plucked: 0.0,
+            ear: DelayLine::new(),
+            heard: (0.0, 1.0),
+            spread: [0.0; SPREAD],
+            stiff: 0.0,
             twang: 0.0,
             held: false,
             cut: false,
@@ -87,12 +112,15 @@ impl Voice {
         self.strings.iter_mut().for_each(|s| s.prepare(sr, 14.0));
         self.comb.prepare(sr, 40.0);
         self.nut.prepare(sr, 40.0);
+        self.ear.prepare(sr, 40.0);
     }
     pub fn clear(&mut self) {
         self.strings.iter_mut().for_each(|s| s.clear());
         self.comb.reset();
         self.nut.reset();
-        (self.soft, self.rattle) = ([0.0; 2], [0.0; 2]);
+        self.ear.reset();
+        self.heard.0 = 0.0;
+        (self.soft, self.rattle, self.spread) = ([0.0; 2], [0.0; 2], [0.0; SPREAD]);
         (self.left, self.bow, self.size, self.loud, self.twang, self.trill) = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
         (self.held, self.cut) = (false, false);
     }
@@ -110,14 +138,18 @@ impl Voice {
         self.vel = 1.0 - c.velocity * (1.0 - vel);
         self.twang = c.twang * self.vel * self.vel;
         self.tune(c, p, fresh);
-        self.pluck(c, vel, if p.swell { 0.05 } else { 1.0 });
+        self.pluck(c, p, vel, if p.rest >= 0.0 { 0.05 } else { 1.0 });
         self.loud = 1.0;
     }
-    fn pluck(&mut self, c: &Common, vel: f32, strength: f32) {
+    fn pluck(&mut self, c: &Common, p: &Play, vel: f32, strength: f32) {
+        self.plucked = spot(c, p);
         let v = 1.0 - c.velocity * (1.0 - vel);
         let hard = (c.pick + 0.6 * c.velocity * (vel - 0.7)).clamp(0.0, 1.0);
         let period = c.sr / self.hz;
-        let ms = 1.8 * (-3.2 * hard).exp();
+        let ms = 1.8 * (-2.9 * hard).exp();
+        // The highs of a hard pluck run ahead along a stiff string and the lows follow, which makes a
+        // short chirp of what would be one tall spike, just as bright.
+        self.stiff = STIFF * hard;
         self.contact = (ms * 0.001 * c.sr).min(0.4 * period).max(2.0);
         self.left = self.contact;
         self.force = v * v.sqrt() * strength * 0.62 * (period / self.contact).sqrt() * (self.hz / 262.0).powf(0.25);
@@ -146,6 +178,29 @@ impl Voice {
         self.strings[0].tune(c.sr, self.hz / apart, t60 * 1.05, tone, jump);
         self.strings[1].tune(c.sr, self.hz * apart, t60 * 0.92, tone * 0.93, jump);
     }
+    /// A string that rings cannot be plucked elsewhere, but it can be heard elsewhere. The finger that
+    /// slides away from where the note was plucked takes the ear along: a wave and its echo from the
+    /// near end cancel where a string has its nodes. Without movement nothing is changed.
+    fn listen(&mut self, c: &Common, p: &Play, y: &mut [f32], follow: f32) {
+        let at = spot(c, p);
+        // A bow moves for real.
+        let away = if p.rest >= 0.0 { 0.0 } else { ((at - self.plucked).abs() / 0.15).min(1.0) };
+        let (goal, step) = (at * c.sr / self.hz, follow / y.len() as f32);
+        let (mut mix, mut delay) = if self.heard.0 < 1e-4 { (0.0, goal) } else { self.heard };
+        let (dm, dd) = ((0.9 * away - mix) * step, (goal - delay) * step);
+        // As loud as before for a string with the usual overtones.
+        let level = |m: f32| 1.0 / (1.0 + m * m - 1.4 * m * (std::f32::consts::TAU * at).cos()).sqrt();
+        let (mut g, end) = (level(mix), level(mix + dm * y.len() as f32));
+        let dg = (end - g) / y.len() as f32;
+        for y in y {
+            self.ear.push(*y);
+            (mix, delay, g) = (mix + dm, delay + dd, g + dg);
+            if mix > 1e-4 {
+                *y = (*y - mix * self.ear.read_cubic(delay)) * g;
+            }
+        }
+        self.heard = (mix, delay);
+    }
     /// Adds the course to `out` and its share for the sympathetic strings to `halo`.
     pub fn render(&mut self, c: &Common, p: &Play, out: &mut [f32], halo: &mut [f32], gain: (f32, f32)) -> bool {
         let n = out.len();
@@ -156,13 +211,14 @@ impl Voice {
             if self.trill >= 1.0 {
                 self.trill -= 1.0;
                 let v = (0.2 + 0.85 * p.tremolo).min(1.0) * self.rng.range(0.85, 1.0);
-                self.pluck(c, v, 0.6);
+                self.pluck(c, p, v, 0.6);
             }
         } else {
             self.trill = 0.85;
         }
-        let bow = if self.held { p.bow } else { 0.0 };
-        if self.loud < 1e-5 && self.left <= 0.0 && bow <= 0.0 && self.bow < 1e-4 {
+        // Velocity has its say only while nobody presses.
+        let bow = if self.held { p.bow + p.rest.max(0.0) * self.vel } else { 0.0 };
+        if self.loud < 1e-5 && self.left <= -RUNOUT && bow <= 0.0 && self.bow < 1e-4 {
             return self.held;
         }
         self.twang *= (-(n as f32) / (0.045 * sr)).exp();
@@ -170,7 +226,7 @@ impl Voice {
             self.twang = 0.0;
         }
         self.tune(c, p, false);
-        let place = (sr / self.hz * (0.02 + 0.96 * (c.place + p.place).clamp(0.0, 0.5))).max(1.0);
+        let place = (sr / self.hz * spot(c, p)).max(1.0);
         let follow = (n as f32 / (0.008 * sr)).min(1.0);
         let (mut buzz, mut send) = (self.buzz, self.send);
         let dbuzz = ((c.buzz + p.buzz).clamp(0.0, 1.2) - buzz) * follow / n as f32;
@@ -184,15 +240,24 @@ impl Voice {
         let grip = (0.4 * (262.0 / self.hz).sqrt()).clamp(0.3, 0.8) * (1.0 + 2.0 * (1.0 - self.size / (1.5 * speed + 1e-6)).max(0.0));
         let (mut feed, mut pair) = ([0.0f32; 32], [0.0f32; 32]);
         let (left, contact, force, soft, rng, comb, nut) = (&mut self.left, self.contact, self.force, &mut self.soft, &mut self.rng, &mut self.comb, &mut self.nut);
+        let (spread, stiff) = (&mut self.spread, self.stiff);
         self.strings[0].run(n, |i, back| {
             let mut x = 0.0;
-            if *left > 0.0 {
-                let w = sin_turns(0.5 * *left / contact);
-                x = force * w * w * (1.0 + 0.5 * rng.bipolar());
+            if *left > -RUNOUT {
+                if *left > 0.0 {
+                    let w = sin_turns(0.5 * *left / contact);
+                    x = force * w * w * (1.0 + 0.5 * rng.bipolar());
+                }
                 *left -= 1.0;
+                soft[0] += (x - soft[0]) * soft[1];
+                x = soft[0];
+                for s in spread.iter_mut() {
+                    // Allpass: y = -k x + s, s = x + k y.
+                    let y = *s - stiff * x;
+                    *s = x + stiff * y;
+                    x = y;
+                }
             }
-            soft[0] += (x - soft[0]) * soft[1];
-            let mut x = soft[0];
             if speed > 1e-4 {
                 // Pressure as an endless bow: it grips while the string is slower than itself and
                 // slips beyond. The string moves by its two waves, one on its way back from the end.
@@ -213,6 +278,9 @@ impl Voice {
             pair[i] += (back + x) * 0.7;
             x
         });
+        if p.listen {
+            self.listen(c, p, &mut pair[..n], follow);
+        }
         let (mut g, dg) = (gain.0, (gain.1 - gain.0) / n as f32);
         let mut loud = 0.0f32;
         for i in 0..n {

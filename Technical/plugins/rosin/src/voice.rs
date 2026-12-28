@@ -2,7 +2,6 @@
 
 use crate::string::{Bow, Bowed, hurry};
 use crate::*;
-use ct_dsp::physical::ModalBank;
 use ct_dsp::synth::Adsr;
 use ct_dsp::util::{Rng, sin_turns};
 
@@ -48,9 +47,53 @@ const MODES: [(f32, f32, f32); 14] = [
     (2280.0, 8.0, 1.9), (2750.0, 6.0, -2.2), (3400.0, 5.0, 2.0), (4600.0, 4.0, -1.3),
 ];
 
+/// Resonances run in groups of four; the last two are idle.
+const LANES: usize = MODES.len().next_multiple_of(4);
+
+/// The box as one ear hears it: damped rotations, each started by the string.
+#[derive(Clone)]
+struct Bank {
+    re: [f32; LANES],
+    im: [f32; LANES],
+    c: [f32; LANES],
+    s: [f32; LANES],
+    gain: [f32; LANES],
+}
+impl Bank {
+    const fn new() -> Self {
+        let z = [0.0; LANES];
+        Self { re: z, im: z, c: z, s: z, gain: z }
+    }
+    fn still(&mut self) {
+        (self.re, self.im) = ([0.0; LANES], [0.0; LANES]);
+    }
+    /// `ring` is the time to fall by a factor of e^6.91, in samples.
+    fn set(&mut self, i: usize, turn: f32, ring: f32, gain: f32) {
+        // What the converter cannot carry stays out.
+        let (gain, turn) = if turn < 0.49 { (gain, turn) } else { (0.0, 0.0) };
+        let r = (-6.907_755 / ring).exp();
+        let (s, c) = (std::f32::consts::TAU * turn).sin_cos();
+        (self.c[i], self.s[i], self.gain[i]) = (r * c, r * s, gain);
+    }
+    #[inline]
+    fn tick(&mut self, x: f32) -> f32 {
+        let mut sum = [0.0f32; 4];
+        for g in 0..LANES / 4 {
+            for k in 0..4 {
+                let i = 4 * g + k;
+                let (re, im) = (self.re[i] + self.gain[i] * x, self.im[i]);
+                self.re[i] = re * self.c[i] - im * self.s[i];
+                self.im[i] = re * self.s[i] + im * self.c[i];
+                sum[k] += self.im[i];
+            }
+        }
+        sum[0] + sum[1] + sum[2] + sum[3]
+    }
+}
+
 #[derive(Clone)]
 struct Wood {
-    bank: [ModalBank; 2],
+    bank: [Bank; 2],
     key: i32,
 }
 impl Wood {
@@ -70,7 +113,7 @@ impl Wood {
                 let hz = hz * lean * if *hz > 2000.0 { scale.powf(0.6) } else { scale };
                 let ring = q / (std::f32::consts::PI * hz);
                 let flip = if side == 1 && i % 5 == 3 { -1.0 } else { 1.0 };
-                bank.set_mode(i, hz, ring * 6.91, flip * amp * 2.0 / (ring * sr));
+                bank.set(i, hz / sr, ring * 6.91 * sr, flip * amp * 2.0 / (ring * sr));
             }
         }
     }
@@ -97,6 +140,8 @@ pub struct Voice {
     env: Adsr,
     finger: Finger,
     pub key: u8,
+    /// Key and glide of the last chunk, for a note that is ending.
+    pub pitch: f32,
     vel: f32,
     age: f32,
     gain: f32,
@@ -128,6 +173,13 @@ fn stroke(s: f32) -> f32 {
     0.03 + 0.97 * s.clamp(0.0, 1.0).powf(1.3)
 }
 
+/// Speed of the bow when the finger is the bow. `depth` is how much of it waits for the finger: all of
+/// it at 1; at 0.8 a note without pressure is 14 dB below full.
+fn swell(depth: f32, pressure: f32) -> f32 {
+    let (d, p) = (depth.abs().min(1.0), pressure.clamp(0.0, 1.0));
+    0.015 + 0.9 * (1.0 - d + d * p * (0.4 + 0.6 * p))
+}
+
 impl Voice {
     pub fn new(seed: u64) -> Self {
         let mut rng = Rng::new(seed * 641 + 3);
@@ -136,13 +188,13 @@ impl Voice {
             let own = if i == 0 { 0.2 } else { 1.0 };
             Player { string: Bowed::new(s), pitch: Wander::new(s + 1), arm: Wander::new(s + 2), vib: rng.uniform(), trem: rng.uniform(), tune: rng.bipolar() * own, rate: rng.bipolar(), late: 0.0, scoop: 0.0 }
         });
-        let wood = Wood { bank: [ModalBank::new(), ModalBank::new()], key: -1 };
-        Self { players, wood, env: Adsr::new(), finger: Finger::default(), key: 60, vel: 0.8, age: 0.0, gain: 1.0, amp: 0.0, rng, way: 1.0, hz: 220.0, speed: 0.0, place: 0.12, force: 0.4 }
+        let wood = Wood { bank: [Bank::new(), Bank::new()], key: -1 };
+        Self { players, wood, env: Adsr::new(), finger: Finger::default(), key: 60, pitch: 60.0, vel: 0.8, age: 0.0, gain: 1.0, amp: 0.0, rng, way: 1.0, hz: 220.0, speed: 0.0, place: 0.12, force: 0.4 }
     }
     pub fn prepare(&mut self, sr: f32) {
         self.env.prepare(sr);
         self.env.reset();
-        self.wood.bank.iter_mut().for_each(|b| b.prepare(sr, MODES.len()));
+        self.wood.bank.iter_mut().for_each(Bank::still);
         self.wood.key = -1;
     }
     pub fn set_times(&mut self, attack: f32, release: f32) {
@@ -152,15 +204,18 @@ impl Voice {
         self.env.is_active()
     }
     pub fn start(&mut self, key: u8, vel: f32, c: &Ctx, touch: &Touch, sr: f32) {
+        self.pitch = key as f32;
         (self.key, self.vel, self.age, self.gain, self.amp) = (key, vel, 0.0, 1.0, 0.0);
         self.finger.start(touch, key);
         self.way = -self.way;
-        self.wood.bank.iter_mut().for_each(|b| b.reset());
+        self.wood.bank.iter_mut().for_each(Bank::still);
         self.wood.fit(key, c.get(SIZE), sr);
-        let speed = if c.choice(PRESS_TO) == 3 { 0.03 } else { stroke(c.get(SPEED) + 0.75 * c.get(DYNAMICS) * (vel - 0.75)) };
+        let speed = if c.choice(PRESS_TO) == 3 { swell(c.get(PRESS), 0.0) } else { stroke(c.get(SPEED) + 0.75 * c.get(DYNAMICS) * (vel - 0.75)) };
         let loose = c.get(LOOSE);
         for (i, p) in self.players.iter_mut().enumerate() {
-            p.string.reset(self.way * 0.6 * speed * hurry(speed));
+            // Players do not start in step, or four of them would begin twice as loud as they go on.
+            let corner = 0.7 + if i == 0 { 0.0 } else { loose.sqrt() * self.rng.range(-0.5, 0.5) };
+            p.string.reset(self.way * 0.6 * speed * hurry(speed), corner);
             p.vib = self.rng.uniform();
             p.late = if i == 0 { 0.0 } else { loose * self.rng.range(0.004, 0.045) };
             // A finger lands a little flat and rolls into place.
@@ -181,6 +236,7 @@ impl Voice {
 
     /// Adds this voice to `l` and `r`. `gain` is where the stealing fade ends.
     pub fn render(&mut self, c: &Ctx, k: &Common, touch: &Touch, held: bool, pitch: f32, gain: f32, l: &mut [f32], r: &mut [f32]) {
+        self.pitch = pitch;
         self.finger.follow(touch, self.key, held, c.n, k.sr);
         let (press, slide) = (self.finger.pressure * c.get(PRESS), self.finger.slide * c.get(SLIDE));
         let to = |i: usize, n: usize, v: f32| if c.choice(i) == n { v } else { 0.0 };
@@ -196,8 +252,7 @@ impl Voice {
         let hit = (-self.age / 0.035).exp();
         let dynamics = c.get(DYNAMICS) * (self.vel - 0.75);
         let speed = if c.choice(PRESS_TO) == 3 {
-            let p = press.abs().min(1.0);
-            0.015 + 0.9 * p * (0.4 + 0.6 * p)
+            swell(c.get(PRESS), self.finger.pressure)
         } else {
             stroke(c.get(SPEED) + 0.75 * dynamics + 0.42 * lean)
         };
@@ -216,7 +271,11 @@ impl Voice {
         // Violin", 1984), and that is most of what loud means on a string.
         let bright = (c.get(STRING) + 1.8 * (weight - 0.4) + 0.4 * dynamics + 0.3 * lean + 0.25 * bite * hit).clamp(-0.6, 1.9);
         let rosin = c.get(ROSIN);
-        let rosin = rosin * rosin * 1.6 + 0.8 * bite * hit;
+        let (grain, scratch) = (0.7 * rosin.powf(1.5), 0.8 * bite * hit);
+        // Towards the bridge the string's motion under the bow turns into short pulses, and the
+        // note grows thin; over the fingerboard it loses its corner and every third partial or so.
+        let over = 2.0 * spot.clamp(0.0, 1.0) - 1.0;
+        let (thin, soft) = (if over < 0.0 { -over } else { -0.8 * over }, over.max(0.0));
         let tremolo = (c.get(TREMOLO) + to(PRESS_TO, 2, press.abs()) + to(SLIDE_TO, 2, slide.abs())).clamp(0.0, 1.0);
 
         // --- Left hand, one pass per player. ---
@@ -236,7 +295,7 @@ impl Voice {
             p.trem = (p.trem + k.dt * 5.8 * (1.0 + 0.2 * p.rate * loose + 0.12 * drift)).fract();
             let shake = (2.2 * sin_turns(p.trem)).clamp(-1.0, 1.0);
             let on = if p.late > 0.0 { 0.0 } else { 1.0 };
-            let bow = Bow { hz: hz * 2f32.powf(cents / 1200.0), speed: on * speed * self.way * (1.0 + loose * 0.06 * sway) * (1.0 + tremolo * (shake - 1.0)), force: force * (1.0 + 0.05 * loose * drift), place, bright, rosin };
+            let bow = Bow { hz: hz * 2f32.powf(cents / 1200.0), speed: on * speed * self.way * (1.0 + loose * 0.06 * sway) * (1.0 + tremolo * (shake - 1.0)), force: force * (1.0 + 0.05 * loose * drift), place, bright, thin, soft, grain, scratch };
             let lane = &mut lane[..c.n];
             lane.fill(0.0);
             p.string.run(&bow, k.sr, lane);
@@ -251,7 +310,7 @@ impl Voice {
 
         // --- Wood. ---
         let body = c.get(BODY);
-        let amp = 0.36 * env.sqrt() / (k.players as f32).sqrt();
+        let amp = 0.26 * env.sqrt() / (k.players as f32).sqrt();
         let n = c.n as f32;
         let (a, b) = self.wood.bank.split_at_mut(1);
         for (bus, bank, out) in [(&bus[0], &mut a[0], l), (&bus[1], &mut b[0], r)] {

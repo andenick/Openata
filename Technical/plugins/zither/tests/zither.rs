@@ -201,6 +201,78 @@ fn strumming_rings_the_strings() {
     assert!(strum > still + 30.0);
 }
 
+/// A hard pick is bright, but its first moment must not stand out as a click.
+#[test]
+fn hard_picks_do_not_click() {
+    for key in [40u8, 52, 64, 76] {
+        let seen: Vec<(f32, f64)> = [0.0, 0.25, 0.5, 0.75, 1.0]
+            .iter()
+            .map(|pick| {
+                let y = run(&mut plain(&[("pick", *pick)]), 0.3, &[on(0, key, 0.8)]);
+                let m = ct_dsp::measure::spectrum(&y[..8_192]);
+                let (a, b) = m.iter().enumerate().fold((0.0, 1e-12), |(a, b), (i, m)| (a + i as f64 * m * m, b + m * m));
+                (db(peak(&y[..576]) / peak(&y[1_440..6_240])), a / b * SR as f64 / 8_192.0)
+            })
+            .collect();
+        println!(" load key {key}, Pick 0 to 100 %: first moment above the note in dB, middle of the spectrum in Hz {seen:.1?}");
+        assert!(seen.iter().all(|s| s.0 < 5.0));
+        assert!(seen.windows(2).all(|w| w[1].1 > w[0].1));
+    }
+}
+
+/// Slide to Place acts on a string that rings, not only on the next pluck, and does not click.
+#[test]
+fn sliding_moves_a_ringing_string() {
+    let play = |to: f32| {
+        let mut ev = vec![on(0, 45, 0.8), Timed { at: 0, note: Note::Timbre { v: 0.0, ch: 0, key: Some(45) } }];
+        ev.extend((1..=50).map(|k| Timed { at: 14_400 + k * 240, note: Note::Timbre { v: to * k as f32 / 50.0, ch: 0, key: Some(45) } }));
+        run(&mut plain(&[("place", 0.05), ("slide_to", 3.0), ("slide", 0.9), ("decay", 12_000.0)]), 1.2, &ev)
+    };
+    let (still, moved) = (play(0.0), play(1.0));
+    // In the middle of the string every even overtone has a node.
+    let change = |k: f32| tone(&moved, k * key_hz(45), 0.8) - tone(&still, k * key_hz(45), 0.8);
+    let (even, odd) = ((change(2.0) + change(4.0) + change(6.0)) / 3.0, (change(1.0) + change(3.0) + change(5.0)) / 3.0);
+    let step = |y: &[f32]| y.windows(3).fold(0.0f32, |a, w| a.max((w[2] - 2.0 * w[1] + w[0]).abs()));
+    let rough = step(&moved[14_400..33_600]) / step(&still[14_400..33_600]);
+    println!(" load sliding to the middle: even overtones {even:+.1} dB, odd ones {odd:+.1} dB, roughest step {rough:.2}");
+    assert!(even < -10.0 && odd.abs() < 4.0 && rough < 1.3);
+    assert!(still[..14_400] == moved[..14_400]);
+}
+
+/// Swell at 80 % still plays on a keyboard without pressure.
+#[test]
+fn swell_plays_without_pressure() {
+    let level = |v: f32| {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.preset("Played by pressure");
+        db(rms(&run(&mut rig, 3.0, &[on(0, 57, 0.8), press(4_800, 57, v)])[96_000..]))
+    };
+    let (rest, full) = (level(0.0), level(1.0));
+    println!(" load without pressure {rest:.1} dB, with all of it {full:.1} dB");
+    assert!(rest > -40.0 && (8.0..20.0).contains(&(full - rest)));
+}
+
+/// Four hard notes together are turned down, not bent out of shape.
+#[test]
+fn loud_chords_stay_clean() {
+    let play = |level: f32| {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.set(&[("level", level), ("buzz", 0.0)]);
+        run(&mut rig, 1.0, &[on(0, 36, 1.0), on(0, 43, 1.0), on(0, 48, 1.0), on(0, 52, 1.0)])
+    };
+    let (quiet, loud) = (play(-24.0), play(9.0));
+    // What is left of the loud chord once the quiet one, at the best level for each 5 ms, is taken out.
+    let (mut left, mut all) = (0.0, 1e-12);
+    for (a, b) in quiet.chunks(240).zip(loud.chunks(240)) {
+        let g = a.iter().zip(b).map(|(a, b)| a * b).sum::<f32>() / a.iter().map(|a| a * a).sum::<f32>().max(1e-12);
+        left += a.iter().zip(b).map(|(a, b)| (b - g * a).powi(2)).sum::<f32>();
+        all += b.iter().map(|b| b * b).sum::<f32>();
+    }
+    let bent = db((left / all).sqrt());
+    println!(" load a hard chord with Level up: {:+.1} dBFS, {bent:.1} dB of it is distortion", db(peak(&loud)));
+    assert!(peak(&loud) < 1.0 && bent < -30.0);
+}
+
 /// Not a check: a table of level and colour for every preset, for tuning by eye.
 #[test]
 #[ignore = "prints a survey"]

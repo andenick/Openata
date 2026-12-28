@@ -33,7 +33,7 @@ params! {
     VELOCITY = P::pct("velocity", "Velocity", 0.35).group("Keys").desc("How much a hard touch is louder and closes the contacts faster than a soft one. 0 is a real organ, where touch does nothing.");
     RELEASE = P::skew("release", "Release", 3.0, 4000.0, 200.0, 12.0).unit(Unit::Ms).group("Keys").desc("Fade after the key is let go. A real organ stops at once; longer turns it into a pad.");
     PRESS_TO = P::choice("press_to", "Press to", &["Open bars", "Rotor", "Swell", "Growl"], 0).group("Touch").desc("What pushing into a held pad does. Open bars pulls out the high drawbars of that note only. Rotor speeds the speaker up. Swell is a volume pedal under each finger. Growl drives the amp.");
-    PRESS = P::bipolar("press", "Press depth", 0.5).group("Touch").desc("How strongly pressure acts. Negative turns it around.");
+    PRESS = P::bipolar("press", "Press depth", 0.5).group("Touch").desc("How strongly pressure acts. Negative turns it around. In Swell it is also the part of the level that waits for the finger: 75 % leaves a quarter for keyboards without pressure, 100 % nothing.");
     SLIDE_TO = P::choice("slide_to", "Slide to", &["Open bars", "Rotor", "Growl"], 1).group("Touch").desc("What moving the finger up the pad does, on controllers that send it (MPE).");
     SLIDE = P::bipolar("slide", "Slide depth", 0.6).group("Touch").desc("How strongly the finger's position acts.");
     RAMP = P::log("ramp", "Ramp", 0.1, 5.0, 1.0).group("Speaker").desc("How long speed changes take. 1 is as measured on a real cabinet, lower is snappier.");
@@ -63,6 +63,8 @@ struct Drawbar {
     rotors: Rotors,
     dry: DelayLine,
     first: bool,
+    /// Samples since the last sound went into the amp.
+    quiet: f32,
 }
 
 impl Processor for Drawbar {
@@ -85,6 +87,7 @@ impl Processor for Drawbar {
         self.rotors.reset();
         self.dry.reset();
         self.first = true;
+        self.quiet = 1e9;
     }
     fn tail(&self) -> f32 {
         4.5
@@ -115,9 +118,10 @@ impl Processor for Drawbar {
         let hurry = if sound.press_to == 1 { press * 2.0 } else { 0.0 } + if sound.slide_to == 1 { slide * 1.7 } else { 0.0 } + self.hands.touch.wheel;
         let growl = if sound.press_to == 3 { press * 24.0 } else { 0.0 } + if sound.slide_to == 2 { slide * 24.0 } else { 0.0 };
 
-        l.iter_mut().for_each(|v| *v *= 0.115);
-        self.scanner.process(l, c.choice(VIBRATO_));
-        self.amp.process(l, (c.get(DRIVE) + growl).clamp(0.0, 36.0));
+        // With nothing left in the amp and the box, only the rotors turn on.
+        let rest = l.iter().all(|v| v.abs() < 1e-6);
+        self.quiet = if rest { self.quiet + c.n as f32 } else { 0.0 };
+        let asleep = self.quiet > 0.5 * c.sr;
 
         if first || c.any_changed(&[DISTANCE, SPREAD, BALANCE]) {
             let s = Setup { distance: c.get(DISTANCE), spread: c.get(SPREAD).to_radians(), doppler: 1.0, tremolo: 1.0, reflect: 0.5, balance: c.get(BALANCE) };
@@ -133,14 +137,28 @@ impl Processor for Drawbar {
         let want = [at[0] + (to[0] - at[0]) * h, at[1] + (to[1] - at[1]) * h];
         self.rotors.turn(want, [357.0, 302.0], c.get(RAMP), c.n, first);
 
-        let (mut level, mut mix) = (c.ramp_db(LEVEL), c.ramp(CABINET));
-        let lat = self.rotors.latency();
-        for (l, r) in l.iter_mut().zip(r) {
-            let (g, m) = (1.1 * level.tick(), mix.tick());
-            self.dry.push(*l);
-            let (a, b) = self.rotors.tick(*l);
-            let d = self.dry.read(lat) * (1.0 - m);
-            (*l, *r) = ((d + m * a) * g, (d + m * b) * g);
+        if asleep {
+            self.rotors.idle(c.n);
+            l.fill(0.0);
+            r.fill(0.0);
+        } else {
+            l.iter_mut().for_each(|v| *v *= 0.115);
+            self.scanner.process(l, c.choice(VIBRATO_));
+            self.amp.process(l, (c.get(DRIVE) + growl).clamp(0.0, 36.0));
+            let mut heard = [[0.0; CHUNK]; 2];
+            if c.get(CABINET) > 1e-4 || c.changed(CABINET) {
+                self.rotors.process(l, &mut heard);
+            } else {
+                self.rotors.idle(c.n);
+            }
+            let (mut level, mut mix) = (c.ramp_db(LEVEL), c.ramp(CABINET));
+            let lat = self.rotors.latency();
+            for (i, (l, r)) in l.iter_mut().zip(r).enumerate() {
+                let (g, m) = (1.1 * level.tick(), mix.tick());
+                self.dry.push(*l);
+                let d = self.dry.read(lat) * (1.0 - m);
+                (*l, *r) = ((d + m * heard[0][i]) * g, (d + m * heard[1][i]) * g);
+            }
         }
 
         for k in 0..2 {
@@ -167,12 +185,12 @@ pub static PLUGIN: Plugin = Plugin {
         params: PARAMS,
         presets: &[
             Preset { name: "Smoky club", desc: "Jazz trio organ with a short third-harmonic ping", values: &[("bar_4", 0.0), ("bar_2_2_3", 0.0), ("bar_1", 0.0), ("bar_5_1_3", 8.0), ("percussion", 0.75), ("perc_decay", 300.0), ("drive", 8.0), ("click", 0.45)] },
-            Preset { name: "Sunday shout", desc: "Full gospel organ with a fast rotor, for endings", values: &[("rotor", 2.0), ("bar_5_1_3", 8.0), ("bar_4", 8.0), ("bar_2_2_3", 7.0), ("bar_2", 7.0), ("bar_1_3_5", 6.0), ("bar_1_1_3", 6.0), ("bar_1", 8.0), ("percussion", 0.0), ("drive", 14.0), ("level", -11.0)] },
-            Preset { name: "Broken valve", desc: "Overdriven rock organ; press harder for more growl", values: &[("rotor", 2.0), ("bar_5_1_3", 8.0), ("bar_4", 5.0), ("bar_2_2_3", 3.0), ("bar_1", 0.0), ("drive", 22.0), ("press_to", 3.0), ("press", 0.6), ("vibrato", 0.0), ("mic_distance", 0.5), ("percussion", 0.3), ("leakage", 0.6)] },
+            Preset { name: "Sunday shout", desc: "Full gospel organ with a fast rotor, for endings", values: &[("rotor", 2.0), ("bar_5_1_3", 8.0), ("bar_4", 8.0), ("bar_2_2_3", 7.0), ("bar_2", 7.0), ("bar_1_3_5", 6.0), ("bar_1_1_3", 6.0), ("bar_1", 8.0), ("percussion", 0.0), ("drive", 14.0), ("level", -11.0), ("slide", -0.6)] },
+            Preset { name: "Broken valve", desc: "Overdriven rock organ; press harder for more growl", values: &[("rotor", 2.0), ("bar_5_1_3", 8.0), ("bar_4", 5.0), ("bar_2_2_3", 3.0), ("bar_1", 0.0), ("drive", 22.0), ("press_to", 3.0), ("press", 0.6), ("vibrato", 0.0), ("mic_distance", 0.5), ("percussion", 0.3), ("leakage", 0.6), ("slide", -0.6)] },
             Preset { name: "Slow whistle", desc: "Outer drawbars only, hollow and airy, for ballads", values: &[("bar_5_1_3", 0.0), ("bar_8", 5.0), ("bar_4", 0.0), ("bar_2_2_3", 0.0), ("bar_1_1_3", 5.0), ("bar_1", 7.0), ("percussion", 0.0), ("drive", 5.0), ("click", 0.15), ("mic_distance", 1.2)] },
             Preset { name: "Offbeat bubble", desc: "Short, dark and dry for reggae skanks", values: &[("rotor", 0.0), ("brilliance", -0.2), ("bar_16", 5.0), ("bar_4", 4.0), ("percussion", 0.8), ("perc_tone", 0.0), ("perc_decay", 160.0), ("vibrato", 0.0), ("horn_top", 4000.0), ("spread", 60.0), ("click", 0.5)] },
             Preset { name: "Finger on the rotor", desc: "Lean on a held chord and the speaker spins up; let go and it settles", values: &[("press_to", 1.0), ("press", 1.0), ("bar_4", 6.0), ("bar_2_2_3", 4.0), ("bar_1", 5.0), ("drive", 12.0), ("percussion", 0.2)] },
-            Preset { name: "Chapel pad", desc: "Soft flutes that swell in under the finger and fade slowly", values: &[("press_to", 2.0), ("press", 0.9), ("release", 1600.0), ("bar_16", 6.0), ("bar_5_1_3", 0.0), ("bar_8", 8.0), ("bar_4", 6.0), ("bar_2_2_3", 0.0), ("bar_2", 4.0), ("bar_1", 3.0), ("click", 0.0), ("percussion", 0.0), ("drive", 2.0), ("leakage", 0.1), ("mic_distance", 1.8), ("velocity", 0.2)] },
+            Preset { name: "Chapel pad", desc: "Soft flutes that swell in under the finger and fade slowly", values: &[("press_to", 2.0), ("press", 0.75), ("level", -5.0), ("release", 1600.0), ("bar_16", 6.0), ("bar_5_1_3", 0.0), ("bar_8", 8.0), ("bar_4", 6.0), ("bar_2_2_3", 0.0), ("bar_2", 4.0), ("bar_1", 3.0), ("click", 0.0), ("percussion", 0.0), ("drive", 2.0), ("leakage", 0.1), ("mic_distance", 1.8), ("velocity", 0.2)] },
             Preset { name: "House stab", desc: "Bright, percussive and clicky, for short chords on the beat", values: &[("rotor", 0.0), ("bar_16", 8.0), ("bar_5_1_3", 0.0), ("bar_8", 7.0), ("bar_4", 7.0), ("bar_2_2_3", 5.0), ("bar_1", 0.0), ("percussion", 1.0), ("perc_decay", 220.0), ("click", 0.7), ("vibrato", 0.0), ("cabinet", 0.3), ("drive", 15.0), ("horn_top", 11000.0)] },
         ],
         bank: include_str!("../presets.json"),
@@ -183,7 +201,7 @@ pub static PLUGIN: Plugin = Plugin {
             MeterSpec { slot: 5, id: "percussion", unit: "", desc: "Percussion ringing right now, 0 to 1." },
         ],
         sidechain: false,
-        new: || Box::new(Drawbar { hands: Hands::new(), wheels: Generator::new(), scanner: Scanner::new(), amp: Amp::new(), rotors: Rotors::new(), dry: DelayLine::new(), first: true }),
+        new: || Box::new(Drawbar { hands: Hands::new(), wheels: Generator::new(), scanner: Scanner::new(), amp: Amp::new(), rotors: Rotors::new(), dry: DelayLine::new(), first: true, quiet: 1e9 }),
     },
     hero: picture::hero,
     hero_params: &[BAR1..BAR9 + 1],

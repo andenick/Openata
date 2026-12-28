@@ -60,6 +60,32 @@ fn levels() {
     assert!(plain < -1.0 && pressed < 3.0);
 }
 
+/// Rain is made of single hits, so the sum may be uneven, but no hit may be a bang. Every surface,
+/// a downpour and a storm at once, four pads pressed to the bottom.
+#[test]
+fn storms_stay_in_the_room() {
+    let mut worst = (0.0f32, String::new());
+    for (k, name) in ["Water", "Glass", "Tin", "Wood", "Leaves", "Embers"].iter().enumerate() {
+        for (density, colour) in [(4.0, 0.5), (40.0, 1.0), (150.0, 0.8)] {
+            let mut r = rig(&[("surface", k as f32), ("density", density), ("colour", colour), ("rain", 1.0), ("wind", 0.0), ("ring", 600.0), ("press", 1.0)]);
+            let mut ev: Vec<Timed> = [48, 55, 60, 64].iter().map(|k| on(0, *k, 1.0)).collect();
+            ev.extend([48, 55, 60, 64].map(|k| press(9_600, k, 1.0)));
+            let y = play(&mut r, 4.0, &ev);
+            let (top, level) = (both(&y), rms(&y.0[24_000..]));
+            println!("{name:>7} at {density:>3} drops, colour {colour}: peak {:+.1} dBFS, {:.1} dB above its level", db(top), db(top / level));
+            if top > worst.0 {
+                worst = (top, format!("{name} at {density}"));
+            }
+        }
+    }
+    let mut r = rig(&[("wind", 1.0), ("gusts", 1.0), ("gust_speed", 3.0), ("focus", 0.2), ("rain", 0.0), ("press", 1.0)]);
+    let mut ev: Vec<Timed> = [48, 55, 60, 64].iter().map(|k| on(0, *k, 1.0)).collect();
+    ev.extend([48, 55, 60, 64].map(|k| press(9_600, k, 1.0)));
+    let gale = db(both(&play(&mut r, 6.0, &ev)));
+    println!("loudest rain under four pressed pads {:+.1} dBFS ({}), a full gale {gale:+.1}", db(worst.0), worst.1);
+    assert!(db(worst.0) < 5.0 && gale < 5.0);
+}
+
 /// Focus: from a band two octaves wide to a whistle, at the same loudness.
 #[test]
 fn focus_narrows_without_changing_level() {

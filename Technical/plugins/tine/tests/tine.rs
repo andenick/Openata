@@ -13,7 +13,7 @@ fn standard() {
 }
 fn plain(values: &[(&str, f32)]) -> Rig {
     let mut rig = Rig::new(&PLUGIN.def, SR);
-    rig.set(&[("room", 0.0), ("speaker", 0.0), ("drive", 0.0), ("tremolo", 0.0), ("action", 0.0)]);
+    rig.set(&[("room", 0.0), ("speaker", 0.0), ("drive", 0.0), ("tremolo", 0.0), ("action", 0.0), ("wear", 0.0)]);
     rig.set(values);
     rig
 }
@@ -122,6 +122,82 @@ fn hold_never_ends_and_bend_is_in_tune() {
     let c = cents(partial_hz(&y[48_000..96_000], key_hz(62), 0.8, SR), key_hz(62));
     println!(" load held level {:.1} dB after 2 s, {:.1} dB after 9 s; bent note off by {c:.2} cents", at(2), at(9));
     assert!((at(2) - at(9)).abs() < 0.5 && at(9) > -30.0 && c.abs() < 1.0);
+}
+
+/// A setting of a factory preset in plain units.
+fn setting(p: &ct_core::Entry, id: &str) -> f32 {
+    let i = PLUGIN.def.params.iter().position(|s| s.id == id).unwrap();
+    PLUGIN.def.params[i].to_plain(p.sound.knobs[i])
+}
+/// Swell takes away as much of the strike as Press depth says. A keyboard without pressure must
+/// still play the presets made for pads.
+#[test]
+fn swell_leaves_a_strike() {
+    let play = |to: f32, depth: f32, v: f32| {
+        let mut rig = plain(&[("press_to", to), ("press", depth)]);
+        let z = vec![0.0; 72_000];
+        let y = rig.run(&z, &z, None, &[on(0, 60, 0.8), press(9_600, 60, v)]).0;
+        db(rms(&y[2_400..9_600])).max(if v > 0.0 { db(rms(&y[48_000..])) } else { -200.0 })
+    };
+    let strike = play(0.0, 0.0, 0.0);
+    let rest = [0.5, 0.8, 1.0].map(|d| play(4.0, d, 0.0) - strike);
+    let pressed = play(4.0, 0.8, 1.0) - strike;
+    println!(" load Swell without pressure: {rest:.1?} dB against a full strike at depth 50, 80, 100 %; pressed at 80 % {pressed:+.1} dB");
+    assert!((-18.0..-9.0).contains(&rest[1]) && rest[0] > rest[1] + 4.0 && rest[2] < -25.0 && pressed > rest[1] + 8.0);
+    for p in PLUGIN.def.library().iter().filter(|p| setting(p, "press_to") == 4.0) {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.preset(&p.name);
+        let l = db(peak(&rig.note(60, 0.8, 1.0, 1.0).0));
+        println!(" load {} unpressed peaks at {l:.0} dBFS", p.name);
+        assert!(l > -30.0, "{} is nearly silent without pressure", p.name);
+    }
+}
+
+/// The amp sleeps between songs. A knob turned meanwhile must not be lost.
+#[test]
+fn settings_made_in_silence_count() {
+    let highs = |tone: f32| {
+        let mut rig = plain(&[("distance", 0.5)]);
+        let z = vec![0.0; 24_000];
+        rig.run(&z, &z, None, &[]);
+        rig.set(&[("tone", tone)]);
+        rig.run(&z, &z, None, &[]);
+        let y = rig.run(&z, &z, None, &[on(0, 48, 0.9)]).0;
+        db(goertzel(&y[4_800..], 12.0 * key_hz(48), SR) / goertzel(&y[4_800..], key_hz(48), SR))
+    };
+    let change = highs(0.8) - highs(-0.8);
+    println!(" load Tone turned in silence moves the twelfth harmonic by {change:.1} dB");
+    assert!(change > 6.0);
+}
+
+/// Neighbouring keys have their own voice, but the same pitch.
+#[test]
+fn keys_are_set_up_by_hand() {
+    let odd = |wear: f32| {
+        let v: Vec<f32> = (48..=60)
+            .map(|k| {
+                let y = plain(&[("wear", wear), ("bell", 0.0)]).note(k, 0.6, 0.8, 0.8).0;
+                let c = cents(partial_hz(&y[4_800..], key_hz(k), 0.8, SR), key_hz(k));
+                assert!(c.abs() < 1.0, "key {k} is {c:.2} cents off");
+                db(goertzel(&y[4_800..28_800], 2.0 * key_hz(k), SR) / goertzel(&y[4_800..28_800], key_hz(k), SR))
+            })
+            .collect();
+        // Distance of each key from the middle of its neighbours.
+        v.windows(3).map(|w| (w[1] - 0.5 * (w[0] + w[2])).abs()).sum::<f32>() / 11.0
+    };
+    let (even, usual, worn) = (odd(0.0), odd(0.35), odd(1.0));
+    println!(" load second harmonic differs from the neighbours by {even:.2}, {usual:.2}, {worn:.2} dB at Wear 0, 35, 100 %");
+    assert!(even < 0.3 && usual > 0.5 && worn > 1.5 * usual && usual < 3.0 && worn < 9.0);
+}
+
+/// Reeds under a pressing hand must not push the speaker to one side.
+#[test]
+fn reeds_leave_no_offset() {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    rig.preset("Reeds in a school hall");
+    let o = db(pressed(&mut rig, false).offset);
+    println!(" load four reeds pressed hard: offset {o:.0} dB under the sound");
+    assert!(o < -26.0);
 }
 
 /// Not a check: a table of level and colour for every preset, for tuning by eye.

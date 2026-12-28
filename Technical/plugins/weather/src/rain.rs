@@ -5,6 +5,8 @@
 use ct_dsp::util::{Rng, sin_turns};
 
 pub const DROPS: usize = 96;
+/// The most that all rain together may reach at its peaks, before Level.
+const ROOM: f32 = 1.6;
 const MODES: usize = 3;
 pub const SURFACES: &[&str] = &["Water", "Glass", "Tin", "Wood", "Leaves", "Embers"];
 
@@ -117,19 +119,27 @@ impl Rain {
             }
         });
         let a = 0.125 + 0.125 * f.pan;
+        let noise = f.force * s.noise * snap;
+        // Drops fall at random, so many can land together. In a downpour each one steps back as far
+        // as the ones that still ring ask for; a shower is hardly touched.
+        let peak = mode.iter().map(|m: &Mode| m.re).sum::<f32>() + noise;
+        let ringing: f32 = self.drops.iter().filter(|d| d.on).map(|d| d.level * d.level).sum();
+        let fit = crate::fit(peak * peak + 6.0 * ringing, ROOM);
+        let mode = mode.map(|m| Mode { re: m.re * fit, ..m });
+        let force = f.force * fit;
         self.drops[slot] = Drop {
             on: true,
             voice: f.voice as u8,
             serial: f.serial,
             hz: f.hz,
             bend: 1.0,
-            level: f.force,
-            peak: f.force,
+            level: force,
+            peak: force,
             pan: f.pan,
             mode,
             rise: 0.0,
             rise_by: s.rise / (0.5 * (ring * s.ring[0]).max(0.012)),
-            noise: f.force * s.noise * snap,
+            noise: noise * fit,
             noise_pole: (-1.0 / (s.noise_ms * 0.001 * sr)).exp(),
             noise_lp: 0.0,
             noise_k: 1.0 - (-std::f32::consts::TAU * (s.noise_hz * (0.35 + 0.9 * f.bright)).min(0.4 * sr) / sr).exp(),

@@ -84,6 +84,13 @@ impl Pool {
             }
         }
     }
+    /// The voice has become silent. A voice that was just handed over already belongs to its new note, which has yet
+    /// to start: calling it free would leave that note without a voice.
+    pub fn finished(&mut self, voice: usize) {
+        if self.fade[voice].1 > 0.0 {
+            self.va.voice_finished(voice);
+        }
+    }
     fn drain(&mut self, act: &mut impl FnMut(VoiceEvent)) {
         while let Some(e) = self.va.next_event() {
             if let VoiceEvent::Start { voice, note, kind, .. } = e {

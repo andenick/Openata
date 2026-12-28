@@ -1,6 +1,6 @@
 //! How each line reads its sine, and the wave that comes out.
 
-use crate::line::{TOP, read, wave};
+use crate::line::{self, TOP, read, wave};
 use crate::*;
 use ct_ui::{Align2, Hero, Pos2, Rect, pos2, vec2};
 
@@ -90,15 +90,17 @@ pub fn hero(h: &mut Hero) {
     h.segment(pos2(w.left(), w.center().y), pos2(w.right(), w.center().y), 1.0, 0.25);
     let res = if live { h.slot(3) } else { k.res };
     let mix = |d: [f32; 2], res: f32| -> Vec<f32> {
-        (0..=560)
+        let m = line::mix(k.shape, d, [res; 2], k.blend, k.ring);
+        let v: Vec<[f32; 2]> = (0..=560)
             .map(|i| {
                 let p = i as f32 / 280.0;
                 let b = p * 2f32.powf(k.interval / 12.0);
                 // Starting at a quarter shows the wave the way the note begins: from zero.
-                let v = [wave(k.shape[0], (p + 0.25).fract(), d[0], res), wave(k.shape[1], (b + 0.25).fract(), d[1], res)];
-                (v[0] * (1.0 - k.blend) + v[1] * k.blend) * (1.0 - k.ring) + v[0] * v[1] * k.ring * 0.55
+                [wave(k.shape[0], (p + 0.25).fract(), d[0], res) - m.mean[0], wave(k.shape[1], (b + 0.25).fract(), d[1], res) - m.mean[1]]
             })
-            .collect()
+            .collect();
+        let still = v.iter().map(|v| v[0] * v[1]).sum::<f32>() / v.len() as f32;
+        v.iter().map(|v| v[0] * m.gain[0] + v[1] * m.gain[1] + (v[0] * v[1] - still) * m.ring).collect()
     };
     let (thin, thick) = (mix(rest, k.res), mix(now, res));
     let top = thin.iter().chain(&thick).fold(0.3f32, |a, b| a.max(b.abs()));

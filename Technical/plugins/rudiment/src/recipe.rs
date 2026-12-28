@@ -74,6 +74,8 @@ impl Default for Stroke {
 #[derive(Clone, Copy, Default)]
 pub struct Recipe {
     pub hz: f32,
+    /// All tuning together, as a factor.
+    pub tune: f32,
     pub ratio: [f32; 4],
     pub amp: [f32; 4],
     /// Milliseconds to fall by 60 dB.
@@ -105,6 +107,7 @@ pub fn recipe(pad: Pad, s: Stroke, get: &dyn Fn(usize) -> f32) -> Recipe {
     let edge = s.place;
     let hit = snap * v * v;
     let mut r = Recipe {
+        tune,
         ratio: [1.0, 1.593, 2.136, 2.653],
         fm: (1.71, 3.0 * metal * (0.4 + 0.6 * v)),
         squash: 1.2,
@@ -125,7 +128,7 @@ pub fn recipe(pad: Pad, s: Stroke, get: &dyn Fn(usize) -> f32) -> Recipe {
             r.burst = 0.75 * hit;
             r.burst_ms = 10.0;
             r.band = (900.0, 6500.0);
-            r.gain = 1.0;
+            r.gain = 0.92;
         }
         RIM if pad.kind == 2 => {
             r.hz = 556.0;
@@ -134,7 +137,7 @@ pub fn recipe(pad: Pad, s: Stroke, get: &dyn Fn(usize) -> f32) -> Recipe {
             r.ms = [330.0, 300.0, 60.0, 40.0];
             r.squash = 2.6;
             r.burst = 0.3 * hit;
-            r.gain = 0.42;
+            r.gain = 0.39;
         }
         RIM => {
             let wood = get(WOOD);
@@ -146,7 +149,7 @@ pub fn recipe(pad: Pad, s: Stroke, get: &dyn Fn(usize) -> f32) -> Recipe {
             r.burst = 0.7 * snap * (0.4 + 0.6 * v);
             r.burst_ms = 7.0;
             r.band = (1600.0, 11_000.0);
-            r.gain = 0.62;
+            r.gain = 0.74;
         }
         SNARE => {
             let wires = get(WIRES);
@@ -161,7 +164,7 @@ pub fn recipe(pad: Pad, s: Stroke, get: &dyn Fn(usize) -> f32) -> Recipe {
             r.burst = 1.5 * snap * (0.2 + 0.8 * v * v);
             r.burst_ms = 26.0;
             r.band = (900.0 + 700.0 * v + 900.0 * wires, 10_500.0);
-            r.gain = 0.62;
+            r.gain = 0.8;
         }
         CLAP => {
             r.noise = 0.55;
@@ -170,7 +173,7 @@ pub fn recipe(pad: Pad, s: Stroke, get: &dyn Fn(usize) -> f32) -> Recipe {
             r.burst_ms = 21.0;
             r.claps = (3, 5.0 + 13.0 * get(HANDS) + 2.0 * (1.0 - v));
             r.band = (780.0 * tune, 2900.0 * tune * (0.75 + 0.5 * v));
-            r.gain = 1.25;
+            r.gain = 1.75;
         }
         TOM => {
             r.hz = 131.0;
@@ -181,7 +184,7 @@ pub fn recipe(pad: Pad, s: Stroke, get: &dyn Fn(usize) -> f32) -> Recipe {
             r.burst = 0.45 * hit;
             r.burst_ms = 18.0;
             r.band = (500.0, 5200.0);
-            r.gain = 0.7;
+            r.gain = 0.6;
         }
         CLOSED | OPEN => {
             let pedal = pad.kind == 1;
@@ -191,7 +194,7 @@ pub fn recipe(pad: Pad, s: Stroke, get: &dyn Fn(usize) -> f32) -> Recipe {
             r.burst = 0.45 * snap * v;
             r.burst_ms = 9.0;
             r.band = (if pedal { 5200.0 } else { 6900.0 } * tune.sqrt(), 17_500.0);
-            r.gain = if pedal { 0.6 } else if d == OPEN { 0.95 } else { 0.8 };
+            r.gain = if pedal { 1.45 } else if d == OPEN { 1.35 } else { 1.9 };
         }
         _ => {
             let ping = get(PING);
@@ -203,13 +206,13 @@ pub fn recipe(pad: Pad, s: Stroke, get: &dyn Fn(usize) -> f32) -> Recipe {
             r.ms = [1300.0, 1000.0, 760.0, 520.0];
             r.squash = 1.0;
             let wash = if bell { 0.16 } else if ride { 0.36 } else { 1.0 };
-            (r.metal, r.noise) = (0.9 * hats * wash, 0.42 * (1.3 - hats) * wash);
+            (r.metal, r.noise) = (0.9 * (0.4 + 0.6 * hats) * wash, 0.42 * (1.3 - hats) * wash);
             r.hiss_ms = if ride || bell { 1500.0 } else { 2100.0 };
             r.burst = 0.5 * snap * v * wash;
             r.burst_ms = 160.0;
             r.band = (if ride || bell { 4300.0 } else { 2900.0 } * tune.sqrt(), 17_500.0);
             r.cut *= 1.4;
-            r.gain = 0.62;
+            r.gain = if bell { 0.27 } else if ride { 0.33 } else { 0.35 };
         }
     }
     if pad.kind == 1 && d == SNARE {

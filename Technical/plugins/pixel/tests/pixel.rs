@@ -83,6 +83,22 @@ fn bits_are_levels() {
     assert_eq!(n, [2, 4, 16]);
 }
 
+/// Coarser steps and another stored wave are another colour, not another level.
+#[test]
+fn shape_and_bits_keep_the_level() {
+    let level = |set: &[(&str, f32)]| {
+        let y = play(&[&[("echo", 0.0), ("vibrato", 0.0), ("sustain", 0.45), ("decay", 200.0), ("hit_shape", 0.0)], set].concat(), 1.0, &[on(0, 55, 0.8)]);
+        db(rms(&y[19_200..]))
+    };
+    for (voice, name, limit) in [(1.0, "Stairs", 2.5), (2.0, "Wave", 2.5)] {
+        let shapes: Vec<f32> = (0..=14).map(|k| level(&[("voice", voice), ("shape", k as f32 / 14.0)])).collect();
+        let bits: Vec<f32> = (0..=7).map(|k| level(&[("voice", voice), ("shape", 0.3), ("bits", 1.0 + k as f32)])).collect();
+        let span = |v: &[f32]| v.iter().fold(f32::MIN, |a, b| a.max(*b)) - v.iter().fold(f32::MAX, |a, b| a.min(*b));
+        println!("{name}: over Shape {:.1} dB {shapes:.1?}, over Bits {:.1} dB {bits:.1?}", span(&shapes), span(&bits));
+        assert!(span(&shapes) < limit && span(&bits) < limit, "{name}");
+    }
+}
+
 /// Short noise loops repeat at the played pitch.
 #[test]
 fn noise_loops_are_in_tune() {

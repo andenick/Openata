@@ -86,6 +86,6 @@ pub fn hero(h: &mut Hero) {
     h.handle(q, 9.0, Some((HAND, &to_hand)), None);
 
     // The ground below the stairs is always free here.
-    let shown = if live { h.slot(7) } else { rest };
+    let shown = if live { h.slot(7) } else { rest + h.p(TUNE) };
     h.number(pos2(r.right() - 12.0, r.bottom() - 6.0), Align2::RIGHT_BOTTOM, 34.0, name(shown));
 }

@@ -122,6 +122,8 @@ pub struct Generator {
     band: [f32; 3],
     rng: Rng,
     out: [f32; CHUNK],
+    /// What the bars give on keys whose finger leaves them alone.
+    gains: [f32; 9],
     /// Samples in this chunk.
     n: usize,
     /// Press and slide of the most pressed key, for controls the whole organ shares.
@@ -145,6 +147,7 @@ impl Generator {
             band: [0.0; 3],
             rng: Rng::new(91),
             out: [0.0; CHUNK],
+            gains: [0.0; 9],
             n: CHUNK,
             press: 0.0,
             slide: 0.0,
@@ -159,6 +162,7 @@ impl Generator {
     pub fn begin(&mut self, sound: Sound, n: usize) {
         self.sound = sound;
         self.n = n;
+        self.gains = std::array::from_fn(|b| bar_gain(reach(b, sound.bars[b], sound.tilt)));
         self.now = [0.0; WHEELS];
         self.out = [0.0; CHUNK];
         (self.press, self.slide) = (0.0, 0.0);
@@ -263,7 +267,7 @@ impl Bank for Generator {
                 (k.own, k.level) = (true, [0.0; 9]);
             }
         }
-        let turn = SHAFT * (bend as f64 / 12.0).exp2() / self.sr as f64;
+        let turn = SHAFT * if k.own { (bend as f64 / 12.0).exp2() } else { 1.0 } / self.sr as f64;
         let n = to - from;
         let over = 1.0 / n as f32;
 
@@ -271,7 +275,7 @@ impl Bank for Generator {
         let mut alive = k.down;
         // Closing takes 0.4 ms, opening the Release time.
         let open = if k.quick { 15.0 } else { s.release };
-        let fall = (-6.9 * ms / open).exp();
+        let fall = if k.down { 1.0 } else { (-6.9 * ms / open).exp() };
         for b in 0..9 {
             if k.down {
                 if k.age >= k.wait[b] {
@@ -286,7 +290,7 @@ impl Bank for Generator {
             } else {
                 alive = true;
             }
-            let g = bar_gain(reach(b, s.bars[b], tilt));
+            let g = if tilt == s.tilt { self.gains[b] } else { bar_gain(reach(b, s.bars[b], tilt)) };
             if k.clicked & (1 << b) == 0 && k.age >= k.wait[b] * if k.down { 1.0 } else { 0.4 } {
                 k.clicked |= 1 << b;
                 let force = if k.down { 0.4 + 0.6 * k.vel } else { 0.35 * (12.0 / open).min(1.0) };

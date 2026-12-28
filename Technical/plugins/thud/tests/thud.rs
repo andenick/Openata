@@ -140,3 +140,21 @@ fn per_note_bend_is_in_tune() {
     println!("bend off by {cents:.2} cents");
     assert!(cents.abs() < 2.0);
 }
+
+/// A palm on the skin takes sound away for good. Lifting it must not bring the boom back.
+#[test]
+fn damping_is_final() {
+    let play = |to: f32| {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        plain(&mut rig);
+        rig.set(&[("punch", 0.0), ("hold", 0.0), ("press_to", to), ("press", 1.0)]);
+        let z = vec![0.0; 72_000];
+        let press = |at, v| Timed { at, note: Note::Pressure { v, ch: 0, key: Some(36) } };
+        rig.run(&z, &z, None, &[on(0, 36, 1.0), press(12_000, 0.8), press(24_000, 0.0)]).0
+    };
+    let (free, damped) = (play(1.0), play(3.0));
+    let at = |y: &[f32], s: usize| db(rms(&y[s..s + 4_800]));
+    let (under, after, open) = (at(&damped, 19_000), at(&damped, 36_000), at(&free, 36_000));
+    println!("pressed {under:.0} dB, a quarter second after lifting {after:.0} dB, never touched {open:.0} dB");
+    assert!(after < under - 4.0 && after < open - 8.0);
+}

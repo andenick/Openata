@@ -17,15 +17,16 @@ pub fn hero(h: &mut Hero) {
     // are darker.
     let cycle: [Vec<f32>; 4] = corner.map(|(w, t)| {
         let ratio = 2f32.powf(t / 12.0);
-        (0..=PTS).map(|i| waves::tables()[w].sample(0, i as f32 / PTS as f32 * ratio)).collect()
+        (0..=PTS).map(|i| waves::tables()[w].sample(i as f32 / PTS as f32 * ratio)).collect()
     });
     let voices: Vec<(f32, f32, f32)> = (0..VOICES).map(|v| (h.slot(v * 3), h.slot(v * 3 + 1), h.slot(v * 3 + 2))).filter(|v| v.2 > 0.003).collect();
+    let blend = Blend::new(corner);
     let (cw, ch) = (map.width() / COLS as f32, map.height() / ROWS as f32);
     for row in 0..ROWS {
         for col in 0..COLS {
             let (x, y) = ((col as f32 + 0.5) / COLS as f32, (row as f32 + 0.5) / ROWS as f32);
             let near = voices.iter().map(|v| (-((v.0 - x) / 0.09).powi(2) - ((v.1 - y) / 0.22).powi(2)).exp() * v.2.sqrt()).fold(0.0f32, f32::max);
-            let w = weights(x, y);
+            let w = blend.shares(x, y);
             let c = at(x, y);
             let line: Vec<Pos2> = (0..=PTS)
                 .map(|i| {

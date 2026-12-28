@@ -282,8 +282,7 @@ impl Processor for Pixel {
             // Thin pulses carry less power and soft channels sound quieter.
             let even = match kind {
                 PULSE => 0.62 / (duty * (1.0 - duty)).sqrt().max(0.25),
-                STAIRS => 1.5,
-                TABLE => 1.25,
+                STAIRS | TABLE => evened(&table),
                 _ => 0.95,
             };
             let hit = 0.2 + 0.8 * v.vel;
@@ -372,13 +371,13 @@ pub static PLUGIN: Plugin = Plugin {
         params: PARAMS,
         presets: &[
             Preset { name: "Hero theme", desc: "Singing pulse lead with late vibrato and echo; press for more vibrato", values: &[("shape", 0.55), ("vibrato", 0.35), ("echo", 0.35), ("decay", 900.0), ("sustain", 0.6), ("release", 160.0), ("twin", 0.25), ("level", -11.0)] },
-            Preset { name: "One-finger chords", desc: "Minor chord blurred from a single key at 60 frames a second", values: &[("arp", 3.0), ("arp_speed", 5.0), ("shape", 0.0), ("decay", 1200.0), ("sustain", 0.35), ("vibrato", 0.0), ("echo", 0.2), ("twin", 0.4)] },
+            Preset { name: "One-finger chords", desc: "Minor chord blurred from a single key at 60 frames a second", values: &[("arp", 3.0), ("arp_speed", 5.0), ("shape", 0.0), ("decay", 1200.0), ("sustain", 0.35), ("vibrato", 0.0), ("echo", 0.2), ("twin", 0.4), ("level", -8.0)] },
             Preset { name: "Cellar bass", desc: "Stepped triangle bass, round with a gritty edge", values: &[("voice", 1.0), ("shape", 0.08), ("octave", -1.0), ("sustain", 0.8), ("vibrato", 0.0), ("echo", 0.0), ("release", 40.0), ("mode", 2.0), ("glide", 25.0), ("bits", 4.0)] },
-            Preset { name: "Glass menu", desc: "Soft stored-wave bells for menus, pads and lullabies", values: &[("voice", 2.0), ("shape", 0.72), ("decay", 2200.0), ("sustain", 0.0), ("release", 1400.0), ("bits", 6.0), ("echo", 0.4), ("twin", 0.5), ("stepped", 0.0), ("hit_shape", 0.15)] },
+            Preset { name: "Glass menu", desc: "Soft stored-wave bells for menus, pads and lullabies", values: &[("voice", 2.0), ("shape", 0.72), ("decay", 2200.0), ("sustain", 0.0), ("release", 1400.0), ("bits", 6.0), ("echo", 0.4), ("twin", 0.5), ("stepped", 0.0), ("hit_shape", 0.15), ("level", -13.0)] },
             Preset { name: "Coin and laser", desc: "Zaps that fall four octaves; low keys for impacts, high keys for shots", values: &[("shape", 0.35), ("sweep", 40.0), ("sweep_time", 260.0), ("decay", 260.0), ("sustain", 0.0), ("release", 200.0), ("vibrato", 0.0), ("shape_move", 0.6), ("echo", 0.3), ("level", -14.0)] },
             Preset { name: "Static drums", desc: "Noise snares and hats across the keyboard, low is thick, high is thin", values: &[("voice", 3.0), ("shape", 0.0), ("sweep", 30.0), ("sweep_time", 60.0), ("decay", 180.0), ("sustain", 0.0), ("release", 120.0), ("vibrato", 0.0), ("echo", 0.08), ("octave", 1.0), ("tone", 16000.0)] },
             Preset { name: "Broken cartridge", desc: "Two bits, jumping octaves and buzzing loops; harsh and unstable", values: &[("voice", 2.0), ("shape", 0.95), ("bits", 1.6), ("arp", 1.0), ("arp_speed", 3.0), ("shape_move", -0.7), ("echo", 0.45), ("echo_time", 0.0), ("press_to", 2.0), ("twin", 0.7)] },
-            Preset { name: "Breath of the grid", desc: "Pressure is the volume: smooth wave pad for slow playing", values: &[("voice", 2.0), ("shape", 0.2), ("press_to", 3.0), ("press", 0.93), ("stepped", 0.0), ("sustain", 1.0), ("attack", 60.0), ("release", 700.0), ("bits", 5.0), ("twin", 0.8), ("vibrato", 0.3), ("echo", 0.35), ("slide", 0.7), ("tone", 7000.0)] },
+            Preset { name: "Breath of the grid", desc: "Smooth wave pad that waits in the distance until you press", values: &[("voice", 2.0), ("shape", 0.2), ("press_to", 3.0), ("press", 0.8), ("stepped", 0.0), ("sustain", 1.0), ("attack", 60.0), ("release", 700.0), ("bits", 5.0), ("twin", 0.8), ("vibrato", 0.3), ("echo", 0.35), ("slide", 0.7), ("tone", 7000.0), ("level", -11.0)] },
         ],
         bank: include_str!("../presets.json"),
         meters: &[

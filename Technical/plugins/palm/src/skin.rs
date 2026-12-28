@@ -4,13 +4,15 @@ use ct_core::*;
 use ct_dsp::filter::{Svf, SvfMode};
 use ct_dsp::util::{Rng, fast_tanh, sin_turns, smoothstep};
 
-/// Skin modes, then the air inside the drum.
-pub const MODES: usize = 13;
-pub const AIR: usize = 12;
-/// SIMD lanes, a few of them idle.
-const LANES: usize = 16;
+/// Skin modes, then the air inside the drum: as many as a processor adds side by side.
+pub const MODES: usize = 16;
+pub const AIR: usize = 15;
+const LANES: usize = MODES;
 /// Nodal diameters and zeros of the Bessel function for each mode of a round membrane.
-pub const SKIN: [(u8, f32); 12] = [
+///
+/// The last three move only a narrow band along the rim. Nothing but a slap is narrow enough to
+/// find them there, and they are what makes it ring out where an open tone has nothing.
+pub const SKIN: [(u8, f32); 15] = [
     (0, 2.4048),
     (1, 3.8317),
     (2, 5.1356),
@@ -23,9 +25,12 @@ pub const SKIN: [(u8, f32); 12] = [
     (5, 8.7715),
     (3, 9.7610),
     (6, 9.9361),
+    (12, 16.6982),
+    (17, 22.1725),
+    (23, 28.6402),
 ];
 /// Where the same modes go when paste in the middle tunes the skin (Raman 1934).
-const TUNED: [f32; 12] = [1.0, 2.0, 3.0, 3.0, 4.0, 4.0, 5.0, 5.0, 5.0, 6.0, 6.0, 7.0];
+const TUNED: [f32; 15] = [1.0, 2.0, 3.0, 3.0, 4.0, 4.0, 5.0, 5.0, 5.0, 6.0, 6.0, 7.0, 7.0, 9.0, 12.0];
 
 /// Frequency of a mode over the fundamental: plain skin at 0, whole numbers at 1.
 pub fn ratio(k: usize, skin: f32) -> f32 {
@@ -41,7 +46,7 @@ pub fn ring_of(k: usize, skin: f32) -> f32 {
 }
 /// Bessel function of the first kind, from its integral. Exact for these arguments.
 pub fn bessel(m: u8, x: f32) -> f32 {
-    let n = 48;
+    let n = 96;
     (0..n).map(|i| {
         let t = i as f32 / n as f32 * std::f32::consts::TAU;
         (m as f32 * t - x * t.sin()).cos()
@@ -52,7 +57,7 @@ pub fn bessel(m: u8, x: f32) -> f32 {
 
 const RADII: usize = 33;
 /// Height of every mode along the radius, all scaled to the same energy.
-pub struct Shapes([[f32; RADII]; 12]);
+pub struct Shapes([[f32; RADII]; 15]);
 impl Shapes {
     pub fn new() -> Self {
         Self(SKIN.map(|(m, z)| {
@@ -96,7 +101,7 @@ impl Stroke {
     const ALL: [Stroke; 4] = [
         Stroke { r: 0.08, w: 0.24, ms: 3.4, amp: 1.15, noise: 0.14, noise_ms: 6.0, air: 1.2, low: 0.8, all: 0.8, semis: 0.0 },
         Stroke { r: 0.70, w: 0.10, ms: 1.3, amp: 1.0, noise: 0.28, noise_ms: 5.0, air: 0.25, low: 1.0, all: 1.0, semis: 0.0 },
-        Stroke { r: 0.90, w: 0.03, ms: 0.35, amp: 1.0, noise: 2.6, noise_ms: 48.0, air: 0.05, low: 0.22, all: 0.5, semis: 0.35 },
+        Stroke { r: 0.90, w: 0.03, ms: 0.35, amp: 1.0, noise: 2.9, noise_ms: 20.0, air: 0.05, low: 0.22, all: 0.5, semis: 0.35 },
         Stroke { r: 0.62, w: 0.15, ms: 2.2, amp: 0.75, noise: 0.30, noise_ms: 5.0, air: 0.1, low: 0.9, all: 0.14, semis: 0.5 },
     ];
     /// A mixture. Neighbouring strokes blend, so that playing across a border has no jump.
@@ -126,9 +131,34 @@ pub fn choose(vel: f32, centre: f32, mute_below: f32, slap_from: f32) -> [f32; 4
     [bass, edge * (1.0 - slap - mute), edge * slap, edge * mute]
 }
 
+/// Pitch, ring and loudness of every mode against the fundamental. The same for all heads and
+/// costly to work out, so it is kept until Overtones moves.
+#[derive(Clone, Copy)]
+pub struct Table {
+    skin: f32,
+    ratio: [f32; MODES],
+    ring: [f32; MODES],
+    weight: [f32; MODES],
+}
+impl Table {
+    pub fn new(skin: f32) -> Self {
+        let ratio: [f32; MODES] = std::array::from_fn(|k| ratio(k, skin));
+        Self {
+            skin,
+            ratio,
+            ring: std::array::from_fn(|k| if k == AIR { 0.7 } else { ring_of(k, skin) }),
+            weight: std::array::from_fn(|k| if k == AIR { 1.0 } else { ratio[k].powf(-0.45) }),
+        }
+    }
+    pub fn follow(&mut self, skin: f32) {
+        if skin != self.skin {
+            *self = Self::new(skin);
+        }
+    }
+}
+
 /// Settings shared by all heads for one block.
 pub struct Air {
-    pub skin: f32,
     pub ring: f32,
     pub body: f32,
     pub slap: f32,
@@ -142,6 +172,18 @@ pub struct Palm {
     /// Extra damping in 1/s for the fundamental, growing with the mode.
     pub damp: f32,
     pub rub: f32,
+}
+
+/// Four sums side by side, which a processor can do at once.
+#[inline(always)]
+fn sum(y: &[f32; LANES]) -> f32 {
+    let mut four = [0.0f32; 4];
+    for q in y.chunks_exact(4) {
+        for j in 0..4 {
+            four[j] += q[j];
+        }
+    }
+    four.iter().sum()
 }
 
 pub struct Head {
@@ -244,7 +286,7 @@ impl Head {
         self.contact = 1.0;
         // Small, high drums move less air for the same blow; this keeps the keyboard even.
         let gain = 1.2 * (hz / 130.0).powf(0.4).clamp(0.8, 3.0) * s.amp * loud * (1.0 + 0.12 * luck[2]);
-        for k in 0..12 {
+        for k in 0..AIR {
             self.push[k] = shapes.hit(k, r, s.w) * gain;
             self.rubbed[k] = shapes.hit(k, 0.62, 0.06);
         }
@@ -258,7 +300,7 @@ impl Head {
         (self.on, self.age, self.vel, self.kind) = (true, 0, vel, kind);
     }
     /// Adds nothing: writes the head's sound to `out`.
-    pub fn render(&mut self, a: &Air, palm: Palm, out: &mut [f32]) {
+    pub fn render(&mut self, a: &Air, table: &Table, palm: Palm, out: &mut [f32]) {
         let n = out.len();
         let ms = self.age as f32 * 1000.0 / self.sr;
         self.age = self.age.saturating_add(n as u32);
@@ -269,22 +311,39 @@ impl Head {
         let ring = 0.68 * a.ring * (200.0 / self.hz).powf(0.4) * self.stroke.all * if self.low { 1.2 } else { 1.0 };
         let (mut cs, mut sn, mut weight) = ([0.0f32; LANES], [0.0f32; LANES], [0.0f32; LANES]);
         for k in 0..MODES {
-            let q = ratio(k, a.skin);
+            let q = table.ratio[k];
             let turn = self.hz * q / self.sr;
             if turn > 0.45 {
                 continue;
             }
-            let t60 = ring * if k == AIR { 0.7 } else { ring_of(k, a.skin) } * if k == 0 { self.stroke.low } else { 1.0 };
+            let t60 = ring * table.ring[k] * if k == 0 { self.stroke.low } else { 1.0 };
             let rate = 6.91 / t60.max(0.01) + palm.damp * q;
             let d = (-rate / self.sr).exp();
             (cs[k], sn[k]) = (sin_turns((turn + 0.25).fract()) * d, sin_turns(turn) * d);
-            weight[k] = if k == AIR { 1.0 } else { q.powf(-0.45) };
+            weight[k] = table.weight[k];
         }
         let (dn, touching) = (1.0 / self.contact_len, (-0.7 / self.contact_len).exp());
         let burst_fall = (-6.91e3 / (self.stroke.noise_ms * self.sr)).exp();
         let rub_step = (palm.rub - self.rub) / n as f32;
         let mut top = 0.0f32;
-        for o in out.iter_mut() {
+        // Most of a drum's life the hand is gone and only the skin moves.
+        let free = self.contact <= 0.0 && self.burst.max(self.burst_now) < 1e-6 && palm.rub <= 0.0 && self.rub.max(self.grit.abs()) < 1e-7 && a.buzz <= 0.0;
+        if free {
+            let (mut re, mut im) = (self.re, self.im);
+            for o in out.iter_mut() {
+                let mut y = [0.0f32; LANES];
+                for k in 0..LANES {
+                    let r = re[k] * cs[k] - im[k] * sn[k];
+                    im[k] = re[k] * sn[k] + im[k] * cs[k];
+                    re[k] = r;
+                    y[k] = im[k] * weight[k];
+                }
+                *o = sum(&y);
+                top = top.max(o.abs());
+            }
+            (self.re, self.im) = (re, im);
+        }
+        for o in out.iter_mut().filter(|_| !free) {
             let mut force = 0.0;
             let mut slow = 1.0;
             if self.contact > 0.0 {
@@ -304,13 +363,7 @@ impl Head {
                 self.im[k] = re * sn[k] + im * cs[k];
                 y[k] = self.im[k] * weight[k];
             }
-            let mut four = [0.0f32; 4];
-            for q in y.chunks_exact(4) {
-                for j in 0..4 {
-                    four[j] += q[j];
-                }
-            }
-            let x = four.iter().sum::<f32>();
+            let x = sum(&y);
             self.burst *= burst_fall;
             self.burst_now += 0.12 * (self.burst - self.burst_now);
             let mut v = x + self.crack.tick(hiss * self.burst_now * 2.2);

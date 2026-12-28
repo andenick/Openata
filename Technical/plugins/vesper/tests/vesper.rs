@@ -1,4 +1,4 @@
-use ct_core::{Note, Timed};
+use ct_core::{Movement, Note, Source, Timed};
 use ct_dsp::measure::{alias_floor_db, cents, goertzel, partial_hz, spectrum};
 use ct_test::*;
 use ct_vesper::PLUGIN;
@@ -56,7 +56,7 @@ fn drift_spreads_the_tuning_of_twelve_voices() {
 }
 
 fn tuned(fc: f32, res: f32) -> Tune {
-    Tune::new(Warp::new(96_000.0).at(fc.log2()), res)
+    Tune::new([Warp::new(96_000.0).at(fc.log2()); 4], [res; 4])
 }
 const FOUR: Taps = Taps { four: 1.0, low: 0.0, band: 0.0, high: 0.0 };
 const TWO: Taps = Taps { four: 0.0, low: 1.0, band: 0.0, high: 0.0 };
@@ -66,7 +66,7 @@ fn both_slopes_measure_as_named() {
     for (taps, slope, name) in [(FOUR, 24.0, "24 dB"), (TWO, 12.0, "12 dB")] {
         let gain = |hz: f32| {
             let (mut f, t) = (Filter::default(), tuned(500.0, 0.0));
-            let y: Vec<f32> = (0..96_000).map(|i| f.tick(1e-3 * (std::f64::consts::TAU * hz as f64 * i as f64 / 96_000.0).sin() as f32, &t, &taps)).collect();
+            let y: Vec<f32> = (0..96_000).map(|i| f.tick([1e-3 * (std::f64::consts::TAU * hz as f64 * i as f64 / 96_000.0).sin() as f32; 4], &t, &taps)[3]).collect();
             db(goertzel(&y[48_000..], hz, 96_000.0) as f32 / 1e-3)
         };
         let fall = gain(4000.0) - gain(8000.0);
@@ -80,7 +80,7 @@ fn filter_sings_in_tune() {
     for (taps, name, most) in [(FOUR, "24 dB", 1.0), (TWO, "12 dB", 3.0)] {
         for fc in [55.0f32, 220.0, 880.0, 3520.0, 7040.0] {
             let (mut f, t) = (Filter::default(), tuned(fc, 1.0));
-            let y: Vec<f32> = (0..192_000).map(|i| f.tick(if i < 50 { 0.05 } else { 0.0 }, &t, &taps)).collect();
+            let y: Vec<f32> = (0..192_000).map(|i| f.tick([if i < 50 { 0.05 } else { 0.0 }; 4], &t, &taps)[1]).collect();
             let y = &y[130_000..];
             let off = cents(partial_hz(y, fc, 1.0, 96_000.0), fc);
             let level = db(peak(y));
@@ -214,6 +214,106 @@ fn one_note_and_a_chord_sit_at_the_right_level() {
     assert!((-18.0..-9.0).contains(&one) && four < -0.5);
 }
 
+/// A movement turns Tune while a note is held: the pitch goes there, without a click.
+#[test]
+fn tune_reaches_a_held_note() {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    plain(&mut rig);
+    rig.set(&[("press", 0.0)]);
+    let mut m = Movement::default();
+    m.connect(Source::Pressure, rig.shared.index_of("tune").unwrap(), 0.25);
+    rig.shared.set_movement(m);
+    let z = vec![0.0; 120_000];
+    let y = rig.run(&z, &z, None, &[on(0, 57, 0.8), press(48_000, 57, 1.0)]).0;
+    let (before, after) = (cents(partial_hz(&y[9_600..45_000], 220.0, 1.0, SR), 220.0), cents(partial_hz(&y[72_000..], 440.0, 1.0, SR), 440.0));
+    let step = step(&y[47_000..60_000]) / step(&y[72_000..]);
+    println!("A3 {before:+.2} ct; an octave up {after:+.2} ct; largest step on the way {step:.2} times the held sound's");
+    assert!(before.abs() < 0.5 && after.abs() < 0.5 && step < 1.1);
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    plain(&mut rig);
+    rig.set(&[("tune", -24.0)]);
+    let y = rig.note(69, 0.8, 1.0, 1.0).0;
+    let low = cents(partial_hz(&y[9_600..], 110.0, 1.0, SR), 110.0);
+    println!("Tune -24 on A4: {low:+.2} ct from 110 Hz");
+    assert!(low.abs() < 0.5);
+}
+
+/// Every destination of a finger does something, also where the patch has nothing for it to act on.
+#[test]
+fn fingers_are_never_without_effect() {
+    let play = |set: &[(&str, f32)], at: f32, p: f32| {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        plain(&mut rig);
+        rig.set(&[("press", 0.0), ("slide", 0.0), ("pulse_motion", 0.0)]);
+        rig.set(set);
+        let z = vec![0.0; 96_000];
+        let slide = Timed { at: 9_600, note: Note::Timbre { v: at, ch: 0, key: Some(45) } };
+        rig.run(&z, &z, None, &[on(0, 45, 0.8), slide, press(9_600, 45, p)]).0[48_000..].to_vec()
+    };
+    let line = |x: &[f32], h: f32| goertzel(x, 110.0 * h, SR) as f32;
+    // How far the first ten harmonics move apart, root of the mean square.
+    let change = |a: &[f32], b: &[f32]| ((1..=10).map(|h| db(line(a, h as f32).max(1e-5) / line(b, h as f32).max(1e-5)).powi(2)).sum::<f32>() / 10.0).sqrt();
+    for (wave, name) in [(0.0, "saw"), (3.0, "triangle")] {
+        let set = [("wave_1", wave), ("wave_2", wave), ("slide_to", 1.0), ("slide", 0.8)];
+        let other = [set[0], set[1], set[2], ("slide", -0.8)];
+        let (rest, up, down) = (play(&set, 0.0, 0.0), play(&set, 1.0, 0.0), play(&other, 1.0, 0.0));
+        let (d, back, level) = (change(&up, &rest), change(&down, &rest), db(rms(&up) / rms(&rest)));
+        println!("slide to Pulse width on a {name}: harmonics move {d:.1} dB, {back:.1} dB with negative depth, level {level:+.1} dB");
+        assert!(d > 3.0 && back > 3.0 && level.abs() < 3.0);
+    }
+    let set = [("slide_to", 2.0), ("slide", 0.8)];
+    let cross = change(&play(&set, 1.0, 0.0), &play(&set, 0.0, 0.0));
+    // Two oscillators apart beat: the fundamental does not stay level.
+    let set = [("press_to", 3.0), ("press", 1.0)];
+    let beat = |x: &[f32]| {
+        let v: Vec<f32> = x.chunks_exact(2_400).map(rms).collect();
+        db(v.iter().fold(0.0f32, |a, b| a.max(*b)) / v.iter().fold(9.0f32, |a, b| a.min(*b)))
+    };
+    let (still, apart) = (beat(&play(&set, 0.0, 0.0)), beat(&play(&set, 0.0, 1.0)));
+    println!("slide to Cross mod with Balance 0 %: harmonics move {cross:.1} dB; press to Detune: level beats by {still:.1} dB at rest, {apart:.1} dB pressed");
+    assert!(cross > 2.5 && still < 1.0 && apart > 3.0);
+}
+
+/// Played without pressure, the swell preset is quiet but there.
+#[test]
+fn the_swell_is_heard_without_pressure() {
+    let play = |p: f32| {
+        let mut rig = Rig::new(&PLUGIN.def, SR);
+        rig.preset("Rises under the hand");
+        let z = vec![0.0; 96_000];
+        let y = rig.run(&z, &z, None, &[on(0, 48, 0.8), press(9_600, 48, p)]);
+        db(rms(&y.0[48_000..]))
+    };
+    let (rest, full) = (play(0.0), play(1.0));
+    println!("Rises under the hand: {rest:.1} dB untouched, {full:.1} dB pressed");
+    assert!(rest > -40.0 && (12.0..24.0).contains(&(full - rest)));
+}
+
+/// Lopsided waves through a saturating amplifier leave no constant offset behind.
+#[test]
+fn saturation_leaves_no_offset() {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    plain(&mut rig);
+    rig.set(&[("wave_1", 1.0), ("pulse_width", 0.1), ("pulse_motion", 0.0), ("drive", 18.0), ("cutoff", 3000.0), ("width", 0.0)]);
+    let y = &rig.note(48, 1.0, 1.0, 1.0).0[14_400..];
+    let offset = (y.iter().sum::<f32>() / y.len() as f32).abs() / rms(y);
+    println!("narrow pulse at 18 dB of drive: constant offset {:.0} dB under the sound", -db(offset));
+    assert!(offset < 0.03);
+}
+
+/// A pluck gives its voice back once it is 80 dB down.
+#[test]
+fn a_faded_pluck_frees_its_voice() {
+    let mut rig = Rig::new(&PLUGIN.def, SR);
+    plain(&mut rig);
+    rig.set(&[("sustain", 0.0), ("decay", 500.0)]);
+    let y = rig.note(60, 1.0, 1.0, 1.0).0;
+    let last = y.iter().rposition(|v| v.abs() > 0.0).unwrap_or(0) as f32 / SR;
+    let level = db(rms(&y[(last * SR) as usize - 480..(last * SR) as usize]) / rms(&y[480..2_400]));
+    println!("a pluck of 500 ms computes for {:.0} ms and ends {level:.0} dB down", last * 1000.0);
+    assert!(last < 0.72 && level < -70.0);
+}
+
 /// Solo with sync: the pitch is that of the first oscillator wherever the second goes.
 #[test]
 fn sync_keeps_the_pitch() {
@@ -248,5 +348,14 @@ fn look() {
         let mut h = ct_ui::Headless::new(&PLUGIN, rig.shared.clone(), dark, 2.0);
         (0..6).for_each(|_| h.frame(vec![]));
         h.save(&screenshot_dir().join(format!("vesper_look_{}.png", preset.unwrap_or("default").replace(' ', "_")))).unwrap();
+    }
+}
+
+/// Hosts store automation by a parameter's place in the list, so new ones only go to the end.
+#[test]
+fn old_parameters_keep_their_place() {
+    let old = "cutoff resonance env detune attack release drift width wave_1 wave_2 pitch_2 pulse_width pulse_motion mix sync cross_mod pitch_sweep filter_type drive key_follow filter_attack filter_decay filter_sustain decay sustain velocity voices glide level press_to press slide_to slide sub noise";
+    for (i, id) in old.split(' ').enumerate() {
+        assert_eq!(PLUGIN.def.params[i].id, id);
     }
 }
