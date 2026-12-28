@@ -57,6 +57,14 @@ Every choice that a reasonable person might have made differently, with the reas
 | "Like the OP-X" was read both ways: as the OB-style analogue synth (Vesper) and as a pocket synth with a sequencer (Satchel) | The name fits SonicProjects' OP-X and teenage engineering's OP series | Neither claims to imitate the product |
 | Large preset collections live in `presets.json` beside each plugin, in groups, and are built into the plugin | Sound designers can work without touching code | A new collection needs a new build |
 
+## Our own versions of well-known products
+
+| Decision | Why | Cost or alternative |
+|---|---|---|
+| "Replicating" a commercial product means building what it does for a musician with our own code: the function, the published technique, the kind of sound | Functions and techniques are free to use unless a patent runs; code, samples, presets, trained models, artwork and names belong to their makers | Results are comparable, not identical |
+| No commercial product is opened, decompiled or sampled. Sounds come from synthesis, or from recordings whose licence allows passing them on | The suite must stay free for everybody, for any use | Instruments that live from recordings (pianos, orchestras, session players) can only be as good as open recordings allow |
+| Product names appear only in documentation, to say what something is comparable to | Nobody may mistake this for their work | Less easily found in searches |
+
 ## Testing
 
 | Decision | Why | Cost or alternative |
