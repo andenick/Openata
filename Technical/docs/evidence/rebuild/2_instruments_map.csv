@@ -1,0 +1,851 @@
+old_plugin,old_id,old_name,old_range,new_tool,mode,new_id,new_name,new_range,what_happens,conversion,presets_that_move_it
+vesper,cutoff,Cutoff,"30-18,000 Hz",Synth,Poly,cutoff,Cutoff,"30-18,000 Hz",same value,,38
+vesper,resonance,Resonance,0-100 %,Synth,Poly,resonance,Resonance,0-100 %,same value,,34
+vesper,env,Filter env,±100 %,Synth,Poly,filter_env,Filter env,±84 st,converted,x 84 (100 % was seven octaves),38
+vesper,detune,Detune,0-100 ct,Synth,Poly,detune,Detune,0-100 ct,same value,,29
+vesper,attack,Attack,"0.3-8,000 ms",Synth,Poly,attack,Attack,"0.3-8,000 ms",same value,,31
+vesper,release,Release,"5-12,000 ms",Synth,Poly,release,Release,"5-12,000 ms",same value,,38
+vesper,drift,Drift,0-100 %,Synth,Poly,drift,Drift,0-100 %,same value,,20
+vesper,width,Width,0-100 %,Synth,Poly,width,Width,0-100 %,same value,,37
+vesper,wave_1,Wave 1,4 choices,Synth,Poly,wave_1,Wave 1,4 + 4 spare,same value,,19
+vesper,wave_2,Wave 2,4 choices,Synth,Poly,wave_2,Wave 2,4 + 4 spare,same value,,30
+vesper,pitch_2,Pitch 2,-24 to 36 st,Synth,Poly,pitch_2,Pitch 2,-24 to 36 st,same value,,11
+vesper,pulse_width,Pulse width,5-95 %,Synth,Poly,pulse_width,Pulse width,5-95 %,same value,,2
+vesper,pulse_motion,Pulse motion,0-100 %,Synth,Poly,pulse_motion,Pulse motion,0-100 %,same value,,10
+vesper,mix,Balance,0-100 %,Synth,Poly,mix,Balance,0-100 %,same value,,16
+vesper,sync,Sync,off/on,Synth,Poly,sync,Sync,off/on,same value,,3
+vesper,cross_mod,Cross mod,0-100 %,Synth,Poly,cross_mod,Cross mod,0-100 %,same value,,2
+vesper,pitch_sweep,Pitch sweep,±100 %,Synth,Poly,pitch_sweep,Pitch sweep,±100 %,same value,,2
+vesper,filter_type,Filter,4 choices,Synth,Poly,filter_type,Filter type,4 + 4 spare,same value,,16
+vesper,drive,Filter drive,0-24 dB,Synth,Poly,drive,Drive,0-36 dB,same value,,32
+vesper,key_follow,Key follow,0-100 %,Synth,Poly,key_follow,Key follow,0-100 %,same value,,15
+vesper,filter_attack,Attack,"0.3-6,000 ms",Synth,Poly,filter_attack,Filter attack,"0.3-6,000 ms",same value,,16
+vesper,filter_decay,Decay,"10-12,000 ms",Synth,Poly,filter_decay,Filter decay,"10-12,000 ms",same value,,21
+vesper,filter_sustain,Sustain,0-100 %,Synth,Poly,filter_sustain,Filter sustain,0-100 %,same value,,19
+vesper,decay,Decay,"10-12,000 ms",Synth,Poly,decay,Decay,"10-12,000 ms",same value,,6
+vesper,sustain,Sustain,0-100 %,Synth,Poly,sustain,Sustain,0-100 %,same value,,34
+vesper,velocity,Velocity,0-100 %,Synth,Poly,velocity,Velocity,0-100 %,same value,,8
+vesper,voices,Voices,6 choices,Synth,Poly,voices,Voices,6 + 2 spare,same value,,24
+vesper,glide,Glide,"0-3,000 ms",Synth,Poly,glide,Glide,"0-3,000 ms",same value,,13
+vesper,level,Level,-24 to 12 dB,Synth,Poly,level,Level,-36 to 12 dB,same value,,28
+vesper,press_to,Press to,4 choices,Synth,Poly,press_to,Press to,list,same value,,9
+vesper,press,Press depth,±100 %,Synth,Poly,press,Press depth,±100 %,same value,,13
+vesper,slide_to,Slide to,4 choices,Synth,Poly,slide_to,Slide to,list,same value,,9
+vesper,slide,Slide depth,±100 %,Synth,Poly,slide,Slide depth,±100 %,same value,,8
+vesper,sub,Sub,0-100 %,Synth,Poly,sub,Sub,0-100 %,same value,,6
+vesper,noise,Noise,0-100 %,Synth,Poly,noise,Noise,0-100 %,same value,,7
+vesper,tune,Tune,±24 st,Synth,Poly,tune,Tune,±24 st,same value,,0
+nettle,cutoff,Cutoff,"40-8,000 Hz",Synth,Bass,cutoff,Cutoff,"30-18,000 Hz",same value,,38
+nettle,resonance,Resonance,0-100 %,Synth,Bass,resonance,Resonance,0-100 %,same value,,38
+nettle,env,Env amount,0-72 st,Synth,Bass,filter_env,Filter env,±84 st,same value,,37
+nettle,decay,Decay,"30-3,000 ms",Synth,Bass,filter_decay,Filter decay,"10-12,000 ms",same value,,32
+nettle,accent,Accent,0-100 %,Synth,Bass,accent,Accent,0-100 %,same value,,35
+nettle,slide_time,Slide time,5-600 ms,Synth,Bass,glide,Glide,"0-3,000 ms",same value,,22
+nettle,wave,Wave,0-100 %,Synth,Bass,square,Saw to square,0-100 %,same value,,23
+nettle,drive,Drive,0-36 dB,Synth,Bass,drive,Drive,0-36 dB,same value,,36
+nettle,sub,Sub,0-100 %,Synth,Bass,sub,Sub,0-100 %,same value,,9
+nettle,tune,Tune,±24 st,Synth,Bass,tune,Tune,±24 st,same value,,3
+nettle,sustain,Sustain,0-100 %,Synth,Bass,sustain,Sustain,0-100 %,same value,,32
+nettle,release,Release,"5-1,000 ms",Synth,Bass,release,Release,"5-12,000 ms",same value,,24
+nettle,key_follow,Key follow,0-100 %,Synth,Bass,key_follow,Key follow,0-100 %,same value,,16
+nettle,accent_from,Accent from,0-100 %,Synth,Bass,accent_from,Accent from,0-100 %,same value,,1
+nettle,level,Level,-36 to 6 dB,Synth,Bass,level,Level,-36 to 12 dB,same value,,32
+nettle,press_to,Press to,4 choices,Synth,Bass,press_to,Press to,list,same value,,10
+nettle,press,Press depth,±100 %,Synth,Bass,press,Press depth,±100 %,same value,,13
+nettle,slide_to,Slide to,4 choices,Synth,Bass,slide_to,Slide to,list,same value,,5
+nettle,slide,Slide depth,±100 %,Synth,Bass,slide,Slide depth,±100 %,same value,,7
+loom,position,Position,0-100 %,Digital Synth,Wavetable,s2,Shape,0-100 %,"same value, own label and range",,38
+loom,warp,Warp,0-100 %,Digital Synth,Wavetable,s6,Warp,0-100 %,"same value, own label and range",,11
+loom,detune,Detune,0-60 ct,Digital Synth,Wavetable,s11,Detail 3,0-60 ct,"same value, own label and range",,28
+loom,cutoff,Cutoff,"30-18,000 Hz",Digital Synth,Wavetable,s3,Brightness,"30-18,000 Hz","same value, own label and range",,38
+loom,resonance,Resonance,0-100 %,Digital Synth,Wavetable,s4,Edge,0-100 %,"same value, own label and range",,28
+loom,filter_env,Filter env,±100 %,Digital Synth,Wavetable,s5,Strike,±100 %,"same value, own label and range",,35
+loom,motion,Motion,0-100 %,Digital Synth,Wavetable,s7,Motion,0-100 %,"same value, own label and range",,37
+loom,space,Space,0-100 %,Digital Synth,Wavetable,s8,Space,0-100 %,"same value, own label and range",,37
+loom,table,Table,8 choices,Digital Synth,Wavetable,s1,Source,8 choices,"same value, own label and range",,26
+loom,warp_type,Warp type,7 choices,Digital Synth,Wavetable,s9,Detail 1,7 choices,"same value, own label and range",,11
+loom,unison,Unison,1-7,Digital Synth,Wavetable,s10,Detail 2,1-7,"same value, own label and range",,35
+loom,spread,Spread,0-100 %,Digital Synth,Wavetable,width,Width,0-100 %,same value,,17
+loom,attack,Attack,"0.5-6,000 ms",Digital Synth,Wavetable,attack,Attack,"0-6,000 ms",same value,,31
+loom,decay,Decay,"5-12,000 ms",Digital Synth,Wavetable,decay,Decay,"5-20,000 ms",same value,,11
+loom,sustain,Sustain,0-100 %,Digital Synth,Wavetable,sustain,Sustain,0-100 %,same value,,38
+loom,release,Release,"5-12,000 ms",Digital Synth,Wavetable,release,Release,"5-15,000 ms",same value,,37
+loom,glide,Glide,"0-1,500 ms",Digital Synth,Wavetable,glide,Glide,"0-2,000 ms",same value,,11
+loom,filter,Filter,4 choices,Digital Synth,Wavetable,s12,Detail 4,4 choices,"same value, own label and range",,19
+loom,drive,Drive,0-24 dB,Digital Synth,Wavetable,s13,Detail 5,0-24 dB,"same value, own label and range",,15
+loom,key_follow,Key follow,0-100 %,Digital Synth,Wavetable,s14,Detail 6,0-100 %,"same value, own label and range",,9
+loom,motion_rate,Motion rate,0.02-8 Hz,Digital Synth,Wavetable,motion_rate,Motion rate,0.02-8 Hz,window only,,9
+loom,env_position,Env to position,±100 %,Digital Synth,Wavetable,s15,Detail 7,±100 %,"same value, own label and range",,20
+loom,env_warp,Env to warp,±100 %,Digital Synth,Wavetable,,,,dropped,,0
+loom,sub,Sub,0-100 %,Digital Synth,Wavetable,s16,Detail 8,0-100 %,"same value, own label and range",,31
+loom,velocity,Velocity,0-100 %,Digital Synth,Wavetable,velocity,Velocity,0-100 %,same value,,6
+loom,level,Level,-24 to 6 dB,Digital Synth,Wavetable,level,Level,-36 to 12 dB,same value,,21
+loom,press_to,Press to,5 choices,Digital Synth,Wavetable,press_to,Press to,list,same value,,17
+loom,press,Press depth,±100 %,Digital Synth,Wavetable,press,Press depth,±100 %,same value,,23
+loom,slide_to,Slide to,3 choices,Digital Synth,Wavetable,slide_to,Slide to,list,same value,,25
+loom,slide,Slide depth,±100 %,Digital Synth,Wavetable,slide,Slide depth,±100 %,same value,,10
+sextet,voice,Voice,12 choices,Digital Synth,FM,s1,Source,12 choices,"same value, own label and range",,33
+sextet,brightness,Brightness,0-100 %,Digital Synth,FM,s3,Brightness,0-100 %,"same value, own label and range",,36
+sextet,harmonics,Harmonics,±100 %,Digital Synth,FM,s2,Shape,±100 %,"same value, own label and range",,13
+sextet,clang,Clang,0-100 %,Digital Synth,FM,s6,Warp,0-100 %,"same value, own label and range",,4
+sextet,fade,Fade,0.1-10,Digital Synth,FM,s5,Strike,0.1-10,"same value, own label and range",,11
+sextet,length,Length,0.1-10,Digital Synth,FM,s7,Motion,0.1-10,"same value, own label and range",,22
+sextet,dynamics,Dynamics,0-100 %,Digital Synth,FM,velocity,Velocity,0-100 %,same value,,16
+sextet,level,Level,-36 to 6 dB,Digital Synth,FM,level,Level,-36 to 12 dB,same value,,24
+sextet,attack,Attack,"0-3,000 ms",Digital Synth,FM,attack,Attack,"0-6,000 ms",same value,,3
+sextet,release,Release,0.1-10,Digital Synth,FM,s9,Detail 1,0.1-10,"same value, own label and range",,21
+sextet,feedback,Feedback,0-100 %,Digital Synth,FM,s4,Edge,0-100 %,"same value, own label and range",,9
+sextet,width,Width,0-100 %,Digital Synth,FM,width,Width,0-100 %,same value,,28
+sextet,chorus,Chorus,0-100 %,Digital Synth,FM,s8,Space,0-100 %,"same value, own label and range",,35
+sextet,press_to,Press to,5 choices,Digital Synth,FM,press_to,Press to,list,same value,,6
+sextet,press,Press depth,±100 %,Digital Synth,FM,press,Press depth,±100 %,same value,,10
+sextet,slide_to,Slide to,3 choices,Digital Synth,FM,slide_to,Slide to,list,same value,,5
+sextet,slide,Slide depth,±100 %,Digital Synth,FM,slide,Slide depth,±100 %,same value,,7
+sextet,mode,Play,3 choices,Digital Synth,FM,play,Play,3 + 1 spare,same value,,8
+sextet,glide,Glide,"0-1,000 ms",Digital Synth,FM,glide,Glide,"0-2,000 ms",same value,,5
+sextet,tune,Tune,±24 st,Digital Synth,FM,tune,Tune,±24 st,same value,,0
+sextet,ratio_1,Ratio 1,16 choices,Digital Synth,FM,ratio_1,Ratio 1,16 choices,window only,,1
+sextet,ratio_2,Ratio 2,16 choices,Digital Synth,FM,ratio_2,Ratio 2,16 choices,window only,,2
+sextet,ratio_3,Ratio 3,16 choices,Digital Synth,FM,ratio_3,Ratio 3,16 choices,window only,,5
+sextet,ratio_4,Ratio 4,16 choices,Digital Synth,FM,ratio_4,Ratio 4,16 choices,window only,,2
+sextet,ratio_5,Ratio 5,16 choices,Digital Synth,FM,ratio_5,Ratio 5,16 choices,window only,,2
+sextet,ratio_6,Ratio 6,16 choices,Digital Synth,FM,ratio_6,Ratio 6,16 choices,window only,,0
+sextet,op_1,Operator 1,0-200 %,Digital Synth,FM,s10,Detail 2,0-200 %,"same value, own label and range",,1
+sextet,op_2,Operator 2,0-200 %,Digital Synth,FM,s11,Detail 3,0-200 %,"same value, own label and range",,0
+sextet,op_3,Operator 3,0-200 %,Digital Synth,FM,s12,Detail 4,0-200 %,"same value, own label and range",,2
+sextet,op_4,Operator 4,0-200 %,Digital Synth,FM,s13,Detail 5,0-200 %,"same value, own label and range",,1
+sextet,op_5,Operator 5,0-200 %,Digital Synth,FM,s14,Detail 6,0-200 %,"same value, own label and range",,3
+sextet,op_6,Operator 6,0-200 %,Digital Synth,FM,s15,Detail 7,0-200 %,"same value, own label and range",,1
+bend,shape_a,Shape A,8 choices,Digital Synth,Phase,s1,Source,8 choices,"same value, own label and range",,26
+bend,shape_b,Shape B,8 choices,Digital Synth,Phase,s6,Warp,8 choices,"same value, own label and range",,35
+bend,distortion,Distortion,0-100 %,Digital Synth,Phase,s3,Brightness,0-100 %,"same value, own label and range",,34
+bend,resonance,Resonance,0-100 %,Digital Synth,Phase,s4,Edge,0-100 %,"same value, own label and range",,34
+bend,sweep,Sweep,±100 %,Digital Synth,Phase,s5,Strike,±100 %,"same value, own label and range",,38
+bend,sweep_time,Sweep time,"20-10,000 ms",Digital Synth,Phase,s7,Motion,"20-10,000 ms","same value, own label and range",,20
+bend,blend,Blend,0-100 %,Digital Synth,Phase,s2,Shape,0-100 %,"same value, own label and range",,21
+bend,level,Level,-36 to 6 dB,Digital Synth,Phase,level,Level,-36 to 12 dB,same value,,29
+bend,interval,B interval,±24 st,Digital Synth,Phase,s9,Detail 1,±24 st,"same value, own label and range",,13
+bend,detune,Detune,0-50 ct,Digital Synth,Phase,s10,Detail 2,0-50 ct,"same value, own label and range",,28
+bend,b_offset,B offset,±100 %,Digital Synth,Phase,s13,Detail 5,±100 %,"same value, own label and range",,1
+bend,ring,Ring,0-100 %,Digital Synth,Phase,s11,Detail 3,0-100 %,"same value, own label and range",,3
+bend,chorus,Chorus,0-100 %,Digital Synth,Phase,s8,Space,0-100 %,"same value, own label and range",,32
+bend,press_to,Press to,5 choices,Digital Synth,Phase,press_to,Press to,list,same value,,5
+bend,press,Press depth,±100 %,Digital Synth,Phase,press,Press depth,±100 %,same value,,9
+bend,slide_to,Slide to,3 choices,Digital Synth,Phase,slide_to,Slide to,list,same value,,5
+bend,slide,Slide depth,±100 %,Digital Synth,Phase,slide,Slide depth,±100 %,same value,,6
+bend,attack,Attack,"0.5-5,000 ms",Digital Synth,Phase,attack,Attack,"0-6,000 ms",same value,,14
+bend,decay,Decay,"5-10,000 ms",Digital Synth,Phase,decay,Decay,"5-20,000 ms",same value,,4
+bend,sustain,Sustain,0-100 %,Digital Synth,Phase,sustain,Sustain,0-100 %,same value,,38
+bend,release,Release,"5-10,000 ms",Digital Synth,Phase,release,Release,"5-15,000 ms",same value,,37
+bend,sweep_rise,Sweep rise,"0-3,000 ms",Digital Synth,Phase,s12,Detail 4,"0-3,000 ms","same value, own label and range",,5
+bend,velocity,Velocity,0-100 %,Digital Synth,Phase,velocity,Velocity,0-100 %,same value,,6
+bend,width,Width,0-100 %,Digital Synth,Phase,width,Width,0-100 %,same value,,23
+bend,mode,Play,3 choices,Digital Synth,Phase,play,Play,3 + 1 spare,same value,,15
+bend,glide,Glide,"0-1,000 ms",Digital Synth,Phase,glide,Glide,"0-2,000 ms",same value,,9
+bend,tune,Tune,±24 st,Digital Synth,Phase,tune,Tune,±24 st,same value,,0
+compass,x,West to east,0-100 %,Digital Synth,Vector,s2,Shape,0-100 %,"same value, own label and range",,37
+compass,y,South to north,0-100 %,Digital Synth,Vector,s6,Warp,0-100 %,"same value, own label and range",,37
+compass,waves,Waves,10 choices,Digital Synth,Vector,s1,Source,10 choices,"same value, own label and range",,32
+compass,path,Path size,0-100 %,Digital Synth,Vector,s7,Motion,0-100 %,"same value, own label and range",,36
+compass,path_time,Path time,"100-30,000 ms",Digital Synth,Vector,s9,Detail 1,"100-30,000 ms","same value, own label and range",,24
+compass,cutoff,Brightness,"80-18,000 Hz",Digital Synth,Vector,s3,Brightness,"80-18,000 Hz","same value, own label and range",,36
+compass,detune,Detune,0-50 ct,Digital Synth,Vector,s13,Detail 5,0-50 ct,"same value, own label and range",,36
+compass,release,Release,"10-8,000 ms",Digital Synth,Vector,release,Release,"5-15,000 ms",same value,,34
+compass,sw_wave,South-west,17 choices,Digital Synth,Vector,sw_wave,SW wave,17 choices,window only,,0
+compass,se_wave,South-east,17 choices,Digital Synth,Vector,se_wave,SE wave,17 choices,window only,,0
+compass,nw_wave,North-west,17 choices,Digital Synth,Vector,nw_wave,NW wave,17 choices,window only,,0
+compass,ne_wave,North-east,17 choices,Digital Synth,Vector,ne_wave,NE wave,17 choices,window only,,0
+compass,sw_tune,SW tune,±24 st,Digital Synth,Vector,sw_tune,SW tune,±24 st,window only,,1
+compass,se_tune,SE tune,±24 st,Digital Synth,Vector,se_tune,SE tune,±24 st,window only,,2
+compass,nw_tune,NW tune,±24 st,Digital Synth,Vector,nw_tune,NW tune,±24 st,window only,,2
+compass,ne_tune,NE tune,±24 st,Digital Synth,Vector,ne_tune,NE tune,±24 st,window only,,2
+compass,path_mode,Path mode,3 choices,Digital Synth,Vector,s10,Detail 2,3 choices,"same value, own label and range",,7
+compass,path_sync,In time,off/on,Digital Synth,Vector,s11,Detail 3,off/on,"same value, own label and range",,3
+compass,wander,Wander,0-100 %,Digital Synth,Vector,s12,Detail 4,0-100 %,"same value, own label and range",,24
+compass,press_to,Press to,5 choices,Digital Synth,Vector,press_to,Press to,list,same value,,8
+compass,press,Press depth,±100 %,Digital Synth,Vector,press,Press depth,±100 %,same value,,9
+compass,slide_to,Slide to,4 choices,Digital Synth,Vector,slide_to,Slide to,list,same value,,4
+compass,slide,Slide depth,±100 %,Digital Synth,Vector,slide,Slide depth,±100 %,same value,,6
+compass,velocity,Velocity,0-100 %,Digital Synth,Vector,velocity,Velocity,0-100 %,same value,,12
+compass,attack,Attack,"1-4,000 ms",Digital Synth,Vector,attack,Attack,"0-6,000 ms",same value,,35
+compass,decay,Decay,"20-8,000 ms",Digital Synth,Vector,decay,Decay,"5-20,000 ms",same value,,12
+compass,sustain,Sustain,0-100 %,Digital Synth,Vector,sustain,Sustain,0-100 %,same value,,36
+compass,resonance,Resonance,0-100 %,Digital Synth,Vector,s4,Edge,0-100 %,"same value, own label and range",,16
+compass,filter_env,Filter pluck,±48 st,Digital Synth,Vector,s5,Strike,±48 st,"same value, own label and range",,33
+compass,voices,Voices,3 choices,Digital Synth,Vector,play,Play,3 + 1 spare,same value,,5
+compass,glide,Glide,"0-2,000 ms",Digital Synth,Vector,glide,Glide,"0-2,000 ms",same value,,3
+compass,space,Space,0-100 %,Digital Synth,Vector,s8,Space,0-100 %,"same value, own label and range",,37
+compass,level,Level,-36 to 12 dB,Digital Synth,Vector,level,Level,-36 to 12 dB,same value,,34
+compass,p1_x,Point 1 east,±100 %,Digital Synth,Vector,p1_x,Point 1 east,±100 %,window only,,12
+compass,p1_y,Point 1 north,±100 %,Digital Synth,Vector,p1_y,Point 1 north,±100 %,window only,,12
+compass,p2_x,Point 2 east,±100 %,Digital Synth,Vector,p2_x,Point 2 east,±100 %,window only,,12
+compass,p2_y,Point 2 north,±100 %,Digital Synth,Vector,p2_y,Point 2 north,±100 %,window only,,12
+compass,p3_x,Point 3 east,±100 %,Digital Synth,Vector,p3_x,Point 3 east,±100 %,window only,,11
+compass,p3_y,Point 3 north,±100 %,Digital Synth,Vector,p3_y,Point 3 north,±100 %,window only,,12
+compass,p4_x,Point 4 east,±100 %,Digital Synth,Vector,p4_x,Point 4 east,±100 %,window only,,12
+compass,p4_y,Point 4 north,±100 %,Digital Synth,Vector,p4_y,Point 4 north,±100 %,window only,,12
+compass,tune,Tune,±24 st,Digital Synth,Vector,tune,Tune,±24 st,same value,,0
+partials,tilt,Tilt,-24 to 0 dB,Digital Synth,Additive,s3,Brightness,-24 to 0 dB,"same value, own label and range",,34
+partials,odd_even,Odd and even,±100 %,Digital Synth,Additive,s2,Shape,±100 %,"same value, own label and range",,7
+partials,stretch,Stretch,±100 %,Digital Synth,Additive,s6,Warp,±100 %,"same value, own label and range",,7
+partials,blur,Blur,0-100 %,Digital Synth,Additive,s8,Space,0-100 %,"same value, own label and range",,36
+partials,formant,Formant,"150-8,000 Hz",Digital Synth,Additive,s4,Edge,"150-8,000 Hz","same value, own label and range",,30
+partials,fade,Fade,0-100 %,Digital Synth,Additive,s5,Strike,0-100 %,"same value, own label and range",,36
+partials,morph,Morph,0-100 %,Digital Synth,Additive,s1,Source,0-100 %,"same value, own label and range",,4
+partials,level,Level,-36 to 6 dB,Digital Synth,Additive,level,Level,-36 to 12 dB,same value,,34
+partials,formant_depth,Formant depth,0-30 dB,Digital Synth,Additive,s9,Detail 1,0-30 dB,"same value, own label and range",,34
+partials,count,Partials,1-96,Digital Synth,Additive,s10,Detail 2,1-96,"same value, own label and range",,10
+partials,drift,Drift,0-100 %,Digital Synth,Additive,s7,Motion,0-100 %,"same value, own label and range",,17
+partials,bloom,Bloom,0-100 %,Digital Synth,Additive,s11,Detail 3,0-100 %,"same value, own label and range",,4
+partials,width,Width,0-100 %,Digital Synth,Additive,width,Width,0-100 %,same value,,32
+partials,press_to,Press to,5 choices,Digital Synth,Additive,press_to,Press to,list,same value,,12
+partials,press,Press depth,±100 %,Digital Synth,Additive,press,Press depth,±100 %,same value,,27
+partials,slide_to,Slide to,3 choices,Digital Synth,Additive,slide_to,Slide to,list,same value,,3
+partials,slide,Slide depth,±100 %,Digital Synth,Additive,slide,Slide depth,±100 %,same value,,6
+partials,attack,Attack,"0-5,000 ms",Digital Synth,Additive,attack,Attack,"0-6,000 ms",same value,,27
+partials,decay,Decay,"20-20,000 ms",Digital Synth,Additive,decay,Decay,"5-20,000 ms",same value,,12
+partials,sustain,Sustain,0-100 %,Digital Synth,Additive,sustain,Sustain,0-100 %,same value,,37
+partials,release,Release,"5-15,000 ms",Digital Synth,Additive,release,Release,"5-15,000 ms",same value,,34
+partials,velocity,Velocity,0-100 %,Digital Synth,Additive,velocity,Velocity,0-100 %,same value,,24
+partials,mode,Play,3 choices,Digital Synth,Additive,play,Play,3 + 1 spare,same value,,3
+partials,glide,Glide,"0-1,000 ms",Digital Synth,Additive,glide,Glide,"0-2,000 ms",same value,,3
+partials,drawn_1,Partial 1,0-100 %,Digital Synth,Additive,drawn_1,Partial 1,0-100 %,window only,,1
+partials,drawn_2,Partial 2,0-100 %,Digital Synth,Additive,drawn_2,Partial 2,0-100 %,window only,,3
+partials,drawn_3,Partial 3,0-100 %,Digital Synth,Additive,drawn_3,Partial 3,0-100 %,window only,,2
+partials,drawn_4,Partial 4,0-100 %,Digital Synth,Additive,drawn_4,Partial 4,0-100 %,window only,,3
+partials,drawn_5,Partial 5,0-100 %,Digital Synth,Additive,drawn_5,Partial 5,0-100 %,window only,,3
+partials,drawn_6,Partial 6,0-100 %,Digital Synth,Additive,drawn_6,Partial 6,0-100 %,window only,,1
+partials,drawn_7,Partial 7,0-100 %,Digital Synth,Additive,drawn_7,Partial 7,0-100 %,window only,,3
+partials,drawn_8,Partial 8,0-100 %,Digital Synth,Additive,drawn_8,Partial 8,0-100 %,window only,,3
+partials,drawn_9,Partial 9,0-100 %,Digital Synth,Additive,drawn_9,Partial 9,0-100 %,window only,,1
+partials,drawn_10,Partial 10,0-100 %,Digital Synth,Additive,drawn_10,Partial 10,0-100 %,window only,,3
+partials,drawn_11,Partial 11,0-100 %,Digital Synth,Additive,drawn_11,Partial 11,0-100 %,window only,,0
+partials,drawn_12,Partial 12,0-100 %,Digital Synth,Additive,drawn_12,Partial 12,0-100 %,window only,,3
+partials,drawn_13,Partial 13,0-100 %,Digital Synth,Additive,drawn_13,Partial 13,0-100 %,window only,,0
+partials,drawn_14,Partial 14,0-100 %,Digital Synth,Additive,drawn_14,Partial 14,0-100 %,window only,,0
+partials,drawn_15,Partial 15,0-100 %,Digital Synth,Additive,drawn_15,Partial 15,0-100 %,window only,,3
+partials,drawn_16,Partial 16,0-100 %,Digital Synth,Additive,drawn_16,Partial 16,0-100 %,window only,,3
+pixel,voice,Voice,4 choices,Digital Synth,Chip,s1,Source,4 choices,"same value, own label and range",,26
+pixel,shape,Shape,0-100 %,Digital Synth,Chip,s2,Shape,0-100 %,"same value, own label and range",,37
+pixel,arp,Arp,6 choices,Digital Synth,Chip,s6,Warp,6 choices,"same value, own label and range",,5
+pixel,sweep,Sweep,±48 st,Digital Synth,Chip,s5,Strike,±48 st,"same value, own label and range",,7
+pixel,decay,Decay,"10-6,000 ms",Digital Synth,Chip,decay,Decay,"5-20,000 ms",same value,,34
+pixel,vibrato,Vibrato,0-100 %,Digital Synth,Chip,s7,Motion,0-100 %,"same value, own label and range",,36
+pixel,bits,Bits,1-8,Digital Synth,Chip,s4,Edge,1-8,"same value, own label and range",,20
+pixel,echo,Echo,0-100 %,Digital Synth,Chip,s8,Space,0-100 %,"same value, own label and range",,36
+pixel,attack,Attack,"0-2,000 ms",Digital Synth,Chip,attack,Attack,"0-6,000 ms",same value,,7
+pixel,sustain,Sustain,0-100 %,Digital Synth,Chip,sustain,Sustain,0-100 %,same value,,37
+pixel,release,Release,"5-4,000 ms",Digital Synth,Chip,release,Release,"5-15,000 ms",same value,,34
+pixel,stepped,Stepped,off/on,Digital Synth,Chip,s16,Detail 8,off/on,"same value, own label and range",,8
+pixel,level,Level,-36 to 6 dB,Digital Synth,Chip,level,Level,-36 to 12 dB,same value,,33
+pixel,arp_speed,Arp speed,6 choices,Digital Synth,Chip,s10,Detail 2,6 choices,"same value, own label and range",,5
+pixel,sweep_time,Sweep time,"5-2,000 ms",Digital Synth,Chip,s12,Detail 4,"5-2,000 ms","same value, own label and range",,7
+pixel,shape_move,Shape move,±100 %,Digital Synth,Chip,s13,Detail 5,±100 %,"same value, own label and range",,4
+pixel,vibrato_speed,Vibrato rate,1-14 Hz,Digital Synth,Chip,s14,Detail 6,1-14 Hz,"same value, own label and range",,5
+pixel,twin,Twin,0-100 %,Digital Synth,Chip,s11,Detail 3,0-100 %,"same value, own label and range",,19
+pixel,tone,Tone,"500-20,000 Hz",Digital Synth,Chip,s3,Brightness,"500-20,000 Hz","same value, own label and range",,23
+pixel,hit_shape,Hit to shape,±100 %,Digital Synth,Chip,s15,Detail 7,±100 %,"same value, own label and range",,25
+pixel,octave,Octave,±3,Digital Synth,Chip,octave,Octave,±3,same value,,14
+pixel,mode,Mode,3 choices,Digital Synth,Chip,play,Play,3 + 1 spare,same value,,11
+pixel,glide,Glide,"0-1,000 ms",Digital Synth,Chip,glide,Glide,"0-2,000 ms",same value,,5
+pixel,echo_time,Echo time,5 choices,Digital Synth,Chip,s9,Detail 1,5 choices,"same value, own label and range",,10
+pixel,press_to,Press to,4 choices,Digital Synth,Chip,press_to,Press to,list,same value,,8
+pixel,press,Press depth,±100 %,Digital Synth,Chip,press,Press depth,±100 %,same value,,7
+pixel,slide_to,Slide to,3 choices,Digital Synth,Chip,slide_to,Slide to,list,same value,,4
+pixel,slide,Slide depth,±100 %,Digital Synth,Chip,slide,Slide depth,±100 %,same value,,6
+mosaic,engine,Engine,12 choices,Digital Synth,Multi,s1,Source,12 choices,"same value, own label and range",,33
+mosaic,structure,Structure,0-100 %,Digital Synth,Multi,s2,Shape,0-100 %,"same value, own label and range",,37
+mosaic,brightness,Brightness,0-100 %,Digital Synth,Multi,s3,Brightness,0-100 %,"same value, own label and range",,38
+mosaic,texture,Texture,0-100 %,Digital Synth,Multi,s4,Edge,0-100 %,"same value, own label and range",,38
+mosaic,snap,Snap,±100 %,Digital Synth,Multi,s5,Strike,±100 %,"same value, own label and range",,37
+mosaic,drift,Drift,0-100 %,Digital Synth,Multi,s7,Motion,0-100 %,"same value, own label and range",,35
+mosaic,decay,Decay,"30-12,000 ms",Digital Synth,Multi,decay,Decay,"5-20,000 ms",same value,,14
+mosaic,release,Release,"10-8,000 ms",Digital Synth,Multi,release,Release,"5-15,000 ms",same value,,38
+mosaic,attack,Attack,"1-4,000 ms",Digital Synth,Multi,attack,Attack,"0-6,000 ms",same value,,31
+mosaic,sustain,Sustain,0-100 %,Digital Synth,Multi,sustain,Sustain,0-100 %,same value,,32
+mosaic,snap_time,Snap time,"10-4,000 ms",Digital Synth,Multi,s9,Detail 1,"10-4,000 ms","same value, own label and range",,12
+mosaic,colour,Colour,0-100 %,Digital Synth,Multi,s10,Detail 2,0-100 %,"same value, own label and range",,6
+mosaic,sub,Sub,0-100 %,Digital Synth,Multi,s12,Detail 4,0-100 %,"same value, own label and range",,35
+mosaic,drift_rate,Drift rate,0.02-12 Hz,Digital Synth,Multi,s11,Detail 3,0.02-12 Hz,"same value, own label and range",,7
+mosaic,scatter,Scatter,0-100 %,Digital Synth,Multi,s6,Warp,0-100 %,"same value, own label and range",,30
+mosaic,width,Width,0-100 %,Digital Synth,Multi,width,Width,0-100 %,same value,,33
+mosaic,press_to,Press to,6 choices,Digital Synth,Multi,press_to,Press to,list,same value,,17
+mosaic,press,Press depth,±100 %,Digital Synth,Multi,press,Press depth,±100 %,same value,,13
+mosaic,slide_to,Slide to,3 choices,Digital Synth,Multi,slide_to,Slide to,list,same value,,8
+mosaic,slide,Slide depth,±100 %,Digital Synth,Multi,slide,Slide depth,±100 %,same value,,5
+mosaic,velocity,Velocity,0-100 %,Digital Synth,Multi,velocity,Velocity,0-100 %,same value,,7
+mosaic,voices,Voices,3 choices,Digital Synth,Multi,play,Play,3 + 1 spare,same value,,8
+mosaic,glide,Glide,"0-2,000 ms",Digital Synth,Multi,glide,Glide,"0-2,000 ms",same value,,6
+mosaic,space,Space,0-100 %,Digital Synth,Multi,s8,Space,0-100 %,"same value, own label and range",,37
+mosaic,level,Level,-36 to 12 dB,Digital Synth,Multi,level,Level,-36 to 12 dB,same value,,35
+mist,source,Source,6 choices,Texture Synth,Grains,s1,Source,6 choices,"same value, own label and range",,28
+mist,position,Position,0-100 %,Texture Synth,Grains,s2,Shape,0-100 %,"same value, own label and range",,33
+mist,size,Grain size,15-900 ms,Texture Synth,Grains,s3,Detail,15-900 ms,"same value, own label and range",,37
+mist,density,Density,1-80 Hz,Texture Synth,Grains,s4,Amount,1-80 Hz,"same value, own label and range",,31
+mist,sparkle,Sparkle,0-100 %,Texture Synth,Grains,s7,Extra,0-100 %,"same value, own label and range",,36
+mist,shape,Grain shape,±100 %,Texture Synth,Grains,s8,Detail 1,±100 %,"same value, own label and range",,17
+mist,tone,Tone,"150-18,000 Hz",Texture Synth,Grains,s5,Tone,"150-18,000 Hz","same value, own label and range",,37
+mist,space,Space,0-100 %,Texture Synth,Grains,space,Space,0-100 %,same value,,36
+mist,spray,Spray,0-100 %,Texture Synth,Grains,s9,Detail 2,0-100 %,"same value, own label and range",,24
+mist,wander,Wander,0-100 %,Texture Synth,Grains,s6,Motion,0-100 %,"same value, own label and range",,24
+mist,detune,Detune,0-100 ct,Texture Synth,Grains,s10,Detail 3,0-100 ct,"same value, own label and range",,29
+mist,interval,Sparkle to,5 choices,Texture Synth,Grains,s11,Detail 4,5 choices,"same value, own label and range",,14
+mist,reverse,Reverse,0-100 %,Texture Synth,Grains,s12,Detail 5,0-100 %,"same value, own label and range",,16
+mist,width,Width,0-100 %,Texture Synth,Grains,width,Width,0-100 %,same value,,18
+mist,timing,Timing,7 choices,Texture Synth,Grains,s13,Detail 6,7 choices,"same value, own label and range",,5
+mist,attack,Attack,"3-5,000 ms",Texture Synth,Grains,attack,Attack,"1-8,000 ms",same value,,35
+mist,release,Release,"20-12,000 ms",Texture Synth,Grains,release,Release,"5-15,000 ms",same value,,36
+mist,body,Body,0-100 %,Texture Synth,Grains,s14,Detail 7,0-100 %,"same value, own label and range",,31
+mist,velocity,Velocity,0-100 %,Texture Synth,Grains,velocity,Velocity,0-100 %,same value,,9
+mist,space_decay,Space decay,0.4-20 s,Texture Synth,Grains,space_decay,Space decay,0.4-20 s,same value,,5
+mist,level,Level,-36 to 6 dB,Texture Synth,Grains,level,Level,-36 to 12 dB,same value,,28
+mist,press_to,Press to,4 choices,Texture Synth,Grains,press_to,Press to,list,same value,,4
+mist,press,Press depth,±100 %,Texture Synth,Grains,press,Press depth,±100 %,same value,,12
+mist,slide_to,Slide to,4 choices,Texture Synth,Grains,slide_to,Slide to,list,same value,,6
+mist,slide,Slide depth,±100 %,Texture Synth,Grains,slide,Slide depth,±100 %,same value,,7
+hollow,voicing,Voicing,6 choices,Texture Synth,Drone,s1,Source,6 choices,"same value, own label and range",,29
+hollow,detune,Detune,0-60 ct,Texture Synth,Drone,s4,Amount,0-60 ct,"same value, own label and range",,33
+hollow,cross,Cross,0-100 %,Texture Synth,Drone,s2,Shape,0-100 %,"same value, own label and range",,38
+hollow,feedback,Feedback,0-100 %,Texture Synth,Drone,s3,Detail,0-100 %,"same value, own label and range",,34
+hollow,drift,Drift,0-100 %,Texture Synth,Drone,s6,Motion,0-100 %,"same value, own label and range",,37
+hollow,tone,Tone,"80-16,000 Hz",Texture Synth,Drone,s5,Tone,"80-16,000 Hz","same value, own label and range",,36
+hollow,hold,Hold,off/on,Texture Synth,Drone,s12,Detail 5,off/on,"same value, own label and range",,1
+hollow,space,Space,0-100 %,Texture Synth,Drone,space,Space,0-100 %,same value,,35
+hollow,voices,Oscillators,1-6,Texture Synth,Drone,s8,Detail 1,1-6,"same value, own label and range",,10
+hollow,wiring,Wiring,4 choices,Texture Synth,Drone,s9,Detail 2,4 choices,"same value, own label and range",,10
+hollow,shape,Shape,0-100 %,Texture Synth,Drone,s10,Detail 3,0-100 %,"same value, own label and range",,29
+hollow,grit,Grit,0-30 dB,Texture Synth,Drone,s7,Extra,0-30 dB,"same value, own label and range",,23
+hollow,loop,Loop length,8-380 ms,Texture Synth,Drone,s11,Detail 4,8-380 ms,"same value, own label and range",,31
+hollow,width,Width,0-100 %,Texture Synth,Drone,width,Width,0-100 %,same value,,17
+hollow,glide,Glide,"0-8,000 ms",Texture Synth,Drone,glide,Glide,"0-8,000 ms",same value,,27
+hollow,attack,Attack,"4-8,000 ms",Texture Synth,Drone,attack,Attack,"1-8,000 ms",same value,,37
+hollow,release,Release,"30-15,000 ms",Texture Synth,Drone,release,Release,"5-15,000 ms",same value,,34
+hollow,velocity,Velocity,0-100 %,Texture Synth,Drone,velocity,Velocity,0-100 %,same value,,6
+hollow,space_decay,Space decay,0.4-20 s,Texture Synth,Drone,space_decay,Space decay,0.4-20 s,same value,,3
+hollow,level,Level,-36 to 6 dB,Texture Synth,Drone,level,Level,-36 to 12 dB,same value,,24
+hollow,press_to,Press to,4 choices,Texture Synth,Drone,press_to,Press to,list,same value,,5
+hollow,press,Press depth,±100 %,Texture Synth,Drone,press,Press depth,±100 %,same value,,9
+hollow,slide_to,Slide to,4 choices,Texture Synth,Drone,slide_to,Slide to,list,same value,,5
+hollow,slide,Slide depth,±100 %,Texture Synth,Drone,slide,Slide depth,±100 %,same value,,5
+thicket,edge,Edge,0-100 %,Texture Synth,Chaos,s2,Shape,0-100 %,"same value, own label and range",,36
+thicket,bite,Bite,0-100 %,Texture Synth,Chaos,s3,Detail,0-100 %,"same value, own label and range",,36
+thicket,branch,Branch,0-100 %,Texture Synth,Chaos,s4,Amount,0-100 %,"same value, own label and range",,37
+thicket,wind,Wind,0-100 %,Texture Synth,Chaos,s6,Motion,0-100 %,"same value, own label and range",,36
+thicket,cutoff,Cutoff,"80-18,000 Hz",Texture Synth,Chaos,s5,Tone,"80-18,000 Hz","same value, own label and range",,36
+thicket,flare,Flare,±100 %,Texture Synth,Chaos,s7,Extra,±100 %,"same value, own label and range",,36
+thicket,leash,Leash,0-100 %,Texture Synth,Chaos,s8,Detail 1,0-100 %,"same value, own label and range",,4
+thicket,release,Release,"10-8,000 ms",Texture Synth,Chaos,release,Release,"5-15,000 ms",same value,,36
+thicket,interval,Interval,6 choices,Texture Synth,Chaos,s1,Source,6 choices,"same value, own label and range",,17
+thicket,graft,Graft,0-100 %,Texture Synth,Chaos,s9,Detail 2,0-100 %,"same value, own label and range",,21
+thicket,herd,Herd,0-100 %,Texture Synth,Chaos,s10,Detail 3,0-100 %,"same value, own label and range",,28
+thicket,wind_rate,Wind rate,0.03-12 Hz,Texture Synth,Chaos,s11,Detail 4,0.03-12 Hz,"same value, own label and range",,9
+thicket,calm,Calm highs,0-100 %,Texture Synth,Chaos,s12,Detail 5,0-100 %,"same value, own label and range",,2
+thicket,attack,Attack,"1-4,000 ms",Texture Synth,Chaos,attack,Attack,"1-8,000 ms",same value,,33
+thicket,decay,Decay,"20-8,000 ms",Texture Synth,Chaos,decay,Decay,"10-20,000 ms",same value,,5
+thicket,sustain,Sustain,0-100 %,Texture Synth,Chaos,sustain,Sustain,0-100 %,same value,,37
+thicket,flare_time,Flare time,"10-6,000 ms",Texture Synth,Chaos,s13,Detail 6,"10-6,000 ms","same value, own label and range",,8
+thicket,press_to,Press to,5 choices,Texture Synth,Chaos,press_to,Press to,list,same value,,5
+thicket,press,Press depth,±100 %,Texture Synth,Chaos,press,Press depth,±100 %,same value,,10
+thicket,slide_to,Slide to,4 choices,Texture Synth,Chaos,slide_to,Slide to,list,same value,,6
+thicket,slide,Slide depth,±100 %,Texture Synth,Chaos,slide,Slide depth,±100 %,same value,,7
+thicket,velocity,Velocity,0-100 %,Texture Synth,Chaos,velocity,Velocity,0-100 %,same value,,6
+thicket,voices,Voices,3 choices,Texture Synth,Chaos,play,Play,3 + 1 spare,same value,,12
+thicket,glide,Glide,"0-2,000 ms",Texture Synth,Chaos,glide,Glide,"0-8,000 ms",same value,,10
+thicket,space,Space,0-100 %,Texture Synth,Chaos,space,Space,0-100 %,same value,,37
+thicket,level,Level,-36 to 12 dB,Texture Synth,Chaos,level,Level,-36 to 12 dB,same value,,19
+thicket,root,Root,0-100 %,Texture Synth,Chaos,s14,Detail 7,0-100 %,"same value, own label and range",,28
+thicket,resonance,Resonance,0-100 %,Texture Synth,Chaos,s15,Detail 8,0-100 %,"same value, own label and range",,8
+orbit,terrain,Terrain,8 choices,Texture Synth,Terrain,s1,Source,8 choices,"same value, own label and range",,29
+orbit,size,Orbit size,1-50 %,Texture Synth,Terrain,s3,Detail,1-50 %,"same value, own label and range",,36
+orbit,loops,Loops,0-100 %,Texture Synth,Terrain,s4,Amount,0-100 %,"same value, own label and range",,38
+orbit,erosion,Erosion,0-100 %,Texture Synth,Terrain,s5,Tone,0-100 %,"same value, own label and range",,37
+orbit,east,West to east,0-100 %,Texture Synth,Terrain,s2,Shape,0-100 %,"same value, own label and range",,35
+orbit,north,South to north,0-100 %,Texture Synth,Terrain,s7,Extra,0-100 %,"same value, own label and range",,35
+orbit,travel,Travel,0-100 %,Texture Synth,Terrain,s6,Motion,0-100 %,"same value, own label and range",,38
+orbit,release,Release,"10-8,000 ms",Texture Synth,Terrain,release,Release,"5-15,000 ms",same value,,37
+orbit,petals,Petals,2-8,Texture Synth,Terrain,s8,Detail 1,2-8,"same value, own label and range",,25
+orbit,stretch,Roundness,0-100 %,Texture Synth,Terrain,s9,Detail 2,0-100 %,"same value, own label and range",,8
+orbit,angle,Angle,0-180 °,Texture Synth,Terrain,s10,Detail 3,0-180 °,"same value, own label and range",,1
+orbit,spin,Spin,±2 Hz,Texture Synth,Terrain,s11,Detail 4,±2 Hz,"same value, own label and range",,27
+orbit,travel_time,Travel time,"200-40,000 ms",Texture Synth,Terrain,s12,Detail 5,"200-40,000 ms","same value, own label and range",,10
+orbit,attack,Attack,"1-4,000 ms",Texture Synth,Terrain,attack,Attack,"1-8,000 ms",same value,,38
+orbit,decay,Decay,"20-8,000 ms",Texture Synth,Terrain,decay,Decay,"10-20,000 ms",same value,,12
+orbit,sustain,Sustain,0-100 %,Texture Synth,Terrain,sustain,Sustain,0-100 %,same value,,38
+orbit,fall,Fall,±2,Texture Synth,Terrain,s13,Detail 6,±2,"same value, own label and range",,37
+orbit,press_to,Press to,5 choices,Texture Synth,Terrain,press_to,Press to,list,same value,,8
+orbit,press,Press depth,±100 %,Texture Synth,Terrain,press,Press depth,±100 %,same value,,11
+orbit,slide_to,Slide to,4 choices,Texture Synth,Terrain,slide_to,Slide to,list,same value,,4
+orbit,slide,Slide depth,±100 %,Texture Synth,Terrain,slide,Slide depth,±100 %,same value,,5
+orbit,velocity,Velocity,0-100 %,Texture Synth,Terrain,velocity,Velocity,0-100 %,same value,,7
+orbit,voices,Voices,3 choices,Texture Synth,Terrain,play,Play,3 + 1 spare,same value,,9
+orbit,glide,Glide,"0-2,000 ms",Texture Synth,Terrain,glide,Glide,"0-8,000 ms",same value,,7
+orbit,space,Space,0-100 %,Texture Synth,Terrain,space,Space,0-100 %,same value,,35
+orbit,level,Level,-36 to 12 dB,Texture Synth,Terrain,level,Level,-36 to 12 dB,same value,,12
+orbit,body,Body,0-100 %,Texture Synth,Terrain,s14,Detail 7,0-100 %,"same value, own label and range",,23
+orbit,width,Width,0-100 %,Texture Synth,Terrain,width,Width,0-100 %,same value,,35
+weather,wind,Wind,0-100 %,Texture Synth,Weather,s3,Detail,0-100 %,"same value, own label and range",,37
+weather,rain,Rain,0-100 %,Texture Synth,Weather,s7,Extra,0-100 %,"same value, own label and range",,37
+weather,density,Drops,0.3-150 Hz,Texture Synth,Weather,s4,Amount,0.3-150 Hz,"same value, own label and range",,29
+weather,focus,Focus,0-100 %,Texture Synth,Weather,s2,Shape,0-100 %,"same value, own label and range",,31
+weather,ring,Ring,"20-9,000 ms",Texture Synth,Weather,s8,Detail 1,"20-9,000 ms","same value, own label and range",,27
+weather,colour,Colour,0-100 %,Texture Synth,Weather,s5,Tone,0-100 %,"same value, own label and range",,38
+weather,gusts,Gusts,0-100 %,Texture Synth,Weather,s6,Motion,0-100 %,"same value, own label and range",,35
+weather,space,Space,0-100 %,Texture Synth,Weather,space,Space,0-100 %,same value,,31
+weather,surface,Falls on,6 choices,Texture Synth,Weather,s1,Source,6 choices,"same value, own label and range",,20
+weather,drop_notes,Drop notes,7 choices,Texture Synth,Weather,s9,Detail 2,7 choices,"same value, own label and range",,19
+weather,drop_octave,Drop octave,-1 to 3,Texture Synth,Weather,s10,Detail 3,-1 to 3,"same value, own label and range",,9
+weather,splash,Splash,0-100 %,Texture Synth,Weather,s11,Detail 4,0-100 %,"same value, own label and range",,33
+weather,gust_speed,Gust speed,0.05-4 Hz,Texture Synth,Weather,s12,Detail 5,0.05-4 Hz,"same value, own label and range",,13
+weather,width,Width,0-100 %,Texture Synth,Weather,width,Width,0-100 %,same value,,12
+weather,attack,Attack,"3-6,000 ms",Texture Synth,Weather,attack,Attack,"1-8,000 ms",same value,,29
+weather,release,Release,"20-12,000 ms",Texture Synth,Weather,release,Release,"5-15,000 ms",same value,,32
+weather,velocity,Velocity,0-100 %,Texture Synth,Weather,velocity,Velocity,0-100 %,same value,,3
+weather,space_decay,Space decay,0.4-20 s,Texture Synth,Weather,space_decay,Space decay,0.4-20 s,same value,,5
+weather,level,Level,-36 to 6 dB,Texture Synth,Weather,level,Level,-36 to 12 dB,same value,,29
+weather,press_to,Press to,4 choices,Texture Synth,Weather,press_to,Press to,list,same value,,5
+weather,press,Press depth,±100 %,Texture Synth,Weather,press,Press depth,±100 %,same value,,7
+weather,slide_to,Slide to,4 choices,Texture Synth,Weather,slide_to,Slide to,list,same value,,4
+weather,slide,Slide depth,±100 %,Texture Synth,Weather,slide,Slide depth,±100 %,same value,,5
+tether,motion,Motion,0.03-30 Hz,Texture Synth,Moving string,s6,Motion,0.03-30 Hz,"same value, own label and range",,38
+tether,hammer,Hammer,0-100 %,Texture Synth,Moving string,s3,Detail,0-100 %,"same value, own label and range",,37
+tether,tension,Tension,0-100 %,Texture Synth,Moving string,s4,Amount,0-100 %,"same value, own label and range",,33
+tether,stiffness,Stiffness,0-100 %,Texture Synth,Moving string,s8,Detail 1,0-100 %,"same value, own label and range",,13
+tether,settle,Settle,0.1-60 s,Texture Synth,Moving string,s9,Detail 2,0.1-60 s,"same value, own label and range",,36
+tether,wind,Wind,0-100 %,Texture Synth,Moving string,s7,Extra,0-100 %,"same value, own label and range",,38
+tether,path,Scan path,0-100 %,Texture Synth,Moving string,s2,Shape,0-100 %,"same value, own label and range",,32
+tether,cutoff,Filter,"60-18,000 Hz",Texture Synth,Moving string,s5,Tone,"60-18,000 Hz","same value, own label and range",,38
+tether,rest,Rest shape,5 choices,Texture Synth,Moving string,s1,Source,5 choices,"same value, own label and range",,27
+tether,rest_level,Rest level,0-100 %,Texture Synth,Moving string,s10,Detail 3,0-100 %,"same value, own label and range",,35
+tether,place,Place,0-100 %,Texture Synth,Moving string,s11,Detail 4,0-100 %,"same value, own label and range",,2
+tether,path_kind,Path,4 choices,Texture Synth,Moving string,s12,Detail 5,4 choices,"same value, own label and range",,13
+tether,resonance,Resonance,0-100 %,Texture Synth,Moving string,s13,Detail 6,0-100 %,"same value, own label and range",,13
+tether,follow,Key follow,0-100 %,Texture Synth,Moving string,s14,Detail 7,0-100 %,"same value, own label and range",,5
+tether,attack,Attack,"1-5,000 ms",Texture Synth,Moving string,attack,Attack,"1-8,000 ms",same value,,28
+tether,decay,Decay,"10-20,000 ms",Texture Synth,Moving string,decay,Decay,"10-20,000 ms",same value,,8
+tether,sustain,Sustain,0-100 %,Texture Synth,Moving string,sustain,Sustain,0-100 %,same value,,37
+tether,release,Release,"5-10,000 ms",Texture Synth,Moving string,release,Release,"5-15,000 ms",same value,,35
+tether,spread,Spread,0-50 ct,Texture Synth,Moving string,s15,Detail 8,0-50 ct,"same value, own label and range",,33
+tether,room,Room,0-100 %,Texture Synth,Moving string,space,Space,0-100 %,same value,,33
+tether,velocity,Velocity,0-100 %,Texture Synth,Moving string,velocity,Velocity,0-100 %,same value,,1
+tether,tune,Tune,±24 st,Texture Synth,Moving string,tune,Tune,±24 st,same value,,7
+tether,level,Level,-36 to 12 dB,Texture Synth,Moving string,level,Level,-36 to 12 dB,same value,,23
+tether,press_to,Press to,5 choices,Texture Synth,Moving string,press_to,Press to,list,same value,,8
+tether,press,Press depth,±100 %,Texture Synth,Moving string,press,Press depth,±100 %,same value,,11
+tether,slide_to,Slide to,3 choices,Texture Synth,Moving string,slide_to,Slide to,list,same value,,5
+tether,slide,Slide depth,±100 %,Texture Synth,Moving string,slide,Slide depth,±100 %,same value,,7
+tine,type,Type,2 choices,Electric Piano,"Tine, Reed",mode,Mode,3 + 5 spare,same value,,8
+tine,hardness,Hardness,0-100 %,Electric Piano,"Tine, Reed",hardness,Hardness,0-100 %,same value,,34
+tine,distance,Pickup distance,0.3-6,Electric Piano,"Tine, Reed",distance,Pickup distance,0.3-6 mm,same value,,35
+tine,offset,Pickup offset,±3,Electric Piano,"Tine, Reed",offset,Pickup offset,±3 mm,same value,,37
+tine,decay,Decay,"300-30,000 ms",Electric Piano,"Tine, Reed",decay,Decay,"300-30,000 ms",same value,,22
+tine,bell,Bell,0-200 %,Electric Piano,"Tine, Reed",bell,Bell,0-200 %,same value,,34
+tine,drive,Drive,0-30 dB,Electric Piano,"Tine, Reed",drive,Drive,0-30 dB,same value,,34
+tine,tremolo,Tremolo,0-100 %,Electric Piano,"Tine, Reed",tremolo,Tremolo,0-100 %,same value,,36
+tine,rate,Rate,0.3-12 Hz,Electric Piano,"Tine, Reed",tremolo_rate,Tremolo rate,0.3-12 Hz,same value,,12
+tine,stereo,Stereo,0-100 %,Electric Piano,"Tine, Reed",stereo,Tremolo width,0-100 %,same value,,6
+tine,release,Release,"30-6,000 ms",Electric Piano,"Tine, Reed",release,Release,"30-6,000 ms",same value,,16
+tine,action,Key noise,0-100 %,Electric Piano,"Tine, Reed",key_noise,Key noise,0-100 %,same value,,15
+tine,velocity,Velocity,0-100 %,Electric Piano,"Tine, Reed",velocity,Velocity,0-100 %,same value,,1
+tine,wear,Wear,0-100 %,Electric Piano,"Tine, Reed",wear,Wear,0-100 %,same value,,0
+tine,tune,Tune,±24 st,Electric Piano,"Tine, Reed",tune,Tune,±24 st,same value,,8
+tine,tone,Tone,±100 %,Electric Piano,"Tine, Reed",tone,Tone,±100 %,same value,,19
+tine,speaker,Speaker,0-100 %,Electric Piano,"Tine, Reed",speaker,Speaker,0-100 %,same value,,31
+tine,chorus,Chorus,0-100 %,Electric Piano,"Tine, Reed",chorus,Chorus,0-100 %,same value,,9
+tine,room,Room,0-100 %,Electric Piano,"Tine, Reed",space,Space,0-100 %,same value,,29
+tine,level,Level,-36 to 12 dB,Electric Piano,"Tine, Reed",level,Level,-36 to 12 dB,same value,,26
+tine,press_to,Press to,5 choices,Electric Piano,"Tine, Reed",press_to,Press to,list,same value,,6
+tine,press,Press depth,±100 %,Electric Piano,"Tine, Reed",press,Press depth,±100 %,same value,,8
+tine,slide_to,Slide to,3 choices,Electric Piano,"Tine, Reed",slide_to,Slide to,list,same value,,4
+tine,slide,Slide depth,±100 %,Electric Piano,"Tine, Reed",slide,Slide depth,±100 %,same value,,6
+drawbar,rotor,Rotor,3 choices,Organ,Tonewheel,rotor,Rotor,3 choices,same value,,14
+drawbar,brilliance,Brilliance,±100 %,Organ,Tonewheel,brilliance,Brilliance,±100 %,same value,,1
+drawbar,percussion,Percussion,0-100 %,Organ,Tonewheel,percussion,Percussion,0-100 %,same value,,37
+drawbar,click,Key click,0-100 %,Organ,Tonewheel,click,Key click,0-100 %,same value,,28
+drawbar,vibrato,Vibrato,7 choices,Organ,Tonewheel,vibrato,Vibrato,7 + 1 spare,same value,,19
+drawbar,drive,Drive,0-36 dB,Organ,Tonewheel,drive,Drive,0-36 dB,same value,,35
+drawbar,mic_distance,Mic distance,0.35-3,Organ,Tonewheel,mic_distance,Mic distance,0.35-3,same value,,20
+drawbar,level,Level,-36 to 6 dB,Organ,Tonewheel,level,Level,-36 to 6 dB,same value,,30
+drawbar,perc_tone,Ping pitch,2 choices,Organ,Tonewheel,perc_tone,Percussion pitch,2 choices,same value,,3
+drawbar,perc_decay,Ping length,"60-3,000 ms",Organ,Tonewheel,perc_decay,Percussion decay,"60-3,000 ms",same value,,7
+drawbar,leakage,Leakage,0-100 %,Organ,Tonewheel,leakage,Leakage,0-100 %,same value,,12
+drawbar,velocity,Velocity,0-100 %,Organ,Tonewheel,velocity,Velocity,0-100 %,same value,,7
+drawbar,release,Release,"3-4,000 ms",Organ,Tonewheel,release,Release,"3-4,000 ms",same value,,13
+drawbar,press_to,Press to,4 choices,Organ,Tonewheel,press_to,Press to,list,same value,,9
+drawbar,press,Press depth,±100 %,Organ,Tonewheel,press,Press depth,±100 %,same value,,11
+drawbar,slide_to,Slide to,3 choices,Organ,Tonewheel,slide_to,Slide to,list,same value,,3
+drawbar,slide,Slide depth,±100 %,Organ,Tonewheel,slide,Slide depth,±100 %,same value,,7
+drawbar,ramp,Ramp,0.1-5,Organ,Tonewheel,ramp,Rotor ramp,0.1-5,same value,,3
+drawbar,spread,Mic spread,0-180 °,Organ,Tonewheel,spread,Mic spread,0-180 °,same value,,6
+drawbar,balance,Horn or drum,±100 %,Organ,Tonewheel,balance,Horn or drum,±100 %,same value,,5
+drawbar,horn_top,Horn top,"2,500-14,000 Hz",Organ,Tonewheel,horn_top,Horn top,"2,500-14,000 Hz",same value,,11
+drawbar,cabinet,Cabinet,0-100 %,Organ,Tonewheel,cabinet,Cabinet,0-100 %,same value,,6
+drawbar,bar_16,16 foot,0-8,Organ,Tonewheel,bar_16,16 foot,0-8,same value,,12
+drawbar,bar_5_1_3,5 1/3 foot,0-8,Organ,Tonewheel,bar_5_1_3,5 1/3 foot,0-8,same value,,35
+drawbar,bar_8,8 foot,0-8,Organ,Tonewheel,bar_8,8 foot,0-8,same value,,10
+drawbar,bar_4,4 foot,0-8,Organ,Tonewheel,bar_4,4 foot,0-8,same value,,36
+drawbar,bar_2_2_3,2 2/3 foot,0-8,Organ,Tonewheel,bar_2_2_3,2 2/3 foot,0-8,same value,,36
+drawbar,bar_2,2 foot,0-8,Organ,Tonewheel,bar_2,2 foot,0-8,same value,,15
+drawbar,bar_1_3_5,1 3/5 foot,0-8,Organ,Tonewheel,bar_1_3_5,1 3/5 foot,0-8,same value,,7
+drawbar,bar_1_1_3,1 1/3 foot,0-8,Organ,Tonewheel,bar_1_1_3,1 1/3 foot,0-8,same value,,10
+drawbar,bar_1,1 foot,0-8,Organ,Tonewheel,bar_1,1 foot,0-8,same value,,35
+hearth,low,Cello 16',0-100 %,String Machine,String machine,low,Cello 16 foot,0-100 %,same value,,31
+hearth,middle,Strings 8',0-100 %,String Machine,String machine,middle,Strings 8 foot,0-100 %,same value,,24
+hearth,high,Violin 4',0-100 %,String Machine,String machine,high,Violin 4 foot,0-100 %,same value,,33
+hearth,tone,Tone,0-100 %,String Machine,String machine,tone,Tone,0-100 %,same value,,26
+hearth,attack,Attack,"2-4,000 ms",String Machine,String machine,attack,Attack,"2-4,000 ms",same value,,34
+hearth,release,Release,"20-8,000 ms",String Machine,String machine,release,Release,"20-8,000 ms",same value,,32
+hearth,ensemble,Ensemble,0-100 %,String Machine,String machine,ensemble,Ensemble,0-100 %,same value,,30
+hearth,age,Age,0-100 %,String Machine,String machine,age,Age,0-100 %,same value,,13
+hearth,brass,Brass,0-100 %,String Machine,String machine,brass,Brass,0-100 %,same value,,6
+hearth,body,Body,0-100 %,String Machine,String machine,body,Body,0-100 %,same value,,17
+hearth,dynamics,Dynamics,0-100 %,String Machine,String machine,velocity,Velocity,0-100 %,same value,,12
+hearth,slow_rate,Slow swing,0.05-3 Hz,String Machine,String machine,slow_rate,Slow swing,0.05-3 Hz,same value,,7
+hearth,fast_rate,Fast swing,3-12 Hz,String Machine,String machine,fast_rate,Fast swing,3-12 Hz,same value,,2
+hearth,flutter,Flutter,0-100 %,String Machine,String machine,flutter,Flutter,0-100 %,same value,,14
+hearth,spread,Spread,0-100 %,String Machine,String machine,width,Width,0-100 %,same value,,15
+hearth,phaser,Phaser,0-100 %,String Machine,String machine,phaser,Phaser,0-100 %,same value,,6
+hearth,phase_rate,Phaser rate,0.02-4 Hz,String Machine,String machine,phase_rate,Phaser rate,0.02-4 Hz,same value,,5
+hearth,press_to,Press to,5 choices,String Machine,String machine,press_to,Press to,list,same value,,7
+hearth,press,Press depth,±100 %,String Machine,String machine,press,Press depth,±100 %,same value,,10
+hearth,slide_to,Slide to,4 choices,String Machine,String machine,slide_to,Slide to,list,same value,,4
+hearth,slide,Slide depth,±100 %,String Machine,String machine,slide,Slide depth,±100 %,same value,,6
+hearth,space,Space,0-100 %,String Machine,String machine,space,Space,0-100 %,same value,,35
+hearth,level,Level,-24 to 6 dB,String Machine,String machine,level,Level,-24 to 6 dB,same value,,30
+rosin,speed,Bow speed,0-100 %,Strings,Bowed,speed,Bow speed,0-100 %,same value,,17
+rosin,force,Bow force,0-100 %,Strings,Bowed,force,Bow force,0-100 %,same value,,30
+rosin,position,Position,0-100 %,Strings,Bowed,position,Position,0-100 %,same value,,20
+rosin,vibrato,Vibrato,0-80 ct,Strings,Bowed,vibrato,Vibrato,0-80 ct,same value,,34
+rosin,body,Body,0-100 %,Strings,Bowed,body,Body,0-100 %,same value,,9
+rosin,players,Players,1-4,Strings,Bowed,players,Players,1-4,same value,,34
+rosin,bite,Bite,0-100 %,Strings,Bowed,bite,Bite,0-100 %,same value,,26
+rosin,room,Room,0-100 %,Strings,Bowed,space,Space,0-100 %,same value,,37
+rosin,string,String,0-100 %,Strings,Bowed,string,String,0-100 %,same value,,24
+rosin,rosin,Rosin,0-100 %,Strings,Bowed,rosin,Rosin,0-100 %,same value,,13
+rosin,size,Size,±12 st,Strings,Bowed,size,Size,±12 st,same value,,10
+rosin,tremolo,Tremolo,0-100 %,Strings,Bowed,tremolo,Tremolo,0-100 %,same value,,2
+rosin,press_to,Press to,4 choices,Strings,Bowed,press_to,Press to,list,same value,,6
+rosin,press,Press depth,±100 %,Strings,Bowed,press,Press depth,±100 %,same value,,31
+rosin,slide_to,Slide to,4 choices,Strings,Bowed,slide_to,Slide to,list,same value,,7
+rosin,slide,Slide depth,±100 %,Strings,Bowed,slide,Slide depth,±100 %,same value,,7
+rosin,dynamics,Dynamics,0-100 %,Strings,Bowed,velocity,Velocity,0-100 %,same value,,5
+rosin,play,Play,2 choices,Strings,Bowed,play,Play,2 choices,same value,,10
+rosin,glide,Glide,0-600 ms,Strings,Bowed,glide,Glide,0-600 ms,same value,,10
+rosin,attack,Attack,"2-1,500 ms",Strings,Bowed,attack,Attack,"2-1,500 ms",same value,,29
+rosin,release,Release,"20-3,000 ms",Strings,Bowed,release,Release,"20-30,000 ms",same value,,31
+rosin,vibrato_rate,Vibrato rate,3-8 Hz,Strings,Bowed,vibrato_rate,Vibrato rate,3-8 Hz,same value,,4
+rosin,vibrato_after,Vibrato after,"0-2,000 ms",Strings,Bowed,vibrato_after,Vibrato after,"0-2,000 ms",same value,,6
+rosin,looseness,Looseness,0-100 %,Strings,Bowed,looseness,Looseness,0-100 %,same value,,24
+rosin,spread,Spread,0-100 %,Strings,Bowed,width,Width,0-100 %,same value,,21
+rosin,level,Level,-36 to 12 dB,Strings,Bowed,level,Level,-36 to 12 dB,same value,,33
+zither,pick,Pick,0-100 %,Strings,Plucked,bite,Bite,0-100 %,same value,,34
+zither,place,Pluck place,0-50 %,Strings,Plucked,position,Position,0-100 %,converted,x 2 (50 % of the string is now 100 %),36
+zither,decay,Decay,"100-30,000 ms",Strings,Plucked,decay,Decay,"100-30,000 ms",same value,,38
+zither,tone,Tone,0-100 %,Strings,Plucked,string,String,0-100 %,same value,,38
+zither,sympathy,Sympathy,0-100 %,Strings,Plucked,sympathy,Sympathy,0-100 %,same value,,35
+zither,buzz,Buzz,0-100 %,Strings,Plucked,buzz,Buzz,0-100 %,same value,,11
+zither,box,Box,0-100 %,Strings,Plucked,body,Body,0-100 %,same value,,29
+zither,room,Room,0-100 %,Strings,Plucked,space,Space,0-100 %,same value,,32
+zither,course,Course detune,0-30 ct,Strings,Plucked,course,Course detune,0-30 ct,same value,,34
+zither,twang,Twang,0-1 st,Strings,Plucked,twang,Twang,0-1 st,same value,,23
+zither,release,Release,"30-30,000 ms",Strings,Plucked,release,Release,"20-30,000 ms",same value,,37
+zither,tune,Tune,±24 st,Strings,Plucked,tune,Tune,±24 st,same value,,6
+zither,root,Root,12 choices,Strings,Plucked,root,Root,12 choices,same value,,1
+zither,scale,Scale,9 choices,Strings,Plucked,scale,Scale,9 + 3 spare,same value,,19
+zither,halo,Ring,0.3-30 s,Strings,Plucked,halo,Sympathy ring,0.3-30 s,same value,,19
+zither,low,Lowest,3 choices,Strings,Plucked,low,Sympathy from,3 + 1 spare,same value,,4
+zither,width,Width,0-100 %,Strings,Plucked,width,Width,0-100 %,same value,,4
+zither,velocity,Velocity,0-100 %,Strings,Plucked,velocity,Velocity,0-100 %,same value,,2
+zither,level,Level,-36 to 12 dB,Strings,Plucked,level,Level,-36 to 12 dB,same value,,30
+zither,press_to,Press to,5 choices,Strings,Plucked,press_to,Press to,list,same value,,7
+zither,press,Press depth,±100 %,Strings,Plucked,press,Press depth,±100 %,same value,,14
+zither,slide_to,Slide to,4 choices,Strings,Plucked,slide_to,Slide to,list,same value,,8
+zither,slide,Slide depth,±100 %,Strings,Plucked,slide,Slide depth,±100 %,same value,,10
+reed,instrument,Instrument,4 choices,Winds & Brass,all,mode,Mode,4 + 4 spare,same value,,26
+reed,breath,Breath,0-100 %,Winds & Brass,all,breath,Breath,0-100 %,same value,,34
+reed,lip,Lip,0-100 %,Winds & Brass,all,lip,Lip,0-100 %,same value,,28
+reed,bell,Bell,0-100 %,Winds & Brass,all,bell,Bell,0-100 %,same value,,31
+reed,growl,Growl,0-100 %,Winds & Brass,all,growl,Growl,0-100 %,same value,,6
+reed,vibrato,Vibrato,0-80 ct,Winds & Brass,all,vibrato,Vibrato,0-80 ct,same value,,35
+reed,air,Air,0-100 %,Winds & Brass,all,air,Air,0-100 %,same value,,34
+reed,room,Room,0-100 %,Winds & Brass,all,space,Space,0-100 %,same value,,35
+reed,blare,Blare,0-100 %,Winds & Brass,all,blare,Blare,0-100 %,same value,,28
+reed,mute,Mute,0-100 %,Winds & Brass,all,mute,Mute,0-100 %,same value,,4
+reed,tongue,Tongue,0-100 %,Winds & Brass,all,tongue,Tongue,0-100 %,same value,,31
+reed,players,Players,1-4,Winds & Brass,all,players,Players,1-4,same value,,12
+reed,press_to,Press to,4 choices,Winds & Brass,all,press_to,Press to,list,same value,,8
+reed,press,Press depth,±100 %,Winds & Brass,all,press,Press depth,±100 %,same value,,17
+reed,slide_to,Slide to,4 choices,Winds & Brass,all,slide_to,Slide to,list,same value,,5
+reed,slide,Slide depth,±100 %,Winds & Brass,all,slide,Slide depth,±100 %,same value,,6
+reed,dynamics,Dynamics,0-100 %,Winds & Brass,all,velocity,Velocity,0-100 %,same value,,6
+reed,play,Play,2 choices,Winds & Brass,all,play,Play,2 choices,same value,,14
+reed,glide,Glide,0-500 ms,Winds & Brass,all,glide,Glide,0-500 ms,same value,,10
+reed,attack,Attack,"2-1,200 ms",Winds & Brass,all,attack,Attack,"2-1,200 ms",same value,,20
+reed,release,Release,"15-2,000 ms",Winds & Brass,all,release,Release,"15-2,000 ms",same value,,19
+reed,vibrato_rate,Vibrato rate,3-8 Hz,Winds & Brass,all,vibrato_rate,Vibrato rate,3-8 Hz,same value,,5
+reed,vibrato_after,Vibrato after,"0-2,000 ms",Winds & Brass,all,vibrato_after,Vibrato after,"0-2,000 ms",same value,,3
+reed,looseness,Looseness,0-100 %,Winds & Brass,all,looseness,Looseness,0-100 %,same value,,19
+reed,spread,Spread,0-100 %,Winds & Brass,all,width,Width,0-100 %,same value,,12
+reed,level,Level,-36 to 12 dB,Winds & Brass,all,level,Level,-36 to 12 dB,same value,,28
+vowel,tongue,Tongue,0-100 %,Voice Synth,Singers,tongue,Tongue,0-100 %,same value,,37
+vowel,mouth,Mouth,0-100 %,Voice Synth,Singers,mouth,Mouth,0-100 %,same value,,35
+vowel,tension,Tension,0-100 %,Voice Synth,Singers,tension,Tension,0-100 %,same value,,35
+vowel,breath,Breath,0-100 %,Voice Synth,Singers,breath,Breath,0-100 %,same value,,33
+vowel,size,Throat,11-21,Voice Synth,Singers,size,Throat,11-21 cm,same value,,22
+vowel,vibrato,Vibrato,0-120 ct,Voice Synth,Singers,vibrato,Vibrato,0-120 ct,same value,,34
+vowel,singers,Singers,1-4,Voice Synth,Singers,singers,Singers,1-4,same value,,30
+vowel,room,Room,0-100 %,Voice Synth,Singers,space,Space,0-100 %,same value,,36
+vowel,ring,Ring,0-100 %,Voice Synth,Singers,carry,Carry,0-100 %,same value,,28
+vowel,nose,Nose,0-100 %,Voice Synth,Singers,nose,Nose,0-100 %,same value,,4
+vowel,consonant,Begins with,11 choices,Voice Synth,Singers,consonant,Begins with,11 + 1 spare,same value,,9
+vowel,consonant_time,Consonant time,30-400 ms,Voice Synth,Singers,consonant_time,Consonant time,30-400 ms,same value,,9
+vowel,press_to,Press to,4 choices,Voice Synth,Singers,press_to,Press to,list,same value,,4
+vowel,press,Press depth,±100 %,Voice Synth,Singers,press,Press depth,±100 %,same value,,19
+vowel,slide_to,Slide to,4 choices,Voice Synth,Singers,slide_to,Slide to,list,same value,,3
+vowel,slide,Slide depth,±100 %,Voice Synth,Singers,slide,Slide depth,±100 %,same value,,9
+vowel,dynamics,Dynamics,0-100 %,Voice Synth,Singers,velocity,Velocity,0-100 %,same value,,0
+vowel,play,Play,2 choices,Voice Synth,Singers,play,Play,2 choices,same value,,7
+vowel,glide,Glide,0-600 ms,Voice Synth,Singers,glide,Glide,"0-1,500 ms",same value,,6
+vowel,attack,Attack,"3-1,500 ms",Voice Synth,Singers,attack,Attack,"1-2,000 ms",same value,,34
+vowel,release,Release,"20-3,000 ms",Voice Synth,Singers,release,Release,"10-4,000 ms",same value,,34
+vowel,vibrato_rate,Vibrato rate,3-8 Hz,Voice Synth,Singers,vibrato_rate,Vibrato rate,3-8 Hz,same value,,4
+vowel,vibrato_after,Vibrato after,"0-2,000 ms",Voice Synth,Singers,vibrato_after,Vibrato after,"0-2,000 ms",same value,,5
+vowel,looseness,Looseness,0-100 %,Voice Synth,Singers,looseness,Looseness,0-100 %,same value,,20
+vowel,spread,Spread,0-100 %,Voice Synth,Singers,width,Width,0-100 %,same value,,16
+vowel,level,Level,-36 to 12 dB,Voice Synth,Singers,level,Level,-36 to 12 dB,same value,,19
+wand,hand,Hand,0-100 %,Voice Synth,Gliding voice,hand,Hand,0-100 %,same value,,6
+wand,lift,Lift,0-100 %,Voice Synth,Gliding voice,lift,Lift,0-100 %,same value,,1
+wand,snap,Snap,0-100 %,Voice Synth,Gliding voice,snap,Snap,0-100 %,same value,,16
+wand,tone,Tone,0-100 %,Voice Synth,Gliding voice,tone,Tone,0-100 %,same value,,39
+wand,voice,Voice,0-100 %,Voice Synth,Gliding voice,voice,Voice amount,0-100 %,same value,,37
+wand,vowel,Vowel,0-100 %,Voice Synth,Gliding voice,vowel,Vowel,0-100 %,same value,,31
+wand,vibrato,Vibrato,0-100 ct,Voice Synth,Gliding voice,vibrato,Vibrato,0-120 ct,same value,,37
+wand,room,Room,0-100 %,Voice Synth,Gliding voice,space,Space,0-100 %,same value,,39
+wand,root,Root,12 choices,Voice Synth,Gliding voice,root,Root,12 choices,same value,,8
+wand,scale,Scale,1 choices,Voice Synth,Gliding voice,scale,Scale,12 choices + 4 spare,same value,,12
+wand,lowest,Lowest note,24-84,Voice Synth,Gliding voice,lowest,Lowest note,24-84,same value,,9
+wand,octaves,Octaves,1-5,Voice Synth,Gliding voice,octaves,Octaves,1-5,same value,,2
+wand,press_to,Press to,4 choices,Voice Synth,Gliding voice,press_to,Press to,list,same value,,7
+wand,press,Press depth,±100 %,Voice Synth,Gliding voice,press,Press depth,±100 %,same value,,11
+wand,slide_to,Slide to,4 choices,Voice Synth,Gliding voice,slide_to,Slide to,list,same value,,6
+wand,slide,Slide depth,±100 %,Voice Synth,Gliding voice,slide,Slide depth,±100 %,same value,,5
+wand,dynamics,Dynamics,0-100 %,Voice Synth,Gliding voice,velocity,Velocity,0-100 %,same value,,8
+wand,tune,Tune,±24 st,Voice Synth,Gliding voice,tune,Tune,±24 st,same value,,0
+wand,glide,Glide,"0-1,500 ms",Voice Synth,Gliding voice,glide,Glide,"0-1,500 ms",same value,,39
+wand,attack,Attack,"1-2,000 ms",Voice Synth,Gliding voice,attack,Attack,"1-2,000 ms",same value,,32
+wand,release,Release,"10-4,000 ms",Voice Synth,Gliding voice,release,Release,"10-4,000 ms",same value,,32
+wand,vibrato_rate,Vibrato rate,3-8 Hz,Voice Synth,Gliding voice,vibrato_rate,Vibrato rate,3-8 Hz,same value,,7
+wand,looseness,Looseness,0-100 %,Voice Synth,Gliding voice,looseness,Looseness,0-100 %,same value,,14
+wand,harmony,Harmony,5 choices,Voice Synth,Gliding voice,harmony,Harmony,5 + 3 spare,same value,,7
+wand,double,Double,0-100 %,Voice Synth,Gliding voice,double,Double,0-100 %,same value,,36
+wand,air,Air,0-100 %,Voice Synth,Gliding voice,breath,Breath,0-100 %,same value,,27
+wand,level,Level,-36 to 12 dB,Voice Synth,Gliding voice,level,Level,-36 to 12 dB,same value,,30
+anvil,shape,Shape,0-100 %,Bells & Mallets,Struck,shape,Shape,0-100 %,same value,,33
+anvil,hardness,Hardness,0-100 %,Bells & Mallets,Struck,hardness,Hardness,0-100 %,same value,,31
+anvil,bright,Brightness,0-100 %,Bells & Mallets,Struck,brightness,Brightness,0-100 %,same value,,36
+anvil,decay,Decay,"50-30,000 ms",Bells & Mallets,Struck,ring,Ring,0.05-40 s,converted,ms to s,38
+anvil,position,Position,0-50 %,Bells & Mallets,Struck,position,Position,0-50 %,same value,,33
+anvil,scrape,Scrape,0-100 %,Bells & Mallets,Struck,scrape,Scrape,0-100 %,same value,,4
+anvil,bow,Bow,0-100 %,Bells & Mallets,Struck,rub,Rub,0-100 %,same value,,6
+anvil,string,String,0-100 %,Bells & Mallets,Struck,string,String,0-100 %,same value,,38
+anvil,strike,Strike,-40 to 6 dB,Bells & Mallets,Struck,strike,Strike,0-100 %,converted,dB to share of full (+6 dB = 100 %),7
+anvil,grit,Grit,0-100 %,Bells & Mallets,Struck,grit,Grit,0-100 %,same value,,18
+anvil,rise,Rise,"2-4,000 ms",Bells & Mallets,Struck,build,Build,"2-5,000 ms",same value,,11
+anvil,stretch,Stretch,±100 %,Bells & Mallets,Struck,stretch,Stretch,±100 %,same value,,7
+anvil,release,Release,"30-30,000 ms",Bells & Mallets,Struck,release,Release,"30-30,000 ms",same value,,34
+anvil,width,Width,0-100 %,Bells & Mallets,Struck,width,Width,0-100 %,same value,,10
+anvil,tune,Tune,±24 st,Bells & Mallets,Struck,tune,Tune,±24 st,same value,,6
+anvil,box,Box,0-100 %,Bells & Mallets,Struck,box,Box,0-100 %,same value,,28
+anvil,box_tone,Box tone,50-500 Hz,Bells & Mallets,Struck,box_tone,Box tone,50-500 Hz,same value,,16
+anvil,room,Room,0-100 %,Bells & Mallets,Struck,space,Space,0-100 %,same value,,34
+anvil,room_time,Room time,0.2-12 s,Bells & Mallets,Struck,space_decay,Space decay,0.2-20 s,same value,,14
+anvil,velocity,Velocity,0-100 %,Bells & Mallets,Struck,velocity,Velocity,0-100 %,same value,,0
+anvil,level,Level,-36 to 12 dB,Bells & Mallets,Struck,level,Level,-36 to 12 dB,same value,,20
+anvil,press_to,Press to,5 choices,Bells & Mallets,Struck,press_to,Press to,list,same value,,15
+anvil,press,Press depth,±100 %,Bells & Mallets,Struck,press,Press depth,±100 %,same value,,15
+anvil,slide_to,Slide to,4 choices,Bells & Mallets,Struck,slide_to,Slide to,list,same value,,4
+anvil,slide,Slide depth,±100 %,Bells & Mallets,Struck,slide,Slide depth,±100 %,same value,,5
+bowl,bowl,Bowl,6 choices,Bells & Mallets,Bowls,bowl,Made of,6 + 2 spare,same value,,29
+bowl,strike,Strike,0-100 %,Bells & Mallets,Bowls,strike,Strike,0-100 %,same value,,37
+bowl,rub,Rub,0-100 %,Bells & Mallets,Bowls,rub,Rub,0-100 %,same value,,37
+bowl,mallet,Mallet,0-100 %,Bells & Mallets,Bowls,hardness,Hardness,0-100 %,same value,,35
+bowl,ring,Ring,0.3-40 s,Bells & Mallets,Bowls,ring,Ring,0.05-40 s,same value,,36
+bowl,beat,Beat,0-12 Hz,Bells & Mallets,Bowls,beat,Beat,0-12 Hz,same value,,38
+bowl,overtones,Overtones,0-100 %,Bells & Mallets,Bowls,overtones,Overtones,0-100 %,same value,,35
+bowl,space,Space,0-100 %,Bells & Mallets,Bowls,space,Space,0-100 %,same value,,32
+bowl,build,Build,"40-5,000 ms",Bells & Mallets,Bowls,build,Build,"2-5,000 ms",same value,,19
+bowl,edge,Edge,0-100 %,Bells & Mallets,Bowls,edge,Edge,0-100 %,same value,,14
+bowl,scrape,Scrape,0-100 %,Bells & Mallets,Bowls,scrape,Scrape,0-100 %,same value,,12
+bowl,turn,Turn,0.02-4 Hz,Bells & Mallets,Bowls,turn,Turn,0.02-4 Hz,same value,,7
+bowl,swirl,Swirl,0-100 %,Bells & Mallets,Bowls,swirl,Swirl,0-100 %,same value,,14
+bowl,water,Water,0-100 %,Bells & Mallets,Bowls,water,Water,0-100 %,same value,,5
+bowl,damp,Damp,0-100 %,Bells & Mallets,Bowls,damp,Damp,0-100 %,same value,,34
+bowl,velocity,Velocity,0-100 %,Bells & Mallets,Bowls,velocity,Velocity,0-100 %,same value,,3
+bowl,width,Width,0-100 %,Bells & Mallets,Bowls,width,Width,0-100 %,same value,,8
+bowl,space_decay,Space decay,0.4-20 s,Bells & Mallets,Bowls,space_decay,Space decay,0.2-20 s,same value,,6
+bowl,level,Level,-36 to 6 dB,Bells & Mallets,Bowls,level,Level,-36 to 12 dB,same value,,27
+bowl,press_to,Press to,4 choices,Bells & Mallets,Bowls,press_to,Press to,list,same value,,4
+bowl,press,Press depth,±100 %,Bells & Mallets,Bowls,press,Press depth,±100 %,same value,,17
+bowl,slide_to,Slide to,4 choices,Bells & Mallets,Bowls,slide_to,Slide to,list,same value,,5
+bowl,slide,Slide depth,±100 %,Bells & Mallets,Bowls,slide,Slide depth,±100 %,same value,,5
+rudiment,tune,Tune,±12 st,Drum Kit,Kit,tune,Tune,±12 st,same value,,2
+rudiment,length,Length,25-300 %,Drum Kit,Kit,length,Length,25-300 %,same value,,18
+rudiment,material,Material,0-100 %,Drum Kit,Kit,material,Material,0-100 %,same value,,35
+rudiment,snap,Snap,0-100 %,Drum Kit,Kit,snap,Snap,0-100 %,same value,,31
+rudiment,tone,Tone,±100 %,Drum Kit,Kit,tone,Tone,±100 %,same value,,23
+rudiment,drive,Drive,0-30 dB,Drum Kit,Kit,drive,Drive,0-30 dB,same value,,35
+rudiment,room,Room,0-100 %,Drum Kit,Kit,space,Space,0-100 %,same value,,38
+rudiment,level,Level,-36 to 6 dB,Drum Kit,Kit,level,Level,-36 to 6 dB,same value,,23
+rudiment,kick_tune,Kick tune,±24 st,Drum Kit,Kit,kick_tune,Kick tune,±24 st,same value,,19
+rudiment,kick_length,Kick length,0.2-4 x,Drum Kit,Kit,kick_length,Kick length,0.2-4 x,same value,,30
+rudiment,rim_tune,Rim tune,±24 st,Drum Kit,Kit,rim_tune,Rim tune,±24 st,same value,,3
+rudiment,rim_length,Rim length,0.2-4 x,Drum Kit,Kit,rim_length,Rim length,0.2-4 x,same value,,5
+rudiment,snare_tune,Snare tune,±24 st,Drum Kit,Kit,snare_tune,Snare tune,±24 st,same value,,15
+rudiment,snare_length,Snare length,0.2-4 x,Drum Kit,Kit,snare_length,Snare length,0.2-4 x,same value,,17
+rudiment,clap_tune,Clap tune,±24 st,Drum Kit,Kit,clap_tune,Clap tune,±24 st,same value,,1
+rudiment,clap_length,Clap length,0.2-4 x,Drum Kit,Kit,clap_length,Clap length,0.2-4 x,same value,,3
+rudiment,tom_tune,Tom tune,±24 st,Drum Kit,Kit,tom_tune,Tom tune,±24 st,same value,,9
+rudiment,tom_length,Tom length,0.2-4 x,Drum Kit,Kit,tom_length,Tom length,0.2-4 x,same value,,16
+rudiment,closed_tune,Closed tune,±24 st,Drum Kit,Kit,closed_tune,Closed hat tune,±24 st,same value,,4
+rudiment,closed_length,Closed length,0.2-4 x,Drum Kit,Kit,closed_length,Closed length,0.2-4 x,same value,,15
+rudiment,open_tune,Open tune,±24 st,Drum Kit,Kit,open_tune,Open hat tune,±24 st,same value,,0
+rudiment,open_length,Open length,0.2-4 x,Drum Kit,Kit,open_length,Open length,0.2-4 x,same value,,5
+rudiment,cymbal_tune,Cymbal tune,±24 st,Drum Kit,Kit,cymbal_tune,Cymbal tune,±24 st,same value,,1
+rudiment,cymbal_length,Cymbal length,0.2-4 x,Drum Kit,Kit,cymbal_length,Cymbal length,0.2-4 x,same value,,6
+rudiment,punch,Punch,0-100 %,Drum Kit,Kit,punch,Kick punch,0-100 %,same value,,22
+rudiment,kick_level,Kick level,-36 to 12 dB,Drum Kit,Kit,kick_level,Kick level,-36 to 12 dB,same value,,4
+rudiment,wires,Wires,0-100 %,Drum Kit,Kit,wires,Snare wires,0-100 %,same value,,29
+rudiment,snare_level,Snare level,-36 to 12 dB,Drum Kit,Kit,snare_level,Snare level,-36 to 12 dB,same value,,2
+rudiment,wood,Wood,0-100 %,Drum Kit,Kit,wood,Rim wood,0-100 %,same value,,13
+rudiment,rim_level,Rim level,-36 to 12 dB,Drum Kit,Kit,rim_level,Rim level,-36 to 12 dB,same value,,3
+rudiment,hands,Hands,0-100 %,Drum Kit,Kit,hands,Clap hands,0-100 %,same value,,7
+rudiment,clap_level,Clap level,-36 to 12 dB,Drum Kit,Kit,clap_level,Clap level,-36 to 12 dB,same value,,0
+rudiment,drop,Drop,0-100 %,Drum Kit,Kit,drop,Tom drop,0-100 %,same value,,13
+rudiment,tom_level,Tom level,-36 to 12 dB,Drum Kit,Kit,tom_level,Tom level,-36 to 12 dB,same value,,1
+rudiment,metal,Metal,0-100 %,Drum Kit,Kit,metal,Hat metal,0-100 %,same value,,31
+rudiment,closed_level,Closed level,-36 to 12 dB,Drum Kit,Kit,closed_level,Closed level,-36 to 12 dB,same value,,8
+rudiment,open_level,Open level,-36 to 12 dB,Drum Kit,Kit,open_level,Open level,-36 to 12 dB,same value,,9
+rudiment,ping,Ping,0-100 %,Drum Kit,Kit,ping,Cymbal ping,0-100 %,same value,,4
+rudiment,cymbal_level,Cymbal level,-36 to 12 dB,Drum Kit,Kit,cymbal_level,Cymbal level,-36 to 12 dB,same value,,6
+rudiment,human,Human,0-100 %,Drum Kit,Kit,human,Human,0-100 %,same value,,35
+rudiment,velocity,Velocity,0-100 %,Drum Kit,Kit,velocity,Velocity,0-100 %,same value,,1
+rudiment,width,Width,0-100 %,Drum Kit,Kit,width,Width,0-100 %,same value,,5
+rudiment,choke,Choke,3 choices,Drum Kit,Kit,choke,Choke,3 choices,same value,,0
+rudiment,press_to,Press to,3 choices,Drum Kit,Kit,press_to,Press to,list,same value,,3
+rudiment,press,Press depth,±100 %,Drum Kit,Kit,press,Press depth,±100 %,same value,,8
+rudiment,slide_to,Slide to,3 choices,Drum Kit,Kit,slide_to,Slide to,list,same value,,3
+rudiment,slide,Slide depth,±100 %,Drum Kit,Kit,slide,Slide depth,±100 %,same value,,7
+rudiment,roll,Roll speed,5 choices,Drum Kit,Kit,roll,Roll speed,5 choices,same value,,5
+thud,tune,Tune,25-120 Hz,Kick,Drawn,tune,Tune,25-120 Hz,same value,,36
+thud,punch,Punch,0-60 st,Kick,Drawn,punch,Punch,0-60 st,same value,,35
+thud,sweep,Sweep,4-400 ms,Kick,Drawn,sweep,Sweep,4-400 ms,same value,,37
+thud,decay,Decay,"40-4,000 ms",Kick,Drawn,decay,Decay,"40-4,000 ms",same value,,38
+thud,click,Click,0-100 %,Kick,Drawn,click,Click,0-100 %,same value,,36
+thud,drive,Drive,0-30 dB,Kick,Drawn,drive,Drive,0-30 dB,same value,,37
+thud,tone,Tone,"200-18,000 Hz",Kick,Drawn,tone,Tone,"200-18,000 Hz",same value,,30
+thud,level,Level,-36 to 6 dB,Kick,Drawn,level,Level,-36 to 6 dB,same value,,29
+thud,curve,Curve,0-100 %,Kick,Drawn,curve,Curve,0-100 %,same value,,8
+thud,hold,Hold,0-400 ms,Kick,Drawn,hold,Hold,0-400 ms,same value,,31
+thud,key_follow,Key follow,0-100 %,Kick,Drawn,key_follow,Key follow,0-100 %,same value,,14
+thud,glide,Glide,0-500 ms,Kick,Drawn,glide,Glide,0-500 ms,same value,,7
+thud,gate,Stop on release,off/on,Kick,Drawn,gate,Stop on release,off/on,same value,,10
+thud,click_tone,Click tone,"500-12,000 Hz",Kick,Drawn,click_tone,Click tone,"500-12,000 Hz",same value,,18
+thud,click_length,Click length,0.5-40 ms,Kick,Drawn,click_length,Click length,0.5-40 ms,same value,,12
+thud,click_noise,Click noise,0-100 %,Kick,Drawn,click_noise,Click noise,0-100 %,same value,,13
+thud,velocity,Velocity,0-100 %,Kick,Drawn,velocity,Velocity,0-100 %,same value,,2
+thud,press_to,Press to,4 choices,Kick,Drawn,press_to,Press to,list,same value,,14
+thud,press,Press depth,±100 %,Kick,Drawn,press,Press depth,±100 %,same value,,15
+thud,slide_to,Slide to,3 choices,Kick,Drawn,slide_to,Slide to,list,same value,,0
+thud,slide,Slide depth,±100 %,Kick,Drawn,slide,Slide depth,±100 %,same value,,0
+thud,roll,Roll speed,5 choices,Kick,Drawn,roll,Roll speed,5 choices,same value,,2
+palm,tune,Tune,±12 st,Hand Drums,Hand drums,tune,Tune,±12 st,same value,,18
+palm,ring,Ring,25-400 %,Hand Drums,Hand drums,ring,Ring,25-400 %,same value,,38
+palm,skin,Overtones,0-100 %,Hand Drums,Hand drums,skin,Overtones,0-100 %,same value,,38
+palm,hand,Hand,0-100 %,Hand Drums,Hand drums,hand,Hand,0-100 %,same value,,32
+palm,body,Body,0-100 %,Hand Drums,Hand drums,body,Body,0-100 %,same value,,33
+palm,slap,Slap,0-100 %,Hand Drums,Hand drums,slap,Slap,0-100 %,same value,,37
+palm,room,Room,0-100 %,Hand Drums,Hand drums,space,Space,0-100 %,same value,,36
+palm,level,Level,-36 to 6 dB,Hand Drums,Hand drums,level,Level,-36 to 6 dB,same value,,31
+palm,stroke,Stroke,5 choices,Hand Drums,Hand drums,stroke,Stroke,5 choices,same value,,16
+palm,place,Place,0-100 %,Hand Drums,Hand drums,place,Place,0-100 %,same value,,11
+palm,mute_below,Mute below,0-100 %,Hand Drums,Hand drums,mute_below,Mute below,0-100 %,same value,,2
+palm,slap_from,Slap from,0-100 %,Hand Drums,Hand drums,slap_from,Slap from,0-100 %,same value,,2
+palm,layout,Layout,2 choices,Hand Drums,Hand drums,layout,Layout,2 choices,same value,,4
+palm,split,Split,36-84,Hand Drums,Hand drums,split,Split,36-84,same value,,1
+palm,low_tune,Low drum,±12 st,Hand Drums,Hand drums,low_tune,Low drum,±12 st,same value,,4
+palm,high_tune,High drum,±12 st,Hand Drums,Hand drums,high_tune,High drum,±12 st,same value,,4
+palm,give,Give,0-100 %,Hand Drums,Hand drums,give,Give,0-100 %,same value,,22
+palm,buzz,Buzz,0-100 %,Hand Drums,Hand drums,buzz,Buzz,0-100 %,same value,,8
+palm,drive,Drive,0-24 dB,Hand Drums,Hand drums,drive,Drive,0-24 dB,same value,,21
+palm,tone,Tone,±100 %,Hand Drums,Hand drums,tone,Tone,±100 %,same value,,17
+palm,human,Human,0-100 %,Hand Drums,Hand drums,human,Human,0-100 %,same value,,19
+palm,velocity,Velocity,0-100 %,Hand Drums,Hand drums,velocity,Velocity,0-100 %,same value,,4
+palm,width,Width,0-100 %,Hand Drums,Hand drums,width,Width,0-100 %,same value,,5
+palm,press_to,Press to,5 choices,Hand Drums,Hand drums,press_to,Press to,list,same value,,10
+palm,press,Press depth,±100 %,Hand Drums,Hand drums,press,Press depth,±100 %,same value,,11
+palm,slide_to,Slide to,3 choices,Hand Drums,Hand drums,slide_to,Slide to,list,same value,,4
+palm,slide,Slide depth,±100 %,Hand Drums,Hand drums,slide,Slide depth,±100 %,same value,,6
+palm,roll,Roll speed,5 choices,Hand Drums,Hand drums,roll,Roll speed,5 choices,same value,,2
+satchel,engine,Engine,8 choices,Groovebox,Groovebox,engine,Sound,8 choices,same value,,26
+satchel,tone,Tone,0-100 %,Groovebox,Groovebox,tone,Tone,0-100 %,same value,,29
+satchel,shape,Shape,0-100 %,Groovebox,Groovebox,shape,Shape,0-100 %,same value,,28
+satchel,motion,Motion,0-100 %,Groovebox,Groovebox,motion,Motion,0-100 %,same value,,31
+satchel,tail,Tail,0-100 %,Groovebox,Groovebox,tail,Tail,0-100 %,same value,,31
+satchel,space,Space,0-100 %,Groovebox,Groovebox,space,Space,0-100 %,same value,,31
+satchel,mode,Sequencer,3 choices,Groovebox,Groovebox,mode,Sequencer,3 choices,same value,,2
+satchel,level,Level,-24 to 6 dB,Groovebox,Groovebox,level,Level,-24 to 6 dB,same value,,25
+satchel,rate,Step,6 choices,Groovebox,Groovebox,rate,Step,6 choices,same value,,6
+satchel,length,Length,1-16,Groovebox,Groovebox,length,Length,1-16,window only,,5
+satchel,swing,Swing,0-100 %,Groovebox,Groovebox,swing,Swing,0-100 %,same value,,29
+satchel,scale,Scale,6 choices,Groovebox,Groovebox,scale,Scale,6 choices,same value,,23
+satchel,press_to,Press to,5 choices,Groovebox,Groovebox,press_to,Press to,list,same value,,19
+satchel,press,Press depth,±100 %,Groovebox,Groovebox,press,Press depth,±100 %,same value,,5
+satchel,slide_to,Slide to,3 choices,Groovebox,Groovebox,slide_to,Slide to,list,same value,,6
+satchel,slide,Slide depth,±100 %,Groovebox,Groovebox,slide,Slide depth,±100 %,same value,,3
+satchel,pitch_1,Pitch 1,±12 st,Groovebox,Groovebox,pitch_1,Pitch 1,±12 st,same value,,2
+satchel,pitch_2,Pitch 2,±12 st,Groovebox,Groovebox,pitch_2,Pitch 2,±12 st,same value,,19
+satchel,pitch_3,Pitch 3,±12 st,Groovebox,Groovebox,pitch_3,Pitch 3,±12 st,same value,,24
+satchel,pitch_4,Pitch 4,±12 st,Groovebox,Groovebox,pitch_4,Pitch 4,±12 st,same value,,19
+satchel,pitch_5,Pitch 5,±12 st,Groovebox,Groovebox,pitch_5,Pitch 5,±12 st,same value,,27
+satchel,pitch_6,Pitch 6,±12 st,Groovebox,Groovebox,pitch_6,Pitch 6,±12 st,same value,,22
+satchel,pitch_7,Pitch 7,±12 st,Groovebox,Groovebox,pitch_7,Pitch 7,±12 st,same value,,26
+satchel,pitch_8,Pitch 8,±12 st,Groovebox,Groovebox,pitch_8,Pitch 8,±12 st,same value,,28
+satchel,pitch_9,Pitch 9,±12 st,Groovebox,Groovebox,pitch_9,Pitch 9,±12 st,same value,,14
+satchel,pitch_10,Pitch 10,±12 st,Groovebox,Groovebox,pitch_10,Pitch 10,±12 st,same value,,26
+satchel,pitch_11,Pitch 11,±12 st,Groovebox,Groovebox,pitch_11,Pitch 11,±12 st,same value,,20
+satchel,pitch_12,Pitch 12,±12 st,Groovebox,Groovebox,pitch_12,Pitch 12,±12 st,same value,,26
+satchel,pitch_13,Pitch 13,±12 st,Groovebox,Groovebox,pitch_13,Pitch 13,±12 st,same value,,22
+satchel,pitch_14,Pitch 14,±12 st,Groovebox,Groovebox,pitch_14,Pitch 14,±12 st,same value,,22
+satchel,pitch_15,Pitch 15,±12 st,Groovebox,Groovebox,pitch_15,Pitch 15,±12 st,same value,,19
+satchel,pitch_16,Pitch 16,±12 st,Groovebox,Groovebox,pitch_16,Pitch 16,±12 st,same value,,22
+satchel,gate_1,Gate 1,0-100 %,Groovebox,Groovebox,gate_1,Gate 1,0-100 %,same value,,12
+satchel,gate_2,Gate 2,0-100 %,Groovebox,Groovebox,gate_2,Gate 2,0-100 %,same value,,16
+satchel,gate_3,Gate 3,0-100 %,Groovebox,Groovebox,gate_3,Gate 3,0-100 %,same value,,29
+satchel,gate_4,Gate 4,0-100 %,Groovebox,Groovebox,gate_4,Gate 4,0-100 %,same value,,29
+satchel,gate_5,Gate 5,0-100 %,Groovebox,Groovebox,gate_5,Gate 5,0-100 %,same value,,29
+satchel,gate_6,Gate 6,0-100 %,Groovebox,Groovebox,gate_6,Gate 6,0-100 %,same value,,18
+satchel,gate_7,Gate 7,0-100 %,Groovebox,Groovebox,gate_7,Gate 7,0-100 %,same value,,29
+satchel,gate_8,Gate 8,0-100 %,Groovebox,Groovebox,gate_8,Gate 8,0-100 %,same value,,28
+satchel,gate_9,Gate 9,0-100 %,Groovebox,Groovebox,gate_9,Gate 9,0-100 %,same value,,28
+satchel,gate_10,Gate 10,0-100 %,Groovebox,Groovebox,gate_10,Gate 10,0-100 %,same value,,28
+satchel,gate_11,Gate 11,0-100 %,Groovebox,Groovebox,gate_11,Gate 11,0-100 %,same value,,23
+satchel,gate_12,Gate 12,0-100 %,Groovebox,Groovebox,gate_12,Gate 12,0-100 %,same value,,27
+satchel,gate_13,Gate 13,0-100 %,Groovebox,Groovebox,gate_13,Gate 13,0-100 %,same value,,24
+satchel,gate_14,Gate 14,0-100 %,Groovebox,Groovebox,gate_14,Gate 14,0-100 %,same value,,17
+satchel,gate_15,Gate 15,0-100 %,Groovebox,Groovebox,gate_15,Gate 15,0-100 %,same value,,24
+satchel,gate_16,Gate 16,0-100 %,Groovebox,Groovebox,gate_16,Gate 16,0-100 %,same value,,24
+satchel,accent_1,Accent 1,0-100 %,Groovebox,Groovebox,accent_1,Accent 1,0-100 %,same value,,29
+satchel,accent_2,Accent 2,0-100 %,Groovebox,Groovebox,accent_2,Accent 2,0-100 %,same value,,29
+satchel,accent_3,Accent 3,0-100 %,Groovebox,Groovebox,accent_3,Accent 3,0-100 %,same value,,29
+satchel,accent_4,Accent 4,0-100 %,Groovebox,Groovebox,accent_4,Accent 4,0-100 %,same value,,29
+satchel,accent_5,Accent 5,0-100 %,Groovebox,Groovebox,accent_5,Accent 5,0-100 %,same value,,29
+satchel,accent_6,Accent 6,0-100 %,Groovebox,Groovebox,accent_6,Accent 6,0-100 %,same value,,29
+satchel,accent_7,Accent 7,0-100 %,Groovebox,Groovebox,accent_7,Accent 7,0-100 %,same value,,29
+satchel,accent_8,Accent 8,0-100 %,Groovebox,Groovebox,accent_8,Accent 8,0-100 %,same value,,28
+satchel,accent_9,Accent 9,0-100 %,Groovebox,Groovebox,accent_9,Accent 9,0-100 %,same value,,28
+satchel,accent_10,Accent 10,0-100 %,Groovebox,Groovebox,accent_10,Accent 10,0-100 %,same value,,28
+satchel,accent_11,Accent 11,0-100 %,Groovebox,Groovebox,accent_11,Accent 11,0-100 %,same value,,28
+satchel,accent_12,Accent 12,0-100 %,Groovebox,Groovebox,accent_12,Accent 12,0-100 %,same value,,27
+satchel,accent_13,Accent 13,0-100 %,Groovebox,Groovebox,accent_13,Accent 13,0-100 %,same value,,24
+satchel,accent_14,Accent 14,0-100 %,Groovebox,Groovebox,accent_14,Accent 14,0-100 %,same value,,24
+satchel,accent_15,Accent 15,0-100 %,Groovebox,Groovebox,accent_15,Accent 15,0-100 %,same value,,24
+satchel,accent_16,Accent 16,0-100 %,Groovebox,Groovebox,accent_16,Accent 16,0-100 %,same value,,24
