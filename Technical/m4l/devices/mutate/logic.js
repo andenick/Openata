@@ -30,7 +30,7 @@ function push(list, more) { for (var i = 0; i < more.length; i++) list.push(more
 
 // Notes that start together change together. Muted notes are left out and returned as they are.
 function events(notes, P) {
-  var list = [], every = ANCHOR[P.anchor], e = null;
+  var list = [], every = P.anchor === 1 ? barBeats(P.meter) : ANCHOR[P.anchor], e = null;
   notes.filter(function (n) { return !n.mute; }).sort(function (a, b) { return a.start_time - b.start_time || a.pitch - b.pitch; }).forEach(function (n) {
     if (e && n.start_time - e.start < TOGETHER) return e.notes.push(n);
     var t = n.start_time, p = e;

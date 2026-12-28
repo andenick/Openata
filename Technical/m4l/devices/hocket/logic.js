@@ -34,7 +34,7 @@ function deal(p, v, beat) {
   if (P.rule === 4 && beat !== null) return taken(Math.floor(stepOf(beat) / P.run));
   return taken(i);
 }
-function stepOf(beat) { var bars = BARS[P.restart], s = Math.max(0, Math.round(beat * 4)); return bars ? s % (bars * 16) : s; }
+function stepOf(beat) { var bars = BARS[P.restart], s = Math.max(0, Math.round(beat * 4)); return bars ? s % (bars * barBeats(!P.follow_live ? 1 : 0) * 4) : s; }
 
 // ---- where Live is. A note on the beat may arrive just before the tick, so its place is worked out from the time.
 function tick(beats) {
@@ -44,10 +44,11 @@ function tick(beats) {
     if (Math.abs(n - lastNote) > 60) { count = 0; round = -1; } else round = roundOf(beats);        // a note at the very start may be a little ahead of the tick
   }
   else { beatMs = limit((n - anchor[1]) / (beats - anchor[0]), 60, 3000); if (beats - anchor[0] >= 1) anchor = [beats, n]; }
+  if (!P.follow_live) beatMs = 60000 / P.manual_bpm;
   lastTick = n; lastBeats = beats;
 }
 function place() { var d = now() - lastTick; return Math.abs(d) < 1000 ? lastBeats + limit(d / beatMs, 0, 0.5) : null; }
-function roundOf(beat) { return P.restart ? Math.floor((beat + 0.06) / (BARS[P.restart] * 4)) : 0; }
+function roundOf(beat) { return P.restart ? Math.floor((beat + 0.06) / (BARS[P.restart] * barBeats(!P.follow_live ? 1 : 0))) : 0; }
 function restart(beat) {
   var n = now(), r;
   if (beat === null) { if (Math.abs(n - lastNote) > 2000) count = 0; }

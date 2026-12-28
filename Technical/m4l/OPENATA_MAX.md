@@ -12,6 +12,14 @@ Drag a device from Instruments, Audio Effects or MIDI Effects onto a track. Put 
 
 Use **Mode** to switch. Each mode remembers its own controls. Chords shows both sets of controls and releases the old chord, bass and drone when you switch. Play the keys again. In Bassline and Variation the numbered tabs show the selected mode's pages. The first Push bank starts with Mode. Further banks include both modes.
 
+## Timing
+
+Synced delays, motion and MIDI patterns start at the Set tempo. Open the **Timing** bank and turn **Follow Live** off to choose **Local Tempo** for one instance. Local MIDI playback starts from the first transport position and stops with Live. It keeps its own beat across tempo changes and loop jumps. The local scheduler may jitter under load. Free rates, release times, pitch shifts and other deliberately fixed controls keep their units.
+
+A **bar** uses the Set signature, or four quarter notes with Follow Live off. MIDI Tools with a **Meter** menu prefer the clip signature when supplied, then the Set, with 4/4 as fallback. Select a fixed meter to override that choice. Apply the tool again after a Set change. A quarter note always lasts one beat. Devices read the current signature, not a timeline of past signature changes.
+
+On the 64-control synth, choose a millisecond value under **Echo Time** and **Free** under **Wobble Sync** for independent timing. Selecting a preset can recall its own rates.
+
 In Live 13, duplicate Step Sequencer clips and use **Create → Convert to MIDI Notes** on the copy. Check accents, timing, repeats and chance after conversion. When the host supplies an explicit clip type, these tools accept named MIDI Notes types only. They leave other types unchanged. Agent Access declines note operations on unrecognised types. If the host identifies an unsupported type only after clip creation, the new clip stays empty. Numeric beta values still need checking in Live. Hosts that omit the property keep their usual behaviour.
 
 Before unplugging Push, freeze tracks that depend on computer plug-ins. Check the Max devices, displays and knob assignments on Push in a copy of your Set.

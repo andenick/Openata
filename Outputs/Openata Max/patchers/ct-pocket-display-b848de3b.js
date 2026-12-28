@@ -1,8 +1,8 @@
-// Openata Note Echo, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
-var P = {"time": 7, "free": 300, "repeats": 5, "bounce": 0, "step": 2, "unit": 0, "turn": 3, "feedback": 80, "accent": 0, "chance": 100, "seed": 1, "length": 0, "dry": 1};
+// Openata Groove, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
+var P = {"swing": 56, "pair": 0, "lean": 0, "loose": 25, "seed": 1, "accent": 25, "touch": 25, "strum": 0, "length": 100, "meter": 0};
 function param(id, value) { P[id] = value; if (typeof changed === "function") changed(id, value); }
 var T = {"field": [0.4784, 0.8275, 0.9804], "hi": [0.6471, 0.8824, 0.9882], "lo": [0.4314, 0.7412, 0.8745], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
-var NAME = "Openata Note Echo", CANVAS = false;
+var NAME = "Openata Groove", CANVAS = true;
 // Hero display prelude. The device defines draw(w, h) and uses the helpers below. V holds lists sent with show(), M holds meters.
 // The outlet carries colours, see theme.js.
 inlets = 1; outlets = 1;
@@ -68,21 +68,21 @@ function palette_(s) {
   return { ground: ground, card: card, line: blend_(card, text, 0.28), text: text, muted: until_(card, text, 0.66, card, 4.5),
     glow: dark ? until_(T.field, card, 0.35, text, 4.5) : T.field };                 // the family colour, under numbers and on what is switched on
 }
-// The echoes of the last note: time runs to the right, height is pitch, size is velocity. The first dot is the note itself.
+// Faint posts are the written times, dots are the played times, dot size is velocity. Two beats fit the width.
 function draw(w, h) {
-  var t = V.trail || [60], n = (t.length - 1) / 3, i, x, y, high = 0, low = 0, end = 1, left = 20, right = w - 16, top = 42, floor = h - 32, span, line = [], r;
-  label(NAME, 11, 23, 18);
-  for (i = 0; i < n; i++) { end = Math.max(end, t[1 + 3 * i]); high = Math.max(high, t[2 + 3 * i]); low = Math.min(low, t[2 + 3 * i]); }
-  span = Math.max(12, high - low); i = (high + low) / 2; high = i + span / 2; low = i - span / 2;
-  function up(p) { return floor - (p - low) / span * (floor - top); }
-  bar(11, up(0) - 0.5, w - 22, 1, 0.35);
-  line.push([left, up(0), P.dry ? 0.8 : 0]);
-  for (i = 0; i < n; i++) line.push([left + t[1 + 3 * i] / end * (right - left), up(t[2 + 3 * i]), t[3 + 3 * i]]);
-  if (line.length > 1) path(line, 1.4, 0.45);
-  for (i = 0; i < line.length; i++) {
-    x = line[i][0]; y = line[i][1]; r = 2 + 5.5 * Math.sqrt(line[i][2]);
-    bar(x - 0.5, y, 1, floor + 6 - y, 0.3);
-    if (i || P.dry) dot(x, y, i ? r * 0.8 : r, 1); else ring(x, y, 5, 1.6, 1);
+  var list = V.notes || demo(), scale = (w - 16) / 2, y = h / 2, i;
+  bar(6, y - 0.5, w - 12, 1, 0.3);
+  for (i = 0; i <= 8; i++) bar(8 + i * scale / 4 - 0.5, i % 4 ? y - 6 : 5, 1, i % 4 ? 12 : h - 10, 0.35);
+  for (i = 0; i + 2 < list.length; i += 3) {
+    if (list[i] >= 2) break;
+    var a = 8 + list[i] * scale, b = Math.min(w - 5, 8 + list[i + 1] * scale);
+    path([[a, y], [b, y]], 3, 0.8);
+    dot(b, y, 1.5 + list[i + 2] / 127 * 5, 1);
   }
-  label(n ? n + (n > 1 ? " echoes in " : " echo in ") + (end >= 1000 ? (end / 1000).toFixed(1) + " s" : Math.round(end) + " ms") : "no echoes", 11, h - 8, 10);
+}
+// Before the first notes arrive: eight sixteenths with the current swing.
+function demo() {
+  var l = [], i, s = P.pair ? 0.5 : 0.25;
+  for (i = 0; i < 8; i++) { var t = i * 0.25, p = t / (2 * s) % 1; l.push(t, t + (p === 0.5 ? (P.swing / 100 - 0.5) * 2 * s : 0) + P.lean / 400, i % 4 ? 70 : 105); }
+  return l;
 }

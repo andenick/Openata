@@ -1,8 +1,8 @@
-// Openata Note Splitter, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
-var P = {"rule": 0, "turn": 0, "parts": 3, "run": 1, "part": 0, "spread": 12, "depth": 25, "ring": 0, "double": 0, "favour": 0, "middle": 60, "band": 5, "restart": 3, "seed": 1};
+// Openata Random Melody, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
+var P = {"lock": 80, "length": 8, "rate": 4, "seed": 57, "evolve": 0, "density": 75, "spread": 12, "bias": 20, "root": 60, "tones": 0, "pull": 100, "gate": 70, "swing": 50, "level": 104, "vary": 40, "play": 0, "follow_live": 1, "manual_bpm": 120};
 function param(id, value) { P[id] = value; if (typeof changed === "function") changed(id, value); }
 var T = {"field": [0.4784, 0.8275, 0.9804], "hi": [0.6471, 0.8824, 0.9882], "lo": [0.4314, 0.7412, 0.8745], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
-var NAME = "Openata Note Splitter", CANVAS = false;
+var NAME = "Openata Random Melody", CANVAS = false;
 // Hero display prelude. The device defines draw(w, h) and uses the helpers below. V holds lists sent with show(), M holds meters.
 // The outlet carries colours, see theme.js.
 inlets = 1; outlets = 1;
@@ -68,28 +68,24 @@ function palette_(s) {
   return { ground: ground, card: card, line: blend_(card, text, 0.28), text: text, muted: until_(card, text, 0.66, card, 4.5),
     glow: dark ? until_(T.field, card, 0.35, text, 4.5) : T.field };                 // the family colour, under numbers and on what is switched on
 }
-// One row per part, the last 16 notes from left to right, dot size is loudness. Parts that this copy does not play are rings.
+// The loop as a ring, one spoke for each step from the top clockwise. Further out is higher, the thin circle is the centre note,
+// and the outer edge is the full Spread.
+// Filled dots came back from the last pass, open rings are new, short ticks are rests. The bar marks the step that plays.
 function draw(w, h) {
-  var n = P.parts, list = V.deal || demo(), top = 36, gap = (h - top - 14) / n, k, i, prev = null, count = list.length / 3, step = (w - 42) / 15;
-  label(P.part ? "Part " + P.part : "All parts", 12, 24, 18);
-  label(["in order", "by chance", "by pitch", "by loudness", "by step"][P.rule], w - 12, 24, 11, 1);
-  for (k = 0; k < n; k++) {
-    var y = h - 14 - (k + 0.5) * gap, mine = !P.part || P.part - 1 === k;
-    label(k + 1, 12, y + 4, 11, 0, mine ? 1 : 0.6); bar(24, y - 0.5, w - 34, 1, mine ? 0.5 : 0.25);
+  var list = V.ring || [], n = (list.length - 1) / 2, at = list[0], x = w / 2 + 22, y = h / 2, big = h / 2 - 8, small = 12, line = [], wide = Math.max(5, P.spread), i, a, c, s, r, on;
+  label(NAME, 11, 23, 18);
+  label("kept", 21, h - 25, 10); dot(14, h - 28.5, 3);
+  label("new", 21, h - 10, 10); ring(14, h - 13.5, 2.6, 1.4);
+  if (n < 1) return;
+  ring(x, y, small + (big - small) / 2, 1, 0.3);
+  for (i = 0; i < n; i++) {
+    a = 2 * Math.PI * i / n - Math.PI / 2; c = Math.cos(a); s = Math.sin(a); on = list[1 + 2 * i] !== 99;
+    r = small + (big - small) * (0.5 + (on ? Math.max(-1, Math.min(1, list[1 + 2 * i] / wide)) : 0) / 2);
+    if (i === at) path([[x + c * 5, y + s * 5], [x + c * big, y + s * big]], 5, 0.28);
+    if (on) line.push([x + c * r, y + s * r, list[2 + 2 * i]]);
+    else path([[x + c * (r - 3), y + s * (r - 3)], [x + c * (r + 3), y + s * (r + 3)]], 1.4, 0.6);
   }
-  for (i = 0; i < count; i++) {
-    var x = 30 + i * step, a = place(list[3 * i], h, gap), b = place(list[3 * i + 1], h, gap);
-    if (list[3 * i] >= n) { prev = null; continue; }
-    if (prev !== null) path([[x - step, prev], [x, a]], 1, 0.3);
-    prev = a; mark(x, a, list[3 * i], list[3 * i + 2]);
-    if (list[3 * i + 1] >= 0 && list[3 * i + 1] < n) mark(x, b, list[3 * i + 1], list[3 * i + 2]);
-  }
+  if (line.length > 1) path(line.concat([line[0]]), 1.2, 0.45);
+  for (i = 0; i < line.length; i++) line[i][2] ? open_(line[i][0], line[i][1], n > 16 ? 3 : 4.2) : dot(line[i][0], line[i][1], n > 16 ? 3 : 4.4);
 }
-function place(k, h, gap) { return h - 14 - (k + 0.5) * gap; }
-function mark(x, y, k, v) { var r = 2 + v / 127 * 3; if (!P.part || P.part - 1 === k) dot(x, y, r, 1); else ring(x, y, r - 0.5, 1, 0.7); }
-// Before the first note: what taking turns looks like.
-function demo() {
-  var l = [], i, k, n = P.parts;
-  for (i = 0; i < 16; i++) { k = Math.floor(i / P.run) % (P.turn === 2 ? 2 * n - 2 : n); l.push(P.turn === 1 ? n - 1 - k : k < n ? k : 2 * n - 2 - k, -1, i % 4 ? 75 : 110); }
-  return l;
-}
+function open_(x, y, r) { colour(T.field); mgraphics.ellipse(x - r, y - r, 2 * r, 2 * r); mgraphics.fill(); ring(x, y, r, 1.8, 1); }

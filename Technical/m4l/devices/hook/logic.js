@@ -86,7 +86,7 @@ function compose(ctx, P, length, step) {
   return { A: A, open: close(B, open, G), shut: close(B, home, G), home: function (part) { return close(part, home, G); }, G: G, free: free, slots: n, pitch: function (d) { return scale.pitches[low + d]; } };
 }
 function run(notes, ctx, P) {
-  var total = ctx.end - ctx.start, length = [total >= 8 ? Math.min(8, total / 4) : total / 2, 2, 4, 8][P.unit], step = [length >= 4 ? 0.5 : 0.25, 0.5, 1 / 3, 0.25][P.step];
+  var total = ctx.end - ctx.start, bar = barBeats(P.meter), length = [total >= 2 * bar ? Math.min(2 * bar, total / 4) : total / 2, 2, bar, 2 * bar][P.unit], step = [length >= bar ? 0.5 : 0.25, 0.5, 1 / 3, 0.25][P.step];
   length = Math.min(length, total); step = Math.min(step, length);
   var count = Math.min(2048, Math.max(1, Math.ceil(total / length - 1e-6))), form = FORMS[P.form], music = compose(ctx, P, length, step), out = [], view = [], rnd = random((P.seed || ctx.seed) * 3 + 2), seen = {};
   for (var i = 0; i < count; i++) {

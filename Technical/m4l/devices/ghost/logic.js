@@ -1,7 +1,7 @@
 // Where a ghost note fits is a score per 1/16 step: weak places in the beat score high, as in the metrical hierarchy of
 // F. Lerdahl and R. Jackendoff, "A Generative Theory of Tonal Music" (1983), a step just after a main hit scores higher and one
 // with a kick lower. The weights are our own. Flam and roll follow their usual meaning among drum rudiments.
-var S16 = 0.25, WEIGHT = [0.12, 0.8, 0.45, 1], ROLL = [0, 0.5, 1, 2, 4], EVERY = [4, 8, 16, 32], SPEED = [0.25, 1 / 6, 0.125, 1 / 12];
+var S16 = 0.25, WEIGHT = [0.12, 0.8, 0.45, 1], ROLL = [0, 0.5, 1, 2, 4], EVERY = [1, 2, 4, 8], SPEED = [0.25, 1 / 6, 0.125, 1 / 12];
 
 function run(notes, ctx, P) {
   var hits = notes.filter(function (n) { return !n.mute; }), pad = drum(hits, P.pad), added = [];
@@ -11,12 +11,13 @@ function run(notes, ctx, P) {
   var main = own.filter(function (n) { return !n.mute && n.velocity >= loudest * 0.6; });      // softer ones are ghosts already
   var usual = main.length ? main.reduce(function (s, n) { return s + n.velocity; }, 0) / main.length : 100;
   var from = ctx.start, to = hits.reduce(function (m, n) { return Math.max(m, Math.ceil(n.start_time + 1e-6)); }, ctx.end), feel = groove(hits);
-  var level = P.level / 100, seed = (P.seed || ctx.seed) % 1024, noise = places(seed, P.vary / 100);
-  var near = finder(own), rolls = P.roll ? phrases(from, to, EVERY[P.every], ROLL[P.roll]) : [];
+  var barLength = barBeats(P.meter), perBar = Math.max(1, Math.round(barLength / S16));
+  var level = P.level / 100, seed = (P.seed || ctx.seed) % 1024, noise = places(seed, P.vary / 100, perBar);
+  var near = finder(own), rolls = P.roll ? phrases(from, to, barLength * EVERY[P.every], P.roll === 4 ? barLength : ROLL[P.roll]) : [];
   var rolling = function (t) { return rolls.some(function (r) { return t > r[0] - 0.13 && t < r[1] - 1e-6; }); };
   var add = function (t, length, velocity, kind) { added.push({ pitch: pad, start_time: t, duration: length, velocity: limit(velocity, 1, 127), mute: 0, kind: kind }); };
 
-  steps(hits, pad, near, from, to, feel, noise, rolling).forEach(function (bar) {
+  steps(hits, pad, near, from, to, feel, noise, rolling, perBar).forEach(function (bar) {
     bar.sort(function (a, b) { return b.score - a.score || a.t - b.t; });
     bar.slice(0, Math.round(P.ghosts / 100 * bar.length)).forEach(function (s) { add(s.t, 0.125, usual * level * (0.85 + 0.3 * s.touch), 0); });
   });
@@ -59,10 +60,10 @@ function groove(hits) {
   return { late: [out[0] || 0, out[1], out[2] || 0, out[3]], skip: triplet ? 2 : -1 };
 }
 // A random number for each step: a pattern of one bar, mixed with values that never repeat.
-function places(seed, vary) {
+function places(seed, vary, perBar) {
   var bar = [], rnd = random(seed * 5 + 1), i;
-  for (i = 0; i < 48; i++) bar.push(rnd());
-  return function (step, use) { var at = ((step % 16) + 16) % 16 + 16 * use; return (1 - vary) * bar[at] + vary * random((seed * 5 + 2) * 1009 + (step & 0x3ffff) * 3 + use)(); };
+  for (i = 0; i < 3 * perBar; i++) bar.push(rnd());
+  return function (step, use) { var at = ((step % perBar) + perBar) % perBar + perBar * use; return (1 - vary) * bar[at] + vary * random((seed * 5 + 2) * 1009 + (step & 0x3ffff) * 3 + use)(); };
 }
 // Says whether a sorted list has a note closer to t than `room`, apart from one that may be ignored.
 function finder(list) {
@@ -74,7 +75,7 @@ function finder(list) {
   };
 }
 // The free steps, bar by bar, each with its score.
-function steps(hits, pad, near, from, to, feel, noise, rolling) {
+function steps(hits, pad, near, from, to, feel, noise, rolling, perBar) {
   var bars = {}, out = [], beats = Math.max(1, to - from), count = {}, s, k;
   hits.forEach(function (n) { count[n.pitch] = (count[n.pitch] || 0) + 1; });
   // Pads that play more than once and a half per beat keep time (hats), so they do not get in the way.
@@ -83,7 +84,7 @@ function steps(hits, pad, near, from, to, feel, noise, rolling) {
     var place = ((s % 4) + 4) % 4, t = s * S16 + feel.late[place];
     if (place === feel.skip || t < from || t > to - 0.05 || near(t, 0.15) || rolling(t)) continue;
     var fit = WEIGHT[place] * (near(t - S16, 0.12) ? 1.25 : 1) * (near(t + S16, 0.12) ? 0.75 : 1) * (others(t, 0.1) ? 0.3 : 1);
-    (bars[Math.floor(s / 16)] = bars[Math.floor(s / 16)] || []).push({ t: t, score: fit * (0.4 + 0.6 * noise(s, 0)), touch: noise(s, 1) });
+    (bars[Math.floor(s / perBar)] = bars[Math.floor(s / perBar)] || []).push({ t: t, score: fit * (0.4 + 0.6 * noise(s, 0)), touch: noise(s, 1) });
   }
   for (k in bars) out.push(bars[k]);
   return out;

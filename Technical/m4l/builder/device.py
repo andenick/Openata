@@ -100,6 +100,7 @@ class Device:
     hero: str = ""                            # v8ui file: draw(w, h)
     hero_size: int = 168                      # width in an effect, height in a tool
     meters: dict = field(default_factory=dict)  # {name: outlet number from 3 of the gen~ (of the bus in an instrument)}, sent to the hero 30 times a second
+    host_meter: bool = False                  # pass Set signature to a transport script
     tempo: bool = False                       # adds Param tempo (BPM) to the DSP
     beat: bool = False                        # adds plugphasor~ as the DSP's in3: a ramp from 0 to 1 every beat
     clock: str = ""                           # MIDI effects: a note value such as "16n" that calls tick(beats)
@@ -230,10 +231,18 @@ class Device:
         if self.tool:
             head += f"var GENERATOR = {'true' if self.type == 'midi_generator' else 'false'};\n"
         prelude, source = (HERE / ("tool_prelude.js" if self.tool else "voices.js" if self.play else "raw_prelude.js" if self.raw else "midi_prelude.js")).read_text(), self.script_source() if self.script else ""
+        if self.clock and "follow_live" in self.by_id:
+            prelude = prelude.replace("function power(on) {", "function power(on) {\n  if (!on) cancelLocal();")
+            source += f"\nvar localStep = {4 / int(self.clock[:-1])};\n" + (HERE / "host_clock.js").read_text()
+        if self.uses_meter():
+            source += "\n" + (HERE / "host_meter.js").read_text()
         names = re.findall(r"^function (\w+)", prelude + source, re.M) + [n for m in re.finditer(r"^var ([^\n]*)", prelude + source, re.M) for n in re.findall(r"(?:^|, )(\w+)(?= =|,|;)", re.sub(r"\([^()]*\)|\[[^\]]*\]|\{[^}]*\}|\"[^\"]*\"", "", m[1]))]
         if twice := sorted({n for n in names if names.count(n) > 1}):
             raise ValueError(f"{self.name}: {', '.join(twice)} defined twice; the prelude and the parts of parts.js share one scope with {self.script}")
         return head + prelude + source
+
+    def uses_meter(self):
+        return self.host_meter or (self.tool and any(i == "meter" or i.endswith("_meter") for i in self.by_id))
 
     def played(self, head):
         """What stands above voices.js."""
@@ -373,6 +382,9 @@ class Patch:
             d.wiring(self)
         if d.tempo:
             self.tempo()
+        if d.uses_meter():
+            self.observe_script("signature_numerator", "hostNum", 1170)
+            self.observe_script("signature_denominator", "hostDen", 1330)
         for n, port in d.meters.items():
             snap, pre = self.add("snapshot~ 33", 700, 560 + 30 * port, 2, 1, ["float"]), self.add(f"prepend meter {n}", 820, 560 + 30 * port)
             self.line(self.dsp, port - 1, snap)
@@ -449,12 +461,15 @@ class Patch:
     def ticks(self):
         d = self.d
         if d.clock:
+            timing = "follow_live" in d.by_id
+            if timing:
+                self.observe_script("tempo", "hostTempo", 1010)
             metro, clock = self.add(f"metro {d.clock} @quantize {d.clock} @active 1", 480, 400, 2, 1, ["bang"]), self.add("transport", 480, 440, 2, 9, ["int", "int", "float", "float", "float", "", "int", "float", ""], w=160)
-            beats, tick = self.add("/ 480.", 560, 475, 2, 1, ["float"]), self.add("prepend tick", 640, 475)
+            beats, tick = self.add("/ 480.", 560, 475, 2, 1, ["float"]), self.add("prepend hostTick" if timing else "prepend tick", 640, 475)
             self.line(metro, 0, clock)
             self.line(clock, 7, beats)
             self.chain(beats, tick, self.logic)
-            word = self.add("prepend playing", 640, 340)
+            word = self.add("prepend hostPlaying" if timing else "prepend playing", 640, 340)
             self.observe("is_playing", word, 640)
             self.line(word, 0, self.logic)
 
@@ -622,9 +637,17 @@ class Patch:
         self.chain(self.device, path, lp, t, prop, obs, target)
         self.line(t, 1, obs, 1)
 
+    def observe_script(self, name, method, x):
+        word = self.add("prepend " + method, x, 190)
+        self.observe(name, word, x)
+        self.line(word, 0, self.logic)
+
     def tempo(self):
         """Live's tempo as Param tempo."""
         self.observe("tempo", self.param_in("tempo", 420, 190), 420)
+        if self.d.in_dsp("live_num"):
+            self.observe("signature_numerator", self.param_in("live_num", 1170, 190), 1170)
+            self.observe("signature_denominator", self.param_in("live_den", 1330, 190), 1330)
 
     # ------------------------------------------------------------------ controls
     def present(self):

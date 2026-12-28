@@ -55,8 +55,8 @@ line(target, i, part, length) {
 }
 // @params
 beats = note < 1 ? 0.125 : note < 2 ? 1 / 6 : note < 3 ? 0.25 : note < 4 ? 1 / 3 : note < 5 ? 0.5 : 1;
-bpm = max(tempo, 20);
-pos, moving = beatclock(in3, bpm, clock < 1);
+bpm = max(follow_live ? tempo : manual_bpm, 20);
+pos, moving = beatclock(in3, bpm, follow_live && clock < 1);
 
 // Place in the pattern in steps, swung in pairs that start at the first step.
 raw = wrap(pos / beats - shift, 0, 720720);

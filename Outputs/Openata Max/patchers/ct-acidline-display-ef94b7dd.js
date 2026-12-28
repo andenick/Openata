@@ -1,8 +1,8 @@
-// Openata Ducker Lite, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
-var P = {"amount": 75, "span": 70, "shape": 25, "offset": 0, "note": 3, "trigger": 0, "highs": 100, "split": 180, "sense": -30, "level": 0};
+// Openata Bassline, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
+var P = {"mode": 0, "a_density": 75, "a_slide": 35, "a_accent": 30, "a_seed": 1, "a_colour": 50, "a_jumps": 25, "a_root": 36, "a_scale": 0, "a_steps": 16, "a_step": 3, "a_swing": 50, "a_turn": 0, "a_vary": 25, "a_gate": 55, "a_level": 75, "b_chromatic": 50, "b_leaps": 30, "b_skips": 12, "b_seed": 2, "b_source": 0, "b_changes": 0, "b_pace": 0, "b_key": 0, "b_step": 1, "b_swing": 64, "b_gate": 88, "b_accent": 40, "b_low": 28, "b_high": 52, "b_level": 92, "b_meter": 0};
 function param(id, value) { P[id] = value; if (typeof changed === "function") changed(id, value); }
-var T = {"field": [1.0, 0.4078, 0.1137], "hi": [1.0, 0.5961, 0.3961], "lo": [0.8902, 0.3725, 0.1137], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
-var NAME = "Openata Ducker Lite", CANVAS = false;
+var T = {"field": [0.4784, 0.8275, 0.9804], "hi": [0.6471, 0.8824, 0.9882], "lo": [0.4314, 0.7412, 0.8745], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
+var NAME = "Openata Bassline", CANVAS = true;
 // Hero display prelude. The device defines draw(w, h) and uses the helpers below. V holds lists sent with show(), M holds meters.
 // The outlet carries colours, see theme.js.
 inlets = 1; outlets = 1;
@@ -68,35 +68,56 @@ function palette_(s) {
   return { ground: ground, card: card, line: blend_(card, text, 0.28), text: text, muted: until_(card, text, 0.66, card, 4.5),
     glow: dark ? until_(T.field, card, 0.35, text, 4.5) : T.field };                 // the family colour, under numbers and on what is switched on
 }
-// Two cycles from left to right. The filled shape is the sound that remains; the dip is the space the kick gets.
-// The thin line is the treble, where it differs. The dot below is the place in the cycle.
-var RATE = ["1/16", "1/8T", "1/8", "1/4", "1/2", "1/1"];
-function left(p) {                       // volume at a place in the cycle, 0 to 1
-  p -= Math.floor(p);
-  return 1 - (P.amount / 100) * (1 - Math.pow(Math.min(1, p / (P.span / 100)), Math.pow(2, P.shape / 50)));
+function view_a(P, V, w, h) {
+  // The first repeat of the line. Height is pitch, a tall block is an accent, a slope is a slide, width is Gate, the thin rule is the home note.
+  // V.line is [steps, then step, semitones from home, accent, slide for each note].
+  // Until Live asks for notes, the line that the default settings give; the test keeps the two equal.
+  var DEFAULT = [16,0,0,1,0,2,0,0,0,4,0,1,0,5,3,0,0,6,0,0,1,7,12,0,0,8,-12,1,1,9,0,0,0,10,5,0,0,12,3,0,1,13,7,1,1,14,19,0,0];
+  function draw(w, h) {
+    var v = V.line || DEFAULT, n = v[0], x = (w - 12) / n, low = -2, high = 2, i;
+    for (i = 1; i < v.length; i += 4) { low = Math.min(low, v[i + 1]); high = Math.max(high, v[i + 1]); }
+    function y(p) { return h - 9 - (p - low) / (high - low) * (h - 18); }
+    for (i = 0; i < n; i += 4) bar(6 + i * x, 4, 1, h - 8, 0.25);
+    bar(6, y(0) - 0.5, w - 12, 1, 0.35);
+    for (i = 1; i < v.length; i += 4) {
+      var left = 6 + v[i] * x + 1, wide = Math.max(2, v[i + 3] ? x * 0.55 : x * P.gate / 100), tall = v[i + 2] ? 9 : 4;
+      bar(left, y(v[i + 1]) - tall / 2, wide, tall, v[i + 2] ? 1 : 0.7);
+      if (v[i + 3] && i + 4 < v.length) path([[left + wide, y(v[i + 1])], [6 + v[i + 4] * x + 1, y(v[i + 5])]], 1.6, 0.9);
+    }
+  }
+  draw(w, h);
+}
+function view_b(P, V, w, h) {
+  // Up to four bars of the walk. A large dot is a root on its chord change, a ring is the step that leads into the next root.
+  // Chord names stand above their root; a line under them means they were read from the clip.
+  // Before the first notes it shows the default line.
+  var CHORDS = [0, "C", 0, "Am", 4, "Dm", 8, "G", 12], WALK = [16, 0, 36, 1, 1, 38, 0, 2, 40, 3, 3, 43, 2, 4, 45, 1, 5, 47, 0, 6, 48, 3, 7, 49, 2, 8, 50, 1, 9, 52, 0, 10, 50, 3, 11, 48, 2, 12, 43, 1, 13, 40, 0, 14, 38, 3, 15, 37, 2];
+  function draw(w, h) {
+    var names = V.chords || CHORDS, list = V.walk || WALK, total = list[0] || 16, low = 999, high = 0, points = [], free = 0, i, last = "", crowd = 0;
+    var across = function (t) { return 9 + t * (w - 14) / total; };
+    for (i = 2; i < list.length; i += 3) { low = Math.min(low, list[i]); high = Math.max(high, list[i]); }
+    var y = function (p) { return h - 7 - (p - low) * (h - 30) / Math.max(7, high - low); };
+    for (i = 3; i < names.length; i += 2) if (names[i] !== names[i - 2]) crowd++;
+    for (i = 1; i < names.length; i += 2) {
+      var x = across(names[i + 1]), text = names[i];
+      if (i > 1) bar(x - 5, 4, 1, h - 8, 0.16);
+      if (text !== last && x - 4 >= free) { label(text, x - 3, 13, crowd > 4 ? 10 : 12, 0, 1); free = x + mgraphics.text_measure(text)[0]; if (names[0]) bar(x - 3, 15.5, free - x, 1.5, 0.6); last = text; }
+    }
+    for (i = 1; i < list.length; i += 3) points.push([across(list[i]), y(list[i + 1])]);
+    path(points, 1, 0.4);
+    for (i = 0; i < points.length; i++) {
+      var role = list[3 * i + 3], a = points[i][0], b = points[i][1];
+      if (role === 2) { colour(T.field); mgraphics.ellipse(a - 2.6, b - 2.6, 5.2, 5.2); mgraphics.fill(); ring(a, b, 2.4, 1.4, 1); } else dot(a, b, role === 1 ? 3.6 : 1.7, 1);
+    }
+  }
+  draw(w, h);
 }
 function draw(w, h) {
-  var x0 = 12, x1 = w - 12, top = 40, base = h - 24, tall = base - top, i, x, p, body = [[x0, base]], treble = [], off = P.offset / 100;
-  label("Pump M", 12, 24, 18);
-  label(RATE[P.note], w - 12, 24, 18, 1);
-  if (P.trigger === 2) off = Math.max(0, off);
-  // Half a cycle of lead-in, so that a dip that starts early is seen whole.
-  for (i = 0; i <= 128; i++) {
-    p = i / 128 * 2 - 0.5; x = x0 + (x1 - x0) * i / 128;
-    var v = left(p - off);
-    body.push([x, base - tall * v]);
-    treble.push([x, base - tall * (1 - (1 - v) * P.highs / 100)]);
+  var prefix = P.mode ? "b_" : "a_";
+  function part(obj) {
+    var result = {}, k;
+    for (k in obj) if (k.slice(0, 2) === prefix) result[k.slice(2)] = obj[k];
+    return result;
   }
-  body.push([x1, base]);
-  area(body, 0.88);
-  if (P.highs < 99.5) path(treble, 1.5, 0.75);
-  // The kick on each beat hangs from the top and dies away in the space the dip leaves. With Input the dip starts just behind it.
-  for (i = 0; i < 2; i++) {
-    x = x0 + (x1 - x0) * (0.25 + i * 0.5);
-    for (var k = 0; k < 8; k++) bar(x + k * 4, top - 4, 2, 4 + tall * 0.72 * Math.exp(-k * 0.42), 0.7 - k * 0.05);
-  }
-  bar(x0, base + 3, (x1 - x0), 1, 0.35);
-  if (M.phase !== undefined) dot(x0 + (x1 - x0) * (0.25 + (((M.phase + off) % 1 + 1) % 1) * 0.5), base + 3.5, 3, 1);
-  label(P.trigger === 2 ? "waits for hits" : P.trigger === 1 ? "tempo only" : M.locked ? "on Live's beat" : "at Live's tempo", 12, h - 6, 10, 0, 0.85);
-  label("down " + Math.round(P.amount) + " %", w - 12, h - 6, 10, 1, 0.85);
+  (P.mode ? view_b : view_a)(part(P), part(V), w, h);
 }

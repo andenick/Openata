@@ -1,3 +1,4 @@
+from builder.host import timing
 from builder import Choice, Device, Float, Group, Int
 
 RATES = ("1/32", "1/16T", "1/16", "1/8T", "1/8", "1/4")
@@ -40,3 +41,5 @@ DEVICE = Device(
     banks=[("Steps 1-8", [s.id for s in STEPS[:8]]), ("Steps 9-16", [s.id for s in STEPS[8:]]), ("Time", ["count", "swing", "shift", "clock", "seed", "level"]), ("Lanes", ["cutoff", "reso", "filter_late", "pan_late"])],
     dsp="dsp.genexpr", hero="hero.js", hero_size=212, meters={"place": 3, "locked": 4}, tempo=True, beat=True,
 )
+
+timing(DEVICE)

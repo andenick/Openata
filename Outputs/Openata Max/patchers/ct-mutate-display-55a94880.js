@@ -1,8 +1,8 @@
-// Openata Chord Progression, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
-var P = {"chords": 4, "cadence": 0, "tension": 40, "seed": 1, "size": 0, "voicing": 0, "centre": 62, "bass": 1, "pace": 0, "rhythm": 0, "gate": 95, "level": 92, "key": 0, "mode": 0, "borrow": 0, "leading": 1};
+// Openata Variation, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
+var P = {"mode": 0, "a_distance": 35, "a_reach": 2, "a_rhythm": 30, "a_density": 0, "a_touch": 25, "a_anchor": 1, "a_contour": 1, "a_notes": 0, "a_build": 0, "a_seed": 1, "a_meter": 0, "b_novelty": 40, "b_memory": 3, "b_copies": 4, "b_keep": 0, "b_density": 0, "b_phrase": 1, "b_ending": 1, "b_seed": 1, "b_link": 50, "b_range": 2, "b_meter": 0};
 function param(id, value) { P[id] = value; if (typeof changed === "function") changed(id, value); }
 var T = {"field": [0.4784, 0.8275, 0.9804], "hi": [0.6471, 0.8824, 0.9882], "lo": [0.4314, 0.7412, 0.8745], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
-var NAME = "Openata Chord Progression", CANVAS = true;
+var NAME = "Openata Variation", CANVAS = true;
 // Hero display prelude. The device defines draw(w, h) and uses the helpers below. V holds lists sent with show(), M holds meters.
 // The outlet carries colours, see theme.js.
 inlets = 1; outlets = 1;
@@ -68,21 +68,59 @@ function palette_(s) {
   return { ground: ground, card: card, line: blend_(card, text, 0.28), text: text, muted: until_(card, text, 0.66, card, 4.5),
     glow: dark ? until_(T.field, card, 0.35, text, 4.5) : T.field };                 // the family colour, under numbers and on what is switched on
 }
-// The phrase as a path between three levels: tonic at the bottom, predominant, dominant on top. The words are the chords:
-// roman numerals, or plain chord names while the Sound page is open. Before the first notes it shows the default phrase.
-// If one name would not fit, all of them lose their 7 or 9.
-var FIRST = [0, "I", "C", 0, "vi", "Am", 1, "ii", "Dm", 2, "V", "G"];
-function draw(w, h) {
-  var list = V.path || FIRST, n = Math.floor(list.length / 3), left = 13, step = (w - left - 3) / Math.max(1, n), points = [], tight = false, i;
-  var level = function (f) { return h - 9 - f * (h - 18) / 2; }, mid = function (i) { return left + (i + 0.5) * step; }, text = function (i) { return list[3 * i + (page_ === 1 ? 2 : 1)]; };
-  for (i = 0; i < 3; i++) { label(["T", "P", "D"][i], 5, level(i) + 3.5, 10, 0, 0.55); bar(left, level(i) - 0.5, w - left - 5, 1, 0.16); }
-  for (i = 0; i < n; i++) { points.push([mid(i), level(list[3 * i])]); tight = tight || wide(text(i)) > step + 6; }
-  path(points, 1.5, 0.45);
-  for (i = 0; i < n; i++) {
-    var word = tight ? text(i).replace(/M?[79](?=$|\/)/, "") : text(i), y = level(list[3 * i]), half, x;
-    half = wide(word) / 2 + 2.5; x = Math.min(mid(i), w - half - 1);
-    colour(T.field); mgraphics.rectangle_rounded(x - half, y - 7.5, 2 * half, 15, 6, 6); mgraphics.fill();
-    label(word, x, y + 4, n > 6 ? 10 : 12, 0.5, 1);
+function view_a(P, V, w, h) {
+  // Piano roll of the variation. Faint outlines are the notes as they were, solid bars are moved or new, thin bars were kept, dots are anchors.
+  function draw(w, h) {
+    var list = V.notes && V.notes.length ? V.notes : demo(), info = V.notes ? V.info : [4, 3, 10], low = 127, high = 0, i, top = 17, left = 7, wide = w - 14;
+    for (i = 0; i + 3 < list.length; i += 4) { low = Math.min(low, list[i + 2]); high = Math.max(high, list[i + 2]); }
+    var beats = Math.max(1, info[0]), view = Math.min(16, Math.ceil(beats - 0.01)), rows = Math.max(5, high - low), thick = limit_((h - top - 7) / rows / 5) * 3 + 2, mid = (low + high) / 2;
+    var y = function (p) { return top + (h - top - 7) * (0.5 - (p - mid) / rows); }, x = function (t) { return left + limit_(t / view) * wide; };
+    for (i = 0; i <= view; i++) bar(x(i) - 0.5, top - 2, 1, h - top - 1, i % 4 ? 0.12 : 0.3);
+    for (i = 0; i + 3 < list.length; i += 4) {
+      var t = list[i], state = list[i + 3], a = x(t), b = Math.max(a + 2.5, x(t + list[i + 1]) - 1), c = y(list[i + 2]);
+      if (t >= view) continue;
+      if (state === 3) path([[a, c - thick / 2 + 0.4], [b, c - thick / 2 + 0.4], [b, c + thick / 2 - 0.4], [a, c + thick / 2 - 0.4], [a, c - thick / 2 + 0.4]], 0.8, 0.5);
+      else if (state === 2) bar(a, c - thick / 2, b - a, thick, 1);
+      else bar(a, c - 1, b - a, 2, 0.75);
+      if (state === 1) dot(a + 0.5, c, 2.4, 0.75);
+    }
+    label("Changed " + info[1] + " of " + info[2], 7, 11, 10);
   }
+  function limit_(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  // Before the first notes arrive.
+  function demo() {
+    var p = [60, 63, 65, 67, 70, 67, 65, 63], l = [], i;
+    for (i = 0; i < 8; i++) { var c = i === 2 || i === 5 || i === 6; if (c) l.push(i / 2, 0.45, p[i], 3); l.push(i / 2, 0.45, p[i] + (c ? 2 : 0), c ? 2 : i ? 0 : 1); }
+    return l;
+  }
+  draw(w, h);
 }
-function wide(text) { mgraphics.select_font_face("Ableton Sans Medium"); mgraphics.set_font_size((V.path || FIRST).length > 18 ? 10 : 12); return mgraphics.text_measure(text)[0]; }
+function view_b(P, V, w, h) {
+  // Each dot is a note (or chord), low to high. Arcs above are the moves heard in the clip, arcs below the moves Learner wrote.
+  // The more often a move happens, the thicker its arc.
+  function draw(w, h) {
+    var heard = V.heard || [6, 0, 2, 3, 2, 3, 2, 3, 4, 1, 3, 1, 1, 1, 0, 1, 4, 5, 1, 5, 3, 1], wrote = V.wrote || [6, 0, 2, 2, 2, 4, 1, 4, 3, 2, 3, 2, 1, 2, 1, 1, 1, 0, 1], info = V.info || [4, 12];
+    var count = Math.max(1, heard[0]), top = 15, y = top + (h - top) / 2, tall = (h - top) / 2 - 3, x = function (i) { return count === 1 ? w / 2 : 12 + i / (count - 1) * (w - 24); };
+    arcs(heard, x, y, -tall, 0.5); arcs(wrote, x, y, tall, 0.95);
+    for (var i = 0; i < count; i++) dot(x(i), y, count > 24 ? 1.2 : 2.4, 1);
+    label(info[1] ? "Longest copy: " + info[0] + " of " + info[1] + " notes" : "Select two notes or more", 7, 11, 10);
+  }
+  function arcs(list, x, y, tall, a) {
+    for (var i = 1; i + 2 < list.length; i += 3) {
+      var from = x(list[i]), to = x(list[i + 1]), high = tall * Math.min(1, 0.35 + Math.abs(to - from) / 70), points = [], k;
+      if (list[i] === list[i + 1]) { from -= 3; to += 3; high = tall * 0.45; }
+      for (k = 0; k <= 12; k++) points.push([(from + to) / 2 - (to - from) / 2 * Math.cos(Math.PI * k / 12), y + high * Math.sin(Math.PI * k / 12)]);
+      path(points, Math.min(2.2, 0.5 + 0.35 * list[i + 2]), a);
+    }
+  }
+  draw(w, h);
+}
+function draw(w, h) {
+  var prefix = P.mode ? "b_" : "a_";
+  function part(obj) {
+    var result = {}, k;
+    for (k in obj) if (k.slice(0, 2) === prefix) result[k.slice(2)] = obj[k];
+    return result;
+  }
+  (P.mode ? view_b : view_a)(part(P), part(V), w, h);
+}

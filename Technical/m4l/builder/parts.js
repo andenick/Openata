@@ -27,7 +27,7 @@ function chance(a, b) {
 // until it does. A device that must act on a change defines songMoved(name).
 var bpm = 120, known = false, watching = [], tries = 0, asker = new Task(ask, this);
 asker.schedule(500);
-function ms(beats) { return beats * 60000 / bpm; }
+function ms(beats) { return beats * 60000 / (P.follow_live === 0 ? P.manual_bpm : bpm); }
 function ask() {
   if (!Number(new LiveAPI(null, "live_set").id)) { if (++tries < 60) asker.schedule(1000); return; }
   watch("tempo", function (v) { if (v[0] > 0) { bpm = v[0]; known = true; return true; } });

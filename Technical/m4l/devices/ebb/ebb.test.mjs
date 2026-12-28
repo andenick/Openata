@@ -6,7 +6,7 @@ import { open, boxes } from '../../js_harness/amxd.mjs'
 import * as M from '../../genexpr/measure.mjs'
 
 const code = boxes(boxes(open('ebb').doc.patcher).find(b => b.varname === 'dsp').patcher).find(b => b.maxclass === 'codebox').code
-const plain = { wobble: 0, duck: 0, drive: 0, bounce: 0, low_cut: 20, high_cut: 20000, dry_wet: 100, feedback: 0 }
+const plain = { sync: 0, wobble: 0, duck: 0, drive: 0, bounce: 0, low_cut: 20, high_cut: 20000, dry_wet: 100, feedback: 0 }
 const make = (p = {}, sr = 48000) => compile(code, { sr, params: { ...plain, ...p } })
 const near = (a, b, tol, m = '') => assert.ok(Math.abs(a - b) <= tol, `${m} got ${a}, expected ${b} within ${tol}`)
 const at = y => { let k = 0; y.forEach((v, i) => { if (Math.abs(v) > Math.abs(y[k])) k = i }); return k }

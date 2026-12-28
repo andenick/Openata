@@ -1,8 +1,8 @@
-// Openata Phaser Lite, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
-var P = {"motion": 0, "pace": 0.25, "centre": 900, "notches": 4, "feedback": 45, "spread": 30, "sweep": 1.5, "dry_wet": 100, "env": 0, "sync": 0, "level": 0};
+// Openata Volume Shaper Lite, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
+var P = {"pattern": 0, "depth": 85, "filter": 40, "sides": 30, "note": 2, "glide": 8, "hold": 100, "dry_wet": 100, "count": 16, "swing": 50, "shift": 0, "clock": 0, "cutoff": 250, "reso": 25, "filter_late": 0, "pan_late": 3, "seed": 1, "level": 0, "s1": 100, "s2": 20, "s3": 60, "s4": 0, "s5": 100, "s6": 20, "s7": 0, "s8": 70, "s9": 0, "s10": 40, "s11": 100, "s12": 0, "s13": 80, "s14": 20, "s15": 60, "s16": 30, "follow_live": 1, "manual_bpm": 120};
 function param(id, value) { P[id] = value; if (typeof changed === "function") changed(id, value); }
 var T = {"field": [0.6118, 0.9765, 0.851], "hi": [0.7373, 0.9843, 0.898], "lo": [0.5451, 0.8706, 0.7608], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
-var NAME = "Openata Phaser Lite", CANVAS = false;
+var NAME = "Openata Volume Shaper Lite", CANVAS = false;
 // Hero display prelude. The device defines draw(w, h) and uses the helpers below. V holds lists sent with show(), M holds meters.
 // The outlet carries colours, see theme.js.
 inlets = 1; outlets = 1;
@@ -68,30 +68,38 @@ function palette_(s) {
   return { ground: ground, card: card, line: blend_(card, text, 0.28), text: text, muted: until_(card, text, 0.66, card, 4.5),
     glow: dark ? until_(T.field, card, 0.35, text, 4.5) : T.field };                 // the family colour, under numbers and on what is switched on
 }
-// What passes at each pitch, from 40 Hz to 16 kHz: the left side as a filled shape, the right side as a line. The notches move as you listen.
-var NAMES = ["Rise", "Fall", "Sweep"];
-function gain(hz, side) {                // the size of (1 + T) / (1 - fb T), scaled as in dsp.genexpr
-  var turn = (M.turn || 0) + side * P.spread / 200, wave = Math.sin(2 * Math.PI * turn), fb = P.feedback / 100;
-  var middle = M.middle === undefined ? Math.log(P.centre) / Math.LN2 : M.middle - (P.motion === 2 ? P.sweep * Math.sin(2 * Math.PI * (M.turn || 0)) : 0);
-  if (P.motion === 2) middle += P.sweep * wave;
-  var t = -4 * P.notches * Math.atan(hz / Math.pow(2, middle)) + (P.motion === 2 ? 0 : (P.motion ? -1 : 1) * 2 * Math.PI * turn);
-  var c = Math.cos(t), s = Math.sin(t), m = P.dry_wet / 100;
-  var wet = Math.sqrt(0.5 * (1 - fb) * ((1 + c) * (1 + c) + s * s) / ((1 - fb * c) * (1 - fb * c) + fb * fb * s * s));
-  return 1 - m + m * wet;
+// The pattern as columns: height is volume, the thin cap is how open the filter is, the dot below is the pan. The bold column is playing.
+var RATE = ["1/32", "1/16T", "1/16", "1/8T", "1/8", "1/4"], NAMES = ["Drawn", "Pulse", "Offbeat", "3-3-2", "5 in 16", "Pluck", "Rise", "Wave", "Random"];
+function height(i) {                     // the same rules as ready() in dsp.genexpr
+  var q = i % 4, o = i % 8, since = o < 3 ? o : o < 6 ? o - 3 : o - 6, r;
+  switch (P.pattern) {
+    case 0: return P["s" + (i + 1)] / 100;
+    case 1: return i % 2 ? 0.1 : 1;
+    case 2: return q === 2 ? 1 : q === 3 ? 0.55 : 0.1;
+    case 3: return since < 1 ? 1 : since < 2 ? 0.45 : 0.1;
+    case 4: return i * 5 % 16 < 5 ? 1 : 0.12;
+    case 5: return 1 - q * 0.3;
+    case 6: return o / 7;
+    case 7: return 0.5 - 0.5 * Math.cos(2 * Math.PI * i / 16);
+  }
+  r = Math.abs(Math.sin((i + 1) * 12.7 + P.seed * 41.3)) * 917.3; return r - Math.floor(r);
 }
 function draw(w, h) {
-  var x0 = 12, x1 = w - 12, top = 42, base = h - 26, tall = base - top, i, hz, y, a = [[x0, base]], b = [], n = 180;
-  label("Spiral M", 12, 24, 18); label(NAMES[P.motion], w - 12, 24, 18, 1);
-  function height(v) { return Math.max(0, Math.min(1, (20 * Math.log(Math.max(v, 1e-4)) / Math.LN10 + 30) / 38)); }
-  for (i = 0; i <= n; i++) {
-    hz = 40 * Math.pow(400, i / n); y = x0 + (x1 - x0) * i / n;
-    a.push([y, base - tall * height(gain(hz, 0))]); b.push([y, base - tall * height(gain(hz, 1))]);
+  var n = P.count, x0 = 12, step = (w - 24) / n, top = 40, base = h - 38, tall = base - top, i, x, line = [], at = M.place === undefined ? -1 : Math.floor(M.place);
+  label("Steps M", 12, 24, 18); label(NAMES[P.pattern], w - 12, 24, 18, 1);
+  for (i = 0; i < n; i++) {
+    x = x0 + i * step;
+    var v = 1 - P.depth / 100 * (1 - height(i)), open = 1 - P.filter / 100 * (1 - height((i + n * 8 - P.filter_late) % n)), pan = P.sides / 100 * (2 * height((i + n * 8 - P.pan_late) % n) - 1), wide = (step - 2) * P.hold / 100;
+    bar(x, top, step - 2, tall, 0.1);
+    bar(x, base - Math.max(2, tall * v), Math.max(1.5, wide), Math.max(2, tall * v), i === at ? 1 : 0.62);
+    line.push(base - 2 - (tall - 2) * open);
+    bar(x + step / 2 - 1.5, base + 5, 1, 13, 0.2);
+    dot(x + step / 2 - 1 + pan * (step / 2 - 2), base + 11.5, 2, i === at ? 1 : 0.7);
   }
-  a.push([x1, base]);
-  area(a, 0.82);
-  if (P.spread > 1) { colour(T.field, 1); mgraphics.set_line_width(3.5); for (i = 0; i <= n; i++) i ? mgraphics.line_to(b[i][0], b[i][1]) : mgraphics.move_to(b[i][0], b[i][1]); mgraphics.stroke(); path(b, 1.5, 0.9); }
-  // An arrow shows which way the notches go.
-  if (P.motion < 2) { var tip = P.motion ? x0 + 4 : x1 - 4, d = P.motion ? 7 : -7; bar(x0 + 4, top - 2, x1 - x0 - 8, 1, 0.5); area([[tip, top - 1.5], [tip + d, top - 5], [tip + d, top + 2]], 1); }
-  bar(x0, base, x1 - x0, 1, 1);
-  for (i = 0; i < 3; i++) { hz = [100, 1000, 10000][i]; y = x0 + (x1 - x0) * Math.log(hz / 40) / Math.log(400); bar(y - 0.5, base, 1, 4, 0.8); label(["100", "1k", "10k"][i], y, h - 8, 10, 0.5, 0.85); }
+  if (P.filter > 0) for (i = 0; i < n; i++) {
+    colour(T.field); mgraphics.rectangle(x0 + i * step, line[i] - 1.5, step - 2, 5); mgraphics.fill();
+    bar(x0 + i * step, line[i], step - 2, 2, 1);
+  }
+  label(!P.follow_live ? P.manual_bpm + " BPM" : M.locked ? "on Live's beat" : P.clock ? "tempo only" : "at Live's tempo", 12, h - 6, 10, 0, 0.85);
+  label(n + " x " + RATE[P.note], w - 12, h - 6, 10, 1, 0.85);
 }

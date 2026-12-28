@@ -62,7 +62,7 @@ DEVICE = Device(
         Float("drift", "Drift", "How much notes differ in tuning, brightness and timing. 0 is a computer, 25 a well-kept instrument, 100 one that needs service.", 0, 100, 25, "%"),
         Float("chorus", "Chorus", "Two slowly moving copies, left and right. Makes strings and pads wide.", 0, 100, 20, "%"),
         Float("echo", "Echo", "Level of the echoes, and how long they go on. They change sides.", 0, 100, 0, "%"),
-        Choice("echo_time", "Echo Time", "Time from echo to echo as a note value at the tempo of the Set. What would be longer than 1.9 seconds is halved.", ("1/16", "1/8 triplet", "1/8", "1/8 dotted", "1/4", "1/4 dotted"), 3),
+        Choice("echo_time", "Echo Time", "Note lengths use the Set tempo. Choose milliseconds for a fixed time. What would be longer than 1.9 seconds is halved.", ("1/16", "1/8 triplet", "1/8", "1/8 dotted", "1/4", "1/4 dotted", "125 ms", "250 ms", "375 ms", "500 ms", "750 ms", "1000 ms"), 3),
         Float("room", "Room", "Amount of a small room around the sound.", 0, 100, 15, "%"),
         Float("level", "Output", "Output level, after everything else. A limiter behind it keeps every sound below full scale.", -24, 12, -2, "dB"),
         Float("rest", "Rest Level", "Level of a key that is held but not pressed. Turn it down and lead Press to Level, and pressure brings each note in like a bow.", 0, 100, 100, "%", short="Rest"),

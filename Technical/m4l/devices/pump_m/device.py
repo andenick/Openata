@@ -1,3 +1,4 @@
+from builder.host import timing
 from builder import Choice, Device, Float, Group
 
 RATES = ("1/16", "1/8T", "1/8", "1/4", "1/2", "1/1")
@@ -21,3 +22,5 @@ DEVICE = Device(
     macros=["amount", "span", "shape", "note", "offset", "highs", "split", "trigger"],
     dsp="dsp.genexpr", hero="hero.js", hero_size=196, meters={"phase": 3, "gain": 4, "locked": 5}, tempo=True, beat=True,
 )
+
+timing(DEVICE)

@@ -1,5 +1,5 @@
 // Openata Step Sequencer, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
-var P = {"write": 0, "grid": 0, "kind": 0, "lane": 1, "step": 1, "vel": 112, "chance": 100, "ratchet": 1, "length": 1, "note": 36, "steps": 16, "rate": 3, "swing": 50, "press": 100, "send": 0, "inkey": 1, "seed": 1, "view": 0, "page": 1, "clear": 0};
+var P = {"write": 0, "grid": 0, "kind": 0, "lane": 1, "step": 1, "vel": 112, "chance": 100, "ratchet": 1, "length": 1, "note": 36, "steps": 16, "rate": 3, "swing": 50, "press": 100, "send": 0, "inkey": 1, "seed": 1, "view": 0, "page": 1, "clear": 0, "follow_live": 1, "manual_bpm": 120};
 function param(id, value) { P[id] = value; if (typeof changed === "function") changed(id, value); }
 var T = {"field": [0.4784, 0.8275, 0.9804], "hi": [0.6471, 0.8824, 0.9882], "lo": [0.4314, 0.7412, 0.8745], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
 var NAME = "Openata Step Sequencer", CANVAS = false;

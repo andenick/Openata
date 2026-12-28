@@ -109,13 +109,13 @@
 						100
 					],
 					"border": 0,
-					"filename": "ct-learner-display-61ec1ab1.js",
+					"filename": "ct-learner-display-94f4364d.js",
 					"ignoreclick": 1,
 					"parameter_enable": 0,
 					"varname": "display",
 					"embed": 0,
 					"textfile": {
-						"filename": "ct-learner-display-61ec1ab1.js",
+						"filename": "ct-learner-display-94f4364d.js",
 						"flags": 0,
 						"embed": 0,
 						"autowatch": 1
@@ -179,7 +179,7 @@
 						420,
 						120
 					],
-					"code": "// Learner, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.\nvar P = {\"novelty\": 40, \"memory\": 3, \"copies\": 4, \"keep\": 0, \"density\": 0, \"phrase\": 1, \"ending\": 1, \"seed\": 1, \"link\": 50, \"range\": 2};\nfunction param(id, value) { P[id] = value; if (typeof changed === \"function\") changed(id, value); }\nvar GENERATOR = false;\n// MIDI Tool prelude. The device defines run(notes, ctx, P): a pure function that returns the notes to write.\n// The whole answer happens inside the notes() call, because Live refuses a late or missing reply.\ninlets = 1; outlets = 2;\nvar ctx = {}, reply = new Dict();\nfunction readDict(name) { return JSON.parse(new Dict(name).stringify()); }\nfunction context(name) { ctx = readDict(name); }\nfunction notes(name) {\n  var given = [].concat(readDict(name).notes || []), result;\n  try { result = run(given.map(copy), withDefaults(ctx), P); }\n  catch (e) { error(\"Common Tone: \" + e + \"\\n\"); result = GENERATOR ? [] : given; }\n  reply.parse(JSON.stringify({ notes: tidy(result) }));\n  outlet(0, \"dictionary\", reply.name);\n}\nfunction show(name, list) { outlet(1, [\"show\", name].concat(list)); }\nfunction copy(n) { var r = {}, k; for (k in n) r[k] = n[k]; return r; }\n// Live leaves parts of the context out in some versions, so fill the gaps.\nfunction withDefaults(c) {\n  var clip = c.clip || {}, grid = c.grid || {}, scale = c.scale || {}, start = clip.time_selection_start || 0;\n  return {\n    start: start, end: clip.time_selection_end > start ? clip.time_selection_end : start + 4,\n    grid: grid.interval > 0 ? grid.interval : 0.25, seed: fold(c.seed || 0),\n    scaleOn: !!scale.scale_mode, root: scale.root_note || 0, intervals: [].concat(scale.scale_intervals || [0, 2, 4, 5, 7, 9, 11]),\n    scaleName: scale.scale_name || \"\"\n  };\n}\nfunction limit(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }\n// Live rejects the whole reply if one note is malformed. Drop what cannot be a note, clamp the rest.\nfunction tidy(list) {\n  var out = [], seen = {}, i, n;\n  for (i = 0; i < list.length; i++) {\n    n = list[i];\n    if (!isFinite(n.pitch) || !isFinite(n.start_time) || !isFinite(n.duration) || n.pitch < 0 || n.pitch > 127) continue;\n    n.pitch = Math.round(n.pitch); n.duration = Math.max(1 / 256, n.duration);\n    n.velocity = limit(isFinite(n.velocity) ? n.velocity : 100, 1, 127);\n    if (n.probability !== undefined) n.probability = limit(n.probability, 0, 1);\n    if (n.velocity_deviation !== undefined) n.velocity_deviation = limit(n.velocity_deviation, -127, 127);\n    if (n.note_id !== undefined) { if (seen[n.note_id]) delete n.note_id; else seen[n.note_id] = true; }\n    out.push(n);\n  }\n  return out;\n}\n// A whole number of any size as 32 bits, in which every digit still counts. Below 2^32 nothing changes. How large Live's own seeds get is not documented.\nfunction fold(v) { return (v % 4294967296 ^ Math.floor(v / 4294967296)) >>> 0; }\n// Repeatable random numbers from 0 to 1. Never use Math.random: the result must only change when the user acts.\n// The product is taken in two halves, because in one piece it would lose its low digits, and neighbouring large seeds would all give the same numbers.\nfunction random(seed) {\n  var u = fold(seed + 1), s = ((u & 65535) * 2654435761 + (u >>> 16) * 31153 % 65536 * 65536) >>> 0 || 1, i;\n  function next() { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }\n  for (i = 0; i < 4; i++) next();\n  return next;\n}\n// Nearest pitch in Live's current scale; ties go down.\nfunction toScale(pitch, c) {\n  if (!c.scaleOn) return pitch;\n  for (var d = 0; d < 12; d++) for (var s = -1; s <= 1; s += 2) if (c.intervals.indexOf((((pitch + s * d - c.root) % 12) + 12) % 12) >= 0) return pitch + s * d;\n  return pitch;\n}\n// A Markov model of variable order. The next note is guessed from the longest remembered context, and each context passes part of\n// the probability down to the next shorter one: \"escape method C\" of A. Moffat, \"Implementing the PPM data compression scheme\",\n// IEEE Trans. Communications 38 (1990), after J. Cleary and I. Witten (1984). Pitch and rhythm are separate viewpoints that know the\n// place in the bar: D. Conklin and I. Witten, \"Multiple viewpoint systems for music prediction\", J. New Music Research 24 (1995).\n// Below all contexts lies a preference for small steps. The bound on literal quotation is the idea of A. Papadopoulos, P. Roy and\n// F. Pachet, \"Avoiding plagiarism in Markov sequence generation\", AAAI 2014, done here step by step instead of with an automaton.\nvar TICKS = 24, MOST = 4000;                                 // ticks per beat: 1/32 notes and 1/16 triplets both fall on whole ticks\n\nfunction run(notes, ctx, P) {\n  var src = listen(notes, ctx), rnd = random((P.seed || ctx.seed) % 1024);\n  if (!src) { show(\"info\", [0, 0]); return notes; }\n  var from = ctx.start, to = Math.max(ctx.end, Math.ceil(src.list[src.n - 1].at / TICKS + 1e-6));\n  var cut = P.keep ? from + Math.round((to - from) * P.keep / 100 * (to - from < 4 ? 4 : 1)) / (to - from < 4 ? 4 : 1) : from;\n  var first = src.list.filter(function (e) { return e.at >= cut * TICKS - 1; })[0];\n  var out = src.list.filter(function (e) { return e.at < cut * TICKS - 1; }).map(function (e) { return { at: e.at, token: e.token, kept: true }; }), kept = out.length;\n  var longest = cut < to - 1e-6 ? write(out, src, first ? first.at : Math.round(cut * TICKS), Math.round(to * TICKS), P, ctx, rnd) : 0;\n  picture(src, out, kept, longest);\n  return play(out.slice(kept), src, from, to, notes.filter(function (n) { return n.mute || snap(n.start_time) < cut * TICKS - 1; }), rnd);\n}\n\n// ---------------------------------------------------------------- what the clip says\n// The nearest 1/32 or 1/16-triplet place. How far off it was played is kept, and given back when the note is written.\nfunction snap(t) { var a = Math.round(t * 8) / 8, b = Math.round(t * 6) / 6; return Math.round((Math.abs(t - a) <= Math.abs(t - b) + 1e-9 ? a : b) * TICKS); }\nfunction listen(notes, ctx) {\n  var list = [], names = {}, low = 127, high = 0, single = true, apart = true, last = 0, i;\n  notes.filter(function (n) { return !n.mute; }).sort(function (a, b) { return a.start_time - b.start_time || a.pitch - b.pitch; }).forEach(function (n) {\n    var e = list[list.length - 1], at = snap(n.start_time);\n    if (e && e.at === at) { if (e.pitches.indexOf(n.pitch) < 0) { e.notes.push(n); e.pitches.push(n.pitch); } } else list.push({ at: at, notes: [n], pitches: [n.pitch] });\n    low = Math.min(low, n.pitch); high = Math.max(high, n.pitch); last = Math.max(last, n.start_time + n.duration);\n    names[n.pitch % 12] = (names[n.pitch % 12] || 0) + n.duration;\n  });\n  if (list.length < 2) return null;\n  // Where is home? The note names that last longest, with extra weight for the first note and some for the last.\n  var all = 0, name; for (name in names) all += names[name];\n  names[list[0].pitches[0] % 12] += all / 4; names[list[list.length - 1].pitches[0] % 12] += all / 8;\n  // The clip is heard as a loop, so its last note leads to its first. This matters most in short clips.\n  var body = Math.max(last, list[list.length - 1].at / TICKS + 0.01) - ctx.start, loop = body <= 1.05 ? 1 : body <= 2.05 ? 2 : Math.ceil((body - 0.05) / 4) * 4;\n  list.forEach(function (e, i) {\n    e.notes.sort(function (a, b) { return a.pitch - b.pitch; }); e.pitches.sort(function (a, b) { return a - b; });\n    e.token = e.pitches.join(); e.beat = mod(e.at, TICKS); e.bar = mod(e.at, 4 * TICKS);\n    e.gap = i + 1 < list.length ? list[i + 1].at - e.at : Math.max(3, Math.round((ctx.start + loop) * TICKS) + list[0].at - Math.round(ctx.start * TICKS) - e.at);\n    if (e.pitches.length > 1) single = false;\n    if (i + 1 < list.length) e.notes.forEach(function (n) { if (n.start_time + n.duration > list[i + 1].notes[0].start_time + 0.06) apart = false; });\n  });\n  return { list: list, n: list.length, low: low, high: high, names: names, single: single, apart: apart };\n}\nfunction mod(a, b) { return ((a % b) + b) % b; }\n\n// ---------------------------------------------------------------- the model\nfunction build(src, P, ctx) {\n  var m = { after: {}, gaps: {}, places: {}, options: [], index: {}, prior: {}, base: {}, rhythm: {} }, list = src.list, n = src.n, i, k, p;\n  var option = function (token, pitches) { if (m.index[token] === undefined) { m.index[token] = m.options.length; m.options.push(pitches); } };\n  var file = function (table, key, i) { (table[key] = table[key] || []).push(i); };\n  src.positions = [];\n  for (i = 0; i < n; i++) {\n    var e = list[i], key = \"\", before = list[(i + n - 1) % n].gap;\n    option(e.token, e.pitches); e.option = m.index[e.token]; file(src.positions, e.option, i);\n    for (k = 1; k <= P.memory; k++) { key = list[(i + k * n - k) % n].token + \"|\" + key; file(m.after, key, i); }\n    file(m.gaps, \"\", i);\n    file(m.gaps, \"b\" + e.beat, i); file(m.gaps, \"bg\" + e.beat + \"_\" + before, i);\n    file(m.gaps, \"m\" + e.bar, i); file(m.gaps, \"mg\" + e.bar + \"_\" + before, i);\n    m.places[e.beat] = true;\n  }\n  // A line of single notes may also use notes that the clip does not have. Chords and drums keep to what they heard.\n  if (src.single) for (p = Math.max(0, src.low - P.range); p <= Math.min(127, src.high + P.range); p++) if (ctx.scaleOn ? toScale(p, ctx) === p : src.names[p % 12]) option(String(p), [p]);\n  m.counts = []; m.seen = {}; m.steps = []; m.usual = [];\n  list.forEach(function (e) { if (m.seen[e.gap] === undefined) { m.seen[e.gap] = m.steps.length; m.steps.push(e.gap); m.usual.push(0); } m.usual[m.seen[e.gap]] += 1 / n; });\n  return m;\n}\n// Adds one context's counts to a distribution. Novelty bends the share that is passed down. Method C counts how many different\n// notes followed; because ours are weighted by place, we take their effective number, 1 / sum of squared shares.\nfunction blend(p, counts, total, seen, bend) {\n  var squared = 0, i;\n  for (i = 0; i < counts.length; i++) squared += counts[i] * counts[i];\n  var kinds = total * total / squared, escape = Math.pow(kinds / (seen + kinds), bend);\n  for (i = 0; i < p.length; i++) p[i] = escape * p[i] + (1 - escape) * counts[i] / total;\n}\nfunction even(p) { var s = p.reduce(function (a, b) { return a + b; }, 0) || 1; return p.map(function (v) { return v / s; }); }\nfunction pick(p, rnd) {\n  var r = rnd() * p.reduce(function (a, b) { return a + b; }, 0), i;\n  for (i = 0; i < p.length; i++) if (p[i] > 0 && (r -= p[i]) <= 0) return i;\n  for (i = p.length - 1; i >= 0; i--) if (p[i] > 0) return i;\n  return -1;\n}\nfunction pitchOdds(m, src, past, at, P, bend) {\n  var prev = past.length ? m.options[m.index[past[past.length - 1]]] : null, top = prev && prev[prev.length - 1], link = P.link / 100, beat = mod(at, TICKS), bar = mod(at, 4 * TICKS), key = \"\", k, i;\n  if (!m.prior[top]) m.prior[top] = even(m.options.map(function (o) { var d = top === null ? 0 : Math.abs(o[o.length - 1] - top); return d ? Math.exp(-d / 4) : 0.4; }));\n  var p = m.prior[top].slice();\n  for (k = 0; k <= P.memory && k <= past.length; k++) {\n    if (k) key = past[past.length - k] + \"|\" + key;\n    // The counts without a preceding note depend only on the place in the bar.\n    var base = m.base[bar];\n    if (!k && base) { blend(p, base.counts, base.total, base.seen, bend); continue; }\n    var list = k ? m.after[key] : m.gaps[\"\"], total = 0, there = 0;\n    if (!list) break;\n    var counts = k ? m.counts : [];\n    for (i = 0; i < p.length; i++) counts[i] = 0;\n    for (i = 0; i < list.length; i++) {\n      var e = src.list[list[i]], fit = (e.beat === beat ? 0.4 : 0) + (e.bar === bar ? 0.6 : 0), w = 1 + link * (10 * fit - 0.8), o = e.option;\n      counts[o] += w; total += w; there += fit;\n    }\n    // A context that was heard elsewhere in the bar says less, by as much as Link asks.\n    var seen = list.length * (1 - 0.9 * link) + 0.9 * link * there;\n    if (!k) m.base[bar] = { counts: counts, total: total, seen: seen };\n    blend(p, counts, total, seen, bend);\n  }\n  return p;\n}\nfunction gapOdds(m, src, at, before, P, bend) {\n  var beat = mod(at, TICKS), bar = mod(at, 4 * TICKS), seen = m.seen, gaps = m.steps, last = m.rhythm[bar];\n  if (last && last.before === before) return last;\n  var p = m.usual.slice();\n  [\"b\" + beat, \"bg\" + beat + \"_\" + before, \"m\" + bar, \"mg\" + bar + \"_\" + before].forEach(function (key) {\n    var list = m.gaps[key], counts;\n    if (!list) return;\n    counts = gaps.map(function () { return 0; });\n    list.forEach(function (i) { counts[seen[src.list[i].gap]]++; });\n    blend(p, counts, list.length, list.length, bend);\n  });\n  // Density tilts towards short or long steps. Landing where the clip never plays is unlikely.\n  return m.rhythm[bar] = { before: before, gaps: gaps, p: p.map(function (v, i) { return v * Math.pow(gaps[i] / TICKS, -P.density / 100 * 2) * (m.places[mod(at + gaps[i], TICKS)] ? 1 : 0.05); }) };\n}\n\n// ---------------------------------------------------------------- writing\n// Only positions with the same pitch or chord can end a matching run. Alternate two rows and clear only the entries used last time.\nfunction runs(src) { return { lengths: src.list.map(function () { return 0; }), positions: [], longest: 0 }; }\nfunction follow_(src, run_, gap, option, next) {\n  var i, j, prev, n;\n  for (i = 0; i < next.positions.length; i++) next.lengths[next.positions[i]] = 0;\n  next.positions = src.positions[option] || []; next.longest = 0;\n  for (i = 0; i < next.positions.length; i++) {\n    j = next.positions[i]; prev = j ? j - 1 : src.n - 1;\n    n = 1 + (gap === src.list[prev].gap ? run_.lengths[prev] : 0);\n    next.lengths[j] = n;\n    if (n > next.longest) next.longest = n;\n  }\n}\n// Options that would make a run longer than the limit.\nfunction barred(src, run_, gap, limit_) {\n  var out = {}, j;\n  if (run_.longest < limit_) return out;\n  for (var i = 0; i < run_.positions.length; i++) {\n    j = run_.positions[i];\n    if (run_.lengths[j] >= limit_ && src.list[j].gap === gap) out[src.list[(j + 1) % src.n].option] = true;\n  }\n  return out;\n}\nfunction write(out, src, start, stop, P, ctx, rnd) {\n  var m = build(src, P, ctx), bend = Math.pow(2, 1 - P.novelty / 25), run_ = runs(src), most = 0, kept = out.length, form = [0, 4, 8, 16][P.phrase] * TICKS, origin = Math.round(ctx.start * TICKS);\n  var past = (kept ? out : src.list).slice(-P.memory).map(function (e) { return e.token; }), at = start, gap = kept ? start - out[kept - 1].at : 0, before = src.list[src.n - 1].gap, forced = null, older = 0, back = runs(src);\n  while (at < stop && out.length < MOST) {\n    var bar = barred(src, run_, gap, P.copies), option = forced && !bar[m.index[forced]] ? m.index[forced] : -1;\n    if (option < 0) {\n      var p = pitchOdds(m, src, past, at, P, bend), any = p.map(function (v, i) { return bar[i] ? 0 : v; }), i = pick(any, rnd);\n      if (i < 0) {\n        // Every note here would extend a copy, as in a line on one pitch: rest once instead.\n        if (out.length > kept && at + gap < stop) { at += gap; gap *= 2; forced = null; continue; }\n        i = pick(p, rnd);\n      }\n      option = i;\n    }\n    var token = m.options[option].join();\n    out.push({ at: at, token: token, option: option, gap: gap });\n    if (run_.longest > most) most = run_.longest;\n    follow_(src, run_, gap, option, back);\n    var swap = back; back = run_; run_ = swap;\n    past.push(token); if (past.length > P.memory) past.shift();\n    // The next time: from the phrase before, if this phrase repeats it, or from the model.\n    forced = null;\n    var next = 0, phrase = form && Math.floor((at - origin) / form);\n    if (form && (phrase % 2 || mod(at - origin, form) + TICKS >= form)) {\n      while (older < out.length && out[older].at + form <= at) older++;\n      var o = out[older], t = o && o.at + form;\n      if (o && Math.floor((t - origin) / form) % 2 && mod(t - origin, form) < form / 2 && older < out.length - 1) { next = t - at; forced = o.token; }\n    }\n    if (!next) { var g = gapOdds(m, src, at, before, P, bend); next = g.gaps[pick(g.p, rnd)]; }\n    before = gap = next; at += next;\n  }\n  // Home can change the last note. Only its row needs to be checked again for the display.\n  if (P.ending && out.length > kept) {\n    home(out, src, P, ctx, m, back, stop);\n    var last = out[out.length - 1];\n    follow_(src, back, last.gap, last.option, run_);\n  }\n  return Math.max(most, run_.longest);\n}\n// Ends on the root (or the first chord, if there is a beat of room; a drum loop has none), in the nearest place that the limit on copies allows.\nfunction home(out, src, P, ctx, m, back, stop) {\n  var last = out[out.length - 1], bar = barred(src, back, last.gap, P.copies), names = src.names, want = ctx.scaleOn ? mod(ctx.root, 12) : 0, best = null, p;\n  if (!src.single) { if (stop - last.at >= TICKS && !bar[src.list[0].option]) { last.token = src.list[0].token; last.option = src.list[0].option; } return; }\n  if (!ctx.scaleOn) for (p in names) if (!names[want] || names[p] > names[want]) want = +p;\n  for (p = Math.max(0, src.low - 11); p <= Math.min(127, src.high + 11); p++) if (p % 12 === want && !bar[m.index[p]]) {\n    var outside = Math.max(0, src.low - p, p - src.high), cost = Math.abs(p - last.token) + 3 * outside;\n    if (best === null || cost < best[1]) best = [p, cost];\n  }\n  if (best) { last.token = String(best[0]); last.option = m.index[last.token]; }\n}\n\n// ---------------------------------------------------------------- from tokens back to notes\n// Length, velocity and the played offset come from a note of the clip: a chord from the same chord, a single note from one in the\n// same place in the bar, or else on the same part of the beat, and there rather from one on the same pitch.\nfunction play(out, src, from, to, result, rnd) {\n  var like = {}, file = function (key, e) { (like[key] = like[key] || []).push(e); };\n  src.list.forEach(function (e) { if (e.notes.length > 1) file(e.token, e); else { file(\"m\" + e.bar, e); file(\"b\" + e.beat, e); file(\"any\", e); } });\n  out.forEach(function (o, i) {\n    var pitches = o.token.split(\",\").map(Number), beat = mod(o.at, TICKS), bar = mod(o.at, 4 * TICKS), best = null, most = -1;\n    (pitches.length > 1 ? like[o.token] : like[\"m\" + bar] || like[\"b\" + beat] || like.any).forEach(function (e) {\n      var s = (e.token === o.token ? 2 : 0) + (e.bar === bar ? 2 : 0) + (e.beat === beat ? 2 : 0) + rnd();\n      if (s > most) { most = s; best = e; }\n    });\n    var next = out[i + 1] ? out[i + 1].at / TICKS : to, start = o.at / TICKS;\n    pitches.forEach(function (p, k) {\n      var model = best.notes[Math.min(k, best.notes.length - 1)], n = copy(model), room = next - start, ratio = n.duration * TICKS / best.gap;\n      delete n.note_id;\n      n.pitch = p; n.start_time = Math.max(from, start + (best.beat === beat ? model.start_time - best.at / TICKS : 0));\n      if (src.apart) n.duration = ratio > 0.8 ? Math.min(ratio, 1) * room : Math.min(n.duration, room);\n      if (!out[i + 1] && src.single) n.duration = Math.max(n.duration, Math.min(room, 1) * 0.9);\n      n.duration = Math.max(1 / 32, Math.min(n.duration, to - n.start_time));\n      result.push(n);\n    });\n  });\n  return lift(result, src.apart);\n}\n// Ends each note before the same pitch starts again. In a line, no note runs into the next.\nfunction lift(notes, line) {\n  var next = {}, group = Infinity, after = Infinity, late = notes.slice().sort(function (a, b) { return b.start_time - a.start_time; });\n  for (var i = 0; i < late.length; i++) {\n    var n = late[i], s = next[n.pitch];\n    if (s !== undefined && n.start_time + n.duration > s) n.duration = Math.max(1 / 256, s - n.start_time);\n    next[n.pitch] = n.start_time;\n    if (!line || n.mute) continue;\n    if (group - n.start_time > 0.06) after = group;            // notes closer than this are one chord\n    group = n.start_time;\n    if (n.start_time + n.duration > after) n.duration = Math.max(1 / 256, after - n.start_time);\n  }\n  return notes;\n}\n// For the display: how often each pair of notes follows each other, in the clip and in the new part, and the longest copy.\nfunction picture(src, out, kept, most) {\n  var tokens = {}, order = [];\n  src.list.concat(out).forEach(function (e) { if (!tokens[e.token]) { tokens[e.token] = 1; order.push(e.token); } });\n  order.sort(function (a, b) { var x = a.split(\",\"), y = b.split(\",\"); return x[x.length - 1] - y[y.length - 1] || x[0] - y[0]; });\n  order.forEach(function (t, i) { tokens[t] = i; });\n  var pairs = function (list) { var c = {}, l = []; for (var i = 1; i < list.length; i++) { var k = tokens[list[i - 1].token] * 1000 + tokens[list[i].token]; c[k] = (c[k] || 0) + 1; } for (var k in c) l.push([Math.floor(k / 1000), k % 1000, c[k]]); l.sort(function (a, b) { return b[2] - a[2]; }); return [].concat.apply([order.length], l.slice(0, 60)); };\n  show(\"heard\", pairs(src.list)); show(\"wrote\", pairs(out.slice(kept))); show(\"info\", [most, out.length - kept]);\n}\n",
+					"code": "// Learner, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.\nvar P = {\"novelty\": 40, \"memory\": 3, \"copies\": 4, \"keep\": 0, \"density\": 0, \"phrase\": 1, \"ending\": 1, \"seed\": 1, \"link\": 50, \"range\": 2, \"meter\": 0};\nfunction param(id, value) { P[id] = value; if (typeof changed === \"function\") changed(id, value); }\nvar GENERATOR = false;\n// MIDI Tool prelude. The device defines run(notes, ctx, P): a pure function that returns the notes to write.\n// The whole answer happens inside the notes() call, because Live refuses a late or missing reply.\ninlets = 1; outlets = 2;\nvar ctx = {}, reply = new Dict();\nfunction readDict(name) { return JSON.parse(new Dict(name).stringify()); }\nfunction context(name) { ctx = readDict(name); }\nfunction notes(name) {\n  var given = [].concat(readDict(name).notes || []), result;\n  try { result = run(given.map(copy), withDefaults(ctx), P); }\n  catch (e) { error(\"Common Tone: \" + e + \"\\n\"); result = GENERATOR ? [] : given; }\n  reply.parse(JSON.stringify({ notes: tidy(result) }));\n  outlet(0, \"dictionary\", reply.name);\n}\nfunction show(name, list) { outlet(1, [\"show\", name].concat(list)); }\nfunction copy(n) { var r = {}, k; for (k in n) r[k] = n[k]; return r; }\n// Live leaves parts of the context out in some versions, so fill the gaps.\nfunction withDefaults(c) {\n  var clip = c.clip || {}, grid = c.grid || {}, scale = c.scale || {}, start = clip.time_selection_start || 0;\n  return {\n    start: start, end: clip.time_selection_end > start ? clip.time_selection_end : start + 4,\n    grid: grid.interval > 0 ? grid.interval : 0.25, seed: fold(c.seed || 0),\n    scaleOn: !!scale.scale_mode, root: scale.root_note || 0, intervals: [].concat(scale.scale_intervals || [0, 2, 4, 5, 7, 9, 11]),\n    scaleName: scale.scale_name || \"\"\n  };\n}\nfunction limit(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }\n// Live rejects the whole reply if one note is malformed. Drop what cannot be a note, clamp the rest.\nfunction tidy(list) {\n  var out = [], seen = {}, i, n;\n  for (i = 0; i < list.length; i++) {\n    n = list[i];\n    if (!isFinite(n.pitch) || !isFinite(n.start_time) || !isFinite(n.duration) || n.pitch < 0 || n.pitch > 127) continue;\n    n.pitch = Math.round(n.pitch); n.duration = Math.max(1 / 256, n.duration);\n    n.velocity = limit(isFinite(n.velocity) ? n.velocity : 100, 1, 127);\n    if (n.probability !== undefined) n.probability = limit(n.probability, 0, 1);\n    if (n.velocity_deviation !== undefined) n.velocity_deviation = limit(n.velocity_deviation, -127, 127);\n    if (n.note_id !== undefined) { if (seen[n.note_id]) delete n.note_id; else seen[n.note_id] = true; }\n    out.push(n);\n  }\n  return out;\n}\n// A whole number of any size as 32 bits, in which every digit still counts. Below 2^32 nothing changes. How large Live's own seeds get is not documented.\nfunction fold(v) { return (v % 4294967296 ^ Math.floor(v / 4294967296)) >>> 0; }\n// Repeatable random numbers from 0 to 1. Never use Math.random: the result must only change when the user acts.\n// The product is taken in two halves, because in one piece it would lose its low digits, and neighbouring large seeds would all give the same numbers.\nfunction random(seed) {\n  var u = fold(seed + 1), s = ((u & 65535) * 2654435761 + (u >>> 16) * 31153 % 65536 * 65536) >>> 0 || 1, i;\n  function next() { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }\n  for (i = 0; i < 4; i++) next();\n  return next;\n}\n// Nearest pitch in Live's current scale; ties go down.\nfunction toScale(pitch, c) {\n  if (!c.scaleOn) return pitch;\n  for (var d = 0; d < 12; d++) for (var s = -1; s <= 1; s += 2) if (c.intervals.indexOf((((pitch + s * d - c.root) % 12) + 12) % 12) >= 0) return pitch + s * d;\n  return pitch;\n}\n// A Markov model of variable order. The next note is guessed from the longest remembered context, and each context passes part of\n// the probability down to the next shorter one: \"escape method C\" of A. Moffat, \"Implementing the PPM data compression scheme\",\n// IEEE Trans. Communications 38 (1990), after J. Cleary and I. Witten (1984). Pitch and rhythm are separate viewpoints that know the\n// place in the bar: D. Conklin and I. Witten, \"Multiple viewpoint systems for music prediction\", J. New Music Research 24 (1995).\n// Below all contexts lies a preference for small steps. The bound on literal quotation is the idea of A. Papadopoulos, P. Roy and\n// F. Pachet, \"Avoiding plagiarism in Markov sequence generation\", AAAI 2014, done here step by step instead of with an automaton.\nvar TICKS = 24, MOST = 4000;                                 // ticks per beat: 1/32 notes and 1/16 triplets both fall on whole ticks\n\nfunction run(notes, ctx, P) {\n  var src = listen(notes, ctx), rnd = random((P.seed || ctx.seed) % 1024);\n  if (!src) { show(\"info\", [0, 0]); return notes; }\n  var from = ctx.start, to = Math.max(ctx.end, Math.ceil(src.list[src.n - 1].at / TICKS + 1e-6));\n  var cut = P.keep ? from + Math.round((to - from) * P.keep / 100 * (to - from < 4 ? 4 : 1)) / (to - from < 4 ? 4 : 1) : from;\n  var first = src.list.filter(function (e) { return e.at >= cut * TICKS - 1; })[0];\n  var out = src.list.filter(function (e) { return e.at < cut * TICKS - 1; }).map(function (e) { return { at: e.at, token: e.token, kept: true }; }), kept = out.length;\n  var longest = cut < to - 1e-6 ? write(out, src, first ? first.at : Math.round(cut * TICKS), Math.round(to * TICKS), P, ctx, rnd) : 0;\n  picture(src, out, kept, longest);\n  return play(out.slice(kept), src, from, to, notes.filter(function (n) { return n.mute || snap(n.start_time) < cut * TICKS - 1; }), rnd);\n}\n\n// ---------------------------------------------------------------- what the clip says\n// The nearest 1/32 or 1/16-triplet place. How far off it was played is kept, and given back when the note is written.\nfunction snap(t) { var a = Math.round(t * 8) / 8, b = Math.round(t * 6) / 6; return Math.round((Math.abs(t - a) <= Math.abs(t - b) + 1e-9 ? a : b) * TICKS); }\nfunction listen(notes, ctx) {\n  var list = [], names = {}, low = 127, high = 0, single = true, apart = true, last = 0, i;\n  notes.filter(function (n) { return !n.mute; }).sort(function (a, b) { return a.start_time - b.start_time || a.pitch - b.pitch; }).forEach(function (n) {\n    var e = list[list.length - 1], at = snap(n.start_time);\n    if (e && e.at === at) { if (e.pitches.indexOf(n.pitch) < 0) { e.notes.push(n); e.pitches.push(n.pitch); } } else list.push({ at: at, notes: [n], pitches: [n.pitch] });\n    low = Math.min(low, n.pitch); high = Math.max(high, n.pitch); last = Math.max(last, n.start_time + n.duration);\n    names[n.pitch % 12] = (names[n.pitch % 12] || 0) + n.duration;\n  });\n  if (list.length < 2) return null;\n  // Where is home? The note names that last longest, with extra weight for the first note and some for the last.\n  var all = 0, name; for (name in names) all += names[name];\n  names[list[0].pitches[0] % 12] += all / 4; names[list[list.length - 1].pitches[0] % 12] += all / 8;\n  // The clip is heard as a loop, so its last note leads to its first. This matters most in short clips.\n  var body = Math.max(last, list[list.length - 1].at / TICKS + 0.01) - ctx.start, loop = body <= 1.05 ? 1 : body <= 2.05 ? 2 : Math.ceil((body - 0.05) / barBeats(P.meter)) * barBeats(P.meter);\n  list.forEach(function (e, i) {\n    e.notes.sort(function (a, b) { return a.pitch - b.pitch; }); e.pitches.sort(function (a, b) { return a - b; });\n    e.token = e.pitches.join(); e.beat = mod(e.at, TICKS); e.bar = mod(e.at, barBeats(P.meter) * TICKS);\n    e.gap = i + 1 < list.length ? list[i + 1].at - e.at : Math.max(3, Math.round((ctx.start + loop) * TICKS) + list[0].at - Math.round(ctx.start * TICKS) - e.at);\n    if (e.pitches.length > 1) single = false;\n    if (i + 1 < list.length) e.notes.forEach(function (n) { if (n.start_time + n.duration > list[i + 1].notes[0].start_time + 0.06) apart = false; });\n  });\n  return { list: list, n: list.length, low: low, high: high, names: names, single: single, apart: apart };\n}\nfunction mod(a, b) { return ((a % b) + b) % b; }\n\n// ---------------------------------------------------------------- the model\nfunction build(src, P, ctx) {\n  var m = { after: {}, gaps: {}, places: {}, options: [], index: {}, prior: {}, base: {}, rhythm: {} }, list = src.list, n = src.n, i, k, p;\n  var option = function (token, pitches) { if (m.index[token] === undefined) { m.index[token] = m.options.length; m.options.push(pitches); } };\n  var file = function (table, key, i) { (table[key] = table[key] || []).push(i); };\n  src.positions = [];\n  for (i = 0; i < n; i++) {\n    var e = list[i], key = \"\", before = list[(i + n - 1) % n].gap;\n    option(e.token, e.pitches); e.option = m.index[e.token]; file(src.positions, e.option, i);\n    for (k = 1; k <= P.memory; k++) { key = list[(i + k * n - k) % n].token + \"|\" + key; file(m.after, key, i); }\n    file(m.gaps, \"\", i);\n    file(m.gaps, \"b\" + e.beat, i); file(m.gaps, \"bg\" + e.beat + \"_\" + before, i);\n    file(m.gaps, \"m\" + e.bar, i); file(m.gaps, \"mg\" + e.bar + \"_\" + before, i);\n    m.places[e.beat] = true;\n  }\n  // A line of single notes may also use notes that the clip does not have. Chords and drums keep to what they heard.\n  if (src.single) for (p = Math.max(0, src.low - P.range); p <= Math.min(127, src.high + P.range); p++) if (ctx.scaleOn ? toScale(p, ctx) === p : src.names[p % 12]) option(String(p), [p]);\n  m.counts = []; m.seen = {}; m.steps = []; m.usual = [];\n  list.forEach(function (e) { if (m.seen[e.gap] === undefined) { m.seen[e.gap] = m.steps.length; m.steps.push(e.gap); m.usual.push(0); } m.usual[m.seen[e.gap]] += 1 / n; });\n  return m;\n}\n// Adds one context's counts to a distribution. Novelty bends the share that is passed down. Method C counts how many different\n// notes followed; because ours are weighted by place, we take their effective number, 1 / sum of squared shares.\nfunction blend(p, counts, total, seen, bend) {\n  var squared = 0, i;\n  for (i = 0; i < counts.length; i++) squared += counts[i] * counts[i];\n  var kinds = total * total / squared, escape = Math.pow(kinds / (seen + kinds), bend);\n  for (i = 0; i < p.length; i++) p[i] = escape * p[i] + (1 - escape) * counts[i] / total;\n}\nfunction even(p) { var s = p.reduce(function (a, b) { return a + b; }, 0) || 1; return p.map(function (v) { return v / s; }); }\nfunction pick(p, rnd) {\n  var r = rnd() * p.reduce(function (a, b) { return a + b; }, 0), i;\n  for (i = 0; i < p.length; i++) if (p[i] > 0 && (r -= p[i]) <= 0) return i;\n  for (i = p.length - 1; i >= 0; i--) if (p[i] > 0) return i;\n  return -1;\n}\nfunction pitchOdds(m, src, past, at, P, bend) {\n  var prev = past.length ? m.options[m.index[past[past.length - 1]]] : null, top = prev && prev[prev.length - 1], link = P.link / 100, beat = mod(at, TICKS), bar = mod(at, barBeats(P.meter) * TICKS), key = \"\", k, i;\n  if (!m.prior[top]) m.prior[top] = even(m.options.map(function (o) { var d = top === null ? 0 : Math.abs(o[o.length - 1] - top); return d ? Math.exp(-d / 4) : 0.4; }));\n  var p = m.prior[top].slice();\n  for (k = 0; k <= P.memory && k <= past.length; k++) {\n    if (k) key = past[past.length - k] + \"|\" + key;\n    // The counts without a preceding note depend only on the place in the bar.\n    var base = m.base[bar];\n    if (!k && base) { blend(p, base.counts, base.total, base.seen, bend); continue; }\n    var list = k ? m.after[key] : m.gaps[\"\"], total = 0, there = 0;\n    if (!list) break;\n    var counts = k ? m.counts : [];\n    for (i = 0; i < p.length; i++) counts[i] = 0;\n    for (i = 0; i < list.length; i++) {\n      var e = src.list[list[i]], fit = (e.beat === beat ? 0.4 : 0) + (e.bar === bar ? 0.6 : 0), w = 1 + link * (10 * fit - 0.8), o = e.option;\n      counts[o] += w; total += w; there += fit;\n    }\n    // A context that was heard elsewhere in the bar says less, by as much as Link asks.\n    var seen = list.length * (1 - 0.9 * link) + 0.9 * link * there;\n    if (!k) m.base[bar] = { counts: counts, total: total, seen: seen };\n    blend(p, counts, total, seen, bend);\n  }\n  return p;\n}\nfunction gapOdds(m, src, at, before, P, bend) {\n  var beat = mod(at, TICKS), bar = mod(at, barBeats(P.meter) * TICKS), seen = m.seen, gaps = m.steps, last = m.rhythm[bar];\n  if (last && last.before === before) return last;\n  var p = m.usual.slice();\n  [\"b\" + beat, \"bg\" + beat + \"_\" + before, \"m\" + bar, \"mg\" + bar + \"_\" + before].forEach(function (key) {\n    var list = m.gaps[key], counts;\n    if (!list) return;\n    counts = gaps.map(function () { return 0; });\n    list.forEach(function (i) { counts[seen[src.list[i].gap]]++; });\n    blend(p, counts, list.length, list.length, bend);\n  });\n  // Density tilts towards short or long steps. Landing where the clip never plays is unlikely.\n  return m.rhythm[bar] = { before: before, gaps: gaps, p: p.map(function (v, i) { return v * Math.pow(gaps[i] / TICKS, -P.density / 100 * 2) * (m.places[mod(at + gaps[i], TICKS)] ? 1 : 0.05); }) };\n}\n\n// ---------------------------------------------------------------- writing\n// Only positions with the same pitch or chord can end a matching run. Alternate two rows and clear only the entries used last time.\nfunction runs(src) { return { lengths: src.list.map(function () { return 0; }), positions: [], longest: 0 }; }\nfunction follow_(src, run_, gap, option, next) {\n  var i, j, prev, n;\n  for (i = 0; i < next.positions.length; i++) next.lengths[next.positions[i]] = 0;\n  next.positions = src.positions[option] || []; next.longest = 0;\n  for (i = 0; i < next.positions.length; i++) {\n    j = next.positions[i]; prev = j ? j - 1 : src.n - 1;\n    n = 1 + (gap === src.list[prev].gap ? run_.lengths[prev] : 0);\n    next.lengths[j] = n;\n    if (n > next.longest) next.longest = n;\n  }\n}\n// Options that would make a run longer than the limit.\nfunction barred(src, run_, gap, limit_) {\n  var out = {}, j;\n  if (run_.longest < limit_) return out;\n  for (var i = 0; i < run_.positions.length; i++) {\n    j = run_.positions[i];\n    if (run_.lengths[j] >= limit_ && src.list[j].gap === gap) out[src.list[(j + 1) % src.n].option] = true;\n  }\n  return out;\n}\nfunction write(out, src, start, stop, P, ctx, rnd) {\n  var m = build(src, P, ctx), bend = Math.pow(2, 1 - P.novelty / 25), run_ = runs(src), most = 0, kept = out.length, form = [0, 4, 8, 16][P.phrase] * TICKS, origin = Math.round(ctx.start * TICKS);\n  var past = (kept ? out : src.list).slice(-P.memory).map(function (e) { return e.token; }), at = start, gap = kept ? start - out[kept - 1].at : 0, before = src.list[src.n - 1].gap, forced = null, older = 0, back = runs(src);\n  while (at < stop && out.length < MOST) {\n    var bar = barred(src, run_, gap, P.copies), option = forced && !bar[m.index[forced]] ? m.index[forced] : -1;\n    if (option < 0) {\n      var p = pitchOdds(m, src, past, at, P, bend), any = p.map(function (v, i) { return bar[i] ? 0 : v; }), i = pick(any, rnd);\n      if (i < 0) {\n        // Every note here would extend a copy, as in a line on one pitch: rest once instead.\n        if (out.length > kept && at + gap < stop) { at += gap; gap *= 2; forced = null; continue; }\n        i = pick(p, rnd);\n      }\n      option = i;\n    }\n    var token = m.options[option].join();\n    out.push({ at: at, token: token, option: option, gap: gap });\n    if (run_.longest > most) most = run_.longest;\n    follow_(src, run_, gap, option, back);\n    var swap = back; back = run_; run_ = swap;\n    past.push(token); if (past.length > P.memory) past.shift();\n    // The next time: from the phrase before, if this phrase repeats it, or from the model.\n    forced = null;\n    var next = 0, phrase = form && Math.floor((at - origin) / form);\n    if (form && (phrase % 2 || mod(at - origin, form) + TICKS >= form)) {\n      while (older < out.length && out[older].at + form <= at) older++;\n      var o = out[older], t = o && o.at + form;\n      if (o && Math.floor((t - origin) / form) % 2 && mod(t - origin, form) < form / 2 && older < out.length - 1) { next = t - at; forced = o.token; }\n    }\n    if (!next) { var g = gapOdds(m, src, at, before, P, bend); next = g.gaps[pick(g.p, rnd)]; }\n    before = gap = next; at += next;\n  }\n  // Home can change the last note. Only its row needs to be checked again for the display.\n  if (P.ending && out.length > kept) {\n    home(out, src, P, ctx, m, back, stop);\n    var last = out[out.length - 1];\n    follow_(src, back, last.gap, last.option, run_);\n  }\n  return Math.max(most, run_.longest);\n}\n// Ends on the root (or the first chord, if there is a beat of room; a drum loop has none), in the nearest place that the limit on copies allows.\nfunction home(out, src, P, ctx, m, back, stop) {\n  var last = out[out.length - 1], bar = barred(src, back, last.gap, P.copies), names = src.names, want = ctx.scaleOn ? mod(ctx.root, 12) : 0, best = null, p;\n  if (!src.single) { if (stop - last.at >= TICKS && !bar[src.list[0].option]) { last.token = src.list[0].token; last.option = src.list[0].option; } return; }\n  if (!ctx.scaleOn) for (p in names) if (!names[want] || names[p] > names[want]) want = +p;\n  for (p = Math.max(0, src.low - 11); p <= Math.min(127, src.high + 11); p++) if (p % 12 === want && !bar[m.index[p]]) {\n    var outside = Math.max(0, src.low - p, p - src.high), cost = Math.abs(p - last.token) + 3 * outside;\n    if (best === null || cost < best[1]) best = [p, cost];\n  }\n  if (best) { last.token = String(best[0]); last.option = m.index[last.token]; }\n}\n\n// ---------------------------------------------------------------- from tokens back to notes\n// Length, velocity and the played offset come from a note of the clip: a chord from the same chord, a single note from one in the\n// same place in the bar, or else on the same part of the beat, and there rather from one on the same pitch.\nfunction play(out, src, from, to, result, rnd) {\n  var like = {}, file = function (key, e) { (like[key] = like[key] || []).push(e); };\n  src.list.forEach(function (e) { if (e.notes.length > 1) file(e.token, e); else { file(\"m\" + e.bar, e); file(\"b\" + e.beat, e); file(\"any\", e); } });\n  out.forEach(function (o, i) {\n    var pitches = o.token.split(\",\").map(Number), beat = mod(o.at, TICKS), bar = mod(o.at, barBeats(P.meter) * TICKS), best = null, most = -1;\n    (pitches.length > 1 ? like[o.token] : like[\"m\" + bar] || like[\"b\" + beat] || like.any).forEach(function (e) {\n      var s = (e.token === o.token ? 2 : 0) + (e.bar === bar ? 2 : 0) + (e.beat === beat ? 2 : 0) + rnd();\n      if (s > most) { most = s; best = e; }\n    });\n    var next = out[i + 1] ? out[i + 1].at / TICKS : to, start = o.at / TICKS;\n    pitches.forEach(function (p, k) {\n      var model = best.notes[Math.min(k, best.notes.length - 1)], n = copy(model), room = next - start, ratio = n.duration * TICKS / best.gap;\n      delete n.note_id;\n      n.pitch = p; n.start_time = Math.max(from, start + (best.beat === beat ? model.start_time - best.at / TICKS : 0));\n      if (src.apart) n.duration = ratio > 0.8 ? Math.min(ratio, 1) * room : Math.min(n.duration, room);\n      if (!out[i + 1] && src.single) n.duration = Math.max(n.duration, Math.min(room, 1) * 0.9);\n      n.duration = Math.max(1 / 32, Math.min(n.duration, to - n.start_time));\n      result.push(n);\n    });\n  });\n  return lift(result, src.apart);\n}\n// Ends each note before the same pitch starts again. In a line, no note runs into the next.\nfunction lift(notes, line) {\n  var next = {}, group = Infinity, after = Infinity, late = notes.slice().sort(function (a, b) { return b.start_time - a.start_time; });\n  for (var i = 0; i < late.length; i++) {\n    var n = late[i], s = next[n.pitch];\n    if (s !== undefined && n.start_time + n.duration > s) n.duration = Math.max(1 / 256, s - n.start_time);\n    next[n.pitch] = n.start_time;\n    if (!line || n.mute) continue;\n    if (group - n.start_time > 0.06) after = group;            // notes closer than this are one chord\n    group = n.start_time;\n    if (n.start_time + n.duration > after) n.duration = Math.max(1 / 256, after - n.start_time);\n  }\n  return notes;\n}\n// For the display: how often each pair of notes follows each other, in the clip and in the new part, and the longest copy.\nfunction picture(src, out, kept, most) {\n  var tokens = {}, order = [];\n  src.list.concat(out).forEach(function (e) { if (!tokens[e.token]) { tokens[e.token] = 1; order.push(e.token); } });\n  order.sort(function (a, b) { var x = a.split(\",\"), y = b.split(\",\"); return x[x.length - 1] - y[y.length - 1] || x[0] - y[0]; });\n  order.forEach(function (t, i) { tokens[t] = i; });\n  var pairs = function (list) { var c = {}, l = []; for (var i = 1; i < list.length; i++) { var k = tokens[list[i - 1].token] * 1000 + tokens[list[i].token]; c[k] = (c[k] || 0) + 1; } for (var k in c) l.push([Math.floor(k / 1000), k % 1000, c[k]]); l.sort(function (a, b) { return b[2] - a[2]; }); return [].concat.apply([order.length], l.slice(0, 60)); };\n  show(\"heard\", pairs(src.list)); show(\"wrote\", pairs(out.slice(kept))); show(\"info\", [most, out.length - kept]);\n}\n\n// Transport and clip positions count quarter notes, regardless of denominator.\nvar liveNum = 4, liveDen = 4;\nfunction hostNum(v) { if (v > 0) liveNum = v; }\nfunction hostDen(v) { if (v > 0) liveDen = v; }\nfunction barBeats(choice) {\n  if (choice) return [0, 4, 3, 5, 3, 3.5, 4.5, 6][choice];\n  var clip = typeof ctx !== \"undefined\" && ctx.clip || {};\n  if (clip.signature_numerator > 0 && clip.signature_denominator > 0)\n    return 4 * clip.signature_numerator / clip.signature_denominator;\n  return 4 * liveNum / liveDen;\n}\n",
 					"filename": "none",
 					"fontface": 0,
 					"fontname": "<Monospaced>",
@@ -247,6 +247,236 @@
 			{
 				"box": {
 					"id": "obj-11",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1170,
+						190,
+						117,
+						22
+					],
+					"text": "prepend hostNum"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-12",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1170,
+						40,
+						103,
+						22
+					],
+					"text": "path live_set"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-13",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						1170,
+						70,
+						75,
+						22
+					],
+					"text": "live.path"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-14",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						""
+					],
+					"patching_rect": [
+						1170,
+						100,
+						47,
+						22
+					],
+					"text": "t b l"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-15",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1170,
+						130,
+						208,
+						22
+					],
+					"text": "property signature_numerator"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-16",
+					"maxclass": "newobj",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						1170,
+						160,
+						103,
+						22
+					],
+					"text": "live.observer",
+					"saved_object_attributes": {
+						"_persistence": 0
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-17",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1330,
+						190,
+						117,
+						22
+					],
+					"text": "prepend hostDen"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-18",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1330,
+						40,
+						103,
+						22
+					],
+					"text": "path live_set"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-19",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						""
+					],
+					"patching_rect": [
+						1330,
+						70,
+						75,
+						22
+					],
+					"text": "live.path"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-20",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						""
+					],
+					"patching_rect": [
+						1330,
+						100,
+						47,
+						22
+					],
+					"text": "t b l"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-21",
+					"maxclass": "message",
+					"numinlets": 2,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						1330,
+						130,
+						222,
+						22
+					],
+					"text": "property signature_denominator"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-22",
+					"maxclass": "newobj",
+					"numinlets": 2,
+					"numoutlets": 2,
+					"outlettype": [
+						"",
+						""
+					],
+					"patching_rect": [
+						1330,
+						160,
+						103,
+						22
+					],
+					"text": "live.observer",
+					"saved_object_attributes": {
+						"_persistence": 0
+					}
+				}
+			},
+			{
+				"box": {
+					"id": "obj-23",
 					"maxclass": "panel",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -279,7 +509,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-12",
+					"id": "obj-24",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -312,7 +542,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-13",
+					"id": "obj-25",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -345,7 +575,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-14",
+					"id": "obj-26",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -378,7 +608,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-15",
+					"id": "obj-27",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -411,7 +641,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-16",
+					"id": "obj-28",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -444,7 +674,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-17",
+					"id": "obj-29",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -478,7 +708,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-18",
+					"id": "obj-30",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -512,7 +742,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-19",
+					"id": "obj-31",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -546,7 +776,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-20",
+					"id": "obj-32",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -580,7 +810,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-21",
+					"id": "obj-33",
 					"maxclass": "live.comment",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -614,7 +844,41 @@
 			},
 			{
 				"box": {
-					"id": "obj-22",
+					"id": "obj-34",
+					"maxclass": "live.comment",
+					"numinlets": 1,
+					"numoutlets": 0,
+					"patching_rect": [
+						1400,
+						140,
+						80,
+						18
+					],
+					"text": "Meter",
+					"fontname": "Ableton Sans Medium",
+					"fontsize": 10,
+					"textcolor": [
+						0.290196,
+						0.341176,
+						0.32549,
+						1.0
+					],
+					"textjustification": 0,
+					"fontface": 0,
+					"presentation": 1,
+					"presentation_rect": [
+						4,
+						64,
+						66,
+						15
+					],
+					"varname": "label_meter",
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-35",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -694,7 +958,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-23",
+					"id": "obj-36",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -712,7 +976,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-24",
+					"id": "obj-37",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -731,7 +995,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-25",
+					"id": "obj-38",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -812,7 +1076,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-26",
+					"id": "obj-39",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -830,7 +1094,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-27",
+					"id": "obj-40",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -849,7 +1113,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-28",
+					"id": "obj-41",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -930,7 +1194,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-29",
+					"id": "obj-42",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -948,7 +1212,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-30",
+					"id": "obj-43",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -967,7 +1231,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-31",
+					"id": "obj-44",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1048,7 +1312,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-32",
+					"id": "obj-45",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1066,7 +1330,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-33",
+					"id": "obj-46",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1085,7 +1349,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-34",
+					"id": "obj-47",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1166,7 +1430,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-35",
+					"id": "obj-48",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1184,7 +1448,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-36",
+					"id": "obj-49",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1203,7 +1467,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-37",
+					"id": "obj-50",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1294,7 +1558,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-38",
+					"id": "obj-51",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1312,7 +1576,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-39",
+					"id": "obj-52",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1331,7 +1595,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-40",
+					"id": "obj-53",
 					"maxclass": "live.menu",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1420,7 +1684,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-41",
+					"id": "obj-54",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1438,7 +1702,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-42",
+					"id": "obj-55",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1457,7 +1721,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-43",
+					"id": "obj-56",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1538,7 +1802,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-44",
+					"id": "obj-57",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1556,7 +1820,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-45",
+					"id": "obj-58",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1575,7 +1839,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-46",
+					"id": "obj-59",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1655,7 +1919,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-47",
+					"id": "obj-60",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1673,7 +1937,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-48",
+					"id": "obj-61",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1692,7 +1956,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-49",
+					"id": "obj-62",
 					"maxclass": "live.numbox",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1773,7 +2037,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-50",
+					"id": "obj-63",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1791,7 +2055,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-51",
+					"id": "obj-64",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 2,
@@ -1810,7 +2074,139 @@
 			},
 			{
 				"box": {
-					"id": "obj-52",
+					"id": "obj-65",
+					"maxclass": "live.menu",
+					"numinlets": 1,
+					"numoutlets": 3,
+					"outlettype": [
+						"",
+						"",
+						"float"
+					],
+					"patching_rect": [
+						150,
+						290,
+						78,
+						15
+					],
+					"varname": "meter",
+					"parameter_enable": 1,
+					"annotation": "Live uses the clip signature when supplied, otherwise the Set. Pick a meter to override it in this device. Choices: Live, 4/4, 3/4, 5/4, 6/8, 7/8, 9/8, 12/8. Default Live.",
+					"annotation_name": "Meter",
+					"fontname": "Ableton Sans Medium",
+					"fontsize": 10.0,
+					"presentation": 1,
+					"presentation_rect": [
+						70,
+						64,
+						78,
+						15
+					],
+					"saved_attribute_attributes": {
+						"valueof": {
+							"parameter_annotation_name": "Meter",
+							"parameter_enum": [
+								"Live",
+								"4/4",
+								"3/4",
+								"5/4",
+								"6/8",
+								"7/8",
+								"9/8",
+								"12/8"
+							],
+							"parameter_info": "Live uses the clip signature when supplied, otherwise the Set. Pick a meter to override it in this device. Choices: Live, 4/4, 3/4, 5/4, 6/8, 7/8, 9/8, 12/8. Default Live.",
+							"parameter_initial": [
+								0
+							],
+							"parameter_initial_enable": 1,
+							"parameter_linknames": 0,
+							"parameter_longname": "Meter",
+							"parameter_mmax": 7,
+							"parameter_modmode": 0,
+							"parameter_shortname": "Meter",
+							"parameter_type": 2
+						}
+					},
+					"textcolor": [
+						0.070588,
+						0.109804,
+						0.101961,
+						1.0
+					],
+					"bordercolor": [
+						0.698039,
+						0.737255,
+						0.721569,
+						1.0
+					],
+					"focusbordercolor": [
+						0.070588,
+						0.109804,
+						0.101961,
+						1.0
+					],
+					"activebgcolor": [
+						0.956863,
+						0.968627,
+						0.960784,
+						1.0
+					],
+					"hltcolor": [
+						0.478431,
+						0.827451,
+						0.980392,
+						1.0
+					],
+					"tricolor": [
+						0.070588,
+						0.109804,
+						0.101961,
+						1.0
+					],
+					"hidden": 1
+				}
+			},
+			{
+				"box": {
+					"id": "obj-66",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 1,
+					"outlettype": [
+						""
+					],
+					"patching_rect": [
+						150,
+						355,
+						145,
+						22
+					],
+					"text": "prepend param meter"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-67",
+					"maxclass": "newobj",
+					"numinlets": 1,
+					"numoutlets": 2,
+					"outlettype": [
+						"bang",
+						"float"
+					],
+					"patching_rect": [
+						150,
+						335,
+						47,
+						22
+					],
+					"text": "t b f"
+				}
+			},
+			{
+				"box": {
+					"id": "obj-68",
 					"maxclass": "live.tab",
 					"numinlets": 1,
 					"numoutlets": 3,
@@ -1827,7 +2223,7 @@
 					],
 					"varname": "page",
 					"parameter_enable": 1,
-					"annotation": "Chooses which controls are shown. It does not change the result. Choices: Learn, Write. Default Learn.",
+					"annotation": "Chooses which controls are shown. It does not change the result. Choices: Learn, Write, Meter. Default Learn.",
 					"annotation_name": "Page",
 					"fontname": "Ableton Sans Medium",
 					"fontsize": 10.0,
@@ -1843,9 +2239,10 @@
 							"parameter_annotation_name": "Page",
 							"parameter_enum": [
 								"Learn",
-								"Write"
+								"Write",
+								"Meter"
 							],
-							"parameter_info": "Chooses which controls are shown. It does not change the result. Choices: Learn, Write. Default Learn.",
+							"parameter_info": "Chooses which controls are shown. It does not change the result. Choices: Learn, Write, Meter. Default Learn.",
 							"parameter_initial": [
 								0
 							],
@@ -1853,7 +2250,7 @@
 							"parameter_invisible": 2,
 							"parameter_linknames": 0,
 							"parameter_longname": "Page",
-							"parameter_mmax": 1,
+							"parameter_mmax": 2,
 							"parameter_modmode": 0,
 							"parameter_shortname": "Page",
 							"parameter_type": 2,
@@ -1902,7 +2299,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-53",
+					"id": "obj-69",
 					"maxclass": "newobj",
 					"numinlets": 1,
 					"numoutlets": 1,
@@ -1920,7 +2317,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-54",
+					"id": "obj-70",
 					"maxclass": "v8.codebox",
 					"numinlets": 1,
 					"numoutlets": 0,
@@ -1930,7 +2327,7 @@
 						420,
 						120
 					],
-					"code": "// Learner, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.\ninlets = 1; outlets = 0;\nvar PAGES = [[\"novelty\", \"label_novelty\", \"memory\", \"label_memory\", \"copies\", \"label_copies\", \"link\", \"label_link\", \"range\", \"label_range\"], [\"keep\", \"label_keep\", \"density\", \"label_density\", \"phrase\", \"label_phrase\", \"ending\", \"label_ending\", \"seed\", \"label_seed\"]];\nfunction page(n) {\n  for (var i = 0; i < PAGES.length; i++) for (var j = 0; j < PAGES[i].length; j++) {\n    var o = this.patcher.getnamed(PAGES[i][j]); if (o) o.hidden = i === n ? 0 : 1;\n  }\n}\n",
+					"code": "// Learner, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.\ninlets = 1; outlets = 0;\nvar PAGES = [[\"novelty\", \"label_novelty\", \"memory\", \"label_memory\", \"copies\", \"label_copies\", \"link\", \"label_link\", \"range\", \"label_range\"], [\"keep\", \"label_keep\", \"density\", \"label_density\", \"phrase\", \"label_phrase\", \"ending\", \"label_ending\", \"seed\", \"label_seed\"], [\"meter\", \"label_meter\"]];\nfunction page(n) {\n  for (var i = 0; i < PAGES.length; i++) for (var j = 0; j < PAGES[i].length; j++) {\n    var o = this.patcher.getnamed(PAGES[i][j]); if (o) o.hidden = i === n ? 0 : 1;\n  }\n}\n",
 					"filename": "none",
 					"fontface": 0,
 					"fontname": "<Monospaced>",
@@ -1943,7 +2340,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-55",
+					"id": "obj-71",
 					"maxclass": "newobj",
 					"numinlets": 7,
 					"numoutlets": 7,
@@ -1967,7 +2364,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-56",
+					"id": "obj-72",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -1985,7 +2382,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-57",
+					"id": "obj-73",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -2003,7 +2400,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-58",
+					"id": "obj-74",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -2021,7 +2418,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-59",
+					"id": "obj-75",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -2039,7 +2436,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-60",
+					"id": "obj-76",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -2057,7 +2454,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-61",
+					"id": "obj-77",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -2075,7 +2472,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-62",
+					"id": "obj-78",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -2093,7 +2490,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-63",
+					"id": "obj-79",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -2111,7 +2508,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-64",
+					"id": "obj-80",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -2129,7 +2526,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-65",
+					"id": "obj-81",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -2147,7 +2544,7 @@
 			},
 			{
 				"box": {
-					"id": "obj-66",
+					"id": "obj-82",
 					"maxclass": "message",
 					"numinlets": 2,
 					"numoutlets": 1,
@@ -2252,691 +2649,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-22",
-						0
-					],
-					"destination": [
-						"obj-24",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						1
-					],
-					"destination": [
-						"obj-23",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-24",
-						0
-					],
-					"destination": [
-						"obj-10",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-23",
-						0
-					],
-					"destination": [
-						"obj-7",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-23",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-25",
-						0
-					],
-					"destination": [
-						"obj-27",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						1
-					],
-					"destination": [
-						"obj-26",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-27",
-						0
-					],
-					"destination": [
-						"obj-10",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-26",
-						0
-					],
-					"destination": [
-						"obj-7",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-26",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-28",
-						0
-					],
-					"destination": [
-						"obj-30",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-30",
-						1
-					],
-					"destination": [
-						"obj-29",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-30",
-						0
-					],
-					"destination": [
-						"obj-10",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-29",
-						0
-					],
-					"destination": [
-						"obj-7",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-29",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-31",
-						0
-					],
-					"destination": [
-						"obj-33",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-33",
-						1
-					],
-					"destination": [
-						"obj-32",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-33",
-						0
-					],
-					"destination": [
-						"obj-10",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-32",
-						0
-					],
-					"destination": [
-						"obj-7",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-32",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-34",
-						0
-					],
-					"destination": [
-						"obj-36",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-36",
-						1
-					],
-					"destination": [
-						"obj-35",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-36",
-						0
-					],
-					"destination": [
-						"obj-10",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-35",
-						0
-					],
-					"destination": [
-						"obj-7",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-35",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-37",
-						0
-					],
-					"destination": [
-						"obj-39",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						1
-					],
-					"destination": [
-						"obj-38",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-39",
-						0
-					],
-					"destination": [
-						"obj-10",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-38",
-						0
-					],
-					"destination": [
-						"obj-7",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-38",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-40",
-						0
-					],
-					"destination": [
-						"obj-42",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-42",
-						1
-					],
-					"destination": [
-						"obj-41",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-42",
-						0
-					],
-					"destination": [
-						"obj-10",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-41",
-						0
-					],
-					"destination": [
-						"obj-7",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-41",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-43",
-						0
-					],
-					"destination": [
-						"obj-45",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-45",
-						1
-					],
-					"destination": [
-						"obj-44",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-45",
-						0
-					],
-					"destination": [
-						"obj-10",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-44",
-						0
-					],
-					"destination": [
-						"obj-7",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-44",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-46",
-						0
-					],
-					"destination": [
-						"obj-48",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-48",
-						1
-					],
-					"destination": [
-						"obj-47",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-48",
-						0
-					],
-					"destination": [
-						"obj-10",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-47",
-						0
-					],
-					"destination": [
-						"obj-7",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-47",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-49",
-						0
-					],
-					"destination": [
-						"obj-51",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-51",
-						1
-					],
-					"destination": [
-						"obj-50",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-51",
-						0
-					],
-					"destination": [
-						"obj-10",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-50",
-						0
-					],
-					"destination": [
-						"obj-7",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-50",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-52",
-						0
-					],
-					"destination": [
-						"obj-53",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-53",
-						0
-					],
-					"destination": [
-						"obj-54",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-53",
-						0
-					],
-					"destination": [
-						"obj-4",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-4",
-						0
-					],
-					"destination": [
-						"obj-55",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-55",
-						0
-					],
-					"destination": [
-						"obj-56",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-56",
-						0
-					],
-					"destination": [
-						"obj-11",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-55",
-						4
-					],
-					"destination": [
-						"obj-57",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-57",
+						"obj-2",
 						0
 					],
 					"destination": [
@@ -2948,7 +2661,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-57",
+						"obj-12",
 						0
 					],
 					"destination": [
@@ -2960,7 +2673,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-57",
+						"obj-13",
 						0
 					],
 					"destination": [
@@ -2972,7 +2685,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-57",
+						"obj-14",
 						0
 					],
 					"destination": [
@@ -2984,7 +2697,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-57",
+						"obj-15",
 						0
 					],
 					"destination": [
@@ -2996,11 +2709,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-57",
+						"obj-16",
 						0
 					],
 					"destination": [
-						"obj-17",
+						"obj-11",
 						0
 					]
 				}
@@ -3008,7 +2721,31 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-57",
+						"obj-14",
+						1
+					],
+					"destination": [
+						"obj-16",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-11",
+						0
+					],
+					"destination": [
+						"obj-7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-2",
 						0
 					],
 					"destination": [
@@ -3020,7 +2757,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-57",
+						"obj-18",
 						0
 					],
 					"destination": [
@@ -3032,7 +2769,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-57",
+						"obj-19",
 						0
 					],
 					"destination": [
@@ -3044,7 +2781,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-57",
+						"obj-20",
 						0
 					],
 					"destination": [
@@ -3056,19 +2793,7 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-55",
-						3
-					],
-					"destination": [
-						"obj-58",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-58",
+						"obj-21",
 						0
 					],
 					"destination": [
@@ -3080,11 +2805,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-55",
-						2
+						"obj-22",
+						0
 					],
 					"destination": [
-						"obj-59",
+						"obj-17",
 						0
 					]
 				}
@@ -3092,11 +2817,23 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-59",
-						0
+						"obj-20",
+						1
 					],
 					"destination": [
 						"obj-22",
+						1
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-17",
+						0
+					],
+					"destination": [
+						"obj-7",
 						0
 					]
 				}
@@ -3104,23 +2841,371 @@
 			{
 				"patchline": {
 					"source": [
+						"obj-35",
+						0
+					],
+					"destination": [
+						"obj-37",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-37",
+						1
+					],
+					"destination": [
+						"obj-36",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-37",
+						0
+					],
+					"destination": [
+						"obj-10",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-36",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-38",
+						0
+					],
+					"destination": [
+						"obj-40",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-40",
+						1
+					],
+					"destination": [
+						"obj-39",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-40",
+						0
+					],
+					"destination": [
+						"obj-10",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-39",
+						0
+					],
+					"destination": [
+						"obj-7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-39",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-41",
+						0
+					],
+					"destination": [
+						"obj-43",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-43",
+						1
+					],
+					"destination": [
+						"obj-42",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-43",
+						0
+					],
+					"destination": [
+						"obj-10",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-42",
+						0
+					],
+					"destination": [
+						"obj-7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-42",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-44",
+						0
+					],
+					"destination": [
+						"obj-46",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-46",
+						1
+					],
+					"destination": [
+						"obj-45",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-46",
+						0
+					],
+					"destination": [
+						"obj-10",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-45",
+						0
+					],
+					"destination": [
+						"obj-7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-45",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-47",
+						0
+					],
+					"destination": [
+						"obj-49",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-49",
+						1
+					],
+					"destination": [
+						"obj-48",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-49",
+						0
+					],
+					"destination": [
+						"obj-10",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-48",
+						0
+					],
+					"destination": [
+						"obj-7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-48",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-50",
+						0
+					],
+					"destination": [
+						"obj-52",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-52",
+						1
+					],
+					"destination": [
+						"obj-51",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-52",
+						0
+					],
+					"destination": [
+						"obj-10",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-51",
+						0
+					],
+					"destination": [
+						"obj-7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-51",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-53",
+						0
+					],
+					"destination": [
 						"obj-55",
-						3
-					],
-					"destination": [
-						"obj-60",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-60",
-						0
-					],
-					"destination": [
-						"obj-22",
 						0
 					]
 				}
@@ -3132,19 +3217,7 @@
 						1
 					],
 					"destination": [
-						"obj-61",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-61",
-						0
-					],
-					"destination": [
-						"obj-22",
+						"obj-54",
 						0
 					]
 				}
@@ -3153,10 +3226,10 @@
 				"patchline": {
 					"source": [
 						"obj-55",
-						5
+						0
 					],
 					"destination": [
-						"obj-62",
+						"obj-10",
 						0
 					]
 				}
@@ -3164,11 +3237,47 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-62",
+						"obj-54",
 						0
 					],
 					"destination": [
-						"obj-22",
+						"obj-7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-54",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-56",
+						0
+					],
+					"destination": [
+						"obj-58",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-58",
+						1
+					],
+					"destination": [
+						"obj-57",
 						0
 					]
 				}
@@ -3180,7 +3289,31 @@
 						0
 					],
 					"destination": [
-						"obj-25",
+						"obj-10",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-57",
+						0
+					],
+					"destination": [
+						"obj-7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-57",
+						0
+					],
+					"destination": [
+						"obj-4",
 						0
 					]
 				}
@@ -3192,7 +3325,7 @@
 						0
 					],
 					"destination": [
-						"obj-25",
+						"obj-61",
 						0
 					]
 				}
@@ -3200,11 +3333,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-60",
-						0
+						"obj-61",
+						1
 					],
 					"destination": [
-						"obj-25",
+						"obj-60",
 						0
 					]
 				}
@@ -3216,7 +3349,31 @@
 						0
 					],
 					"destination": [
-						"obj-25",
+						"obj-10",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-60",
+						0
+					],
+					"destination": [
+						"obj-7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-60",
+						0
+					],
+					"destination": [
+						"obj-4",
 						0
 					]
 				}
@@ -3226,270 +3383,6 @@
 					"source": [
 						"obj-62",
 						0
-					],
-					"destination": [
-						"obj-25",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-58",
-						0
-					],
-					"destination": [
-						"obj-28",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-59",
-						0
-					],
-					"destination": [
-						"obj-28",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-60",
-						0
-					],
-					"destination": [
-						"obj-28",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-61",
-						0
-					],
-					"destination": [
-						"obj-28",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-62",
-						0
-					],
-					"destination": [
-						"obj-28",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-58",
-						0
-					],
-					"destination": [
-						"obj-31",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-59",
-						0
-					],
-					"destination": [
-						"obj-31",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-60",
-						0
-					],
-					"destination": [
-						"obj-31",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-61",
-						0
-					],
-					"destination": [
-						"obj-31",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-62",
-						0
-					],
-					"destination": [
-						"obj-31",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-58",
-						0
-					],
-					"destination": [
-						"obj-34",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-59",
-						0
-					],
-					"destination": [
-						"obj-34",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-60",
-						0
-					],
-					"destination": [
-						"obj-34",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-61",
-						0
-					],
-					"destination": [
-						"obj-34",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-62",
-						0
-					],
-					"destination": [
-						"obj-34",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-58",
-						0
-					],
-					"destination": [
-						"obj-37",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-59",
-						0
-					],
-					"destination": [
-						"obj-37",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-60",
-						0
-					],
-					"destination": [
-						"obj-37",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-61",
-						0
-					],
-					"destination": [
-						"obj-37",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-55",
-						5
-					],
-					"destination": [
-						"obj-63",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-63",
-						0
-					],
-					"destination": [
-						"obj-37",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-55",
-						3
 					],
 					"destination": [
 						"obj-64",
@@ -3501,70 +3394,10 @@
 				"patchline": {
 					"source": [
 						"obj-64",
-						0
+						1
 					],
 					"destination": [
-						"obj-37",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-58",
-						0
-					],
-					"destination": [
-						"obj-40",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-59",
-						0
-					],
-					"destination": [
-						"obj-40",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-60",
-						0
-					],
-					"destination": [
-						"obj-40",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-61",
-						0
-					],
-					"destination": [
-						"obj-40",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
 						"obj-63",
-						0
-					],
-					"destination": [
-						"obj-40",
 						0
 					]
 				}
@@ -3576,7 +3409,7 @@
 						0
 					],
 					"destination": [
-						"obj-40",
+						"obj-10",
 						0
 					]
 				}
@@ -3584,11 +3417,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-58",
+						"obj-63",
 						0
 					],
 					"destination": [
-						"obj-43",
+						"obj-7",
 						0
 					]
 				}
@@ -3596,227 +3429,11 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-59",
+						"obj-63",
 						0
 					],
 					"destination": [
-						"obj-43",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-60",
-						0
-					],
-					"destination": [
-						"obj-43",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-61",
-						0
-					],
-					"destination": [
-						"obj-43",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-62",
-						0
-					],
-					"destination": [
-						"obj-43",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-58",
-						0
-					],
-					"destination": [
-						"obj-46",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-59",
-						0
-					],
-					"destination": [
-						"obj-46",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-60",
-						0
-					],
-					"destination": [
-						"obj-46",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-61",
-						0
-					],
-					"destination": [
-						"obj-46",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-62",
-						0
-					],
-					"destination": [
-						"obj-46",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-58",
-						0
-					],
-					"destination": [
-						"obj-49",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-59",
-						0
-					],
-					"destination": [
-						"obj-49",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-60",
-						0
-					],
-					"destination": [
-						"obj-49",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-61",
-						0
-					],
-					"destination": [
-						"obj-49",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-62",
-						0
-					],
-					"destination": [
-						"obj-49",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-58",
-						0
-					],
-					"destination": [
-						"obj-52",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-59",
-						0
-					],
-					"destination": [
-						"obj-52",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-60",
-						0
-					],
-					"destination": [
-						"obj-52",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-61",
-						0
-					],
-					"destination": [
-						"obj-52",
-						0
-					]
-				}
-			},
-			{
-				"patchline": {
-					"source": [
-						"obj-55",
-						5
-					],
-					"destination": [
-						"obj-65",
+						"obj-4",
 						0
 					]
 				}
@@ -3828,7 +3445,7 @@
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-67",
 						0
 					]
 				}
@@ -3836,11 +3453,275 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-55",
+						"obj-67",
+						1
+					],
+					"destination": [
+						"obj-66",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-67",
+						0
+					],
+					"destination": [
+						"obj-10",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-66",
+						0
+					],
+					"destination": [
+						"obj-7",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-66",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-68",
+						0
+					],
+					"destination": [
+						"obj-69",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-69",
+						0
+					],
+					"destination": [
+						"obj-70",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-69",
+						0
+					],
+					"destination": [
+						"obj-4",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-4",
+						0
+					],
+					"destination": [
+						"obj-71",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-71",
+						0
+					],
+					"destination": [
+						"obj-72",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-72",
+						0
+					],
+					"destination": [
+						"obj-23",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-71",
+						4
+					],
+					"destination": [
+						"obj-73",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-73",
+						0
+					],
+					"destination": [
+						"obj-24",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-73",
+						0
+					],
+					"destination": [
+						"obj-25",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-73",
+						0
+					],
+					"destination": [
+						"obj-26",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-73",
+						0
+					],
+					"destination": [
+						"obj-27",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-73",
+						0
+					],
+					"destination": [
+						"obj-28",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-73",
+						0
+					],
+					"destination": [
+						"obj-29",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-73",
+						0
+					],
+					"destination": [
+						"obj-30",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-73",
+						0
+					],
+					"destination": [
+						"obj-31",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-73",
+						0
+					],
+					"destination": [
+						"obj-32",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-73",
+						0
+					],
+					"destination": [
+						"obj-33",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-73",
+						0
+					],
+					"destination": [
+						"obj-34",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-71",
 						3
 					],
 					"destination": [
-						"obj-66",
+						"obj-74",
 						0
 					]
 				}
@@ -3848,65 +3729,922 @@
 			{
 				"patchline": {
 					"source": [
-						"obj-66",
+						"obj-74",
 						0
 					],
 					"destination": [
-						"obj-52",
+						"obj-35",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-71",
+						2
+					],
+					"destination": [
+						"obj-75",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-35",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-71",
+						3
+					],
+					"destination": [
+						"obj-76",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-76",
+						0
+					],
+					"destination": [
+						"obj-35",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-71",
+						1
+					],
+					"destination": [
+						"obj-77",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-77",
+						0
+					],
+					"destination": [
+						"obj-35",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-71",
+						5
+					],
+					"destination": [
+						"obj-78",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-78",
+						0
+					],
+					"destination": [
+						"obj-35",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						0
+					],
+					"destination": [
+						"obj-38",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-38",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-76",
+						0
+					],
+					"destination": [
+						"obj-38",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-77",
+						0
+					],
+					"destination": [
+						"obj-38",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-78",
+						0
+					],
+					"destination": [
+						"obj-38",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						0
+					],
+					"destination": [
+						"obj-41",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-41",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-76",
+						0
+					],
+					"destination": [
+						"obj-41",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-77",
+						0
+					],
+					"destination": [
+						"obj-41",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-78",
+						0
+					],
+					"destination": [
+						"obj-41",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						0
+					],
+					"destination": [
+						"obj-44",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-44",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-76",
+						0
+					],
+					"destination": [
+						"obj-44",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-77",
+						0
+					],
+					"destination": [
+						"obj-44",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-78",
+						0
+					],
+					"destination": [
+						"obj-44",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						0
+					],
+					"destination": [
+						"obj-47",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-47",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-76",
+						0
+					],
+					"destination": [
+						"obj-47",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-77",
+						0
+					],
+					"destination": [
+						"obj-47",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-78",
+						0
+					],
+					"destination": [
+						"obj-47",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						0
+					],
+					"destination": [
+						"obj-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-76",
+						0
+					],
+					"destination": [
+						"obj-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-77",
+						0
+					],
+					"destination": [
+						"obj-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-71",
+						5
+					],
+					"destination": [
+						"obj-79",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-79",
+						0
+					],
+					"destination": [
+						"obj-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-71",
+						3
+					],
+					"destination": [
+						"obj-80",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						0
+					],
+					"destination": [
+						"obj-50",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						0
+					],
+					"destination": [
+						"obj-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-76",
+						0
+					],
+					"destination": [
+						"obj-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-77",
+						0
+					],
+					"destination": [
+						"obj-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-79",
+						0
+					],
+					"destination": [
+						"obj-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						0
+					],
+					"destination": [
+						"obj-53",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-76",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-77",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-78",
+						0
+					],
+					"destination": [
+						"obj-56",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-76",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-77",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-78",
+						0
+					],
+					"destination": [
+						"obj-59",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-76",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-77",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-78",
+						0
+					],
+					"destination": [
+						"obj-62",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						0
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-76",
+						0
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-77",
+						0
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-79",
+						0
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-80",
+						0
+					],
+					"destination": [
+						"obj-65",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-74",
+						0
+					],
+					"destination": [
+						"obj-68",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-75",
+						0
+					],
+					"destination": [
+						"obj-68",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-76",
+						0
+					],
+					"destination": [
+						"obj-68",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-77",
+						0
+					],
+					"destination": [
+						"obj-68",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-71",
+						5
+					],
+					"destination": [
+						"obj-81",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-81",
+						0
+					],
+					"destination": [
+						"obj-68",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-71",
+						3
+					],
+					"destination": [
+						"obj-82",
+						0
+					]
+				}
+			},
+			{
+				"patchline": {
+					"source": [
+						"obj-82",
+						0
+					],
+					"destination": [
+						"obj-68",
 						0
 					]
 				}
 			}
 		],
 		"parameters": {
-			"obj-22": [
+			"obj-35": [
 				"Novelty %",
 				"Novelty",
 				0
 			],
-			"obj-25": [
+			"obj-38": [
 				"Memory notes",
 				"Memory",
 				0
 			],
-			"obj-28": [
+			"obj-41": [
 				"Copy Limit notes",
 				"Copy Max",
 				0
 			],
-			"obj-31": [
+			"obj-44": [
 				"Keep %",
 				"Keep",
 				0
 			],
-			"obj-34": [
+			"obj-47": [
 				"Density %",
 				"Density",
 				0
 			],
-			"obj-37": [
+			"obj-50": [
 				"Phrase",
 				"Phrase",
 				0
 			],
-			"obj-40": [
+			"obj-53": [
 				"Ending",
 				"Ending",
 				0
 			],
-			"obj-43": [
+			"obj-56": [
 				"Seed",
 				"Seed",
 				0
 			],
-			"obj-46": [
+			"obj-59": [
 				"Link %",
 				"Link",
 				0
 			],
-			"obj-49": [
+			"obj-62": [
 				"Range st",
 				"Range",
+				0
+			],
+			"obj-65": [
+				"Meter",
+				"Meter",
 				0
 			],
 			"parameterbanks": {
@@ -3943,6 +4681,30 @@
 						"Copy Limit notes",
 						"Link %",
 						"Range st",
+						"-",
+						"-",
+						"-"
+					],
+					"buttons": [
+						"-",
+						"-",
+						"-",
+						"-",
+						"-",
+						"-",
+						"-",
+						"-"
+					]
+				},
+				"2": {
+					"index": 2,
+					"name": "Timing",
+					"parameters": [
+						"Meter",
+						"-",
+						"-",
+						"-",
+						"-",
 						"-",
 						"-",
 						"-"

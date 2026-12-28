@@ -1,8 +1,8 @@
-// Openata Bassline, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
-var P = {"mode": 0, "a_density": 75, "a_slide": 35, "a_accent": 30, "a_seed": 1, "a_colour": 50, "a_jumps": 25, "a_root": 36, "a_scale": 0, "a_steps": 16, "a_step": 3, "a_swing": 50, "a_turn": 0, "a_vary": 25, "a_gate": 55, "a_level": 75, "b_chromatic": 50, "b_leaps": 30, "b_skips": 12, "b_seed": 2, "b_source": 0, "b_changes": 0, "b_pace": 0, "b_key": 0, "b_step": 1, "b_swing": 64, "b_gate": 88, "b_accent": 40, "b_low": 28, "b_high": 52, "b_level": 92};
+// Openata Note Splitter, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
+var P = {"rule": 0, "turn": 0, "parts": 3, "run": 1, "part": 0, "spread": 12, "depth": 25, "ring": 0, "double": 0, "favour": 0, "middle": 60, "band": 5, "restart": 3, "seed": 1, "follow_live": 1, "manual_bpm": 120};
 function param(id, value) { P[id] = value; if (typeof changed === "function") changed(id, value); }
 var T = {"field": [0.4784, 0.8275, 0.9804], "hi": [0.6471, 0.8824, 0.9882], "lo": [0.4314, 0.7412, 0.8745], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
-var NAME = "Openata Bassline", CANVAS = true;
+var NAME = "Openata Note Splitter", CANVAS = false;
 // Hero display prelude. The device defines draw(w, h) and uses the helpers below. V holds lists sent with show(), M holds meters.
 // The outlet carries colours, see theme.js.
 inlets = 1; outlets = 1;
@@ -68,56 +68,28 @@ function palette_(s) {
   return { ground: ground, card: card, line: blend_(card, text, 0.28), text: text, muted: until_(card, text, 0.66, card, 4.5),
     glow: dark ? until_(T.field, card, 0.35, text, 4.5) : T.field };                 // the family colour, under numbers and on what is switched on
 }
-function view_a(P, V, w, h) {
-  // The first repeat of the line. Height is pitch, a tall block is an accent, a slope is a slide, width is Gate, the thin rule is the home note.
-  // V.line is [steps, then step, semitones from home, accent, slide for each note].
-  // Until Live asks for notes, the line that the default settings give; the test keeps the two equal.
-  var DEFAULT = [16,0,0,1,0,2,0,0,0,4,0,1,0,5,3,0,0,6,0,0,1,7,12,0,0,8,-12,1,1,9,0,0,0,10,5,0,0,12,3,0,1,13,7,1,1,14,19,0,0];
-  function draw(w, h) {
-    var v = V.line || DEFAULT, n = v[0], x = (w - 12) / n, low = -2, high = 2, i;
-    for (i = 1; i < v.length; i += 4) { low = Math.min(low, v[i + 1]); high = Math.max(high, v[i + 1]); }
-    function y(p) { return h - 9 - (p - low) / (high - low) * (h - 18); }
-    for (i = 0; i < n; i += 4) bar(6 + i * x, 4, 1, h - 8, 0.25);
-    bar(6, y(0) - 0.5, w - 12, 1, 0.35);
-    for (i = 1; i < v.length; i += 4) {
-      var left = 6 + v[i] * x + 1, wide = Math.max(2, v[i + 3] ? x * 0.55 : x * P.gate / 100), tall = v[i + 2] ? 9 : 4;
-      bar(left, y(v[i + 1]) - tall / 2, wide, tall, v[i + 2] ? 1 : 0.7);
-      if (v[i + 3] && i + 4 < v.length) path([[left + wide, y(v[i + 1])], [6 + v[i + 4] * x + 1, y(v[i + 5])]], 1.6, 0.9);
-    }
-  }
-  draw(w, h);
-}
-function view_b(P, V, w, h) {
-  // Up to four bars of the walk. A large dot is a root on its chord change, a ring is the step that leads into the next root.
-  // Chord names stand above their root; a line under them means they were read from the clip.
-  // Before the first notes it shows the default line.
-  var CHORDS = [0, "C", 0, "Am", 4, "Dm", 8, "G", 12], WALK = [16, 0, 36, 1, 1, 38, 0, 2, 40, 3, 3, 43, 2, 4, 45, 1, 5, 47, 0, 6, 48, 3, 7, 49, 2, 8, 50, 1, 9, 52, 0, 10, 50, 3, 11, 48, 2, 12, 43, 1, 13, 40, 0, 14, 38, 3, 15, 37, 2];
-  function draw(w, h) {
-    var names = V.chords || CHORDS, list = V.walk || WALK, total = list[0] || 16, low = 999, high = 0, points = [], free = 0, i, last = "", crowd = 0;
-    var across = function (t) { return 9 + t * (w - 14) / total; };
-    for (i = 2; i < list.length; i += 3) { low = Math.min(low, list[i]); high = Math.max(high, list[i]); }
-    var y = function (p) { return h - 7 - (p - low) * (h - 30) / Math.max(7, high - low); };
-    for (i = 3; i < names.length; i += 2) if (names[i] !== names[i - 2]) crowd++;
-    for (i = 1; i < names.length; i += 2) {
-      var x = across(names[i + 1]), text = names[i];
-      if (i > 1) bar(x - 5, 4, 1, h - 8, 0.16);
-      if (text !== last && x - 4 >= free) { label(text, x - 3, 13, crowd > 4 ? 10 : 12, 0, 1); free = x + mgraphics.text_measure(text)[0]; if (names[0]) bar(x - 3, 15.5, free - x, 1.5, 0.6); last = text; }
-    }
-    for (i = 1; i < list.length; i += 3) points.push([across(list[i]), y(list[i + 1])]);
-    path(points, 1, 0.4);
-    for (i = 0; i < points.length; i++) {
-      var role = list[3 * i + 3], a = points[i][0], b = points[i][1];
-      if (role === 2) { colour(T.field); mgraphics.ellipse(a - 2.6, b - 2.6, 5.2, 5.2); mgraphics.fill(); ring(a, b, 2.4, 1.4, 1); } else dot(a, b, role === 1 ? 3.6 : 1.7, 1);
-    }
-  }
-  draw(w, h);
-}
+// One row per part, the last 16 notes from left to right, dot size is loudness. Parts that this copy does not play are rings.
 function draw(w, h) {
-  var prefix = P.mode ? "b_" : "a_";
-  function part(obj) {
-    var result = {}, k;
-    for (k in obj) if (k.slice(0, 2) === prefix) result[k.slice(2)] = obj[k];
-    return result;
+  var n = P.parts, list = V.deal || demo(), top = 36, gap = (h - top - 14) / n, k, i, prev = null, count = list.length / 3, step = (w - 42) / 15;
+  label(P.part ? "Part " + P.part : "All parts", 12, 24, 18);
+  label(["in order", "by chance", "by pitch", "by loudness", "by step"][P.rule], w - 12, 24, 11, 1);
+  for (k = 0; k < n; k++) {
+    var y = h - 14 - (k + 0.5) * gap, mine = !P.part || P.part - 1 === k;
+    label(k + 1, 12, y + 4, 11, 0, mine ? 1 : 0.6); bar(24, y - 0.5, w - 34, 1, mine ? 0.5 : 0.25);
   }
-  (P.mode ? view_b : view_a)(part(P), part(V), w, h);
+  for (i = 0; i < count; i++) {
+    var x = 30 + i * step, a = place(list[3 * i], h, gap), b = place(list[3 * i + 1], h, gap);
+    if (list[3 * i] >= n) { prev = null; continue; }
+    if (prev !== null) path([[x - step, prev], [x, a]], 1, 0.3);
+    prev = a; mark(x, a, list[3 * i], list[3 * i + 2]);
+    if (list[3 * i + 1] >= 0 && list[3 * i + 1] < n) mark(x, b, list[3 * i + 1], list[3 * i + 2]);
+  }
+}
+function place(k, h, gap) { return h - 14 - (k + 0.5) * gap; }
+function mark(x, y, k, v) { var r = 2 + v / 127 * 3; if (!P.part || P.part - 1 === k) dot(x, y, r, 1); else ring(x, y, r - 0.5, 1, 0.7); }
+// Before the first note: what taking turns looks like.
+function demo() {
+  var l = [], i, k, n = P.parts;
+  for (i = 0; i < 16; i++) { k = Math.floor(i / P.run) % (P.turn === 2 ? 2 * n - 2 : n); l.push(P.turn === 1 ? n - 1 - k : k < n ? k : 2 * n - 2 - k, -1, i % 4 ? 75 : 110); }
+  return l;
 }

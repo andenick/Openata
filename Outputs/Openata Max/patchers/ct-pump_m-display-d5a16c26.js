@@ -1,8 +1,8 @@
-// Openata Strummer, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
-var P = {"play": 0, "sweep": 90, "way": 0, "fade": -25, "curve": 25, "loose": 20, "strokes": 6, "rate": 1, "shift": 0, "swing": 50, "up_notes": 3, "up_level": 80, "split": 48, "wait": 15, "seed": 1};
+// Openata Ducker Lite, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
+var P = {"amount": 75, "span": 70, "shape": 25, "offset": 0, "note": 3, "trigger": 0, "highs": 100, "split": 180, "sense": -30, "level": 0, "follow_live": 1, "manual_bpm": 120};
 function param(id, value) { P[id] = value; if (typeof changed === "function") changed(id, value); }
-var T = {"field": [0.4784, 0.8275, 0.9804], "hi": [0.6471, 0.8824, 0.9882], "lo": [0.4314, 0.7412, 0.8745], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
-var NAME = "Openata Strummer", CANVAS = false;
+var T = {"field": [1.0, 0.4078, 0.1137], "hi": [1.0, 0.5961, 0.3961], "lo": [0.8902, 0.3725, 0.1137], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
+var NAME = "Openata Ducker Lite", CANVAS = false;
 // Hero display prelude. The device defines draw(w, h) and uses the helpers below. V holds lists sent with show(), M holds meters.
 // The outlet carries colours, see theme.js.
 inlets = 1; outlets = 1;
@@ -68,31 +68,35 @@ function palette_(s) {
   return { ground: ground, card: card, line: blend_(card, text, 0.28), text: text, muted: until_(card, text, 0.66, card, 4.5),
     glow: dark ? until_(T.field, card, 0.35, text, 4.5) : T.field };                 // the family colour, under numbers and on what is switched on
 }
-// Lines are the notes of the chord, dots the moments the pick reaches them, dot size is loudness. In Pattern the row below is the hand.
+// Two cycles from left to right. The filled shape is the sound that remains; the dip is the space the kick gets.
+// The thin line is the treble, where it differs. The dot below is the place in the cycle.
+var RATE = ["1/16", "1/8T", "1/8", "1/4", "1/2", "1/1"];
+function left(p) {                       // volume at a place in the cycle, 0 to 1
+  p -= Math.floor(p);
+  return 1 - (P.amount / 100) * (1 - Math.pow(Math.min(1, p / (P.span / 100)), Math.pow(2, P.shape / 50)));
+}
 function draw(w, h) {
-  var s = V.stroke || demo(), up = s[0], n = Math.max(1, s[1]), rhythm = P.play === 1, top = 38, foot = rhythm ? h - 34 : h - 14, i, pick = [], last = 0;
-  for (i = 2; i + 2 < s.length; i += 3) last = Math.max(last, s[i + 1]);
-  label(up ? "Up" : "Down", 12, 24, 18);
-  label(Math.round(last) + " ms", w - 12, 24, 18, 1);
-  var far = Math.max(60, last), left = 16, wide = w - 32, gap = n > 1 ? Math.min(20, (foot - top) / (n - 1)) : 0, y0 = (top + foot + gap * (n - 1)) / 2;
-  for (i = 0; i < n; i++) bar(8, y0 - i * gap - 0.5, w - 16, 1, 0.35);
-  for (i = 2; i + 2 < s.length; i += 3) pick.push([left + s[i + 1] / far * wide, y0 - s[i] * gap, s[i + 2]]);
-  if (pick.length > 1) path(pick, 1.5, 0.6);
-  for (i = 0; i < pick.length; i++) dot(pick[i][0], pick[i][1], 1.5 + pick[i][2] / 127 * 5.5, 1);
-  if (rhythm) hand(w, h - 16);
-}
-function hand(w, y) {
-  var i, x, step = (w - 20) / 8, at = V.step ? V.step[0] : -1;
-  for (i = 0; i < 8; i++) {
-    x = 10 + (i + 0.5) * step;
-    var up = P.way === 1 ? 0 : P.way === 2 ? 1 : i % 2, on = ((i - P.shift + 8) % 8) * P.strokes % 8 < P.strokes, s = up ? -1 : 1;
-    if (on) area([[x - 5, y - 4 * s], [x + 5, y - 4 * s], [x, y + 5 * s]], 1); else bar(x - 1.5, y - 1.5, 3, 3, 0.6);
-    if (i === at) bar(x - 6, y + 8, 12, 2, 1);
+  var x0 = 12, x1 = w - 12, top = 40, base = h - 24, tall = base - top, i, x, p, body = [[x0, base]], treble = [], off = P.offset / 100;
+  label("Pump M", 12, 24, 18);
+  label(RATE[P.note], w - 12, 24, 18, 1);
+  if (P.trigger === 2) off = Math.max(0, off);
+  // Half a cycle of lead-in, so that a dip that starts early is seen whole.
+  for (i = 0; i <= 128; i++) {
+    p = i / 128 * 2 - 0.5; x = x0 + (x1 - x0) * i / 128;
+    var v = left(p - off);
+    body.push([x, base - tall * v]);
+    treble.push([x, base - tall * (1 - (1 - v) * P.highs / 100)]);
   }
-}
-// Before the first chord: how the controls would strum six strings.
-function demo() {
-  var l = [P.way === 2 ? 1 : 0, 6], i, x;
-  for (i = 0; i < 6; i++) { x = i / 5; l.push(l[0] ? 5 - i : i, P.sweep * Math.pow(x, Math.pow(2, -P.curve / 50)), 105 * (1 - Math.abs(P.fade) / 100 * 0.7 * (P.fade < 0 ? x : 1 - x))); }
-  return l;
+  body.push([x1, base]);
+  area(body, 0.88);
+  if (P.highs < 99.5) path(treble, 1.5, 0.75);
+  // The kick on each beat hangs from the top and dies away in the space the dip leaves. With Input the dip starts just behind it.
+  for (i = 0; i < 2; i++) {
+    x = x0 + (x1 - x0) * (0.25 + i * 0.5);
+    for (var k = 0; k < 8; k++) bar(x + k * 4, top - 4, 2, 4 + tall * 0.72 * Math.exp(-k * 0.42), 0.7 - k * 0.05);
+  }
+  bar(x0, base + 3, (x1 - x0), 1, 0.35);
+  if (M.phase !== undefined) dot(x0 + (x1 - x0) * (0.25 + (((M.phase + off) % 1 + 1) % 1) * 0.5), base + 3.5, 3, 1);
+  label(P.trigger === 2 ? "waits for hits" : P.trigger === 1 ? "tempo only" : !P.follow_live ? P.manual_bpm + " BPM" : M.locked ? "on Live's beat" : "at Live's tempo", 12, h - 6, 10, 0, 0.85);
+  label("down " + Math.round(P.amount) + " %", w - 12, h - 6, 10, 1, 0.85);
 }

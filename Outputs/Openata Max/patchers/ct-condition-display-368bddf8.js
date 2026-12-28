@@ -1,5 +1,5 @@
 // Openata Chance, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
-var P = {"chance": 75, "safe": 110, "other": 1, "fill": 0, "cycle": 1, "turn": 1, "count": 0, "flip": 0, "roll": 25, "hits": 3, "shape": -40, "span": 1, "low": 0, "high": 127, "seed": 93};
+var P = {"chance": 75, "safe": 110, "other": 1, "fill": 0, "cycle": 1, "turn": 1, "count": 0, "flip": 0, "roll": 25, "hits": 3, "shape": -40, "span": 1, "low": 0, "high": 127, "seed": 93, "follow_live": 1, "manual_bpm": 120};
 function param(id, value) { P[id] = value; if (typeof changed === "function") changed(id, value); }
 var T = {"field": [0.4784, 0.8275, 0.9804], "hi": [0.6471, 0.8824, 0.9882], "lo": [0.4314, 0.7412, 0.8745], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
 var NAME = "Openata Chance", CANVAS = false;

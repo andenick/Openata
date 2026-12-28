@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="360" height="167" viewBox="0 0 360 167" font-family="'Ableton Sans Medium', Inter, Arial, sans-serif" font-weight="500">
+<svg xmlns="http://www.w3.org/2000/svg" width="488" height="167" viewBox="0 0 488 167" font-family="'Ableton Sans Medium', Inter, Arial, sans-serif" font-weight="500">
 <g transform="translate(0 0)"><rect x="0" y="0" width="152" height="147" rx="0" fill="rgba(223,228,226,1)"/>
 <g transform="translate(4 4)"><path d="M4 0h136a4 4 0 0 1 4 4v30a4 4 0 0 1 -4 4h-136a4 4 0 0 1 -4 -4v-30a4 4 0 0 1 4 -4Z" fill="rgb(122,212,250)" fill-opacity="1"/>
 <path d="M6.5 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.3"/>
@@ -41,7 +41,7 @@
 <rect x="70.5" y="96.5" width="77" height="14" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><rect x="71" y="97" width="22.8" height="13" fill="rgba(122,211,250,1)"/><text x="109" y="107.1" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">30 %</text>
 <rect x="70.5" y="112.5" width="77" height="14" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><rect x="109" y="113" width="0" height="13" fill="rgba(122,211,250,1)"/><text x="109" y="123.1" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">0 %</text>
 <rect x="70.5" y="128.5" width="77" height="14" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><rect x="71" y="129" width="19" height="13" fill="rgba(122,211,250,1)"/><text x="109" y="139.1" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">25 %</text>
-<rect x="4.5" y="45.5" width="71" height="15" fill="rgba(122,211,250,1)" stroke="rgba(178,188,184,1)"/><text x="40" y="56.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Change</text><rect x="76.5" y="45.5" width="71" height="15" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="112" y="56.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Keep</text></g>
+<rect x="4.5" y="45.5" width="47" height="15" fill="rgba(122,211,250,1)" stroke="rgba(178,188,184,1)"/><text x="28" y="56.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Change</text><rect x="52.5" y="45.5" width="47" height="15" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="76" y="56.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Keep</text><rect x="100.5" y="45.5" width="47" height="15" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="124" y="56.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Meter</text></g>
 <g transform="translate(168 0)"><rect x="0" y="0" width="152" height="147" rx="0" fill="rgba(223,228,226,1)"/>
 <g transform="translate(4 4)"><path d="M4 0h136a4 4 0 0 1 4 4v30a4 4 0 0 1 -4 4h-136a4 4 0 0 1 -4 -4v-30a4 4 0 0 1 4 -4Z" fill="rgb(122,212,250)" fill-opacity="1"/>
 <path d="M6.5 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.3"/>
@@ -84,6 +84,41 @@
 <rect x="70.5" y="96.5" width="77" height="14" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="74" y="107.1" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">Scale</text><path d="M138 101.5h6l-3 4z" fill="rgba(18,28,26,1)"/>
 <rect x="70.5" y="112.5" width="77" height="14" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><rect x="71" y="113" width="0" height="13" fill="rgba(122,211,250,1)"/><text x="109" y="123.1" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">0 %</text>
 <rect x="70.5" y="128.5" width="77" height="14" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><rect x="71" y="129" width="0.5984251968503937" height="13" fill="rgba(122,211,250,1)"/><text x="109" y="139.1" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">1</text>
-<rect x="4.5" y="45.5" width="71" height="15" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="40" y="56.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Change</text><rect x="76.5" y="45.5" width="71" height="15" fill="rgba(122,211,250,1)" stroke="rgba(178,188,184,1)"/><text x="112" y="56.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Keep</text></g>
+<rect x="4.5" y="45.5" width="47" height="15" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="28" y="56.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Change</text><rect x="52.5" y="45.5" width="47" height="15" fill="rgba(122,211,250,1)" stroke="rgba(178,188,184,1)"/><text x="76" y="56.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Keep</text><rect x="100.5" y="45.5" width="47" height="15" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="124" y="56.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Meter</text></g>
+<g transform="translate(336 0)"><rect x="0" y="0" width="152" height="147" rx="0" fill="rgba(223,228,226,1)"/>
+<g transform="translate(4 4)"><path d="M4 0h136a4 4 0 0 1 4 4v30a4 4 0 0 1 -4 4h-136a4 4 0 0 1 -4 -4v-30a4 4 0 0 1 4 -4Z" fill="rgb(122,212,250)" fill-opacity="1"/>
+<path d="M6.5 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.3"/>
+<path d="M22.75 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
+<path d="M39 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
+<path d="M55.25 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
+<path d="M71.5 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.3"/>
+<path d="M87.75 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
+<path d="M104 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
+<path d="M120.25 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.12"/>
+<path d="M136.5 15h1v20h-1Z" fill="rgb(18,28,26)" fill-opacity="0.3"/>
+<path d="M19.19 19.55L30.38 19.55L30.38 21.45L19.19 21.45L19.19 19.55" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.5" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M112.63 21.88L115.69 21.88L115.69 23.78L112.63 23.78L112.63 21.88" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.5" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M116.69 25.38L131.94 25.38L131.94 27.28L116.69 27.28L116.69 25.38" fill="none" stroke="rgb(18,28,26)" stroke-opacity="0.5" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M7 25.33h7.13v2h-7.13Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M5.1 26.33a2.4 2.4 0 1 1 4.8 0a2.4 2.4 0 1 1 -4.8 0Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M15.13 21.83h3.06v2h-3.06Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M19.19 16.82h11.19v2.7h-11.19Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M31.38 21.83h7.13v2h-7.13Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M39.5 27.67h7.13v2h-7.13Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M47.63 25.33h3.06v2h-3.06Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M51.69 30h15.25v2h-15.25Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M72 25.33h7.13v2h-7.13Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M70.1 26.33a2.4 2.4 0 1 1 4.8 0a2.4 2.4 0 1 1 -4.8 0Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M80.13 21.83h3.06v2h-3.06Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M84.19 16h11.19v2h-11.19Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M96.38 17.17h7.13v2h-7.13Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M104.5 19.5h3.06v2h-3.06Z" fill="rgb(18,28,26)" fill-opacity="0.75"/>
+<path d="M108.56 16.82h3.06v2.7h-3.06Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M112.63 19.15h3.06v2.7h-3.06Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<path d="M116.69 23.82h15.25v2.7h-15.25Z" fill="rgb(18,28,26)" fill-opacity="1"/>
+<text x="7" y="11" font-size="10" fill="rgb(18,28,26)" fill-opacity="1">Changed 4 of 12</text></g>
+<text x="6" y="75.1" font-size="10" text-anchor="start" fill="rgba(74,87,83,1)">Meter</text>
+<rect x="70.5" y="64.5" width="77" height="14" rx="0" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="74" y="75.1" font-size="10" text-anchor="start" fill="rgba(18,28,26,1)">Live</text><path d="M138 69.5h6l-3 4z" fill="rgba(18,28,26,1)"/>
+<rect x="4.5" y="45.5" width="47" height="15" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="28" y="56.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Change</text><rect x="52.5" y="45.5" width="47" height="15" fill="rgba(244,247,245,1)" stroke="rgba(178,188,184,1)"/><text x="76" y="56.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Keep</text><rect x="100.5" y="45.5" width="47" height="15" fill="rgba(122,211,250,1)" stroke="rgba(178,188,184,1)"/><text x="124" y="56.6" font-size="10" text-anchor="middle" fill="rgba(18,28,26,1)">Meter</text></g>
 <text x="0" y="161" font-size="9" fill="#4A5753">Mutation: layout preview, not a Max screenshot. Fonts and knobs are approximate.</text>
 </svg>

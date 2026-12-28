@@ -99,7 +99,7 @@ def main():
         if args.test:
             env=dict(os.environ,CT_M4L_OUT=str(stage))
             env.pop('CT_SLUGS',None)
-            subprocess.run(['node','--test','--test-isolation=none','--test-reporter=spec',HERE/'openata.test.mjs',
+            subprocess.run(['node','--test','--test-isolation=none','--test-reporter=spec',HERE/'openata.test.mjs', HERE/'host_timing.test.mjs',
                             HERE/'js_harness/harness.test.mjs',HERE/'js_harness/theme.test.mjs'],env=env,check=True)
         files = [(path, out/path.relative_to(stage)) for path in stage.rglob('*') if path.is_file()]
         for _,final in files:

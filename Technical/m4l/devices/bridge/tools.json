@@ -6,7 +6,7 @@
    "from_track": {"type": "integer", "minimum": 1, "maximum": 1000, "description": "Continue a long Set at this track number"},
    "from_scene": {"type": "integer", "minimum": 1, "maximum": 10000, "description": "Continue a long Set at this scene number"}}}},
  {"name": "live_selection", "title": "See what the user has selected", "writes": false, "destructive": false, "idempotent": true,
-  "description": "The track, scene, clip, device and parameter the user has selected in Live right now. Use it when they say \"this clip\" or \"this device\".",
+  "description": "The track, scene, clip, device and parameter the user has selected in Live right now. With a clip, includes current Set tempo and meter and the clip meter if available. Use it when they say \"this clip\" or \"this device\".",
   "inputSchema": {"type": "object", "additionalProperties": false, "properties": {}}},
  {"name": "live_get_notes", "title": "Read a MIDI clip", "writes": false, "destructive": false, "idempotent": true,
   "description": "The notes of a MIDI clip as rows [pitch, start, length, velocity], with a fifth number for a chance below 1. Pitch 60 is C3 in Live. Start and length are in quarter-note beats from the clip's own zero. Also returns version, which live_set_notes needs to replace notes.",

@@ -6,7 +6,7 @@ var RATE = [1, 0.5, 1 / 3, 0.25, 1 / 6, 0.125], CLOCK = 1 / 16, FINE = 1 / 32, M
 var lanes, notes, touched = false, form = 0, stash = null, last = {};
 var saver = new Task(save, this), knobber = new Task(knobs, this);
 
-function ms(beats) { return beats * 60000 / bpm; }
+function ms(beats) { return beats * 60000 / (P.follow_live === 0 ? P.manual_bpm : bpm); }
 function lane() { return P.kind ? MELODY : P.lane - 1; }
 function fresh(v, p) { return { v: v, c: 100, r: 1, l: 4, p: p, k: null, skip: null, until: 0 }; }
 function used(i) { for (var s = 0; s < 64; s++) if (lanes[i][s]) return true; return false; }

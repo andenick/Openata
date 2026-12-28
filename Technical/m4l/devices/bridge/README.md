@@ -21,6 +21,8 @@ Lets an AI agent on your computer look at your Live Set and, if you allow it, ch
 2. Turn **Access**, the first encoder on Push, to **Read** or **Control**.
 3. Ask your agent, for example: "What is in this Set?" or "Make the selected clip less busy."
 
+When a clip is open, `live_selection` reports the current Set tempo in quarter notes per minute, the Set meter and the clip meter when available. Prefer the clip meter when editing its bars. Read again to pick up changes. This is a snapshot at the time of the request.
+
 To stop, turn Access to Off or switch the device off. Both work at once.
 
 ## The eight controls

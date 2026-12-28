@@ -1,3 +1,4 @@
+from builder.host import meter
 from builder import Choice, Device, Float, Int, Page, Toggle
 
 DEVICE = Device(
@@ -9,7 +10,7 @@ DEVICE = Device(
         Float("rhythm", "Rhythm", "Share of the changes that move, split or drop a note instead of changing its pitch. 0 leaves rhythm alone.", 0, 100, 30, "%"),
         Float("density", "Density", "What rhythm changes do: above 0 they split notes into more, below 0 they drop notes, at 0 they mostly move them by one grid step.", -100, 100, 0, "%"),
         Float("touch", "Touch", "How much louder or softer the changed notes get. Unchanged notes keep their velocity.", 0, 100, 25, "%"),
-        Choice("anchor", "Anchor", "Notes at the start of each of these spans never change, so the part stays recognisable. If that would hold most of the notes, only the first is held. Counts four beats to a bar.", ("Off", "1 Bar", "2 Beats", "1 Beat"), 1),
+        Choice("anchor", "Anchor", "Notes at the start of each of these spans never change, so the part stays recognisable. If that would hold most of the notes, only the first is held.", ("Off", "1 Bar", "2 Beats", "1 Beat"), 1),
         Toggle("contour", "Keep Shape", "When on, a melody that rose or fell between two notes still does. Repeated notes may move either way.", 1, short="Shape"),
         Choice("notes", "Notes", "Pitches that changed notes may land on. Scale is Live's scale, or the note names in the clip if Live's scale is off. Clip is only the exact notes in the clip, best for drums.", ("Scale", "Clip", "Any"), 0),
         Float("build", "Build", "At 0 the changes are spread evenly. Higher, they gather towards the end of the selection, so a loop starts as written and drifts away.", 0, 100, 0, "%"),
@@ -19,3 +20,5 @@ DEVICE = Device(
     macros=["distance", "reach", "rhythm", "density", "touch", "anchor", "build", "seed"],
     script="logic.js", hero="hero.js",
 )
+
+meter(DEVICE)

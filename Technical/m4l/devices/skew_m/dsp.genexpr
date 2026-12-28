@@ -47,6 +47,8 @@ beats(i) {
 	return i < 7 ? a : b;
 }
 // @params
+Param live_num(4, min=1, max=99);
+Param live_den(4, min=1, max=64);
 Delay left(samplerate * 4.1);
 Delay right(samplerate * 4.1);
 History backL(0);
@@ -92,11 +94,12 @@ if (count == 0) {
 	gain = dbtoa(level);
 	down = duck * clamp((atodb(key) + 45) / 30, 0, 1);
 	press = dbtoa(-down);
-	pace = max(tempo, 20);
+	pace = max(follow_live ? tempo : manual_bpm, 20);
 	ms = sync > 0 ? beats(sync) * 60000 / pace : time;
 	span = mstosamps(clamp(ms, 1, 4000));
-	// Beat: 16, 8, 4, 2, 1, 1/2, 1/4 quarter notes for one turn of the oscillator.
-	move = beat > 0 ? pace / 60 / pow(2, 5 - beat) : shift;
+	// Beat: 4 bars, 2 bars, then fixed note divisions.
+	measure = follow_live ? 4 * live_num / max(live_den, 1) : 4;
+	move = beat > 0 ? pace / 60 / (beat < 3 ? (beat < 2 ? 4 : 2) * measure : pow(2, 5 - beat)) : shift;
 }
 count = count >= 31 ? 0 : count + 1;
 h_fast = fast;

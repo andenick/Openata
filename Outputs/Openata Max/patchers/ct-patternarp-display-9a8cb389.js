@@ -1,8 +1,8 @@
-// Openata Pad Pressure, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
-var P = {"mode": 0, "rate": 3, "hard": 80, "floor": 25, "gate": 55, "soft": 16, "firm": 110, "send": 3, "curve": 0, "smooth": 15, "swing": 50, "cc": 11, "follow": 1, "learn": 0, "double": 1, "let_go": 0, "keep": 0};
+// Openata Arpeggiator, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
+var P = {"rate": 4, "length": 8, "shift": 0, "octaves": 1, "latch": 0, "step_a": 1, "step_b": 3, "step_c": 2, "step_d": 4, "step_e": 1, "step_f": 3, "step_g": 5, "step_h": 0, "step_i": 1, "step_j": 2, "step_k": 3, "step_l": 4, "step_m": 5, "step_n": 4, "step_o": 3, "step_p": 2, "gate": 60, "chance": 100, "accent_len": 3, "accent": 50, "swing": 50, "seed": 1, "restart": 0, "follow_live": 1, "manual_bpm": 120};
 function param(id, value) { P[id] = value; if (typeof changed === "function") changed(id, value); }
 var T = {"field": [0.4784, 0.8275, 0.9804], "hi": [0.6471, 0.8824, 0.9882], "lo": [0.4314, 0.7412, 0.8745], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
-var NAME = "Openata Pad Pressure", CANVAS = false;
+var NAME = "Openata Arpeggiator", CANVAS = false;
 // Hero display prelude. The device defines draw(w, h) and uses the helpers below. V holds lists sent with show(), M holds meters.
 // The outlet carries colours, see theme.js.
 inlets = 1; outlets = 1;
@@ -68,28 +68,25 @@ function palette_(s) {
   return { ground: ground, card: card, line: blend_(card, text, 0.28), text: text, muted: until_(card, text, 0.66, card, 4.5),
     glow: dark ? until_(T.field, card, 0.35, text, 4.5) : T.field };                 // the family colour, under numbers and on what is switched on
 }
-// The way from finger to result. Across: pressure from the pad. Up: what comes out. The shaded field is your range, from Softest to
-// Hardest; the dashes are Hard Press. Every held pad is a dot that climbs the curve, and Latch counts the notes it holds.
-var DOES = [["Roll", "press for repeats"], ["Swell", "press to grow"], ["Shape", "fitted to your hand"], ["Spread", "press to move"], ["Latch", "press hard to hold"]];
+// The written pattern as a climb over rungs. Each rung is a note of the chord; the strong ones are the keys held now, the faint ones
+// repeat them higher. The row below shows the accents as they fall in this pass: with another length they wander against the pattern.
+var LETTER = "abcdefghijklmnop";
 function draw(w, h) {
-  var list = V.hand || [], soft = list.length ? list[0] : P.soft, firm = list.length ? list[1] : P.firm, x0 = 12, wide = w - 24, top = 52, low = h - 22, pts = [], i, r, x, y, rings = 0;
-  function at(raw) { return x0 + wide * raw / 127; }
-  function up(v) { return low - (low - top) * v; }
-  function shape(raw) { return raw <= soft ? 0 : Math.pow(Math.min(1, (raw - soft) / Math.max(1, firm - soft)), Math.pow(2, -P.curve / 50)); }
-  label(DOES[P.mode][0], 12, 24, 18);
-  label(list[2] ? (list[3] < 1 ? "press gently" : list[3] < 2 ? "now press hard" : "got it, turn Learn off") : DOES[P.mode][1], 12, 39, 11);
-  for (i = 0; i <= 40; i++) { r = soft + (firm - soft) * i / 40; if (firm > soft) pts.push([at(r), up(shape(r))]); }
-  area([[at(soft), low]].concat(pts, [[at(127), top], [at(127), low]]), 0.16);
-  path([[x0, low], [at(soft), low]].concat(pts, [[at(127), top]]), 2, 1);
-  if (P.mode === 0 && P.double || P.mode === 4) {
-    y = up(P.hard / 100); for (x = x0; x < w - 12; x += 7) bar(x, y - 0.5, 4, 1, 0.75);
-    label(P.mode ? "hold" : "x 2", x0, y - 4, 11);
+  var now = V.now || [-1, 0, 0], n = P.length, held = now[2] || 3, i, v, x, y, top = 5, line = [], wide = (w - 24) / n, high = 36, low = h - 34, gap, r = n > 12 ? 3 : 4.2;
+  function step(c) { return P["step_" + LETTER.charAt((c + P.shift) % n)]; }
+  for (i = 0; i < n; i++) if (step(i) < 9) top = Math.max(top, step(i));
+  gap = (low - high) / (top - 1);
+  label(NAME, 11, 23, 18);
+  if (P.accent_len) label(n + " : " + P.accent_len, w - 12, 23, 14, 1);
+  if (now[0] >= 0 && now[0] < n) bar(12 + now[0] * wide, high - 7, wide, h - high - 3, 0.2);
+  for (v = 1; v <= top; v++) bar(12, low - (v - 1) * gap - 0.5, w - 24, 1, v <= held ? 0.5 : 0.18);
+  for (i = 0; i < n; i++) { v = step(i); x = 12 + (i + 0.5) * wide; if (v && v < 9) line.push([x, low - (v - 1) * gap]); }
+  if (line.length > 1) path(line, 1.4, 0.5);
+  for (i = 0; i < line.length; i++) dot(line[i][0], line[i][1], r);
+  for (i = 0; i < n; i++) {
+    x = 12 + (i + 0.5) * wide;
+    if (step(i) === 9) for (v = 1; v <= Math.min(held, top); v++) dot(x, low - (v - 1) * gap, r);
+    y = P.accent_len && (i + now[1]) % P.accent_len === 0;
+    if (y) bar(x - Math.min(5, wide / 2 - 1), h - 20, Math.min(10, wide - 2), 8, 1); else bar(x - 1, h - 17, 2, 2, 0.6);
   }
-  label("rest", at(soft) / 2 + x0 / 2, low + 14, 10, soft > 22 ? 0.5 : 0.3); label("full", Math.min(at(firm), w - 14), low + 14, 10, firm > 118 ? 1 : 0.5);
-  for (i = 4; i + 2 < list.length; i += 3) {
-    if (list[i + 2] === 2) { rings++; continue; }
-    x = at(list[i]); y = up(list[i + 1]);
-    bar(x - 0.5, y, 1, low - y, 0.6); dot(x, y, list[i + 2] ? 7 : 5, 1);
-  }
-  if (rings) { label(rings + " held", w - 28, 24, 11, 1); ring(w - 18, 20, 5, 2.5, 1); }
 }

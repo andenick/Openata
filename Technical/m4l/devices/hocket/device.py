@@ -1,3 +1,4 @@
+from builder.host import timing
 from builder import Choice, Device, Float, Group, Int
 
 DEVICE = Device(
@@ -16,10 +17,12 @@ DEVICE = Device(
         Float("favour", "Favour", "For Chance: above 0 later parts get more notes, below 0 earlier ones. At 0 all are equally likely.", -100, 100, 0, "%"),
         Int("middle", "Middle", "For Pitch: the note in the middle of all parts.", 0, 127, 60, "note"),
         Int("band", "Band", "For Pitch: how much of the keyboard each part covers. The outer parts also take everything beyond.", 1, 24, 5, "st"),
-        Choice("restart", "Restart", "Starts dealing again from the first part after this many bars of 4 beats. It always restarts when Live starts, or after 2 seconds of rest when Live is stopped.", ("Off", "1 Bar", "2 Bars", "4 Bars", "8 Bars"), 3),
+        Choice("restart", "Restart", "Starts dealing again from the first part after this many bars. It always restarts when Live starts, or after 2 seconds of rest when Live is stopped.", ("Off", "1 Bar", "2 Bars", "4 Bars", "8 Bars"), 3),
         Int("seed", "Seed", "Picks another deal for Chance, Shuffle and Double. The same Seed always deals the same way.", 1, 127, 1, small=True),
     ],
     groups=[Group("Deal", ["parts", "run", "rule", "turn"]), Group("Parts", ["spread", "ring", "double", "depth", "part"]), Group("Bias", ["favour", "middle", "band"]), Group("Repeat", ["restart", "seed"])],
     macros=["rule", "turn", "parts", "run", "part", "spread", "ring", "double"],
-    script="logic.js", hero="hero.js", clock="16n",
+    script="logic.js", hero="hero.js", clock="16n", host_meter=True,
 )
+
+timing(DEVICE)

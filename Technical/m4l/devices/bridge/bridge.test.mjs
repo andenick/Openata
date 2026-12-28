@@ -101,6 +101,20 @@ test('the selection is what the user sees, also when nothing is selected', () =>
   const s = at(1), i = ids(s), o = s.ask('live_selection'); assert.equal(o.clip.clip, i.clip); assert.equal(o.device.device, i.dev); assert.equal(o.parameter.name, 'Frequency'); assert.equal(o.track.track, i.bass)
   for (const k in s.live.view) s.live.view[k] = null; assert.deepEqual(plain(s.ask('live_selection')), {})
 })
+test('selection reads Set timing and a distinct clip signature, including fallback', () => {
+  const s = at(1)
+  Object.assign(s.live.song.props, {tempo: 137.25, signature_numerator: 3})
+  Object.assign(s.live.verse.props, {signature_numerator: 7, signature_denominator: 8})
+  const r = s.ask('live_selection')
+  assert.equal(r.tempo, 137.25)
+  assert.equal(r.meter, '3/4')
+  assert.equal(r.clip.meter, '7/8')
+  delete s.live.verse.props.signature_denominator
+  const old = s.ask('live_selection')
+  assert.equal(old.clip.meter, undefined)
+  assert.equal(old.meter, '3/4')
+  assert.equal(old.clip.clip, r.clip.clip)
+})
 test('notes come back as rows, by range, and in pages', () => {
   const s = at(1), { clip } = ids(s), o = plain(s.ask('live_get_notes', { clip })); assert.deepEqual(o.notes, [[36, 0, 0.5, 100], [36, 1, 0.5, 90], [43, 2, 1, 80, 0.5], [36, 4, 0.5, 100]])
   assert.deepEqual(plain(s.ask('live_get_notes', { clip, from: 1, to: 4 }).notes), [[36, 1, 0.5, 90], [43, 2, 1, 80, 0.5]])

@@ -88,6 +88,7 @@ function tick(beats) {
   var n = now(), size = SIZE[P.rate], at = Math.round(beats * 4), k = at / size;
   if (Math.abs(n - lastTick) > 1000 || beats <= lastBeats) { anchor = [beats, n]; latest = null; }
   else { beatMs = limit((n - anchor[1]) / (beats - anchor[0]), 60, 3000); if (beats - anchor[0] >= 1) anchor = [beats, n]; }
+  if (!P.follow_live) beatMs = 60000 / P.manual_bpm;
   lastTick = n; lastBeats = beats;
   if (P.play !== 1 || at % size) return;
   k = (k % 8 + 8) % 8;

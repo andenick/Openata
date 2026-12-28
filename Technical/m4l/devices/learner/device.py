@@ -1,3 +1,4 @@
+from builder.host import meter
 from builder import Choice, Device, Float, Int, Page
 
 DEVICE = Device(
@@ -19,3 +20,5 @@ DEVICE = Device(
     macros=["novelty", "memory", "copies", "keep", "density", "phrase", "ending", "seed"],
     script="logic.js", hero="hero.js",
 )
+
+meter(DEVICE)

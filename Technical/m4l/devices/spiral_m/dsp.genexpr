@@ -30,6 +30,8 @@ quarter(x) {
 	return b, y;
 }
 // @params
+Param live_num(4, min=1, max=99);
+Param live_den(4, min=1, max=64);
 Data chain(24, 4);
 History mode(0);
 History stages(8);
@@ -55,8 +57,9 @@ if (renew) {
 }
 
 // Speed and place.
-bar = sync < 2 ? 1 : sync < 3 ? 2 : sync < 4 ? 4 : sync < 5 ? 8 : sync < 6 ? 16 : 32;
-speed = smooth(sync > 0 ? max(tempo, 20) / 60 / bar : pace, 30);
+measure = follow_live ? 4 * live_num / max(live_den, 1) : 4;
+bar = sync < 2 ? 1 : sync < 3 ? 2 : measure * (sync < 4 ? 1 : sync < 5 ? 2 : sync < 6 ? 4 : 8);
+speed = smooth(sync > 0 ? max(follow_live ? tempo : manual_bpm, 20) / 60 / bar : pace, 30);
 turn = phasor(speed);
 ahead = smooth(spread * 0.005, 30);
 loud = follow(max(abs(xL), abs(xR)), 1, 150);

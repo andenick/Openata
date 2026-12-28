@@ -1,3 +1,4 @@
+from builder.host import meter
 from builder import Choice, Device, Float, Int, Page
 
 KEYS = ("Live", "C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B")
@@ -27,3 +28,5 @@ DEVICE = Device(
     macros=["chromatic", "leaps", "skips", "swing", "changes", "low", "step", "seed"],
     script="logic.js", hero="hero.js",
 )
+
+meter(DEVICE)

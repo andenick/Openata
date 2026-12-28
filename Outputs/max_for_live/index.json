@@ -1278,6 +1278,27 @@
      "max": 127,
      "default": 46,
      "unit": "note"
+    },
+    {
+     "id": "meter",
+     "name": "Meter",
+     "short": "Meter",
+     "hint": "Live uses the clip signature when supplied, otherwise the Set. Pick a meter to override it in this device. Choices: Live, 4/4, 3/4, 5/4, 6/8, 7/8, 9/8, 12/8. Default Live.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Live",
+      "4/4",
+      "3/4",
+      "5/4",
+      "6/8",
+      "7/8",
+      "9/8",
+      "12/8"
+     ]
     }
    ],
    "push_banks": [
@@ -1319,6 +1340,12 @@
       "Snare Note",
       "Hat Note",
       "Open Hat Note"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Meter"
      ]
     }
    ]
@@ -2747,6 +2774,32 @@
      "max": 127,
      "default": 93,
      "unit": ""
+    },
+    {
+     "id": "follow_live",
+     "name": "Follow Live",
+     "short": "Live",
+     "hint": "Use the Set tempo and meter for synced values. Off uses Local Tempo and four beats per bar. Free rates stay free. Choices: Off, On. Default On.",
+     "kind": "toggle",
+     "min": 0,
+     "max": 1,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "On"
+     ]
+    },
+    {
+     "id": "manual_bpm",
+     "name": "Local Tempo BPM",
+     "short": "BPM",
+     "hint": "Tempo in BPM for this device when Follow Live is off. Live still starts and stops MIDI playback. Range 20 to 999 BPM, default 120 BPM.",
+     "kind": "float",
+     "min": 20,
+     "max": 999,
+     "default": 120,
+     "unit": "BPM"
     }
    ],
    "push_banks": [
@@ -2773,6 +2826,13 @@
       "Lowest Note",
       "Highest Note",
       "Seed"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Follow Live",
+      "Local Tempo BPM"
      ]
     }
    ]
@@ -2988,6 +3048,32 @@
       "Always",
       "While Held"
      ]
+    },
+    {
+     "id": "follow_live",
+     "name": "Follow Live",
+     "short": "Live",
+     "hint": "Use the Set tempo and meter for synced values. Off uses Local Tempo and four beats per bar. Free rates stay free. Choices: Off, On. Default On.",
+     "kind": "toggle",
+     "min": 0,
+     "max": 1,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "On"
+     ]
+    },
+    {
+     "id": "manual_bpm",
+     "name": "Local Tempo BPM",
+     "short": "BPM",
+     "hint": "Tempo in BPM for this device when Follow Live is off. Live still starts and stops MIDI playback. Range 20 to 999 BPM, default 120 BPM.",
+     "kind": "float",
+     "min": 20,
+     "max": 999,
+     "default": 120,
+     "unit": "BPM"
     }
    ],
    "push_banks": [
@@ -3015,6 +3101,13 @@
       "Swing %",
       "Velocity",
       "Vary %"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Follow Live",
+      "Local Tempo BPM"
      ]
     }
    ]
@@ -3259,6 +3352,32 @@
       "Off",
       "On"
      ]
+    },
+    {
+     "id": "follow_live",
+     "name": "Follow Live",
+     "short": "Live",
+     "hint": "Use the Set tempo and meter for synced values. Off uses Local Tempo and four beats per bar. Free rates stay free. Choices: Off, On. Default On.",
+     "kind": "toggle",
+     "min": 0,
+     "max": 1,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "On"
+     ]
+    },
+    {
+     "id": "manual_bpm",
+     "name": "Local Tempo BPM",
+     "short": "BPM",
+     "hint": "Tempo in BPM for this device when Follow Live is off. Live still starts and stops MIDI playback. Range 20 to 999 BPM, default 120 BPM.",
+     "kind": "float",
+     "min": 20,
+     "max": 999,
+     "default": 120,
+     "unit": "BPM"
     }
    ],
    "push_banks": [
@@ -3308,6 +3427,13 @@
       "Let Go",
       "Curve %",
       "Smooth ms"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Follow Live",
+      "Local Tempo BPM"
      ]
     }
    ]
@@ -3476,11 +3602,11 @@
      "id": "sync",
      "name": "Sync",
      "short": "Sync",
-     "hint": "Locks the echo to a note length at Live's tempo. T is triplet, D is dotted. Choices: Free, 1/32, 1/16T, 1/16, 1/16D, 1/8T, 1/8, 1/8D, 1/4T, 1/4, 1/4D, 1/2, 1/1. Default Free.",
+     "hint": "Locks the echo to a note length at Live's tempo. T is triplet, D is dotted. Choices: Free, 1/32, 1/16T, 1/16, 1/16D, 1/8T, 1/8, 1/8D, 1/4T, 1/4, 1/4D, 1/2, 1/1. Default 1/8D.",
      "kind": "choice",
      "min": 0,
      "max": 12,
-     "default": 0,
+     "default": 7,
      "unit": "",
      "items": [
       "Free",
@@ -3607,6 +3733,32 @@
      "max": 12,
      "default": 0,
      "unit": "dB"
+    },
+    {
+     "id": "follow_live",
+     "name": "Follow Live",
+     "short": "Live",
+     "hint": "Use the Set tempo and meter for synced values. Off uses Local Tempo and four beats per bar. Free rates stay free. Choices: Off, On. Default On.",
+     "kind": "toggle",
+     "min": 0,
+     "max": 1,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "On"
+     ]
+    },
+    {
+     "id": "manual_bpm",
+     "name": "Local Tempo BPM",
+     "short": "BPM",
+     "hint": "Tempo in BPM for this device when Follow Live is off. Live still starts and stops MIDI playback. Range 20 to 999 BPM, default 120 BPM.",
+     "kind": "float",
+     "min": 20,
+     "max": 999,
+     "default": 120,
+     "unit": "BPM"
     }
    ],
    "push_banks": [
@@ -3645,6 +3797,13 @@
      "parameters": [
       "Mix %",
       "Output dB"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Follow Live",
+      "Local Tempo BPM"
      ]
     }
    ]
@@ -3828,6 +3987,32 @@
       "Off",
       "On"
      ]
+    },
+    {
+     "id": "follow_live",
+     "name": "Follow Live",
+     "short": "Live",
+     "hint": "Use the Set tempo and meter for synced values. Off uses Local Tempo and four beats per bar. Free rates stay free. Choices: Off, On. Default On.",
+     "kind": "toggle",
+     "min": 0,
+     "max": 1,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "On"
+     ]
+    },
+    {
+     "id": "manual_bpm",
+     "name": "Local Tempo BPM",
+     "short": "BPM",
+     "hint": "Tempo in BPM for this device when Follow Live is off. Live still starts and stops MIDI playback. Range 20 to 999 BPM, default 120 BPM.",
+     "kind": "float",
+     "min": 20,
+     "max": 999,
+     "default": 120,
+     "unit": "BPM"
     }
    ],
    "push_banks": [
@@ -3852,6 +4037,13 @@
       "Accent Every",
       "Seed",
       "Dry"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Follow Live",
+      "Local Tempo BPM"
      ]
     }
    ]
@@ -4116,6 +4308,27 @@
       "1/32",
       "1/32T"
      ]
+    },
+    {
+     "id": "meter",
+     "name": "Meter",
+     "short": "Meter",
+     "hint": "Live uses the clip signature when supplied, otherwise the Set. Pick a meter to override it in this device. Choices: Live, 4/4, 3/4, 5/4, 6/8, 7/8, 9/8, 12/8. Default Live.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Live",
+      "4/4",
+      "3/4",
+      "5/4",
+      "6/8",
+      "7/8",
+      "9/8",
+      "12/8"
+     ]
     }
    ],
    "push_banks": [
@@ -4140,6 +4353,12 @@
       "Roll",
       "Roll Every",
       "Roll Speed"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Meter"
      ]
     }
    ]
@@ -4412,6 +4631,32 @@
       "Off",
       "On"
      ]
+    },
+    {
+     "id": "follow_live",
+     "name": "Follow Live",
+     "short": "Live",
+     "hint": "Use the Set tempo and meter for synced values. Off uses Local Tempo and four beats per bar. Free rates stay free. Choices: Off, On. Default On.",
+     "kind": "toggle",
+     "min": 0,
+     "max": 1,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "On"
+     ]
+    },
+    {
+     "id": "manual_bpm",
+     "name": "Local Tempo BPM",
+     "short": "BPM",
+     "hint": "Tempo in BPM for this device when Follow Live is off. Live still starts and stops MIDI playback. Range 20 to 999 BPM, default 120 BPM.",
+     "kind": "float",
+     "min": 20,
+     "max": 999,
+     "default": 120,
+     "unit": "BPM"
     }
    ],
    "push_banks": [
@@ -4452,6 +4697,13 @@
       "Step",
       "Velocity",
       "Kind"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Follow Live",
+      "Local Tempo BPM"
      ]
     }
    ]
@@ -5163,7 +5415,7 @@
      "id": "restart",
      "name": "Restart",
      "short": "Restart",
-     "hint": "Starts dealing again from the first part after this many bars of 4 beats. It always restarts when Live starts, or after 2 seconds of rest when Live is stopped. Choices: Off, 1 Bar, 2 Bars, 4 Bars, 8 Bars. Default 4 Bars.",
+     "hint": "Starts dealing again from the first part after this many bars. It always restarts when Live starts, or after 2 seconds of rest when Live is stopped. Choices: Off, 1 Bar, 2 Bars, 4 Bars, 8 Bars. Default 4 Bars.",
      "kind": "choice",
      "min": 0,
      "max": 4,
@@ -5187,6 +5439,32 @@
      "max": 127,
      "default": 1,
      "unit": ""
+    },
+    {
+     "id": "follow_live",
+     "name": "Follow Live",
+     "short": "Live",
+     "hint": "Use the Set tempo and meter for synced values. Off uses Local Tempo and four beats per bar. Free rates stay free. Choices: Off, On. Default On.",
+     "kind": "toggle",
+     "min": 0,
+     "max": 1,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "On"
+     ]
+    },
+    {
+     "id": "manual_bpm",
+     "name": "Local Tempo BPM",
+     "short": "BPM",
+     "hint": "Tempo in BPM for this device when Follow Live is off. Live still starts and stops MIDI playback. Range 20 to 999 BPM, default 120 BPM.",
+     "kind": "float",
+     "min": 20,
+     "max": 999,
+     "default": 120,
+     "unit": "BPM"
     }
    ],
    "push_banks": [
@@ -5226,6 +5504,13 @@
      "parameters": [
       "Restart",
       "Seed"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Follow Live",
+      "Local Tempo BPM"
      ]
     }
    ]
@@ -6085,6 +6370,27 @@
      "max": 96,
      "default": 69,
      "unit": "note"
+    },
+    {
+     "id": "meter",
+     "name": "Meter",
+     "short": "Meter",
+     "hint": "Live uses the clip signature when supplied, otherwise the Set. Pick a meter to override it in this device. Choices: Live, 4/4, 3/4, 5/4, 6/8, 7/8, 9/8, 12/8. Default Live.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Live",
+      "4/4",
+      "3/4",
+      "5/4",
+      "6/8",
+      "7/8",
+      "9/8",
+      "12/8"
+     ]
     }
    ],
    "push_banks": [
@@ -6134,6 +6440,12 @@
       "Key",
       "Scale",
       "Centre Note"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Meter"
      ]
     }
    ]
@@ -6427,6 +6739,27 @@
      "max": 12,
      "default": 2,
      "unit": "st"
+    },
+    {
+     "id": "meter",
+     "name": "Meter",
+     "short": "Meter",
+     "hint": "Live uses the clip signature when supplied, otherwise the Set. Pick a meter to override it in this device. Choices: Live, 4/4, 3/4, 5/4, 6/8, 7/8, 9/8, 12/8. Default Live.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Live",
+      "4/4",
+      "3/4",
+      "5/4",
+      "6/8",
+      "7/8",
+      "9/8",
+      "12/8"
+     ]
     }
    ],
    "push_banks": [
@@ -6451,6 +6784,12 @@
       "Copy Limit notes",
       "Link %",
       "Range st"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Meter"
      ]
     }
    ]
@@ -7672,7 +8011,7 @@
      "id": "anchor",
      "name": "Anchor",
      "short": "Anchor",
-     "hint": "Notes at the start of each of these spans never change, so the part stays recognisable. If that would hold most of the notes, only the first is held. Counts four beats to a bar. Choices: Off, 1 Bar, 2 Beats, 1 Beat. Default 1 Bar.",
+     "hint": "Notes at the start of each of these spans never change, so the part stays recognisable. If that would hold most of the notes, only the first is held. Choices: Off, 1 Bar, 2 Beats, 1 Beat. Default 1 Bar.",
      "kind": "choice",
      "min": 0,
      "max": 3,
@@ -7737,6 +8076,27 @@
      "max": 127,
      "default": 1,
      "unit": ""
+    },
+    {
+     "id": "meter",
+     "name": "Meter",
+     "short": "Meter",
+     "hint": "Live uses the clip signature when supplied, otherwise the Set. Pick a meter to override it in this device. Choices: Live, 4/4, 3/4, 5/4, 6/8, 7/8, 9/8, 12/8. Default Live.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Live",
+      "4/4",
+      "3/4",
+      "5/4",
+      "6/8",
+      "7/8",
+      "9/8",
+      "12/8"
+     ]
     }
    ],
    "push_banks": [
@@ -7761,6 +8121,12 @@
       "Notes",
       "Build %",
       "Seed"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Meter"
      ]
     }
    ]
@@ -8822,6 +9188,32 @@
       "Off",
       "On"
      ]
+    },
+    {
+     "id": "follow_live",
+     "name": "Follow Live",
+     "short": "Live",
+     "hint": "Use the Set tempo and meter for synced values. Off uses Local Tempo and four beats per bar. Free rates stay free. Choices: Off, On. Default On.",
+     "kind": "toggle",
+     "min": 0,
+     "max": 1,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "On"
+     ]
+    },
+    {
+     "id": "manual_bpm",
+     "name": "Local Tempo BPM",
+     "short": "BPM",
+     "hint": "Tempo in BPM for this device when Follow Live is off. Live still starts and stops MIDI playback. Range 20 to 999 BPM, default 120 BPM.",
+     "kind": "float",
+     "min": 20,
+     "max": 999,
+     "default": 120,
+     "unit": "BPM"
     }
    ],
    "push_banks": [
@@ -8871,6 +9263,13 @@
       "Swing %",
       "Restart",
       "Seed"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Follow Live",
+      "Local Tempo BPM"
      ]
     }
    ]
@@ -8987,6 +9386,27 @@
      "max": 200,
      "default": 100,
      "unit": "%"
+    },
+    {
+     "id": "meter",
+     "name": "Meter",
+     "short": "Meter",
+     "hint": "Live uses the clip signature when supplied, otherwise the Set. Pick a meter to override it in this device. Choices: Live, 4/4, 3/4, 5/4, 6/8, 7/8, 9/8, 12/8. Default Live.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Live",
+      "4/4",
+      "3/4",
+      "5/4",
+      "6/8",
+      "7/8",
+      "9/8",
+      "12/8"
+     ]
     }
    ],
    "push_banks": [
@@ -9011,6 +9431,12 @@
       "Lean %",
       "Loose %",
       "Seed"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Meter"
      ]
     }
    ]
@@ -9259,6 +9685,27 @@
       "Off",
       "On"
      ]
+    },
+    {
+     "id": "meter",
+     "name": "Meter",
+     "short": "Meter",
+     "hint": "Live uses the clip signature when supplied, otherwise the Set. Pick a meter to override it in this device. Choices: Live, 4/4, 3/4, 5/4, 6/8, 7/8, 9/8, 12/8. Default Live.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Live",
+      "4/4",
+      "3/4",
+      "5/4",
+      "6/8",
+      "7/8",
+      "9/8",
+      "12/8"
+     ]
     }
    ],
    "push_banks": [
@@ -9300,6 +9747,12 @@
       "Key",
       "Mode",
       "Leading Note"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Meter"
      ]
     }
    ]
@@ -9436,6 +9889,32 @@
      "max": 12,
      "default": 0,
      "unit": "dB"
+    },
+    {
+     "id": "follow_live",
+     "name": "Follow Live",
+     "short": "Live",
+     "hint": "Use the Set tempo and meter for synced values. Off uses Local Tempo and four beats per bar. Free rates stay free. Choices: Off, On. Default On.",
+     "kind": "toggle",
+     "min": 0,
+     "max": 1,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "On"
+     ]
+    },
+    {
+     "id": "manual_bpm",
+     "name": "Local Tempo BPM",
+     "short": "BPM",
+     "hint": "Tempo in BPM for this device when Follow Live is off. Live still starts and stops MIDI playback. Range 20 to 999 BPM, default 120 BPM.",
+     "kind": "float",
+     "min": 20,
+     "max": 999,
+     "default": 120,
+     "unit": "BPM"
     }
    ],
    "push_banks": [
@@ -9457,6 +9936,13 @@
      "parameters": [
       "Sensitivity dB",
       "Output dB"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Follow Live",
+      "Local Tempo BPM"
      ]
     }
    ]
@@ -10707,11 +11193,11 @@
      "id": "sync",
      "name": "Sync",
      "short": "Sync",
-     "hint": "Locks the repeats to a note length at Live's tempo. T is triplet, D is dotted. Choices: Free, 1/32, 1/16T, 1/16, 1/16D, 1/8T, 1/8, 1/8D, 1/4T, 1/4, 1/4D, 1/2, 1/1. Default Free.",
+     "hint": "Locks the repeats to a note length at Live's tempo. T is triplet, D is dotted. Choices: Free, 1/32, 1/16T, 1/16, 1/16D, 1/8T, 1/8, 1/8D, 1/4T, 1/4, 1/4D, 1/2, 1/1. Default 1/8.",
      "kind": "choice",
      "min": 0,
      "max": 12,
-     "default": 0,
+     "default": 6,
      "unit": "",
      "items": [
       "Free",
@@ -10805,6 +11291,32 @@
      "max": 12,
      "default": 0,
      "unit": "dB"
+    },
+    {
+     "id": "follow_live",
+     "name": "Follow Live",
+     "short": "Live",
+     "hint": "Use the Set tempo and meter for synced values. Off uses Local Tempo and four beats per bar. Free rates stay free. Choices: Off, On. Default On.",
+     "kind": "toggle",
+     "min": 0,
+     "max": 1,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "On"
+     ]
+    },
+    {
+     "id": "manual_bpm",
+     "name": "Local Tempo BPM",
+     "short": "BPM",
+     "hint": "Tempo in BPM for this device when Follow Live is off. Live still starts and stops MIDI playback. Range 20 to 999 BPM, default 120 BPM.",
+     "kind": "float",
+     "min": 20,
+     "max": 999,
+     "default": 120,
+     "unit": "BPM"
     }
    ],
    "push_banks": [
@@ -10846,6 +11358,13 @@
       "Mix %",
       "Output dB",
       "Duck dB"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Follow Live",
+      "Local Tempo BPM"
      ]
     }
    ]
@@ -11117,11 +11636,11 @@
      "id": "sync",
      "name": "Sync",
      "short": "Sync",
-     "hint": "Length of one full turn at Live's tempo, instead of Rate. It keeps the speed, not the position in the bar. Choices: Free, 1/4, 1/2, 1 bar, 2 bars, 4 bars, 8 bars. Default Free.",
+     "hint": "Length of one full turn at Live's tempo, instead of Rate. It keeps the speed, not the position in the bar. Choices: Free, 1/4, 1/2, 1 bar, 2 bars, 4 bars, 8 bars. Default 2 bars.",
      "kind": "choice",
      "min": 0,
      "max": 6,
-     "default": 0,
+     "default": 4,
      "unit": "",
      "items": [
       "Free",
@@ -11143,6 +11662,32 @@
      "max": 12,
      "default": 0,
      "unit": "dB"
+    },
+    {
+     "id": "follow_live",
+     "name": "Follow Live",
+     "short": "Live",
+     "hint": "Use the Set tempo and meter for synced values. Off uses Local Tempo and four beats per bar. Free rates stay free. Choices: Off, On. Default On.",
+     "kind": "toggle",
+     "min": 0,
+     "max": 1,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "On"
+     ]
+    },
+    {
+     "id": "manual_bpm",
+     "name": "Local Tempo BPM",
+     "short": "BPM",
+     "hint": "Tempo in BPM for this device when Follow Live is off. Live still starts and stops MIDI playback. Range 20 to 999 BPM, default 120 BPM.",
+     "kind": "float",
+     "min": 20,
+     "max": 999,
+     "default": 120,
+     "unit": "BPM"
     }
    ],
    "push_banks": [
@@ -11165,6 +11710,13 @@
       "Follow %",
       "Sync",
       "Output dB"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Follow Live",
+      "Local Tempo BPM"
      ]
     }
    ]
@@ -11936,6 +12488,32 @@
      "max": 100,
      "default": 30,
      "unit": "%"
+    },
+    {
+     "id": "follow_live",
+     "name": "Follow Live",
+     "short": "Live",
+     "hint": "Use the Set tempo and meter for synced values. Off uses Local Tempo and four beats per bar. Free rates stay free. Choices: Off, On. Default On.",
+     "kind": "toggle",
+     "min": 0,
+     "max": 1,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "On"
+     ]
+    },
+    {
+     "id": "manual_bpm",
+     "name": "Local Tempo BPM",
+     "short": "BPM",
+     "hint": "Tempo in BPM for this device when Follow Live is off. Live still starts and stops MIDI playback. Range 20 to 999 BPM, default 120 BPM.",
+     "kind": "float",
+     "min": 20,
+     "max": 999,
+     "default": 120,
+     "unit": "BPM"
     }
    ],
    "push_banks": [
@@ -11996,6 +12574,13 @@
       "Resonance %",
       "Filter Late Steps",
       "Pan Late Steps"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Follow Live",
+      "Local Tempo BPM"
      ]
     }
    ]
@@ -12190,6 +12775,32 @@
      "max": 127,
      "default": 1,
      "unit": ""
+    },
+    {
+     "id": "follow_live",
+     "name": "Follow Live",
+     "short": "Live",
+     "hint": "Use the Set tempo and meter for synced values. Off uses Local Tempo and four beats per bar. Free rates stay free. Choices: Off, On. Default On.",
+     "kind": "toggle",
+     "min": 0,
+     "max": 1,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "On"
+     ]
+    },
+    {
+     "id": "manual_bpm",
+     "name": "Local Tempo BPM",
+     "short": "BPM",
+     "hint": "Tempo in BPM for this device when Follow Live is off. Live still starts and stops MIDI playback. Range 20 to 999 BPM, default 120 BPM.",
+     "kind": "float",
+     "min": 20,
+     "max": 999,
+     "default": 120,
+     "unit": "BPM"
     }
    ],
    "push_banks": [
@@ -12228,6 +12839,13 @@
       "Split Note",
       "Wait ms",
       "Seed"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Follow Live",
+      "Local Tempo BPM"
      ]
     }
    ]
@@ -13035,10 +13653,10 @@
      "id": "echo_time",
      "name": "Echo Time",
      "short": "Echo Time",
-     "hint": "Time from echo to echo as a note value at the tempo of the Set. What would be longer than 1.9 seconds is halved. Choices: 1/16, 1/8 triplet, 1/8, 1/8 dotted, 1/4, 1/4 dotted. Default 1/8 dotted.",
+     "hint": "Note lengths use the Set tempo. Choose milliseconds for a fixed time. What would be longer than 1.9 seconds is halved. Choices: 1/16, 1/8 triplet, 1/8, 1/8 dotted, 1/4, 1/4 dotted, 125 ms, 250 ms, 375 ms, 500 ms, 750 ms, 1000 ms. Default 1/8 dotted.",
      "kind": "choice",
      "min": 0,
-     "max": 5,
+     "max": 11,
      "default": 3,
      "unit": "",
      "items": [
@@ -13047,7 +13665,13 @@
       "1/8",
       "1/8 dotted",
       "1/4",
-      "1/4 dotted"
+      "1/4 dotted",
+      "125 ms",
+      "250 ms",
+      "375 ms",
+      "500 ms",
+      "750 ms",
+      "1000 ms"
      ]
     },
     {
@@ -14907,6 +15531,27 @@
      "max": 127,
      "default": 92,
      "unit": ""
+    },
+    {
+     "id": "meter",
+     "name": "Meter",
+     "short": "Meter",
+     "hint": "Live uses the clip signature when supplied, otherwise the Set. Pick a meter to override it in this device. Choices: Live, 4/4, 3/4, 5/4, 6/8, 7/8, 9/8, 12/8. Default Live.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Live",
+      "4/4",
+      "3/4",
+      "5/4",
+      "6/8",
+      "7/8",
+      "9/8",
+      "12/8"
+     ]
     }
    ],
    "push_banks": [
@@ -14947,6 +15592,12 @@
       "Lowest Note",
       "Highest Note",
       "Velocity"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Meter"
      ]
     }
    ]

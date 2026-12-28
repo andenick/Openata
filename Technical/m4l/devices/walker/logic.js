@@ -26,7 +26,7 @@ function chord(start, len, root, set, key) {
 // The device's own changes, stacked in thirds on the scale. V is always major, i VII VI V always minor, and the blues uses
 // sevenths throughout.
 function own(total, key, P) {
-  var list = CHANGES[P.changes], n = list ? list.length : 12, len = [n * 4 <= total + 1e-6 ? 4 : 2, 2, 4, 8][P.pace], out = [];
+  var list = CHANGES[P.changes], n = list ? list.length : 12, bar = barBeats(P.meter), len = [n * bar <= total + 1e-6 ? bar : bar / 2, 2, bar, 2 * bar][P.pace], out = [];
   var scale = P.changes === 3 && !has(key.scale, 3) ? MINOR : key.scale, pcs = scale.map(function (x) { return mod(x + key.root, 12); });
   for (var i = 0; i * len < total - 1e-6 && i < 4096; i++) {
     var d = list ? list[i % n] : BLUES[i % n], root = mod(key.root + (list ? scale[d] : d), 12), set;
@@ -37,7 +37,7 @@ function own(total, key, P) {
   return out;
 }
 // Reads chords from notes, one beat at a time. Returns [] if there is nothing to read.
-function heard(notes, ctx, total, key) {
+function heard(notes, ctx, total, key, bar) {
   var beats = Math.min(4096, Math.ceil(total - 1e-6)), rows = [], any = false, i, j, r, s, pc;
   for (i = 0; i < beats; i++) rows.push({ w: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], sum: 0, low: 999, late: 999 });
   for (i = 0; i < notes.length; i++) {
@@ -55,17 +55,22 @@ function heard(notes, ctx, total, key) {
   // The best chain of chords: each beat's fit, less a price for every change, which is lower on a bar line.
   var states = [], best = [], from = [];
   for (r = 0; r < 12; r++) for (s = 0; s < 4; s++) states.push({ root: r, set: SHAPES[s].map(function (x) { return mod(x + r, 12); }), base: s > 1 ? -0.2 : 0 });
-  states.forEach(function (c) { c.base += c.set.filter(function (x) { return has(key.set, x); }).length * 0.05; });
+  // The cost of a pitch class depends on the chord, so compute it only once per state.
+  states.forEach(function (c) {
+    c.base += c.set.filter(function (x) { return has(key.set, x); }).length * 0.05;
+    c.weight = [];
+    for (var t = 0; t < 12; t++) c.weight.push(has(c.set, t) ? 1 : EXTRA[mod(t - c.root, 12)]);
+  });
   for (i = 0; i < beats; i++) {
-    var top = 0, price = Math.abs(mod(i + ctx.start, 4)) < 1e-6 ? 0.3 : 0.7; from.push([]);
+    var top = 0, price = Math.abs(mod(i + ctx.start, bar)) < 1e-6 ? 0.3 : 0.7; from.push([]);
     for (j = 1; i && j < 48; j++) if (best[j] > best[top]) top = j;
-    var peak = best[top], next = [];
+    var peak = best[top], next = [], bass = mod(rows[i].low < 999 ? rows[i].low : rows[i].late, 12);
     for (j = 0; j < 48; j++) {
       var c = states[j], x = rows[i], fit = 0;
       if (x.sum > 0) {
-        for (pc = 0; pc < 12; pc++) fit += x.w[pc] / x.sum * (has(c.set, pc) ? 1 : EXTRA[mod(pc - c.root, 12)]);
+        for (pc = 0; pc < 12; pc++) fit += x.w[pc] / x.sum * c.weight[pc];
         for (s = 0; s < 3; s++) if (!x.w[c.set[s]]) fit -= 0.15;
-        fit += c.base + (mod(x.low < 999 ? x.low : x.late, 12) === c.root ? 0.35 : 0);
+        fit += c.base + (bass === c.root ? 0.35 : 0);
       }
       from[i][j] = i && peak - price > best[j] ? top : j; next.push(fit + (i ? Math.max(best[j], peak - price) : 0));
     }
@@ -92,7 +97,7 @@ function stride(by, leaps) {
 }
 // Every step of the walk gets one pitch. Steps: { t, c: chord, role: 0 passing, 1 root on the change, 2 approach, 3 strong beat }.
 function walk(list, key, P, size, rnd) {
-  var steps = [], low = P.low, high = Math.max(P.high, low + 12), wide = high - low + 1, leaps = P.leaps / 100, outside = P.chromatic / 100, i, k, p, q, up;
+  var steps = [], low = P.low, high = Math.max(P.high, low + 12), wide = high - low + 1, leaps = P.leaps / 100, outside = P.chromatic / 100, i, k, p, q, up, lastQ;
   list.forEach(function (c, at) {
     for (k = 0; k * size < c.len - 1e-6; k++) {
       var t = k * size, last = (k + 1) * size >= c.len - 1e-6;
@@ -111,17 +116,19 @@ function walk(list, key, P, size, rnd) {
   // Where the last beat of a chord may stand, seen from the next root: a step beside it, or a fifth away.
   function lead(by) { var d = Math.abs(by); return d === 1 ? 0 : d === 2 ? 0.15 : d === 5 || d === 7 ? 0.9 : 6; }
   var home = low + mod(steps[0].c.root - low, 12), best = [], back = [];
+  var approach = [], crossing = [];
+  for (q = -12; q <= 12; q++) { approach.push(lead(q)); crossing.push(stride(q, leaps)); }
   if (home + 12 <= high && (home < low + 3 || rnd() < 0.3)) home += 12;
   for (i = 0; i < steps.length; i++) {
-    var s = steps[i], now = [], trace = []; back.push(trace);
+    var s = steps[i], now = [], trace = [], costs = i && steps[i - 1].role === 2 ? approach : crossing; back.push(trace);
     for (p = 0; p < wide; p++) {
       var own = price(s, low + p, 1.1 * rnd()); now[2 * p] = now[2 * p + 1] = 1e9; trace[2 * p] = trace[2 * p + 1] = -1;
       if (!i) { now[2 * p] = now[2 * p + 1] = low + p === home ? 0 : 1e9; continue; }
       if (own >= 1000) continue;
-      for (q = Math.max(0, p - 12); q <= Math.min(wide - 1, p + 12); q++) for (up = 0; up < 2; up++) {
+      for (q = Math.max(0, p - 12), lastQ = Math.min(wide - 1, p + 12); q <= lastQ; q++) for (up = 0; up < 2; up++) {
         var was = best[2 * q + up], way = p > q ? 1 : 0;
         if (was >= 1e9) continue;
-        var cost = was + own + (steps[i - 1].role === 2 ? lead(p - q) : stride(p - q, leaps)) + (way !== up && s.role !== 1 ? 0.45 : 0);
+        var cost = was + own + costs[12 + p - q] + (way !== up && s.role !== 1 ? 0.45 : 0);
         if (cost < now[2 * p + way]) { now[2 * p + way] = cost; trace[2 * p + way] = 2 * q + up; }
       }
     }
@@ -134,7 +141,7 @@ function walk(list, key, P, size, rnd) {
   return steps;
 }
 function run(notes, ctx, P) {
-  var total = Math.min(ctx.end - ctx.start, 4096), key = keyOf(ctx, P), seed = P.seed || ctx.seed, size = [2, 1, 0.5][P.step], list = P.source ? [] : heard(notes, ctx, total, key), read = list.length > 0;
+  var total = Math.min(ctx.end - ctx.start, 4096), key = keyOf(ctx, P), seed = P.seed || ctx.seed, size = [2, 1, 0.5][P.step], bar = barBeats(P.meter), list = P.source ? [] : heard(notes, ctx, total, key, bar), read = list.length > 0;
   if (!read) list = own(total, key, P);
   var steps = walk(list, key, P, size, random(seed * 2)), chance = random(seed * 2 + 1), out = [], view = [], names = [read ? 1 : 0], i;
   // Only the places between the beats swing.

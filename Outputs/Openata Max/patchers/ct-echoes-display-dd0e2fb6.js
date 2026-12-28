@@ -1,8 +1,8 @@
-// Openata Drum Pattern, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
-var P = {"x": 30, "y": 15, "chaos": 15, "seed": 1, "kick": 50, "snare": 50, "hat": 50, "open": 50, "swing": 54, "accent": 60, "fill": 40, "speed": 1, "note_kick": 36, "note_snare": 38, "note_hat": 42, "note_open": 46};
+// Openata Note Echo, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
+var P = {"time": 7, "free": 300, "repeats": 5, "bounce": 0, "step": 2, "unit": 0, "turn": 3, "feedback": 80, "accent": 0, "chance": 100, "seed": 1, "length": 0, "dry": 1, "follow_live": 1, "manual_bpm": 120};
 function param(id, value) { P[id] = value; if (typeof changed === "function") changed(id, value); }
 var T = {"field": [0.4784, 0.8275, 0.9804], "hi": [0.6471, 0.8824, 0.9882], "lo": [0.4314, 0.7412, 0.8745], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
-var NAME = "Openata Drum Pattern", CANVAS = true;
+var NAME = "Openata Note Echo", CANVAS = false;
 // Hero display prelude. The device defines draw(w, h) and uses the helpers below. V holds lists sent with show(), M holds meters.
 // The outlet carries colours, see theme.js.
 inlets = 1; outlets = 1;
@@ -68,20 +68,21 @@ function palette_(s) {
   return { ground: ground, card: card, line: blend_(card, text, 0.28), text: text, muted: until_(card, text, 0.66, card, 4.5),
     glow: dark ? until_(T.field, card, 0.35, text, 4.5) : T.field };                 // the family colour, under numbers and on what is switched on
 }
-// Left the map with the current spot, right the first bar there: open hat, hat, snare and kick from top to bottom.
-// V.bar is one word per drum with a loudness from 0 to 9 for each step.
-// Until Live asks for notes, what the default settings give; the test keeps the two equal.
-var DEFAULT = ["v9000600070006000","v0000900000009000","v0090609070900000","v0000000000000090"];
+// The echoes of the last note: time runs to the right, height is pitch, size is velocity. The first dot is the note itself.
 function draw(w, h) {
-  var v = V.bar || DEFAULT, m = h - 10, left = m + 16, x = (w - left - 5) / 16, y = m / 4, i, d;
-  bar(5, 5, m, m, 0.12);
-  // Straight and Broken below, Half-time and Rolling above.
-  for (i = 0; i < 4; i++) label("SBHR".charAt(i), i % 2 ? 2 + m : 8, i < 2 ? 2 + m : 15, 10, i % 2, 0.7);
-  var px = 5 + 4 + P.x / 100 * (m - 8), py = 5 + m - 4 - P.y / 100 * (m - 8);
-  path([[px, 5], [px, 5 + m]], 1, 0.35); path([[5, py], [5 + m, py]], 1, 0.35); dot(px, py, 4, 1);
-  for (i = 0; i < 16; i += 4) bar(left + (i + 0.5) * x - 0.5, 4, 1, h - 8, 0.25);
-  for (d = 0; d < v.length; d++) for (i = 0; i < 16; i++) {
-    var s = +v[d].charAt(i + 1), cy = 5 + m - (d + 0.5) * y;
-    if (s) dot(left + (i + 0.5) * x, cy, 1 + s / 9 * 2, 0.4 + s / 15);
+  var t = V.trail || [60], n = (t.length - 1) / 3, i, x, y, high = 0, low = 0, end = 1, left = 20, right = w - 16, top = 42, floor = h - 32, span, line = [], r;
+  label(NAME, 11, 23, 18);
+  for (i = 0; i < n; i++) { end = Math.max(end, t[1 + 3 * i]); high = Math.max(high, t[2 + 3 * i]); low = Math.min(low, t[2 + 3 * i]); }
+  span = Math.max(12, high - low); i = (high + low) / 2; high = i + span / 2; low = i - span / 2;
+  function up(p) { return floor - (p - low) / span * (floor - top); }
+  bar(11, up(0) - 0.5, w - 22, 1, 0.35);
+  line.push([left, up(0), P.dry ? 0.8 : 0]);
+  for (i = 0; i < n; i++) line.push([left + t[1 + 3 * i] / end * (right - left), up(t[2 + 3 * i]), t[3 + 3 * i]]);
+  if (line.length > 1) path(line, 1.4, 0.45);
+  for (i = 0; i < line.length; i++) {
+    x = line[i][0]; y = line[i][1]; r = 2 + 5.5 * Math.sqrt(line[i][2]);
+    bar(x - 0.5, y, 1, floor + 6 - y, 0.3);
+    if (i || P.dry) dot(x, y, i ? r * 0.8 : r, 1); else ring(x, y, 5, 1.6, 1);
   }
+  label(n ? n + (n > 1 ? " echoes in " : " echo in ") + (end >= 1000 ? (end / 1000).toFixed(1) + " s" : Math.round(end) + " ms") : "no echoes", 11, h - 8, 10);
 }

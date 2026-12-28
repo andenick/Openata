@@ -18,7 +18,7 @@ Delay right(samplerate * 4.2);
 History backL(0);
 History backR(0);
 
-ms = sync > 0 ? beats(sync) * 60000 / max(tempo, 20) : time;
+ms = sync > 0 ? beats(sync) * 60000 / max(follow_live ? tempo : manual_bpm, 20) : time;
 span = smooth(mstosamps(clamp(ms, 1, 4000)), 120);
 fb = smooth(feedback * 0.01, 30);
 cross = smooth(bounce * 0.01, 30);

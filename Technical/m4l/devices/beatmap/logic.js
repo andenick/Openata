@@ -51,7 +51,7 @@ function bar(P, spots, seed, number) {
   return rows;
 }
 function run(notes, ctx, P) {
-  var step = [0.5, 0.25, 0.125][P.speed], seed = P.seed || ctx.seed, note = [P.note_kick, P.note_snare, P.note_hat, P.note_open], spots = [], out = [], bars = {}, d, i, k;
+  var step = barBeats(P.meter) / [8, 16, 32][P.speed], seed = P.seed || ctx.seed, note = [P.note_kick, P.note_snare, P.note_hat, P.note_open], spots = [], out = [], bars = {}, d, i, k;
   for (d = 0; d < 4; d++) spots.push(spot(P, DRUMS[d]));
   function at(d, k) { var b = Math.floor(k / 16); if (!bars[b]) bars[b] = bar(P, spots, seed, b); return bars[b][d][k - 16 * b]; }
   function time(k) { return (k + (k % 2 ? P.swing / 50 - 1 : 0)) * step; }

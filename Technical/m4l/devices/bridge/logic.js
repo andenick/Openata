@@ -125,6 +125,13 @@ function own(o, k) { return Object.prototype.hasOwnProperty.call(o || {}, k); }
 // Names come from the project. They are shown as data: no control or direction characters, and not endless.
 function clean(s, max) { return String(s === undefined || s === null ? "" : s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, "").trim().slice(0, max || MAX_TEXT); }
 function many(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+// Some clip types or older Live versions may hide signature properties.
+function readMeter(o, into) {
+  try {
+    var beats = Number(one(o, "signature_numerator")), unit = Number(one(o, "signature_denominator"));
+    if (beats > 0 && beats <= 99 && beats % 1 === 0 && [1, 2, 4, 8, 16, 32, 64].indexOf(unit) >= 0) into.meter = beats + "/" + unit;
+  } catch (_) {}
+}
 function tidy(v) { return Math.round(v * 10000) / 10000; }
 
 // ---------------------------------------------------------------- Live objects
@@ -366,7 +373,13 @@ var DO = {
     seen("live_set view selected_track", function (t) { out.track = { track: "track-" + t.id, name: text(t, "name") }; });
     seen("live_set view selected_scene", function (s) { out.scene = { scene: "scene-" + s.id, number: number(path(s)) }; });
     seen("live_set view highlighted_clip_slot", function (s) { out.slot = flag(s, "has_clip") ? "clip-" + at(path(s) + " clip").id : "empty"; });
-    seen("live_set view detail_clip", function (c) { out.clip = { clip: "clip-" + c.id, name: text(c, "name"), kind: flag(c, "is_midi_clip") ? "midi" : "audio", beats: tidy(Number(one(c, "length"))) }; });
+    seen("live_set view detail_clip", function (c) {
+      var song = at("live_set"), tempo = Number(one(song, "tempo"));
+      out.clip = { clip: "clip-" + c.id, name: text(c, "name"), kind: flag(c, "is_midi_clip") ? "midi" : "audio", beats: tidy(Number(one(c, "length"))) };
+      if (isFinite(tempo) && tempo > 0) out.tempo = tidy(tempo);
+      readMeter(song, out);
+      readMeter(c, out.clip);
+    });
     seen("live_set view selected_track view selected_device", function (d) { out.device = { device: "device-" + d.id, name: text(d, "name") }; });
     seen("live_set view selected_parameter", function (p) { out.parameter = { name: text(p, "name"), now: unit(p, Number(one(p, "value"))) }; });
     return out;

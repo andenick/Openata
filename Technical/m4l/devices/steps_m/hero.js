@@ -30,6 +30,6 @@ function draw(w, h) {
     colour(T.field); mgraphics.rectangle(x0 + i * step, line[i] - 1.5, step - 2, 5); mgraphics.fill();
     bar(x0 + i * step, line[i], step - 2, 2, 1);
   }
-  label(M.locked ? "on Live's beat" : P.clock ? "tempo only" : "at Live's tempo", 12, h - 6, 10, 0, 0.85);
+  label(!P.follow_live ? P.manual_bpm + " BPM" : M.locked ? "on Live's beat" : P.clock ? "tempo only" : "at Live's tempo", 12, h - 6, 10, 0, 0.85);
   label(n + " x " + RATE[P.note], w - 12, h - 6, 10, 1, 0.85);
 }

@@ -34,10 +34,10 @@ function listen(notes, ctx) {
   var all = 0, name; for (name in names) all += names[name];
   names[list[0].pitches[0] % 12] += all / 4; names[list[list.length - 1].pitches[0] % 12] += all / 8;
   // The clip is heard as a loop, so its last note leads to its first. This matters most in short clips.
-  var body = Math.max(last, list[list.length - 1].at / TICKS + 0.01) - ctx.start, loop = body <= 1.05 ? 1 : body <= 2.05 ? 2 : Math.ceil((body - 0.05) / 4) * 4;
+  var body = Math.max(last, list[list.length - 1].at / TICKS + 0.01) - ctx.start, loop = body <= 1.05 ? 1 : body <= 2.05 ? 2 : Math.ceil((body - 0.05) / barBeats(P.meter)) * barBeats(P.meter);
   list.forEach(function (e, i) {
     e.notes.sort(function (a, b) { return a.pitch - b.pitch; }); e.pitches.sort(function (a, b) { return a - b; });
-    e.token = e.pitches.join(); e.beat = mod(e.at, TICKS); e.bar = mod(e.at, 4 * TICKS);
+    e.token = e.pitches.join(); e.beat = mod(e.at, TICKS); e.bar = mod(e.at, barBeats(P.meter) * TICKS);
     e.gap = i + 1 < list.length ? list[i + 1].at - e.at : Math.max(3, Math.round((ctx.start + loop) * TICKS) + list[0].at - Math.round(ctx.start * TICKS) - e.at);
     if (e.pitches.length > 1) single = false;
     if (i + 1 < list.length) e.notes.forEach(function (n) { if (n.start_time + n.duration > list[i + 1].notes[0].start_time + 0.06) apart = false; });
@@ -83,7 +83,7 @@ function pick(p, rnd) {
   return -1;
 }
 function pitchOdds(m, src, past, at, P, bend) {
-  var prev = past.length ? m.options[m.index[past[past.length - 1]]] : null, top = prev && prev[prev.length - 1], link = P.link / 100, beat = mod(at, TICKS), bar = mod(at, 4 * TICKS), key = "", k, i;
+  var prev = past.length ? m.options[m.index[past[past.length - 1]]] : null, top = prev && prev[prev.length - 1], link = P.link / 100, beat = mod(at, TICKS), bar = mod(at, barBeats(P.meter) * TICKS), key = "", k, i;
   if (!m.prior[top]) m.prior[top] = even(m.options.map(function (o) { var d = top === null ? 0 : Math.abs(o[o.length - 1] - top); return d ? Math.exp(-d / 4) : 0.4; }));
   var p = m.prior[top].slice();
   for (k = 0; k <= P.memory && k <= past.length; k++) {
@@ -107,7 +107,7 @@ function pitchOdds(m, src, past, at, P, bend) {
   return p;
 }
 function gapOdds(m, src, at, before, P, bend) {
-  var beat = mod(at, TICKS), bar = mod(at, 4 * TICKS), seen = m.seen, gaps = m.steps, last = m.rhythm[bar];
+  var beat = mod(at, TICKS), bar = mod(at, barBeats(P.meter) * TICKS), seen = m.seen, gaps = m.steps, last = m.rhythm[bar];
   if (last && last.before === before) return last;
   var p = m.usual.slice();
   ["b" + beat, "bg" + beat + "_" + before, "m" + bar, "mg" + bar + "_" + before].forEach(function (key) {
@@ -203,7 +203,7 @@ function play(out, src, from, to, result, rnd) {
   var like = {}, file = function (key, e) { (like[key] = like[key] || []).push(e); };
   src.list.forEach(function (e) { if (e.notes.length > 1) file(e.token, e); else { file("m" + e.bar, e); file("b" + e.beat, e); file("any", e); } });
   out.forEach(function (o, i) {
-    var pitches = o.token.split(",").map(Number), beat = mod(o.at, TICKS), bar = mod(o.at, 4 * TICKS), best = null, most = -1;
+    var pitches = o.token.split(",").map(Number), beat = mod(o.at, TICKS), bar = mod(o.at, barBeats(P.meter) * TICKS), best = null, most = -1;
     (pitches.length > 1 ? like[o.token] : like["m" + bar] || like["b" + beat] || like.any).forEach(function (e) {
       var s = (e.token === o.token ? 2 : 0) + (e.bar === bar ? 2 : 0) + (e.beat === beat ? 2 : 0) + rnd();
       if (s > most) { most = s; best = e; }

@@ -1,3 +1,4 @@
+from builder.host import timing
 from builder import Choice, Device, Float, Group, Int, Toggle
 
 DEVICE = Device(
@@ -23,3 +24,5 @@ DEVICE = Device(
     banks=[("More", ["free", "unit", "accent", "seed", "dry"])],
     script="logic.js", hero="hero.js", clock="8n",
 )
+
+timing(DEVICE)

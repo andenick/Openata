@@ -1,8 +1,8 @@
-// Openata Volume Shaper Lite, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
-var P = {"pattern": 0, "depth": 85, "filter": 40, "sides": 30, "note": 2, "glide": 8, "hold": 100, "dry_wet": 100, "count": 16, "swing": 50, "shift": 0, "clock": 0, "cutoff": 250, "reso": 25, "filter_late": 0, "pan_late": 3, "seed": 1, "level": 0, "s1": 100, "s2": 20, "s3": 60, "s4": 0, "s5": 100, "s6": 20, "s7": 0, "s8": 70, "s9": 0, "s10": 40, "s11": 100, "s12": 0, "s13": 80, "s14": 20, "s15": 60, "s16": 30};
+// Openata Melody, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
+var P = {"form": 0, "density": 55, "contrast": 35, "seed": 1, "contour": 0, "range": 6, "leaps": 30, "ending": 0, "unit": 0, "step": 0, "offbeat": 40, "space": 25, "vary": 0, "gate": 80, "accent": 40, "level": 92, "key": 0, "mode": 0, "centre": 69, "meter": 0};
 function param(id, value) { P[id] = value; if (typeof changed === "function") changed(id, value); }
-var T = {"field": [0.6118, 0.9765, 0.851], "hi": [0.7373, 0.9843, 0.898], "lo": [0.5451, 0.8706, 0.7608], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
-var NAME = "Openata Volume Shaper Lite", CANVAS = false;
+var T = {"field": [0.4784, 0.8275, 0.9804], "hi": [0.6471, 0.8824, 0.9882], "lo": [0.4314, 0.7412, 0.8745], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
+var NAME = "Openata Melody", CANVAS = true;
 // Hero display prelude. The device defines draw(w, h) and uses the helpers below. V holds lists sent with show(), M holds meters.
 // The outlet carries colours, see theme.js.
 inlets = 1; outlets = 1;
@@ -68,38 +68,25 @@ function palette_(s) {
   return { ground: ground, card: card, line: blend_(card, text, 0.28), text: text, muted: until_(card, text, 0.66, card, 4.5),
     glow: dark ? until_(T.field, card, 0.35, text, 4.5) : T.field };                 // the family colour, under numbers and on what is switched on
 }
-// The pattern as columns: height is volume, the thin cap is how open the filter is, the dot below is the pan. The bold column is playing.
-var RATE = ["1/32", "1/16T", "1/16", "1/8T", "1/8", "1/4"], NAMES = ["Drawn", "Pulse", "Offbeat", "3-3-2", "5 in 16", "Pluck", "Rise", "Wave", "Random"];
-function height(i) {                     // the same rules as ready() in dsp.genexpr
-  var q = i % 4, o = i % 8, since = o < 3 ? o : o < 6 ? o - 3 : o - 6, r;
-  switch (P.pattern) {
-    case 0: return P["s" + (i + 1)] / 100;
-    case 1: return i % 2 ? 0.1 : 1;
-    case 2: return q === 2 ? 1 : q === 3 ? 0.55 : 0.1;
-    case 3: return since < 1 ? 1 : since < 2 ? 0.45 : 0.1;
-    case 4: return i * 5 % 16 < 5 ? 1 : 0.12;
-    case 5: return 1 - q * 0.3;
-    case 6: return o / 7;
-    case 7: return 0.5 - 0.5 * Math.cos(2 * Math.PI * i / 16);
-  }
-  r = Math.abs(Math.sin((i + 1) * 12.7 + P.seed * 41.3)) * 917.3; return r - Math.floor(r);
-}
+// One phrase. Each letter heads its part; equal letters show equal shapes. A ring is a question that stays open,
+// a full dot an answer that comes home. Before the first notes it shows the default melody.
+var FIRST = ["A", 0, 0.1, 0, 0, 0.125, 0.2, 0, 0, 0.375, 0.4, 0.833, 0, 0.875, 0.1, 0.167, 0, "B", 1, 0.1, 0, 0, 1.125, 0.1, 0.167, 0, 1.25, 0.5, 0.333, 1, "A", 2, 0.1, 0, 0, 2.125, 0.2, 0, 0, 2.375, 0.4, 0.833, 0, 2.875, 0.1, 0.167, 0, "C", 3, 0.1, 0, 0, 3.125, 0.1, 0.667, 0, 3.25, 0.5, 0.833, 2];
 function draw(w, h) {
-  var n = P.count, x0 = 12, step = (w - 24) / n, top = 40, base = h - 38, tall = base - top, i, x, line = [], at = M.place === undefined ? -1 : Math.floor(M.place);
-  label("Steps M", 12, 24, 18); label(NAMES[P.pattern], w - 12, 24, 18, 1);
-  for (i = 0; i < n; i++) {
-    x = x0 + i * step;
-    var v = 1 - P.depth / 100 * (1 - height(i)), open = 1 - P.filter / 100 * (1 - height((i + n * 8 - P.filter_late) % n)), pan = P.sides / 100 * (2 * height((i + n * 8 - P.pan_late) % n) - 1), wide = (step - 2) * P.hold / 100;
-    bar(x, top, step - 2, tall, 0.1);
-    bar(x, base - Math.max(2, tall * v), Math.max(1.5, wide), Math.max(2, tall * v), i === at ? 1 : 0.62);
-    line.push(base - 2 - (tall - 2) * open);
-    bar(x + step / 2 - 1.5, base + 5, 1, 13, 0.2);
-    dot(x + step / 2 - 1 + pan * (step / 2 - 2), base + 11.5, 2, i === at ? 1 : 0.7);
+  var list = V.line || FIRST, parts = 0, i, k = 0, left = 6, top = 17, x, y;
+  for (i = 0; i < list.length; i++) if (typeof list[i] === "string") parts++;
+  var wide = (w - 2 * left) / Math.max(1, parts), old = null;
+  for (i = 0; i < list.length;) {
+    if (typeof list[i] === "string") {
+      label(list[i], left + k * wide + 2, 13, 12, 0, 1);
+      if (k) bar(left + k * wide - 1.5, 5, 1, h - 10, 0.25);
+      k++; i++; old = null; continue;
+    }
+    x = left + list[i] * wide + 1; y = h - 7 - list[i + 2] * (h - top - 9);
+    var end = x + Math.max(2, list[i + 1] * wide - 2);
+    if (old) path([old, [x, y]], 1, 0.35);
+    path([[x, y], [end, y]], 3, 1);
+    if (list[i + 3] === 1) { colour(T.field); mgraphics.ellipse(end - 3, y - 3, 6, 6); mgraphics.fill(); ring(end, y, 3, 1.5, 1); }
+    if (list[i + 3] === 2) dot(end, y, 4, 1);
+    old = [end, y]; i += 4;
   }
-  if (P.filter > 0) for (i = 0; i < n; i++) {
-    colour(T.field); mgraphics.rectangle(x0 + i * step, line[i] - 1.5, step - 2, 5); mgraphics.fill();
-    bar(x0 + i * step, line[i], step - 2, 2, 1);
-  }
-  label(M.locked ? "on Live's beat" : P.clock ? "tempo only" : "at Live's tempo", 12, h - 6, 10, 0, 0.85);
-  label(n + " x " + RATE[P.note], w - 12, h - 6, 10, 1, 0.85);
 }

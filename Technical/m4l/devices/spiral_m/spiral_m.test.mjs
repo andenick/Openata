@@ -6,7 +6,7 @@ import { open, boxes } from '../../js_harness/amxd.mjs'
 import * as M from '../../genexpr/measure.mjs'
 
 const code = boxes(boxes(open('spiral_m').doc.patcher).find(b => b.varname === 'dsp').patcher).find(b => b.maxclass === 'codebox').code
-const plain = { motion: 2, sweep: 0, feedback: 0, spread: 0, centre: 1000, notches: 2, dry_wet: 100, env: 0 }
+const plain = { sync: 0, motion: 2, sweep: 0, feedback: 0, spread: 0, centre: 1000, notches: 2, dry_wet: 100, env: 0 }
 const make = (p = {}, sr = 48000) => compile(code, { sr, params: { ...plain, ...p } })
 const near = (a, b, tol, m = '') => assert.ok(Math.abs(a - b) <= tol, `${m} got ${a}, expected ${b} within ${tol}`)
 const S = M.silence

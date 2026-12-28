@@ -1,8 +1,8 @@
-// Openata Groove, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
-var P = {"swing": 56, "pair": 0, "lean": 0, "loose": 25, "seed": 1, "accent": 25, "touch": 25, "strum": 0, "length": 100};
+// Openata Pad Pressure, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
+var P = {"mode": 0, "rate": 3, "hard": 80, "floor": 25, "gate": 55, "soft": 16, "firm": 110, "send": 3, "curve": 0, "smooth": 15, "swing": 50, "cc": 11, "follow": 1, "learn": 0, "double": 1, "let_go": 0, "keep": 0, "follow_live": 1, "manual_bpm": 120};
 function param(id, value) { P[id] = value; if (typeof changed === "function") changed(id, value); }
 var T = {"field": [0.4784, 0.8275, 0.9804], "hi": [0.6471, 0.8824, 0.9882], "lo": [0.4314, 0.7412, 0.8745], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
-var NAME = "Openata Groove", CANVAS = true;
+var NAME = "Openata Pad Pressure", CANVAS = false;
 // Hero display prelude. The device defines draw(w, h) and uses the helpers below. V holds lists sent with show(), M holds meters.
 // The outlet carries colours, see theme.js.
 inlets = 1; outlets = 1;
@@ -68,21 +68,28 @@ function palette_(s) {
   return { ground: ground, card: card, line: blend_(card, text, 0.28), text: text, muted: until_(card, text, 0.66, card, 4.5),
     glow: dark ? until_(T.field, card, 0.35, text, 4.5) : T.field };                 // the family colour, under numbers and on what is switched on
 }
-// Faint posts are the written times, dots are the played times, dot size is velocity. Two beats fit the width.
+// The way from finger to result. Across: pressure from the pad. Up: what comes out. The shaded field is your range, from Softest to
+// Hardest; the dashes are Hard Press. Every held pad is a dot that climbs the curve, and Latch counts the notes it holds.
+var DOES = [["Roll", "press for repeats"], ["Swell", "press to grow"], ["Shape", "fitted to your hand"], ["Spread", "press to move"], ["Latch", "press hard to hold"]];
 function draw(w, h) {
-  var list = V.notes || demo(), scale = (w - 16) / 2, y = h / 2, i;
-  bar(6, y - 0.5, w - 12, 1, 0.3);
-  for (i = 0; i <= 8; i++) bar(8 + i * scale / 4 - 0.5, i % 4 ? y - 6 : 5, 1, i % 4 ? 12 : h - 10, 0.35);
-  for (i = 0; i + 2 < list.length; i += 3) {
-    if (list[i] >= 2) break;
-    var a = 8 + list[i] * scale, b = Math.min(w - 5, 8 + list[i + 1] * scale);
-    path([[a, y], [b, y]], 3, 0.8);
-    dot(b, y, 1.5 + list[i + 2] / 127 * 5, 1);
+  var list = V.hand || [], soft = list.length ? list[0] : P.soft, firm = list.length ? list[1] : P.firm, x0 = 12, wide = w - 24, top = 52, low = h - 22, pts = [], i, r, x, y, rings = 0;
+  function at(raw) { return x0 + wide * raw / 127; }
+  function up(v) { return low - (low - top) * v; }
+  function shape(raw) { return raw <= soft ? 0 : Math.pow(Math.min(1, (raw - soft) / Math.max(1, firm - soft)), Math.pow(2, -P.curve / 50)); }
+  label(DOES[P.mode][0], 12, 24, 18);
+  label(list[2] ? (list[3] < 1 ? "press gently" : list[3] < 2 ? "now press hard" : "got it, turn Learn off") : DOES[P.mode][1], 12, 39, 11);
+  for (i = 0; i <= 40; i++) { r = soft + (firm - soft) * i / 40; if (firm > soft) pts.push([at(r), up(shape(r))]); }
+  area([[at(soft), low]].concat(pts, [[at(127), top], [at(127), low]]), 0.16);
+  path([[x0, low], [at(soft), low]].concat(pts, [[at(127), top]]), 2, 1);
+  if (P.mode === 0 && P.double || P.mode === 4) {
+    y = up(P.hard / 100); for (x = x0; x < w - 12; x += 7) bar(x, y - 0.5, 4, 1, 0.75);
+    label(P.mode ? "hold" : "x 2", x0, y - 4, 11);
   }
-}
-// Before the first notes arrive: eight sixteenths with the current swing.
-function demo() {
-  var l = [], i, s = P.pair ? 0.5 : 0.25;
-  for (i = 0; i < 8; i++) { var t = i * 0.25, p = t / (2 * s) % 1; l.push(t, t + (p === 0.5 ? (P.swing / 100 - 0.5) * 2 * s : 0) + P.lean / 400, i % 4 ? 70 : 105); }
-  return l;
+  label("rest", at(soft) / 2 + x0 / 2, low + 14, 10, soft > 22 ? 0.5 : 0.3); label("full", Math.min(at(firm), w - 14), low + 14, 10, firm > 118 ? 1 : 0.5);
+  for (i = 4; i + 2 < list.length; i += 3) {
+    if (list[i + 2] === 2) { rings++; continue; }
+    x = at(list[i]); y = up(list[i + 1]);
+    bar(x - 0.5, y, 1, low - y, 0.6); dot(x, y, list[i + 2] ? 7 : 5, 1);
+  }
+  if (rings) { label(rings + " held", w - 28, 24, 11, 1); ring(w - 18, 20, 5, 2.5, 1); }
 }

@@ -1,8 +1,8 @@
-// Openata Arpeggiator, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
-var P = {"rate": 4, "length": 8, "shift": 0, "octaves": 1, "latch": 0, "step_a": 1, "step_b": 3, "step_c": 2, "step_d": 4, "step_e": 1, "step_f": 3, "step_g": 5, "step_h": 0, "step_i": 1, "step_j": 2, "step_k": 3, "step_l": 4, "step_m": 5, "step_n": 4, "step_o": 3, "step_p": 2, "gate": 60, "chance": 100, "accent_len": 3, "accent": 50, "swing": 50, "seed": 1, "restart": 0};
+// Openata Ghost Notes, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
+var P = {"ghosts": 25, "level": 35, "flams": 25, "roll": 0, "every": 2, "pad": 38, "vary": 20, "seed": 1, "gap": 22, "speed": 2, "meter": 0};
 function param(id, value) { P[id] = value; if (typeof changed === "function") changed(id, value); }
 var T = {"field": [0.4784, 0.8275, 0.9804], "hi": [0.6471, 0.8824, 0.9882], "lo": [0.4314, 0.7412, 0.8745], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
-var NAME = "Openata Arpeggiator", CANVAS = false;
+var NAME = "Openata Ghost Notes", CANVAS = true;
 // Hero display prelude. The device defines draw(w, h) and uses the helpers below. V holds lists sent with show(), M holds meters.
 // The outlet carries colours, see theme.js.
 inlets = 1; outlets = 1;
@@ -68,25 +68,23 @@ function palette_(s) {
   return { ground: ground, card: card, line: blend_(card, text, 0.28), text: text, muted: until_(card, text, 0.66, card, 4.5),
     glow: dark ? until_(T.field, card, 0.35, text, 4.5) : T.field };                 // the family colour, under numbers and on what is switched on
 }
-// The written pattern as a climb over rungs. Each rung is a note of the chord; the strong ones are the keys held now, the faint ones
-// repeat them higher. The row below shows the accents as they fall in this pass: with another length they wander against the pattern.
-var LETTER = "abcdefghijklmnop";
+// One drum over the first bars of the selection. Height is velocity: tall posts are the written hits, short ones what Ghost added.
+// Ticks at the bottom are the other drums.
+var NOTE = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 function draw(w, h) {
-  var now = V.now || [-1, 0, 0], n = P.length, held = now[2] || 3, i, v, x, y, top = 5, line = [], wide = (w - 24) / n, high = 36, low = h - 34, gap, r = n > 12 ? 3 : 4.2;
-  function step(c) { return P["step_" + LETTER.charAt((c + P.shift) % n)]; }
-  for (i = 0; i < n; i++) if (step(i) < 9) top = Math.max(top, step(i));
-  gap = (low - high) / (top - 1);
-  label(NAME, 11, 23, 18);
-  if (P.accent_len) label(n + " : " + P.accent_len, w - 12, 23, 14, 1);
-  if (now[0] >= 0 && now[0] < n) bar(12 + now[0] * wide, high - 7, wide, h - high - 3, 0.2);
-  for (v = 1; v <= top; v++) bar(12, low - (v - 1) * gap - 0.5, w - 24, 1, v <= held ? 0.5 : 0.18);
-  for (i = 0; i < n; i++) { v = step(i); x = 12 + (i + 0.5) * wide; if (v && v < 9) line.push([x, low - (v - 1) * gap]); }
-  if (line.length > 1) path(line, 1.4, 0.5);
-  for (i = 0; i < line.length; i++) dot(line[i][0], line[i][1], r);
-  for (i = 0; i < n; i++) {
-    x = 12 + (i + 0.5) * wide;
-    if (step(i) === 9) for (v = 1; v <= Math.min(held, top); v++) dot(x, low - (v - 1) * gap, r);
-    y = P.accent_len && (i + now[1]) % P.accent_len === 0;
-    if (y) bar(x - Math.min(5, wide / 2 - 1), h - 20, Math.min(10, wide - 2), 8, 1); else bar(x - 1, h - 17, 2, 2, 0.6);
+  var list = V.hits || demo(), info = V.info || [P.pad, 4, 3, 1, 0], view = info[1] > 8 ? 16 : info[1] > 4 ? 8 : 4, left = 8, wide = w - 16, base = h - 6, top = 16, i;
+  for (i = 0; i <= view; i++) bar(left + i / view * wide - 0.5, top, 1, base - top, i % 4 ? 0.12 : 0.3);
+  bar(left, base - 0.5, wide, 1, 0.4);
+  for (i = 0; i + 2 < list.length; i += 3) {
+    if (list[i] >= view) continue;
+    var x = left + list[i] / view * wide, tall = (base - top - 3) * list[i + 1] / 127, kind = list[i + 2];
+    if (kind === 4) bar(x - 0.5, base + 1.5, 1.5, 2.5, 0.6);
+    else if (kind === 3) { bar(x - 0.8, base - tall, 1.6, tall, 0.6); ring(x, base - tall, 2.4, 1.2, 0.8); }
+    else { bar(x - 0.5, base - tall, 1, tall, 0.9); dot(x, base - tall, kind === 2 || view > 8 ? 1.5 : 2.3, 1); }
   }
+  label(NOTE[info[0] % 12] + (Math.floor(info[0] / 12) - 2), 8, 11, 10);
+  label(count(info[2], "ghost") + (info[3] ? ", " + count(info[3], "flam") : "") + (info[4] ? ", roll" : ""), w - 8, 11, 10, 1);
 }
+function count(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+// Before the first notes arrive: a bar with hits on 2 and 4.
+function demo() { return [1, 110, 3, 3, 110, 3, 1.75, 38, 0, 2.25, 34, 0, 3.75, 40, 0, 2.945, 38, 1, 0, 110, 4, 2, 110, 4]; }

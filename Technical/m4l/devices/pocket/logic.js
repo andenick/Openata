@@ -13,9 +13,9 @@ function swung(t, step, at) {
   return (n + (p < 0.5 ? p * 2 * at : at + (p - 0.5) * 2 * (1 - at))) * pair;
 }
 // 1 on a bar line's beat, falling to -1 on the weakest notes. Assumes beats of a quarter note.
-function weight(t) {
+function weight(t, bar) {
   var on = function (g) { return Math.abs(t / g - Math.round(t / g)) * g < 0.06; };
-  return on(4) ? 1 : on(1) ? 0.6 : on(0.5) ? -0.2 : on(0.25) ? -0.7 : -1;
+  return on(bar || 4) ? 1 : on(1) ? 0.6 : on(0.5) ? -0.2 : on(0.25) ? -0.7 : -1;
 }
 function run(notes, ctx, P) {
   // Timing and velocity have independent seeds. A stream at zero depth can be skipped for the whole clip.
@@ -33,7 +33,7 @@ function run(notes, ctx, P) {
       var end = (swing === 0.5 ? t + n.duration : swung(t + n.duration, step, swing)) + late;
       n.start_time = max(ctx.start, start);
       n.duration = max(1 / 64, (end - n.start_time) * P.length / 100);
-      n.velocity = clamp(n.velocity * (accent ? 1 + accent * weight(t) : 1) + push, 1, 127);
+      n.velocity = clamp(n.velocity * (accent ? 1 + accent * weight(t, barBeats(P.meter)) : 1) + push, 1, 127);
       if (view.length < 128) view.push(t - ctx.start, n.start_time - ctx.start, n.velocity);
     }
     i = j;

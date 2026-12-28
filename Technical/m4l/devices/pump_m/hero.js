@@ -27,6 +27,6 @@ function draw(w, h) {
   }
   bar(x0, base + 3, (x1 - x0), 1, 0.35);
   if (M.phase !== undefined) dot(x0 + (x1 - x0) * (0.25 + (((M.phase + off) % 1 + 1) % 1) * 0.5), base + 3.5, 3, 1);
-  label(P.trigger === 2 ? "waits for hits" : P.trigger === 1 ? "tempo only" : M.locked ? "on Live's beat" : "at Live's tempo", 12, h - 6, 10, 0, 0.85);
+  label(P.trigger === 2 ? "waits for hits" : P.trigger === 1 ? "tempo only" : !P.follow_live ? P.manual_bpm + " BPM" : M.locked ? "on Live's beat" : "at Live's tempo", 12, h - 6, 10, 0, 0.85);
   label("down " + Math.round(P.amount) + " %", w - 12, h - 6, 10, 1, 0.85);
 }

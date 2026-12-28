@@ -1,3 +1,4 @@
+from builder.host import timing
 from builder import Choice, Device, Float, Group, Int
 
 DEVICE = Device(
@@ -13,7 +14,7 @@ DEVICE = Device(
         Float("sweep", "Sweep", "How far the notches travel when Motion is Sweep, in octaves up and down.", 0, 3, 1.5, "oct"),
         Float("dry_wet", "Mix", "Balance of the input and the effect. At 100 the notches are deepest.", 0, 100, 100, "%"),
         Float("env", "Follow", "Loud input moves Centre. Above 0 it goes up, below 0 down, at 100 by up to three octaves.", -100, 100, 0, "%"),
-        Choice("sync", "Sync", "Length of one full turn at Live's tempo, instead of Rate. It keeps the speed, not the position in the bar.", ("Free", "1/4", "1/2", "1 bar", "2 bars", "4 bars", "8 bars"), 0),
+        Choice("sync", "Sync", "Length of one full turn at Live's tempo, instead of Rate. It keeps the speed, not the position in the bar.", ("Free", "1/4", "1/2", "1 bar", "2 bars", "4 bars", "8 bars"), 4),
         Float("level", "Output", "Output level after the mix.", -24, 12, 0, "dB"),
     ],
     groups=[Group("Motion", ["pace", "sweep", "env", "spread", "motion", "sync"]), Group("Notches", ["centre", "notches", "feedback"]), Group("Out", ["dry_wet", "level"])],
@@ -21,3 +22,5 @@ DEVICE = Device(
     banks=[("More", ["env", "sync", "level"])],
     dsp="dsp.genexpr", hero="hero.js", hero_size=220, meters={"turn": 3, "middle": 4}, tempo=True,
 )
+
+timing(DEVICE)

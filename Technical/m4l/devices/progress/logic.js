@@ -195,7 +195,7 @@ function hits(style, len) {
   return out.length ? out : [0];
 }
 function run(notes, ctx, P) {
-  var key = keyOf(ctx, P), seed = P.seed || ctx.seed, total = ctx.end - ctx.start, unit = [0, 2, 4, 8][P.pace], count = unit ? Math.max(1, Math.min(2048, Math.ceil(total / unit - 1e-6))) : P.chords;
+  var key = keyOf(ctx, P), seed = P.seed || ctx.seed, total = ctx.end - ctx.start, bar = barBeats(P.meter), unit = [0, 2, bar, 2 * bar][P.pace], count = unit ? Math.max(1, Math.min(2048, Math.ceil(total / unit - 1e-6))) : P.chords;
   var list = [], view = [], out = [], i, k;
   // Whole phrases repeat. A shorter last one is planned for its own length, so that it still reaches the cadence.
   while (list.length < count) { var n = Math.min(P.chords, count - list.length); list = list.concat(phrase(n, key, P, draws(seed))); }

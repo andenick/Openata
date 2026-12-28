@@ -7,7 +7,7 @@ var RATE = [1, 0.5, 1 / 3, 0.25, 1 / 6, 0.125, 1 / 12], CLOCK = 1 / 32;
 var pads = [], held = [], byKey = {}, byChannel = [], sent = {}, turnOf = 0, presses = [], learning = false, shownAt = -1e9;
 var glider = new Task(glide, this), painter = new Task(picture, this);
 
-function ms(beats) { return beats * 60000 / bpm; }
+function ms(beats) { return beats * 60000 / (P.follow_live === 0 ? P.manual_bpm : bpm); }
 
 // ---- the hand: from raw pressure to 0..1, then smoothed towards that
 function shape(raw) { return raw <= P.soft ? 0 : Math.pow(Math.min(1, (raw - P.soft) / Math.max(1, P.firm - P.soft)), Math.pow(2, -P.curve / 50)); }
@@ -124,7 +124,12 @@ function rest() {
 // `ends` knows when a pitch falls silent, because its end may still be in the pipe when it is struck again.
 var ends = {};
 function sound(p, velocity, delay) {
-  if (p.on !== null) silence(p, delay - 1);
+  // An incoming MPE channel can also have been assigned to a plain pad.
+  // End an earlier copy before a repeat or strike reuses that output.
+  for (var i = 0; i < pads.length; i++) {
+    var other = pads[i];
+    if (other.out === p.out && other.pitch === p.pitch && other.on !== null) silence(other, delay - 1);
+  }
   delay = Math.max(delay, (ends[p.out * 128 + p.pitch] || 0) - now());
   put(144 | p.out, p.pitch, velocity, delay); p.on = now() + delay; p.stop = null;
 }

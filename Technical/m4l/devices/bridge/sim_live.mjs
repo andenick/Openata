@@ -43,7 +43,7 @@ export class Live {
   device(name, kind, parameters, chains) { return this.make('Device', { name, class_display_name: kind, is_active: 1, can_have_chains: +!!chains }, { parameters, ...(chains ? { chains, return_chains: [] } : {}) }) }
   param(name, value, min, max, show) { return this.make('DeviceParameter', { name, value, min, max, is_quantized: +Array.isArray(show), value_items: Array.isArray(show) ? show : [], automation_state: 0, is_enabled: 1, show: Array.isArray(show) ? v => show[Math.round(v)] : show }) }
   clip(name, length, notes) {
-    const c = this.make('Clip', { name, length, is_midi_clip: +!!notes, is_audio_clip: +!notes, is_recording: 0, is_playing: 0, is_triggered: 0, looping: 1, loop_start: 0, loop_end: length, start_marker: 0, end_marker: length })
+    const c = this.make('Clip', { name, length, signature_numerator: 4, signature_denominator: 4, is_midi_clip: +!!notes, is_audio_clip: +!notes, is_recording: 0, is_playing: 0, is_triggered: 0, looping: 1, loop_start: 0, loop_end: length, start_marker: 0, end_marker: length })
     c.notes = []; for (const [pitch, start_time, duration, velocity, probability = 1] of notes ?? []) this.addNote(c, { pitch, start_time, duration, velocity, probability })
     return c
   }

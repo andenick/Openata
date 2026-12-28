@@ -1,8 +1,8 @@
-// Openata Melody, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
-var P = {"form": 0, "density": 55, "contrast": 35, "seed": 1, "contour": 0, "range": 6, "leaps": 30, "ending": 0, "unit": 0, "step": 0, "offbeat": 40, "space": 25, "vary": 0, "gate": 80, "accent": 40, "level": 92, "key": 0, "mode": 0, "centre": 69};
+// Openata Phaser Lite, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
+var P = {"motion": 0, "pace": 0.25, "centre": 900, "notches": 4, "feedback": 45, "spread": 30, "sweep": 1.5, "dry_wet": 100, "env": 0, "sync": 4, "level": 0, "follow_live": 1, "manual_bpm": 120};
 function param(id, value) { P[id] = value; if (typeof changed === "function") changed(id, value); }
-var T = {"field": [0.4784, 0.8275, 0.9804], "hi": [0.6471, 0.8824, 0.9882], "lo": [0.4314, 0.7412, 0.8745], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
-var NAME = "Openata Melody", CANVAS = true;
+var T = {"field": [0.6118, 0.9765, 0.851], "hi": [0.7373, 0.9843, 0.898], "lo": [0.5451, 0.8706, 0.7608], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
+var NAME = "Openata Phaser Lite", CANVAS = false;
 // Hero display prelude. The device defines draw(w, h) and uses the helpers below. V holds lists sent with show(), M holds meters.
 // The outlet carries colours, see theme.js.
 inlets = 1; outlets = 1;
@@ -68,25 +68,30 @@ function palette_(s) {
   return { ground: ground, card: card, line: blend_(card, text, 0.28), text: text, muted: until_(card, text, 0.66, card, 4.5),
     glow: dark ? until_(T.field, card, 0.35, text, 4.5) : T.field };                 // the family colour, under numbers and on what is switched on
 }
-// One phrase. Each letter heads its part; equal letters show equal shapes. A ring is a question that stays open,
-// a full dot an answer that comes home. Before the first notes it shows the default melody.
-var FIRST = ["A", 0, 0.1, 0, 0, 0.125, 0.2, 0, 0, 0.375, 0.4, 0.833, 0, 0.875, 0.1, 0.167, 0, "B", 1, 0.1, 0, 0, 1.125, 0.1, 0.167, 0, 1.25, 0.5, 0.333, 1, "A", 2, 0.1, 0, 0, 2.125, 0.2, 0, 0, 2.375, 0.4, 0.833, 0, 2.875, 0.1, 0.167, 0, "C", 3, 0.1, 0, 0, 3.125, 0.1, 0.667, 0, 3.25, 0.5, 0.833, 2];
+// What passes at each pitch, from 40 Hz to 16 kHz: the left side as a filled shape, the right side as a line. The notches move as you listen.
+var NAMES = ["Rise", "Fall", "Sweep"];
+function gain(hz, side) {                // the size of (1 + T) / (1 - fb T), scaled as in dsp.genexpr
+  var turn = (M.turn || 0) + side * P.spread / 200, wave = Math.sin(2 * Math.PI * turn), fb = P.feedback / 100;
+  var middle = M.middle === undefined ? Math.log(P.centre) / Math.LN2 : M.middle - (P.motion === 2 ? P.sweep * Math.sin(2 * Math.PI * (M.turn || 0)) : 0);
+  if (P.motion === 2) middle += P.sweep * wave;
+  var t = -4 * P.notches * Math.atan(hz / Math.pow(2, middle)) + (P.motion === 2 ? 0 : (P.motion ? -1 : 1) * 2 * Math.PI * turn);
+  var c = Math.cos(t), s = Math.sin(t), m = P.dry_wet / 100;
+  var wet = Math.sqrt(0.5 * (1 - fb) * ((1 + c) * (1 + c) + s * s) / ((1 - fb * c) * (1 - fb * c) + fb * fb * s * s));
+  return 1 - m + m * wet;
+}
 function draw(w, h) {
-  var list = V.line || FIRST, parts = 0, i, k = 0, left = 6, top = 17, x, y;
-  for (i = 0; i < list.length; i++) if (typeof list[i] === "string") parts++;
-  var wide = (w - 2 * left) / Math.max(1, parts), old = null;
-  for (i = 0; i < list.length;) {
-    if (typeof list[i] === "string") {
-      label(list[i], left + k * wide + 2, 13, 12, 0, 1);
-      if (k) bar(left + k * wide - 1.5, 5, 1, h - 10, 0.25);
-      k++; i++; old = null; continue;
-    }
-    x = left + list[i] * wide + 1; y = h - 7 - list[i + 2] * (h - top - 9);
-    var end = x + Math.max(2, list[i + 1] * wide - 2);
-    if (old) path([old, [x, y]], 1, 0.35);
-    path([[x, y], [end, y]], 3, 1);
-    if (list[i + 3] === 1) { colour(T.field); mgraphics.ellipse(end - 3, y - 3, 6, 6); mgraphics.fill(); ring(end, y, 3, 1.5, 1); }
-    if (list[i + 3] === 2) dot(end, y, 4, 1);
-    old = [end, y]; i += 4;
+  var x0 = 12, x1 = w - 12, top = 42, base = h - 26, tall = base - top, i, hz, y, a = [[x0, base]], b = [], n = 180;
+  label("Spiral M", 12, 24, 18); label(NAMES[P.motion], w - 12, 24, 18, 1);
+  function height(v) { return Math.max(0, Math.min(1, (20 * Math.log(Math.max(v, 1e-4)) / Math.LN10 + 30) / 38)); }
+  for (i = 0; i <= n; i++) {
+    hz = 40 * Math.pow(400, i / n); y = x0 + (x1 - x0) * i / n;
+    a.push([y, base - tall * height(gain(hz, 0))]); b.push([y, base - tall * height(gain(hz, 1))]);
   }
+  a.push([x1, base]);
+  area(a, 0.82);
+  if (P.spread > 1) { colour(T.field, 1); mgraphics.set_line_width(3.5); for (i = 0; i <= n; i++) i ? mgraphics.line_to(b[i][0], b[i][1]) : mgraphics.move_to(b[i][0], b[i][1]); mgraphics.stroke(); path(b, 1.5, 0.9); }
+  // An arrow shows which way the notches go.
+  if (P.motion < 2) { var tip = P.motion ? x0 + 4 : x1 - 4, d = P.motion ? 7 : -7; bar(x0 + 4, top - 2, x1 - x0 - 8, 1, 0.5); area([[tip, top - 1.5], [tip + d, top - 5], [tip + d, top + 2]], 1); }
+  bar(x0, base, x1 - x0, 1, 1);
+  for (i = 0; i < 3; i++) { hz = [100, 1000, 10000][i]; y = x0 + (x1 - x0) * Math.log(hz / 40) / Math.log(400); bar(y - 0.5, base, 1, 4, 0.8); label(["100", "1k", "10k"][i], y, h - 8, 10, 0.5, 0.85); }
 }

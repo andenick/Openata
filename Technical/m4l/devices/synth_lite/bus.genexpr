@@ -51,7 +51,7 @@ if (awake) {
 		dtb = (mstosamps(7.5 - 1.7 * x + 0.8 * y) - tb) / block;
 		// Note values: 1/16, 1/8T, 1/8, 1/8 dotted, 1/4, 1/4 dotted. What is longer than the memory is halved, if need be twice.
 		x = echo_time < 3 ? (echo_time == 0 ? 0.25 : echo_time == 1 ? 0.333333333333 : 0.5) : echo_time == 3 ? 0.75 : echo_time == 4 ? 1 : 1.5;
-		x = x * 60 / tempo;
+		x = echo_time < 6 ? x * 60 / tempo : echo_time == 6 ? 0.125 : echo_time == 7 ? 0.25 : echo_time == 8 ? 0.375 : echo_time == 9 ? 0.5 : echo_time == 10 ? 0.75 : 1;
 		x = x > 1.9 ? (x > 3.8 ? 0.25 : 0.5) * x : x;
 		dte = (min(x, 1.9) * samplerate - te) * (fresh ? 1 : 1 - exp(-block / (0.05 * samplerate))) / block;
 		feed = 0.2 + 0.0055 * echo;
