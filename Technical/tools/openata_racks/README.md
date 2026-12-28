@@ -19,8 +19,10 @@ python3 -B Technical/tools/openata_racks/test_racks.py
 The optional Linux host test needs a matching built VST3 bundle and a C++17 compiler. It loads every component by the class ID in the Rack, checks the host parameter IDs at their given indices, restores the state from the XML and compares the returned knob positions at native precision.
 
 ```sh
-python3 -B Technical/tools/openata_racks/verify_host.py target/Openata.vst3
+python3 -B Technical/tools/openata_racks/verify_host.py target/Openata/Openata.vst3
 ```
+
+Add `--all` to check the Rack library, the kit tracks and one newly imported Sampler Rack. This also checks the embedded recording byte for byte and needs Node 22 or newer. The probe loads each VST3 component directly. Test the Rack wiring itself in Live.
 
 ## Kits
 
@@ -29,7 +31,7 @@ Use the same catalogue to generate the [28 kits](../../../Outputs/Openata%20Kits
 ```sh
 python3 -B Technical/tools/openata_racks/kits.py "$catalogue"
 python3 -B Technical/tools/openata_racks/kits.py "$catalogue" --check
-python3 -B Technical/tools/openata_racks/verify_host.py target/Openata.vst3 --folder "Outputs/Openata Kits"
+python3 -B Technical/tools/openata_racks/verify_host.py target/Openata/Openata.vst3 --folder "Outputs/Openata Kits"
 ```
 
 The kit exporter matches the original slug and preset title together. It rejects missing or ambiguous origins, checks modes and instrument placement, compares macro defaults and chain gains with the plan, then restores every state in the native engine. The check command also compares the complete files on disk.

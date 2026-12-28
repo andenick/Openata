@@ -57,6 +57,7 @@ For Linux hosts and the slower audio comparison use the following commands. The 
 python3 Technical/scripts/openata.py --skip-build --probe
 export CLAP_WRAPPER_CPP_DIR="$PWD/target/clap-wrapper-mended"
 sh Technical/tools/vst3_mpe_host/run.sh "$PWD/target/Openata/Openata.vst3" --all
+python3 Technical/tools/openata_racks/verify_host.py target/Openata/Openata.vst3 --all
 cargo test --locked -p openata --profile tools --lib -- --include-ignored --test-threads 1
 cargo run --locked -p openata --example views
 python3 Technical/packaging/tests/needs.py target/Openata

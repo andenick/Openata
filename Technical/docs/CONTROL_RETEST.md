@@ -2,7 +2,7 @@
 
 The archived Q3 and M3 lists overlap on 28 plug-ins. Their loudest controls agree on 18. Testing both leaders where they differ gives 38 plug-in/control pairs. Before the Skew repair, all 56 archived maxima reproduced within 0.01 dB on the Linux Rust engines at 48 kHz. The source fixtures come from `Outputs/evaluation/evaluation.csv` and its accompanying cards. This check covers those leaders only. The full evaluation and its published scores remain unchanged.
 
-Run from the workspace root. Add plug-in names after `--` to focus the first command, e.g. `-- skew zither`.
+See [the full readings for all 38 pairs](evidence/control-glide.tsv). To repeat the measurements, run from the workspace root. Add plug-in names after `--` to focus the first command, e.g. `-- skew zither`.
 
 ```sh
 cargo run --locked -p ct-evaluate --example control_retest > control-glide.tsv

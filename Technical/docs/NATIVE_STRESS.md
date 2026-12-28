@@ -13,6 +13,15 @@ For a longer run, add an even number of seconds from 4 to 3600. To isolate a fai
 cargo run --locked -p openata --example stress -- --seconds 300 --rate 48000 synth reverb
 ```
 
+For a fixed driver buffer, pass `--buffer` with a size from 16 to 1,024 frames. This example tests a dense instrument and a switching effect at 96 kHz. Omit the tool names to cover all 54.
+
+```sh
+cargo test --locked -p openata --example stress
+cargo run --locked -p openata --example stress -- --rate 96000 --buffer 256 layer-synth reverb
+```
+
+The fixed-size report includes `buffer_frames`, `buffers` and `overruns`. Each automation split still counts as a processing call in `blocks`. All calls inside the same driver buffer share one deadline. For the final partial buffer, the deadline uses its actual frame count. An overrun means the measured processing time exceeded that deadline. Background work and scheduling affect this estimate.
+
 ## What happens during a run
 
 Each tool starts fresh at 44.1, 48 and 96 kHz. The default run gives it 12 continuous seconds per rate. Host buffers cycle through 37, 64, 128, 257, 511 and 1024 frames with further splits at automation boundaries.
@@ -43,6 +52,10 @@ The optimized Linux development build passed all 162 cases after the mode repair
 Six instruments initially exceeded full scale. The largest sample peaks were Vector Synth +4.66, Chip Synth +3.58, FM Synth +3.44, Synth +3.20, Drone Synth +3.11 and Organ +2.25 dBFS. These six now ramp their gain over 30 ms as the number of held and sustained notes changes above four. A stereo-linked soft knee above 0.90 bounds sample peaks without adding delay. The highest sample in the repeat run was 0.98982 in Chip Synth. Intersample peaks, different patches and summed tracks still need monitoring.
 
 Reverb at 96 kHz averaged 101.9% of its buffer interval during a concurrent build and 20.3% on its own. Its isolated 99th percentile still reached 156.7%. In the full repeat, Layer Synth at 96 kHz averaged 92.8%. Profile both with a fixed driver buffer before relying on them at that rate. Timing is advisory.
+
+## Reset during a chord
+
+A host reset can leave three milliseconds of outgoing sound underneath the next attack. Before the repair, resetting Chip Synth after 1,024 frames and immediately retriggering eight notes at 48 kHz raised the peak from 0.9900 to 1.2403. The six protected instruments now check the combined stereo peak during the overlap. The same CLAP probe measured 0.9990 after the repair. The engine regression also covers two more sample rates and several resets inside the fade.
 
 ## Rapid mode return
 

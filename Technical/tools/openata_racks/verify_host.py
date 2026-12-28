@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import struct
 import subprocess
+import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
@@ -62,10 +63,23 @@ if __name__ == "__main__":
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("bundle", type=Path)
     args.add_argument("--host", type=Path)
-    args.add_argument("--folder", type=Path, default=OUT)
+    scope = args.add_mutually_exclusive_group()
+    scope.add_argument("--folder", type=Path, default=OUT)
+    scope.add_argument("--all", action="store_true",
+                       help="include kit tracks and a WAV imported via Sample Import (requires Node)")
     opts = args.parse_args()
     with tempfile.TemporaryDirectory() as temp:
         host = opts.host or Path(temp) / "check_vst3"
         if not opts.host:
             compile_host(host)
         verify(opts.folder, opts.bundle, host.resolve(), temp)
+        if opts.all:
+            verify(ROOT / "Outputs/Openata Kits", opts.bundle, host.resolve(), temp)
+            imported = Path(temp) / "import"
+            imported.mkdir()
+            # Isolate the importer's build module from the Rack project's imports.
+            fixture = subprocess.check_output(
+                [sys.executable, "-B", "-c", "import test_import, sys; sys.stdout.buffer.write(test_import.rack())"],
+                cwd=HERE.parent / "sample_import")
+            (imported / "Sampler.adg").write_bytes(fixture)
+            verify(imported, opts.bundle, host.resolve(), temp)

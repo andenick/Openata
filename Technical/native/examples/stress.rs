@@ -101,7 +101,42 @@ fn score(rate: usize, seconds: usize) -> Vec<Timed> {
     notes
 }
 
-fn run(d: &'static PluginDef, rate: usize, seconds: usize) -> bool {
+// Automation can split a single driver buffer into several engine calls.
+// Account for the whole buffer when comparing fixed driver sizes.
+#[derive(Default)]
+struct Timing {
+    times: Vec<f64>,
+    elapsed: f64,
+    partial: f64,
+    frames: usize,
+}
+
+impl Timing {
+    fn record(&mut self, duration: f64, n: usize, rate: usize, end_buffer: bool) {
+        self.elapsed += duration;
+        self.partial += duration;
+        self.frames += n;
+        if end_buffer {
+            self.times.push(100. * self.partial * rate as f64 / self.frames as f64);
+            self.partial = 0.;
+            self.frames = 0;
+        }
+    }
+}
+
+#[test]
+fn splits_share_the_deadline_and_short_final_buffers_use_actual_length() {
+    let mut t = Timing::default();
+    t.record(0.0009, 1, 48000, false);
+    t.record(0.0001, 95, 48000, true);
+    t.record(0.001, 24, 48000, true);
+    assert_eq!(t.times.len(), 2);
+    assert!((t.times[0] - 50.).abs() < 1e-6);
+    assert!((t.times[1] - 200.).abs() < 1e-6);
+    assert!((t.elapsed - 0.002).abs() < 1e-9);
+}
+
+fn run(d: &'static PluginDef, rate: usize, seconds: usize, buffer: Option<usize>) -> bool {
     let sr = rate as f32;
     let instrument = d.kind == Kind::Instrument;
     let shared = Arc::new(Shared::new(d.params));
@@ -122,8 +157,7 @@ fn run(d: &'static PluginDef, rate: usize, seconds: usize) -> bool {
     let (mut frame, mut it, mut blocks, mut switches) = (0usize, 0usize, 0usize, 0usize);
     let (mut peak, mut stopped) = (0f32, 0f32);
     let mut allocations = 0;
-    let mut load = Vec::new();
-    let mut elapsed = 0.;
+    let mut timing = Timing::default();
     let mut bad_output = false;
     let mut missed_ups = 0;
     let mut checked = false;
@@ -134,7 +168,8 @@ fn run(d: &'static PluginDef, rate: usize, seconds: usize) -> bool {
         let ms = frame * 1000 / rate;
         let cycle = ms / 2000;
         let pos = ms % 2000;
-        let mut n = BLOCKS[blocks % BLOCKS.len()].min(rate * seconds - frame);
+        let remaining = buffer.map_or(BLOCKS[blocks % BLOCKS.len()], |b| b - frame % b);
+        let mut n = remaining.min(rate * seconds - frame);
         // Reverse the transition during its 30 ms fade. Both key and pedal
         // releases land in that brief interval, regardless of host block size.
         if let Some(i) = selector {
@@ -218,8 +253,8 @@ fn run(d: &'static PluginDef, rate: usize, seconds: usize) -> bool {
         );
         let duration = clock.elapsed().as_secs_f64();
         allocations += ct_test::allocations() - before;
-        elapsed += duration;
-        load.push(100. * duration * rate as f64 / n as f64);
+        let end_buffer = buffer.is_none() || n == remaining || frame + n == rate * seconds;
+        timing.record(duration, n, rate, end_buffer);
         max_latency = max_latency.max(engine.latency());
         for &s in l[..n].iter().chain(&r[..n]) {
             bad_output |= !s.is_finite();
@@ -231,7 +266,14 @@ fn run(d: &'static PluginDef, rate: usize, seconds: usize) -> bool {
         blocks += 1;
         frame += n;
     }
+    let mut load = timing.times;
     load.sort_unstable_by(f64::total_cmp);
+    let details = buffer.map_or_else(String::new, |size| {
+        let count = load.len();
+        assert_eq!(count, (seconds * rate).div_ceil(size));
+        let overruns = load.iter().filter(|&&v| v > 100.).count();
+        format!(",{size},{count},{overruns}")
+    });
     let faults = shared.viz.faults.load(Relaxed);
     let ok = !bad_output
         && allocations == 0
@@ -241,9 +283,9 @@ fn run(d: &'static PluginDef, rate: usize, seconds: usize) -> bool {
         && peak > 1e-6
         && (!instrument || (stopped < 1e-6 && peak <= 1.));
     println!(
-        "{},{rate},{seconds},{blocks},{switches},{allocations},{faults},{missed_ups},{peak:.7},{stopped:.7},{max_latency},{:.3},{:.3},{}",
+        "{},{rate},{seconds},{blocks},{switches},{allocations},{faults},{missed_ups},{peak:.7},{stopped:.7},{max_latency},{:.3},{:.3},{}{details}",
         d.slug,
-        100. * elapsed / seconds as f64,
+        100. * timing.elapsed / seconds as f64,
         load[load.len() * 99 / 100],
         if ok { "ok" } else { "FAIL" }
     );
@@ -252,11 +294,17 @@ fn run(d: &'static PluginDef, rate: usize, seconds: usize) -> bool {
 
 fn main() {
     let mut seconds = 12;
+    let mut buffer = None;
     let mut rates = vec![44100, 48000, 96000];
     let mut tools = vec![];
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
+            "--buffer" => {
+                let frames = args.next().unwrap().parse().unwrap();
+                assert!((16..=1024).contains(&frames), "use a buffer of 16 to 1024 frames");
+                buffer = Some(frames);
+            }
             "--seconds" => seconds = args.next().unwrap().parse().unwrap(),
             "--rate" => rates = vec![args.next().unwrap().parse().unwrap()],
             _ => tools.push(arg),
@@ -275,13 +323,14 @@ fn main() {
         );
     }
     println!(
-        "tool,rate,seconds,blocks,switches,allocations,faults,missed_ups,peak,final_peak,latency_frames,mean_wall_pct,p99_wall_pct,result"
+        "tool,rate,seconds,blocks,switches,allocations,faults,missed_ups,peak,final_peak,latency_frames,mean_wall_pct,p99_wall_pct,result{}",
+        if buffer.is_some() { ",buffer_frames,buffers,overruns" } else { "" }
     );
     let mut bad = 0;
     for tool in openata::plugins() {
         if tools.is_empty() || tools.iter().any(|name| name == tool.def.slug) {
             for &rate in &rates {
-                if !run(&tool.def, rate, seconds) {
+                if !run(&tool.def, rate, seconds, buffer) {
                     bad += 1;
                 }
             }
