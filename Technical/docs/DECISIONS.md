@@ -22,6 +22,8 @@ Every choice that a reasonable person might have made differently, with the reas
 | Effects receive no notes | Same helper parameters, for little use | Pump and Tracer trigger from beat, sidechain or level |
 | Parameters cannot be modulated by CLAP hosts | Smoothing and undo stay simple | Bitwig modulators act as automation |
 | Audio runs in chunks of at most 32 samples, cut at notes | Sample-accurate notes with cheap control-rate code | About 1 % overhead |
+| Effects that heard nothing and gave nothing for 30 s, or for their tail if that is longer, are not run until something comes in, a knob moves or the transport changes | A silent VST3 track would cost as much as a playing one, because the wrapper does not tell the host that a plugin sleeps | An LFO of the plugin's own stands still meanwhile. Utilities always run, because they measure silence. Instruments do not rest yet: latched notes and the song's grid must be looked at one by one |
+| Copies of an effect start up to 40 ms apart inside | Otherwise every Fourier transform of a set falls in the same block | Two copies are no longer sample for sample the same if an LFO runs free or a transform frames the sound |
 | Output that is not finite is silenced, counted and the plugin reset | Speakers and ears first | A bug could hide; the counter is shown to agents and every test requires zero |
 
 ## Interface
@@ -72,8 +74,11 @@ Decided by the owner on 28 December 2026, after five rounds of suggestions. Ever
 | Decision | Why | Cost or alternative |
 |---|---|---|
 | The suite is called **Openata** (open + sonata) instead of Common Tone | The owner wanted one word, open source, musical and historical. Nothing with this name was found | One rename across the whole project, done once, before the first release and after the running work ends. All plugin identifiers change with it, so anything saved with an earlier build will not load |
-| The repository becomes `openata` | "Ableton" is another company's trademark. We may say "works with Ableton Live", but not build our name from it | The owner renames it on GitHub; the program that connects this session to GitHub does not allow it. Old links are forwarded |
-| The wavetable synth is called **Zoetrope** instead of Loom | Loom II is a synthesizer already on sale. A zoetrope turns a strip of still pictures into motion, as the synth does with a strip of waves | |
+| The project moved to a new repository, `andenick/Openata`, with its full history | "Ableton" is another company's trademark. We may say "for Ableton Live", but not build our name from it. The owner made the new repository | The first repository, `open-source-ableton-plugin-suite`, stops at commit f2f7db5 |
+| The tools have no brand names. Each is called what it is: Synth, FM Synth, Sampler, Drive, Guitar FX. Hosts show "Openata Synth" | The owner prefers it. Beginners find a tool by what it does, and there is nothing to clash with. A search of the old names had found 17 that another product already uses for the same kind of thing | Plain names are harder to find on the web. All identifiers change, once, before the first release |
+| Fewer, bigger tools: the 70 plugins become about 35 with modes inside | The owner chose it over one tool per job. Shorter list | Each window is fuller, and 64 controls have to cover several modes. The plan is in REBUILD.md |
+| The light Max for Live versions have the same name plus "Lite" | You see at once which is which | |
+| Presets and kits keep their descriptive names | Sounds need names you can remember | Words borrowed from products or artists still go |
 | Inside the code, the prefix `ct-` becomes `oa-` | `ct` stood for Common Tone and would mean nothing | Done in the same step |
 | Research reports, earlier handoffs and the progress log keep the old names | They are records of what was written then, and `Inputs/` is never changed | Readers meet the old name there |
 
