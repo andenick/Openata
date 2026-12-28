@@ -68,6 +68,7 @@ Lens needs a computer: the camera program does not run on Push standalone. Wheth
 |---|---|---|---|---|
 | hearth_m | Hearth M | instrument | I1 | String machine with a three-phase ensemble |
 | nettle_m | Nettle M | instrument | I2 | Acid bass |
+| tine_m | Electric Piano Lite | instrument | I19 | Electric piano: struck tine or reed with a movable pickup, pressure and slide per note |
 | thud_m | Thud M | instrument | new | Kick and 808 |
 | anvil_m | Anvil M | instrument | I4 | Struck strings and bars |
 | hollow_m | Hollow M | instrument | I6 | Drone |

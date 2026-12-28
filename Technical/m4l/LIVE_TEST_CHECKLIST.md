@@ -92,6 +92,7 @@ Equal notes sound equal. Steal voices with more notes than it has. No click at a
 | Device | Also |
 |---|---|
 | Hearth M | After ten silent seconds, a new note joins an ensemble that kept moving. Two keys an octave apart stay locked. Its common part runs outside `poly~` and enters through a second inlet, which no other device does |
+| Electric Piano Lite | With MPE pads, press one note of a chord: only that note growls. Choose a preset: all dials move. Save, change nothing, reopen: same sound. Fast repeated notes keep time. Does the picture show on Push? |
 | Nettle M, Thud M | Slides: overlapping notes slide, separate ones do not. Notes that touch exactly cannot be told apart |
 | Hollow M | Hold off after a long drone: fades, and the load falls |
 | Weather M, Anvil M, Bend M | Hold eight notes for a minute |

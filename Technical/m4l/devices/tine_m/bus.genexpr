@@ -1,0 +1,223 @@
+// What follows the pickups, once for all keys: preamp, tone, speaker, tremolo, chorus, a small room and a ceiling. in1 and in2 are the sum of the keys at
+// twice the sample fast, first and second of every two samples. After three seconds of silence almost all of it stops.
+// Preamp: x / sqrt(1 + x^2), averaged over each step. Its antiderivative is sqrt(1 + x^2), so the average is (a + b) / (sqrt(1 + a^2) + sqrt(1 + b^2)).
+// Idea of averaging: Parker, Zavalishin, Le Bivic, DAFx-16. Halfband: Valenzuela and Constantinides, 1983.
+// Room: two allpasses into four delay lines that feed each other through a Householder matrix (Jot, 1991), 1.4 s to 60 dB down.
+all(x, a, x1, y1) {
+	return a * (x - y1) + x1;
+}
+// Straight up to 0.7, then bent so that it never passes 0.98.
+ceiling(x) {
+	a = abs(x);
+	over = a - 0.7;
+	return a < 0.7 ? x : sign(x) * (0.7 + 0.28 * over / (over + 0.28));
+}
+// @params
+// 0 to 1, sent by logic.js: how far pressure, slide or the mod wheel deepen the tremolo.
+Param shake(0, min=0, max=1);
+Delay left(samplerate * 0.03);
+Delay right(samplerate * 0.03);
+Delay ap1(samplerate * 0.02);
+Delay ap2(samplerate * 0.02);
+Delay d1(samplerate * 0.08);
+Delay d2(samplerate * 0.08);
+Delay d3(samplerate * 0.08);
+Delay d4(samplerate * 0.08);
+History quiet(1000000000);
+History last(0), root(1);
+History p0(0), p1(0), p2(0), p3(0), q0(0), q1(0), q2(0), q3(0);
+History dcx(0), dcy(0), split(0), b1(0), b2(0), rumble(0), roof(0);
+History count(0), turn(0), slow(0), shown(0), clock(0);
+History place(0), deep(0), pan(0), pulse(1), dpan(0), dpulse(0);
+History g_in(0), dg_in(0), g_out(0), dg_out(0), g_low(1), dlow(0), g_high(1), dhigh(0), box(0), dbox(0), wet(0), dwet(0), fresh(1);
+History ta(400), dta(0), tb(400), dtb(0);
+History f1(0), f2(0), f3(0), f4(0), hall(0), dhall(0), vol(1), dvol(0), kdamp(0);
+History kdc(1), ksplit(0), g(0.1), k1(1), krumble(0), kroof(0);
+
+a = fixnan(in1);
+b = fixnan(in2);
+quiet = abs(a) + abs(b) > 0.000001 ? 0 : quiet + 1;
+awake = quiet < 3 * samplerate;
+l = 0;
+r = 0;
+if (awake) {
+	count = count - 1;
+	if (count <= 0) {
+		block = 32;
+		count = block;
+		// Every control glides: 15 ms, in straight lines between control steps.
+		ease = 1 - exp(-block / (0.015 * samplerate));
+		per = (fresh ? 1 : ease) / block;
+		push_in = 0.25 * dbtoa(drive);
+		// A firm single note stays about as loud, whatever the drive.
+		even = 0.0651 / (0.35 * push_in / sqrt(1 + 0.1225 * push_in * push_in));
+		dg_in = (push_in - g_in) * per;
+		dg_out = (even - g_out) * per;
+		dvol = (dbtoa(level) - vol) * per;
+		dhall = (room * 0.01 - hall) * per;
+		dlow = (dbtoa(-0.06 * tone) - g_low) * per;
+		dhigh = (dbtoa(0.06 * tone) - g_high) * per;
+		dbox = (speaker * 0.01 - box) * per;
+		dwet = (chorus * 0.007 - wet) * per;
+		deep = deep + (min(tremolo * 0.01 + shake, 1) - deep) * (fresh ? 1 : ease);
+		// Side to side the power stays the same; together both sides dip.
+		turn = fract(turn + speed * block / samplerate);
+		lfo = sin(twopi * turn);
+		wide = stereo * 0.01;
+		dpan = (0.92 * deep * lfo * wide - pan) / block;
+		dpulse = (1 - 0.5 * deep * (1 - lfo) * (1 - wide) - pulse) / block;
+		// Chorus: two copies, a quarter turn apart.
+		slow = fract(slow + 0.55 * block / samplerate);
+		dta = (mstosamps(9 + 2.4 * sin(twopi * slow)) - ta) / block;
+		dtb = (mstosamps(9 + 2.4 * cos(twopi * slow)) - tb) / block;
+		// For the picture: the swing slowed down to one a second.
+		clock = fract(clock + 1.1 * block / samplerate);
+		shown = shown * exp(-block / (0.12 * samplerate));
+		place = shown * sin(twopi * clock);
+		kdc = 1 - twopi * 14 / samplerate;
+		ksplit = 1 - exp(-twopi * 900 / samplerate);
+		g = tan(pi * 3900 / samplerate);
+		k1 = 1 / 1.35;
+		krumble = 1 - exp(-twopi * 85 / samplerate);
+		kdamp = 1 - exp(-twopi * 4200 / samplerate);
+		kroof = 1 - exp(-twopi * 6500 / samplerate);
+		if (fresh) {
+			pan = pan + dpan * block;
+			dpan = 0;
+			pulse = pulse + dpulse * block;
+			dpulse = 0;
+			ta = ta + dta * block;
+			dta = 0;
+			tb = tb + dtb * block;
+			dtb = 0;
+			g_in = push_in;
+			dg_in = 0;
+			g_out = even;
+			dg_out = 0;
+			vol = dbtoa(level);
+			dvol = 0;
+			hall = room * 0.01;
+			dhall = 0;
+			g_low = dbtoa(-0.06 * tone);
+			dlow = 0;
+			g_high = dbtoa(0.06 * tone);
+			dhigh = 0;
+			box = speaker * 0.01;
+			dbox = 0;
+			wet = chorus * 0.007;
+			dwet = 0;
+			fresh = 0;
+		}
+	}
+	shown = max(shown, abs(a));
+	g_in = g_in + dg_in;
+	g_out = g_out + dg_out;
+	g_low = g_low + dlow;
+	g_high = g_high + dhigh;
+	box = box + dbox;
+	wet = wet + dwet;
+	hall = hall + dhall;
+	vol = vol + dvol;
+	pan = pan + dpan;
+	pulse = pulse + dpulse;
+
+	// Preamp, twice per sample, then back to the sample fast.
+	a = a * g_in;
+	ra = sqrt(1 + a * a);
+	ya = (a + last) / (ra + root);
+	b = b * g_in;
+	root = sqrt(1 + b * b);
+	yb = (b + a) / (root + ra);
+	last = b;
+	n1 = all(yb, 0.066691629671, p0, p1);
+	n2 = all(n1, 0.441964767273, p1, p2);
+	n3 = all(n2, 0.795088603512, p2, p3);
+	p0 = yb;
+	p1 = n1;
+	p2 = n2;
+	p3 = n3;
+	m1 = all(ya, 0.235677024895, q0, q1);
+	m2 = all(m1, 0.634402037785, q1, q2);
+	m3 = all(m2, 0.932599892113, q2, q3);
+	q0 = ya;
+	q1 = m1;
+	q2 = m2;
+	q3 = m3;
+	x = 0.5 * (n3 + m3) * g_out;
+	dcy = x - dcx + kdc * dcy;
+	dcx = x;
+
+	// Tone tips the balance around 900 Hz. The speaker has no deep bass, a bump near 3 kHz and little above 5.
+	split = split + ksplit * (dcy - split);
+	x = split * g_low + (dcy - split) * g_high;
+	hp = (x - (g + k1) * b1 - b2) / (1 + g * (g + k1));
+	bp = g * hp + b1;
+	lp = g * bp + b2;
+	b1 = g * hp + bp;
+	b2 = g * bp + lp;
+	rumble = rumble + krumble * (lp - rumble);
+	roof = roof + kroof * (1.15 * (lp - rumble) - roof);
+	x = (x + (roof - x) * box) * pulse;
+	l = x * sqrt(1 - pan);
+	r = x * sqrt(1 + pan);
+}
+left.write(l);
+right.write(r);
+ta = ta + dta;
+tb = tb + dtb;
+cl = left.read(ta, interp="linear");
+cr = right.read(tb, interp="linear");
+a = ap1.read(floor(0.0051 * samplerate), interp="none");
+b = ap2.read(floor(0.0127 * samplerate), interp="none");
+e1 = d1.read(floor(0.0373 * samplerate), interp="none");
+e2 = d2.read(floor(0.0439 * samplerate), interp="none");
+e3 = d3.read(floor(0.0533 * samplerate), interp="none");
+e4 = d4.read(floor(0.0617 * samplerate), interp="none");
+m = 0;
+n = 0;
+w1 = 0;
+w2 = 0;
+w3 = 0;
+w4 = 0;
+if (awake) {
+	l = l * (1 - 0.43 * wet) + cl * wet;
+	r = r * (1 - 0.43 * wet) + cr * wet;
+	m = 0.5 * (l + r) + 0.6 * a;
+	x = a - 0.6 * m;
+	n = x + 0.6 * b;
+	x = b - 0.6 * n;
+	f1 = f1 + kdamp * (e1 - f1);
+	f2 = f2 + kdamp * (e2 - f2);
+	f3 = f3 + kdamp * (e3 - f3);
+	f4 = f4 + kdamp * (e4 - f4);
+	sum = 0.5 * (f1 + f2 + f3 + f4);
+	w1 = 0.832 * (f1 - sum) + x;
+	w2 = 0.805 * (f2 - sum) + x;
+	w3 = 0.769 * (f3 - sum) - x;
+	w4 = 0.738 * (f4 - sum) + x;
+	k = 1 - 0.25 * hall;
+	l = ceiling((l * k + 0.6 * (f1 + f3) * hall) * vol);
+	r = ceiling((r * k + 0.6 * (f2 - f4) * hall) * vol);
+} else {
+	count = 0;
+	fresh = 1;
+	dta = 0;
+	dtb = 0;
+	shown = 0;
+	place = 0;
+	f1 = 0;
+	f2 = 0;
+	f3 = 0;
+	f4 = 0;
+}
+ap1.write(m);
+ap2.write(n);
+d1.write(w1);
+d2.write(w2);
+d3.write(w3);
+d4.write(w4);
+out1 = l;
+out2 = r;
+// For the display, looked at 30 times a second.
+out3 = place;
+out4 = shown;

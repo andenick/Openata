@@ -10050,6 +10050,449 @@
    ]
   },
   {
+   "slug": "tine_m",
+   "name": "Electric Piano Lite",
+   "type": "instrument",
+   "family": "Synth",
+   "summary": "An electric piano from hammer to speaker, struck tine or struck reed, with a pickup you can move. Press a held pad to push that note into a growl.",
+   "file": "Instruments/Electric Piano Lite.amxd",
+   "minimum_live": "12.2",
+   "opened_in_live": false,
+   "parameters": [
+    {
+     "id": "electronic",
+     "name": "Electronic",
+     "short": "Electronic",
+     "hint": "Presets for house, techno, broken beats. Choosing one sets every other control; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Warehouse Stab, Glass Pulse, Hollow Octave, Rubber Bass, Broken Toy, Night Drive. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Warehouse Stab",
+      "Glass Pulse",
+      "Hollow Octave",
+      "Rubber Bass",
+      "Broken Toy",
+      "Night Drive"
+     ]
+    },
+    {
+     "id": "hiphop",
+     "name": "Hip-Hop",
+     "short": "Hip-Hop",
+     "hint": "Presets for chords and basses for beats. Choosing one sets every other control; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Dusty Loop, Velvet Chords, Slow Smoke, Low Reed Bass, Crate Reed, Sunday Keys. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Dusty Loop",
+      "Velvet Chords",
+      "Slow Smoke",
+      "Low Reed Bass",
+      "Crate Reed",
+      "Sunday Keys"
+     ]
+    },
+    {
+     "id": "ambient",
+     "name": "Ambient",
+     "short": "Ambient",
+     "hint": "Presets for ambient and film. Choosing one sets every other control; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Melted Chords, Swell by Touch, Frozen Lake, Fog Bells, Endless Hold, Iron Underwater. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Melted Chords",
+      "Swell by Touch",
+      "Frozen Lake",
+      "Fog Bells",
+      "Endless Hold",
+      "Iron Underwater"
+     ]
+    },
+    {
+     "id": "songs",
+     "name": "Songs",
+     "short": "Songs",
+     "hint": "Presets for singer and band ballads, soul, pop. Choosing one sets every other control; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Slow Ballad, Glassy Ballad, Gentle Reed, Round and Warm, Push to Growl, Music Box. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Slow Ballad",
+      "Glassy Ballad",
+      "Gentle Reed",
+      "Round and Warm",
+      "Push to Growl",
+      "Music Box"
+     ]
+    },
+    {
+     "id": "bands",
+     "name": "Bands",
+     "short": "Bands",
+     "hint": "Presets for funk, rock, reggae, jazz. Choosing one sets every other control; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Cuts Through, Dirty Funk, Reed Soul, Hand Mute Funk, Offbeat Reed, Amp on Fire. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Cuts Through",
+      "Dirty Funk",
+      "Reed Soul",
+      "Hand Mute Funk",
+      "Offbeat Reed",
+      "Amp on Fire"
+     ]
+    },
+    {
+     "id": "type",
+     "name": "Type",
+     "short": "Type",
+     "hint": "Tine is a struck steel rod before a magnet: a bell on top, and it barks when hit hard. Reed is a steel tongue beside a charged plate: rounder, shorter, and it growls sooner. Counts from the next note. Choices: Tine, Reed. Default Tine.",
+     "kind": "choice",
+     "min": 0,
+     "max": 1,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Tine",
+      "Reed"
+     ]
+    },
+    {
+     "id": "distance",
+     "name": "Pickup Distance mm",
+     "short": "Distance",
+     "hint": "Gap between pickup and tine. Close growls early, far is pure and mellow. The level stays about the same. Range 0.3 to 6 mm, default 1.4 mm.",
+     "kind": "float",
+     "min": 0.3,
+     "max": 6,
+     "default": 1.4,
+     "unit": "mm"
+    },
+    {
+     "id": "offset",
+     "name": "Pickup Offset mm",
+     "short": "Offset",
+     "hint": "Height of the pickup over the resting tine. At 0 the note sounds an octave up and hollow. Away from 0 it gets rounder. Range -3 to 3 mm, default 0.5 mm.",
+     "kind": "float",
+     "min": -3,
+     "max": 3,
+     "default": 0.5,
+     "unit": "mm"
+    },
+    {
+     "id": "hardness",
+     "name": "Hardness %",
+     "short": "Hardness",
+     "hint": "Hammer tip, from soft felt to worn hard rubber. Harder brings out the bell and a clearer attack. Playing harder adds to it. Range 0 to 100 %, default 45 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 45,
+     "unit": "%"
+    },
+    {
+     "id": "bell",
+     "name": "Bell %",
+     "short": "Bell",
+     "hint": "Level of the chime at the start of each note. At 0 the attack is soft and plain. Reeds have little of it. Range 0 to 200 %, default 80 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 200,
+     "default": 80,
+     "unit": "%"
+    },
+    {
+     "id": "decay",
+     "name": "Decay ms",
+     "short": "Decay",
+     "hint": "How long a held C2 (key 48) rings, to 60 dB down. Higher keys ring shorter, lower ones longer, reeds about half as long. Range 300 to 40000 ms, default 18000 ms.",
+     "kind": "float",
+     "min": 300,
+     "max": 40000,
+     "default": 18000,
+     "unit": "ms"
+    },
+    {
+     "id": "fall",
+     "name": "Release ms",
+     "short": "Release",
+     "hint": "How long the felt damper takes to stop a note after the key is let go, to 60 dB down. Range 30 to 8000 ms, default 190 ms.",
+     "kind": "float",
+     "min": 30,
+     "max": 8000,
+     "default": 190,
+     "unit": "ms"
+    },
+    {
+     "id": "action",
+     "name": "Key Noise %",
+     "short": "Key Noise",
+     "hint": "Thump of the hammer, and a softer one of the damper when you let go. Range 0 to 100 %, default 25 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 25,
+     "unit": "%"
+    },
+    {
+     "id": "touch",
+     "name": "Velocity %",
+     "short": "Velocity",
+     "hint": "How much playing harder changes level and tone. At 0 every note is alike and hard. Range 0 to 100 %, default 85 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 85,
+     "unit": "%"
+    },
+    {
+     "id": "wear",
+     "name": "Wear %",
+     "short": "Wear",
+     "hint": "How unevenly the keys are set up. Each key keeps its own small faults in pickup, bell, ring time and level. The pitch stays exact. Counts from the next note. Range 0 to 100 %, default 35 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 35,
+     "unit": "%"
+    },
+    {
+     "id": "tune",
+     "name": "Tune st",
+     "short": "Tune",
+     "hint": "Transposes the keyboard. -12 is an octave lower. Counts at once, also for notes that ring. Range -24 to 24 st, default 0 st.",
+     "kind": "int",
+     "min": -24,
+     "max": 24,
+     "default": 0,
+     "unit": "st"
+    },
+    {
+     "id": "drive",
+     "name": "Drive dB",
+     "short": "Drive",
+     "hint": "Pushes the preamp. Low settings round off hard chords, high ones growl. One note stays about as loud. Range 0 to 30 dB, default 6 dB.",
+     "kind": "float",
+     "min": 0,
+     "max": 30,
+     "default": 6,
+     "unit": "dB"
+    },
+    {
+     "id": "tone",
+     "name": "Tone %",
+     "short": "Tone",
+     "hint": "Tilts the balance around 900 Hz. Below 0 is warm, above 0 is bright. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "speaker",
+     "name": "Speaker %",
+     "short": "Speaker",
+     "hint": "From the direct output at 0 to a small guitar cabinet at 100: no deep bass, more middle, less sizzle. Range 0 to 100 %, default 40 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 40,
+     "unit": "%"
+    },
+    {
+     "id": "chorus",
+     "name": "Chorus %",
+     "short": "Chorus",
+     "hint": "Two slowly moving copies, left and right. Wide and soft. At 0 it is off. Range 0 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "room",
+     "name": "Room %",
+     "short": "Room",
+     "hint": "Amount of a small room around the speaker. Range 0 to 100 %, default 12 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 12,
+     "unit": "%"
+    },
+    {
+     "id": "tremolo",
+     "name": "Tremolo %",
+     "short": "Tremolo",
+     "hint": "Depth of the slow pulse. Stereo decides whether it moves from side to side or in level. The mod wheel adds to it. Range 0 to 100 %, default 25 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 25,
+     "unit": "%"
+    },
+    {
+     "id": "speed",
+     "name": "Tremolo Rate Hz",
+     "short": "Rate",
+     "hint": "Speed of the pulse. Needs Tremolo above 0. Range 0.3 to 12 Hz, default 4.6 Hz.",
+     "kind": "float",
+     "min": 0.3,
+     "max": 12,
+     "default": 4.6,
+     "unit": "Hz"
+    },
+    {
+     "id": "stereo",
+     "name": "Stereo %",
+     "short": "Stereo",
+     "hint": "Tremolo from side to side at 100, both sides together at 0. Range 0 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "press_to",
+     "name": "Press To",
+     "short": "Press To",
+     "hint": "What pressing a held pad does to that note. Growl moves the pickup closer and keeps it ringing. Hold never lets it die. Mute chokes it. Swell takes the hammer away and lets pressure bring the note in. Tremolo deepens the pulse of all notes. Choices: Growl, Hold, Tremolo, Mute, Swell. Default Growl.",
+     "kind": "choice",
+     "min": 0,
+     "max": 4,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Growl",
+      "Hold",
+      "Tremolo",
+      "Mute",
+      "Swell"
+     ]
+    },
+    {
+     "id": "press_amt",
+     "name": "Press Depth %",
+     "short": "Press",
+     "hint": "How strongly pressure acts. Below 0, Growl moves the pickup away and softens the note. Range -100 to 100 %, default 60 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 60,
+     "unit": "%"
+    },
+    {
+     "id": "slide_to",
+     "name": "Slide To",
+     "short": "Slide To",
+     "hint": "What moving a finger up the pad does, with MPE pads. Offset moves the pickup of that note, Bell brings its chime in, Tremolo deepens the pulse of all notes. Choices: Offset, Bell, Tremolo. Default Offset.",
+     "kind": "choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Offset",
+      "Bell",
+      "Tremolo"
+     ]
+    },
+    {
+     "id": "slide_amt",
+     "name": "Slide Depth %",
+     "short": "Slide",
+     "hint": "How strongly the position of the finger acts. Below 0 it acts the other way. Range -100 to 100 %, default 40 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 40,
+     "unit": "%"
+    },
+    {
+     "id": "level",
+     "name": "Output dB",
+     "short": "Output",
+     "hint": "Output level, after everything else. A ceiling behind it keeps every sound below full scale. Range -24 to 12 dB, default 0 dB.",
+     "kind": "float",
+     "min": -24,
+     "max": 12,
+     "default": 0,
+     "unit": "dB"
+    }
+   ],
+   "push_banks": [
+    {
+     "name": "Main",
+     "parameters": [
+      "Type",
+      "Pickup Distance mm",
+      "Hardness %",
+      "Bell %",
+      "Drive dB",
+      "Tremolo %",
+      "Tremolo Rate Hz",
+      "Decay ms"
+     ]
+    },
+    {
+     "name": "Presets",
+     "parameters": [
+      "Electronic",
+      "Hip-Hop",
+      "Ambient",
+      "Songs",
+      "Bands"
+     ]
+    },
+    {
+     "name": "Touch",
+     "parameters": [
+      "Press To",
+      "Press Depth %",
+      "Slide To",
+      "Slide Depth %",
+      "Velocity %",
+      "Release ms",
+      "Key Noise %",
+      "Wear %"
+     ]
+    },
+    {
+     "name": "Sound",
+     "parameters": [
+      "Pickup Offset mm",
+      "Tone %",
+      "Speaker %",
+      "Chorus %",
+      "Room %",
+      "Stereo %",
+      "Tune st",
+      "Output dB"
+     ]
+    }
+   ]
+  },
+  {
    "slug": "voicelead",
    "name": "Voicelead",
    "type": "midi_transformation",

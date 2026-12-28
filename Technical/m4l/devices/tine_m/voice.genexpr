@@ -1,0 +1,217 @@
+// One key of an electric piano: a hammer, a tine or reed with its overtones, and what the pickup makes of it. Mono, at twice the sample
+// fast: out1 is the first of every two samples, out2 the second. bus.genexpr adds up all keys and goes on from there.
+//
+// Swing: four damped rotations, namely the note, the tone bar beside it, and two overtones. Ratios and ring times come from measurements
+// of our own (Inputs/research/11_legends_keys.md, 3.1).
+// Pickup: a magnet hears the change of (1 + u^2)^-1.5, a point pole seen from height u in units of its distance. A charged plate hears the
+// change of (1 + u^2)^-0.5 through a first-order loss at 2.3 kHz. Both changes are u * speed / (1 + u^2)^p, with p = 2.5 and 1.5, so the
+// bark is the bend of that curve. With 1.35 widths of swing, 0.26 off centre, it gives harmonics 2 to 6 of a real hard D3 within 2 dB.
+
+// A fixed number from -1 to 1 for each key, mostly small. No two keys of an old instrument are set up alike.
+quirk(n) {
+	return fract(abs(sin(n * 12.9898 + 4.1) * 43758.5453)) - fract(abs(sin(n * 78.233 + 1.7) * 24634.6345));
+}
+// @params
+// For this key alone, sent by logic.js: pressure, position of the finger on the pad, bend in semitones.
+Param push(0, min=0, max=1);
+Param reach(0, min=0, max=1);
+Param lift(0, min=-60, max=60);
+History r1(0), i1(0), c1(1), s1(0);
+History r2(0), i2(0), c2(1), s2(0);
+History r3(0), i3(0), c3(1), s3(0);
+History r4(0), i4(0), c4(1), s4(0);
+History key(-1), hard(0), wait(0), alive(0), count(0), reed(0);
+History full(1), scaled(1), air(1), blow(0), left(0), contact(1);
+History pressed(0), reached(0), bent(0);
+History iw(0.5), diw(0), off(0), doff(0), chime(0), dchime(0);
+History odd_w(1), odd_o(0), odd_b(1), odd_t(1), odd_g(1), ratio3(7), ratio4(20);
+History ringing(0), loud(0), loss(1), heard(0), thump(0), low1(0), low2(0), dust(1);
+
+// Between two control steps everything moves in straight lines.
+block = 64;
+hit = change(strike) != 0;
+let_go = change(velocity > 0) < 0;
+hard = hit ? velocity / 127 : hard;
+// A voice taken from another key first fades for 3 ms; then the new note starts.
+was = wait;
+wait = was > 0 ? was - 1 : hit && alive && pitch != key ? floor(0.003 * samplerate) : 0;
+go = was == 1 || (hit && was == 0 && wait == 0);
+fresh = go && (pitch != key || !alive);
+
+if (go) {
+	if (fresh) {
+		r1 = 0; i1 = 0; r2 = 0; i2 = 0; r3 = 0; i3 = 0; r4 = 0; i4 = 0;
+		low1 = 0; low2 = 0; thump = 0; heard = 0;
+		pressed = 0; reached = reach; bent = lift;
+	}
+	key = pitch;
+	reed = type;
+	worn = wear * 0.01;
+	odd_w = exp(0.3 * worn * quirk(key));
+	odd_o = 0.18 * worn * quirk(key + 200);
+	odd_b = exp(1.4 * worn * quirk(key + 400));
+	odd_t = exp(0.8 * worn * quirk(key + 600));
+	odd_g = exp(0.3 * worn * quirk(key + 800));
+	// The weight at the tip of a real tine moves its overtones up from the 6.27 and 17.55 of a plain rod, less so at the top.
+	ratio3 = (reed ? 4.5 : 7.3 - 0.08 * clamp(key - 76, 0, 10)) * (1 + 0.03 * worn * quirk(key + 1000));
+	ratio4 = reed ? 14.2 : 2.78 * ratio3;
+	// Swing in mm for a full blow. Short tines move less. Even without pressure a trace of the hammer stays under Swell.
+	f0 = mtof(key + tune);
+	full = clamp(1.9 * pow(f0 / 130.81, -0.6), 0.12, 3.2);
+	// So pickups are set nearer towards the treble, as a technician does to keep the keyboard even.
+	scaled = pow(full / 1.9, reed ? 0.8 : 0.5);
+	// Fine balance of the keyboard: a little less bass, more treble.
+	air = exp(-0.35 * clamp((60 - key - tune) / 24, 0, 1.5)) + clamp((key + tune - 66) / 20, 0, 2);
+	feel = touch * 0.01;
+	soft = 1 - feel * (1 - pow(hard, 1.4));
+	blow = soft * (press_to == 4 ? 1 - 0.0097 * abs(press_amt) : 1);
+	// The harder the tip and the blow, the shorter the contact, and the more of the overtones it wakes.
+	tip = clamp(hardness * 0.01 + 0.45 * feel * (hard - 0.7), 0, 1);
+	contact = max(min(0.0055 * exp(-2.9 * tip) * pow(f0 / 130.81, -0.55), 0.8 / f0) * samplerate, 6);
+	left = contact;
+	thump = max(thump, action * 0.01 * blow);
+	alive = 1;
+	count = 0;
+}
+if (let_go) {
+	thump = max(thump, alive ? 0.0025 * action : 0);
+	count = 0;
+}
+if (count <= 0) {
+	count = block;
+	down = velocity > 0;
+	ease = 1 - exp(-block / (0.008 * samplerate));
+	pressed = pressed + (push - pressed) * ease;
+	reached = reached + (reach - reached) * ease;
+	bent = bent + (lift - bent) * (1 - exp(-block / (0.003 * samplerate)));
+	press = pressed * press_amt * 0.01;
+	lean = reached * slide_amt * 0.01;
+	growl = press_to == 0 ? press : 0;
+	goal = down ? (press_to == 1 ? 0.7 * abs(press) : press_to == 4 ? 1.1 * abs(press) : 0) * full : 0;
+
+	// Where the pickup of this key belongs, and how much of the bell it gets.
+	near = distance * exp(-1.9 * growl) * odd_w;
+	go_iw = 1 / (reed ? 0.4 * scaled * (near + 0.35) : scaled * near + 0.35);
+	go_off = (offset + (slide_to == 0 ? 2 * lean : 0) + odd_o) * scaled * (reed ? 0.97 : 1);
+	go_chime = max(bell * 0.01 + (slide_to == 1 ? 2 * lean : 0), 0) * odd_b;
+	iw = fresh ? go_iw : iw;
+	off = fresh ? go_off : off;
+	chime = fresh ? go_chime : chime;
+	ease = min(block / (0.006 * samplerate), 1) / block;
+	diw = (go_iw - iw) * ease;
+	doff = (go_off - off) * ease;
+	dchime = (go_chime - chime) * ease;
+
+	swing = sqrt(r1 * r1 + i1 * i1) + sqrt(r2 * r2 + i2 * i2);
+	bells = sqrt(r3 * r3 + i3 * i3) + sqrt(r4 * r4 + i4 * i4);
+	ringing = left > 0 || bells > 0.00003 * full;
+	alive = left > 0 || wait > 0 || thump > 0.0001 || swing + bells > 0.00003 * full || goal > 0;
+	loud = alive ? max(swing / full, 0.001) : 0;
+
+	// Ring times, to 60 dB down. Decay is that of key 48; the rest follows the measured curve.
+	x = clamp((key - 60) / 12, -3, 4);
+	curve = reed ? 0.56 * exp(-0.4992 * (x + 1)) : exp(-0.2646 - x * (0.3416 + x * (0.0948 + 0.0178 * x)));
+	t = decay * 0.001 * curve * odd_t * exp(-5 * (press_to == 3 ? abs(press) : 0));
+	lasting = 1 / (1 - 0.95 * clamp(1.6 * growl, 0, 1));
+	damper = down ? 1000 : fall * 0.001;
+	fast = 2 * samplerate;
+	fade = -6.907755 / fast;
+	d1 = exp(fade / max(min(t * (reed ? 0.79 : 0.72) * lasting, damper), 0.005));
+	d2 = exp(fade / max(min(t * (reed ? 1.34 : 1.27) * lasting, damper), 0.005));
+	d3 = exp(fade / max(min(t * (reed ? 0.35 : 0.07), 0.5 * damper), 0.005));
+	d4 = exp(fade / max(min(t * 0.02, 0.5 * damper), 0.005));
+	// Pressure can keep the tine moving, like a finger that never stops pushing a swing.
+	more = goal > swing ? 1 + (1 - swing / goal) * 55 / fast - fade / t : 1;
+	r1 = r1 + (goal > 0 && swing < 0.001 * full ? 0.001 * full : 0);
+	// A hammer that meets a tine still swinging widely also stops it, so fast repeats do not pile up.
+	more = more * (1 - min(0.004 * max(swing / (1.35 * full) - 1, 0), 0.004));
+	d1 = d1 * more;
+	d2 = d2 * more;
+	// A reed swinging far is up to 6 cents flat.
+	hz = clamp(mtof(key + tune + bent), 10, 0.1 * fast) * (1 - (reed ? 0.0035 * min(swing * swing / (full * full), 1) : 0));
+	a = twopi * hz / fast;
+	c1 = d1 * cos(a);
+	s1 = d1 * sin(a);
+	a = a * 1.00015;
+	c2 = d2 * cos(a);
+	s2 = d2 * sin(a);
+	c3 = d3 * cos(a * ratio3);
+	s3 = d3 * sin(a * ratio3);
+	c4 = d4 * cos(a * ratio4);
+	s4 = d4 * sin(a * ratio4);
+	loss = reed ? 1 - exp(-twopi * 2300 / fast) : 1;
+}
+count = count - 1;
+
+one = 0;
+two = 0;
+if (alive) {
+	iw = iw + diw;
+	off = off + doff;
+	chime = chime + dchime;
+	if (left > 0) {
+		w = sin(pi * left / contact);
+		force = 2 / contact * w * w * full * blow * odd_g;
+		left = left - 1;
+		// Overtones that would leave the band are left out.
+		top = 0.8 * samplerate;
+		f0 = mtof(key + tune);
+		r1 = r1 + force * (reed ? 1.15 : 1);
+		r2 = r2 + force * (reed ? 0.12 : 0.28);
+		r3 = r3 + force * (reed ? 0.012 : 0.17) * clamp(5 - 5 * f0 * ratio3 / top, 0, 1);
+		r4 = r4 + force * (reed ? 0 : 0.05) * clamp(5 - 5 * f0 * ratio4 / top, 0, 1);
+	}
+	// Two steps. y is where the tip is, v how fast it moves, in units of the note's own angular speed.
+	a = r1 * c1 - i1 * s1;
+	i1 = r1 * s1 + i1 * c1;
+	b = r2 * c2 - i2 * s2;
+	i2 = r2 * s2 + i2 * c2;
+	ya = i1 + i2;
+	va = a + b;
+	r1 = a * c1 - i1 * s1;
+	i1 = a * s1 + i1 * c1;
+	r2 = b * c2 - i2 * s2;
+	i2 = b * s2 + i2 * c2;
+	yb = i1 + i2;
+	vb = r1 + r2;
+	if (ringing) {
+		a = r3 * c3 - i3 * s3;
+		i3 = r3 * s3 + i3 * c3;
+		b = r4 * c4 - i4 * s4;
+		i4 = r4 * s4 + i4 * c4;
+		ya = ya + chime * (i3 + i4);
+		va = va + chime * (ratio3 * a + ratio4 * b);
+		r3 = a * c3 - i3 * s3;
+		i3 = a * s3 + i3 * c3;
+		r4 = b * c4 - i4 * s4;
+		i4 = b * s4 + i4 * c4;
+		yb = yb + chime * (i3 + i4);
+		vb = vb + chime * (ratio3 * r3 + ratio4 * r4);
+	}
+	// The pickup. Its make-up keeps the level about the same at every distance.
+	gain = air * (reed ? 0.63 * iw + 1.2 : 1.05 * iw + 1.95);
+	u = (ya - off) * iw;
+	q = 1 + u * u;
+	one = heard + loss * (gain * u * va / (q * sqrt(q) * (reed ? 1 : q)) - heard);
+	u = (yb - off) * iw;
+	q = 1 + u * u;
+	two = one + loss * (gain * u * vb / (q * sqrt(q) * (reed ? 1 : q)) - one);
+	heard = two;
+	if (thump > 0.0001) {
+		dust = (dust * 16807) % 2147483647;
+		k = 1 - exp(-twopi * 420 / samplerate);
+		low1 = low1 + (thump * (dust / 1073741823.5 - 1) - low1) * k;
+		low2 = low2 + (low1 - low2) * k;
+		thump = thump * exp(-1 / (0.012 * samplerate));
+		one = one + 2.5 * (low1 - 0.6 * low2);
+		two = two + 2.5 * (low1 - 0.6 * low2);
+	}
+	if (wait > 0) {
+		w = 0.5 - 0.5 * cos(pi * wait / (0.003 * samplerate));
+		one = one * w;
+		two = two * w;
+	}
+}
+out1 = one;
+out2 = two;
+out3 = loud;
