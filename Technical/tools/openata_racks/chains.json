@@ -1,0 +1,170 @@
+{
+  "Many Players": {
+    "starts": [60, 50, 20, 40, 45, 35, 50, 70],
+    "steps": [
+      ["drive", {"character":"Tube", "clean_below":100, "tone":["Tone",-0.6,0.6], "drive":["Dirt",0,34], "mix":["Mix",0,1]}],
+      ["chorus-phaser/doubler", {"voices":8, "delay":24, "width":1, "keep_below":110, "mix":["Push",0.1,0.75], "detune":["Push",6,18], "tone":["Tone",3000,16000], "drift":["Motion",0.05,1]}],
+      ["chorus-phaser/chorus", {"voice":"Ensemble", "keep_below":120, "mix":["Push",0.1,0.5], "depth":["Motion",0.05,0.85], "rate":["Motion",0.1,2]}],
+      ["reverb/rooms", {"place_a":"Concert hall", "place_b":"Cathedral", "pre_delay":25, "low_cut":120, "tone":["Tone",-0.5,0.4], "mix":["Space",0,0.55], "decay":["Length",0.6,2.2]}],
+      ["eq", {"low_freq":160, "low_gain":["Weight",-9,6]}],
+      ["utility", {"output":1}]
+    ]
+  },
+  "Shimmer Halo": {
+    "starts": [50, 50, 20, 40, 40, 60, 50, 100],
+    "steps": [
+      ["drive", {"character":"Tube", "clean_below":150, "tone":["Tone",-0.7,0.6], "drive":["Dirt",0,24], "mix":["Mix",0,1]}],
+      ["chorus-phaser/chorus", {"voice":"Space", "rate":0.4, "keep_below":150, "mix":["Motion",0,0.6], "depth":["Motion",0.2,0.8]}],
+      ["reverb/rooms", {"place_a":"Concert hall", "size":0.8, "pre_delay":12, "low_cut":150, "duck":0, "mix":["Space",0,0.6], "decay":["Space",0.4,1.5]}],
+      ["reverb/shimmer", {"interval":"Octave up", "second":"Fifth up", "blend":0.25, "swell":250, "duck":3, "mix":["Push",0.15,0.75], "amount":["Push",0.15,0.65], "damping":["Tone",0.8,0.15], "motion":["Motion",0.1,0.8], "decay":["Length",2,25], "low_cut":["Weight",600,70]}],
+      ["utility", {"mono_below":100, "output":["Push",0,4]}]
+    ]
+  },
+  "Held Chord": {
+    "starts": [60, 50, 20, 40, 50, 20, 60, 50],
+    "steps": [
+      ["freeze", {"mix":["Mix",0,1], "fade_in":400, "blur":["Push",0.3,20], "high":["Tone",900,18000], "drift":["Motion",0,0.9], "smear":["Length",0,0.7], "low":["Weight",400,40]}],
+      ["drive", {"character":"Smooth", "clean_below":120, "tone":["Tone",-0.8,0.7], "drive":["Dirt",0,24], "mix":["Mix",0,1]}],
+      ["chorus-phaser/chorus", {"voice":"Ensemble", "rate":0.12, "keep_below":150, "mix":["Motion",0,0.5]}],
+      ["reverb/smooth", {"size":1, "pre_delay":40, "low_cut":90, "duck":0, "mix":["Space",0,0.7], "decay":["Space",3,15]}],
+      ["utility", {"output":-3, "mono_below":100}]
+    ]
+  },
+  "Grain Cloud": {
+    "starts": [40, 40, 15, 40, 50, 50, 60, 100],
+    "steps": [
+      ["granular-fx", {"notes":"Octaves", "position":400, "spread":0.9, "density":["Push",6,90], "scatter":["Push",0,0.45], "backwards":["Motion",0,0.7], "spray":["Motion",50,1600], "haze":["Space",0,0.6], "size":["Length",60,900], "low_cut":["Weight",400,40], "mix":["Mix",0,1]}],
+      ["drive", {"character":"Diode", "clean_below":150, "tone":["Tone",-0.8,0.7], "drive":["Dirt",0,24], "mix":["Mix",0,1]}],
+      ["delay", {"time":"1/8D", "character":"Tape", "diffuse":0.7, "ping_pong":1, "duck":0, "wobble":["Motion",0.05,0.6], "mix":["Space",0,0.4], "feedback":["Length",0.15,0.75]}],
+      ["reverb/smooth", {"size":0.9, "decay":7, "duck":0, "low_cut":150, "mix":["Space",0,0.6]}],
+      ["utility", {"output":2.5, "mono_below":100}]
+    ]
+  },
+  "Big Brass": {
+    "starts": [50, 50, 30, 35, 40, 40, 35, 100],
+    "steps": [
+      ["drive", {"character":"Fuzz", "clean_below":70, "tone":["Tone",-0.6,0.6], "drive":["Dirt",0,34], "mix":["Mix",0,1]}],
+      ["chorus-phaser/doubler", {"voices":6, "delay":18, "keep_below":130, "mix":["Push",0.1,0.5], "detune":["Motion",4,35], "drift":["Motion",0.05,0.7]}],
+      ["multiband-compressor", {"low_split":110, "up":0.6, "down":0.6, "depth":["Push",0.05,0.55], "mix":["Mix",0,1]}],
+      ["eq", {"highmid_freq":1400, "highmid_q":0.6, "highmid_gain":["Push",-3,6], "low_gain":["Weight",-3,3]}],
+      ["volume-shaper/tremolo", {"beat":"Free", "rate":5, "pan":0, "harmonic":0.4, "drift":0.3, "depth":["Motion",0,0.8]}],
+      ["reverb/rooms", {"place_a":"Cathedral", "place_b":"Steel plate", "morph":0.3, "low_cut":140, "pre_delay":30, "mix":["Space",0,0.4], "decay":["Length",0.6,3]}],
+      ["utility", {"mono_below":110, "low_band":110, "output":["Push",-1,6], "width":["Space",1.1,1.5], "sub":["Weight",0,0.6], "harmonics":["Weight",0,0.45]}]
+    ]
+  },
+  "Big Hit": {
+    "starts": [50, 50, 35, 10, 50, 50, 40, 100],
+    "steps": [
+      ["transient-shaper", {"length":30, "tail":900, "attack":["Push",1,9], "sustain":["Length",-9,12], "mix":["Mix",0,1]}],
+      ["drive", {"character":"Fuzz", "clean_below":90, "tone":["Tone",-1,1], "drive":["Dirt",0,34], "mix":["Mix",0,1]}],
+      ["reverb/rooms", {"place_a":"Cathedral", "place_b":"Steel plate", "low_cut":120, "pre_delay":10, "size":1.6, "morph":["Push",0,0.7], "build":["Motion",0,1500], "mix":["Space",0.08,0.45], "decay":["Length",0.5,3.5]}],
+      ["utility", {"mono_below":120, "low_band":100, "sub_below":45, "sub":["Weight",0,1], "harmonics":["Weight",0,0.6]}],
+      ["eq", {"low_freq":90, "low_gain":["Weight",-9,3]}],
+      ["clipper", {"ceiling":-1, "drive":["Push",0,4]}]
+    ]
+  },
+  "Riser": {
+    "starts": [0, 20, 30, 50, 60, 50, 50, 100],
+    "steps": [
+      ["filter", {"type_a":"Band-pass", "type_b":"High-pass 12", "lfo_depth":0, "envelope":0, "keep_bass":0, "cutoff":["Push",180,7000], "resonance":["Push",0.12,0.38], "morph":["Tone",0,0.6], "drive":["Dirt",0,24], "output":["Dirt",1,-1.5], "mix":["Mix",0,1]}],
+      ["frequency-shifter", {"direction":"Up", "feedback":0.7, "delay":120, "low_bypass":20, "width":0.6, "mix":["Push",0,0.45], "shift":["Motion",0.5,40]}],
+      ["chorus-phaser/phaser", {"motion":"Rise", "stages":"12", "feedback":0.5, "centre":1200, "spread":0.8, "rate":["Push",0.08,0.9], "mix":["Motion",0,0.6]}],
+      ["reverb/smooth", {"duck":0, "low_cut":250, "pre_delay":0, "size":0.8, "mix":["Space",0,0.6], "decay":["Length",0.8,10]}],
+      ["eq", {"low_type":"Low cut 24", "low_gain":0, "low_freq":["Weight",220,30]}],
+      ["utility", {"output":["Push",3,18]}]
+    ]
+  },
+  "Fall": {
+    "starts": [0, 60, 40, 10, 40, 40, 50, 100],
+    "steps": [
+      ["stutter/half-time", {"window":"1/4", "snap":"Free", "glide":250, "crossfade":25, "speed":["Push",1,0.3], "mix":["Mix",0,1]}],
+      ["tape-lofi/tape", {"speed":"7.5 ips", "hiss":-90, "wow":["Motion",0,45], "drive":["Dirt",-6,24], "flutter":["Motion",0,35], "mix":["Mix",0,1]}],
+      ["filter", {"type_a":"Low-pass 24", "morph":0, "lfo_depth":0, "envelope":0, "drive":0, "resonance":0.15, "cutoff":["Push",18000,350], "keep_bass":["Weight",0.3,1], "mix":["Mix",0,1]}],
+      ["delay", {"time":"1/4", "character":"Tape", "diffuse":0.4, "duck":3, "mix":["Space",0,0.45], "feedback":["Length",0.1,0.8]}],
+      ["reverb/rooms", {"place_a":"Concert hall", "size":0.9, "duck":0, "low_cut":120, "mix":["Space",0,0.45], "decay":["Length",0.5,4]}],
+      ["eq", {"high_freq":600, "high_gain":["Tone",-12,6]}],
+      ["utility", {"output":4}]
+    ]
+  },
+  "Pulse": {
+    "starts": [50, 30, 30, 50, 40, 60, 40, 100],
+    "steps": [
+      ["volume-shaper/draw", {"shape":"Trance gate", "length":"1 bar", "filter":0, "run":"Beat", "volume":["Push",0.55,1], "smooth":["Length",0.7,0.02], "mix":["Mix",0,1]}],
+      ["filter", {"type_a":"Low-pass 24", "morph":0, "lfo_depth":0, "keep_bass":0.6, "env_release":90, "cutoff":["Push",300,4000], "resonance":["Tone",0.05,0.6], "drive":["Dirt",0,30], "output":["Dirt",1,-2], "envelope":["Motion",0,0.7], "mix":["Mix",0,1]}],
+      ["delay", {"time":"1/8D", "character":"Analog", "ping_pong":1, "duck":6, "low_cut":250, "mix":["Motion",0,0.45], "diffuse":["Space",0,0.7]}],
+      ["reverb/smooth", {"decay":2.2, "size":0.45, "low_cut":250, "duck":0, "mix":["Space",0,0.55]}],
+      ["ducker/volume", {"rate":"1/4", "length":0.7, "split":180, "amount":["Weight",0,0.85]}],
+      ["utility", {"output":5}]
+    ]
+  },
+  "Metal": {
+    "starts": [55, 50, 20, 35, 45, 45, 50, 100],
+    "steps": [
+      ["resonator", {"scale":"Chromatic", "voices":24, "octave":3, "detune":["Motion",2,24], "struck_at":0.09, "mix":["Push",0.3,0.9], "brightness":["Tone",0.15,0.9], "decay":["Length",0.4,14], "low_cut":["Weight",500,60]}],
+      ["frequency-shifter", {"direction":"Ring", "feedback":0, "delay":0.5, "lfo_shape":"Wander", "lfo_rate":0.15, "width":0.4, "mix":["Push",0,0.45], "shift":["Motion",17,400], "motion":["Motion",0,0.8]}],
+      ["drive", {"character":"Fuzz", "clean_below":120, "drive":["Dirt",0,30], "mix":["Mix",0,1]}],
+      ["reverb/rooms", {"place_a":"Thin foil", "place_b":"Glass bells", "morph":0.35, "low_cut":150, "mix":["Space",0,0.6], "decay":["Length",0.6,2.5]}],
+      ["utility", {"output":-2, "mono_below":100}]
+    ]
+  },
+  "Fuzz Wall": {
+    "starts": [50, 40, 80, 50, 40, 50, 50, 100],
+    "steps": [
+      ["reverb/smooth", {"size":0.85, "pre_delay":0, "low_cut":180, "duck":0, "motion":0.6, "mix":["Push",0.15,0.65], "decay":["Length",1.5,12]}],
+      ["drive", {"character":"Fuzz", "clean_below":100, "clean_above":9000, "drive":["Dirt",6,24], "tone":["Tone",-0.7,0.4], "mix":["Mix",0,1]}],
+      ["chorus-phaser/chorus", {"voice":"Ensemble", "rate":0.35, "keep_below":120, "mix":["Motion",0,0.6], "depth":["Motion",0.2,0.9]}],
+      ["eq", {"low_freq":180, "lowmid_freq":320, "lowmid_gain":-4, "highmid_freq":2800, "highmid_gain":-2, "low_gain":["Weight",-9,6]}],
+      ["reverb/rooms", {"place_a":"Concert hall", "low_cut":150, "pre_delay":40, "mix":["Space",0,0.6]}],
+      ["utility", {"mono_below":100, "output":["Push",-1,2]}]
+    ]
+  },
+  "Old Speaker": {
+    "starts": [60, 50, 30, 25, 40, 30, 50, 100],
+    "steps": [
+      ["tape-lofi/lofi", {"noise_kind":"Tape", "wobble_kind":"Drift", "space":0, "age":["Push",0,0.9], "noise":["Push",0,0.35], "tone":["Tone",-0.6,0.6], "wobble":["Motion",0,0.8], "wobble_rate":["Motion",0.4,2.5], "mix":["Mix",0,1]}],
+      ["guitar-fx", {"amp":"Clean", "cabinet":"Pocket", "room":0, "gain":["Dirt",1,9], "mix":["Mix",0,1]}],
+      ["eq", {"low_type":"Low cut 12", "high_type":"High cut 12", "high_freq":["Push",14000,2800], "low_freq":["Weight",500,40]}],
+      ["reverb/rooms", {"place_a":"Wooden room", "place_b":"Tiled room", "size":0.7, "low_cut":90, "mix":["Space",0,0.65], "decay":["Length",0.5,3], "morph":["Length",0,1]}],
+      ["utility", {"output":-3}]
+    ]
+  },
+  "Vocal Chain": {
+    "starts": [35, 55, 15, 40, 20, 40, 45, 100],
+    "steps": [
+      ["eq", {"low_cut":75, "high_freq":7000, "high_gain":["Tone",-3,5], "lowmid_freq":220, "lowmid_gain":["Weight",-5,3]}],
+      ["compressor/single", {"ratio":3, "attack":12, "threshold":["Push",-10,-32], "release":["Motion",220,50], "mix":["Mix",0,1]}],
+      ["de-esser", {"amount":["Push",2,10], "mix":["Mix",0,1]}],
+      ["drive", {"drive":["Dirt",0,12], "mix":["Mix",0,0.55]}],
+      ["reverb/rooms", {"place_a":"Wooden room", "pre_delay":25, "low_cut":180, "mix":["Space",0,0.4], "decay":["Length",0.5,3]}]
+    ]
+  },
+  "Drum Bus": {
+    "starts": [40, 50, 20, 40, null, 35, 50, 80],
+    "steps": [
+      ["drive", {"drive":["Dirt",0,15], "mix":["Mix",0,1]}],
+      ["compressor/single", {"threshold":["Push",-8,-30], "ratio":3, "attack":24, "release":["Motion",300,40], "mix":["Mix",0,1]}],
+      ["transient-shaper", {"attack":["Push",0,6], "sustain":["Length",-6,5], "mix":["Mix",0,1]}],
+      ["eq", {"low_freq":90, "low_gain":["Weight",-4,5], "high_gain":["Tone",-4,4]}],
+      ["clipper", {"drive":0, "ceiling":-1}]
+    ]
+  },
+  "Bass Bus": {
+    "starts": [35, 50, 25, 40, null, 40, 45, 100],
+    "steps": [
+      ["eq", {"low_cut":30, "highmid_freq":1100, "highmid_gain":["Tone",-5,6]}],
+      ["compressor/single", {"ratio":4, "threshold":["Push",-8,-32], "attack":["Motion",40,2], "release":["Length",50,500], "mix":["Mix",0,1]}],
+      ["drive", {"clean_below":90, "drive":["Dirt",0,18], "mix":["Mix",0,0.8]}],
+      ["utility", {"mono_below":120, "sub":["Weight",0,0.4], "harmonics":["Dirt",0,0.2]}]
+    ]
+  },
+  "Track Finish": {
+    "starts": [25, 50, 10, 40, null, 40, 50, 75],
+    "steps": [
+      ["eq", {"low_cut":25, "low_gain":["Weight",-2,2], "high_gain":["Tone",-2,2]}],
+      ["compressor/single", {"threshold":["Push",-6,-24], "ratio":1.5, "attack":["Motion",60,10], "release":["Length",80,400], "mix":["Mix",0,1]}],
+      ["utility", {"mono_below":90}],
+      ["limiter", {"ceiling":-1, "drive":["Push",0,5], "clip":["Dirt",0,0.45]}],
+      ["meter/loudness", {"trim":0}]
+    ]
+  }
+}
