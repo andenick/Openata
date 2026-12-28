@@ -2,6 +2,7 @@
 use ct_core::{Engine, Kind, Note, PluginDef, Shared, Timed, Transport};
 use serde_json::{Value, json};
 use std::{
+    io::{BufWriter, Write},
     sync::{Arc, atomic::Ordering::Relaxed},
     time::Instant,
 };
@@ -117,7 +118,8 @@ impl Timing {
         self.partial += duration;
         self.frames += n;
         if end_buffer {
-            self.times.push(100. * self.partial * rate as f64 / self.frames as f64);
+            self.times
+                .push(100. * self.partial * rate as f64 / self.frames as f64);
             self.partial = 0.;
             self.frames = 0;
         }
@@ -136,7 +138,44 @@ fn splits_share_the_deadline_and_short_final_buffers_use_actual_length() {
     assert!((t.elapsed - 0.002).abs() < 1e-9);
 }
 
-fn run(d: &'static PluginDef, rate: usize, seconds: usize, buffer: Option<usize>) -> bool {
+// Optional instrumentation belongs to this offline example only. Linux
+// charges the calling thread for its own CPU work, excluding descheduling.
+#[cfg(target_os = "linux")]
+fn thread_ns() -> u64 {
+    let mut ts = libc::timespec {
+        tv_sec: 0,
+        tv_nsec: 0,
+    };
+    // SAFETY: ts is writable and correctly aligned for clock_gettime.
+    let rc = unsafe { libc::clock_gettime(libc::CLOCK_THREAD_CPUTIME_ID, &mut ts) };
+    assert_eq!(rc, 0, "cannot read thread CPU time");
+    ts.tv_sec as u64 * 1_000_000_000 + ts.tv_nsec as u64
+}
+#[cfg(not(target_os = "linux"))]
+fn thread_ns() -> u64 {
+    unreachable!("--trace currently requires Linux")
+}
+
+#[derive(Default)]
+struct Buffer {
+    frames: usize,
+    wall_ns: u64,
+    cpu_ns: u64,
+    calls: u32,
+    events: usize,
+    changes: usize,
+    samples: u64,
+}
+
+type Trace = Option<BufWriter<std::fs::File>>;
+
+fn run(
+    d: &'static PluginDef,
+    rate: usize,
+    seconds: usize,
+    buffer: Option<usize>,
+    trace: &mut Trace,
+) -> bool {
     let sr = rate as f32;
     let instrument = d.kind == Kind::Instrument;
     let shared = Arc::new(Shared::new(d.params));
@@ -158,6 +197,9 @@ fn run(d: &'static PluginDef, rate: usize, seconds: usize, buffer: Option<usize>
     let (mut peak, mut stopped) = (0f32, 0f32);
     let mut allocations = 0;
     let mut timing = Timing::default();
+    let mut records = Vec::new();
+    let mut current = Buffer::default();
+    let tracing = trace.is_some();
     let mut bad_output = false;
     let mut missed_ups = 0;
     let mut checked = false;
@@ -165,6 +207,7 @@ fn run(d: &'static PluginDef, rate: usize, seconds: usize, buffer: Option<usize>
     let mut max_latency = 0;
     let mut last_cycle = None;
     while frame < rate * seconds {
+        let old_switches = switches;
         let ms = frame * 1000 / rate;
         let cycle = ms / 2000;
         let pos = ms % 2000;
@@ -242,6 +285,7 @@ fn run(d: &'static PluginDef, rate: usize, seconds: usize, buffer: Option<usize>
             ..Default::default()
         };
         let before = ct_test::allocations();
+        let cpu = tracing.then(thread_ns);
         let clock = Instant::now();
         engine.process(
             &mut l[..n],
@@ -251,10 +295,29 @@ fn run(d: &'static PluginDef, rate: usize, seconds: usize, buffer: Option<usize>
             transport,
             &mut out,
         );
-        let duration = clock.elapsed().as_secs_f64();
+        let elapsed = clock.elapsed();
+        let cpu_ns = cpu.map(|start| thread_ns() - start);
+        let duration = elapsed.as_secs_f64();
         allocations += ct_test::allocations() - before;
         let end_buffer = buffer.is_none() || n == remaining || frame + n == rate * seconds;
         timing.record(duration, n, rate, end_buffer);
+        if let Some(ns) = cpu_ns {
+            current.wall_ns += elapsed.as_nanos() as u64;
+            current.cpu_ns += ns;
+            current.calls += 1;
+            current.events += events.len();
+            current.frames += n;
+            current.changes += switches - old_switches;
+            // Fingerprint stereo samples outside both timing windows so paired
+            // runs can also check for audible-data changes at every boundary.
+            for sample in l[..n].iter().chain(&r[..n]) {
+                current.samples =
+                    (current.samples ^ sample.to_bits() as u64).wrapping_mul(0x100000001b3);
+            }
+            if end_buffer {
+                records.push(std::mem::take(&mut current));
+            }
+        }
         max_latency = max_latency.max(engine.latency());
         for &s in l[..n].iter().chain(&r[..n]) {
             bad_output |= !s.is_finite();
@@ -265,6 +328,20 @@ fn run(d: &'static PluginDef, rate: usize, seconds: usize, buffer: Option<usize>
         }
         blocks += 1;
         frame += n;
+    }
+    if let Some(file) = trace {
+        assert_eq!(records.len(), timing.times.len());
+        let mut start = 0;
+        for b in records {
+            writeln!(
+                file,
+                "{},{rate},{start},{},{},{},{},{},{},{:016x}",
+                d.slug, b.frames, b.calls, b.events, b.changes, b.wall_ns, b.cpu_ns, b.samples
+            )
+            .unwrap();
+            start += b.frames;
+        }
+        file.flush().unwrap();
     }
     let mut load = timing.times;
     load.sort_unstable_by(f64::total_cmp);
@@ -295,14 +372,19 @@ fn run(d: &'static PluginDef, rate: usize, seconds: usize, buffer: Option<usize>
 fn main() {
     let mut seconds = 12;
     let mut buffer = None;
+    let mut trace_path = None;
     let mut rates = vec![44100, 48000, 96000];
     let mut tools = vec![];
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
+            "--trace" => trace_path = Some(args.next().expect("--trace needs a CSV path")),
             "--buffer" => {
                 let frames = args.next().unwrap().parse().unwrap();
-                assert!((16..=1024).contains(&frames), "use a buffer of 16 to 1024 frames");
+                assert!(
+                    (16..=1024).contains(&frames),
+                    "use a buffer of 16 to 1024 frames"
+                );
                 buffer = Some(frames);
             }
             "--seconds" => seconds = args.next().unwrap().parse().unwrap(),
@@ -324,13 +406,32 @@ fn main() {
     }
     println!(
         "tool,rate,seconds,blocks,switches,allocations,faults,missed_ups,peak,final_peak,latency_frames,mean_wall_pct,p99_wall_pct,result{}",
-        if buffer.is_some() { ",buffer_frames,buffers,overruns" } else { "" }
+        if buffer.is_some() {
+            ",buffer_frames,buffers,overruns"
+        } else {
+            ""
+        }
     );
+    let mut trace = trace_path.map(|path| {
+        assert!(
+            cfg!(target_os = "linux"),
+            "--trace currently requires Linux"
+        );
+        assert!(buffer.is_some(), "specify --buffer when collecting a trace");
+        let mut writer =
+            BufWriter::new(std::fs::File::create_new(path).expect("use a new trace file"));
+        writeln!(
+            writer,
+            "tool,rate,start,frames,calls,events,switches,wall_ns,cpu_ns,samples"
+        )
+        .unwrap();
+        writer
+    });
     let mut bad = 0;
     for tool in openata::plugins() {
         if tools.is_empty() || tools.iter().any(|name| name == tool.def.slug) {
             for &rate in &rates {
-                if !run(&tool.def, rate, seconds, buffer) {
+                if !run(&tool.def, rate, seconds, buffer, &mut trace) {
                     bad += 1;
                 }
             }

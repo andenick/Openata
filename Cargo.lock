@@ -4455,6 +4455,7 @@ dependencies = [
  "ct-registry",
  "ct-test",
  "ct-ui",
+ "libc",
  "serde_json",
 ]
 

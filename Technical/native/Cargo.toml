@@ -21,3 +21,6 @@ serde_json.workspace = true
 [dev-dependencies]
 ct-analysis.workspace = true
 ct-test.workspace = true
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+libc = "0.2"
