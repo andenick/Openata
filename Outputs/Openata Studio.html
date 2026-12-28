@@ -118,6 +118,15 @@ details p{margin:.9em 0}
   #measure .fields input{padding:9px}
   #measured th,#measured td{padding:5px}
 }
+
+#clock{border-top:1px solid var(--line);margin-top:18px}
+#clock .fields{margin-bottom:8px}
+#clock input:disabled,#dynamics .fields :disabled{opacity:.72}
+#duration{display:block;float:none;margin-top:8px;padding:9px 0;font-size:15px}
+#mapInfo{display:block;overflow-wrap:anywhere}
+#clock details{font-size:14px;padding:10px 0;margin:8px 0 0}
+#marks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-height:200px;overflow:auto;margin-bottom:12px;font-variant-numeric:tabular-nums}
+#measureFollow{accent-color:var(--accent)}
 </style>
 <header><strong><svg width="33" height="24" viewBox="0 0 33 24" aria-hidden="true"><path d="M2 9v6M9 4v16M16 0v24M23 5v14M30 8v8" stroke="currentColor" stroke-width="4"/></svg>Openata <span>Studio</span></strong>
 <nav><button data-tab="dynamics" class="on">Dynamics</button><button data-tab="rhythms">Rhythms</button><button data-tab="presets">Presets</button></nav><small id="mode">Offline · MIDI 0 / 1</small></header>
@@ -125,9 +134,23 @@ details p{margin:.9em 0}
 <section id="dynamics">
 <div class="row"><div><h1>Shape a performance</h1><p id="source">Preview on a test grid or open your own MIDI file.</p></div>
 <div class="actions"><button id="choose">Open MIDI</button><input id="file" type="file" accept=".mid,.midi" hidden><button class="primary" id="save" disabled>Save MIDI copy ↓</button></div></div>
+<div id="clock" hidden>
+<div class="fields">
+<label>Tempo reference<select id="tempoMode"><option value="file">Follow MIDI</option><option value="manual">Manual</option></select></label>
+<label>Quarter notes / min<input id="bpm" type="number" min="1" max="9999" step="any" placeholder="Unknown"></label>
+<label>Meter for edits<select id="meterMode"><option value="file">Follow MIDI</option><option value="manual">Manual grid</option></select></label>
+<label>File duration<output id="duration"></output></label>
+</div>
+<small id="mapInfo" role="status"></small>
+<details><summary>Timing in the MIDI file</summary>
+<p>Positions below are quarter notes from the start. Tempo sets the time estimate and groove report. Each time signature starts a new bar for accents and drift. Its denominator sets the beat for swing and offsets. Grouping stays yours. Choose Manual grid to set a fixed cycle, beat and origin.</p>
+<div id="marks"></div>
+<small>Unknown marks may be missing, conflicting or unsupported. Manual settings leave the tempo and signature events in a saved MIDI copy unchanged.</small>
+</details>
+</div>
 <div id="plot"><div class="row"><small>NOTE VELOCITY</small><span id="stats"></span></div><canvas aria-label="Velocity by quarter note, original outline and preview filled bars"></canvas><div class="row"><small>Quarter notes from start</small><small>□ Original &nbsp; <em>■ Preview</em></small></div></div>
 <div class="row"><h2>Accent pattern</h2><div class="actions"><button id="loadRecipe">Open recipe</button><input id="sideFile" type="file" accept=".json" hidden><button id="exportRecipe">Save recipe ↓</button><button id="reset">Reset</button></div></div>
-<div class="fields"><label>Grouping<input id="groups" value="3+3+2" maxlength="255"></label><label>Cycle in quarter notes<input id="cycle" type="number" value="4" min=".25" max="1024" step="any"></label><label>MIDI track<select id="track"><option value="0">All tracks</option></select></label><label>Pitch<select id="pitch"><option value="">All pitches</option></select></label></div>
+<div class="fields"><label>Grouping<input id="groups" value="3+3+2" maxlength="255"></label><label>Cycle in quarter notes<input id="cycle" type="number" value="4" min=".03125" max="1024" step="any"></label><label>MIDI track<select id="track"><option value="0">All tracks</option></select></label><label>Pitch<select id="pitch"><option value="">All pitches</option></select></label></div>
 <div class="fields" id="sliders"></div>
 <p id="pattern">Group starts receive accents. The curve repeats once per cycle.</p>
 <small>Track and pitch select velocities. Mix scales both velocity and timing. At zero, a manual edit saves an identical copy.</small>
@@ -147,6 +170,7 @@ details p{margin:.9em 0}
 <details id="measure">
 <summary>Measure recorded groove</summary>
 <p>Check how early or late each drum lands. This reads the original attacks across all channels of each track and pitch. Changes here leave the preview and MIDI untouched.</p>
+<label id="measureFollowLabel" hidden><input id="measureFollow" type="checkbox"> Follow MIDI meter changes</label>
 <div class="fields">
 <label>Beat unit<select id="measureUnit"></select></label>
 <label>Cells per beat<select id="measureCells"></select></label>
@@ -160,7 +184,7 @@ details p{margin:.9em 0}
 </details>
 <details id="compare">
 <summary>Compare two meters</summary>
-<p>Read all preview attacks against two grids. Phase moves the downbeat later by that many cells from the cycle origin. Changing a reading leaves the notes alone.</p>
+<p>Read all preview attacks against two fixed grids. Meter A starts with the first supported MIDI signature. Phase moves the downbeat later by that many cells from the cycle origin. Changing a reading leaves the notes alone.</p>
 <div id="readings"></div>
 <p id="comparisonError" role="status"></p>
 <small>Each attack counts in its nearest cell. Occupancy includes whole cycles from the first to the last hit. A shared cell holds two or more rows. A handoff counts when a row falls silent and another row plays in the next cell. These counts describe timing, without inferring style or intent.</small>
@@ -180,7 +204,7 @@ details p{margin:.9em 0}
 <p id="layout"></p><div id="lanes"></div>
 <p>Rows combine channels on a track. Two attacks in the same cell need review. Off-grid attacks need offsets. Check repeats, lengths, probability and expression in Live. Duplicate before using Create → Convert to Step Sequencer.</p>
 </details>
-<p class="note">Timing edits move attacks and releases by the same whole ticks. Controllers, tempo events and track ends stay in place. Check expression and sustain after importing the copy. Recipes store the manual controls and comparisons without any MIDI notes or generated variations.</p>
+<p class="note">Timing edits move attacks and releases by the same whole ticks. Controllers, tempo and meter events, and track ends stay in place. Check expression and sustain after importing the copy. Recipes store timing source choices, the manual controls and comparisons without any MIDI notes or generated variations.</p>
 </section>
 <section id="library" hidden>
 <h1 id="title"></h1><div class="row"><input type="search" id="search" placeholder="Search" aria-label="Search library"><select id="filter" aria-label="Filter library"></select><select id="destination" aria-label="Rebuild destination"></select><button id="favourites" aria-pressed="false">★ Favourites</button><small id="count"></small></div>
@@ -192,6 +216,20 @@ details p{margin:.9em 0}
 const Midi = (() => {
   const lane = n => n.track + '/' + n.pitch
   const mod = (x,n) => ((x%n)+n)%n
+  // SMF type 1 can carry marks in several tracks. Two different marks at
+  // one tick make that interval unknown. Avoid choosing by track order.
+  function timeline(marks, key, invalid) {
+    marks.sort((a,b)=>a.tick-b.tick)
+    const out=[]
+    for (let i=0;i<marks.length;) {
+      const mark=marks[i++]
+      let conflict=false
+      while (i<marks.length && marks[i].tick===mark.tick)
+        if (key(marks[i++])!==key(mark)) conflict=true
+      out.push(conflict?{tick:mark.tick,...invalid}:mark)
+    }
+    return out
+  }
   function read(data) {
     const bytes = new Uint8Array(data), view = new DataView(bytes.buffer)
     if (bytes.length > 32 * 1024 * 1024) throw Error('Choose a MIDI file under 32 MB.')
@@ -216,7 +254,7 @@ const Midi = (() => {
     if (format > 1 || !tracks || (format === 0 && tracks !== 1) || ppq === 0 || ppq > 32767)
       throw Error('Use a beat-based MIDI file of type 0 or 1.')
     i = 8 + header
-    const notes = [], chunks = [], controls = new Map(), uncertain = new Set(), tempos = []
+    const notes = [], chunks = [], controls = new Map(), uncertain = new Set(), rates = [], signatures = []
     let count = 0
     for (let track = 1; track <= tracks; track++) {
       if (tag() !== 'MTrk') throw Error('Expected a MIDI track.')
@@ -248,7 +286,12 @@ const Midi = (() => {
           // the known tempo until a valid event arrives. Do not assume 120 BPM.
           if (meta === 81) {
             const us=n===3 ? bytes[i-3]*65536+bytes[i-2]*256+bytes[i-1] : 0
-            tempos.push({tick:time,quarterBpm:us ? 60000000/us : null})
+            rates.push({tick:time,quarterBpm:us ? 60000000/us : null})
+          } else if (meta === 88) {
+            // The denominator is a power of two. Keep unusual or incomplete
+            // events in the source even when the editor cannot follow them.
+            const valid=n===4 && bytes[i-4]>0 && bytes[i-3]<=7 && bytes[i-1]===8
+            signatures.push({tick:time,beats:valid?bytes[i-4]:null,unit:valid?2**bytes[i-3]:null})
           }
           if (chunk.stop !== undefined && (n || i !== end)) throw Error('Invalid end-of-track event.')
         } else {
@@ -286,8 +329,36 @@ const Midi = (() => {
       if (last.get(n.key)?.off?.tick > n.tick) uncertain.add(n.key)
       last.set(n.key,n)
     }
-    tempos.sort((a,b)=>a.tick-b.tick)
-    return {notes, bytes, ppq, tracks, chunks, controls, uncertain, tempos}
+    const tempos=timeline(rates,e=>e.quarterBpm,{quarterBpm:null})
+    const meters=timeline(signatures,e=>e.beats+'/'+e.unit,{beats:null,unit:null})
+    // Attach one shared segment per original attack. This keeps repeated
+    // previews linear and prevents a nudge across a bar from changing grids.
+    let segment=null, next=0
+    for (const n of notes) {
+      while(next<meters.length && meters[next].tick<=n.tick) {
+        const m=meters[next++]
+        segment=m.unit?{origin:m.tick/ppq,cycle:m.beats*4/m.unit,unit:m.unit}:null
+      }
+      if (segment) n.meter=segment
+    }
+    return {notes, bytes, ppq, tracks, chunks, controls, uncertain, tempos, meters}
+  }
+
+  // Seconds to the final track end. A gap without an unambiguous tempo
+  // makes the total unknown. No synthetic tempo is ever written to the file.
+  function duration(file, manualBpm=null) {
+    if (!file.chunks) return null
+    const end=file.chunks.reduce((last,c)=>Math.max(last,c.stop),0)
+    if (manualBpm!==null) return end/file.ppq*60/manualBpm
+    let tick=0, bpm=null, seconds=0
+    for (const mark of file.tempos) {
+      if (mark.tick>tick && !bpm) return null
+      if (bpm) seconds+=(mark.tick-tick)/file.ppq*60/bpm
+      tick=mark.tick
+      bpm=mark.quarterBpm
+    }
+    if (end===tick) return seconds
+    return bpm?seconds+(end-tick)/file.ppq*60/bpm:null
   }
 
   // Measure the original performance per track and channel. A channel-wide message
@@ -342,7 +413,7 @@ const Midi = (() => {
   // Repeated notes at the same phase move by identical whole ticks, even after 128 loops.
   function groove(file, options) {
     const {notes,ppq} = file, shifts = new Int32Array(notes.length)
-    const {lanes=[], amount, unit, cycle, origin=0} = options
+    const {lanes=[], amount} = options
     const edits = new Map(lanes.map(d=>[lane(d),d]))
     const reasons = {}, summary = new Map()
     for (const id of edits.keys()) summary.set(id,{hits:0,moved:0,low:Infinity,high:-Infinity,blocked:0})
@@ -360,6 +431,7 @@ const Midi = (() => {
     for (let i=0;i<notes.length;i++) {
       const n=notes[i], d=edits.get(lane(n))
       if (!d || d.pin || !amount || !(d.offset || d.drift || (d.swing??50)!==50)) continue
+      const {cycle,unit,origin=0}=options.followMeter && n.meter || options
       const phase = Math.round(mod(n.beat-origin,cycle)/cycle*1e6)%1e6
       const wave = Math.sin(phase*12.9898 + n.pitch*78.233 + n.track*39.425)*43758.5453
       // Linearly warp each half of a beat around its midpoint. The downbeat
@@ -462,13 +534,14 @@ const Midi = (() => {
     return out
   }
   function shape(notes, options) {
-    const {groups,cycle,accent,arc,ramp,amount,track,pitch,origin=0,lanes=[]} = options
+    const {groups,accent,arc,ramp,amount,track,pitch,lanes=[]} = options
     const pinned = new Set(lanes.filter(d=>d.pin).map(lane))
     const total = groups.reduce((x,y)=>x+y,0), edges = new Set()
     let n = 0
     for (const g of groups) { edges.add(n); n+=g }
     return notes.map(note => {
       if ((track && track !== note.track) || (pitch !== '' && Number(pitch) !== note.pitch) || pinned.has(lane(note))) return note.velocity
+      const {cycle,origin=0}=options.followMeter && note.meter || options
       const phase = mod(note.beat-origin,cycle)/cycle, step = phase * total
       const near = Math.round(step)
       const strong = Math.abs(step-near) < 0.1 && edges.has(near%total)
@@ -495,13 +568,14 @@ const Midi = (() => {
     }
     return {size,steps,rows:[...rows.values()]}
   }
-  return {read,write,shape,layout,groove,lane,expression}
+  return {read,write,shape,layout,groove,lane,expression,duration}
 })()
 if (typeof module !== 'undefined') module.exports = Midi
 </script>
 <script>// Manual session settings and descriptive measurements only. A recipe contains no MIDI events.
 const Study = (() => {
-  const units = [2,4,8,16,32]
+  const units = [1,2,4,8,16,32,64,128]
+  const validTempo = v=>v===null || (Number.isFinite(v) && v>=1 && v<=9999)
   const defaults = () => ({
     groups:[3,3,2], cycle:4, origin:0, unit:4, pitch:'', track:0,
     accent:12, arc:0, ramp:0, amount:80, lanes:[], division:16,
@@ -522,11 +596,17 @@ const Study = (() => {
   // Validate the whole file against the open clip before altering a single control.
   function recipe(text, notes, canMove=true) {
     const item=JSON.parse(text)
-    if (!keysOK(item,['format','version','settings']) || item.format!=='openata-dynamics' || ![1,2].includes(item.version))
-      throw Error('Choose an Openata Dynamics recipe, version 1 or 2.')
+    if (!keysOK(item,['format','version','settings']) || item.format!=='openata-dynamics' || ![1,2,3].includes(item.version))
+      throw Error('Choose an Openata Dynamics recipe, version 1, 2 or 3.')
     const s=item.settings
-    if (!keysOK(s,Object.keys(defaults())) || !groupOK(s.groups) || !Number.isFinite(s.cycle) ||
-        s.cycle<.25 || s.cycle>1024 || !Number.isFinite(s.origin) || Math.abs(s.origin)>1000000 ||
+    const fields=Object.keys(defaults())
+    if (item.version===3) {
+      fields.push('followMeter','manualBpm')
+      if (typeof s?.followMeter!=='boolean' || !validTempo(s.manualBpm))
+        throw Error('Invalid meter or tempo source in recipe.')
+    }
+    if (!keysOK(s,fields) || !groupOK(s.groups) || !Number.isFinite(s.cycle) ||
+        s.cycle<(item.version===3?1/32:.25) || s.cycle>1024 || !Number.isFinite(s.origin) || Math.abs(s.origin)>1000000 ||
         !units.includes(s.unit) || !whole(s.accent,-32,32) || !whole(s.arc,-30,30) || !whole(s.ramp,-30,30) ||
         !whole(s.amount,0,100) || !whole(s.track,0,65535) || ![4,8,12,16,24,32,48,64].includes(s.division) ||
         (s.pitch!=='' && (String(Number(s.pitch))!==s.pitch || !whole(Number(s.pitch),0,127))))
@@ -541,8 +621,8 @@ const Study = (() => {
     const available=new Set(notes.map(n=>n.track+'/'+n.pitch))
     for (const d of s.lanes) {
       const fields=['track','pitch','name','pin','offset','drift']
-      if (item.version===2) fields.push('swing')
-      if (!keysOK(d,fields) || (item.version===2 && (!Number.isFinite(d.swing) || d.swing<25 || d.swing>75)) || !whole(d.track,1,65535) || !whole(d.pitch,0,127) ||
+      if (item.version>=2) fields.push('swing')
+      if (!keysOK(d,fields) || (item.version>=2 && (!Number.isFinite(d.swing) || d.swing<25 || d.swing>75)) || !whole(d.track,1,65535) || !whole(d.pitch,0,127) ||
           typeof d.name!=='string' || d.name.length>40 || /[\x00-\x1f]/.test(d.name) || typeof d.pin!=='boolean' ||
           !Number.isFinite(d.offset) || Math.abs(d.offset)>50 || !Number.isFinite(d.drift) || d.drift<0 || d.drift>25)
         throw Error('Invalid timing row in recipe.')
@@ -551,9 +631,10 @@ const Study = (() => {
     return s
   }
   function serialize(settings) {
-    const swing=settings.lanes.some(d=>Object.hasOwn(d,'swing'))
+    const timing=Object.hasOwn(settings,'followMeter') || Object.hasOwn(settings,'manualBpm')
+    const swing=timing || settings.lanes.some(d=>Object.hasOwn(d,'swing'))
     if (swing) settings={...settings,lanes:settings.lanes.map(d=>({swing:50,...d}))}
-    return {format:'openata-dynamics',version:swing?2:1,settings}
+    return {format:'openata-dynamics',version:timing?3:swing?2:1,settings}
   }
 
   // Fold only for display. Coincidences and handoffs must occur in the same performance,
@@ -616,13 +697,13 @@ const Study = (() => {
   // MIDI.read returns attacks and explicit tempos in tick order. No preview shifts,
   // inferred drum names, path, song metadata or individual events enter this report.
   function measure(file, grid, roles=new Map()) {
-    const {unit,subdivisions,origin,source=''}=grid
-    if (!units.includes(unit) || !whole(subdivisions,1,16) || !Number.isFinite(origin) ||
+    const {unit,subdivisions,origin,source='',followMeter=false,manualBpm=null}=grid
+    if (!validTempo(manualBpm) || !units.includes(unit) || !whole(subdivisions,1,16) || !Number.isFinite(origin) ||
         Math.abs(origin)>1e6 || !whole(file.ppq,1,32767) || !file.notes.length ||
         typeof source!=='string' || source.length>120)
       throw Error('Check the beat, subdivision, origin and source label.')
-    const {ppq,tempos=[]}=file, beatTicks=4*ppq/unit, cellTicks=beatTicks/subdivisions
-    const groups=new Map()
+    const {ppq,tempos=[]}=file
+    const groups=new Map(), usedUnits=new Set(), origins=new Set()
     let next=0, tempo=null
     for (const n of file.notes) {
       while (next<tempos.length && tempos[next].tick<=n.tick) {
@@ -631,7 +712,10 @@ const Study = (() => {
         while (next<tempos.length && tempos[next].tick===e.tick)
           if (tempos[next++].quarterBpm!==tempo) tempo=null
       }
-      const relative=n.tick-origin*ppq
+      const beat=followMeter && n.meter || grid
+      usedUnits.add(beat.unit)
+      origins.add(beat.origin)
+      const beatTicks=4*ppq/beat.unit, relative=n.tick-beat.origin*ppq
       // Multiplying first keeps exact ticks exact for subdivisions such as sevenths.
       const raw=relative*subdivisions/beatTicks
       if (!Number.isSafeInteger(Math.round(raw))) throw Error('Choose a shorter excerpt or fewer subdivisions.')
@@ -639,13 +723,17 @@ const Study = (() => {
       const cell=Math.round(raw), slot=((cell%subdivisions)+subdivisions)%subdivisions
       const offset=Math.abs(raw-cell)<1e-9 ? 0 : relative-cell*beatTicks/subdivisions
       const id=n.track+'/'+n.pitch
-      if (!groups.has(id)) groups.set(id,{track:n.track,pitch:n.pitch,role:roles.get(id)?.name?.trim()||null,hits:[],channels:new Set()})
-      const group=groups.get(id)
+      // A tick offset means different beat percentages after a denominator
+      // change. Report separate rows instead of averaging unlike units.
+      const key=id+'/'+beat.unit
+      if (!groups.has(key)) groups.set(key,{track:n.track,pitch:n.pitch,unit:beat.unit,role:roles.get(id)?.name?.trim()||null,hits:[],channels:new Set()})
+      const group=groups.get(key)
       group.channels.add(n.channel)
-      group.hits.push({slot,offset,velocity:n.velocity,tempo})
+      group.hits.push({slot,offset,velocity:n.velocity,tempo:manualBpm??tempo})
     }
     const rows=[]
-    for (const {track,pitch,role,hits,channels} of groups.values()) {
+    for (const {track,pitch,unit,role,hits,channels} of groups.values()) {
+      const beatTicks=4*ppq/unit, cellTicks=beatTicks/subdivisions
       let low=Infinity, high=0, known=0, nearBoundary=0
       const bySlot=new Map(), caveats=[]
       for (const h of hits) {
@@ -662,20 +750,22 @@ const Study = (() => {
       if (nearBoundary) caveats.push(nearBoundary+' close to a cell boundary')
       if (hits.every(h=>!h.offset)) caveats.push('All hits on grid, possibly quantized')
       const slots=[...bySlot].sort(([a],[b])=>a-b).map(([slot,items])=>({slot:slot+1,...distribution(items,beatTicks)}))
-      rows.push({track,pitch,role,...distribution(hits,beatTicks),nearBoundary,channelCount:channels.size,
+      rows.push({track,pitch,role,beatDenominator:unit,cellTicks,...distribution(hits,beatTicks),nearBoundary,channelCount:channels.size,
         tempoCount:known,tempoQuarterBpm:known?{min:low,max:high}:null,slots,
         confidence:caveats.length?'review':'descriptive',caveats})
     }
     rows.sort((a,b)=>a.track-b.track || a.pitch-b.pitch)
+    const denominator=usedUnits.size===1?[...usedUnits][0]:null
     return {
       format:'openata-groove-measurement',version:1,source:source.trim()||null,ppq,
-      grid:{beatDenominator:unit,subdivisionsPerBeat:subdivisions,originQuarters:origin,cellTicks},
+      grid:{beatDenominator:denominator,subdivisionsPerBeat:subdivisions,originQuarters:origins.size===1?[...origins][0]:null,
+        cellTicks:denominator?4*ppq/denominator/subdivisions:null,followMeter,manualBpm},
       method:{
         reference:'Original MIDI attacks by track and pitch, all channels combined. Slot 1 starts each beat.',
         timing:'Nearest subdivision, ties to the later cell. Negative is early, positive is late. Percent uses the whole beat.',
         spread:'75th minus 25th percentile. Percentiles use linear interpolation at (count - 1) times the fraction.',
         velocityContrast:'90th minus 10th percentile of MIDI attack velocity. Spread and contrast are unknown for single hits.',
-        tempo:'Quarter notes per minute at attacks with explicit, unambiguous tempo. Missing tempo stays unknown.',
+        tempo:manualBpm===null?'Quarter notes per minute at attacks with explicit, unambiguous tempo. Missing tempo stays unknown.':'Manual quarter notes per minute for all attacks. The original MIDI timing is unchanged.',
         confidence:'Descriptive only. Review flags are heuristics. A boundary warning means at least 40% of a cell from its centre. Repeats may be copies.'
       },rows
     }
@@ -707,7 +797,11 @@ function showGrid() {
   const lanes=$('#lanes'), info=$('#layout')
   lanes.replaceChildren()
   if(!values){info.textContent='Check cycle and grouping.';return}
-  const {track,pitch,cycle,origin}=settings()
+  const {track,pitch,cycle,origin,followMeter}=settings()
+  if(followMeter && !clock.single) {
+    info.textContent='The file changes meter or has gaps in its meter map. Choose Manual grid for a single fixed step layout.'
+    return
+  }
   const selected=previewNotes().filter(n=>(!track||n.track===track)&&(pitch===''||n.pitch===Number(pitch)))
   const report=Midi.layout(selected,cycle,Number($('#division').value),origin)
   if(!report){info.textContent='Choose a whole number of steps per cycle, up to 128.';return}
@@ -736,7 +830,7 @@ function download(name,body,type) {
 const saveJSON=(name,obj)=>download(name+'.json',JSON.stringify(obj,null,2),'application/json')
 const basename=()=>file.name.replace(/\.midi?$/i,'')
 const choices=(sel,current)=>{
-  for (const unit of [2,4,8,16,32]) sel.add(new Option('1/'+unit,unit))
+  for (const unit of [1,2,4,8,16,32,64,128]) sel.add(new Option('1/'+unit,unit))
   sel.value=current
 }
 choices($('#unit'),4)
@@ -744,17 +838,99 @@ function laneName(n) { return 'Track '+n.track+' · '+n.pitch }
 function previewNotes() {
   return file.notes.map((n,i)=>({...n,beat:n.beat+(timing.shifts[i]?timing.shifts[i]/file.ppq:0)}))
 }
+// MIDI time is authoritative for export. These choices only interpret it.
+let clock
+const followMeter=()=>$('#meterMode').value==='file'
+const tempoOverride=()=>$('#tempoMode').value==='manual'?numeric('bpm'):null
+const manualGrid=()=>({cycle:$('#cycle').value,unit:$('#unit').value,origin:$('#origin').value})
+function readClock(){
+  const {tempos=[],meters=[]}=file
+  const first=meters.find(m=>m.unit), grid=first && {unit:first.unit,cycle:first.beats*4/first.unit,origin:0}
+  const complete=!!first && first.tick===0 && meters.every(m=>m.unit)
+  $('#clock').hidden=!!file.sample||!file.ppq
+  $('#marks').replaceChildren()
+  function list(title,events,format){
+    const out=add($('#marks'),'div','')
+    add(out,'b',title)
+    if(!events.length || events[0].tick>0)add(out,'div','0 · Unknown')
+    for(const e of events.slice(0,128))add(out,'div',decimal(e.tick/file.ppq)+' · '+format(e))
+    if(events.length>128)add(out,'small','First 128 marks shown.')
+    if(!events.length)return 'No '+title.toLowerCase()
+    const labels=events.slice(0,3).map(format)
+    if(events[0].tick>0)labels.unshift('Unknown')
+    if(events.length>3)labels.push('… ('+events.length+' marks)')
+    if(events.length>3 && events.some(e=>e.unit===null || e.quarterBpm===null))labels.push('includes unknown timing')
+    return labels.join(' → ')
+  }
+  const rates=list('Tempo',tempos,e=>e.quarterBpm?decimal(e.quarterBpm)+' BPM':'Unknown')
+  const signatures=list('Time signature',meters,e=>e.unit?e.beats+'/'+e.unit:'Unknown')
+  const tempo=tempos[0]?.tick===0 ? tempos[0].quarterBpm : null
+  const meterA=first && first.beats<=99 ? {groups:[first.beats],unit:first.unit,phase:0} : config.meters[0]
+  const single=complete && meters.every(m=>m.unit===first.unit && m.beats===first.beats &&
+    Number.isInteger(m.tick/(grid.cycle*file.ppq)))
+  clock={grid,complete,single,tempo,seconds:Midi.duration(file),meterA,
+    info:'MIDI · '+rates+' · '+signatures}
+  $('#meterMode').options[0].disabled=!first
+  $('#measureFollowLabel').hidden=!first
+  $('#meterGroups0').value=meterA.groups.join('+')
+  $('#meterUnit0').value=meterA.unit
+  $('#meterPhase0').value=0
+}
+function showTempo(){
+  const auto=$('#tempoMode').value==='file'
+  $('#bpm').disabled=auto
+  $('#bpm').value=auto?(clock.tempo?decimal(clock.tempo):''):clock.manualTempo
+  const locked=followMeter() && clock.complete
+  $('#mapInfo').textContent=clock.info+' · '+
+    (locked?(clock.single?'One cycle per MIDI bar.':'Fields show the first bar. Changes follow the file.'):
+      followMeter()?'Manual fields cover unknown meter intervals.':'Fixed manual grid.')+
+    (auto?'':' Manual BPM affects the estimate and report only.')
+}
+function showClock(){
+  showTempo()
+  const locked=followMeter() && clock.complete
+  const grid=locked?clock.grid:clock.manual
+  for(const id of ['cycle','unit','origin']){
+    $('#'+id).disabled=locked
+    $('#'+id).value=grid[id]
+  }
+  syncMeasureGrid(followMeter())
+}
+function setClock(opts){
+  clock.manual={cycle:opts.cycle,unit:opts.unit,origin:opts.origin}
+  $('#meterMode').value=opts.followMeter && clock.grid?'file':'manual'
+  $('#tempoMode').value=opts.manualBpm==null?'file':'manual'
+  clock.manualTempo=opts.manualBpm??(clock.tempo && clock.tempo<=9999?decimal(clock.tempo):120)
+  showClock()
+}
+function syncMeasureGrid(follow){
+  $('#measureFollow').checked=follow
+  const locked=follow && clock.complete
+  for (const id of ['measureUnit','measureOrigin'])$('#'+id).disabled=locked
+  $('#measureUnit').value=locked?clock.grid.unit:$('#unit').value
+  $('#measureOrigin').value=locked?0:$('#origin').value
+}
+$('#meterMode').oninput=()=>{
+  if(!$('#cycle').disabled)clock.manual=manualGrid()
+  showClock();update();showMeasure()
+}
+$('#tempoMode').oninput=()=>{
+  if(!$('#bpm').disabled)clock.manualTempo=$('#bpm').value
+  showTempo();update();showMeasure()
+}
+$('#bpm').oninput=()=>{clock.manualTempo=$('#bpm').value;update();showMeasure()}
+$('#measureFollow').onchange=()=>{syncMeasureGrid($('#measureFollow').checked);showMeasure()}
+
 function openClip(clip) {
   file=clip
   $('#measureSource').value=''
-  $('#measureOrigin').value=0
-  $('#measureUnit').value=4
+  readClock()
+  setClock({...config,...(clock.complete?clock.grid:{}),followMeter:true})
   $('#measureCells').value=4
   showExpression()
   drums.clear()
   lanes.clear()
   for (const n of file.notes) lanes.set(Midi.lane(n),n)
-  $('#origin').value=0
   drawDrums()
   for (const id of ['track','pitch']) {
     const sel=$('#'+id)
@@ -766,7 +942,7 @@ function openClip(clip) {
   update()
 }
 function settings() {
-  return {groups:Study.grouping($('#groups').value),cycle:numeric('cycle'),origin:numeric('origin'),
+  return {followMeter:followMeter(),manualBpm:tempoOverride(),groups:Study.grouping($('#groups').value),cycle:numeric('cycle'),origin:numeric('origin'),
     unit:numeric('unit'),pitch:$('#pitch').value,track:Number($('#track').value),division:numeric('division'),
     lanes:[...drums.values()].map(d=>({...d,swing:numeric('swing-'+d.track+'-'+d.pitch),offset:numeric('offset-'+d.track+'-'+d.pitch),drift:numeric('drift-'+d.track+'-'+d.pitch)})),
     ...Object.fromEntries(sliders.map(([id])=>[id,Number($('#'+id).value)]))}
@@ -820,7 +996,10 @@ function update(){
   warn('')
   try{
     for(const [id] of sliders) $('output[for='+id+']').value=$('#'+id).value
+    $('#duration').value='Unknown'
     const opts=settings()
+    const seconds=opts.manualBpm===null?clock.seconds:Midi.duration(file,opts.manualBpm)
+    if(seconds!==null)$('#duration').value=decimal(seconds)+' s'
     timing=Midi.groove(file,opts)
     preview(Midi.shape(file.notes,opts))
   }catch(e){
@@ -847,7 +1026,8 @@ $('#save').onclick=()=>{
   }catch(e){warn(e.message)}
 }
 function applyRecipe(s) {
-  for(const id of ['track','pitch','cycle','unit','origin','division',...sliders.map(([id])=>id)]) $('#'+id).value=s[id]
+  setClock(s)
+  for(const id of ['track','pitch','division',...sliders.map(([id])=>id)]) $('#'+id).value=s[id]
   $('#groups').value=s.groups.join('+')
   $('#pattern').textContent=emptyPattern
   drums.clear()
@@ -860,7 +1040,7 @@ function applyRecipe(s) {
   })
   update()
 }
-$('#reset').onclick=()=>applyRecipe({...config,amount:0})
+$('#reset').onclick=()=>applyRecipe({...config,...(clock.complete?clock.grid:{}),amount:0,followMeter:true,meters:[clock.meterA,config.meters[1]]})
 $('#loadRecipe').onclick=()=>$('#sideFile').click()
 $('#sideFile').onchange=async e=>{
   const input=e.target.files[0]
@@ -870,7 +1050,8 @@ $('#sideFile').onchange=async e=>{
     const s=Study.recipe(await input.text(),file.notes,!!file.bytes)
     applyRecipe(s)
     $('#groove').open=!!s.lanes.length
-    $('#pattern').textContent='Loaded '+input.name+'. Review the preview before saving.'
+    $('#pattern').textContent='Loaded '+input.name+'. '+(s.followMeter===undefined?'Older recipes use a fixed manual grid. ':
+      s.followMeter && !clock.grid?'No MIDI meter was available. Using the stored manual grid. ':'')+'Review before saving.'
   } catch(e){warn(e.message)}
   finally { e.target.value='' }
 }
@@ -882,7 +1063,7 @@ $('#exportRecipe').onclick=()=>{
   }catch(e){warn(e.message)}
 }
 for(const el of document.querySelectorAll('.fields input,.fields select:not(#drum)')) {
-  if (!el.closest('#measure')) el.oninput=update
+  if (!el.closest('#measure,#clock')) el.oninput=update
 }
 $('#groups').addEventListener('input',()=>{$('#pattern').textContent=emptyPattern})
 window.addEventListener('resize',draw)
@@ -1009,7 +1190,7 @@ const metric=(n,suffix='')=>n===null?'—':decimal(n)+suffix
 
 function measureDetail(parent,row) {
   const tempo=row.tempoQuarterBpm
-  const tempoText=tempo ? decimal(tempo.min)+(tempo.min===tempo.max?'':'–'+decimal(tempo.max))+
+  const tempoText=tempoOverride()!==null ? decimal(tempoOverride())+' manual quarter notes/min' : tempo ? decimal(tempo.min)+(tempo.min===tempo.max?'':'–'+decimal(tempo.max))+
     ' quarter notes/min · known at '+row.tempoCount+' of '+row.count+' hits' : 'No known tempo at these hits'
   add(parent,'p','Median '+decimal(row.medianTicks)+' ticks · '+tempoText)
   if(row.caveats.length)add(parent,'p',row.caveats.join(' · ')).className='review'
@@ -1032,7 +1213,7 @@ function measureRow(parent,row,cells) {
   const title=add(summary,'span','')
   add(title,'b',row.role||'Track '+row.track+' · Pitch '+row.pitch)
   add(title,'small',(row.role?'Track '+row.track+' · Pitch '+row.pitch+' · ':'')+
-    row.count+(row.count===1?' hit':' hits'))
+    row.count+(row.count===1?' hit':' hits')+' · 1/'+row.beatDenominator+' beat')
   const scale=add(summary,'span','')
   scale.className='offsetScale'
   scale.setAttribute('aria-hidden','true')
@@ -1066,9 +1247,9 @@ function showMeasure() {
   }
   try {
     const unit=numeric('measureUnit'), subdivisions=numeric('measureCells'), origin=numeric('measureOrigin')
-    const report=Study.measure(file,{unit,subdivisions,origin},drums)
+    const report=Study.measure(file,{unit,subdivisions,origin,followMeter:$('#measureFollow').checked,manualBpm:tempoOverride()},drums)
     const {rows,grid}=report
-    status.textContent=rows.length+(rows.length===1?' row':' rows')+' · '+decimal(grid.cellTicks)+' ticks per cell · '+file.ppq+' PPQ'
+    status.textContent=rows.length+(rows.length===1?' row':' rows')+' · '+(grid.cellTicks===null?'Multiple beat units':decimal(grid.cellTicks)+' ticks per cell')+' · '+file.ppq+' PPQ'+(grid.manualBpm===null?'':' · Manual BPM')
     const header=add(out,'div','')
     header.className='measureHeader'
     add(header,'span','Track / pitch')
@@ -1086,8 +1267,7 @@ function showMeasure() {
 $('#measure').ontoggle=showMeasure
 for (const id of ['measureUnit','measureCells','measureOrigin']) $('#'+id).oninput=showMeasure
 $('#copyBeat').onclick=()=>{
-  $('#measureUnit').value=$('#unit').value
-  $('#measureOrigin').value=$('#origin').value
+  syncMeasureGrid(followMeter())
   showMeasure()
 }
 
@@ -1232,7 +1412,7 @@ function search(){
       if(item.usable){
         row('button','Use grouping in Dynamics →').onclick=()=>{
           $('#groups').value=item.grouping.join('+');$('#amount').value=80
-          $('#pattern').textContent='Grouping from '+item.name+'. Set the cycle length to fit your performance. Only group accents are transferred.'
+          $('#pattern').textContent='Grouping from '+item.name+'. The grouping spans the current cycle. Only group accents are transferred.'
           tab('dynamics');update()
         }
         row('button','Compare as meter B →').onclick=()=>{

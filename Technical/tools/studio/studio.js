@@ -19,7 +19,11 @@ function showGrid() {
   const lanes=$('#lanes'), info=$('#layout')
   lanes.replaceChildren()
   if(!values){info.textContent='Check cycle and grouping.';return}
-  const {track,pitch,cycle,origin}=settings()
+  const {track,pitch,cycle,origin,followMeter}=settings()
+  if(followMeter && !clock.single) {
+    info.textContent='The file changes meter or has gaps in its meter map. Choose Manual grid for a single fixed step layout.'
+    return
+  }
   const selected=previewNotes().filter(n=>(!track||n.track===track)&&(pitch===''||n.pitch===Number(pitch)))
   const report=Midi.layout(selected,cycle,Number($('#division').value),origin)
   if(!report){info.textContent='Choose a whole number of steps per cycle, up to 128.';return}
@@ -48,7 +52,7 @@ function download(name,body,type) {
 const saveJSON=(name,obj)=>download(name+'.json',JSON.stringify(obj,null,2),'application/json')
 const basename=()=>file.name.replace(/\.midi?$/i,'')
 const choices=(sel,current)=>{
-  for (const unit of [2,4,8,16,32]) sel.add(new Option('1/'+unit,unit))
+  for (const unit of [1,2,4,8,16,32,64,128]) sel.add(new Option('1/'+unit,unit))
   sel.value=current
 }
 choices($('#unit'),4)
@@ -56,17 +60,99 @@ function laneName(n) { return 'Track '+n.track+' · '+n.pitch }
 function previewNotes() {
   return file.notes.map((n,i)=>({...n,beat:n.beat+(timing.shifts[i]?timing.shifts[i]/file.ppq:0)}))
 }
+// MIDI time is authoritative for export. These choices only interpret it.
+let clock
+const followMeter=()=>$('#meterMode').value==='file'
+const tempoOverride=()=>$('#tempoMode').value==='manual'?numeric('bpm'):null
+const manualGrid=()=>({cycle:$('#cycle').value,unit:$('#unit').value,origin:$('#origin').value})
+function readClock(){
+  const {tempos=[],meters=[]}=file
+  const first=meters.find(m=>m.unit), grid=first && {unit:first.unit,cycle:first.beats*4/first.unit,origin:0}
+  const complete=!!first && first.tick===0 && meters.every(m=>m.unit)
+  $('#clock').hidden=!!file.sample||!file.ppq
+  $('#marks').replaceChildren()
+  function list(title,events,format){
+    const out=add($('#marks'),'div','')
+    add(out,'b',title)
+    if(!events.length || events[0].tick>0)add(out,'div','0 · Unknown')
+    for(const e of events.slice(0,128))add(out,'div',decimal(e.tick/file.ppq)+' · '+format(e))
+    if(events.length>128)add(out,'small','First 128 marks shown.')
+    if(!events.length)return 'No '+title.toLowerCase()
+    const labels=events.slice(0,3).map(format)
+    if(events[0].tick>0)labels.unshift('Unknown')
+    if(events.length>3)labels.push('… ('+events.length+' marks)')
+    if(events.length>3 && events.some(e=>e.unit===null || e.quarterBpm===null))labels.push('includes unknown timing')
+    return labels.join(' → ')
+  }
+  const rates=list('Tempo',tempos,e=>e.quarterBpm?decimal(e.quarterBpm)+' BPM':'Unknown')
+  const signatures=list('Time signature',meters,e=>e.unit?e.beats+'/'+e.unit:'Unknown')
+  const tempo=tempos[0]?.tick===0 ? tempos[0].quarterBpm : null
+  const meterA=first && first.beats<=99 ? {groups:[first.beats],unit:first.unit,phase:0} : config.meters[0]
+  const single=complete && meters.every(m=>m.unit===first.unit && m.beats===first.beats &&
+    Number.isInteger(m.tick/(grid.cycle*file.ppq)))
+  clock={grid,complete,single,tempo,seconds:Midi.duration(file),meterA,
+    info:'MIDI · '+rates+' · '+signatures}
+  $('#meterMode').options[0].disabled=!first
+  $('#measureFollowLabel').hidden=!first
+  $('#meterGroups0').value=meterA.groups.join('+')
+  $('#meterUnit0').value=meterA.unit
+  $('#meterPhase0').value=0
+}
+function showTempo(){
+  const auto=$('#tempoMode').value==='file'
+  $('#bpm').disabled=auto
+  $('#bpm').value=auto?(clock.tempo?decimal(clock.tempo):''):clock.manualTempo
+  const locked=followMeter() && clock.complete
+  $('#mapInfo').textContent=clock.info+' · '+
+    (locked?(clock.single?'One cycle per MIDI bar.':'Fields show the first bar. Changes follow the file.'):
+      followMeter()?'Manual fields cover unknown meter intervals.':'Fixed manual grid.')+
+    (auto?'':' Manual BPM affects the estimate and report only.')
+}
+function showClock(){
+  showTempo()
+  const locked=followMeter() && clock.complete
+  const grid=locked?clock.grid:clock.manual
+  for(const id of ['cycle','unit','origin']){
+    $('#'+id).disabled=locked
+    $('#'+id).value=grid[id]
+  }
+  syncMeasureGrid(followMeter())
+}
+function setClock(opts){
+  clock.manual={cycle:opts.cycle,unit:opts.unit,origin:opts.origin}
+  $('#meterMode').value=opts.followMeter && clock.grid?'file':'manual'
+  $('#tempoMode').value=opts.manualBpm==null?'file':'manual'
+  clock.manualTempo=opts.manualBpm??(clock.tempo && clock.tempo<=9999?decimal(clock.tempo):120)
+  showClock()
+}
+function syncMeasureGrid(follow){
+  $('#measureFollow').checked=follow
+  const locked=follow && clock.complete
+  for (const id of ['measureUnit','measureOrigin'])$('#'+id).disabled=locked
+  $('#measureUnit').value=locked?clock.grid.unit:$('#unit').value
+  $('#measureOrigin').value=locked?0:$('#origin').value
+}
+$('#meterMode').oninput=()=>{
+  if(!$('#cycle').disabled)clock.manual=manualGrid()
+  showClock();update();showMeasure()
+}
+$('#tempoMode').oninput=()=>{
+  if(!$('#bpm').disabled)clock.manualTempo=$('#bpm').value
+  showTempo();update();showMeasure()
+}
+$('#bpm').oninput=()=>{clock.manualTempo=$('#bpm').value;update();showMeasure()}
+$('#measureFollow').onchange=()=>{syncMeasureGrid($('#measureFollow').checked);showMeasure()}
+
 function openClip(clip) {
   file=clip
   $('#measureSource').value=''
-  $('#measureOrigin').value=0
-  $('#measureUnit').value=4
+  readClock()
+  setClock({...config,...(clock.complete?clock.grid:{}),followMeter:true})
   $('#measureCells').value=4
   showExpression()
   drums.clear()
   lanes.clear()
   for (const n of file.notes) lanes.set(Midi.lane(n),n)
-  $('#origin').value=0
   drawDrums()
   for (const id of ['track','pitch']) {
     const sel=$('#'+id)
@@ -78,7 +164,7 @@ function openClip(clip) {
   update()
 }
 function settings() {
-  return {groups:Study.grouping($('#groups').value),cycle:numeric('cycle'),origin:numeric('origin'),
+  return {followMeter:followMeter(),manualBpm:tempoOverride(),groups:Study.grouping($('#groups').value),cycle:numeric('cycle'),origin:numeric('origin'),
     unit:numeric('unit'),pitch:$('#pitch').value,track:Number($('#track').value),division:numeric('division'),
     lanes:[...drums.values()].map(d=>({...d,swing:numeric('swing-'+d.track+'-'+d.pitch),offset:numeric('offset-'+d.track+'-'+d.pitch),drift:numeric('drift-'+d.track+'-'+d.pitch)})),
     ...Object.fromEntries(sliders.map(([id])=>[id,Number($('#'+id).value)]))}
@@ -132,7 +218,10 @@ function update(){
   warn('')
   try{
     for(const [id] of sliders) $('output[for='+id+']').value=$('#'+id).value
+    $('#duration').value='Unknown'
     const opts=settings()
+    const seconds=opts.manualBpm===null?clock.seconds:Midi.duration(file,opts.manualBpm)
+    if(seconds!==null)$('#duration').value=decimal(seconds)+' s'
     timing=Midi.groove(file,opts)
     preview(Midi.shape(file.notes,opts))
   }catch(e){
@@ -159,7 +248,8 @@ $('#save').onclick=()=>{
   }catch(e){warn(e.message)}
 }
 function applyRecipe(s) {
-  for(const id of ['track','pitch','cycle','unit','origin','division',...sliders.map(([id])=>id)]) $('#'+id).value=s[id]
+  setClock(s)
+  for(const id of ['track','pitch','division',...sliders.map(([id])=>id)]) $('#'+id).value=s[id]
   $('#groups').value=s.groups.join('+')
   $('#pattern').textContent=emptyPattern
   drums.clear()
@@ -172,7 +262,7 @@ function applyRecipe(s) {
   })
   update()
 }
-$('#reset').onclick=()=>applyRecipe({...config,amount:0})
+$('#reset').onclick=()=>applyRecipe({...config,...(clock.complete?clock.grid:{}),amount:0,followMeter:true,meters:[clock.meterA,config.meters[1]]})
 $('#loadRecipe').onclick=()=>$('#sideFile').click()
 $('#sideFile').onchange=async e=>{
   const input=e.target.files[0]
@@ -182,7 +272,8 @@ $('#sideFile').onchange=async e=>{
     const s=Study.recipe(await input.text(),file.notes,!!file.bytes)
     applyRecipe(s)
     $('#groove').open=!!s.lanes.length
-    $('#pattern').textContent='Loaded '+input.name+'. Review the preview before saving.'
+    $('#pattern').textContent='Loaded '+input.name+'. '+(s.followMeter===undefined?'Older recipes use a fixed manual grid. ':
+      s.followMeter && !clock.grid?'No MIDI meter was available. Using the stored manual grid. ':'')+'Review before saving.'
   } catch(e){warn(e.message)}
   finally { e.target.value='' }
 }
@@ -194,7 +285,7 @@ $('#exportRecipe').onclick=()=>{
   }catch(e){warn(e.message)}
 }
 for(const el of document.querySelectorAll('.fields input,.fields select:not(#drum)')) {
-  if (!el.closest('#measure')) el.oninput=update
+  if (!el.closest('#measure,#clock')) el.oninput=update
 }
 $('#groups').addEventListener('input',()=>{$('#pattern').textContent=emptyPattern})
 window.addEventListener('resize',draw)
@@ -321,7 +412,7 @@ const metric=(n,suffix='')=>n===null?'—':decimal(n)+suffix
 
 function measureDetail(parent,row) {
   const tempo=row.tempoQuarterBpm
-  const tempoText=tempo ? decimal(tempo.min)+(tempo.min===tempo.max?'':'–'+decimal(tempo.max))+
+  const tempoText=tempoOverride()!==null ? decimal(tempoOverride())+' manual quarter notes/min' : tempo ? decimal(tempo.min)+(tempo.min===tempo.max?'':'–'+decimal(tempo.max))+
     ' quarter notes/min · known at '+row.tempoCount+' of '+row.count+' hits' : 'No known tempo at these hits'
   add(parent,'p','Median '+decimal(row.medianTicks)+' ticks · '+tempoText)
   if(row.caveats.length)add(parent,'p',row.caveats.join(' · ')).className='review'
@@ -344,7 +435,7 @@ function measureRow(parent,row,cells) {
   const title=add(summary,'span','')
   add(title,'b',row.role||'Track '+row.track+' · Pitch '+row.pitch)
   add(title,'small',(row.role?'Track '+row.track+' · Pitch '+row.pitch+' · ':'')+
-    row.count+(row.count===1?' hit':' hits'))
+    row.count+(row.count===1?' hit':' hits')+' · 1/'+row.beatDenominator+' beat')
   const scale=add(summary,'span','')
   scale.className='offsetScale'
   scale.setAttribute('aria-hidden','true')
@@ -378,9 +469,9 @@ function showMeasure() {
   }
   try {
     const unit=numeric('measureUnit'), subdivisions=numeric('measureCells'), origin=numeric('measureOrigin')
-    const report=Study.measure(file,{unit,subdivisions,origin},drums)
+    const report=Study.measure(file,{unit,subdivisions,origin,followMeter:$('#measureFollow').checked,manualBpm:tempoOverride()},drums)
     const {rows,grid}=report
-    status.textContent=rows.length+(rows.length===1?' row':' rows')+' · '+decimal(grid.cellTicks)+' ticks per cell · '+file.ppq+' PPQ'
+    status.textContent=rows.length+(rows.length===1?' row':' rows')+' · '+(grid.cellTicks===null?'Multiple beat units':decimal(grid.cellTicks)+' ticks per cell')+' · '+file.ppq+' PPQ'+(grid.manualBpm===null?'':' · Manual BPM')
     const header=add(out,'div','')
     header.className='measureHeader'
     add(header,'span','Track / pitch')
@@ -398,8 +489,7 @@ function showMeasure() {
 $('#measure').ontoggle=showMeasure
 for (const id of ['measureUnit','measureCells','measureOrigin']) $('#'+id).oninput=showMeasure
 $('#copyBeat').onclick=()=>{
-  $('#measureUnit').value=$('#unit').value
-  $('#measureOrigin').value=$('#origin').value
+  syncMeasureGrid(followMeter())
   showMeasure()
 }
 

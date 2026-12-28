@@ -109,7 +109,7 @@ function search(){
       if(item.usable){
         row('button','Use grouping in Dynamics →').onclick=()=>{
           $('#groups').value=item.grouping.join('+');$('#amount').value=80
-          $('#pattern').textContent='Grouping from '+item.name+'. Set the cycle length to fit your performance. Only group accents are transferred.'
+          $('#pattern').textContent='Grouping from '+item.name+'. The grouping spans the current cycle. Only group accents are transferred.'
           tab('dynamics');update()
         }
         row('button','Compare as meter B →').onclick=()=>{

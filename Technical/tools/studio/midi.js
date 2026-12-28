@@ -2,6 +2,20 @@
 const Midi = (() => {
   const lane = n => n.track + '/' + n.pitch
   const mod = (x,n) => ((x%n)+n)%n
+  // SMF type 1 can carry marks in several tracks. Two different marks at
+  // one tick make that interval unknown. Avoid choosing by track order.
+  function timeline(marks, key, invalid) {
+    marks.sort((a,b)=>a.tick-b.tick)
+    const out=[]
+    for (let i=0;i<marks.length;) {
+      const mark=marks[i++]
+      let conflict=false
+      while (i<marks.length && marks[i].tick===mark.tick)
+        if (key(marks[i++])!==key(mark)) conflict=true
+      out.push(conflict?{tick:mark.tick,...invalid}:mark)
+    }
+    return out
+  }
   function read(data) {
     const bytes = new Uint8Array(data), view = new DataView(bytes.buffer)
     if (bytes.length > 32 * 1024 * 1024) throw Error('Choose a MIDI file under 32 MB.')
@@ -26,7 +40,7 @@ const Midi = (() => {
     if (format > 1 || !tracks || (format === 0 && tracks !== 1) || ppq === 0 || ppq > 32767)
       throw Error('Use a beat-based MIDI file of type 0 or 1.')
     i = 8 + header
-    const notes = [], chunks = [], controls = new Map(), uncertain = new Set(), tempos = []
+    const notes = [], chunks = [], controls = new Map(), uncertain = new Set(), rates = [], signatures = []
     let count = 0
     for (let track = 1; track <= tracks; track++) {
       if (tag() !== 'MTrk') throw Error('Expected a MIDI track.')
@@ -58,7 +72,12 @@ const Midi = (() => {
           // the known tempo until a valid event arrives. Do not assume 120 BPM.
           if (meta === 81) {
             const us=n===3 ? bytes[i-3]*65536+bytes[i-2]*256+bytes[i-1] : 0
-            tempos.push({tick:time,quarterBpm:us ? 60000000/us : null})
+            rates.push({tick:time,quarterBpm:us ? 60000000/us : null})
+          } else if (meta === 88) {
+            // The denominator is a power of two. Keep unusual or incomplete
+            // events in the source even when the editor cannot follow them.
+            const valid=n===4 && bytes[i-4]>0 && bytes[i-3]<=7 && bytes[i-1]===8
+            signatures.push({tick:time,beats:valid?bytes[i-4]:null,unit:valid?2**bytes[i-3]:null})
           }
           if (chunk.stop !== undefined && (n || i !== end)) throw Error('Invalid end-of-track event.')
         } else {
@@ -96,8 +115,36 @@ const Midi = (() => {
       if (last.get(n.key)?.off?.tick > n.tick) uncertain.add(n.key)
       last.set(n.key,n)
     }
-    tempos.sort((a,b)=>a.tick-b.tick)
-    return {notes, bytes, ppq, tracks, chunks, controls, uncertain, tempos}
+    const tempos=timeline(rates,e=>e.quarterBpm,{quarterBpm:null})
+    const meters=timeline(signatures,e=>e.beats+'/'+e.unit,{beats:null,unit:null})
+    // Attach one shared segment per original attack. This keeps repeated
+    // previews linear and prevents a nudge across a bar from changing grids.
+    let segment=null, next=0
+    for (const n of notes) {
+      while(next<meters.length && meters[next].tick<=n.tick) {
+        const m=meters[next++]
+        segment=m.unit?{origin:m.tick/ppq,cycle:m.beats*4/m.unit,unit:m.unit}:null
+      }
+      if (segment) n.meter=segment
+    }
+    return {notes, bytes, ppq, tracks, chunks, controls, uncertain, tempos, meters}
+  }
+
+  // Seconds to the final track end. A gap without an unambiguous tempo
+  // makes the total unknown. No synthetic tempo is ever written to the file.
+  function duration(file, manualBpm=null) {
+    if (!file.chunks) return null
+    const end=file.chunks.reduce((last,c)=>Math.max(last,c.stop),0)
+    if (manualBpm!==null) return end/file.ppq*60/manualBpm
+    let tick=0, bpm=null, seconds=0
+    for (const mark of file.tempos) {
+      if (mark.tick>tick && !bpm) return null
+      if (bpm) seconds+=(mark.tick-tick)/file.ppq*60/bpm
+      tick=mark.tick
+      bpm=mark.quarterBpm
+    }
+    if (end===tick) return seconds
+    return bpm?seconds+(end-tick)/file.ppq*60/bpm:null
   }
 
   // Measure the original performance per track and channel. A channel-wide message
@@ -152,7 +199,7 @@ const Midi = (() => {
   // Repeated notes at the same phase move by identical whole ticks, even after 128 loops.
   function groove(file, options) {
     const {notes,ppq} = file, shifts = new Int32Array(notes.length)
-    const {lanes=[], amount, unit, cycle, origin=0} = options
+    const {lanes=[], amount} = options
     const edits = new Map(lanes.map(d=>[lane(d),d]))
     const reasons = {}, summary = new Map()
     for (const id of edits.keys()) summary.set(id,{hits:0,moved:0,low:Infinity,high:-Infinity,blocked:0})
@@ -170,6 +217,7 @@ const Midi = (() => {
     for (let i=0;i<notes.length;i++) {
       const n=notes[i], d=edits.get(lane(n))
       if (!d || d.pin || !amount || !(d.offset || d.drift || (d.swing??50)!==50)) continue
+      const {cycle,unit,origin=0}=options.followMeter && n.meter || options
       const phase = Math.round(mod(n.beat-origin,cycle)/cycle*1e6)%1e6
       const wave = Math.sin(phase*12.9898 + n.pitch*78.233 + n.track*39.425)*43758.5453
       // Linearly warp each half of a beat around its midpoint. The downbeat
@@ -272,13 +320,14 @@ const Midi = (() => {
     return out
   }
   function shape(notes, options) {
-    const {groups,cycle,accent,arc,ramp,amount,track,pitch,origin=0,lanes=[]} = options
+    const {groups,accent,arc,ramp,amount,track,pitch,lanes=[]} = options
     const pinned = new Set(lanes.filter(d=>d.pin).map(lane))
     const total = groups.reduce((x,y)=>x+y,0), edges = new Set()
     let n = 0
     for (const g of groups) { edges.add(n); n+=g }
     return notes.map(note => {
       if ((track && track !== note.track) || (pitch !== '' && Number(pitch) !== note.pitch) || pinned.has(lane(note))) return note.velocity
+      const {cycle,origin=0}=options.followMeter && note.meter || options
       const phase = mod(note.beat-origin,cycle)/cycle, step = phase * total
       const near = Math.round(step)
       const strong = Math.abs(step-near) < 0.1 && edges.has(near%total)
@@ -305,6 +354,6 @@ const Midi = (() => {
     }
     return {size,steps,rows:[...rows.values()]}
   }
-  return {read,write,shape,layout,groove,lane,expression}
+  return {read,write,shape,layout,groove,lane,expression,duration}
 })()
 if (typeof module !== 'undefined') module.exports = Midi

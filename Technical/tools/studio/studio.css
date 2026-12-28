@@ -113,3 +113,12 @@ details p{margin:.9em 0}
   #measure .fields input{padding:9px}
   #measured th,#measured td{padding:5px}
 }
+
+#clock{border-top:1px solid var(--line);margin-top:18px}
+#clock .fields{margin-bottom:8px}
+#clock input:disabled,#dynamics .fields :disabled{opacity:.72}
+#duration{display:block;float:none;margin-top:8px;padding:9px 0;font-size:15px}
+#mapInfo{display:block;overflow-wrap:anywhere}
+#clock details{font-size:14px;padding:10px 0;margin:8px 0 0}
+#marks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-height:200px;overflow:auto;margin-bottom:12px;font-variant-numeric:tabular-nums}
+#measureFollow{accent-color:var(--accent)}

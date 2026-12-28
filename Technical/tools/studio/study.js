@@ -1,6 +1,7 @@
 // Manual session settings and descriptive measurements only. A recipe contains no MIDI events.
 const Study = (() => {
-  const units = [2,4,8,16,32]
+  const units = [1,2,4,8,16,32,64,128]
+  const validTempo = v=>v===null || (Number.isFinite(v) && v>=1 && v<=9999)
   const defaults = () => ({
     groups:[3,3,2], cycle:4, origin:0, unit:4, pitch:'', track:0,
     accent:12, arc:0, ramp:0, amount:80, lanes:[], division:16,
@@ -21,11 +22,17 @@ const Study = (() => {
   // Validate the whole file against the open clip before altering a single control.
   function recipe(text, notes, canMove=true) {
     const item=JSON.parse(text)
-    if (!keysOK(item,['format','version','settings']) || item.format!=='openata-dynamics' || ![1,2].includes(item.version))
-      throw Error('Choose an Openata Dynamics recipe, version 1 or 2.')
+    if (!keysOK(item,['format','version','settings']) || item.format!=='openata-dynamics' || ![1,2,3].includes(item.version))
+      throw Error('Choose an Openata Dynamics recipe, version 1, 2 or 3.')
     const s=item.settings
-    if (!keysOK(s,Object.keys(defaults())) || !groupOK(s.groups) || !Number.isFinite(s.cycle) ||
-        s.cycle<.25 || s.cycle>1024 || !Number.isFinite(s.origin) || Math.abs(s.origin)>1000000 ||
+    const fields=Object.keys(defaults())
+    if (item.version===3) {
+      fields.push('followMeter','manualBpm')
+      if (typeof s?.followMeter!=='boolean' || !validTempo(s.manualBpm))
+        throw Error('Invalid meter or tempo source in recipe.')
+    }
+    if (!keysOK(s,fields) || !groupOK(s.groups) || !Number.isFinite(s.cycle) ||
+        s.cycle<(item.version===3?1/32:.25) || s.cycle>1024 || !Number.isFinite(s.origin) || Math.abs(s.origin)>1000000 ||
         !units.includes(s.unit) || !whole(s.accent,-32,32) || !whole(s.arc,-30,30) || !whole(s.ramp,-30,30) ||
         !whole(s.amount,0,100) || !whole(s.track,0,65535) || ![4,8,12,16,24,32,48,64].includes(s.division) ||
         (s.pitch!=='' && (String(Number(s.pitch))!==s.pitch || !whole(Number(s.pitch),0,127))))
@@ -40,8 +47,8 @@ const Study = (() => {
     const available=new Set(notes.map(n=>n.track+'/'+n.pitch))
     for (const d of s.lanes) {
       const fields=['track','pitch','name','pin','offset','drift']
-      if (item.version===2) fields.push('swing')
-      if (!keysOK(d,fields) || (item.version===2 && (!Number.isFinite(d.swing) || d.swing<25 || d.swing>75)) || !whole(d.track,1,65535) || !whole(d.pitch,0,127) ||
+      if (item.version>=2) fields.push('swing')
+      if (!keysOK(d,fields) || (item.version>=2 && (!Number.isFinite(d.swing) || d.swing<25 || d.swing>75)) || !whole(d.track,1,65535) || !whole(d.pitch,0,127) ||
           typeof d.name!=='string' || d.name.length>40 || /[\x00-\x1f]/.test(d.name) || typeof d.pin!=='boolean' ||
           !Number.isFinite(d.offset) || Math.abs(d.offset)>50 || !Number.isFinite(d.drift) || d.drift<0 || d.drift>25)
         throw Error('Invalid timing row in recipe.')
@@ -50,9 +57,10 @@ const Study = (() => {
     return s
   }
   function serialize(settings) {
-    const swing=settings.lanes.some(d=>Object.hasOwn(d,'swing'))
+    const timing=Object.hasOwn(settings,'followMeter') || Object.hasOwn(settings,'manualBpm')
+    const swing=timing || settings.lanes.some(d=>Object.hasOwn(d,'swing'))
     if (swing) settings={...settings,lanes:settings.lanes.map(d=>({swing:50,...d}))}
-    return {format:'openata-dynamics',version:swing?2:1,settings}
+    return {format:'openata-dynamics',version:timing?3:swing?2:1,settings}
   }
 
   // Fold only for display. Coincidences and handoffs must occur in the same performance,
@@ -115,13 +123,13 @@ const Study = (() => {
   // MIDI.read returns attacks and explicit tempos in tick order. No preview shifts,
   // inferred drum names, path, song metadata or individual events enter this report.
   function measure(file, grid, roles=new Map()) {
-    const {unit,subdivisions,origin,source=''}=grid
-    if (!units.includes(unit) || !whole(subdivisions,1,16) || !Number.isFinite(origin) ||
+    const {unit,subdivisions,origin,source='',followMeter=false,manualBpm=null}=grid
+    if (!validTempo(manualBpm) || !units.includes(unit) || !whole(subdivisions,1,16) || !Number.isFinite(origin) ||
         Math.abs(origin)>1e6 || !whole(file.ppq,1,32767) || !file.notes.length ||
         typeof source!=='string' || source.length>120)
       throw Error('Check the beat, subdivision, origin and source label.')
-    const {ppq,tempos=[]}=file, beatTicks=4*ppq/unit, cellTicks=beatTicks/subdivisions
-    const groups=new Map()
+    const {ppq,tempos=[]}=file
+    const groups=new Map(), usedUnits=new Set(), origins=new Set()
     let next=0, tempo=null
     for (const n of file.notes) {
       while (next<tempos.length && tempos[next].tick<=n.tick) {
@@ -130,7 +138,10 @@ const Study = (() => {
         while (next<tempos.length && tempos[next].tick===e.tick)
           if (tempos[next++].quarterBpm!==tempo) tempo=null
       }
-      const relative=n.tick-origin*ppq
+      const beat=followMeter && n.meter || grid
+      usedUnits.add(beat.unit)
+      origins.add(beat.origin)
+      const beatTicks=4*ppq/beat.unit, relative=n.tick-beat.origin*ppq
       // Multiplying first keeps exact ticks exact for subdivisions such as sevenths.
       const raw=relative*subdivisions/beatTicks
       if (!Number.isSafeInteger(Math.round(raw))) throw Error('Choose a shorter excerpt or fewer subdivisions.')
@@ -138,13 +149,17 @@ const Study = (() => {
       const cell=Math.round(raw), slot=((cell%subdivisions)+subdivisions)%subdivisions
       const offset=Math.abs(raw-cell)<1e-9 ? 0 : relative-cell*beatTicks/subdivisions
       const id=n.track+'/'+n.pitch
-      if (!groups.has(id)) groups.set(id,{track:n.track,pitch:n.pitch,role:roles.get(id)?.name?.trim()||null,hits:[],channels:new Set()})
-      const group=groups.get(id)
+      // A tick offset means different beat percentages after a denominator
+      // change. Report separate rows instead of averaging unlike units.
+      const key=id+'/'+beat.unit
+      if (!groups.has(key)) groups.set(key,{track:n.track,pitch:n.pitch,unit:beat.unit,role:roles.get(id)?.name?.trim()||null,hits:[],channels:new Set()})
+      const group=groups.get(key)
       group.channels.add(n.channel)
-      group.hits.push({slot,offset,velocity:n.velocity,tempo})
+      group.hits.push({slot,offset,velocity:n.velocity,tempo:manualBpm??tempo})
     }
     const rows=[]
-    for (const {track,pitch,role,hits,channels} of groups.values()) {
+    for (const {track,pitch,unit,role,hits,channels} of groups.values()) {
+      const beatTicks=4*ppq/unit, cellTicks=beatTicks/subdivisions
       let low=Infinity, high=0, known=0, nearBoundary=0
       const bySlot=new Map(), caveats=[]
       for (const h of hits) {
@@ -161,20 +176,22 @@ const Study = (() => {
       if (nearBoundary) caveats.push(nearBoundary+' close to a cell boundary')
       if (hits.every(h=>!h.offset)) caveats.push('All hits on grid, possibly quantized')
       const slots=[...bySlot].sort(([a],[b])=>a-b).map(([slot,items])=>({slot:slot+1,...distribution(items,beatTicks)}))
-      rows.push({track,pitch,role,...distribution(hits,beatTicks),nearBoundary,channelCount:channels.size,
+      rows.push({track,pitch,role,beatDenominator:unit,cellTicks,...distribution(hits,beatTicks),nearBoundary,channelCount:channels.size,
         tempoCount:known,tempoQuarterBpm:known?{min:low,max:high}:null,slots,
         confidence:caveats.length?'review':'descriptive',caveats})
     }
     rows.sort((a,b)=>a.track-b.track || a.pitch-b.pitch)
+    const denominator=usedUnits.size===1?[...usedUnits][0]:null
     return {
       format:'openata-groove-measurement',version:1,source:source.trim()||null,ppq,
-      grid:{beatDenominator:unit,subdivisionsPerBeat:subdivisions,originQuarters:origin,cellTicks},
+      grid:{beatDenominator:denominator,subdivisionsPerBeat:subdivisions,originQuarters:origins.size===1?[...origins][0]:null,
+        cellTicks:denominator?4*ppq/denominator/subdivisions:null,followMeter,manualBpm},
       method:{
         reference:'Original MIDI attacks by track and pitch, all channels combined. Slot 1 starts each beat.',
         timing:'Nearest subdivision, ties to the later cell. Negative is early, positive is late. Percent uses the whole beat.',
         spread:'75th minus 25th percentile. Percentiles use linear interpolation at (count - 1) times the fraction.',
         velocityContrast:'90th minus 10th percentile of MIDI attack velocity. Spread and contrast are unknown for single hits.',
-        tempo:'Quarter notes per minute at attacks with explicit, unambiguous tempo. Missing tempo stays unknown.',
+        tempo:manualBpm===null?'Quarter notes per minute at attacks with explicit, unambiguous tempo. Missing tempo stays unknown.':'Manual quarter notes per minute for all attacks. The original MIDI timing is unchanged.',
         confidence:'Descriptive only. Review flags are heuristics. A boundary warning means at least 40% of a cell from its centre. Repeats may be copies.'
       },rows
     }

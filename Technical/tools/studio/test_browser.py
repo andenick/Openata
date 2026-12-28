@@ -31,6 +31,9 @@ def check(playwright, browser_path, folder, panel=None):
     el('#file').set_input_files(dict(name='Grid.mid', mimeType='audio/midi', buffer=data))
     el('#save').wait_for()
     tab.wait_for_function("!document.querySelector('#save').disabled")
+    assert el('#meterMode').input_value() == 'manual'
+    assert el('#cycle').is_enabled()
+    assert el('#duration').inner_text() == 'Unknown'
     el('#groove summary').click()
     el('#timingOnly').click()
     el('#addDrum').click()
@@ -125,6 +128,64 @@ def check(playwright, browser_path, folder, panel=None):
     assert row['count'] == 2 and row['medianTicks'] == 24 and row['spreadTicks'] == 12
     assert row['velocityContrast'] == 16 and row['tempoQuarterBpm'] == dict(min=120, max=120)
     assert '5% late' in el('#measured summary').first.inner_text()
+    assert el('#bpm').input_value() == '120'
+    assert el('#meterMode').input_value() == 'manual'
+
+    # In-track tempo and meter changes at quarter 3, followed by one more quarter.
+    events = bytes([0,255,81,3,7,161,32, 0,255,88,4,3,2,24,8,
+                    0,144,36,80, 60,128,36,0, 138,100,255,81,3,15,66,64,
+                    0,255,88,4,5,3,24,8, 0,144,36,80, 60,128,36,0, 131,36,255,47,0])
+    changed = second[:18] + len(events).to_bytes(4,'big') + events
+    el('#file').set_input_files(dict(name='Changes.mid', mimeType='audio/midi', buffer=changed))
+    tab.wait_for_function("document.querySelector('#source').textContent.includes('Changes.mid')")
+    assert el('#duration').inner_text() == '2.5 s'
+    assert '3/4 → 5/8' in el('#mapInfo').inner_text()
+    assert el('#meterMode').input_value() == 'file'
+    assert el('#cycle').is_disabled() and el('#cycle').input_value() == '3'
+    assert el('#meterGroups0').input_value() == '3'
+    assert el('#measureFollow').is_checked() and el('#measureUnit').is_disabled()
+    measured = json.loads(save('#saveMeasure').read_bytes())
+    assert [r['beatDenominator'] for r in measured['rows']] == [4,8]
+    assert 'changes meter' in el('#layout').inner_text()
+    el('#reset').click()
+    el('#tempoMode').select_option('manual')
+    el('#bpm').fill('90')
+    el('#meterMode').select_option('manual')
+    el('#cycle').fill('5')
+    el('#unit').select_option('8')
+    assert el('#duration').inner_text() == '2.667 s'
+    assert el('#measureUnit').is_enabled()
+    el('#measureFollow').check()
+    assert el('#measureUnit').input_value() == '4'
+    assert el('#measureUnit').is_disabled()
+    el('#measureFollow').uncheck()
+    assert el('#measureUnit').input_value() == '8'
+    assert 'Manual BPM' in el('#measureGrid').inner_text()
+    manual = save('#exportRecipe')
+    assert json.loads(manual.read_bytes())['version'] == 3
+    assert save('#save').read_bytes() == changed
+    el('#reset').click()
+    assert el('#duration').inner_text() == '2.5 s' and el('#cycle').input_value() == '3'
+    el('#sideFile').set_input_files(manual)
+    tab.wait_for_function("document.querySelector('#cycle').value === '5'")
+    assert el('#unit').input_value() == '8' and el('#bpm').input_value() == '90'
+    el('#tempoMode').select_option('file')
+    el('#meterMode').select_option('file')
+    assert el('#cycle').input_value() == '3' and el('#duration').inner_text() == '2.5 s'
+    assert 'Manual BPM' not in el('#mapInfo').inner_text()
+    auto = json.loads(save('#exportRecipe').read_bytes())
+    assert auto['settings']['followMeter'] and auto['settings']['manualBpm'] is None
+    el('#clock summary').click()
+    for width in [375,1280]:
+        tab.set_viewport_size(dict(width=width,height=900))
+        assert tab.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+    # A pre-map recipe explicitly restores a fixed grid even on a mapped file.
+    auto['version'] = 1
+    del auto['settings']['followMeter'], auto['settings']['manualBpm']
+    el('#sideFile').set_input_files(dict(name='Old.json', mimeType='application/json', buffer=json.dumps(auto).encode()))
+    tab.wait_for_function("document.querySelector('#meterMode').value === 'manual'")
+    assert 'Older recipes' in el('#pattern').inner_text()
+    assert save('#save').read_bytes() == changed
     if panel:
         tab.evaluate("openClip({ticket:'test',name:'Test',notes:[{track:1,pitch:36,beat:0,velocity:80}]})")
         assert el('#addDrum').is_disabled()
