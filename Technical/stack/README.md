@@ -4,7 +4,11 @@ Insert **Openata FX Stack** as a stereo effect in a CLAP or VST3 host. It is a s
 
 ## Install or remove
 
-Close the DAW and extract the separate FX Stack package. In its folder, run `python install.py install` and then `python install.py verify`. On Windows use `py`, and on Linux use `python3`. Rescan the user VST3 folder in Live. For manual installation, copy **Openata FX Stack.vst3** as an intact folder, or **Openata FX Stack.clap** for a CLAP host. If you used the installer, `python install.py remove` removes the stack and leaves the regular suite in place.
+Check which VST3 folders your DAW scans. In Live, look under **Settings > Plug-Ins**. On Windows the installer defaults to `%LOCALAPPDATA%\Programs\Common\VST3`. If your DAW scans a different folder, add `--vst3-dir "path to your folder"` to `install`, `verify` and `remove`. Keep one copy of the bundle across scanned folders.
+
+Close the DAW and extract the separate FX Stack package. In its folder, run `python install.py install` and then `python install.py verify` to check the files. On Windows use `py`, and on Linux use `python3`. Reopen your DAW, rescan and look for **Openata FX Stack**.
+
+By default the script manages both VST3 and CLAP. With the DAW closed, `python install.py remove` removes both managed formats of FX Stack and leaves the regular suite in place. For manual installation of one format, copy the complete **Openata FX Stack.vst3** folder or the **Openata FX Stack.clap** file into a folder your DAW scans.
 
 ## Build a chain
 

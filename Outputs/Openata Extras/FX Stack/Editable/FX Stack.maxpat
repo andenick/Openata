@@ -247,7 +247,7 @@
                     480
                   ],
                   "maxclass": "codebox",
-                  "code": "// Openata FX Stack, Common Tone. MIT OR Apache-2.0. Source: Technical/m4l/devices/fx_stack/dsp.genexpr\n// Openata FX Stack. Stereo in/out, beat ramp at in3, post-Wet peaks A..F at out3..8.\n// Algorithms and slot identities follow Technical/stack/src/{lib,dsp}.rs.\n// One loop processes six serial stages. The sequence holds letter indices. All\n// other storage belongs to the letters, even when two effects are identical.\n\nletter(k, va, vb, vc, vd, ve, vf) {\n\treturn k < 1 ? va : k < 2 ? vb : k < 3 ? vc : k < 4 ? vd : k < 5 ? ve : vf;\n}\ndivision_beats(x, bar) {\n\tn = floor(x * 6 + 0.5);\n\treturn n < 1 ? 0.25 : n < 2 ? 0.5 : n < 3 ? 0.75 : n < 4 ? 1 : n < 5 ? 1.5 : n < 6 ? 2 : bar;\n}\n// The native controls have a 12 ms time constant. Snap close to the target\n// so exact zero, unity and division boundaries are still reachable.\nglide_to(old, target, coef) {\n\tv = mix(old, target, coef);\n\treturn abs(v - target) < 0.00002 ? target : v;\n}\n// Linear interpolation between two earlier samples. Each tap has its own\n// validity test so the first fractional read after clearing cannot leak.\ntap_pair(head, lag, valid, size) {\n\tn = max(1, floor(lag));\n\tf = lag - n;\n\ti = head - n;\n\ti = i < 0 ? i + size : i;\n\tj = i < 1 ? size - 1 : i - 1;\n\treturn i, j, (valid >= n) * (1 - f), (valid > n) * f;\n}\nroom_tap(head, n, size) {\n\tat = head - n;\n\treturn at < 0 ? at + size : at;\n}\nfinish(dry, wet, amount, gain) {\n\tv = mix(dry, wet, amount) * gain;\n\tknee = max(1, abs(dry * gain));\n\tif (abs(v) > knee) {\n\t\tv = sign(v) * (knee + 0.2 * tanh((abs(v) - knee) * 5));\n\t}\n\treturn v;\n}\n\nParam a_mix(0.3199999928474426, min=0.0, max=1.0);\nParam b_mix(0.5, min=0.0, max=1.0);\nParam c_mix(0.23000000417232513, min=0.0, max=1.0);\nParam d_mix(0.1899999976158142, min=0.0, max=1.0);\nParam e_mix(0.1599999964237213, min=0.0, max=1.0);\nParam f_mix(0.47999998927116394, min=0.0, max=1.0);\nParam stack_mix(1.0, min=0.0, max=1.0);\nParam output(0.0, min=-36, max=6);\nParam order(0, min=0, max=719);\nParam a_effect(0, min=0, max=8);\nParam a_on(1, min=0, max=1);\nParam a_x(0.2800000011920929, min=0.0, max=1.0);\nParam a_y(0.75, min=0.0, max=1.0);\nParam b_effect(7, min=0, max=8);\nParam b_on(1, min=0, max=1);\nParam b_x(0.44999998807907104, min=0.0, max=1.0);\nParam b_y(0.3499999940395355, min=0.0, max=1.0);\nParam c_effect(2, min=0, max=8);\nParam c_on(1, min=0, max=1);\nParam c_x(0.3199999928474426, min=0.0, max=1.0);\nParam c_y(0.5, min=0.0, max=1.0);\nParam d_effect(3, min=0, max=8);\nParam d_on(1, min=0, max=1);\nParam d_x(0.4000000059604645, min=0.0, max=1.0);\nParam d_y(0.4099999964237213, min=0.0, max=1.0);\nParam e_effect(4, min=0, max=8);\nParam e_on(1, min=0, max=1);\nParam e_x(0.44999998807907104, min=0.0, max=1.0);\nParam e_y(0.6000000238418579, min=0.0, max=1.0);\nParam f_effect(6, min=0, max=8);\nParam f_on(1, min=0, max=1);\nParam f_x(0.6000000238418579, min=0.0, max=1.0);\nParam f_y(0.5, min=0.0, max=1.0);\nParam follow_live(1, min=0, max=1);\nParam manual_bpm(120, min=20, max=999);\nParam manual_num(4, min=1, max=99);\nParam manual_den(4, min=1, max=64);\nParam tempo(120, min=20, max=999);\nParam live_num(4, min=1, max=99);\nParam live_den(4, min=1, max=64);\nParam live_beat(0, min=-1000000000, max=1000000000);\nParam live_playing(0, min=0, max=1);\n\nHistory position(0);\nHistory old_beat(0);\nHistory old_ramp(0);\nHistory synced(0);\nHistory block_at(0);\nHistory active_code(-1);\nHistory changing(0);\nHistory route_wet(1);\nHistory last_mix(1);\nHistory mix_slope(0);\nHistory last_trim(0);\nHistory last_gain(1);\nHistory trim_slope(0);\n\nData sequence(6);\nData remaining(6);\nData selected(6);\nData controls(6, 4); // x, y, wet target, wet slope\nData factors(6, 3);  // effect-specific coefficients\nData memory(6, 4);   // filter poles, phase, echo transition, envelope or held samples\nData levels(6);\nData heads(6);\nData counts(6);\n// Two channels per letter. A Room uses two short regions of that same\n// stereo line. No allocation or buffer-filling loop on a switch.\n// 12 * (4 * sr + 2) * 8 bytes, about 17.6 MiB at 48 kHz, 70.3 at 192 kHz.\nData tape(samplerate * 4 + 2, 12);\n\nsr = samplerate;\n// Discard invalid or dangerously large samples before any feedback path.\ndryL = abs(in1) <= 64 ? fixnan(in1) : 0;\ndryR = abs(in2) <= 64 ? fixnan(in2) : 0;\nbpm = clamp(follow_live ? tempo : manual_bpm, 20, 999);\nbar_beats = max(0.125, follow_live ? 4 * live_num / max(1, live_den) : 4 * manual_num / max(1, manual_den));\n\n// The song-time observer supplies the whole-beat anchor on start, seek\n// and loop. Ignore small scheduling errors between observer notifications.\n// If plugphasor~ moves by one sample per sample, use its fractional beat.\n// Free-run at the selected tempo if stopped, in local mode, or between\n// notifications when no beat ramp is available. Do not cut any tails.\nadvance = bpm / (60 * sr);\nnow = position;\nlocked = follow_live && live_playing;\nramp = clamp(fixnan(in3), 0, 1);\nmotion = wrap(ramp - old_ramp, 0, 1);\nif (locked) {\n\t// An actual backwards move is a loop or seek even if it is shorter\n\t// than the tolerance for the observer's ordinary update jitter.\n\tif (!synced || live_beat < old_beat || (old_beat != live_beat && abs(live_beat - now) > max(0.125, bpm / 1200))) {\n\t\tnow = live_beat;\n\t}\n\tif (synced && abs(motion - advance) < 0.2 * advance) {\n\t\tnow = floor(now - ramp + 0.5) + ramp;\n\t}\n}\nold_ramp = ramp;\nold_beat = live_beat;\nsynced = locked;\nposition = now + advance;\n\n// Coefficients are updated every 32 samples, independently of vector size.\n// Bypass, type and order change together only while fully dry. A second\n// edit during the fade supersedes the first, just like a native route edit.\nfirst = active_code < 0;\ncode = active_code;\npending = changing;\nnext_mix = last_mix;\nnext_trim = last_trim;\nnext_gain = last_gain;\nmix_delta = mix_slope;\ngain_delta = trim_slope;\nif (block_at == 0) {\n\tcommit = first || route_wet <= 0;\n\trequest = clamp(floor(order + 0.5), 0, 719);\n\tif (commit && code != request) {\n\t\t// Lehmer digits select a letter from those not yet taken.\n\t\tleft = request;\n\t\tfor (i = 0; i < 6; i += 1) {\n\t\t\tpoke(remaining, i, i);\n\t\t}\n\t\tfor (i = 0; i < 6; i += 1) {\n\t\t\tweight = letter(i, 120, 24, 6, 2, 1, 1);\n\t\t\tpick = floor(left / weight);\n\t\t\tleft = left - pick * weight;\n\t\t\tpoke(sequence, peek(remaining, pick), i);\n\t\t\tfor (j = pick; j < 5 - i; j += 1) {\n\t\t\t\tpoke(remaining, peek(remaining, j + 1), j);\n\t\t\t}\n\t\t}\n\t\tcode = request;\n\t}\n\tpending = code != request;\n\tcoef = first ? 1 : 1 - exp(-32 / (0.012 * sr));\n\tnext_mix = glide_to(last_mix, stack_mix, coef);\n\tnext_trim = first ? output : 42 * glide_to((last_trim + 36) / 42, (output + 36) / 42, coef) - 36;\n\tnext_gain = dbtoa(next_trim);\n\tmix_delta = first ? 0 : (next_mix - last_mix) / 32;\n\tgain_delta = first ? 0 : (next_gain - last_gain) / 32;\n\tfor (k = 0; k < 6; k += 1) {\n\t\tenabled = letter(k, a_on, b_on, c_on, d_on, e_on, f_on);\n\t\tfx = letter(k, a_effect, b_effect, c_effect, d_effect, e_effect, f_effect);\n\t\twant = enabled >= 0.5 ? clamp(floor(fx + 0.5), 0, 8) : -1;\n\t\tcurrent = peek(selected, k);\n\t\tif (commit && (first || want != current)) {\n\t\t\t// Forget this letter in constant time. No tap can see older data.\n\t\t\tcurrent = want;\n\t\t\tpoke(selected, want, k);\n\t\t\tpoke(heads, 0, k);\n\t\t\tpoke(counts, 0, k);\n\t\t\tpoke(levels, 0, k);\n\t\t\tfor (j = 0; j < 4; j += 1) {\n\t\t\t\tpoke(memory, 0, k, j);\n\t\t\t}\n\t\t}\n\t\tpending = pending || want != current;\n\t\tx = glide_to(peek(controls, k, 0), letter(k, a_x, b_x, c_x, d_x, e_x, f_x), coef);\n\t\ty = glide_to(peek(controls, k, 1), letter(k, a_y, b_y, c_y, d_y, e_y, f_y), coef);\n\t\told_wet = peek(controls, k, 2);\n\t\tnew_wet = glide_to(old_wet, letter(k, a_mix, b_mix, c_mix, d_mix, e_mix, f_mix), coef);\n\t\tpoke(controls, x, k, 0);\n\t\tpoke(controls, y, k, 1);\n\t\tpoke(controls, new_wet, k, 2);\n\t\tpoke(controls, first ? 0 : (new_wet - old_wet) / 32, k, 3);\n\t\t// Calculate the costly powers and filter coefficients once per chunk.\n\t\tu = 0;\n\t\tv = 0;\n\t\tw = 0;\n\t\tif (current == 0) {\n\t\t\tu = exp2(4 * x);\n\t\t\tv = 1 / sqrt(u);\n\t\t\tw = 1 - exp(-twopi * 600 * pow(30, y) / sr);\n\t\t} else if (current == 1) {\n\t\t\tu = tan(pi * min(70 * pow(225, x) / sr, 0.44));\n\t\t\tv = 1 / (1 + u * (u + 2 - 1.65 * y));\n\t\t} else if (current == 2) {\n\t\t\tu = 0.06 * pow(64, x) / sr;\n\t\t\tv = 0.009 * y * sr;\n\t\t} else if (current == 3) {\n\t\t\tu = min(dim(tape) - 2, min(4, division_beats(x, bar_beats) * 60 / bpm) * sr);\n\t\t\tv = 0.7 * y;\n\t\t\told_lag = peek(memory, k, 0);\n\t\t\tif (old_lag == 0) {\n\t\t\t\tpoke(memory, u, k, 0);\n\t\t\t} else if (peek(memory, k, 2) <= 0 && abs(u - old_lag) > 0.1) {\n\t\t\t\tpoke(memory, u, k, 1);\n\t\t\t\tpoke(memory, 1, k, 2);\n\t\t\t}\n\t\t} else if (current == 4) {\n\t\t\tu = 0.32 + 0.6 * x;\n\t\t\tv = 1 - 0.92 * y;\n\t\t} else if (current == 5) {\n\t\t\tu = 1 / division_beats(x, bar_beats);\n\t\t\tv = 0.5 * y;\n\t\t} else if (current == 6) {\n\t\t\tu = x;\n\t\t\tv = min(1, 2 - 2 * y);\n\t\t\tw = min(1, 2 * y);\n\t\t} else if (current == 7) {\n\t\t\tu = dbtoa(-6 - 36 * x);\n\t\t\tv = 1 - 1 / (1 + 11 * y);\n\t\t} else if (current == 8) {\n\t\t\tu = exp2(16 - floor(13 * x + 0.5));\n\t\t\tv = 1 + floor(31 * y + 0.5);\n\t\t}\n\t\tpoke(factors, u, k, 0);\n\t\tpoke(factors, v, k, 1);\n\t\tpoke(factors, w, k, 2);\n\t}\n}\nactive_code = code;\nchanging = pending;\nlast_mix = next_mix;\nlast_trim = next_trim;\nlast_gain = next_gain;\nmix_slope = mix_delta;\ntrim_slope = gain_delta;\n\nremain = 31 - block_at;\nroom_size = floor(sr * 0.05) + 2;\nsize = dim(tape);\nsigL = dryL;\nsigR = dryR;\nfor (row = 0; row < 6; row += 1) {\n\tslot = peek(sequence, row);\n\tkind = peek(selected, slot);\n\tif (kind >= 0) {\n\t\tp = peek(factors, slot, 0);\n\t\tq = peek(factors, slot, 1);\n\t\tr = peek(factors, slot, 2);\n\t\twetL = sigL;\n\t\twetR = sigR;\n\t\tif (kind == 0) {\n\t\t\t// Drive. Saturate before the tone filter.\n\t\t\twetL = mix(peek(memory, slot, 0), tanh(sigL * p) * q, r);\n\t\t\twetR = mix(peek(memory, slot, 1), tanh(sigR * p) * q, r);\n\t\t\tpoke(memory, fixdenorm(wetL), slot, 0);\n\t\t\tpoke(memory, fixdenorm(wetR), slot, 1);\n\t\t} else if (kind == 1) {\n\t\t\t// Low pass. Topology-preserving state-variable filter.\n\t\t\tlowL = peek(memory, slot, 0);\n\t\t\tlowR = peek(memory, slot, 1);\n\t\t\tbandL = peek(memory, slot, 2);\n\t\t\tbandR = peek(memory, slot, 3);\n\t\t\tbL = q * (bandL + p * (sigL - lowL));\n\t\t\tbR = q * (bandR + p * (sigR - lowR));\n\t\t\twetL = lowL + p * bL;\n\t\t\twetR = lowR + p * bR;\n\t\t\tpoke(memory, fixdenorm(2 * wetL - lowL), slot, 0);\n\t\t\tpoke(memory, fixdenorm(2 * wetR - lowR), slot, 1);\n\t\t\tpoke(memory, fixdenorm(2 * bL - bandL), slot, 2);\n\t\t\tpoke(memory, fixdenorm(2 * bR - bandR), slot, 3);\n\t\t} else if (kind == 2 || kind == 3) {\n\t\t\thead = peek(heads, slot);\n\t\t\tvalid = peek(counts, slot);\n\t\t\tch = 2 * slot;\n\t\t\tlead = peek(memory, slot, 0);\n\t\t\tif (kind == 2) {\n\t\t\t\t// Chorus. One quarter cycle of separation.\n\t\t\t\tlagL = 0.014 * sr + q * sin(twopi * lead);\n\t\t\t\tlagR = 0.014 * sr + q * cos(twopi * lead);\n\t\t\t\tiL, jL, aL, b0L = tap_pair(head, lagL, valid, size);\n\t\t\t\tiR, jR, aR, b0R = tap_pair(head, lagR, valid, size);\n\t\t\t\twetL = peek(tape, iL, ch) * aL + peek(tape, jL, ch) * b0L;\n\t\t\t\twetR = peek(tape, iR, ch + 1) * aR + peek(tape, jR, ch + 1) * b0R;\n\t\t\t\tpoke(tape, sigL, head, ch);\n\t\t\t\tpoke(tape, sigR, head, ch + 1);\n\t\t\t\tpoke(memory, wrap(lead + p, 0, 1), slot, 0);\n\t\t\t} else {\n\t\t\t\t// Echo. Crossfade stationary taps over 15 ms. Feedback\n\t\t\t\t// crosses the stereo field only inside this letter.\n\t\t\t\ti0, j0, a0, b0 = tap_pair(head, lead, valid, size);\n\t\t\t\twetL = peek(tape, i0, ch) * a0 + peek(tape, j0, ch) * b0;\n\t\t\t\twetR = peek(tape, i0, ch + 1) * a0 + peek(tape, j0, ch + 1) * b0;\n\t\t\t\tfade = peek(memory, slot, 2);\n\t\t\t\tif (fade > 0) {\n\t\t\t\t\tnext_lag = peek(memory, slot, 1);\n\t\t\t\t\ti1, j1, a1, b1 = tap_pair(head, next_lag, valid, size);\n\t\t\t\t\ttapL = peek(tape, i1, ch) * a1 + peek(tape, j1, ch) * b1;\n\t\t\t\t\ttapR = peek(tape, i1, ch + 1) * a1 + peek(tape, j1, ch + 1) * b1;\n\t\t\t\t\twetL = mix(wetL, tapL, 1 - fade);\n\t\t\t\t\twetR = mix(wetR, tapR, 1 - fade);\n\t\t\t\t\tfade = max(0, fade - 1 / (0.015 * sr));\n\t\t\t\t\tpoke(memory, fade, slot, 2);\n\t\t\t\t\tif (fade <= 0) {\n\t\t\t\t\t\tpoke(memory, next_lag, slot, 0);\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tpoke(tape, fixdenorm(sigL + q * wetR), head, ch);\n\t\t\t\tpoke(tape, fixdenorm(sigR + q * wetL), head, ch + 1);\n\t\t\t}\n\t\t\tpoke(heads, head + 1 >= size ? 0 : head + 1, slot);\n\t\t\tpoke(counts, min(valid + 1, size), slot);\n\t\t} else if (kind == 4) {\n\t\t\t// Room. Four damped delays coupled by an orthogonal reflection.\n\t\t\th = peek(heads, slot);\n\t\t\tn = peek(counts, slot);\n\t\t\tchannel = 2 * slot;\n\t\t\tt0 = floor(0.0297 * sr + 0.5);\n\t\t\tt1 = floor(0.0371 * sr + 0.5);\n\t\t\tt2 = floor(0.0411 * sr + 0.5);\n\t\t\tt3 = floor(0.0473 * sr + 0.5);\n\t\t\td0 = (n >= t0) * peek(tape, room_tap(h, t0, room_size), channel);\n\t\t\td1 = (n >= t1) * peek(tape, room_tap(h, t1, room_size), channel + 1);\n\t\t\td2 = (n >= t2) * peek(tape, room_size + room_tap(h, t2, room_size), channel);\n\t\t\td3 = (n >= t3) * peek(tape, room_size + room_tap(h, t3, room_size), channel + 1);\n\t\t\tz0 = fixdenorm(mix(peek(memory, slot, 0), d0, q));\n\t\t\tz1 = fixdenorm(mix(peek(memory, slot, 1), d1, q));\n\t\t\tz2 = fixdenorm(mix(peek(memory, slot, 2), d2, q));\n\t\t\tz3 = fixdenorm(mix(peek(memory, slot, 3), d3, q));\n\t\t\tpoke(memory, z0, slot, 0);\n\t\t\tpoke(memory, z1, slot, 1);\n\t\t\tpoke(memory, z2, slot, 2);\n\t\t\tpoke(memory, z3, slot, 3);\n\t\t\thalf_sum = 0.5 * (z0 + z1 + z2 + z3);\n\t\t\tpoke(tape, 0.4 * sigL + (z0 - half_sum) * p, h, channel);\n\t\t\tpoke(tape, 0.4 * sigR + (z1 - half_sum) * p, h, channel + 1);\n\t\t\tpoke(tape, 0.4 * sigL + (z2 - half_sum) * p, room_size + h, channel);\n\t\t\tpoke(tape, 0.4 * sigR + (z3 - half_sum) * p, room_size + h, channel + 1);\n\t\t\tpoke(heads, h + 1 >= room_size ? 0 : h + 1, slot);\n\t\t\tpoke(counts, min(n + 1, room_size), slot);\n\t\t\twetL = z0 + z2;\n\t\t\twetR = z1 + z3;\n\t\t} else if (kind == 5) {\n\t\t\t// Pulse. Ease sudden seeks and division changes over 1.25 ms.\n\t\t\tdip = q * (1 - cos(twopi * wrap(now * p, 0, 1)));\n\t\t\tenv = mix(peek(memory, slot, 0), dip, min(1, 800 / sr));\n\t\t\tpoke(memory, fixdenorm(env), slot, 0);\n\t\t\twetL = sigL * (1 - env);\n\t\t\twetR = sigR * (1 - env);\n\t\t} else if (kind == 6) {\n\t\t\t// Width and balance.\n\t\t\tmid = 0.5 * (sigL + sigR);\n\t\t\tside = (sigL - sigR) * p;\n\t\t\twetL = (mid + side) * q;\n\t\t\twetR = (mid - side) * r;\n\t\t} else if (kind == 7) {\n\t\t\t// Linked stereo compressor.\n\t\t\tdetector = max(abs(sigL), abs(sigR));\n\t\t\tenv0 = peek(memory, slot, 0);\n\t\t\tenvelope = fixdenorm(mix(env0, detector, (detector > env0 ? 250 : 10) / sr));\n\t\t\tpoke(memory, envelope, slot, 0);\n\t\t\treduce = envelope > p ? pow(p / max(p, envelope), q) : 1;\n\t\t\twetL = sigL * reduce;\n\t\t\twetR = sigR * reduce;\n\t\t} else {\n\t\t\t// Crush. Symmetric half-away-from-zero rounding.\n\t\t\tremain_hold = peek(memory, slot, 2);\n\t\t\tif (remain_hold < 1) {\n\t\t\t\tpoke(memory, sign(sigL) * floor(abs(sigL) * p + 0.5) / p, slot, 0);\n\t\t\t\tpoke(memory, sign(sigR) * floor(abs(sigR) * p + 0.5) / p, slot, 1);\n\t\t\t\tremain_hold = q;\n\t\t\t}\n\t\t\tpoke(memory, remain_hold - 1, slot, 2);\n\t\t\twetL = peek(memory, slot, 0);\n\t\t\twetR = peek(memory, slot, 1);\n\t\t}\n\t\tamount = peek(controls, slot, 2) - remain * peek(controls, slot, 3);\n\t\tsigL = mix(sigL, wetL, amount);\n\t\tsigR = mix(sigR, wetR, amount);\n\t\tmeter = max(peek(levels, slot) * (1 - 12 / sr), max(abs(sigL), abs(sigR)));\n\t\tpoke(levels, fixdenorm(meter), slot);\n\t}\n}\n\nroute_wet = clamp(route_wet + (changing ? -1 : 1) / (0.005 * sr), 0, 1);\ntotal = (last_mix - remain * mix_slope) * route_wet;\nlevel = last_gain - remain * trim_slope;\nout1 = finish(dryL, sigL, total, level);\nout2 = finish(dryR, sigR, total, level);\nout3 = peek(levels, 0);\nout4 = peek(levels, 1);\nout5 = peek(levels, 2);\nout6 = peek(levels, 3);\nout7 = peek(levels, 4);\nout8 = peek(levels, 5);\nblock_at = block_at >= 31 ? 0 : block_at + 1;\n",
+                  "code": "// Openata FX Stack, Common Tone. MIT OR Apache-2.0. Source: Technical/m4l/devices/fx_stack/dsp.genexpr\n// Openata FX Stack. Stereo in/out, beat ramp at in3, post-Wet peaks A..F at out3..8.\n// Algorithms and slot identities follow Technical/stack/src/{lib,dsp}.rs.\n// One loop processes six serial stages. The sequence holds letter indices. All\n// other storage belongs to the letters, even when two effects are identical.\n\nletter(k, va, vb, vc, vd, ve, vf) {\n\treturn k < 1 ? va : k < 2 ? vb : k < 3 ? vc : k < 4 ? vd : k < 5 ? ve : vf;\n}\ndivision_beats(x, bar) {\n\tn = floor(x * 6 + 0.5);\n\treturn n < 1 ? 0.25 : n < 2 ? 0.5 : n < 3 ? 0.75 : n < 4 ? 1 : n < 5 ? 1.5 : n < 6 ? 2 : bar;\n}\n// The native controls have a 12 ms time constant. Snap close to the target\n// so exact zero, unity and division boundaries are still reachable.\nglide_to(old, target, coef) {\n\tv = mix(old, target, coef);\n\treturn abs(v - target) < 0.00002 ? target : v;\n}\n// Linear interpolation between two earlier samples. Each tap has its own\n// validity test so the first fractional read after clearing cannot leak.\ntap_pair(head, lag, valid, size) {\n\tn = max(1, floor(lag));\n\tf = lag - n;\n\ti = head - n;\n\ti = i < 0 ? i + size : i;\n\tj = i < 1 ? size - 1 : i - 1;\n\treturn i, j, (valid >= n) * (1 - f), (valid > n) * f;\n}\nroom_tap(head, n, size) {\n\tat = head - n;\n\treturn at < 0 ? at + size : at;\n}\nfinish(dry, wet, amount, gain) {\n\tv = mix(dry, wet, amount) * gain;\n\tknee = max(1, abs(dry * gain));\n\tif (abs(v) > knee) {\n\t\tv = sign(v) * (knee + 0.2 * tanh((abs(v) - knee) * 5));\n\t}\n\treturn v;\n}\n\nParam a_mix(0.3199999928474426, min=0.0, max=1.0);\nParam b_mix(0.5, min=0.0, max=1.0);\nParam c_mix(0.23000000417232513, min=0.0, max=1.0);\nParam d_mix(0.1899999976158142, min=0.0, max=1.0);\nParam e_mix(0.1599999964237213, min=0.0, max=1.0);\nParam f_mix(0.47999998927116394, min=0.0, max=1.0);\nParam stack_mix(1.0, min=0.0, max=1.0);\nParam output(0.0, min=-36, max=6);\nParam order(0, min=0, max=719);\nParam a_effect(0, min=0, max=8);\nParam a_on(1, min=0, max=1);\nParam a_x(0.2800000011920929, min=0.0, max=1.0);\nParam a_y(0.75, min=0.0, max=1.0);\nParam b_effect(7, min=0, max=8);\nParam b_on(1, min=0, max=1);\nParam b_x(0.44999998807907104, min=0.0, max=1.0);\nParam b_y(0.3499999940395355, min=0.0, max=1.0);\nParam c_effect(2, min=0, max=8);\nParam c_on(1, min=0, max=1);\nParam c_x(0.3199999928474426, min=0.0, max=1.0);\nParam c_y(0.5, min=0.0, max=1.0);\nParam d_effect(3, min=0, max=8);\nParam d_on(1, min=0, max=1);\nParam d_x(0.4000000059604645, min=0.0, max=1.0);\nParam d_y(0.4099999964237213, min=0.0, max=1.0);\nParam e_effect(4, min=0, max=8);\nParam e_on(1, min=0, max=1);\nParam e_x(0.44999998807907104, min=0.0, max=1.0);\nParam e_y(0.6000000238418579, min=0.0, max=1.0);\nParam f_effect(6, min=0, max=8);\nParam f_on(1, min=0, max=1);\nParam f_x(0.6000000238418579, min=0.0, max=1.0);\nParam f_y(0.5, min=0.0, max=1.0);\nParam follow_live(1, min=0, max=1);\nParam manual_bpm(120, min=20, max=999);\nParam manual_num(4, min=1, max=99);\nParam manual_den(4, min=1, max=64);\nParam tempo(120, min=20, max=999);\nParam live_num(4, min=1, max=99);\nParam live_den(4, min=1, max=64);\nParam live_beat(0, min=-1000000000, max=1000000000);\nParam live_playing(0, min=0, max=1);\n\nHistory position(0);\nHistory old_beat(0);\nHistory old_ramp(0);\nHistory synced(0);\nHistory block_at(0);\nHistory active_code(-1);\nHistory changing(0);\nHistory route_wet(1);\nHistory last_mix(1);\nHistory mix_slope(0);\nHistory last_trim(0);\nHistory last_gain(1);\nHistory trim_slope(0);\n\nData sequence(6);\nData remaining(6);\nData selected(6);\nData controls(6, 4); // x, y, wet target, wet slope\nData factors(6, 3);  // effect-specific coefficients\nData memory(6, 4);   // filter poles, phase, echo transition, envelope or held samples\nData levels(6);\nData heads(6);\nData counts(6);\n// Two channels per letter. A Room uses two short regions of that same\n// stereo line. No allocation or buffer-filling loop on a switch.\n// 12 * (4 * samplerate + 2) * 8 bytes, about 17.6 MiB at 48 kHz, 70.3 at 192 kHz.\nData tape(samplerate * 4 + 2, 12);\n\n// Discard invalid or dangerously large samples before any feedback path.\ndryL = abs(in1) <= 64 ? fixnan(in1) : 0;\ndryR = abs(in2) <= 64 ? fixnan(in2) : 0;\nbpm = clamp(follow_live ? tempo : manual_bpm, 20, 999);\n// Use samplerate directly. Max 9.1.5 can emit clock temporaries before\n// their declarations on first load. Both denominators have a minimum of one.\nbar_num = follow_live ? live_num : manual_num;\nbar_den = follow_live ? live_den : manual_den;\nbar_length = 4 * bar_num / bar_den;\nbar_beats = bar_length < 0.125 ? 0.125 : bar_length;\n\n// The song-time observer supplies the whole-beat anchor on start, seek\n// and loop. Ignore small scheduling errors between observer notifications.\n// If plugphasor~ moves by one sample per sample, use its fractional beat.\n// Free-run at the selected tempo if stopped, in local mode, or between\n// notifications when no beat ramp is available. Do not cut any tails.\nadvance = bpm / (60 * samplerate);\nnow = position;\nlocked = follow_live && live_playing;\nramp = clamp(fixnan(in3), 0, 1);\nmotion = wrap(ramp - old_ramp, 0, 1);\nif (locked) {\n\t// An actual backwards move is a loop or seek even if it is shorter\n\t// than the tolerance for the observer's ordinary update jitter.\n\tif (!synced || live_beat < old_beat || (old_beat != live_beat && abs(live_beat - now) > max(0.125, bpm / 1200))) {\n\t\tnow = live_beat;\n\t}\n\tif (synced && abs(motion - advance) < 0.2 * advance) {\n\t\tnow = floor(now - ramp + 0.5) + ramp;\n\t}\n}\nold_ramp = ramp;\nold_beat = live_beat;\nsynced = locked;\nposition = now + advance;\n\n// Coefficients are updated every 32 samples, independently of vector size.\n// Bypass, type and order change together only while fully dry. A second\n// edit during the fade supersedes the first, just like a native route edit.\nfirst = active_code < 0;\ncode = active_code;\npending = changing;\nnext_mix = last_mix;\nnext_trim = last_trim;\nnext_gain = last_gain;\nmix_delta = mix_slope;\ngain_delta = trim_slope;\nif (block_at == 0) {\n\tcommit = first || route_wet <= 0;\n\trequest = clamp(floor(order + 0.5), 0, 719);\n\tif (commit && code != request) {\n\t\t// Lehmer digits select a letter from those not yet taken.\n\t\tleft = request;\n\t\tfor (i = 0; i < 6; i += 1) {\n\t\t\tpoke(remaining, i, i);\n\t\t}\n\t\tfor (i = 0; i < 6; i += 1) {\n\t\t\tweight = letter(i, 120, 24, 6, 2, 1, 1);\n\t\t\tpick = floor(left / weight);\n\t\t\tleft = left - pick * weight;\n\t\t\tpoke(sequence, peek(remaining, pick), i);\n\t\t\tfor (j = pick; j < 5 - i; j += 1) {\n\t\t\t\tpoke(remaining, peek(remaining, j + 1), j);\n\t\t\t}\n\t\t}\n\t\tcode = request;\n\t}\n\tpending = code != request;\n\tcoef = first ? 1 : 1 - exp(-32 / (0.012 * samplerate));\n\tnext_mix = glide_to(last_mix, stack_mix, coef);\n\tnext_trim = first ? output : 42 * glide_to((last_trim + 36) / 42, (output + 36) / 42, coef) - 36;\n\tnext_gain = dbtoa(next_trim);\n\tmix_delta = first ? 0 : (next_mix - last_mix) / 32;\n\tgain_delta = first ? 0 : (next_gain - last_gain) / 32;\n\tfor (k = 0; k < 6; k += 1) {\n\t\tenabled = letter(k, a_on, b_on, c_on, d_on, e_on, f_on);\n\t\tfx = letter(k, a_effect, b_effect, c_effect, d_effect, e_effect, f_effect);\n\t\twant = enabled >= 0.5 ? clamp(floor(fx + 0.5), 0, 8) : -1;\n\t\tcurrent = peek(selected, k);\n\t\tif (commit && (first || want != current)) {\n\t\t\t// Forget this letter in constant time. No tap can see older data.\n\t\t\tcurrent = want;\n\t\t\tpoke(selected, want, k);\n\t\t\tpoke(heads, 0, k);\n\t\t\tpoke(counts, 0, k);\n\t\t\tpoke(levels, 0, k);\n\t\t\tfor (j = 0; j < 4; j += 1) {\n\t\t\t\tpoke(memory, 0, k, j);\n\t\t\t}\n\t\t}\n\t\tpending = pending || want != current;\n\t\tx = glide_to(peek(controls, k, 0), letter(k, a_x, b_x, c_x, d_x, e_x, f_x), coef);\n\t\ty = glide_to(peek(controls, k, 1), letter(k, a_y, b_y, c_y, d_y, e_y, f_y), coef);\n\t\told_wet = peek(controls, k, 2);\n\t\tnew_wet = glide_to(old_wet, letter(k, a_mix, b_mix, c_mix, d_mix, e_mix, f_mix), coef);\n\t\tpoke(controls, x, k, 0);\n\t\tpoke(controls, y, k, 1);\n\t\tpoke(controls, new_wet, k, 2);\n\t\tpoke(controls, first ? 0 : (new_wet - old_wet) / 32, k, 3);\n\t\t// Calculate the costly powers and filter coefficients once per chunk.\n\t\tu = 0;\n\t\tv = 0;\n\t\tw = 0;\n\t\tif (current == 0) {\n\t\t\tu = exp2(4 * x);\n\t\t\tv = 1 / sqrt(u);\n\t\t\tw = 1 - exp(-twopi * 600 * pow(30, y) / samplerate);\n\t\t} else if (current == 1) {\n\t\t\tu = tan(pi * min(70 * pow(225, x) / samplerate, 0.44));\n\t\t\tv = 1 / (1 + u * (u + 2 - 1.65 * y));\n\t\t} else if (current == 2) {\n\t\t\tu = 0.06 * pow(64, x) / samplerate;\n\t\t\tv = 0.009 * y * samplerate;\n\t\t} else if (current == 3) {\n\t\t\tu = min(dim(tape) - 2, min(4, division_beats(x, bar_beats) * 60 / bpm) * samplerate);\n\t\t\tv = 0.7 * y;\n\t\t\told_lag = peek(memory, k, 0);\n\t\t\told_fade = peek(memory, k, 2);\n\t\t\tif (old_lag == 0) {\n\t\t\t\tpoke(memory, u, k, 0);\n\t\t\t} else if (old_fade <= 0 && abs(u - old_lag) > 0.1) {\n\t\t\t\tpoke(memory, u, k, 1);\n\t\t\t\tpoke(memory, 1, k, 2);\n\t\t\t}\n\t\t} else if (current == 4) {\n\t\t\tu = 0.32 + 0.6 * x;\n\t\t\tv = 1 - 0.92 * y;\n\t\t} else if (current == 5) {\n\t\t\tu = 1 / division_beats(x, bar_beats);\n\t\t\tv = 0.5 * y;\n\t\t} else if (current == 6) {\n\t\t\tu = x;\n\t\t\tv = min(1, 2 - 2 * y);\n\t\t\tw = min(1, 2 * y);\n\t\t} else if (current == 7) {\n\t\t\tu = dbtoa(-6 - 36 * x);\n\t\t\tv = 1 - 1 / (1 + 11 * y);\n\t\t} else if (current == 8) {\n\t\t\tu = exp2(16 - floor(13 * x + 0.5));\n\t\t\tv = 1 + floor(31 * y + 0.5);\n\t\t}\n\t\tpoke(factors, u, k, 0);\n\t\tpoke(factors, v, k, 1);\n\t\tpoke(factors, w, k, 2);\n\t}\n}\nactive_code = code;\nchanging = pending;\nlast_mix = next_mix;\nlast_trim = next_trim;\nlast_gain = next_gain;\nmix_slope = mix_delta;\ntrim_slope = gain_delta;\n\nremain = 31 - block_at;\nroom_size = floor(samplerate * 0.05) + 2;\nsize = dim(tape);\nsigL = dryL;\nsigR = dryR;\nfor (row = 0; row < 6; row += 1) {\n\tslot = peek(sequence, row);\n\tkind = peek(selected, slot);\n\tif (kind >= 0) {\n\t\tp = peek(factors, slot, 0);\n\t\tq = peek(factors, slot, 1);\n\t\tr = peek(factors, slot, 2);\n\t\twetL = sigL;\n\t\twetR = sigR;\n\t\tif (kind == 0) {\n\t\t\t// Drive. Saturate before the tone filter.\n\t\t\twetL = mix(peek(memory, slot, 0), tanh(sigL * p) * q, r);\n\t\t\twetR = mix(peek(memory, slot, 1), tanh(sigR * p) * q, r);\n\t\t\tpoke(memory, fixdenorm(wetL), slot, 0);\n\t\t\tpoke(memory, fixdenorm(wetR), slot, 1);\n\t\t} else if (kind == 1) {\n\t\t\t// Low pass. Topology-preserving state-variable filter.\n\t\t\tlowL = peek(memory, slot, 0);\n\t\t\tlowR = peek(memory, slot, 1);\n\t\t\tbandL = peek(memory, slot, 2);\n\t\t\tbandR = peek(memory, slot, 3);\n\t\t\tbL = q * (bandL + p * (sigL - lowL));\n\t\t\tbR = q * (bandR + p * (sigR - lowR));\n\t\t\twetL = lowL + p * bL;\n\t\t\twetR = lowR + p * bR;\n\t\t\tpoke(memory, fixdenorm(2 * wetL - lowL), slot, 0);\n\t\t\tpoke(memory, fixdenorm(2 * wetR - lowR), slot, 1);\n\t\t\tpoke(memory, fixdenorm(2 * bL - bandL), slot, 2);\n\t\t\tpoke(memory, fixdenorm(2 * bR - bandR), slot, 3);\n\t\t} else if (kind == 2 || kind == 3) {\n\t\t\thead = peek(heads, slot);\n\t\t\tvalid = peek(counts, slot);\n\t\t\tch = 2 * slot;\n\t\t\tlead = peek(memory, slot, 0);\n\t\t\tif (kind == 2) {\n\t\t\t\t// Chorus. One quarter cycle of separation.\n\t\t\t\tlagL = 0.014 * samplerate + q * sin(twopi * lead);\n\t\t\t\tlagR = 0.014 * samplerate + q * cos(twopi * lead);\n\t\t\t\tiL, jL, aL, b0L = tap_pair(head, lagL, valid, size);\n\t\t\t\tiR, jR, aR, b0R = tap_pair(head, lagR, valid, size);\n\t\t\t\twetL = peek(tape, iL, ch) * aL + peek(tape, jL, ch) * b0L;\n\t\t\t\twetR = peek(tape, iR, ch + 1) * aR + peek(tape, jR, ch + 1) * b0R;\n\t\t\t\tpoke(tape, sigL, head, ch);\n\t\t\t\tpoke(tape, sigR, head, ch + 1);\n\t\t\t\tpoke(memory, wrap(lead + p, 0, 1), slot, 0);\n\t\t\t} else {\n\t\t\t\t// Echo. Crossfade stationary taps over 15 ms. Feedback\n\t\t\t\t// crosses the stereo field only inside this letter.\n\t\t\t\ti0, j0, a0, b0 = tap_pair(head, lead, valid, size);\n\t\t\t\twetL = peek(tape, i0, ch) * a0 + peek(tape, j0, ch) * b0;\n\t\t\t\twetR = peek(tape, i0, ch + 1) * a0 + peek(tape, j0, ch + 1) * b0;\n\t\t\t\tfade = peek(memory, slot, 2);\n\t\t\t\tif (fade > 0) {\n\t\t\t\t\tnext_lag = peek(memory, slot, 1);\n\t\t\t\t\ti1, j1, a1, b1 = tap_pair(head, next_lag, valid, size);\n\t\t\t\t\ttapL = peek(tape, i1, ch) * a1 + peek(tape, j1, ch) * b1;\n\t\t\t\t\ttapR = peek(tape, i1, ch + 1) * a1 + peek(tape, j1, ch + 1) * b1;\n\t\t\t\t\twetL = mix(wetL, tapL, 1 - fade);\n\t\t\t\t\twetR = mix(wetR, tapR, 1 - fade);\n\t\t\t\t\tfade = max(0, fade - 1 / (0.015 * samplerate));\n\t\t\t\t\tpoke(memory, fade, slot, 2);\n\t\t\t\t\tif (fade <= 0) {\n\t\t\t\t\t\tpoke(memory, next_lag, slot, 0);\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tpoke(tape, fixdenorm(sigL + q * wetR), head, ch);\n\t\t\t\tpoke(tape, fixdenorm(sigR + q * wetL), head, ch + 1);\n\t\t\t}\n\t\t\tpoke(heads, head + 1 >= size ? 0 : head + 1, slot);\n\t\t\tpoke(counts, min(valid + 1, size), slot);\n\t\t} else if (kind == 4) {\n\t\t\t// Room. Four damped delays coupled by an orthogonal reflection.\n\t\t\th = peek(heads, slot);\n\t\t\tn = peek(counts, slot);\n\t\t\tchannel = 2 * slot;\n\t\t\tt0 = floor(0.0297 * samplerate + 0.5);\n\t\t\tt1 = floor(0.0371 * samplerate + 0.5);\n\t\t\tt2 = floor(0.0411 * samplerate + 0.5);\n\t\t\tt3 = floor(0.0473 * samplerate + 0.5);\n\t\t\td0 = (n >= t0) * peek(tape, room_tap(h, t0, room_size), channel);\n\t\t\td1 = (n >= t1) * peek(tape, room_tap(h, t1, room_size), channel + 1);\n\t\t\td2 = (n >= t2) * peek(tape, room_size + room_tap(h, t2, room_size), channel);\n\t\t\td3 = (n >= t3) * peek(tape, room_size + room_tap(h, t3, room_size), channel + 1);\n\t\t\tz0 = fixdenorm(mix(peek(memory, slot, 0), d0, q));\n\t\t\tz1 = fixdenorm(mix(peek(memory, slot, 1), d1, q));\n\t\t\tz2 = fixdenorm(mix(peek(memory, slot, 2), d2, q));\n\t\t\tz3 = fixdenorm(mix(peek(memory, slot, 3), d3, q));\n\t\t\tpoke(memory, z0, slot, 0);\n\t\t\tpoke(memory, z1, slot, 1);\n\t\t\tpoke(memory, z2, slot, 2);\n\t\t\tpoke(memory, z3, slot, 3);\n\t\t\thalf_sum = 0.5 * (z0 + z1 + z2 + z3);\n\t\t\tpoke(tape, 0.4 * sigL + (z0 - half_sum) * p, h, channel);\n\t\t\tpoke(tape, 0.4 * sigR + (z1 - half_sum) * p, h, channel + 1);\n\t\t\tpoke(tape, 0.4 * sigL + (z2 - half_sum) * p, room_size + h, channel);\n\t\t\tpoke(tape, 0.4 * sigR + (z3 - half_sum) * p, room_size + h, channel + 1);\n\t\t\tpoke(heads, h + 1 >= room_size ? 0 : h + 1, slot);\n\t\t\tpoke(counts, min(n + 1, room_size), slot);\n\t\t\twetL = z0 + z2;\n\t\t\twetR = z1 + z3;\n\t\t} else if (kind == 5) {\n\t\t\t// Pulse. Ease sudden seeks and division changes over 1.25 ms.\n\t\t\tdip = q * (1 - cos(twopi * wrap(now * p, 0, 1)));\n\t\t\tenv = mix(peek(memory, slot, 0), dip, min(1, 800 / samplerate));\n\t\t\tpoke(memory, fixdenorm(env), slot, 0);\n\t\t\twetL = sigL * (1 - env);\n\t\t\twetR = sigR * (1 - env);\n\t\t} else if (kind == 6) {\n\t\t\t// Width and balance.\n\t\t\tmid = 0.5 * (sigL + sigR);\n\t\t\tside = (sigL - sigR) * p;\n\t\t\twetL = (mid + side) * q;\n\t\t\twetR = (mid - side) * r;\n\t\t} else if (kind == 7) {\n\t\t\t// Linked stereo compressor.\n\t\t\tdetector = max(abs(sigL), abs(sigR));\n\t\t\tenv0 = peek(memory, slot, 0);\n\t\t\tenvelope = fixdenorm(mix(env0, detector, (detector > env0 ? 250 : 10) / samplerate));\n\t\t\tpoke(memory, envelope, slot, 0);\n\t\t\treduce = envelope > p ? pow(p / max(p, envelope), q) : 1;\n\t\t\twetL = sigL * reduce;\n\t\t\twetR = sigR * reduce;\n\t\t} else {\n\t\t\t// Crush. Symmetric half-away-from-zero rounding.\n\t\t\tremain_hold = peek(memory, slot, 2);\n\t\t\tif (remain_hold < 1) {\n\t\t\t\tpoke(memory, sign(sigL) * floor(abs(sigL) * p + 0.5) / p, slot, 0);\n\t\t\t\tpoke(memory, sign(sigR) * floor(abs(sigR) * p + 0.5) / p, slot, 1);\n\t\t\t\tremain_hold = q;\n\t\t\t}\n\t\t\tpoke(memory, remain_hold - 1, slot, 2);\n\t\t\twetL = peek(memory, slot, 0);\n\t\t\twetR = peek(memory, slot, 1);\n\t\t}\n\t\tamount = peek(controls, slot, 2) - remain * peek(controls, slot, 3);\n\t\tsigL = mix(sigL, wetL, amount);\n\t\tsigR = mix(sigR, wetR, amount);\n\t\tmeter = max(peek(levels, slot) * (1 - 12 / samplerate), max(abs(sigL), abs(sigR)));\n\t\tpoke(levels, fixdenorm(meter), slot);\n\t}\n}\n\nroute_wet = clamp(route_wet + (changing ? -1 : 1) / (0.005 * samplerate), 0, 1);\ntotal = (last_mix - remain * mix_slope) * route_wet;\nlevel = last_gain - remain * trim_slope;\nout1 = finish(dryL, sigL, total, level);\nout2 = finish(dryR, sigR, total, level);\nout3 = peek(levels, 0);\nout4 = peek(levels, 1);\nout5 = peek(levels, 2);\nout6 = peek(levels, 3);\nout7 = peek(levels, 4);\nout8 = peek(levels, 5);\nblock_at = block_at >= 31 ? 0 : block_at + 1;\n",
                   "fontface": 0,
                   "fontname": "<Monospaced>",
                   "fontsize": 12
@@ -1255,21 +1255,21 @@
       },
       {
         "box": {
-          "id": "obj-43",
+          "id": "obj-212",
           "maxclass": "panel",
           "numinlets": 1,
           "numoutlets": 0,
           "patching_rect": [
             2550,
-            250,
+            475,
             40,
             22
           ],
           "presentation_rect": [
-            0,
-            0,
-            1137,
-            169
+            947,
+            5,
+            185,
+            159
           ],
           "presentation": 1,
           "background": 1,
@@ -1277,60 +1277,28 @@
           "rounded": 4,
           "mode": 0,
           "bgcolor": [
-            0.062745,
-            0.082353,
-            0.098039,
+            0.113725,
+            0.145098,
+            0.14902,
             1.0
           ],
-          "varname": "frame"
+          "varname": "master_base"
         }
       },
       {
         "box": {
-          "id": "obj-44",
+          "id": "obj-185",
           "maxclass": "panel",
           "numinlets": 1,
           "numoutlets": 0,
           "patching_rect": [
             2550,
-            275,
+            600,
             40,
             22
           ],
           "presentation_rect": [
-            5,
-            5,
-            153,
-            159
-          ],
-          "presentation": 1,
-          "background": 1,
-          "ignoreclick": 1,
-          "rounded": 6,
-          "mode": 0,
-          "bgcolor": [
-            1.0,
-            0.592157,
-            0.247059,
-            1.0
-          ],
-          "varname": "a_paint"
-        }
-      },
-      {
-        "box": {
-          "id": "obj-45",
-          "maxclass": "panel",
-          "numinlets": 1,
-          "numoutlets": 0,
-          "patching_rect": [
-            2550,
-            300,
-            40,
-            22
-          ],
-          "presentation_rect": [
-            9,
+            794,
             84,
             145,
             76
@@ -1346,7 +1314,39 @@
             0.14902,
             1.0
           ],
-          "varname": "a_base"
+          "varname": "f_base"
+        }
+      },
+      {
+        "box": {
+          "id": "obj-184",
+          "maxclass": "panel",
+          "numinlets": 1,
+          "numoutlets": 0,
+          "patching_rect": [
+            2550,
+            575,
+            40,
+            22
+          ],
+          "presentation_rect": [
+            790,
+            5,
+            153,
+            159
+          ],
+          "presentation": 1,
+          "background": 1,
+          "ignoreclick": 1,
+          "rounded": 6,
+          "mode": 0,
+          "bgcolor": [
+            0.462745,
+            0.305882,
+            0.541176,
+            1.0
+          ],
+          "varname": "f_paint"
         }
       },
       {
@@ -2321,50 +2321,18 @@
       },
       {
         "box": {
-          "id": "obj-72",
+          "id": "obj-157",
           "maxclass": "panel",
           "numinlets": 1,
           "numoutlets": 0,
           "patching_rect": [
             2550,
-            175,
+            700,
             40,
             22
           ],
           "presentation_rect": [
-            162,
-            5,
-            153,
-            159
-          ],
-          "presentation": 1,
-          "background": 1,
-          "ignoreclick": 1,
-          "rounded": 6,
-          "mode": 0,
-          "bgcolor": [
-            0.258824,
-            0.298039,
-            0.329412,
-            1.0
-          ],
-          "varname": "b_paint"
-        }
-      },
-      {
-        "box": {
-          "id": "obj-73",
-          "maxclass": "panel",
-          "numinlets": 1,
-          "numoutlets": 0,
-          "patching_rect": [
-            2550,
-            200,
-            40,
-            22
-          ],
-          "presentation_rect": [
-            166,
+            637,
             84,
             145,
             76
@@ -2380,7 +2348,39 @@
             0.14902,
             1.0
           ],
-          "varname": "b_base"
+          "varname": "e_base"
+        }
+      },
+      {
+        "box": {
+          "id": "obj-156",
+          "maxclass": "panel",
+          "numinlets": 1,
+          "numoutlets": 0,
+          "patching_rect": [
+            2550,
+            675,
+            40,
+            22
+          ],
+          "presentation_rect": [
+            633,
+            5,
+            153,
+            159
+          ],
+          "presentation": 1,
+          "background": 1,
+          "ignoreclick": 1,
+          "rounded": 6,
+          "mode": 0,
+          "bgcolor": [
+            0.937255,
+            0.87451,
+            0.745098,
+            1.0
+          ],
+          "varname": "e_paint"
         }
       },
       {
@@ -3355,50 +3355,18 @@
       },
       {
         "box": {
-          "id": "obj-100",
+          "id": "obj-129",
           "maxclass": "panel",
           "numinlets": 1,
           "numoutlets": 0,
           "patching_rect": [
             2550,
-            75,
+            0,
             40,
             22
           ],
           "presentation_rect": [
-            319,
-            5,
-            153,
-            159
-          ],
-          "presentation": 1,
-          "background": 1,
-          "ignoreclick": 1,
-          "rounded": 6,
-          "mode": 0,
-          "bgcolor": [
-            0.156863,
-            0.384314,
-            0.572549,
-            1.0
-          ],
-          "varname": "c_paint"
-        }
-      },
-      {
-        "box": {
-          "id": "obj-101",
-          "maxclass": "panel",
-          "numinlets": 1,
-          "numoutlets": 0,
-          "patching_rect": [
-            2550,
-            100,
-            40,
-            22
-          ],
-          "presentation_rect": [
-            323,
+            480,
             84,
             145,
             76
@@ -3414,7 +3382,39 @@
             0.14902,
             1.0
           ],
-          "varname": "c_base"
+          "varname": "d_base"
+        }
+      },
+      {
+        "box": {
+          "id": "obj-128",
+          "maxclass": "panel",
+          "numinlets": 1,
+          "numoutlets": 0,
+          "patching_rect": [
+            2550,
+            775,
+            40,
+            22
+          ],
+          "presentation_rect": [
+            476,
+            5,
+            153,
+            159
+          ],
+          "presentation": 1,
+          "background": 1,
+          "ignoreclick": 1,
+          "rounded": 6,
+          "mode": 0,
+          "bgcolor": [
+            0.086275,
+            0.372549,
+            0.333333,
+            1.0
+          ],
+          "varname": "d_paint"
         }
       },
       {
@@ -4389,50 +4389,18 @@
       },
       {
         "box": {
-          "id": "obj-128",
+          "id": "obj-101",
           "maxclass": "panel",
           "numinlets": 1,
           "numoutlets": 0,
           "patching_rect": [
             2550,
-            775,
+            100,
             40,
             22
           ],
           "presentation_rect": [
-            476,
-            5,
-            153,
-            159
-          ],
-          "presentation": 1,
-          "background": 1,
-          "ignoreclick": 1,
-          "rounded": 6,
-          "mode": 0,
-          "bgcolor": [
-            0.086275,
-            0.372549,
-            0.333333,
-            1.0
-          ],
-          "varname": "d_paint"
-        }
-      },
-      {
-        "box": {
-          "id": "obj-129",
-          "maxclass": "panel",
-          "numinlets": 1,
-          "numoutlets": 0,
-          "patching_rect": [
-            2550,
-            0,
-            40,
-            22
-          ],
-          "presentation_rect": [
-            480,
+            323,
             84,
             145,
             76
@@ -4448,7 +4416,39 @@
             0.14902,
             1.0
           ],
-          "varname": "d_base"
+          "varname": "c_base"
+        }
+      },
+      {
+        "box": {
+          "id": "obj-100",
+          "maxclass": "panel",
+          "numinlets": 1,
+          "numoutlets": 0,
+          "patching_rect": [
+            2550,
+            75,
+            40,
+            22
+          ],
+          "presentation_rect": [
+            319,
+            5,
+            153,
+            159
+          ],
+          "presentation": 1,
+          "background": 1,
+          "ignoreclick": 1,
+          "rounded": 6,
+          "mode": 0,
+          "bgcolor": [
+            0.156863,
+            0.384314,
+            0.572549,
+            1.0
+          ],
+          "varname": "c_paint"
         }
       },
       {
@@ -5423,50 +5423,18 @@
       },
       {
         "box": {
-          "id": "obj-156",
+          "id": "obj-73",
           "maxclass": "panel",
           "numinlets": 1,
           "numoutlets": 0,
           "patching_rect": [
             2550,
-            675,
+            200,
             40,
             22
           ],
           "presentation_rect": [
-            633,
-            5,
-            153,
-            159
-          ],
-          "presentation": 1,
-          "background": 1,
-          "ignoreclick": 1,
-          "rounded": 6,
-          "mode": 0,
-          "bgcolor": [
-            0.937255,
-            0.87451,
-            0.745098,
-            1.0
-          ],
-          "varname": "e_paint"
-        }
-      },
-      {
-        "box": {
-          "id": "obj-157",
-          "maxclass": "panel",
-          "numinlets": 1,
-          "numoutlets": 0,
-          "patching_rect": [
-            2550,
-            700,
-            40,
-            22
-          ],
-          "presentation_rect": [
-            637,
+            166,
             84,
             145,
             76
@@ -5482,7 +5450,39 @@
             0.14902,
             1.0
           ],
-          "varname": "e_base"
+          "varname": "b_base"
+        }
+      },
+      {
+        "box": {
+          "id": "obj-72",
+          "maxclass": "panel",
+          "numinlets": 1,
+          "numoutlets": 0,
+          "patching_rect": [
+            2550,
+            175,
+            40,
+            22
+          ],
+          "presentation_rect": [
+            162,
+            5,
+            153,
+            159
+          ],
+          "presentation": 1,
+          "background": 1,
+          "ignoreclick": 1,
+          "rounded": 6,
+          "mode": 0,
+          "bgcolor": [
+            0.258824,
+            0.298039,
+            0.329412,
+            1.0
+          ],
+          "varname": "b_paint"
         }
       },
       {
@@ -6457,50 +6457,18 @@
       },
       {
         "box": {
-          "id": "obj-184",
+          "id": "obj-45",
           "maxclass": "panel",
           "numinlets": 1,
           "numoutlets": 0,
           "patching_rect": [
             2550,
-            575,
+            300,
             40,
             22
           ],
           "presentation_rect": [
-            790,
-            5,
-            153,
-            159
-          ],
-          "presentation": 1,
-          "background": 1,
-          "ignoreclick": 1,
-          "rounded": 6,
-          "mode": 0,
-          "bgcolor": [
-            0.462745,
-            0.305882,
-            0.541176,
-            1.0
-          ],
-          "varname": "f_paint"
-        }
-      },
-      {
-        "box": {
-          "id": "obj-185",
-          "maxclass": "panel",
-          "numinlets": 1,
-          "numoutlets": 0,
-          "patching_rect": [
-            2550,
-            600,
-            40,
-            22
-          ],
-          "presentation_rect": [
-            794,
+            9,
             84,
             145,
             76
@@ -6516,7 +6484,39 @@
             0.14902,
             1.0
           ],
-          "varname": "f_base"
+          "varname": "a_base"
+        }
+      },
+      {
+        "box": {
+          "id": "obj-44",
+          "maxclass": "panel",
+          "numinlets": 1,
+          "numoutlets": 0,
+          "patching_rect": [
+            2550,
+            275,
+            40,
+            22
+          ],
+          "presentation_rect": [
+            5,
+            5,
+            153,
+            159
+          ],
+          "presentation": 1,
+          "background": 1,
+          "ignoreclick": 1,
+          "rounded": 6,
+          "mode": 0,
+          "bgcolor": [
+            1.0,
+            0.592157,
+            0.247059,
+            1.0
+          ],
+          "varname": "a_paint"
         }
       },
       {
@@ -7491,21 +7491,21 @@
       },
       {
         "box": {
-          "id": "obj-212",
+          "id": "obj-43",
           "maxclass": "panel",
           "numinlets": 1,
           "numoutlets": 0,
           "patching_rect": [
             2550,
-            475,
+            250,
             40,
             22
           ],
           "presentation_rect": [
-            947,
-            5,
-            185,
-            159
+            0,
+            0,
+            1137,
+            169
           ],
           "presentation": 1,
           "background": 1,
@@ -7513,12 +7513,12 @@
           "rounded": 4,
           "mode": 0,
           "bgcolor": [
-            0.113725,
-            0.145098,
-            0.14902,
+            0.062745,
+            0.082353,
+            0.098039,
             1.0
           ],
-          "varname": "master_base"
+          "varname": "frame"
         }
       },
       {

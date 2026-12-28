@@ -34,8 +34,9 @@ def build(out, presets=None, literal_delay=False):
     # The existing Live test robot checks visible host control names only.
     controls = [{'name': p.long} for p in d.params if not p.hidden and not p.stored_only]
     index = {'devices': [{'name': d.name, 'slug': 'fx-stack', 'type': d.type, 'parameters': controls}]}
-    (out / 'index.json').write_text(json.dumps(index, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-    (edit / 'FX Stack.maxpat').write_text(json.dumps(doc, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    # The package check compares bytes. Keep LF even on Windows.
+    for path, data in ((out / 'index.json', index), (edit / 'FX Stack.maxpat', doc)):
+        path.write_bytes((json.dumps(data, indent=2, ensure_ascii=False) + '\n').encode('utf-8'))
     for f in unpack(raw)['files'][1:]:
         (edit / f['name']).write_bytes(f['data'])
     shutil.copyfile(HERE / 'README.md', out / 'README.md')

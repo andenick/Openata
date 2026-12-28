@@ -6,6 +6,8 @@ Use a short extraction path. This kit includes the Windows x64 plug-ins, seven L
 
 ## Windows native insert
 
+In Live, check **Settings > Plug-Ins** for the VST3 folders already in use. Live may skip the installer’s default folder, `%LOCALAPPDATA%\Programs\Common\VST3`. To use an existing scanned folder, add `--vst3-dir "path to your folder"` to each `install.py` command, including `verify` and `remove`. Keep one copy of each bundle across scanned folders.
+
 Close Live. With Python 3.10 or later, run these commands from the extracted folder.
 
 ```bat
@@ -14,7 +16,9 @@ py -3 "Windows/Openata FX Stack/install.py" install
 py -3 "Windows/Openata FX Stack/install.py" verify
 ```
 
-Alternatively, copy the complete **Openata FX Stack.vst3** folder into your user VST3 location. Reopen Live and rescan VST3. Load **FX Stack - Two clocks.adg** from Outputs/Openata FX Stack/Racks. The other 54 tools have their own installer in Windows/Openata and are optional. Use `remove` in place of `install` to remove an installer-managed package while Live is closed.
+The optional 54 tools use a separate installer in `Windows/Openata` with the same folder options. Both installers manage VST3 and CLAP by default. To remove both managed formats of a package, close Live and run its installer with `remove` in place of `install`. For a manual VST3-only installation, copy the complete **Openata FX Stack.vst3** folder into a folder Live scans.
+
+`verify` checks the installed files. Reopen Live, rescan VST3 and confirm **Openata FX Stack** appears under Plug-Ins. Load **FX Stack - Two clocks.adg** from Outputs/Openata FX Stack/Racks.
 
 ## What to test next
 
@@ -25,4 +29,4 @@ Alternatively, copy the complete **Openata FX Stack.vst3** folder into your user
 - Fallback contains a second build of the Max effect with a fixed memory reservation. Only use it on a computer if Max rejects the standard delay declaration. Keep it outside Live's library until needed.
 - Write observations in **Session.csv**. Keep the first failing Set and any Max Console or plug-in error. Close Live before changing the native installations.
 
-The Windows exports were inspected after cross-compilation. The actual plug-in host tests ran on Linux. The Max and Push tests used simulations. Live and controller acceptance are pending.
+The frozen Max effect and the Two clocks VST3 Rack passed initial stereo playback and Wet D automation checks in Live 12.4.7 on Windows. All seven Windows Rack presets passed offline state checks. Listening, controller checks and playback of the other six Racks are pending.

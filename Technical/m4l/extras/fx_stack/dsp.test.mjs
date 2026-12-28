@@ -202,6 +202,8 @@ test('Echo follows odd host or local bars with a hard four-second maximum', () =
   for (const [config, n] of [
     [{ tempo: 90, live_num: 3, live_den: 4 }, 96000],
     [{ tempo: 120, live_num: 7, live_den: 8 }, 84000],
+    [{ tempo: 120, live_num: 1, live_den: 64 }, 3000],
+    [{ follow_live: 0, manual_bpm: 90, manual_num: 4, manual_den: 4, tempo: 140, live_num: 7, live_den: 8 }, 128000],
     [{ follow_live: 0, manual_bpm: 120, manual_num: 7, manual_den: 8, tempo: 90, live_num: 3 }, 84000],
     [{ tempo: 20, live_num: 7, live_den: 8 }, 192000],
   ]) {

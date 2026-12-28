@@ -10,6 +10,9 @@ const data = unpack(readFileSync(join(folder, 'Openata FX Stack.amxd')))
 const p = new Patch(data)
 const [, , width, height] = data.doc.patcher.openrect
 const ui = [...p.nodes.values()].filter(n => n.box.presentation)
+// SVG paints back to front. Max stores background panels front to back.
+const panels = ui.filter(n => n.kind === 'panel')
+const paintOrder = ui.map(n => n.kind === 'panel' ? panels.pop() : n)
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const rgb = c => '#' + c.slice(0,3).map(k => Math.round(k*255).toString(16).padStart(2, '0')).join('')
 const text = (s, x, y, size=10, fill='#FCFAF3', align='middle', weight=500) =>
@@ -54,7 +57,7 @@ for (const [i,title] of rows.entries()) {
   p.clock.advance(1)
   const y = i*(gap+height)
   svg += text(title+(move ? '   ·   D moved before C' : ''),8,y+22,14,'#B3F9D8','start',600)
-  svg += '<g transform="translate(0 '+(y+gap)+')">\n'+ui.map(render).join('\n')+'\n</g>\n'
+  svg += '<g transform="translate(0 '+(y+gap)+')">\n'+paintOrder.map(render).join('\n')+'\n</g>\n'
 }
 svg += text('Openata FX Stack    /    Frozen patch layout preview. Host controls and fonts are approximate. Meter inputs are silent.',8,full-12,12,'#C7D3D1','start')
 if (p.errors().length) throw Error(p.errors().join('\n'))

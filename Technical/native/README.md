@@ -4,12 +4,12 @@ This development package contains 26 instruments and 28 effects in **one VST3 bu
 
 ## Try it
 
-1. Close your DAW and extract the archive. Keep the entire `Openata.vst3` folder together. On Windows the file inside it has the same extension.
-2. With Python 3.10 or newer, run `python install.py install` from the extracted folder. Use `python3` on Linux or macOS and `py` on Windows if necessary. For a custom VST3 folder, add `--vst3-dir "path to your folder"` to each command. The installer runs for the current user and keeps a receipt next to each plugin.
-3. Run `python install.py verify`. If you prefer manual installation, copy just the desired format into a folder your DAW scans, keeping the entire VST3 folder intact.
-4. Rescan plugins. In Live, enable the VST3 user folder or point the custom VST3 folder at the directory printed by the installer. Use the VST3 version with the Openata Racks. Hosts with CLAP support can use either format.
+1. Check which VST3 folders your DAW scans. In Live, look under **Settings > Plug-Ins**. On Windows the default folder below may be outside the scan. To use an existing scanned folder, add `--vst3-dir "path to your folder"` to `install`, `verify` and `remove`. Keep one copy of each bundle across scanned folders.
+2. Close your DAW and extract the archive. With Python 3.10 or newer, run `python install.py install` from the extracted folder. Use `python3` on Linux or macOS and `py` on Windows if necessary. The installer keeps a receipt next to each plugin.
+3. Run `python install.py verify` to check the installed files. By default the script manages both VST3 and CLAP. For manual installation of just one format, copy the complete `Openata.vst3` folder or the `Openata.clap` file into a folder your DAW scans. On Windows the file inside the VST3 folder has the same extension.
+4. Reopen your DAW, rescan plugins and look for **Openata Synth**. Use the VST3 version with the Openata Racks. Hosts with CLAP support can use either format.
 5. Start with a blank project at a low monitor volume. Load **Openata Synth**, hold two notes, and try pressing one harder. The top panel shows the incoming pressure, slide and bend by MIDI channel. A shared channel can carry more than one held note. Compare Analogue and Phase, then save and reopen a copy of the project.
-6. To remove an installation made by the script, close the DAW and run `python install.py remove` with the same folder options. Back up edited files separately. Leave the receipt files in place until removal.
+6. To remove an installation made by the script, close the DAW and run `python install.py remove` with the same folder options. This removes both managed formats by default. Back up edited files separately. Leave the receipt files in place until removal.
 
 | Platform | Per-user plugin folders |
 |---|---|

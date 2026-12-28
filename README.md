@@ -2,7 +2,7 @@
 
 A free, open-source suite of effects, instruments and MIDI tools for Ableton Live 12 and 13, Push 3 and any host that loads CLAP, VST3 or Audio Units. Every device has a drawn, colour-coded window and is meant to be operable by AI agents as well as by hand.
 
-**Status: early and unfinished. Nothing here has been opened in Ableton Live, Max or on a Push yet, and nobody has listened to the sounds.**
+**Early preview.** The frozen Max effect and the Two clocks VST3 Rack passed initial stereo playback and automation checks in Live 12.4.7 on Windows. See the [FX Stack test notes](Outputs/Openata%20FX%20Stack/README.md). Listening tests, Push and the wider suite still need verification.
 
 The [54-tool native preview](Technical/docs/NATIVE_PREVIEW.md) contains CLAP and VST3 builds with their own identities. Keep Common Tone installed for old projects. See the [installation guide](Technical/native/README.md).
 

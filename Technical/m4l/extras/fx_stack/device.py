@@ -184,6 +184,13 @@ class Board(Patch):
 
     def root(self):
         doc = super().root()
+        # Max draws the first background panel in front. Reverse just the
+        # panels so the frame sits behind the pedals and control order stays put.
+        boxes = doc['patcher']['boxes']
+        panels = [b for b in boxes if b['box']['maxclass'] == 'panel']
+        doc['patcher']['boxes'] = [
+            panels.pop() if b['box']['maxclass'] == 'panel' else b for b in boxes
+        ]
         banks = doc['patcher']['parameters']['parameterbanks']
         banks['0']['buttons'] = ['-', *[self.d.by_id[c + '_on'].long for c in LETTERS], '-']
         return doc

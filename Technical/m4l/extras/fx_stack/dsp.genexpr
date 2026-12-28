@@ -70,22 +70,26 @@ Data heads(6);
 Data counts(6);
 // Two channels per letter. A Room uses two short regions of that same
 // stereo line. No allocation or buffer-filling loop on a switch.
-// 12 * (4 * sr + 2) * 8 bytes, about 17.6 MiB at 48 kHz, 70.3 at 192 kHz.
+// 12 * (4 * samplerate + 2) * 8 bytes, about 17.6 MiB at 48 kHz, 70.3 at 192 kHz.
 Data tape(samplerate * 4 + 2, 12);
 
-sr = samplerate;
 // Discard invalid or dangerously large samples before any feedback path.
 dryL = abs(in1) <= 64 ? fixnan(in1) : 0;
 dryR = abs(in2) <= 64 ? fixnan(in2) : 0;
 bpm = clamp(follow_live ? tempo : manual_bpm, 20, 999);
-bar_beats = max(0.125, follow_live ? 4 * live_num / max(1, live_den) : 4 * manual_num / max(1, manual_den));
+// Use samplerate directly. Max 9.1.5 can emit clock temporaries before
+// their declarations on first load. Both denominators have a minimum of one.
+bar_num = follow_live ? live_num : manual_num;
+bar_den = follow_live ? live_den : manual_den;
+bar_length = 4 * bar_num / bar_den;
+bar_beats = bar_length < 0.125 ? 0.125 : bar_length;
 
 // The song-time observer supplies the whole-beat anchor on start, seek
 // and loop. Ignore small scheduling errors between observer notifications.
 // If plugphasor~ moves by one sample per sample, use its fractional beat.
 // Free-run at the selected tempo if stopped, in local mode, or between
 // notifications when no beat ramp is available. Do not cut any tails.
-advance = bpm / (60 * sr);
+advance = bpm / (60 * samplerate);
 now = position;
 locked = follow_live && live_playing;
 ramp = clamp(fixnan(in3), 0, 1);
@@ -137,7 +141,7 @@ if (block_at == 0) {
 		code = request;
 	}
 	pending = code != request;
-	coef = first ? 1 : 1 - exp(-32 / (0.012 * sr));
+	coef = first ? 1 : 1 - exp(-32 / (0.012 * samplerate));
 	next_mix = glide_to(last_mix, stack_mix, coef);
 	next_trim = first ? output : 42 * glide_to((last_trim + 36) / 42, (output + 36) / 42, coef) - 36;
 	next_gain = dbtoa(next_trim);
@@ -175,20 +179,21 @@ if (block_at == 0) {
 		if (current == 0) {
 			u = exp2(4 * x);
 			v = 1 / sqrt(u);
-			w = 1 - exp(-twopi * 600 * pow(30, y) / sr);
+			w = 1 - exp(-twopi * 600 * pow(30, y) / samplerate);
 		} else if (current == 1) {
-			u = tan(pi * min(70 * pow(225, x) / sr, 0.44));
+			u = tan(pi * min(70 * pow(225, x) / samplerate, 0.44));
 			v = 1 / (1 + u * (u + 2 - 1.65 * y));
 		} else if (current == 2) {
-			u = 0.06 * pow(64, x) / sr;
-			v = 0.009 * y * sr;
+			u = 0.06 * pow(64, x) / samplerate;
+			v = 0.009 * y * samplerate;
 		} else if (current == 3) {
-			u = min(dim(tape) - 2, min(4, division_beats(x, bar_beats) * 60 / bpm) * sr);
+			u = min(dim(tape) - 2, min(4, division_beats(x, bar_beats) * 60 / bpm) * samplerate);
 			v = 0.7 * y;
 			old_lag = peek(memory, k, 0);
+			old_fade = peek(memory, k, 2);
 			if (old_lag == 0) {
 				poke(memory, u, k, 0);
-			} else if (peek(memory, k, 2) <= 0 && abs(u - old_lag) > 0.1) {
+			} else if (old_fade <= 0 && abs(u - old_lag) > 0.1) {
 				poke(memory, u, k, 1);
 				poke(memory, 1, k, 2);
 			}
@@ -223,7 +228,7 @@ mix_slope = mix_delta;
 trim_slope = gain_delta;
 
 remain = 31 - block_at;
-room_size = floor(sr * 0.05) + 2;
+room_size = floor(samplerate * 0.05) + 2;
 size = dim(tape);
 sigL = dryL;
 sigR = dryR;
@@ -263,8 +268,8 @@ for (row = 0; row < 6; row += 1) {
 			lead = peek(memory, slot, 0);
 			if (kind == 2) {
 				// Chorus. One quarter cycle of separation.
-				lagL = 0.014 * sr + q * sin(twopi * lead);
-				lagR = 0.014 * sr + q * cos(twopi * lead);
+				lagL = 0.014 * samplerate + q * sin(twopi * lead);
+				lagR = 0.014 * samplerate + q * cos(twopi * lead);
 				iL, jL, aL, b0L = tap_pair(head, lagL, valid, size);
 				iR, jR, aR, b0R = tap_pair(head, lagR, valid, size);
 				wetL = peek(tape, iL, ch) * aL + peek(tape, jL, ch) * b0L;
@@ -286,7 +291,7 @@ for (row = 0; row < 6; row += 1) {
 					tapR = peek(tape, i1, ch + 1) * a1 + peek(tape, j1, ch + 1) * b1;
 					wetL = mix(wetL, tapL, 1 - fade);
 					wetR = mix(wetR, tapR, 1 - fade);
-					fade = max(0, fade - 1 / (0.015 * sr));
+					fade = max(0, fade - 1 / (0.015 * samplerate));
 					poke(memory, fade, slot, 2);
 					if (fade <= 0) {
 						poke(memory, next_lag, slot, 0);
@@ -302,10 +307,10 @@ for (row = 0; row < 6; row += 1) {
 			h = peek(heads, slot);
 			n = peek(counts, slot);
 			channel = 2 * slot;
-			t0 = floor(0.0297 * sr + 0.5);
-			t1 = floor(0.0371 * sr + 0.5);
-			t2 = floor(0.0411 * sr + 0.5);
-			t3 = floor(0.0473 * sr + 0.5);
+			t0 = floor(0.0297 * samplerate + 0.5);
+			t1 = floor(0.0371 * samplerate + 0.5);
+			t2 = floor(0.0411 * samplerate + 0.5);
+			t3 = floor(0.0473 * samplerate + 0.5);
 			d0 = (n >= t0) * peek(tape, room_tap(h, t0, room_size), channel);
 			d1 = (n >= t1) * peek(tape, room_tap(h, t1, room_size), channel + 1);
 			d2 = (n >= t2) * peek(tape, room_size + room_tap(h, t2, room_size), channel);
@@ -330,7 +335,7 @@ for (row = 0; row < 6; row += 1) {
 		} else if (kind == 5) {
 			// Pulse. Ease sudden seeks and division changes over 1.25 ms.
 			dip = q * (1 - cos(twopi * wrap(now * p, 0, 1)));
-			env = mix(peek(memory, slot, 0), dip, min(1, 800 / sr));
+			env = mix(peek(memory, slot, 0), dip, min(1, 800 / samplerate));
 			poke(memory, fixdenorm(env), slot, 0);
 			wetL = sigL * (1 - env);
 			wetR = sigR * (1 - env);
@@ -344,7 +349,7 @@ for (row = 0; row < 6; row += 1) {
 			// Linked stereo compressor.
 			detector = max(abs(sigL), abs(sigR));
 			env0 = peek(memory, slot, 0);
-			envelope = fixdenorm(mix(env0, detector, (detector > env0 ? 250 : 10) / sr));
+			envelope = fixdenorm(mix(env0, detector, (detector > env0 ? 250 : 10) / samplerate));
 			poke(memory, envelope, slot, 0);
 			reduce = envelope > p ? pow(p / max(p, envelope), q) : 1;
 			wetL = sigL * reduce;
@@ -364,12 +369,12 @@ for (row = 0; row < 6; row += 1) {
 		amount = peek(controls, slot, 2) - remain * peek(controls, slot, 3);
 		sigL = mix(sigL, wetL, amount);
 		sigR = mix(sigR, wetR, amount);
-		meter = max(peek(levels, slot) * (1 - 12 / sr), max(abs(sigL), abs(sigR)));
+		meter = max(peek(levels, slot) * (1 - 12 / samplerate), max(abs(sigL), abs(sigR)));
 		poke(levels, fixdenorm(meter), slot);
 	}
 }
 
-route_wet = clamp(route_wet + (changing ? -1 : 1) / (0.005 * sr), 0, 1);
+route_wet = clamp(route_wet + (changing ? -1 : 1) / (0.005 * samplerate), 0, 1);
 total = (last_mix - remain * mix_slope) * route_wet;
 level = last_gain - remain * trim_slope;
 out1 = finish(dryL, sigL, total, level);

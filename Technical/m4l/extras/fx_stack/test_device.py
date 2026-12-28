@@ -13,6 +13,39 @@ from check.validate import parameters, presentation
 
 
 class StackTests(unittest.TestCase):
+    def test_echo_read_outside_else_if(self):
+        # Max 9.1.5 can emit an undefined peek temporary for this condition.
+        code = load(HERE.name, HERE.parent).genexpr()
+        self.assertNotRegex(code, r'else\s+if\s*\([^)]*\bpeek\s*\(')
+
+    def test_gen_clock_inputs(self):
+        # On cold load Max 9.1.5 referenced sr and an inlined max temporary
+        # before declaring them. Keep clock selection outside nested calls.
+        code = load(HERE.name, HERE.parent).genexpr()
+        self.assertNotRegex(code, r'(?m)^\s*sr\s*=\s*samplerate')
+        self.assertNotRegex(code, r'\bmax\([^;]*\bfollow_live\b')
+
+    def test_pedal_panel_order(self):
+        board = load(HERE.name, HERE.parent).patch()
+        for _ in range(2):
+            boxes = board.root()['patcher']['boxes']
+            panels = [b['box']['varname'] for b in boxes if b['box']['maxclass'] == 'panel']
+            for letter in 'abcdef':
+                self.assertLess(panels.index(letter + '_base'), panels.index(letter + '_paint'))
+                self.assertLess(panels.index(letter + '_paint'), panels.index('frame'))
+
+    def test_portable_package_text(self):
+        from extras.fx_stack.build import build
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            build(out)
+            for name in ('index.json', 'Editable/FX Stack.maxpat'):
+                with self.subTest(name=name):
+                    raw = (out / name).read_bytes()
+                    self.assertEqual(raw.count(b'\r'), 0)
+                    self.assertTrue(raw.endswith(b'\n'))
+                    json.loads(raw.decode('utf-8'))
+
     def test_only_stored_order_can_be_unbanked(self):
         d = load(HERE.name, HERE.parent)
         p = d.patch().root()['patcher']
