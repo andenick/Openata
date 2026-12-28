@@ -12,6 +12,30 @@ const near = (a, b, tol, m = '') => assert.ok(Math.abs(a - b) <= tol, `${m} got 
 const at = y => { let k = 0; y.forEach((v, i) => { if (Math.abs(v) > Math.abs(y[k])) k = i }); return k }
 const S = M.silence
 
+test('the frozen Gen code avoids the delay compile failure and ambiguous out name', () => {
+  // The offline model accepts both constructs even when the host fails.
+  const dsp = code.replace(/\/\/[^\n]*/g, '')
+  assert.doesNotMatch(dsp, /\bDelay\s+\w+\s*\(/)
+  assert.doesNotMatch(dsp, /\bout\b/)
+})
+test('fully wet echoes stay separate and equally loud on both sides across the ring wrap', () => {
+  const sr = 44100, n = 6000, delay = 100.5, offset = 217
+  const left = M.impulse(n, 0.1), right = S(n)
+  right[offset] = 0.1
+  const effect = () => make({ time: delay, level: -6 }, sr)
+  const first = effect().process([left, right])
+  const wrapped = effect(), pad = S(5 * sr - 96)
+  wrapped.process([pad, pad])
+  const [l, r] = wrapped.process([left, right])
+  near(at(l), delay * sr / 1000, 1)
+  assert.equal(at(r), at(l) + offset)
+  assert.ok(M.peak(l) > 0.02 && M.peak(r) > 0.02)
+  for (let i = 0; i < n; i++) {
+    near(l[i], first[0][i], 1e-10)
+    near(r[i], first[1][i], 1e-10)
+    near(r[i], i < offset ? 0 : l[i - offset], 1e-10)
+  }
+})
 test('mix 0 is the input, untouched', () => {
   const x = M.noise(9600, { amp: 0.5 }), y = make({ dry_wet: 0, feedback: 60, drive: 80 }).process([x, x], 9600)
   y.slice(0, 2).forEach(c => c.forEach((v, i) => near(v, x[i], 1e-12)))

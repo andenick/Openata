@@ -13,8 +13,8 @@ warm(x, g, b) {
 	return (soften(g * x + b) - t) / (g * (1 - t * t));
 }
 // @params
-Delay left(samplerate * 4.2);
-Delay right(samplerate * 4.2);
+Data tape(samplerate * 5, 2);
+History head(0);
 History backL(0);
 History backR(0);
 
@@ -35,8 +35,8 @@ safeL = clamp(fixnan(in1), -8, 8);
 safeR = clamp(fixnan(in2), -8, 8);
 inL = mix(safeL, (safeL + safeR) * 0.5, cross);
 inR = safeR * (1 - cross);
-left.write(warm(inL + fb * mix(backL, backR, cross), g, bias));
-right.write(warm(inR + fb * mix(backR, backL, cross), g, bias));
+inputTapeL = warm(inL + fb * mix(backL, backR, cross), g, bias);
+inputTapeR = warm(inR + fb * mix(backR, backL, cross), g, bias);
 
 // Drift: a slow turn, a faster flutter, and a random walk, a quarter turn apart on the two sides.
 slow = twopi * phasor(0.57);
@@ -45,8 +45,13 @@ walk = lowpass(noise(), 1.5) * 60;
 deep = mstosamps(wob);
 modL = deep * (2.2 * sin(slow) + 0.1 * sin(fast) + walk);
 modR = deep * (2.2 * cos(slow) + 0.1 * cos(fast) + walk);
-wetL = left.read(max(span + modL, 4), interp="spline");
-wetR = right.read(max(span + modR, 4), interp="spline");
+lagLeft = clamp(span + modL, 4, samplerate * 4.2);
+lagRight = clamp(span + modR, 4, samplerate * 4.2);
+wetL = peek(tape, head - lagLeft, 0, interp="spline", boundmode="wrap");
+wetR = peek(tape, head - lagRight, 1, interp="spline", boundmode="wrap");
+poke(tape, inputTapeL, head, 0);
+poke(tape, inputTapeR, head, 1);
+head = head + 1 >= dim(tape) ? 0 : head + 1;
 backL = lowpass(highpass(wetL, lo), hi);
 backR = lowpass(highpass(wetR, lo), hi);
 
@@ -62,9 +67,9 @@ gain = dbtoa(-down) * makeup;
 m = smooth(dry_wet * 0.01, 30);
 dry = min(1, 2 - 2 * m);
 wet = min(1, 2 * m) * gain;
-out = dbtoa(smooth(level, 30));
-out1 = (in1 * dry + backL * wet) * out;
-out2 = (in2 * dry + backR * wet) * out;
+outputGain = dbtoa(smooth(level, 30));
+out1 = (in1 * dry + backL * wet) * outputGain;
+out2 = (in2 * dry + backR * wet) * outputGain;
 // Meters for the display: ducking in dB, echo level.
 out3 = down;
 out4 = follow(max(abs(backL), abs(backR)) * gain, 1, 200);
