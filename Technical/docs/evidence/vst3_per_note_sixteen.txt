@@ -1,0 +1,62 @@
+Keel
+  info  8 parameters: 8 own (8 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 8
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Loom
+  info  2126 parameters: 30 own (30 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 46
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  2  bend by parameter, 48 semitones: bent note +299.04 ct (target +300), other note +0.00 ct (target +0), knobs still
+  pass  2  the same downwards: bent note -298.32 ct (target -300), other note +0.00 ct (target +0), knobs still
+  pass  2  bent before the note starts: bent note +299.31 ct (target +300), other note +0.00 ct (target +0), knobs still
+  pass  2  first channel, 2 semitones, for all: bent note +99.29 ct (target +100), other note +99.97 ct (target +100), knobs still
+  pass  3  slide by parameter: this note changes by 15.2 dB, the other by 0.001 dB, knobs still
+  pass  3  pressure by parameter: this note changes by 26.8 dB, the other by 0.009 dB, knobs still
+  pass  3  a note alone while all three move on the next channel: every sample the same, knobs still
+  pass  4  note expression, tuning: bent note +299.04 ct (target +300), other note +0.00 ct (target +0), knobs still
+  pass  4  tuning in the note-on, 50 cents: bent note +49.29 ct (target +50), other note +0.00 ct (target +0), knobs still
+  pass  4  note expression, brightness: this note changes by 15.2 dB, the other by 0.001 dB, knobs still
+  pass  4  poly pressure: this note changes by 26.8 dB, the other by 0.009 dB, knobs still
+  FAIL  4  a note id used a second time: bent note +300.12 ct (target +300), other note +1.74 ct (target +0) AND IS NO LONGER THERE, knobs still
+  wrap  4  poly pressure from a host without note ids: pressed note changes by 0.1 dB, the other by 9.1 dB
+  wrap  2  bend parameter at exactly 0.5: -0.56 ct from the middle
+  wrap  2  two bends in one block of 2048: the first 40 ms are +301 ct off
+Tine
+  info  2120 parameters: 24 own (24 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 40
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  2  bend by parameter, 48 semitones: bent note +300.03 ct (target +300), other note +0.00 ct (target +0), knobs still
+  pass  2  the same downwards: bent note -300.06 ct (target -300), other note +0.00 ct (target +0), knobs still
+  pass  2  bent before the note starts: bent note +299.96 ct (target +300), other note +0.00 ct (target +0), knobs still
+  pass  2  first channel, 2 semitones, for all: bent note +100.01 ct (target +100), other note +100.00 ct (target +100), knobs still
+  pass  3  slide by parameter: this note changes by 30.7 dB, the other by 0.006 dB, knobs still
+  pass  3  pressure by parameter: this note changes by 33.5 dB, the other by 0.023 dB, knobs still
+  pass  3  a note alone while all three move on the next channel: every sample the same, knobs still
+  pass  4  note expression, tuning: bent note +300.03 ct (target +300), other note +0.00 ct (target +0), knobs still
+  pass  4  tuning in the note-on, 50 cents: bent note +50.02 ct (target +50), other note +0.00 ct (target +0), knobs still
+  pass  4  note expression, brightness: this note changes by 30.8 dB, the other by 0.006 dB, knobs still
+  pass  4  poly pressure: this note changes by 33.5 dB, the other by 0.023 dB, knobs still
+  FAIL  4  a note id used a second time: bent note +300.06 ct (target +300), other note +1.77 ct (target +0) AND IS NO LONGER THERE, knobs still
+  wrap  4  poly pressure from a host without note ids: pressed note changes by 0.0 dB, the other by 30.2 dB
+  wrap  2  bend parameter at exactly 0.5: -0.59 ct from the middle
+  wrap  2  two bends in one block of 2048: the first 40 ms are +300 ct off
+Vesper
+  info  2131 parameters: 35 own (35 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 51
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  2  bend by parameter, 48 semitones: bent note +300.17 ct (target +300), other note +0.00 ct (target +0), knobs still
+  pass  2  the same downwards: bent note -298.01 ct (target -300), other note +0.00 ct (target +0), knobs still
+  pass  2  bent before the note starts: bent note +300.20 ct (target +300), other note +0.00 ct (target +0), knobs still
+  pass  2  first channel, 2 semitones, for all: bent note +99.94 ct (target +100), other note +99.99 ct (target +100), knobs still
+  pass  3  slide by parameter: this note changes by 16.9 dB, the other by 0.015 dB, knobs still
+  pass  3  pressure by parameter: this note changes by 48.0 dB, the other by 0.036 dB, knobs still
+  pass  3  a note alone while all three move on the next channel: every sample the same, knobs still
+  pass  4  note expression, tuning: bent note +300.17 ct (target +300), other note +0.00 ct (target +0), knobs still
+  pass  4  tuning in the note-on, 50 cents: bent note +49.91 ct (target +50), other note +0.00 ct (target +0), knobs still
+  pass  4  note expression, brightness: this note changes by 16.9 dB, the other by 0.015 dB, knobs still
+  pass  4  poly pressure: this note changes by 48.0 dB, the other by 0.036 dB, knobs still
+  FAIL  4  a note id used a second time: bent note +300.63 ct (target +300), other note +52.94 ct (target +0) AND IS NO LONGER THERE, knobs still
+  wrap  4  poly pressure from a host without note ids: pressed note changes by 0.1 dB, the other by 24.5 dB
+  wrap  2  bend parameter at exactly 0.5: -0.58 ct from the middle
+  wrap  2  two bends in one block of 2048: the first 40 ms are +300 ct off
+4 plugins, 37 checks passed, 3 failed

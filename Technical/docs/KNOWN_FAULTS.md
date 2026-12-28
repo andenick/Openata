@@ -68,6 +68,9 @@ Found while 850 instrument presets were being written. All measured unless marke
 | ct-dsp VoiceAllocator | Works per sample and cannot say whether a key is down. Several instruments carry their own copy of a replacement: merge them |
 | ct-ui | Lists of choices are cut short; empty right half in small groups; no clickable tiles or free dragging |
 | params! | Its constants silently replace constants of the same name from a glob import |
+| Wrapper (VST3) | Four faults with per-note pressure, bend and visible helper parameters. Patch written and tested, not built in yet: see `Technical/patches` (measured in a test host) |
+| Satchel, Rudiment | With 16 visible program-change helpers they show 80 and 64 automatable parameters. Live may hide Satchel's knobs. The patch should bring both back to their own 64 and 48 (counted) |
+| Touch | The same key held on two MIDI channels: the later channel's pressure and slide win for both notes (read) |
 
 ## Uneven or surprising
 

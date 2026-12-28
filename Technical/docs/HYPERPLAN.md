@@ -52,7 +52,7 @@ The papers disagree today: `DECISIONS.md` says 40 effects and 23 instruments, ot
 
 ### 2.3 What we do not know
 
-- Whether per-note bend and slide work in Live. The source says they do not: `num_midi_channels` returns 1, and the wrapper then answers for other channels with parameter 0, our first macro (14 §3.1).
+- Whether per-note bend and slide work in Live. In a VST3 test host they do since `num_midi_channels` returns 16: bend, slide and pressure reach only their own note on all 29 instruments (`Technical/tools/vst3_mpe_host`). Live itself has not been tried.
 - Whether a written Rack loads, whether Live counts the wrapper's helper parameters, and what Push shows.
 - How anything sounds. Report 13 found that 90 of 102 famous sounds "play today". That was judged from descriptions. Read it as "a related preset exists".
 

@@ -18,7 +18,7 @@ Every choice that a reasonable person might have made differently, with the reas
 | All plugins in one library | One download of a few megabytes instead of 63 copies of the same framework | Audio Units allow four plugins per library, so macOS gets one component each |
 | Parameters exposed as 0 to 1, with our own text | Skewed knobs behave the same in every host | A host that ignores our text shows bare numbers |
 | At most 64 parameters, the first eight are the macros | Live opens the panel empty above 64; Push shows banks of eight in declaration order (seen in Live's Push scripts, 01) | Large step sequencers use 16 steps |
-| Instruments offer MIDI and MPE for one channel through the wrapper | Otherwise Live's pitch bend never reaches VST3 instruments | The wrapper adds 131 helper parameters. **Open:** whether Live counts them towards 64 |
+| Instruments offer MIDI and MPE on 16 channels through the wrapper | With one channel, bend and slide from the other fifteen moved the plugin's first knob instead of the note (45 of 48 controllers). With 16, a VST3 test host shows that they reach only their own note, on all 29 instruments | The wrapper adds 2,096 helper parameters. Our patch hides them (`Technical/patches`). **Open:** how Live treats them |
 | Effects receive no notes | Same helper parameters, for little use | Pump and Tracer trigger from beat, sidechain or level |
 | Parameters cannot be modulated by CLAP hosts | Smoothing and undo stay simple | Bitwig modulators act as automation |
 | Audio runs in chunks of at most 32 samples, cut at notes | Sample-accurate notes with cheap control-rate code | About 1 % overhead |

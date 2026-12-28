@@ -1,0 +1,117 @@
+--- a/src/detail/vst3/parameter.cpp
++++ b/src/detail/vst3/parameter.cpp
+@@ -167,8 +167,7 @@
+ 
+-  v.defaultNormalizedValue = 0;
+-  v.flags = Vst::ParameterInfo::kNoFlags;
++  // these carry MIDI, they are not for the user to see or to automate
++  v.flags = Vst::ParameterInfo::kIsHidden | Vst::ParameterInfo::kIsReadOnly;
+   if (cc == Vst::ControllerNumbers::kCtrlProgramChange)
+   {
+-    v.flags |= Vst::ParameterInfo::kIsProgramChange | Vst::ParameterInfo::kCanAutomate;
+-    v.stepCount = 127;
++    v.flags |= Vst::ParameterInfo::kIsProgramChange;
+   }
+@@ -181,2 +180,3 @@
+     v.stepCount = 16383;
++    v.defaultNormalizedValue = 0.5;
+   }
+--- a/src/detail/vst3/process.cpp
++++ b/src/detail/vst3/process.cpp
+@@ -321,4 +321,7 @@
+           int32 offset;
+-          if (k->getPoint(nums - 1, offset, value) == kResultOk)
++          // MIDI messages are events: each of them counts, not only the last one in the block
++          for (decltype(nums) point = 0; point < nums; ++point)
+           {
++            if (k->getPoint(point, offset, value) != kResultOk) continue;
++            const auto midivalue = static_cast<uint16_t>(param->asClapValue(value) + 0.5);
+             // create MIDI event
+@@ -336,3 +339,3 @@
+                 n.midi.data[0] = 0xD0 | param->channel;
+-                n.midi.data[1] = param->asClapValue(value);
++                n.midi.data[1] = midivalue & 0x7F;
+                 n.midi.data[2] = 0;
+@@ -341,3 +344,3 @@
+               {
+-                auto val = (uint16_t)param->asClapValue(value);
++                auto val = midivalue;
+                 n.midi.data[0] = 0xE0 | param->channel;  // $Ec
+@@ -349,3 +352,3 @@
+               {
+-                auto val = (uint16_t)param->asClapValue(value);
++                auto val = midivalue;
+                 n.midi.data[0] = 0xC0 | param->channel;  // $Cc
+@@ -358,3 +361,3 @@
+                 n.midi.data[1] = param->controller;
+-                n.midi.data[2] = param->asClapValue(value);
++                n.midi.data[2] = midivalue & 0x7F;
+                 break;
+@@ -612,13 +615,8 @@
+           n.noteexpression.note_id = vstevent.polyPressure.noteId;
+-          for (auto &i : _activeNotes)
+-          {
+-            if (i.used && i.note_id == vstevent.polyPressure.noteId)
+-            {
+-              n.noteexpression.expression_id = CLAP_NOTE_EXPRESSION_PRESSURE;
+-              n.noteexpression.port_index = i.port_index;
+-              n.noteexpression.key = i.key;  // should be the same as vstevent.polyPressure.pitch
+-              n.noteexpression.channel = i.channel;
+-              n.noteexpression.value = vstevent.polyPressure.pressure;
+-            }
+-          }
++          // the event names its key and channel itself; the note id is optional
++          n.noteexpression.expression_id = CLAP_NOTE_EXPRESSION_PRESSURE;
++          n.noteexpression.port_index = 0;
++          n.noteexpression.key = vstevent.polyPressure.pitch;
++          n.noteexpression.channel = vstevent.polyPressure.channel;
++          n.noteexpression.value = vstevent.polyPressure.pressure;
+           _eventindices.push_back(_events.size());
+@@ -637,19 +635,7 @@
+           n.midi.data[0] = 0xA0 + vstevent.polyPressure.channel;
+-          int key{-1};
+-          for (auto &i : _activeNotes)
+-          {
+-            if (i.used && i.note_id == vstevent.polyPressure.noteId)
+-            {
+-              key = i.key;
+-              break;
+-            }
+-          }
+-          if (key >= 0)
+-          {
+-            n.midi.data[1] = key;
+-            n.midi.data[2] = vstevent.polyPressure.pressure * 127.0;
++          n.midi.data[1] = vstevent.polyPressure.pitch & 0x7F;
++          n.midi.data[2] = vstevent.polyPressure.pressure * 127.0;
+ 
+-            _eventindices.push_back(_events.size());
+-            _events.push_back(n);
+-          }
++          _eventindices.push_back(_events.size());
++          _events.push_back(n);
+         }
+@@ -918,2 +904,12 @@
+ {
++  // An id belongs to the latest note that has it. Without this, an expression also reaches
++  // every earlier note with the same id, and the list grows with each note played.
++  for (auto &i : _activeNotes)
++  {
++    if (i.used && i.note_id == note->note_id &&
++        (note->note_id >= 0 || (i.channel == note->channel && i.key == note->key)))
++    {
++      i.used = false;
++    }
++  }
+   for (auto &i : _activeNotes)
+--- a/src/wrapasvst3.cpp
++++ b/src/wrapasvst3.cpp
+@@ -878,5 +878,6 @@
+   // for my first Event bus and for MIDI channel 0 and for MIDI CC Volume only
+-  if (busIndex == 0)  // && channel == 0) // && midiControllerNumber == Vst::kCtrlVolume)
++  // channels the plugin does not declare have no parameters
++  if (busIndex == 0 && channel >= 0 && channel < _numMidiChannels)
+   {
+-    if (midiControllerNumber < Vst::kCountCtrlNumber)  // with program change
++    if (midiControllerNumber >= 0 && midiControllerNumber < Vst::kCountCtrlNumber)
+     {

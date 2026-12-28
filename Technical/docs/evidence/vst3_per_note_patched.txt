@@ -1,0 +1,344 @@
+wrapasvst3_entry.cpp:253 (GetPluginFactoryEntryPoint) detected extension `clap.plugin-factory-info-as-vst3/0`
+wrapasvst3_entry.cpp:264 (GetPluginFactoryEntryPoint) created factory for vendor 'Common Tone'
+wrapasvst3_entry.cpp:271 (GetPluginFactoryEntryPoint) number of plugins in factory: 70
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #0: 'Anvil'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.anvil -> AF F4330E07 D7315D81 8F899855 379FEF
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #1: 'Backline'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.backline -> 8B D15C6BCB 9FBC5C87 660F21C9 52FB01
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #2: 'Balm'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.balm -> 3B 9BC8360B 9BB354BF E452DFCA D042A6
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #3: 'Bend'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.bend -> 8B FE5504F6 34C753B9 75E48B57 12F66B
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #4: 'Berth'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.berth -> 44 5F8CEA7F C82F5D8A 70E1D6FB 514DCC
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #5: 'Bowl'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.bowl -> F0 F404C94F 280A5EA3 E1286D14 A7F8F6
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #6: 'Breadth'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.breadth -> 10 C418BDFF BBD254B8 5D4CD658 20433F
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #7: 'Ceiling'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.ceiling -> 20 9FD86059 4CD350B2 7AB2D15F 560B0B
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #8: 'Chorale'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.chorale -> 9A 60579C27 1BB75AB4 D7B21276 F43AF6
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #9: 'Clearing'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.clearing -> D2 0FBAA58C 57825B94 1C2677E1 90298E
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #10: 'Cloudbank'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.cloudbank -> 7E 2DC5BA4B 92215F9E 901D6FBE 5D141D
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #11: 'Compass'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.compass -> B3 1F1B9E32 D0C35F9E C99A0D20 AB18A7
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #12: 'Contour'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.contour -> 18 34DF90A1 E00F50A7 0181C653 163D09
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #13: 'Drawbar'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.drawbar -> 04 3A372F6A C4E35693 43BE1A66 D79553
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #14: 'Ember'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.ember -> 37 EE08C5F3 D1EB5D92 A9A2E401 B4B0EE
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #15: 'Footing'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.footing -> 77 6FB6C435 BA2C5A97 11EFEDC7 14CA60
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #16: 'Graft'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.graft -> DF F89C8B06 D5E95F87 C13BC9BB DD0C6C
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #17: 'Hearth'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.hearth -> 96 9BA25C73 A625599D 178CE8BA ECDEB3
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #18: 'Hollow'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.hollow -> FD 7292767A 18795B81 8D5B2D7D 4E3D10
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #19: 'Hush'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.hush -> AC B838C660 E78A50AD BF595C03 580382
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #20: 'Keel'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.keel -> B9 27013A6D 73295CB5 C4345664 5D33C3
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #21: 'Keepsake'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.keepsake -> CB 63228EDE 610554A0 3DCA9917 FA2BF1
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #22: 'Lantern'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.lantern -> 0B C82674C3 EED65D8C 3B0F3456 BACA6D
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #23: 'Latch'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.latch -> 71 A0047053 4A195982 3869C488 DF4DF3
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #24: 'Loom'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.loom -> 95 AB177F7C 436D5E89 0EFD55A6 E28A3C
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #25: 'Mist'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.mist -> 38 23EEE296 68BA5DB9 60A3B3E3 CB1933
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #26: 'Mosaic'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.mosaic -> 66 CFAFDC9B 043C5DA6 FE8F3475 4AE353
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #27: 'Nettle'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.nettle -> 89 91E63078 553F52B4 4DB6B21B C2C3E2
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #28: 'Orbit'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.orbit -> 5E 7C95C844 D1CB51B2 9DA585FC 458F9D
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #29: 'Orchard'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.orchard -> F9 3C41E614 54595F80 DE5B01D2 33128B
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #30: 'Palm'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.palm -> 42 944FC452 A83B519B 4336F268 AE8595
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #31: 'Partials'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.partials -> 0E F771634F FDDA5EA9 34BD3E61 B8389D
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #32: 'Pixel'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.pixel -> DC 5D20D275 0E5F58B7 0814CB6E AE3786
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #33: 'Places'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.places -> B3 6AE2BF32 3BF05889 F4BE6AB3 6F84BB
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #34: 'Plumb'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.plumb -> 3A B1B07A2E 9DA55A8B 36D705E9 610D92
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #35: 'Press'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.press -> 6F B5030E88 60025D8E D3EE02CA 1B49D9
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #36: 'Pump'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.pump -> C9 389D0713 802951B3 E35347D1 DEAB79
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #37: 'Reed'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.reed -> 2F 629F9E6E E5145283 300F38DB 600229
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #38: 'Reel'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.reel -> 34 A18FB491 8BCB5290 9AC25801 4F0C48
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #39: 'Ride'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.ride -> 83 6A85985A 873E5DBE 6A5038C3 C62C2B
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #40: 'Rosin'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.rosin -> FC 233AA566 1C655284 9DC714A8 25FFA3
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #41: 'Rudiment'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.rudiment -> E8 19604081 C8D45586 2F205456 B3CBAB
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #42: 'Satchel'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.satchel -> 86 6FE4B97A 34D4589A 345B48C7 D9CF6C
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #43: 'Scatter'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.scatter -> E8 09C47E04 42FB57BC D4FDE4D5 6F206A
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #44: 'Sextet'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.sextet -> 2A 2575BE17 A33D5CBC 5157E3F5 65F348
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #45: 'Shear'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.shear -> 00 8C5336A7 EA0654AF 74C777E7 57D25A
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #46: 'Sieve'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.sieve -> B8 E54E3B94 0C14579D CA56469C 5C1D79
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #47: 'Skew'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.skew -> 38 9662E25D 99875C92 8775DCA1 421079
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #48: 'Slowtime'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.slowtime -> 15 5262E525 47B153AE 648BC412 66C986
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #49: 'Sluice'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.sluice -> 65 CE5DFD3C F3DA51AF 1336116A 26961B
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #50: 'Snap'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.snap -> 54 3A63749E 05195AA1 68D40055 ECEC42
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #51: 'Spiral'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.spiral -> D3 2F223E6F F7F15891 2860F28F 19D60C
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #52: 'Squeeze'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.squeeze -> 5C CE50509D EE595885 119AB5DA 6763DB
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #53: 'Stillness'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.stillness -> 5D 80DB0FE2 574B5E93 B3FFFAD2 12BF05
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #54: 'Sway'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.sway -> 87 2186D0E6 94A65C80 4CD25B8C 4ACDE4
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #55: 'Sympathy'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.sympathy -> 8A 87A95F54 779A5FA3 50D12D83 B7FAB7
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #56: 'Tether'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.tether -> 09 6B9DC8AF B5A5538C DB8FC213 9DE6EC
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #57: 'Thicket'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.thicket -> 40 528EFA3D 3D965482 32223C62 674411
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #58: 'Thud'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.thud -> 32 D53724A6 E4DF5482 BC3471C5 BCFED6
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #59: 'Tide'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.tide -> 38 DF2A469C 13745395 B814F480 558FAF
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #60: 'Tine'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.tine -> 5B 692D9EDF 7DAA55BC F94F90A7 1520FE
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #61: 'Tracer'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.tracer -> 92 6ADC01B3 A58B578A E2DD222F 9A127A
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #62: 'Twin'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.twin -> 70 D2549270 1C915491 EA35EB4F 8230CC
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #63: 'Vesper'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.vesper -> 5C CB1A01E4 A8DA55B5 DAC908FB 159F81
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #64: 'Vowel'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.vowel -> 6E BDAEE672 316E5DB5 EC7F9D54 D6A20E
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #65: 'Wand'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.wand -> CF AB7C519C E8385397 C7DB3FD4 B68C94
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #66: 'Weather'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.weather -> 8D F6F261E2 D52851A5 57D4FC92 B8146E
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #67: 'Whirl'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.whirl -> B5 F98ECCB1 02685B9A BB090F54 AF85B1
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #68: 'Yardstick'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.yardstick -> 4F 1B2D7305 A45D519C 57EAA968 AEFCD2
+wrapasvst3_entry.cpp:277 (GetPluginFactoryEntryPoint)   plugin #69: 'Zither'
+wrapasvst3_entry.cpp:350 (GetPluginFactoryEntryPoint) plugin id: org.common-tone.zither -> 80 EC1368EF 3E5250B5 97EB2838 9AFB7B
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Keel (#20)
+Keel
+  info  8 parameters: 8 own (8 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 8
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+Loom
+  info  2126 parameters: 30 own (30 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 30
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+linux.cpp:225 (run) clap-wrapper: Linux idle thread started
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  2  bend by parameter, 48 semitones: bent note +299.04 ct (target +300), other note +0.00 ct (target +0), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  2  the same downwards: bent note -298.32 ct (target -300), other note +0.00 ct (target +0), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  2  bent before the note starts: bent note +299.31 ct (target +300), other note +0.00 ct (target +0), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  2  first channel, 2 semitones, for all: bent note +99.29 ct (target +100), other note +99.97 ct (target +100), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  3  slide by parameter: this note changes by 15.2 dB, the other by 0.001 dB, knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  3  pressure by parameter: this note changes by 26.8 dB, the other by 0.009 dB, knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+  pass  3  a note alone while all three move on the next channel: every sample the same, knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  note expression, tuning: bent note +299.04 ct (target +300), other note +0.00 ct (target +0), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  tuning in the note-on, 50 cents: bent note +49.29 ct (target +50), other note +0.00 ct (target +0), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  note expression, brightness: this note changes by 15.2 dB, the other by 0.001 dB, knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  poly pressure: this note changes by 26.8 dB, the other by 0.009 dB, knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  a note id used a second time: bent note +300.12 ct (target +300), other note +0.00 ct (target +0), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  poly pressure after its note ended: every sample the same, knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  poly pressure from a host without note ids: pressed note changes by 26.8 dB, the other by 0.0 dB
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  2  bend parameter at exactly 0.5: +0.00 ct from the middle
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Loom (#24)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  2  two bends in one block of 2048: the first 40 ms are +0 ct off
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+Tine
+  info  2120 parameters: 24 own (24 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 24
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  2  bend by parameter, 48 semitones: bent note +300.03 ct (target +300), other note +0.00 ct (target +0), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  2  the same downwards: bent note -300.06 ct (target -300), other note +0.00 ct (target +0), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  2  bent before the note starts: bent note +299.96 ct (target +300), other note +0.00 ct (target +0), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  2  first channel, 2 semitones, for all: bent note +100.01 ct (target +100), other note +100.00 ct (target +100), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  3  slide by parameter: this note changes by 30.8 dB, the other by 0.006 dB, knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  3  pressure by parameter: this note changes by 33.5 dB, the other by 0.023 dB, knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  3  a note alone while all three move on the next channel: every sample the same, knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  note expression, tuning: bent note +300.03 ct (target +300), other note +0.00 ct (target +0), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  tuning in the note-on, 50 cents: bent note +50.02 ct (target +50), other note +0.00 ct (target +0), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  note expression, brightness: this note changes by 30.8 dB, the other by 0.006 dB, knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  poly pressure: this note changes by 33.5 dB, the other by 0.023 dB, knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  a note id used a second time: bent note +300.06 ct (target +300), other note +0.00 ct (target +0), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  poly pressure after its note ended: every sample the same, knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  poly pressure from a host without note ids: pressed note changes by 33.5 dB, the other by 0.0 dB
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  2  bend parameter at exactly 0.5: +0.00 ct from the middle
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Tine (#60)
+  pass  2  two bends in one block of 2048: the first 40 ms are +0 ct off
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+Vesper
+  info  2131 parameters: 35 own (35 automatable) + 2096 helpers (0 automatable, 2096 hidden, 2096 read-only, 16 program change)
+  info  automatable in all: 35
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  2  bend by parameter, 48 semitones: bent note +300.17 ct (target +300), other note +0.00 ct (target +0), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  2  the same downwards: bent note -298.01 ct (target -300), other note +0.00 ct (target +0), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  2  bent before the note starts: bent note +300.20 ct (target +300), other note +0.00 ct (target +0), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  2  first channel, 2 semitones, for all: bent note +99.94 ct (target +100), other note +99.99 ct (target +100), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  3  slide by parameter: this note changes by 16.9 dB, the other by 0.015 dB, knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  3  pressure by parameter: this note changes by 48.0 dB, the other by 0.036 dB, knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  3  a note alone while all three move on the next channel: every sample the same, knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  note expression, tuning: bent note +300.17 ct (target +300), other note +0.00 ct (target +0), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  tuning in the note-on, 50 cents: bent note +49.91 ct (target +50), other note +0.00 ct (target +0), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  note expression, brightness: this note changes by 16.9 dB, the other by 0.015 dB, knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  poly pressure: this note changes by 48.0 dB, the other by 0.036 dB, knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  a note id used a second time: bent note +300.63 ct (target +300), other note +0.00 ct (target +0), knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+  pass  4  poly pressure after its note ended: every sample the same, knobs still
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  4  poly pressure from a host without note ids: pressed note changes by 48.0 dB, the other by 0.0 dB
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  2  bend parameter at exactly 0.5: +0.00 ct from the middle
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+wrapasvst3_entry.cpp:519 (createInstance) creating plugin Vesper (#63)
+linux.cpp:232 (run) clap-wrapper: every attached object has a run loop, pausing the idle thread
+  pass  2  two bends in one block of 2048: the first 40 ms are +3 ct off
+4 plugins, 43 checks passed, 0 failed
+linux.cpp:250 (run) clap-wrapper: Linux idle thread exiting

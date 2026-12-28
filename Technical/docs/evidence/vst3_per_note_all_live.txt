@@ -1,0 +1,310 @@
+Anvil
+  info  2121 parameters: 25 own (25 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 41
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Backline
+  info  15 parameters: 15 own (15 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 15
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Balm
+  info  12 parameters: 12 own (12 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 12
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Bend
+  info  2123 parameters: 27 own (27 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 43
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Berth
+  info  13 parameters: 13 own (13 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 13
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Bowl
+  info  2119 parameters: 23 own (23 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 39
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Breadth
+  info  11 parameters: 11 own (11 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 11
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Ceiling
+  info  10 parameters: 10 own (10 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 10
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Chorale
+  info  17 parameters: 17 own (17 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 17
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Clearing
+  info  17 parameters: 17 own (17 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 17
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Cloudbank
+  info  17 parameters: 17 own (17 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 17
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Compass
+  info  2138 parameters: 42 own (42 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 58
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Contour
+  info  63 parameters: 63 own (63 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 63
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Drawbar
+  info  2127 parameters: 31 own (31 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 47
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Ember
+  info  11 parameters: 11 own (11 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 11
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Footing
+  info  12 parameters: 12 own (12 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 12
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Graft
+  info  15 parameters: 15 own (15 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 15
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Hearth
+  info  2119 parameters: 23 own (23 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 39
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Hollow
+  info  2120 parameters: 24 own (24 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 40
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Hush
+  info  11 parameters: 11 own (11 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 11
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Keel
+  info  8 parameters: 8 own (8 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 8
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Keepsake
+  info  20 parameters: 20 own (20 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 20
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Lantern
+  info  16 parameters: 16 own (16 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 16
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Latch
+  info  12 parameters: 12 own (12 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 12
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Loom
+  info  2126 parameters: 30 own (30 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 46
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Mist
+  info  2121 parameters: 25 own (25 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 41
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Mosaic
+  info  2121 parameters: 25 own (25 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 41
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Nettle
+  info  2115 parameters: 19 own (19 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 35
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Orbit
+  info  2124 parameters: 28 own (28 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 44
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Orchard
+  info  25 parameters: 25 own (25 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 25
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Palm
+  info  2124 parameters: 28 own (28 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 44
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Partials
+  info  2136 parameters: 40 own (40 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 56
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Pixel
+  info  2124 parameters: 28 own (28 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 44
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Places
+  info  16 parameters: 16 own (16 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 16
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Plumb
+  info  10 parameters: 10 own (10 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 10
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Press
+  info  21 parameters: 21 own (21 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 21
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Pump
+  info  13 parameters: 13 own (13 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 13
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Reed
+  info  2122 parameters: 26 own (26 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 42
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Reel
+  info  14 parameters: 14 own (14 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 14
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Ride
+  info  11 parameters: 11 own (11 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 11
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Rosin
+  info  2122 parameters: 26 own (26 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 42
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Rudiment
+  info  2144 parameters: 48 own (48 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 64
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide no pressure yes; on another channel: nothing; knobs still
+Satchel
+  info  2160 parameters: 64 own (64 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 80, MORE THAN 64
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Scatter
+  info  48 parameters: 48 own (48 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 48
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Sextet
+  info  2128 parameters: 32 own (32 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 48
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Shear
+  info  11 parameters: 11 own (11 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 11
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Sieve
+  info  18 parameters: 18 own (18 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 18
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Skew
+  info  14 parameters: 14 own (14 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 14
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Slowtime
+  info  13 parameters: 13 own (13 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 13
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Sluice
+  info  22 parameters: 22 own (22 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 22
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Snap
+  info  14 parameters: 14 own (14 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 14
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Spiral
+  info  14 parameters: 14 own (14 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 14
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Squeeze
+  info  18 parameters: 18 own (18 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 18
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Stillness
+  info  11 parameters: 11 own (11 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 11
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Sway
+  info  14 parameters: 14 own (14 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 14
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Sympathy
+  info  14 parameters: 14 own (14 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 14
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Tether
+  info  2123 parameters: 27 own (27 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 43
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Thicket
+  info  2124 parameters: 28 own (28 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 44
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Thud
+  info  2118 parameters: 22 own (22 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 38
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Tide
+  info  30 parameters: 30 own (30 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 30
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Tine
+  info  2120 parameters: 24 own (24 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 40
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Tracer
+  info  54 parameters: 54 own (54 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 54
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Twin
+  info  11 parameters: 11 own (11 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 11
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Vesper
+  info  2132 parameters: 36 own (36 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 52
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Vowel
+  info  2122 parameters: 26 own (26 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 42
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Wand
+  info  2123 parameters: 27 own (27 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 43
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Weather
+  info  2119 parameters: 23 own (23 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 39
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+Whirl
+  info  17 parameters: 17 own (17 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 17
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Yardstick
+  info  10 parameters: 10 own (10 automatable) + 0 helpers (0 automatable, 0 hidden, 0 read-only, 0 program change)
+  info  automatable in all: 10
+  pass  effect: no note input, no MIDI mapping, 0 helper parameters
+Zither
+  info  2119 parameters: 23 own (23 automatable) + 2096 helpers (16 automatable, 0 hidden, 0 read-only, 16 program change)
+  info  automatable in all: 39
+  pass  1  mapping, 16 channels x aftertouch, bend, CC 74: 48 of 48 answered, 0 unknown, 0 are our own knobs, 0 repeated
+  pass  key 60, heard: bend yes slide yes pressure yes; on another channel: nothing; knobs still
+70 plugins, 99 checks passed, 0 failed
