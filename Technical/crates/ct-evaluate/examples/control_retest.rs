@@ -54,13 +54,14 @@ mod retest {
         ("zither", "Fingerstyle on nylon", "Tune", "Tune"),
     ];
     const PERIOD: usize = 12_000;
+    const GLIDE_PCT: [usize; 5] = [0, 1, 2, 5, 10];
 
-    fn steps(base: &Setting, i: usize) -> Setting {
+    fn steps(base: &Setting, i: usize, glide: f32) -> Setting {
         let mut s = base.with(i, 0.5);
         for (k, v) in s.movement.steps.iter_mut().enumerate() {
             *v = if k % 2 == 0 { 1. } else { -1. };
         }
-        s.movement.step_glide = 0.;
+        s.movement.step_glide = glide;
         s.movement.step_length = 11;
         assert!(s.movement.connect(Source::Steps, i, 0.35));
         s
@@ -85,7 +86,7 @@ mod retest {
                 (!r.masked && before != to[k]).then_some(r.db)
             })
             .max_by(f32::total_cmp);
-        let s = steps(&calm.setting, i);
+        let s = steps(&calm.setting, i, 0.);
         let (x, ..) = disturb(
             st,
             &Calm {
@@ -110,13 +111,13 @@ mod retest {
     #[derive(Clone, Copy)]
     enum Route {
         Direct,
-        Steps,
+        Steps(usize),
         Still,
     }
 
-    fn paired(st: &Stage, calm: &Calm, i: usize, route: Route) -> Option<f32> {
+    fn paired(st: &Stage, calm: &Calm, i: usize, route: Route) -> [Option<f32>; 2] {
         let setting = match route {
-            Route::Steps => steps(&calm.setting, i),
+            Route::Steps(pct) => steps(&calm.setting, i, pct as f32 / 100.),
             _ => calm.setting.with(i, 0.85),
         };
         let frames = 8 * PERIOD;
@@ -148,13 +149,19 @@ mod retest {
             out
         });
         let detector = Splash::of(&sound, SR);
-        (1..8)
-            .filter_map(|k| {
-                let a = k * PERIOD;
-                let v = detector.click(a - 48, a + 2880, &[(a - 4800, a - 384), (a + 3600, a + 5400)]);
-                (!v.masked).then_some(v.db)
-            })
-            .max_by(f32::total_cmp)
+        // Glide fills the END of the preceding step. Keep the original comparison
+        // and also measure the entire longest ramp, using identical windows even
+        // at 0%. The quiet window ends 8 ms before the longest possible ramp.
+        let lead = PERIOD * GLIDE_PCT.iter().max().unwrap() / 100;
+        [0, lead].map(|early| {
+            (1..8)
+                .filter_map(|k| {
+                    let a = k * PERIOD;
+                    let v = detector.click(a - early - 48, a + 2880, &[(a - 4800, a - early - 384), (a + 3600, a + 5400)]);
+                    (!v.masked).then_some(v.db)
+                })
+                .max_by(f32::total_cmp)
+        })
     }
 
     pub fn run() {
@@ -162,7 +169,8 @@ mod retest {
         for slug in &filter {
             assert!(FIXTURES.iter().any(|f| f.0 == slug), "No paired fixture for {slug}");
         }
-        println!("plugin\tcontrol\thistorical_q3\thistorical_m3\tpaired_direct\tpaired_steps\tstill");
+        let columns = GLIDE_PCT.map(|pct| format!("glide_{pct}pct")).join("\t");
+        println!("plugin\tcontrol\thistorical_q3\thistorical_m3\tpaired_direct\tpaired_steps\tstill\twide_direct\twide_still\t{columns}");
         for &(slug, preset, q, m) in FIXTURES {
             if !filter.is_empty() && !filter.iter().any(|s| s == slug) {
                 continue;
@@ -189,9 +197,11 @@ mod retest {
                 assert!(st.def().params[i].steps().is_none());
                 let old = historical(&st, &calm, i);
                 let mut cells = old.map(fmt).to_vec();
-                for route in [Route::Direct, Route::Steps, Route::Still] {
-                    cells.push(fmt(paired(&st, &calm, i, route)));
-                }
+                let direct = paired(&st, &calm, i, Route::Direct);
+                let still = paired(&st, &calm, i, Route::Still);
+                let glide = GLIDE_PCT.map(|pct| paired(&st, &calm, i, Route::Steps(pct)));
+                cells.extend([direct[0], glide[0][0], still[0], direct[1], still[1]].map(fmt));
+                cells.extend(glide.map(|db| fmt(db[1])));
                 println!("{slug}\t{name}\t{}", cells.join("\t"));
             }
         }
