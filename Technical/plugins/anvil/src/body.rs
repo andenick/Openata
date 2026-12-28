@@ -27,14 +27,22 @@ static TABLE: LazyLock<[[f32; MODES]; 5]> = LazyLock::new(|| {
         5.540, 5.553, 5.651, 5.977, 6.019, 6.153, 6.163, 6.208, 6.482, 6.528, 6.669, 6.746,
     ];
     // Simply supported plate with sides 1 : 1.3, f ~ m^2 + (n / 1.3)^2.
-    let mut plate: Vec<f64> = (1..9).flat_map(|m| (1..9).map(move |n| (m * m) as f64 + (n * n) as f64 / 1.69)).collect();
-    plate.sort_by(f64::total_cmp);
+    let mut plate: [f64; 64] = std::array::from_fn(|i| {
+        let (m,n) = (1 + i/8, 1 + i%8);
+        (m*m) as f64 + (n*n) as f64 / 1.69
+    });
+    plate.sort_unstable_by(f64::total_cmp);
     // Church bell with a minor third. The hum note lies an octave below the strike note.
     const BELL: [f64; 14] = [1.0, 2.0, 1.2, 1.5, 0.5, 2.51, 2.66, 3.01, 3.35, 4.17, 5.43, 6.8, 8.21, 9.7];
     let bell = |i: usize| BELL.get(i).copied().unwrap_or(9.7 + 1.45 * (i as f64 - 13.0));
     let ln = |f: &dyn Fn(usize) -> f64| std::array::from_fn(|i| f(i).ln() as f32);
     [ln(&string), ln(&bar), ln(&|i| SKIN[i]), ln(&|i| plate[i] / plate[0]), ln(&bell)]
 });
+
+/// Build the modal table before processing the first strike.
+pub fn prepare() {
+    LazyLock::force(&TABLE);
+}
 
 /// `shape` runs 0..=1 through the five bodies; `stretch` spreads (positive) or squeezes the modes.
 pub fn log_ratios(shape: f32, stretch: f32) -> [f32; MODES] {

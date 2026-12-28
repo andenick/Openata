@@ -1,0 +1,77 @@
+name: Openata native plugins
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/openata.yml'
+      - 'Cargo.*'
+      - 'rust-toolchain.toml'
+      - 'Technical/native/**'
+      - 'Technical/crates/**'
+      - 'Technical/plugins/**'
+      - 'Technical/docs/tools.json'
+      - 'Technical/patches/**'
+      - 'Technical/scripts/openata.py'
+      - 'Technical/scripts/bundle.py'
+      - 'Technical/packaging/windows/on_linux/host/probe.cpp'
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openata-native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Build and test on ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: Windows-x64, os: windows-latest, python: python, flags: ''}
+          - {name: macOS-universal, os: macos-latest, python: python3, flags: '--universal'}
+          - {name: Linux-x64, os: ubuntu-22.04, python: python3, flags: '--probe'}
+    defaults:
+      run:
+        shell: bash
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libx11-xcb-dev libxcb1-dev libxcursor-dev libgl1-mesa-dev \
+            libasound2-dev libv4l-dev libclang-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev
+      - name: Enable Intel and Apple Silicon
+        if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Run native tests and package CLAP and VST3
+        run: ${{ matrix.python }} Technical/scripts/openata.py --test ${{ matrix.flags }}
+      - name: Check packaged expression and preset migration
+        if: runner.os == 'Linux'
+        run: |
+          export CLAP_WRAPPER_CPP_DIR=$(python3 -c 'import sys;sys.path.insert(0,"Technical/scripts");import bundle; print(bundle.mended_wrapper())' | tail -1)
+          sh Technical/tools/vst3_mpe_host/run.sh "$PWD/target/Openata/Openata.vst3" --all
+          cargo test --locked -p openata --profile tools --lib compare_source_audio -- --ignored
+          python3 Technical/packaging/tests/needs.py target/Openata
+      # Preserve executable bits and VST3 bundle structure in the downloaded file.
+      - name: Archive plugins and license notices
+        run: |
+          ${{ matrix.python }} -m zipfile -c "Openata-${{ matrix.name }}.zip" target/Openata
+          ${{ matrix.python }} -m zipfile -t "Openata-${{ matrix.name }}.zip"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Openata-${{ matrix.name }}
+          path: Openata-${{ matrix.name }}.zip
+          if-no-files-found: error

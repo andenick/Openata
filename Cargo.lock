@@ -4445,6 +4445,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "openata"
+version = "0.1.0"
+dependencies = [
+ "ct-core",
+ "ct-plugin",
+ "ct-registry",
+ "ct-test",
+ "ct-ui",
+ "serde_json",
+]
+
+[[package]]
 name = "orbclient"
 version = "0.3.55"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -102,6 +102,7 @@ fn play(c: &Ctx, f: &Finger) -> Play {
 impl Processor for Anvil {
     fn prepare(&mut self, sr: f32) {
         self.sr = sr;
+        body::prepare();
         self.poly.prepare(sr);
         self.voices.iter_mut().for_each(|v| v.prepare(sr));
         self.body.iter_mut().for_each(|b| b.prepare(sr));

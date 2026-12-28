@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["Technical/crates/*", "Technical/plugins/*"]
+members = ["Technical/crates/*", "Technical/plugins/*", "Technical/native"]
 
 [workspace.package]
 version = "0.1.0"
