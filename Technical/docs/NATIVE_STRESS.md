@@ -25,22 +25,24 @@ Before rendering, the command checks all 54 tools against [ids.lock](../native/i
 
 - The processing call allocates or frees memory, output contains a non-finite sample, or the engine reports a fault even if it suppressed the bad sample.
 - An input key still shows as pressed 1.4 seconds into a loop, a selector position was missed, or the entire run stayed at or below −120 dBFS.
+- An instrument exceeds a sample peak of 1 in either channel.
 - An instrument reaches −120 dBFS or louder in any block starting in the last 100 ms. All Sound Off arrives 200 ms before the end. This tests emergency silence. The separate regression checks normal release without that command.
 
 ## Recorded run
 
-The optimized Linux development build passed all 162 cases after the mode repair. It rendered 32 minutes 24 seconds of audio across 362,747 processing calls and 4,005 selector changes. The allocation counter, fault counter and missed key-release count stayed at zero. All instrument final peaks measured zero to seven decimal places. The host contract matched. This run used the factory Sampler before project media support was added.
+The optimized Linux development build passed all 162 cases after the mode repair. It rendered 32 minutes 24 seconds of audio across 362,747 processing calls and 4,005 selector changes. The allocation counter, fault counter and missed key-release count stayed at zero. All instrument final peaks measured zero to seven decimal places. The host contract matched. Sampler used its built-in material. Separate recording tests cover audio embedded in the project.
 
 | Rate | Cases passed | Processing calls | Rows over 100% at p99 |
 | --- | ---: | ---: | ---: |
-| 44.1 kHz | 54 of 54 | 85,143 | 21 |
-| 48 kHz | 54 of 54 | 92,683 | 21 |
-| 96 kHz | 54 of 54 | 184,921 | 33 |
+| 44.1 kHz | 54 of 54 | 85,143 | 7 |
+| 48 kHz | 54 of 54 | 92,683 | 12 |
+| 96 kHz | 54 of 54 | 184,921 | 15 |
 
-Two practical findings deserve separate checks.
+## Dense chords and timing
 
-- **Leave headroom for dense chords.** The largest sample peaks in dBFS were Vector Synth +4.66, Chip Synth +3.58, FM Synth +3.44, Synth +3.20, Drone Synth +3.11 and Organ +2.25. Lowering a track by 6 dB would cover those peaks for this input. Check the sum again before export.
-- **Profile Reverb at 96 kHz first.** Its mean processing time reached 101.9% of the available interval, followed by Guitar FX at 89.2%. The machine was compiling other builds concurrently. Repeat on a quiet machine before deciding which tools need optimization. Timing and headroom are reported separately from functional pass criteria.
+Six instruments initially exceeded full scale. The largest sample peaks were Vector Synth +4.66, Chip Synth +3.58, FM Synth +3.44, Synth +3.20, Drone Synth +3.11 and Organ +2.25 dBFS. These six now ramp their gain over 30 ms as the number of held and sustained notes changes above four. A stereo-linked soft knee above 0.90 bounds sample peaks without adding delay. The highest sample in the repeat run was 0.98982 in Chip Synth. Intersample peaks, different patches and summed tracks still need monitoring.
+
+Reverb at 96 kHz averaged 101.9% of its buffer interval during a concurrent build and 20.3% on its own. Its isolated 99th percentile still reached 156.7%. In the full repeat, Layer Synth at 96 kHz averaged 92.8%. Profile both with a fixed driver buffer before relying on them at that rate. Timing is advisory.
 
 ## Rapid mode return
 

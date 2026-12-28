@@ -6,6 +6,7 @@ use std::sync::LazyLock;
 mod catalogue;
 mod fm;
 mod guitar;
+mod headroom;
 mod layer;
 mod multi;
 mod play;

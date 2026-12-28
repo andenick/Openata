@@ -64,6 +64,7 @@ jobs:
           export CLAP_WRAPPER_CPP_DIR=$(python3 -c 'import sys;sys.path.insert(0,"Technical/scripts");import bundle; print(bundle.mended_wrapper())' | tail -1)
           sh Technical/tools/vst3_mpe_host/run.sh "$PWD/target/Openata/Openata.vst3" --all
           cargo test --locked -p openata --profile tools --lib compare_source_audio -- --ignored
+          cargo run --locked -p openata --profile tools --example stress -- --seconds 12 --rate 48000
           python3 Technical/packaging/tests/needs.py target/Openata
       # Preserve executable bits and VST3 bundle structure in the downloaded file.
       - name: Archive plugins and license notices

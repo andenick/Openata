@@ -239,7 +239,7 @@ fn run(d: &'static PluginDef, rate: usize, seconds: usize) -> bool {
         && missed_ups == 0
         && touched.count_ones() as usize == modes
         && peak > 1e-6
-        && (!instrument || stopped < 1e-6);
+        && (!instrument || (stopped < 1e-6 && peak <= 1.));
     println!(
         "{},{rate},{seconds},{blocks},{switches},{allocations},{faults},{missed_ups},{peak:.7},{stopped:.7},{max_latency},{:.3},{:.3},{}",
         d.slug,

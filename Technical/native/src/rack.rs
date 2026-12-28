@@ -35,6 +35,8 @@ pub fn new(plan: &'static Plan) -> Box<dyn Processor> {
         last: None,
         gains: vec![0.; plan.sources.len()],
         play: play::Play::new(plan),
+        headroom: matches!(plan.slug,"synth" | "vector-synth" | "fm-synth" | "chip-synth" | "drone-synth" | "organ")
+            .then(headroom::Headroom::new),
         out: Vec::with_capacity(MAX_NOTES_PER_BLOCK),
         gain: plan
             .index("output")
@@ -55,6 +57,7 @@ struct Rack {
     last: Option<usize>,
     gains: Vec<f32>,
     play: play::Play,
+    headroom: Option<headroom::Headroom>,
     out: Vec<Timed>,
     gain: Option<usize>,
     guitar: Option<guitar::Pedals>,
@@ -91,6 +94,9 @@ impl Processor for Rack {
         self.last = None;
         self.gains.fill(0.);
         self.play.reset();
+        if let Some(level) = &mut self.headroom {
+            *level = headroom::Headroom::new();
+        }
         self.hit = 0.;
         self.seed = 77;
         self.hp = [0.; 2];
@@ -200,11 +206,14 @@ impl Processor for Rack {
         }
         if let Some(i) = self.gain {
             let mut level = ctx.ramp_db(i);
-            for (a, b) in l.iter_mut().zip(r) {
+            for (a, b) in l.iter_mut().zip(&mut *r) {
                 let v = level.tick();
                 *a *= v;
                 *b *= v;
             }
+        }
+        if let Some(level) = &mut self.headroom {
+            level.apply(self.play.notes(), ctx.sr, l, r);
         }
     }
     fn follows_sidechain(&self, f: &dyn Fn(usize) -> f32) -> bool {
