@@ -156,11 +156,12 @@ class PluginDevice(Device):
         if plugin["slug"] in WORLD.faults.get("wrong_text", ()):
             ps[2]._text = lambda v: "%.6f" % v
         Device.__init__(self, plugin["name"], "PluginDevice", 1 if plugin["kind"] == "instrument" else 2, ps)
-        self.latency_in_ms = plugin["latency_at_48k"] / 48.0
+        self._latency = plugin.get("latency_samples", plugin["latency_at_48k"])
+        self.latency_in_ms = self._latency * 1000.0 / WORLD.rate
 
     @property
     def latency_in_samples(self):
-        return self._plugin["latency_at_48k"] + sum(int(32 * p._now) for p in self._parameters if "versampl" in p.name)
+        return self._latency + sum(int(32 * p._now) for p in self._parameters if "versampl" in p.name)
 
     @latency_in_samples.setter
     def latency_in_samples(self, v):

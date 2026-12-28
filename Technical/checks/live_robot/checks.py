@@ -471,7 +471,7 @@ def many(s):
     """1, 8 and 20 at once, at the buffer size that the owner has just chosen."""
     size = s.extra.get("buffer")
     if not size:
-        raise SystemExit("Name the buffer size that is set in the Apollo's console: --buffer 64")
+        raise SystemExit("Supply the current audio buffer in frames, for example --buffer 64.")
     chosen = s.plugins() if s.only else _heaviest(s)
     table = {"%s, %d at %s samples" % (p["slug"], n, size): (p, n) for p in chosen for n in (1, 8, 20)}
 

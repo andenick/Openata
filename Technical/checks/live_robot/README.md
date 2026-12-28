@@ -15,6 +15,22 @@ A program works a test Set in Live 12, so that a person only has to play and to 
 
 It needs Python 3.9 or later and nothing else.
 
+## Match the audio settings
+
+Keep Live's audio preferences as they are. Copy the current sample rate in Hz and buffer in frames. For example, from this folder run
+
+```sh
+python run.py prepare --library /path/to/Openata.clap --rate 44100 --buffer 128
+python offline.py list --library /path/to/Openata.clap
+python offline.py play synth test.wav --library /path/to/Openata.clap --rate 44100 --buffer 128
+```
+
+`prepare` reads the actual CLAP descriptors, controls and latency. For the new library this lists 54 native tools. Add slugs after `prepare` to render a subset, for example `prepare synth delay`. The catalogue still includes every tool. Instruments play a scale and chords, drums start on MIDI key 36, and effects receive a stereo test signal. Max devices use the separate `f` check.
+
+The default is 48,000 Hz and 256 frames. Both flags also work with `offline.py catalogue catalogue.json`. The catalogue records the rate, maximum block size and latency in samples at that rate. The older `latency_at_48k` field keeps a separate 48 kHz reading. Processing may use a shorter block at the start of playback or end of a take.
+
+Live comparisons use the rate in the actual recording. The robot cannot read the audio interface buffer from Live. It reuses the prepared buffer for offline references unless you supply `--buffer` again. Reference files are separate for each build, rate and buffer. Use `--again all` to repeat completed Live checks with changed settings. For `g-many`, always supply the current buffer explicitly.
+
 ## What it may and may not do
 
 - It listens on 127.0.0.1 only and lets one client in, with a key that is new at every start. The key is in `connection.json` in the work folder. A wrong first line ends the connection; ten of them close the door until the control surface is chosen again.

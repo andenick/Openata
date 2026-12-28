@@ -46,6 +46,7 @@ import shutil
 import sys
 
 import checks
+import offline
 from client import LiveGone, RobotError
 from results import WORDS, Results
 from session import Session, read_json, write_json
@@ -120,19 +121,19 @@ def uninstall(work, say=print):
 
 
 def prepare(s, rate):
-    import offline
-
     lib = s.library()
-    write_json(os.path.join(s.work, "catalogue.json"), offline.catalogue(lib, rate))
+    buffer = s.extra.get("buffer", offline.BLOCK)
+    write_json(os.path.join(s.work, "catalogue.json"), offline.catalogue(lib, rate, buffer))
     s._list = None
     todo = s.plugins()
     s.say("%d plugins in %s. Now their sound without Live, some seconds each." % (len(todo), os.path.basename(s.path)))
     r = Results(s.work, "0_without_live", "Our plugins without Live")
+    r.about(rate=rate, buffer=buffer)
     for p in todo:
         ref = s.reference(p, rate)
         worst = ref["spread"]
         heard = sum(v[0]["level"] > -80 for v in ref["pieces"].values())
-        r.end(p["slug"], "fail" if ref["broken"] or not heard else "pass", [] if heard else ["Silent"], kind=p["kind"], controls=len(p["controls"]), delay=ref["latency"], peak_dB=ref["peak"], own_level_dB=worst["level"], own_colour_dB=worst["colour"], own_pitch_cents=worst["cents"])
+        r.end(p["slug"], "fail" if ref["broken"] or not heard else "pass", [] if heard else ["Silent"], kind=p["kind"], controls=len(p["controls"]), rate=rate, buffer=buffer, delay=ref["latency"], peak_dB=ref["peak"], own_level_dB=worst["level"], own_colour_dB=worst["colour"], own_pitch_cents=worst["cents"])
         s.say("  " + p["slug"])
     s.say("Ready: %s" % r.count())
 
@@ -179,9 +180,9 @@ def main(argv=None, session=None):
     a.add_argument("--user-library", help="Live's User Library")
     a.add_argument("--racks", help="for install: folder with our test Racks")
     a.add_argument("--max-index", help="index.json of our Max devices")
-    a.add_argument("--rate", type=int, default=48000, help="for prepare: sample rate that Live uses")
+    a.add_argument("--rate", type=offline.sample_rate, help="sample rate in Hz for prepare and initial calibration (default 48000)")
     a.add_argument("--route", choices=("post_fx", "resampling"), default="post_fx", help="how sound is recorded")
-    a.add_argument("--buffer", type=int, help="buffer size chosen in the Apollo's console")
+    a.add_argument("--buffer", type=offline.buffer_frames, help="current audio buffer in frames (prepare defaults to 256, g-many requires it)")
     a.add_argument("--again", nargs="*", default=[], help="do again: names, verdicts (fail, crash, look) or all")
     a.add_argument("--minutes", type=float, help="stop after this time; the same command goes on later")
     a.add_argument("--wait", type=float, default=900, help="seconds to wait for Live to come back")
@@ -207,7 +208,7 @@ def main(argv=None, session=None):
         return why()
     names = o.names if c in ("prepare", "a", "b", "keep-set", "c", "d", "f", "g-automation", "g-many", "h-gap") else ()
     s = session or Session(work, o.library, allow, o.again, names, o.minutes)
-    s.extra.update({k: v for k, v in dict(buffer=o.buffer, max_index=o.max_index, user_library=o.user_library, wait=o.wait, here=HERE, racks=RACKS).items() if v is not None})
+    s.extra.update({k: v for k, v in dict(rate=o.rate, buffer=o.buffer, max_index=o.max_index, user_library=o.user_library, wait=o.wait, here=HERE, racks=RACKS).items() if v is not None})
     s.route = o.route
     if names:
         s.only = names
@@ -216,7 +217,7 @@ def main(argv=None, session=None):
     if c == "f" and not o.max_index:
         raise SystemExit("Name the list of our Max devices: --max-index")
     if c == "prepare":
-        return prepare(s, o.rate)
+        return prepare(s, o.rate or 48000)
     if c in whole:
         return whole[c](s)
     if c == "answer":

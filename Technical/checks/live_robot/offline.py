@@ -7,7 +7,9 @@ whatever the plugins are called and however many there are. Standard library onl
     python offline.py list                          what is inside
     python offline.py catalogue catalogue.json      names, controls and value texts of every plugin
     python offline.py play thud out.wav             the test phrase, as a sound file
+    python offline.py play synth out.wav --rate 44100 --buffer 128 --library Openata.clap
 """
+import argparse
 import array
 import ctypes as C
 import json
@@ -23,6 +25,20 @@ PLACES = [
 ]
 NAMES = ["Openata.clap", "CommonTone.clap"]
 BLOCK = 256
+
+
+def buffer_frames(n):
+    n = int(n)
+    if not 1 <= n <= 1048576:
+        raise ValueError("buffer must be between 1 and 1048576 frames")
+    return n
+
+
+def sample_rate(n):
+    n = int(n)
+    if not 8000 <= n <= 384000:
+        raise ValueError("sample rate must be between 8000 and 384000 Hz")
+    return n
 
 Ptr, U32, I32, Dbl, Str, Bool = C.c_void_p, C.c_uint32, C.c_int32, C.c_double, C.c_char_p, C.c_bool
 
@@ -183,11 +199,16 @@ class Plugin:
     def latency(self):
         return self.lat.get(self.at) if self.lat else 0
 
-    def latency_at(self, rate):
-        self.table.activate(self.at, float(rate), 1, BLOCK)
-        n = self.latency()
-        self.table.deactivate(self.at)
-        return n
+    def _activate(self, rate, buffer):
+        if not self.table.activate(self.at, float(rate), 1, buffer):
+            raise RuntimeError("The plugin refuses %s Hz with a %s-frame buffer." % (rate, buffer))
+
+    def latency_at(self, rate, buffer=BLOCK):
+        self._activate(rate, buffer_frames(buffer))
+        try:
+            return self.latency()
+        finally:
+            self.table.deactivate(self.at)
 
     def _count(self, is_input):
         out = []
@@ -197,16 +218,17 @@ class Plugin:
             out.append(p.channels)
         return out
 
-    def play(self, seconds, notes=(), sound=None, tempo=120.0, rate=48000, settings=(), silence=0):
+    def play(self, seconds, notes=(), sound=None, tempo=120.0, rate=48000, settings=(), silence=0, buffer=BLOCK):
         """Left and right as float arrays. `notes`: (start in seconds, length, key, velocity 0 to 127).
         `sound`: (left, right) for an effect. `settings`: (control id, value) before the first sample.
         `silence`: samples played before the song starts, so that free oscillators stand elsewhere."""
+        buffer = buffer_frames(buffer)
         ins, outs = self._count(True), self._count(False)
         total, lead = int(seconds * rate), int(silence)
         n_all = total + lead
 
         def side(channels):
-            data = [[(C.c_float * BLOCK)() for _ in range(n)] for n in channels]
+            data = [[(C.c_float * buffer)() for _ in range(n)] for n in channels]
             tables = [(Ptr * len(p))(*[C.addressof(c) for c in p]) for p in data]
             bufs = (Buffer * max(1, len(data)))(*[Buffer(C.addressof(t), None, len(p), 0, 0) for t, p in zip(tables, data)])
             return data, tables, bufs
@@ -230,15 +252,17 @@ class Plugin:
         t = Transport(Header(C.sizeof(Transport), 0, 0, 9, 0), TEMPO | BEATS | SECONDS | SIGNATURE)
         t.tempo, t.num, t.den = tempo, 4, 4
         left, right = array.array("f"), array.array("f")
-        if not self.table.activate(self.at, float(rate), 1, BLOCK):
-            raise RuntimeError("The plugin refuses this sample rate.")
-        wait = self.latency()
-        self.table.start(self.at)
+        self._activate(rate, buffer)
+        started = False
         k = 0
         try:
+            wait = self.latency()
+            started = self.table.start(self.at)
+            if not started:
+                raise RuntimeError("The plugin refuses to start processing.")
             pos = 0
             while pos < n_all + wait:
-                n = min(BLOCK, n_all + wait - pos)
+                n = min(buffer, n_all + wait - pos)
                 if pos < lead:
                     n = min(n, lead - pos)
                 now[:] = []
@@ -266,7 +290,8 @@ class Plugin:
                     store.frombytes(C.string_at(c, 4 * n))
                 pos += n
         finally:
-            self.table.stop(self.at)
+            if started:
+                self.table.stop(self.at)
             self.table.deactivate(self.at)
         if len(outs) and outs[0] == 1:
             right = array.array("f", left)
@@ -285,48 +310,58 @@ def find_library(given=None):
     return None
 
 
-def catalogue(lib, rate=48000):
+def catalogue(lib, rate=48000, buffer=BLOCK):
     out = []
     for d in lib.plugins():
         p = lib.open(d["id"])
         try:
             d["controls"] = p.controls()
-            d["latency_at_48k"] = p.latency_at(rate)
+            d["latency_samples"] = p.latency_at(rate, buffer=buffer)
+            # Preserve the older field for tools that expect a 48 kHz measurement.
+            d["latency_at_48k"] = d["latency_samples"] if rate == 48000 else p.latency_at(48000, buffer=buffer)
         finally:
             p.close()
         out.append(d)
-    return {"made_from": os.path.basename(lib.path), "plugins": out}
+    return {"made_from": os.path.basename(lib.path), "rate": rate, "buffer": buffer, "plugins": out}
 
 
-def main():
-    a = sys.argv[1:]
-    given = None
-    if "--library" in a:
-        i = a.index("--library")
-        given = a[i + 1]
-        del a[i:i + 2]
-    path = find_library(given)
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("args", nargs="*")
+    parser.add_argument("--library")
+    parser.add_argument("--rate", type=sample_rate, default=48000)
+    parser.add_argument("--buffer", type=buffer_frames, default=BLOCK)
+    options = parser.parse_intermixed_args(argv)
+    a = options.args
+    path = find_library(options.library)
     if not a or not path:
         print(__doc__ if path else "No .clap file of ours was found. Name it with --library.")
         return 1
+    if len(a) != {"list": 1, "catalogue": 2, "play": 3}.get(a[0]):
+        parser.error("Expected list, catalogue FILE, or play SLUG FILE.")
     lib = Library(path)
     if a[0] == "list":
         for d in lib.plugins():
             print(d["slug"], d["kind"], d["name"], d["vendor"], sep="\t")
     elif a[0] == "catalogue":
         with open(a[1], "w", encoding="utf-8") as f:
-            json.dump(catalogue(lib), f, ensure_ascii=False, indent=1)
+            json.dump(catalogue(lib, options.rate, options.buffer), f, ensure_ascii=False, indent=1)
     elif a[0] == "play":
-        d = next(d for d in lib.plugins() if d["slug"] == a[1])
+        d = next((d for d in lib.plugins() if d["slug"] == a[1]), None)
+        if d is None:
+            parser.error("Unknown plugin %s. Use list to see the installed slugs." % a[1])
         import phrases
         p = lib.open(d["id"])
-        if d["kind"] == "effect":
-            l, r, wait = p.play(phrases.EFFECT_SECONDS, sound=phrases.effect_sound(48000))
-        else:
-            l, r, wait = p.play(phrases.SECONDS, notes=phrases.notes_in_seconds(d))
-        measure.write_wav(a[2], (l, r), 48000)
+        try:
+            effect = d["kind"] == "effect"
+            l, r, wait = p.play(phrases.EFFECT_SECONDS if effect else phrases.SECONDS,
+                                sound=phrases.effect_sound(options.rate) if effect else None,
+                                notes=() if effect else phrases.notes_in_seconds(d),
+                                rate=options.rate, buffer=options.buffer)
+        finally:
+            p.close()
+        measure.write_wav(a[2], (l, r), options.rate)
         print(d["name"], "delay", wait, "peak", round(measure.db(max(map(abs, l))), 1), "dB")
-        p.close()
     return 0
 
 

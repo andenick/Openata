@@ -4,6 +4,16 @@ Nothing of ours has run in Live before this day. A program does the loading, tur
 
 The commands below run in `Technical/checks/live_robot`. `R` stands for `python run.py --work C:\...\work --empty-tracks-ok`, with a work folder inside the shared folder. `--empty-tracks-ok` is the owner's permission: a new Set has four empty tracks that the program did not make. Every check goes on where it stopped: just start it again.
 
+## Audio settings for this session
+
+Keep the existing audio device, sample rate and buffer in Live. Write down the rate in Hz and the buffer in samples. Use them for the offline reference and any load comparisons. The installer does not set either value.
+
+For the native Openata preview, open the clock at the bottom right of Volume Shaper and watch the readout during playback. Compare the rate with Live. The maximum and last block describe what the host supplies to the plug-in. They may differ from each other and from the interface buffer.
+
+In a test Set, try a tempo change, a loop jump and a 7/8 bar. Leave **Follow host tempo and meter** on in one instance. Turn it off in a second instance and set a different tempo and meter. Check both after reopening the Set. Restore following in the second instance and confirm it rejoins the first. Try the **Timing** bank on a Max device such as Delay Lite. If you change audio preferences in Live, check the new rate after audio restarts and restore your original preferences when finished.
+
+The robot commands below apply to the earlier Common Tone collection.
+
 ## Before anything
 
 | Who | Do |
@@ -21,9 +31,9 @@ The commands below run in `Technical/checks/live_robot`. `R` stands for `python 
 | # | Who | Do | We expect | If not |
 |---|---|---|---|---|
 | 1 | P | `python offline.py list` | All our plugins in a second, without Live | Windows or the build is at fault. Live cannot do better. Stop, send the message |
-| 2 | P | `R prepare`, in the background, 10 to 15 minutes. It needs no Live and may run beside the next steps | "Ready", all pass | Look at it first: it will fail in c or d, too |
+| 2 | P | `R prepare --rate HZ --buffer FRAMES` with the numbers from Live. Allow 10 to 15 minutes in the background | "Ready", all pass | Look at it first: it will fail in c or d, too |
 | 3 | P | `R install --user-library "..." --racks "..\..\..\Outputs\live_library\Test in Live"`. The place is in look_around.txt; the owner allows writing there | "files are in the User Library" | H copies the folder `OpenataTestRobot` into `User Library\Remote Scripts` |
-| 4 | H | Start Live. Settings > Plug-Ins: VST3 system folders on, Rescan. Settings > Audio: ASIO, Apollo, 48 kHz; Apollo console: 256 samples | Our name under Plug-Ins | `R why`, then the Windows event log |
+| 4 | H | Start Live. Settings > Plug-Ins: VST3 system folders on, Rescan. Keep the current audio settings | Our name under Plug-Ins | `R why`, then the Windows event log |
 | 5 | H | Settings > Link, Tempo & MIDI: a free line, Control Surface **OpenataTestRobot**, Input and Output None. Leave Push's line as it is | No message | Restart Live. `R why` shows Python errors |
 | 6 | H | New Set. File > Save Live Set As: `empty` in the shared folder. Recordings then land there | | |
 | 7 | P | `R about`, `R protect`, `R a` | Version, limiter true, every plugin "pass" | Nothing found: hold Alt while you press Rescan, look at PluginScanner.txt in look_around |
@@ -36,7 +46,7 @@ The commands below run in `Technical/checks/live_robot`. `R` stands for `python 
 | # | Who | Do | We expect | If not |
 |---|---|---|---|---|
 | 9 | P, E | `R c tine thud vesper`. H turns the monitor knob up slowly | A scale and three big chords, clean; pass | Sound but "look": keep the file named in the table, go on. Silence: try `--route resampling` |
-| 10 | H | On Push, play Tine: soft, hard, ten fingers, pedal. Two minutes, just play | It feels immediate | Buffer 128. Write down the delay you feel |
+| 10 | H | On Push, play Tine: soft, hard, ten fingers, pedal. Two minutes, just play | It feels immediate | Note the latency. Try a smaller supported buffer if needed |
 | 11 | H, P | The pattern Rack: LOADER.md, test steps 1 and 2. H builds it, P compares | Lines that differ are ours to fix | |
 | 12 | P | `R e` | Racks open, eight macros right | `common-tone-loader learn` with the Rack from step 11 |
 | 13 | P | `R c`, `R d`, `R f --max-index ..\..\..\Outputs\max_for_live\index.json` one after another: 13, 12 and 7 minutes | pass, 0 samples late | "late" at the Main output too: a real fault, report it at once |
@@ -50,7 +60,7 @@ Step 13 needs nobody. Meanwhile **Push on its own** (page 3), or a break. Do not
 | 14 | E | The listening round (below) | |
 | 15 | H | Push with the computer (below) | |
 | 16 | P, H | `R keep-set`. H: Save Live Set As `kept`, close Live, start it, open `kept`. `R keep-compare`, `R clean`. Then open `empty` | Every control where it was |
-| 17 | P, H | `R g-automation`. Then for 64, 128 and 512 samples in the Apollo console: `R g-many --buffer 64`. H says if it crackles | Automation reaches the sound; load numbers for 1, 8 and 20 |
+| 17 | P, H | `R g-automation`. Run `R g-many --buffer FRAMES` with the current buffer. Repeat for other supported sizes if desired. H says if it crackles | Automation reaches the sound; load numbers for 1, 8 and 20 |
 | 18 | P, H | `R h-gap`. Then the questions of REBUILD 8.4 by hand: `R h-watch NAME --note "turn Mode in the window" --seconds 40`, while H turns it and looks at the device and at Push | A list of what changed. H answers: do names and texts change, are they cut, do the knobs jump back? |
 | 19 | H | By hand: window size and sharpness, space bar with our window in front, sidechain into Berth and into an instrument, a clip dropped on our window, one Drum Rack with our drums on four pads saved in the shared folder | Yes or no to each, in `R answer questions "space bar" pass` |
 | 20 | P | `R status`, `R clean`, `R uninstall`. Copy `work\results` | One page with all results |

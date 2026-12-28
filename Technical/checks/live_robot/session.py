@@ -39,6 +39,8 @@ class Session:
         self.client = Client(work, allow)
         self.path = offline.find_library(library)
         self.lib = self._list = self.rate = self.zero = None
+        self.prepared_buffer = offline.BLOCK
+        self.prepared_rate = 48000
         self.kept = {}  # tracks that stay for a whole check
         self._sounds = None  # our factory sounds in the User Library
 
@@ -57,12 +59,19 @@ class Session:
         if self._list is None:
             made = os.path.join(self.work, "catalogue.json")
             self.fallback = not os.path.isfile(made)
-            self._list = read_json(os.path.join(HERE, "catalogue_fallback.json") if self.fallback else made)["plugins"]
+            catalogue = read_json(os.path.join(HERE, "catalogue_fallback.json") if self.fallback else made)
+            self._list = catalogue["plugins"]
+            self.prepared_buffer = offline.buffer_frames(catalogue.get("buffer", offline.BLOCK))
+            self.prepared_rate = catalogue.get("rate", 48000)
         only = set(self.only)
         return [p for p in self._list if all_of_them or not only or p["slug"] in only or p["name"] in only]
 
     def of_kind(self, *kinds):
         return [p for p in self.plugins() if p["kind"] in kinds]
+
+    @property
+    def reference_buffer(self):
+        return self.extra.get("buffer", self.prepared_buffer)
 
     def stamp(self):
         """Changes when another build is installed, so that old references are not used for it."""
@@ -74,7 +83,8 @@ class Session:
         the next. Kept on disk, because making it takes some seconds."""
         folder = os.path.join(self.work, "reference")
         os.makedirs(folder, exist_ok=True)
-        base = os.path.join(folder, "%s%s-%d-%s" % (plugin["slug"], tag, rate, self.stamp()))
+        buffer = self.reference_buffer
+        base = os.path.join(folder, "%s%s-%d-b%d-%s" % (plugin["slug"], tag, rate, buffer, self.stamp()))
         if os.path.isfile(base + ".json") and os.path.isfile(base + ".wav"):
             ref = read_json(base + ".json")
             ref["sound"], _ = measure.read_sound(base + ".wav")
@@ -85,12 +95,12 @@ class Session:
         for silence in (0, 4111, 13007):
             p = self.library().open(plugin["id"])
             try:
-                l, r, wait = p.play(phrases.EFFECT_SECONDS if effect else phrases.SECONDS, notes=() if effect else phrases.notes_in_seconds(plugin), sound=source, rate=rate, settings=settings, silence=silence)
+                l, r, wait = p.play(phrases.EFFECT_SECONDS if effect else phrases.SECONDS, notes=() if effect else phrases.notes_in_seconds(plugin), sound=source, rate=rate, settings=settings, silence=silence, buffer=buffer)
             finally:
                 p.close()
             # Live records files with whole numbers, which end at 0 dB.
             takes.append([measure.array.array("f", [max(-1.0, min(1.0, x)) for x in c]) for c in (l, r)])
-        ref = {"latency": wait, "peak": measure.peak(takes[0]), "broken": any(measure.broken(t) for t in takes), "pieces": {}, "spread": {}, "steady": 0}
+        ref = {"rate": rate, "buffer": buffer, "latency": wait, "peak": measure.peak(takes[0]), "broken": any(measure.broken(t) for t in takes), "pieces": {}, "spread": {}, "steady": 0}
         for t in takes[1:]:
             lag, _ = measure.delay(t, takes[0], 2400)
             ref["steady"] = max(ref["steady"], abs(lag))
@@ -217,7 +227,7 @@ class Session:
             return
         self.do("tempo", bpm=phrases.TEMPO)
         t = self.do("new_track", kind="audio", name="dry sound")["track"]
-        rate = self.rate or 48000
+        rate = self.rate or self.extra.get("rate", self.prepared_rate)
         while True:
             self.sound_file = self.test_sound(rate)
             self.do("audio_clip", track=t, file=self.sound_file)
@@ -310,6 +320,8 @@ class Session:
         self.do("protect")
         if setup:
             setup()
+            if self.rate:
+                r.about(rate=self.rate, reference_buffer=self.reference_buffer)
 
     def sweep(self):
         """After an error: everything of ours away, so that the next item starts clean."""

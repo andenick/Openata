@@ -54,10 +54,10 @@ class Plugin:
     def controls(self):
         return self.p["controls"]
 
-    def latency_at(self, rate):
+    def latency_at(self, rate, buffer=256):
         return self.p["latency_at_48k"]
 
-    def play(self, seconds, notes=(), sound=None, tempo=120.0, rate=48000, settings=(), silence=0):
+    def play(self, seconds, notes=(), sound=None, tempo=120.0, rate=48000, settings=(), silence=0, buffer=256):
         n, put = int(seconds * rate), dict(settings)
         tone, colour = put.get(100, 0.5), put.get(101, 0.5)
         l = array.array("f", bytes(4 * n))
