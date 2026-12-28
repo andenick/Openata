@@ -4,10 +4,11 @@ const statusLine = (text, error = false) => {
   el('status').textContent = text
   el('status').className = error ? 'error' : ''
 }
-let revision = 0, sample, mapping, preview, cached
+let revision = 0, sample, mapping, preview, cached, basename
 function clearSample() {
   revision++
-  sample = mapping = cached = null
+  sample = mapping = cached = basename = null
+  el('layout').value = 'keys'
   const audio = el('listen')
   audio.onerror = null
   audio.pause()
@@ -35,6 +36,22 @@ function draw({peaks, cues, frames}) {
   ctx.fillStyle = '#95c9ff'
   for (const cue of cues) ctx.fillRect(width*cue/frames, 0, 2, height)
 }
+function updateMapping() {
+  if (!sample) return
+  const mode = el('layout').value
+  const keys = Sample.sfz(basename)
+  const pads = Sample.sliced(basename, sample, mode === 'cues' ? mode : Number(mode))
+  mapping = mode === 'keys' ? keys : pads?.text
+  el('sfz').disabled = !mapping
+  el('sfzNote').hidden = !!keys
+  el('layout').disabled = !keys
+  el('mapping').textContent = !keys ? '' : mode === 'keys' ? 'Original pitch on MIDI note 60. Blue lines show WAV cues.'
+    : pads ? 'One shot per pad · MIDI notes 36–'+pads.last+'. Blue lines show slice boundaries.'
+    : mode === 'cues' && !sample.cues.length ? 'No cue points in this file. Choose equal slices or Keyboard.'
+    : 'Each slice needs at least two sample frames. Choose a different layout.'
+  draw({...sample, cues:pads?.cuts ?? sample.cues})
+}
+el('layout').onchange = updateMapping
 async function choose(files) {
   clearSample()
   const rev = revision
@@ -46,20 +63,18 @@ async function choose(files) {
     const buffer = await file.arrayBuffer()
     if (revision !== rev) return
     sample = Sample.clean(buffer)
-    mapping = Sample.sfz(file.name)
+    basename = file.name
     el('name').textContent = file.name
     el('info').hidden = false
     el('choose').textContent = 'Change WAV'
     const {rate, frames, channels, bits, format, cues, wav} = sample
     el('duration').textContent = (frames/rate).toFixed(3)+' s · '+(channels===1?'Mono':'Stereo')+' · '+rate+' Hz'
     el('format').textContent = format+' '+bits+'-bit · '+cues.length+' cue points'
-    draw(sample)
+    updateMapping()
     preview = URL.createObjectURL(new Blob([wav], {type:'audio/wav'}))
     el('listen').onerror = () => { if (rev === revision) el('audioNote').hidden = false }
     el('listen').src = preview
     el('rack').disabled = el('clear').disabled = false
-    el('sfz').disabled = !mapping
-    el('sfzNote').hidden = !!mapping
     statusLine('Ready to save · '+frames.toLocaleString()+' frames at the original sample rate.')
   } catch (e) {
     if (revision === rev) statusLine(e.message, true)
@@ -88,7 +103,7 @@ el('rack').onclick = async () => {
     if (rev === revision) el('rack').disabled = false
   }
 }
-el('sfz').onclick = () => download('Openata Sample.sfz', new Blob([mapping], {type:'text/plain'}))
+el('sfz').onclick = () => download(el('layout').value === 'keys' ? 'Openata Sample.sfz' : 'Openata Slices.sfz', new Blob([mapping], {type:'text/plain'}))
 el('clear').onclick = clearSample
 el('choose').onclick = () => el('file').click()
 el('file').onchange = e => {

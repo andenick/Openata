@@ -10,7 +10,7 @@ The [54-tool native preview](Technical/docs/NATIVE_PREVIEW.md) contains CLAP and
 - Try [Song Key](Outputs/Openata%20Extras/Song%20Key/README.md) for scale changes or [Effect Pads](Outputs/Openata%20Extras/Effect%20Pads/README.md) for pressure and slide control of 16 pads.
 - Choose a [drum layout](Outputs/Openata%20Drum%20Maps/README.md) with printable pad cards and REAPER note names.
 - Use the [125 Racks](Technical/tools/openata_racks/README.md) with Openata VST3. The [28 kits](Outputs/Openata%20Kits/README.md) include 111 track Racks and setup instructions.
-- Drop a WAV into [Openata Sample Import](Outputs/Openata%20Sample%20Import.html) to make a Sampler Rack with embedded audio or an SFZ mapping for another player.
+- Drop a WAV into [Openata Sample Import](Outputs/Openata%20Sample%20Import.html) to make a Sampler Rack with embedded audio or an SFZ for another player. Map the whole keyboard, cue points or 4–64 equal slices to pads.
 - Browse [Openata Studio](Outputs/Openata%20Studio.html) for 2,337 sound recipes, 324 rhythm references, per-drum timing and velocity editing, and MIDI file export.
 
 ## Earlier Common Tone baseline

@@ -29,7 +29,16 @@ const Sample = (() => {
       } else if (name === 'cue ' && n >= 4) {
         const count = u32(start)
         if (count * 24 > n - 4) throw Error('Incomplete WAV cue points.')
-        for (let k = 0; k < count && markers.length < 64; k++) markers.push(u32(start + 24 + k * 24))
+        // Keep the earliest 63 unique positive offsets even across cue chunks.
+        // Offsets beyond the recording sort last. Discard them once length is known.
+        for (let k = 0; k < count; k++) {
+          const offset = u32(start + 24 + k * 24)
+          if (!offset || (markers.length === 63 && offset >= markers[62])) continue
+          const at = markers.findIndex(x => x >= offset)
+          if (at < 0) markers.push(offset)
+          else if (markers[at] !== offset) markers.splice(at, 0, offset)
+          if (markers.length > 63) markers.pop()
+        }
       }
       i = start + n + (n & 1)
     }
@@ -51,10 +60,10 @@ const Sample = (() => {
         : bits === 24 ? (u16(p) + view.getInt8(p + 2) * 65536) / 8388608
         : view.getInt32(p, true) / 2147483648
       if (!Number.isFinite(v)) throw Error('Invalid floating-point sample. Export a fresh WAV.')
-      const bin = Math.floor(i * peaks.length / length)
+      const bin = Math.floor(Math.floor(i / stride) * peaks.length / frames)
       peaks[bin] = Math.max(peaks[bin], Math.abs(v))
     }
-    const cues = [...new Set(markers.filter(x => x > 0 && x < frames))].sort((a,b) => a-b).slice(0, 63)
+    const cues = markers.filter(x => x < frames)
     const extra = cues.length ? 12 + cues.length * 24 : 0
     const wav = new Uint8Array(44 + extra + length + (length & 1))
     const out = new DataView(wav.buffer)
@@ -109,8 +118,30 @@ const Sample = (() => {
   function sfz(name) {
     // A single relative basename only. Never allow inserted opcodes or absolute paths.
     if (!/^[\p{L}\p{N}_()-][\p{L}\p{N}\p{M} _().-]*\.wav$/iu.test(name)) return null
+    if (/^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]) *\./i.test(name)) return null
     return '<region> lokey=0 hikey=127 pitch_keycenter=60 sample=' + name + '\n'
   }
-  return {limit, clean, rack, sfz}
+  // All boundaries are sample frames, independent of channel count. Use the
+  // native Sampler's equal-part rounding and its default first pad.
+  function sliced(name, {frames, cues}, mode) {
+    if (!sfz(name) || !Number.isSafeInteger(frames) || frames < 2 || frames > 3750000) return null
+    let cuts
+    if (mode === 'cues') {
+      if (!Array.isArray(cues) || !cues.length || cues.length > 63) return null
+      cuts = [0, ...cues, frames]
+    } else {
+      if (![4, 8, 16, 32, 64].includes(mode)) return null
+      cuts = Array.from({length:mode+1}, (_,i) => Math.floor(i*frames/mode))
+    }
+    const regions = []
+    for (let i=1; i<cuts.length; i++) {
+      const start = cuts[i-1], stop = cuts[i]
+      // SFZ end is inclusive. Some players treat end=0 as a silent region.
+      if (!Number.isSafeInteger(stop) || stop-start < 2) return null
+      regions.push('<region> key='+(35+i)+' offset='+start+' end='+(stop-1)+' loop_mode=one_shot sample='+name)
+    }
+    return {text:regions.join('\n')+'\n', cuts:cuts.slice(1,-1), last:35+regions.length}
+  }
+  return {limit, clean, rack, sfz, sliced}
 })()
 if (typeof module !== 'undefined') module.exports = Sample

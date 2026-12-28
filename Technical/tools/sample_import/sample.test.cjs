@@ -1,6 +1,6 @@
 const {test}=require('node:test')
 const assert=require('node:assert/strict')
-const {clean, limit, sfz, rack}=require('./sample.js')
+const {clean, limit, sfz, sliced, rack}=require('./sample.js')
 const {gunzipSync}=require('node:zlib')
 const u16=n=>{const b=Buffer.alloc(2);b.writeUInt16LE(n);return b}
 const u32=n=>{const b=Buffer.alloc(4);b.writeUInt32LE(n);return b}
@@ -62,4 +62,51 @@ test('double hex remains exact and line-wrapped across streaming chunk boundarie
 test('SFZ points at a single original basename, rejects path traversal and injected opcodes',()=>{
   assert.equal(sfz('Udu 2.wav'),'<region> lokey=0 hikey=127 pitch_keycenter=60 sample=Udu 2.wav\n')
   for(const file of ['../take.wav','sub\\take.wav','take.wav\n<region> sample=x.wav','x volume=2.wav','/input.wav'])assert.equal(sfz(file),null)
+})
+
+test('SFZ one-shots cover the WAV once, with inclusive ends and no transposition',()=>{
+  const sample=clean(wav(fmt(16,2),data(4004),cue(711,479,711)))
+  const name='Snare takes.wav'
+  const manual=sliced(name,sample,'cues')
+  assert.deepEqual(manual.cuts,[479,711])
+  assert.equal(manual.last,38)
+  assert.equal(manual.text.split('\n')[1],'<region> key=37 offset=479 end=710 loop_mode=one_shot sample=Snare takes.wav')
+  for(const mode of [4,8,16,32,64,'cues']){
+    const {text,cuts,last}=sliced(name,sample,mode)
+    let next=0,key=36
+    for(const line of text.trim().split('\n')){
+      const m=line.match(/^<region> key=(\d+) offset=(\d+) end=(\d+) loop_mode=one_shot sample=Snare takes.wav$/)
+      assert.equal(+m[1],key++)
+      assert.equal(+m[2],next)
+      next=Number(m[3])+1
+    }
+    assert.equal(next,1001)
+    assert.equal(last,key-1)
+    assert.equal(last,36+cuts.length)
+  }
+})
+test('slice maps reject malformed boundaries, unavailable cues and unsafe filenames',()=>{
+  for(const cues of [[],[1],[3,3],[7,3],[10],[3.5],['2'],[NaN]])
+    assert.equal(sliced('Track.wav',{frames:10,cues},'cues'),null)
+  for(const mode of [0,3,16,255,'4'])assert.equal(sliced('Track.wav',{frames:10},mode),null)
+  assert.equal(sliced('../x.wav',{frames:500},4),null)
+})
+
+test('cue limits apply after filtering duplicates and out-of-range markers across chunks',()=>{
+  const sample=clean(wav(fmt(),cue(...Array(70).fill(123),0,9999),data(400),
+    cue(...Array.from({length:80},(_,i)=>80-i))))
+  assert.deepEqual(sample.cues,Array.from({length:63},(_,i)=>i+1))
+  assert.deepEqual(clean(sample.wav).cues,sample.cues)
+})
+test('either stereo channel produces a peak at the same point in time',()=>{
+  const waveform=(l,r)=>clean(wav(fmt(16,2),chunk('data',u16(l),u16(r),u32(0)))).peaks
+  assert.deepEqual(waveform(0,32767),waveform(32767,0))
+  assert.ok(waveform(0,32767)[0]>.99)
+})
+test('Windows device stems cannot be referenced from an SFZ mapping',()=>{
+  for (const name of ['CON.wav','Nul.WAV','com1.take.wav','lpt³.wav','AUX .wav','Prn.test.wav']){
+    assert.equal(sfz(name),null)
+    assert.equal(sliced(name,{frames:8192},8),null)
+  }
+  assert.ok(sfz('Contrabass.wav'))
 })

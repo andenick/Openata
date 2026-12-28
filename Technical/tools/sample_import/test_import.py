@@ -90,7 +90,15 @@ def browser_test():
 
         verify(save('#rack'))
         assert save('#sfz').endswith(b'sample=User take.wav\n')
+        tab.locator('#layout').select_option('cues')
+        assert tab.locator('#sfz').is_disabled() and tab.locator('#rack').is_enabled()
+        tab.locator('#layout').select_option('16')
+        slices = save('#sfz').decode().splitlines()
+        assert len(slices) == 16 and 'key=36 offset=0 end=749 ' in slices[0]
+        assert 'key=51 offset=11250 end=11999 ' in slices[-1]
+        verify(save('#rack'))
         tab.locator('#clear').click()
+        assert tab.locator('#layout').input_value() == 'keys'
         assert tab.locator('#info').is_hidden()
         assert tab.locator('#rack').is_disabled()
         drop = """bytes => {
