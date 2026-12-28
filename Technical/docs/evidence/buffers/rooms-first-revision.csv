@@ -1,0 +1,4 @@
+tool,rate,runs,buffers_per_run,changed_buffers,before_late,before_also_over_cpu,before_same_buffer_late_each_run,before_p99_wall_us,before_p99_cpu_us,before_median_cpu_us,before_sum_frame_medians_ms,after_late,after_also_over_cpu,after_same_buffer_late_each_run,after_p99_wall_us,after_p99_cpu_us,after_median_cpu_us,after_sum_frame_medians_ms
+reverb,44100,3,2068,0,8,6,1,3026.96,2971.07,356.36,819.825,1,1,0,2677.79,2676.07,356.35,798.285
+reverb,48000,3,2250,0,14,13,1,3171.78,3163.69,409.48,1050.137,4,4,0,2717.75,2716.99,393.57,936.342
+reverb,96000,3,4500,0,206,201,6,3086.21,2997.06,366.62,1880.142,165,161,0,2815.29,2800.77,380.96,1829.809

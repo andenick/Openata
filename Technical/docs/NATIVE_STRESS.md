@@ -1,5 +1,7 @@
 # Openata native engine stress test
 
+See the [investigation of 113 late buffers](BUFFER_TIMING.md) for the newer per-buffer traces and measurements.
+
 Run these commands from the workspace root. The first checks a note-release bug in isolation. The second runs the complete stress test and prints one CSV row per tool and sample rate.
 
 ```sh

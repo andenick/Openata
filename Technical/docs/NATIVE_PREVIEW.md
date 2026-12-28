@@ -1,5 +1,7 @@
 # Openata implementation checkpoint
 
+See the [buffer timing report](BUFFER_TIMING.md) for repeatable stalls, the Reverb fix and remaining timing limits.
+
 The 54-tool preview can run alongside Common Tone. Choose the Openata VST3 for the supplied Live Racks. See [installation and playing](../native/README.md), [Max devices](../../Outputs/Openata%20Max/README.md), [Rack mappings](../tools/openata_racks/README.md) and [kits](../../Outputs/Openata%20Kits/README.md).
 
 ## What is in the build
