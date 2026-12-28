@@ -65,6 +65,30 @@ Every choice that a reasonable person might have made differently, with the reas
 | No commercial product is opened, decompiled or sampled. Sounds come from synthesis, or from recordings whose licence allows passing them on | The suite must stay free for everybody, for any use | Instruments that live from recordings (pianos, orchestras, session players) can only be as good as open recordings allow |
 | Product names appear only in documentation, to say what something is comparable to | Nobody may mistake this for their work | Less easily found in searches |
 
+## Names
+
+Decided by the owner on 28 December 2026, after five rounds of suggestions. Every name went through web searches; the suite name also through GitHub, npm, PyPI and crates.io. That is not a search of the trademark registers, which could not be opened from here. A person should do that before the first release.
+
+| Decision | Why | Cost or alternative |
+|---|---|---|
+| The suite is called **Openata** (open + sonata) instead of Common Tone | The owner wanted one word, open source, musical and historical. Nothing with this name was found | One rename across the whole project, done once, before the first release and after the running work ends. All plugin identifiers change with it, so anything saved with an earlier build will not load |
+| The repository becomes `openata` | "Ableton" is another company's trademark. We may say "works with Ableton Live", but not build our name from it | The owner renames it on GitHub; the program that connects this session to GitHub does not allow it. Old links are forwarded |
+| The wavetable synth is called **Zoetrope** instead of Loom | Loom II is a synthesizer already on sale. A zoetrope turns a strip of still pictures into motion, as the synth does with a strip of waves | |
+| Inside the code, the prefix `ct-` becomes `oa-` | `ct` stood for Common Tone and would mean nothing | Done in the same step |
+| Research reports, earlier handoffs and the progress log keep the old names | They are records of what was written then, and `Inputs/` is never changed | Readers meet the old name there |
+
+## What the owner answered
+
+| Question | Answer | What follows |
+|---|---|---|
+| How is Push 3 used? | Both on its own and with a computer | A drum kit and an electric piano for Max for Live move forward, because Push on its own runs only those |
+| Computer and interface | Windows 11 and an Apollo with its own processors | The Windows installer comes first. The Apollo's processors run only Universal Audio's own plugins; ours run on the computer |
+| Which sounds first? | Analogue synths, drums, keys, mixing and mastering, all four | The sweep keeps an even pace over the four |
+| How are the pads used? | Chords and melodies, finger drumming, step sequencing, playing effects | All four are tested for every plugin they apply to |
+| Which music? | Electronic, hip-hop, ambient and film, songs and bands | Preset groups cover all four |
+| When is the first test in Live? | Later, keep building | We extend and repair what exists. New plugins wait until someone has listened (Gate A) |
+| Buffer size in Live | Not known | Tests run at 64 samples, and the guide explains how to choose |
+
 ## Testing
 
 | Decision | Why | Cost or alternative |

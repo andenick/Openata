@@ -439,7 +439,7 @@ Every plugin has a sound revision. It rises when a reference render changes beyo
 | Overspill | Throw | No hit; [Overflow](https://www.kvraudio.com/product/overflow_by_sound_consulting) is near [snippet] |
 | Husk (reserve) | Flint | No hit. Oddment, Remnant and Plectrum were dropped: all three are music products |
 | Shared Key | Shared Key | No hit |
-| Loom | in the suite today | Clash with [Loom II](https://www.pluginboutique.com/products/3854-Loom-II) (15 §9.7). Owner decides before the first release |
+| Loom | in the suite today, becomes Zoetrope | Clash with [Loom II](https://www.pluginboutique.com/products/3854-Loom-II) (15 §9.7). Owner decides before the first release |
 
 ### 9.5 One budget for the processor
 
@@ -541,6 +541,8 @@ This differs from the critic's order in two points. Extensions come before all n
 **Reserve, in order:** Zither's buzzing bridge, Drawbar's second generator, chord and strum Rack, Husk after its Rack, Sluice (howling pair and triggers), Sextet's own lengths, Pixel's filter, Keepsake's converters, Spiral's Lamp, Graft's Mouth, Wand's ondes tone.
 
 ## 14. Questions only the owner can answer
+
+Answered on 28 December 2026 (details in [DECISIONS.md](DECISIONS.md)): question 1, both ways, so the Max drum kit and electric piano move forward; question 3, later, so new plugins wait; question 4, the suite becomes **Openata**, the repository `openata` and Loom **Zoetrope**. Questions 2, 5 and 6 are open, and the plan's assumptions hold until they are answered.
 
 1. Is your Push 3 the standalone model, and do you play it without a computer? If yes, a Max drum kit, a Max electric piano and Burnish M move forward.
 2. May model numbers such as "808" and "909" be search words in the shipped product, or only appear on one documentation page? This plan assumes the page only.
