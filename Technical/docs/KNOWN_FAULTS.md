@@ -19,6 +19,39 @@ Found by the people who built, tested and wrote presets for the plugins. "Measur
 | Yardstick | A set saved with Capture on starts capturing again when opened | Read |
 | Shell | A plugin asleep after silence may not wake when movement or the camera raises the sound without a note (Wand) | Read |
 
+## Instruments
+
+Found while 850 instrument presets were being written. All measured unless marked "read".
+
+| Plugin | Fault |
+|---|---|
+| Partials | Finger brightness was added after levelling: a pressed four-note chord reached +30 dBFS with default settings and full Press depth. Levelling per voice is in; test and presets still have to follow |
+| Vowel | No output protection. One pressed note reached +14 dBFS in drafts; built-in "Soprano line" +5.4, "Talking lead" +3.8 |
+| Orbit | Jumps of place or size on flat ground raise the gain up to 250 times for one chunk: +33 dBFS in chords, +18 for one note |
+| Reed | Low Breath with Press to Blow jumps in chords (+7.6 dBFS). Air at 100 % adds only 0.4 to 2.7 % noise, less than its text says. Mute makes it 4 to 8 dB louder |
+| Rosin | No output protection: four heavy players and four notes +12.5 dBFS. Position hardly changes the tone (872 to 825 Hz). Rosin knob does nothing to 60 %, then jumps |
+| Loom | Bend, Sync and Steps put a constant offset on the output (Bend at 80 %: 2 dB under the sound); Slide goes there by default |
+| Mist | Grains stick at both ends of the recording and give a constant offset. Read: `spawn()` moves the start after it was limited |
+| Hollow | Cross gives a constant offset stronger than the sound, and loses 6 dB |
+| Hearth | Registers add up without levelling (-29 to -6 LUFS at the same Level) |
+| Sextet | Harmonics makes voices with low ratios darker, although the text promises glassy |
+| Bend | Ring loses 7 to 8 dB as it opens |
+| Compass | Any Detune above 0 makes left and right almost unrelated, also in the bass; mixed corners swell and dip by 8 dB |
+| Anvil | The bow does not hold a note with String above 60 % and turns to hiss; Press goes there by default |
+| Mosaic | Mouth: Structure runs from closed to open and back, so full pressure ends where it began. Loudness differs between engines |
+| Thicket | Bite costs 4 to 8 dB |
+| Pixel | Bits at 1 is 7 dB louder; moving Shape through the stored waves loses 5 dB |
+| Bowl | Mallet does almost nothing to a rubbed rim; rubbed materials sound alike |
+| Tether | Press to Storm is weak (0.4 dB) |
+| Zither | Pick at 100 % gives a click 14 dB above the note. Slide to Place acts only when picked, which its text does not say |
+| Tine | In Swell the unpressed strike is fixed at 3 %, so it hardly sounds on a keyboard without pressure |
+| Vesper, Compass, Wand | No tune or transpose control, so movement and camera cannot bend a held note |
+| Vesper | Slide to Pulse width does nothing, without a hint, when no wave has a pulse |
+| Swell essentials | "Rises under the hand", "Out of a whisper", "Wind lead", "Lean in", "Played by pressure": -43 to -56 LUFS until pressed, so they seem broken on a keyboard without pressure. A depth of 0.8 keeps the effect |
+| Camera tilt sources | 0.5 for an upright hand but 0 with no hand, so a tilt route jumps when a hand appears |
+| Movement steps | With glide 0, a note exactly on the grid sometimes still gets the previous step |
+| Slowtime, reverse | After the very first start the window before is empty, so "Double-time lift" is silent for half a bar. It should play the present until there is a past |
+
 ## Shared code
 
 | Where | Fault |
@@ -48,7 +81,7 @@ Found by the people who built, tested and wrote presets for the plugins. "Measur
 
 ## Measuring tools
 
-- `presets`: "moves" measures brightness only and reads 1.7 for the dry test loop. Compare with movement switched off, and add level, width and pitch.
+- `presets`: "moves" shows brightness and level, but not width or pitch, and decay counts as movement. Compare with movement switched off.
 - `presets`: six seconds are too short for four- and eight-bar movement, one test loop does not suit every plugin, and camera routes cannot be driven.
 - `measure::spectrum` hides the first milliseconds of a sound.
 - Screenshots of instruments are taken after the last note, so they look idle.

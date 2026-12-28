@@ -4,6 +4,8 @@
 
 **Privacy.** Pictures stay in the program's own memory for a fraction of a second. They are never stored and never sent. Only the numbers leave the program, and only to other programs on your computer. The camera stays off until you press Start, and a red sign shows whenever it is on.
 
+**State.** Hand tracking has been checked on photographs. Nobody has yet tried the program with a real camera, or on Windows or macOS.
+
 ## Set up
 
 ### Windows
@@ -19,7 +21,7 @@ The same, except that macOS asks once whether the program may use the camera. If
 
 ### Linux
 
-You need read access to `/dev/video*`, often through the group `video`. ALSA must be present for MIDI.
+You need read access to `/dev/video*`, often through the group `video`. ALSA must be present for MIDI, and the window needs `libxkbcommon-x11`.
 
 ## What each value does
 
@@ -34,8 +36,8 @@ You need read access to `/dev/video*`, often through the group `video`. ALSA mus
 | Tilt | The line from wrist to middle finger | leaning left by 60 degrees | leaning right by 60 degrees; 0.5 is upright |
 | Near | Size of the palm | far | close |
 | Hands apart | Distance between both palms | together | far apart |
-| Movement in view | How much of the picture changes | still | a lot |
-| Movement side, height | Where the change is | left, bottom | right, top |
+| Motion | How much of the picture changes | still | a lot |
+| Motion side, height | Where the change is | left, bottom | right, top |
 | Light | Brightness of the picture | dark | bright |
 | Warmth | Red against blue | blue light | red light |
 
@@ -52,10 +54,10 @@ Open and pinch are measured in palm lengths, so they stay the same whether you a
 1. **Filter by hand.** Right hand open to the filter cutoff of a synth. A fist is dark, a spread hand is bright. Use Learn so that a relaxed hand sits in the middle.
 2. **A pinch for the delay throw.** Right pinch to the send of a delay. Pinch on the last word of a phrase, let go, and the echoes fade.
 3. **Conduct the room.** Hands apart to reverb size, left hand height to reverb level. Opening your arms opens the space.
-4. **Dance as an instrument.** Movement in view to distortion drive or to the density of a granular effect, with the camera on the dancers rather than on you. This one needs no hands and works for a crowd.
+4. **Dance as an instrument.** Motion to distortion drive or to the density of a granular effect, with the camera on the dancers rather than on you. This one needs no hands and works for a crowd.
 5. **Let the evening in.** Light to the level of a pad, warmth to its colour, over an hour at a window. Set Smooth to 100 %.
 
-While your hands are on a Push, aim the camera at them from the front, or use movement, light and warmth, which need no visible palm.
+While your hands are on a Push, aim the camera at them from the front, or use motion, light and warmth, which need no visible palm.
 
 ## Other programs
 
@@ -86,7 +88,7 @@ While your hands are on a Push, aim the camera at them from the front, or use mo
 | Values lag | Move Smooth to the left. Check the pictures per second under the preview: many cameras halve their speed in the dark. |
 | Light and warmth drift by themselves | The camera corrects its own exposure and white balance. Switch that off in the camera maker's program. |
 | "Another Common Tone Camera is already running" | Close the other one. Only one may feed the plugins. |
-| Lens shows no camera | "Send to Live (Lens)" must be on and say "sending", with port 9010. If it says "waits for the camera", press Start. |
+| Lens shows no camera | "Send to Live (Lens)" must be on and say "sending", with port 9010. If it says "waiting", press Start. |
 | A plugin does not react | Is a camera source connected in the plugin, and is the camera started? The plugin must run on the same computer under the same user. |
 
 ## Without a window
@@ -94,3 +96,10 @@ While your hands are on a Push, aim the camera at them from the front, or use mo
 `common-tone-camera --headless` runs with the settings that the window saved and switches the camera on. `--demo` plays drawn hands instead of a camera, which is handy for trying connections. `--source <picture or folder>` uses pictures. `--help` lists everything.
 
 Settings are in `camera.json` in the Common Tone folder: `%APPDATA%\Common Tone` on Windows, `~/Library/Application Support/Common Tone` on macOS, `~/.config/Common Tone` on Linux.
+
+## Packaging
+
+- Linux: building needs the ALSA, V4L and libclang development packages; running needs `libxkbcommon-x11`.
+- macOS: the program must be a bundle with `Technical/crates/ct-camera/assets/Info.plist`, or the system refuses the camera. This code has never been compiled on macOS.
+- Windows: a build with the GNU tools runs under Wine. The Microsoft build has not been tried.
+- The networks are inside the program (56 MB on Linux). `assets/LICENSE` (Apache 2.0) must go with it.

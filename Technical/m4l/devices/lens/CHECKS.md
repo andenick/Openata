@@ -2,7 +2,7 @@
 
 Nothing here has been opened in Max, Live or Push. The tests run the built device in a simulator with an invented Live Set (`stage.mjs`), written from documentation. Do the checks in this order. Stop at the first failure in part 1 and report the text of the Max console.
 
-**Before you start.** Open Common Tone Camera, start the camera and switch on OSC, port 9010. OSC is off by default. Put Lens on a MIDI track before an instrument. Use a copy of a Set, not your only one.
+**Before you start.** Open Common Tone Camera, start the camera and look for "Send to Live (Lens)", which must say that it is sending. It uses OSC on port 9010 of this computer and is on by default. Put Lens on a MIDI track before an instrument. Use a copy of a Set, not your only one.
 
 ## Why a MIDI effect
 

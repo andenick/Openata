@@ -10,11 +10,11 @@ A free, open-source suite of effects, instruments and MIDI tools for Ableton Liv
 | Movement: LFOs, steps, recorded moves, touch and camera, built into every plugin | Works in tests and pictures |
 | Shared DSP library | Done, measured, 109 tests |
 | Effects | All 41 built and passing their tests, including slowest-block and movement checks. A performance review is under way |
-| Instruments | All 29 written, in the suite and through the full tests with their built-in presets. Two draft presets (Vowel, Reed) are still too loud. Nobody has listened to them yet |
-| Presets | Essentials in every finished plugin; larger grouped collections are drafts being measured |
+| Instruments | All 29 written and in the suite. A new test presses four pads as hard as they go; the faults it finds are being fixed. Nobody has listened to them yet |
+| Presets | Grouped collections for all 70 plugins, about 1,700 presets, chosen by measurement. Known weak spots are in [KNOWN_FAULTS.md](Technical/docs/KNOWN_FAULTS.md) |
 | Kits: presets of several plugins that belong together | 28 written, see [KITS.md](Technical/docs/KITS.md). All balanced, none clips |
-| Common Tone Camera: hands as controllers | Being built. Never tried with a real camera |
-| Max for Live | 45 devices built and tested in our own simulator, never opened in Max. Shared faults are being fixed |
+| Common Tone Camera: hands as controllers | Built. Follows two hands in photographs and drawn test pictures; 40 tests. Never tried with a real camera, on Windows or on macOS |
+| Max for Live | 45 devices built and tested in our own simulator (989 tests), never opened in Max or Live |
 | Agent access | Server, `common-tone` program and guide work in tests; not connected to the plugins yet |
 | macOS, Windows, Audio Units | Build workflow written, never run |
 
