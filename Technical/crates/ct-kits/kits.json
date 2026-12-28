@@ -8,10 +8,10 @@
   {"track":"Master","part":"master","chain":["ember: Mix bus glue","ceiling: Safety net"],"play":"","level":0.0}
  ]},
  {"name":"Warehouse at five","group":"Start a track","bpm":138.0,"desc":"Hard techno: distorted kick, screaming line and metal in a huge room","tags":["techno","dark","hard"],"tracks":[
-  {"track":"Kick","part":"kick","chain":["thud: Techno tunnel"],"play":"Every beat","level":0.0},
-  {"track":"Line","part":"lead","chain":["nettle: Warehouse","orchard: Gallop"],"play":"Sixteenths on one or two notes; hit some harder","level":0.0},
+  {"track":"Kick","part":"kick","chain":["thud: Techno tunnel"],"play":"Every beat","level":-9.0},
+  {"track":"Line","part":"lead","chain":["nettle: Warehouse","orchard: Gallop"],"play":"Sixteenths on one or two notes; hit some harder","level":-7.0},
   {"track":"Metal","part":"hits","chain":["anvil: Struck sheet","places: Rain in a cathedral"],"play":"One hit every other bar","level":0.0},
-  {"track":"Fog","part":"drone","chain":["mist: Low fog","sluice: Slow tide"],"play":"One long low note; pressure lifts it","level":0.0},
+  {"track":"Fog","part":"drone","chain":["mist: Low fog","sluice: Slow tide"],"play":"One long low note; pressure lifts it","level":-4.0},
   {"track":"Master","part":"master","chain":["shear: Before the limiter","ceiling: Safety net"],"play":"","level":0.0}
  ]},
  {"name":"Half-time weight","group":"Start a track","bpm":140.0,"desc":"Sliding 808, a lazy yowling line and glass above it","tags":["drill","bass","dark"],"tracks":[
@@ -32,15 +32,15 @@
  {"name":"Dusty afternoon","group":"Start a track","bpm":82.0,"desc":"Lo-fi: wooden kick, soft keys on an old tape and rain on the window","tags":["lofi","soft","chill"],"tracks":[
   {"track":"Kick","part":"kick","chain":["thud: Wood beater","keepsake: Dusty loop"],"play":"Loose, a little late","level":0.0},
   {"track":"Bass","part":"bass","chain":["nettle: Round weight","reel: Soul seven-and-a-half"],"play":"Follow the kick","level":0.0},
-  {"track":"Keys","part":"chords","chain":["sextet: Ballad keys","tide: Suitcase keys","keepsake: Just a memory"],"play":"Sevenths and ninths, played softly","level":0.0},
-  {"track":"Glass","part":"lead","chain":["mist: Glass keys","keepsake: Rain on the window"],"play":"Three or four notes a bar","level":0.0},
+  {"track":"Keys","part":"chords","chain":["sextet: Ballad keys","tide: Suitcase keys","keepsake: Just a memory"],"play":"Sevenths and ninths, played softly","level":-5.0},
+  {"track":"Glass","part":"lead","chain":["mist: Glass keys","keepsake: Rain on the window"],"play":"Three or four notes a bar","level":-6.0},
   {"track":"Master","part":"master","chain":["reel: Master polish","ceiling: Safety net"],"play":"","level":0.0}
  ]},
  {"name":"Weather report","group":"Start a track","bpm":70.0,"desc":"Ambient: strings, glass and a hum that melt into one another","tags":["ambient","pad","slow"],"tracks":[
-  {"track":"Strings","part":"pad","chain":["mist: Slow strings","lantern: Guitar halo"],"play":"Two chords, very long","level":0.0},
-  {"track":"Sky","part":"pad","chain":["compass: Slow weather","stillness: Notes into pads"],"play":"One chord every four bars","level":0.0},
+  {"track":"Strings","part":"pad","chain":["mist: Slow strings","lantern: Guitar halo"],"play":"Two chords, very long","level":-5.0},
+  {"track":"Sky","part":"pad","chain":["compass: Slow weather","stillness: Notes into pads"],"play":"One chord every four bars","level":-9.0},
   {"track":"Glass","part":"lead","chain":["anvil: Glass harp","places: Slow bloom pad"],"play":"Single notes; let each one end","level":0.0},
-  {"track":"Hum","part":"drone","chain":["vowel: Hum","clearing: Endless"],"play":"The root, low","level":0.0},
+  {"track":"Hum","part":"drone","chain":["vowel: Hum","clearing: Endless"],"play":"The root, low","level":-2.0},
   {"track":"Master","part":"master","chain":["contour: Mix bus polish","ceiling: Acoustic and wide"],"play":"","level":0.0}
  ]},
  {"name":"Night drive","group":"Start a track","bpm":104.0,"desc":"Synthwave: dry kick, snapping bass, wide strings and a giant lead","tags":["synthwave","retro","wide"],"tracks":[
@@ -67,9 +67,9 @@
   {"track":"Master","part":"master","chain":["ember: Mix bus glue","ceiling: Acoustic and wide"],"play":"","level":0.0}
  ]},
  {"name":"Opening titles","group":"Start a track","bpm":60.0,"desc":"Film: a dark floor, a choir in a hall and one bell","tags":["film","slow","big"],"tracks":[
-  {"track":"Floor","part":"drone","chain":["mist: Low fog","ember: Iron low end"],"play":"One note for the whole scene","level":0.0},
-  {"track":"Choir","part":"pad","chain":["vowel: Evening choir","clearing: Concert hall"],"play":"Open fifths, then a third","level":0.0},
-  {"track":"Bell","part":"hits","chain":["anvil: Temple bell","places: Rain in a cathedral"],"play":"Once every four bars","level":0.0},
+  {"track":"Floor","part":"drone","chain":["mist: Low fog","ember: Iron low end"],"play":"One note for the whole scene","level":-4.0},
+  {"track":"Choir","part":"pad","chain":["vowel: Evening choir","clearing: Concert hall"],"play":"Open fifths, then a third","level":-13.0},
+  {"track":"Bell","part":"hits","chain":["anvil: Temple bell","places: Rain in a cathedral"],"play":"Once every four bars","level":-1.0},
   {"track":"Horizon","part":"chords","chain":["sextet: Slow horizon","breadth: Wide pad"],"play":"Enters late","level":0.0},
   {"track":"Master","part":"master","chain":["contour: Mix bus polish","ceiling: Acoustic and wide"],"play":"","level":0.0}
  ]},
@@ -83,8 +83,8 @@
  {"name":"Left hand, right hand","group":"Play it live","bpm":100.0,"desc":"Split the pads: sliding bass on the left, brass that breathes on the right","tags":["push","pressure","bass"],"tracks":[
   {"track":"Bass","part":"bass","chain":["nettle: Rubber line","squeeze: Even bass"],"play":"Left hand; overlap to slide","level":0.0},
   {"track":"Brass","part":"chords","chain":["sextet: Brass from nothing","sway: Clean guitar shine"],"play":"Right hand; pressure is the player's breath","level":-2.0},
-  {"track":"Kick","part":"kick","chain":["thud: 808 bass"],"play":"One pad, tuned to the root","level":-5.0},
-  {"track":"Echo","part":"return","chain":["orchard: Slapback"],"play":"A little of the brass","level":-14.0}
+  {"track":"Kick","part":"kick","chain":["thud: 808 bass"],"play":"One pad, tuned to the root","level":-6.0},
+  {"track":"Echo","part":"return","chain":["orchard: Slapback"],"play":"A little of the brass","level":-13.0}
  ]},
  {"name":"Acid hour","group":"Play it live","bpm":130.0,"desc":"One kick, one line and three filters to ride all night","tags":["acid","techno","performance"],"tracks":[
   {"track":"Kick","part":"kick","chain":["thud: Club kick"],"play":"Hold the pad and press for a roll","level":-4.0},
@@ -94,7 +94,7 @@
  ]},
  {"name":"Finger drums","group":"Play it live","bpm":120.0,"desc":"Four pads that answer to pressure: roll the kick, bend the skin, sweep the tom","tags":["push","drums","pressure"],"tracks":[
   {"track":"Kick","part":"kick","chain":["thud: Tight and dry","shear: Finger drumming"],"play":"Press while holding: a roll in time","level":-11.0},
-  {"track":"Tom","part":"hits","chain":["thud: Zap tom"],"play":"Pressure and velocity change the fall","level":-19.0},
+  {"track":"Tom","part":"hits","chain":["thud: Zap tom"],"play":"Pressure and velocity change the fall","level":-18.0},
   {"track":"Skin","part":"hits","chain":["anvil: Frame drum"],"play":"Press to bend the pitch","level":0.0},
   {"track":"Sheet","part":"hits","chain":["anvil: Struck sheet"],"play":"Accents","level":-8.0},
   {"track":"Room","part":"return","chain":["clearing: Drum room"],"play":"All pads, a little","level":-14.0}

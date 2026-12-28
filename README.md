@@ -12,7 +12,7 @@ A free, open-source suite of effects, instruments and MIDI tools for Ableton Liv
 | Effects | All 41 built and passing their tests, including slowest-block and movement checks. A performance review is under way |
 | Instruments | All 29 written, in the suite and through the full tests with their built-in presets. Two draft presets (Vowel, Reed) are still too loud. Nobody has listened to them yet |
 | Presets | Essentials in every finished plugin; larger grouped collections are drafts being measured |
-| Kits: presets of several plugins that belong together | 28 written, see [KITS.md](Technical/docs/KITS.md). 24 balanced; 4 wait for one instrument |
+| Kits: presets of several plugins that belong together | 28 written, see [KITS.md](Technical/docs/KITS.md). All balanced, none clips |
 | Common Tone Camera: hands as controllers | Being built. Never tried with a real camera |
 | Max for Live | 45 devices built and tested in our own simulator, never opened in Max. Shared faults are being fixed |
 | Agent access | Server, `common-tone` program and guide work in tests; not connected to the plugins yet |

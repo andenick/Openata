@@ -23,19 +23,19 @@ Warm house: firm kick, woody bass and brass chords that duck with the beat. 124 
 
 ### Warehouse at five
 
-Hard techno: distorted kick, screaming line and metal in a huge room. 138 bpm. Not measured yet.
+Hard techno: distorted kick, screaming line and metal in a huge room. 138 bpm. Together -12.8 LUFS, peak -2.7 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
-| Kick | **Thud** Techno tunnel |  |  | Every beat |
-| Line | **Nettle** Warehouse → **Orchard** Gallop |  |  | Sixteenths on one or two notes; hit some harder |
-| Metal | **Anvil** Struck sheet → **Places** Rain in a cathedral |  |  | One hit every other bar |
-| Fog | **Mist** Low fog → **Sluice** Slow tide |  |  | One long low note; pressure lifts it |
-| Master | **Shear** Before the limiter → **Ceiling** Safety net |  |  |  |
+| Kick | **Thud** Techno tunnel | -9 dB | 0.0 ms | Every beat |
+| Line | **Nettle** Warehouse → **Orchard** Gallop | -7 dB | 0.1 ms | Sixteenths on one or two notes; hit some harder |
+| Metal | **Anvil** Struck sheet → **Places** Rain in a cathedral | +0 dB | 0.0 ms | One hit every other bar |
+| Fog | **Mist** Low fog → **Sluice** Slow tide | -4 dB | 1.5 ms | One long low note; pressure lifts it |
+| Master | **Shear** Before the limiter → **Ceiling** Safety net | +0 dB | 11.9 ms |  |
 
 ### Half-time weight
 
-Sliding 808, a lazy yowling line and glass above it. 140 bpm. Together -14.3 LUFS, peak -4.6 dBFS with test parts.
+Sliding 808, a lazy yowling line and glass above it. 140 bpm. Together -14.4 LUFS, peak -4.1 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
@@ -60,27 +60,27 @@ Dub: round kick, deep bass and stabs that disappear into dark echoes. 72 bpm. To
 
 ### Dusty afternoon
 
-Lo-fi: wooden kick, soft keys on an old tape and rain on the window. 82 bpm. Not measured yet.
+Lo-fi: wooden kick, soft keys on an old tape and rain on the window. 82 bpm. Together -18.0 LUFS, peak -4.1 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
-| Kick | **Thud** Wood beater → **Keepsake** Dusty loop |  |  | Loose, a little late |
-| Bass | **Nettle** Round weight → **Reel** Soul seven-and-a-half |  |  | Follow the kick |
-| Keys | **Sextet** Ballad keys → **Tide** Suitcase keys → **Keepsake** Just a memory |  |  | Sevenths and ninths, played softly |
-| Glass | **Mist** Glass keys → **Keepsake** Rain on the window |  |  | Three or four notes a bar |
-| Master | **Reel** Master polish → **Ceiling** Safety net |  |  |  |
+| Kick | **Thud** Wood beater → **Keepsake** Dusty loop | +0 dB | 2.6 ms | Loose, a little late |
+| Bass | **Nettle** Round weight → **Reel** Soul seven-and-a-half | +0 dB | 3.4 ms | Follow the kick |
+| Keys | **Sextet** Ballad keys → **Tide** Suitcase keys → **Keepsake** Just a memory | -5 dB | 2.6 ms | Sevenths and ninths, played softly |
+| Glass | **Mist** Glass keys → **Keepsake** Rain on the window | -6 dB | 2.6 ms | Three or four notes a bar |
+| Master | **Reel** Master polish → **Ceiling** Safety net | +0 dB | 13.4 ms |  |
 
 ### Weather report
 
-Ambient: strings, glass and a hum that melt into one another. 70 bpm. Not measured yet.
+Ambient: strings, glass and a hum that melt into one another. 70 bpm. Together -13.2 LUFS, peak -1.1 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
-| Strings | **Mist** Slow strings → **Lantern** Guitar halo |  |  | Two chords, very long |
-| Sky | **Compass** Slow weather → **Stillness** Notes into pads |  |  | One chord every four bars |
-| Glass | **Anvil** Glass harp → **Places** Slow bloom pad |  |  | Single notes; let each one end |
-| Hum | **Vowel** Hum → **Clearing** Endless |  |  | The root, low |
-| Master | **Contour** Mix bus polish → **Ceiling** Acoustic and wide |  |  |  |
+| Strings | **Mist** Slow strings → **Lantern** Guitar halo | -5 dB | 0.0 ms | Two chords, very long |
+| Sky | **Compass** Slow weather → **Stillness** Notes into pads | -9 dB | 85.3 ms | One chord every four bars |
+| Glass | **Anvil** Glass harp → **Places** Slow bloom pad | +0 dB | 0.0 ms | Single notes; let each one end |
+| Hum | **Vowel** Hum → **Clearing** Endless | -2 dB | 0.0 ms | The root, low |
+| Master | **Contour** Mix bus polish → **Ceiling** Acoustic and wide | +0 dB | 10.1 ms |  |
 
 ### Night drive
 
@@ -122,15 +122,15 @@ Mallets, frame drum and a kick with a beater: nothing sounds like a machine. 96 
 
 ### Opening titles
 
-Film: a dark floor, a choir in a hall and one bell. 60 bpm. Not measured yet.
+Film: a dark floor, a choir in a hall and one bell. 60 bpm. Together -14.2 LUFS, peak -1.3 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
-| Floor | **Mist** Low fog → **Ember** Iron low end |  |  | One note for the whole scene |
-| Choir | **Vowel** Evening choir → **Clearing** Concert hall |  |  | Open fifths, then a third |
-| Bell | **Anvil** Temple bell → **Places** Rain in a cathedral |  |  | Once every four bars |
-| Horizon | **Sextet** Slow horizon → **Breadth** Wide pad |  |  | Enters late |
-| Master | **Contour** Mix bus polish → **Ceiling** Acoustic and wide |  |  |  |
+| Floor | **Mist** Low fog → **Ember** Iron low end | -4 dB | 1.7 ms | One note for the whole scene |
+| Choir | **Vowel** Evening choir → **Clearing** Concert hall | -13 dB | 0.0 ms | Open fifths, then a third |
+| Bell | **Anvil** Temple bell → **Places** Rain in a cathedral | -1 dB | 0.0 ms | Once every four bars |
+| Horizon | **Sextet** Slow horizon → **Breadth** Wide pad | +0 dB | 0.0 ms | Enters late |
+| Master | **Contour** Mix bus polish → **Ceiling** Acoustic and wide | +0 dB | 10.1 ms |  |
 
 ## Play it live
 
@@ -148,14 +148,14 @@ Four sounds that are silent until you press the pads: pressure is the volume. 90
 
 ### Left hand, right hand
 
-Split the pads: sliding bass on the left, brass that breathes on the right. 100 bpm. Together -16.5 LUFS, peak -3.8 dBFS with test parts.
+Split the pads: sliding bass on the left, brass that breathes on the right. 100 bpm. Together -16.5 LUFS, peak -3.9 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
 | Bass | **Nettle** Rubber line → **Squeeze** Even bass | +0 dB | 0.2 ms | Left hand; overlap to slide |
 | Brass | **Sextet** Brass from nothing → **Sway** Clean guitar shine | -2 dB | 0.0 ms | Right hand; pressure is the player's breath |
-| Kick | **Thud** 808 bass | -5 dB | 0.0 ms | One pad, tuned to the root |
-| Echo | **Orchard** Slapback | -14 dB | 0.0 ms | A little of the brass |
+| Kick | **Thud** 808 bass | -6 dB | 0.0 ms | One pad, tuned to the root |
+| Echo | **Orchard** Slapback | -13 dB | 0.0 ms | A little of the brass |
 
 ### Acid hour
 
@@ -170,12 +170,12 @@ One kick, one line and three filters to ride all night. 130 bpm. Together -16.4 
 
 ### Finger drums
 
-Four pads that answer to pressure: roll the kick, bend the skin, sweep the tom. 120 bpm. Together -23.3 LUFS, peak -4.0 dBFS with test parts.
+Four pads that answer to pressure: roll the kick, bend the skin, sweep the tom. 120 bpm. Together -23.4 LUFS, peak -3.9 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
 | Kick | **Thud** Tight and dry → **Shear** Finger drumming | -11 dB | 0.1 ms | Press while holding: a roll in time |
-| Tom | **Thud** Zap tom | -19 dB | 0.0 ms | Pressure and velocity change the fall |
+| Tom | **Thud** Zap tom | -18 dB | 0.0 ms | Pressure and velocity change the fall |
 | Skin | **Anvil** Frame drum | +0 dB | 0.0 ms | Press to bend the pitch |
 | Sheet | **Anvil** Struck sheet | -8 dB | 0.0 ms | Accents |
 | Room | **Clearing** Drum room | -14 dB | 0.0 ms | All pads, a little |
