@@ -76,7 +76,13 @@ for (const e of paired) test(e.name + ' keeps every original control and reaches
       assert.deepEqual(visible(p), ['mode', ...visible(old).map(k => prefix(mode) + k)])
     }
   }
-  assert.deepEqual(controls.sort(), e.parameters.slice(1).map(q => q.id).sort())
+  const meters = controls.filter(id => id.endsWith('_meter'))
+  const existing = controls.filter(id => !meters.includes(id))
+  assert.deepEqual(e.parameters.slice(1).map(q => q.id), [...existing, ...meters])
+  if (meters.length) {
+    const parameters = meters.map(id => e.parameters.find(p => p.id === id).name)
+    assert.deepEqual(e.push_banks.at(-1), {name: 'Timing', parameters})
+  }
   assert.deepEqual(p.errors(), [])
 })
 

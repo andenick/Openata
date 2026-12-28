@@ -13861,7 +13861,12 @@
       "Walk Gate %",
       "Walk Backbeat %",
       "Walk Highest Note",
-      "Walk Velocity",
+      "Walk Velocity"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
       "Walk Meter"
      ]
     }
@@ -15614,27 +15619,6 @@
      "unit": ""
     },
     {
-     "id": "a_meter",
-     "name": "Mutate Meter",
-     "short": "Meter",
-     "hint": "Live uses the clip signature when supplied, otherwise the Set. Pick a meter to override it in this device. Choices: Live, 4/4, 3/4, 5/4, 6/8, 7/8, 9/8, 12/8. Default Live.",
-     "kind": "choice",
-     "min": 0,
-     "max": 7,
-     "default": 0,
-     "unit": "",
-     "items": [
-      "Live",
-      "4/4",
-      "3/4",
-      "5/4",
-      "6/8",
-      "7/8",
-      "9/8",
-      "12/8"
-     ]
-    },
-    {
      "id": "b_novelty",
      "name": "Learn Novelty %",
      "short": "Novelty",
@@ -15755,6 +15739,27 @@
      "unit": "st"
     },
     {
+     "id": "a_meter",
+     "name": "Mutate Meter",
+     "short": "Meter",
+     "hint": "Live uses the clip signature when supplied, otherwise the Set. Pick a meter to override it in this device. Choices: Live, 4/4, 3/4, 5/4, 6/8, 7/8, 9/8, 12/8. Default Live.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Live",
+      "4/4",
+      "3/4",
+      "5/4",
+      "6/8",
+      "7/8",
+      "9/8",
+      "12/8"
+     ]
+    },
+    {
      "id": "b_meter",
      "name": "Learn Meter",
      "short": "Meter",
@@ -15795,8 +15800,7 @@
      "parameters": [
       "Mutate Seed",
       "Mutate Keep Shape",
-      "Mutate Notes",
-      "Mutate Meter"
+      "Mutate Notes"
      ]
     },
     {
@@ -15816,7 +15820,13 @@
      "name": "Learn 2",
      "parameters": [
       "Learn Link %",
-      "Learn Range st",
+      "Learn Range st"
+     ]
+    },
+    {
+     "name": "Timing",
+     "parameters": [
+      "Mutate Meter",
       "Learn Meter"
      ]
     }

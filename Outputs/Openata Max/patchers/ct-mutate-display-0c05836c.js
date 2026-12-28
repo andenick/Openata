@@ -1,5 +1,5 @@
 // Openata Variation, Common Tone. MIT OR Apache-2.0. Built from Technical/m4l; edit the source there, not here.
-var P = {"mode": 0, "a_distance": 35, "a_reach": 2, "a_rhythm": 30, "a_density": 0, "a_touch": 25, "a_anchor": 1, "a_contour": 1, "a_notes": 0, "a_build": 0, "a_seed": 1, "a_meter": 0, "b_novelty": 40, "b_memory": 3, "b_copies": 4, "b_keep": 0, "b_density": 0, "b_phrase": 1, "b_ending": 1, "b_seed": 1, "b_link": 50, "b_range": 2, "b_meter": 0};
+var P = {"mode": 0, "a_distance": 35, "a_reach": 2, "a_rhythm": 30, "a_density": 0, "a_touch": 25, "a_anchor": 1, "a_contour": 1, "a_notes": 0, "a_build": 0, "a_seed": 1, "b_novelty": 40, "b_memory": 3, "b_copies": 4, "b_keep": 0, "b_density": 0, "b_phrase": 1, "b_ending": 1, "b_seed": 1, "b_link": 50, "b_range": 2, "a_meter": 0, "b_meter": 0};
 function param(id, value) { P[id] = value; if (typeof changed === "function") changed(id, value); }
 var T = {"field": [0.4784, 0.8275, 0.9804], "hi": [0.6471, 0.8824, 0.9882], "lo": [0.4314, 0.7412, 0.8745], "ink": [0.0706, 0.1098, 0.102], "paper": [0.9569, 0.9686, 0.9608]};
 var NAME = "Openata Variation", CANVAS = true;

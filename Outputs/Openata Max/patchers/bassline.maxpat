@@ -10949,7 +10949,31 @@
 						"Walk Backbeat %",
 						"Walk Highest Note",
 						"Walk Velocity",
-						"Walk Meter"
+						"-"
+					],
+					"buttons": [
+						"-",
+						"-",
+						"-",
+						"-",
+						"-",
+						"-",
+						"-",
+						"-"
+					]
+				},
+				"4": {
+					"index": 4,
+					"name": "Timing",
+					"parameters": [
+						"Walk Meter",
+						"-",
+						"-",
+						"-",
+						"-",
+						"-",
+						"-",
+						"-"
 					],
 					"buttons": [
 						"-",

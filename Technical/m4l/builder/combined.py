@@ -24,19 +24,26 @@ class TwoModes(Device):
         self.names = MODES[first.slug, second.slug]
         hint = HINTS[first.slug] + ' Each mode remembers its own settings.'
         params = [Choice('mode', 'Mode', hint, self.names)]
-        groups, banks = [], []
+        groups, banks, timing = [], [], []
         macros = ['mode']
         for prefix, title, d in zip(('a_', 'b_'), self.names, self.sources):
             if d.type != first.type or d.engine != 'v8' or d.raw or d.play or d.wiring:
                 raise ValueError(f'{d.name} now needs separate wiring')
-            params.extend(replace(p, id=prefix+p.id, name=title+' '+p.name) for p in d.params)
+            # Append new timing controls after BOTH modes. Inserting the first
+            # mode's meter here would shift the second mode's automation slots.
+            for p in d.params:
+                target = timing if p.id == 'meter' else params
+                target.append(replace(p, id=prefix+p.id, name=title+' '+p.name))
             for group in d.groups:
                 label = group.title if d.tool else title+' '+group.title
                 groups.append(type(group)(label, [prefix+i for i in group.params]))
-            ordered = [prefix+i for i in d.macros] + [prefix+i for i in d.by_id if i not in d.macros]
+            ordered = [prefix+i for i in d.macros] + [prefix+i for i in d.by_id if i not in d.macros and i != 'meter']
             if d is first:
                 macros += ordered[:7]
             banks.append((title, [i for i in ordered if i not in macros]))
+        if timing:
+            params.extend(timing)
+            banks.append(('Timing', [p.id for p in timing]))
         if first.tool:
             if len(first.groups) != len(second.groups) or not all(isinstance(g, Page) for g in groups):
                 raise ValueError('The two modes need matching page counts')
