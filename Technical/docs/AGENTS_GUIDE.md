@@ -6,9 +6,17 @@ Everything goes through one program, `common-tone`. It runs on your computer and
 
 ## Setting up
 
-**1. Install the program.** `Technical/scripts/bundle.py` builds it together with the plugins, and `Technical/scripts/install.py` copies everything to its place and prints the full path of the program: `~/.local/bin/common-tone` on macOS and Linux, `%LOCALAPPDATA%\Programs\Common Tone\common-tone.exe` on Windows. In a downloaded package it lies next to the plugins; put it wherever you like.
+**1. Install the program.** The setup program and `Technical/scripts/install.py` put it here, together with the plugins:
 
-To build only the program you need [Rust](https://rustup.rs) (and on Linux nothing else):
+| | Setup program | `install.py` |
+|---|---|---|
+| Windows | `C:\Program Files\Common Tone\common-tone.exe` | `%LOCALAPPDATA%\Programs\Common Tone\common-tone.exe` |
+| macOS | `/Applications/Common Tone/common-tone` | `~/.local/bin/common-tone` |
+| Linux | `~/.local/bin/common-tone` | `~/.local/bin/common-tone` |
+
+`install.py` installs what `Technical/scripts/bundle.py` built, and prints the full path.
+
+To build only the program you need [Rust](https://rustup.rs) and a few minutes. This one goes to `~/.cargo/bin`, which is on your search path already:
 
 ```sh
 cargo install --path Technical/crates/ct-agent
@@ -24,7 +32,7 @@ common-tone --version
 
 Rendering without a DAW needs no permission.
 
-**3. Connect your agent.** It starts the program itself.
+**3. Connect your agent.** It starts the program itself. If your terminal does not find `common-tone`, write the full path from the table instead.
 
 Claude Code:
 

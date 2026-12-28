@@ -35,11 +35,13 @@ pub fn semitones_to_ratio(semitones: f32) -> f32 {
 
 /// Clamp for computed bounds: unlike [`f32::clamp`] it never panics. NaN and crossed bounds give one
 /// of the bounds.
+#[inline]
 pub(crate) fn limit(x: f32, lo: f32, hi: f32) -> f32 {
     x.max(lo).min(hi)
 }
 
 /// `f64` version of [`limit`].
+#[inline]
 pub(crate) fn limit64(x: f64, lo: f64, hi: f64) -> f64 {
     x.max(lo).min(hi)
 }
@@ -96,14 +98,18 @@ pub fn fast_tanh(x: f32) -> f32 {
 /// Absolute error below 4e-7 for phases in -1..1.
 #[inline]
 pub fn sin_turns(turns: f32) -> f32 {
+    // Adding 1.5 · 2^23 rounds to a whole number. `round` would be a function call on plain x86-64
+    // and keep the loops around it from vectorising.
+    const WHOLE: f32 = 12_582_912.0;
     // Fold to a quarter wave, then an 11th order odd polynomial.
-    let mut t = turns - turns.round();
+    let mut t = turns - ((turns + WHOLE) - WHOLE);
     if t > 0.25 {
         t = 0.5 - t;
     } else if t < -0.25 {
         t = -0.5 - t;
     }
-    let x = t * std::f32::consts::TAU;
+    // Phases beyond 4 million turns have no fraction left; keep the result finite all the same.
+    let x = t.clamp(-0.25, 0.25) * std::f32::consts::TAU;
     let x2 = x * x;
     x * (1.0
         + x2 * (-1.0 / 6.0
@@ -153,18 +159,27 @@ pub(crate) fn sinc(x: f64) -> f64 {
     if p.abs() < 1e-9 { 1.0 } else { p.sin() / p }
 }
 
-/// Dot product written so the compiler can vectorise it.
+/// Dot product written so the compiler can vectorise it: in runs of 16 and then of 4, whose sums are
+/// added in pairs, because one long chain of additions would take longer than the products.
 #[inline]
 pub(crate) fn dot(a: &[f32], b: &[f32]) -> f32 {
-    let mut acc = [0.0f32; 8];
-    let ((ac, ar), (bc, br)) = (a.as_chunks::<8>(), b.as_chunks::<8>());
-    let tail: f32 = ar.iter().zip(br).map(|(x, y)| x * y).sum();
-    for (x, y) in ac.iter().zip(bc) {
-        for i in 0..8 {
+    let ((a16, a), (b16, b)) = (a.as_chunks::<16>(), b.as_chunks::<16>());
+    let ((a4, a), (b4, b)) = (a.as_chunks::<4>(), b.as_chunks::<4>());
+    let mut acc = [0.0f32; 16];
+    for (x, y) in a16.iter().zip(b16) {
+        for i in 0..16 {
             acc[i] += x[i] * y[i];
         }
     }
-    acc.iter().sum::<f32>() + tail
+    let mut sum: [f32; 4] =
+        std::array::from_fn(|i| (acc[i] + acc[i + 4]) + (acc[i + 8] + acc[i + 12]));
+    for (x, y) in a4.iter().zip(b4) {
+        for i in 0..4 {
+            sum[i] += x[i] * y[i];
+        }
+    }
+    let tail: f32 = a.iter().zip(b).map(|(x, y)| x * y).sum();
+    (sum[0] + sum[2]) + (sum[1] + sum[3]) + tail
 }
 
 /// xorshift64* pseudo random generator (Vigna 2016). Fast, never allocates, not cryptographic.
@@ -204,6 +219,7 @@ impl Rng {
         lo + (hi - lo) * self.uniform()
     }
     /// Normal distribution, mean 0, standard deviation 1 (Box-Muller).
+    #[inline]
     pub fn gaussian(&mut self) -> f32 {
         let u = 1.0 - self.uniform();
         (-2.0 * u.ln()).sqrt() * sin_turns(self.uniform())
@@ -536,4 +552,44 @@ pub fn voice_gain(n: f32) -> f32 {
     } else {
         n.sqrt().recip()
     }
+}
+
+/// `log2` of a positive normal number, error below 5e-6. Has no branch and calls no library, so a
+/// loop over a slice turns into vector code.
+#[inline(always)]
+pub fn fast_log2(x: f32) -> f32 {
+    let bits = x.to_bits();
+    let whole = (bits >> 23) as i32 - 127;
+    let m = f32::from_bits((bits & 0x7f_ffff) | 0x3f80_0000);
+    // ln m = 2 atanh t, taken from the middle of the octave.
+    let t = (m - std::f32::consts::SQRT_2) / (m + std::f32::consts::SQRT_2);
+    let u = t * t;
+    whole as f32 + 0.5 + 2.885_390_1 * t * (1.0 + u * (1.0 / 3.0 + u * (0.2 + u / 7.0)))
+}
+
+/// `2^x` for `x` up to 127, relative error below 5e-7. Below -126 it stays at the smallest normal
+/// number. Turns into vector code like [`fast_log2`].
+#[inline(always)]
+pub fn fast_exp2(x: f32) -> f32 {
+    let x = if x < -126.0 { -126.0 } else { x };
+    // Adding 1.5 * 2^23 rounds to a whole number and leaves it in the low bits.
+    let t = x + 12_582_912.0;
+    let f = (x - (t - 12_582_912.0)) * std::f32::consts::LN_2;
+    let p = 1.0
+        + f * (1.0
+            + f * (0.5 + f * (1.0 / 6.0 + f * (1.0 / 24.0 + f * (1.0 / 120.0 + f / 720.0)))));
+    p * f32::from_bits((t.to_bits() << 23).wrapping_add(127 << 23))
+}
+
+/// A power in dB, for positive normal numbers, error below 2e-5 dB from -150 to 150 dB. See
+/// [`fast_log2`].
+#[inline(always)]
+pub fn fast_power_db(power: f32) -> f32 {
+    3.010_299_9 * fast_log2(power)
+}
+
+/// [`db_to_lin`] for loops over many bands or bins. See [`fast_exp2`].
+#[inline(always)]
+pub fn fast_db_to_lin(db: f32) -> f32 {
+    fast_exp2(db * 0.166_096_4)
 }

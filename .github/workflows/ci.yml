@@ -1,4 +1,16 @@
 name: CI
+# Tests, plugins for the three systems, and an installer for each that is really installed and removed.
+#
+# Signing is optional and only tried for releases (input `sign`). A step marked "Optional" is skipped
+# when its certificate is not configured, and everything else works without it. To switch it on, add in
+# the repository's Settings > Secrets and variables > Actions:
+#   macOS     secrets MACOS_CERTIFICATES (.p12 with both "Developer ID" certificates, as base64 text)
+#             and MACOS_CERTIFICATES_PASSWORD; for notarising NOTARY_KEY (the text of the .p8 file),
+#             NOTARY_KEY_ID and NOTARY_ISSUER, from App Store Connect
+#   Windows   secret SIGNPATH_API_TOKEN; variables SIGNPATH_ORGANIZATION, SIGNPATH_PROJECT and
+#             SIGNPATH_POLICY. SignPath Foundation signs open-source programs for free. The project
+#             there needs two "artifact configurations": `parts` (plugins and programs, and the file
+#             in `removal`, whose name changes) and `setup` (the finished setup program)
 on:
   push:
     branches: [main]
@@ -8,6 +20,10 @@ on:
     inputs:
       audio_units:
         description: Build every Audio Unit instead of one
+        type: boolean
+        default: false
+      sign:
+        description: Sign, if certificates are configured
         type: boolean
         default: false
 permissions:
@@ -35,8 +51,10 @@ jobs:
             target
           key: test-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
           restore-keys: test-${{ hashFiles('Cargo.lock') }}-
-      - run: sudo apt-get update && sudo apt-get install -y libx11-dev libx11-xcb-dev libxcb1-dev libxcursor-dev libgl1-mesa-dev
+      - run: sudo apt-get update && sudo apt-get install -y libx11-dev libx11-xcb-dev libxcb1-dev libxcursor-dev libgl1-mesa-dev libasound2-dev libv4l-dev libclang-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libxml2-utils
       - run: python3 Technical/scripts/sync_registry.py --check
+      - name: Tests of the installers, with stand-ins for the plugins
+        run: python3 -m unittest discover -s Technical/packaging/tests
       - run: cargo test --workspace --locked --no-fail-fast
 
   bundle:
@@ -47,14 +65,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Linux, os: ubuntu-22.04, args: "" }
-          - { name: macOS, os: macos-latest, args: "--target aarch64-apple-darwin --target x86_64-apple-darwin" }
-          - { name: Windows, os: windows-latest, args: "" }
+          - { name: Linux, os: ubuntu-22.04, python: python3, args: "" }
+          - { name: macOS, os: macos-latest, python: python3, args: "--target aarch64-apple-darwin --target x86_64-apple-darwin" }
+          - { name: Windows, os: windows-latest, python: python, args: "" }
     defaults:
       run:
         shell: bash
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
+      SIGN_MACOS: ${{ inputs.sign && matrix.name == 'macOS' && secrets.MACOS_CERTIFICATES != '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/cache@v6
@@ -71,10 +90,34 @@ jobs:
           path: tools
           key: tools-${{ matrix.name }}-${{ env.CLAP_VALIDATOR }}-${{ env.PLUGINVAL }}
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libx11-dev libx11-xcb-dev libxcb1-dev libxcursor-dev libgl1-mesa-dev xvfb imagemagick libfreetype6 libasound2 libcurl4 libwebkit2gtk-4.0-37
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libx11-xcb-dev libxcb1-dev libxcursor-dev libgl1-mesa-dev libasound2-dev libv4l-dev libclang-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev xvfb imagemagick libfreetype6 libasound2 libcurl4 libwebkit2gtk-4.0-37
       - if: runner.os == 'macOS'
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
-      - run: python3 Technical/scripts/bundle.py ${{ matrix.args }} || python Technical/scripts/bundle.py ${{ matrix.args }}
+      - name: Optional, get the Apple certificates ready
+        if: env.SIGN_MACOS == 'true'
+        env:
+          MACOS_CERTIFICATES: ${{ secrets.MACOS_CERTIFICATES }}
+          MACOS_CERTIFICATES_PASSWORD: ${{ secrets.MACOS_CERTIFICATES_PASSWORD }}
+        run: Technical/packaging/macos/keychain.sh
+      - name: Plugins
+        run: ${{ matrix.python }} Technical/scripts/bundle.py ${{ matrix.args }}
+      - name: Programs with a window
+        run: ${{ matrix.python }} Technical/scripts/bundle.py --programs ${{ matrix.args }}
+      - name: What the files need from the computer
+        run: ${{ matrix.python }} Technical/packaging/tests/needs.py Outputs/plugins
+      - name: Audio Units
+        if: runner.os == 'macOS'
+        run: python3 Technical/scripts/bundle.py --au ${{ matrix.args }} ${{ inputs.audio_units && ' ' || '--only keel' }}
+      # Packed before the validators run, so that a complaint does not keep the files from anybody.
+      # A release still needs every step to pass.
+      - name: Pack
+        run: |
+          cp LICENSE-MIT LICENSE-APACHE NOTICE.md Outputs/plugins/
+          cd Outputs/plugins && if command -v zip >/dev/null; then zip -qry "../CommonTone-${{ matrix.name }}.zip" .; else 7z a -tzip "../CommonTone-${{ matrix.name }}.zip" . >/dev/null; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: CommonTone-${{ matrix.name }}
+          path: Outputs/CommonTone-${{ matrix.name }}.zip
       - name: Get validators
         if: steps.tools.outputs.cache-hit != 'true'
         run: |
@@ -83,6 +126,13 @@ jobs:
           cp tools/cargo/bin/clap-validator* tools/
           curl -fsSL -o tools/pluginval.zip "https://github.com/Tracktion/pluginval/releases/download/$PLUGINVAL/pluginval_${{ matrix.name }}.zip"
           cd tools && unzip -q pluginval.zip && rm -r pluginval.zip cargo
+      # As one archive, because artifacts forget which files are programs.
+      - run: tar cf tools.tar tools
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tools-${{ matrix.name }}
+          path: tools.tar
+          retention-days: 5
       - name: Validate (Linux)
         if: runner.os == 'Linux'
         run: Technical/scripts/validate.sh "$PWD/tools"
@@ -98,10 +148,9 @@ jobs:
         run: |
           $p = Start-Process tools/pluginval.exe -ArgumentList '--strictness-level','8','--validate',"$PWD/Outputs/plugins/CommonTone.vst3" -Wait -PassThru -NoNewWindow
           exit $p.ExitCode
-      - name: Audio Units
+      - name: Validate Audio Units
         if: runner.os == 'macOS'
         run: |
-          python3 Technical/scripts/bundle.py --au ${{ matrix.args }} ${{ inputs.audio_units && ' ' || '--only keel' }}
           mkdir -p ~/Library/Audio/Plug-Ins/Components
           cp -R Outputs/plugins/*.component ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
@@ -110,16 +159,126 @@ jobs:
       - name: Max for Live devices
         if: runner.os == 'Linux'
         run: python3 Technical/m4l/build.py && git diff --exit-code -- Outputs/max_for_live
-      - name: Pack
-        run: |
-          cp LICENSE-MIT LICENSE-APACHE NOTICE.md Outputs/plugins/
-          cd Outputs/plugins && if command -v zip >/dev/null; then zip -qry "../CommonTone-${{ matrix.name }}.zip" .; else 7z a -tzip "../CommonTone-${{ matrix.name }}.zip" . >/dev/null; fi
-      - uses: actions/upload-artifact@v7
-        with:
-          name: CommonTone-${{ matrix.name }}
-          path: Outputs/CommonTone-${{ matrix.name }}.zip
       - if: failure() && runner.os == 'Linux'
         uses: actions/upload-artifact@v7
         with:
           name: validation-logs
           path: target/validate/*.log
+
+  installer:
+    name: Installer (${{ matrix.name }})
+    needs: bundle
+    # Also when a validator complained on one system. Without the plugins the download below fails.
+    if: ${{ !cancelled() }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, os: ubuntu-22.04, python: python3, file: "CommonTone-*.tar.xz" }
+          - { name: macOS, os: macos-latest, python: python3, file: "CommonTone-*.pkg" }
+          - { name: Windows, os: windows-latest, python: python, file: "CommonTone-*-Setup.exe" }
+    defaults:
+      run:
+        shell: bash
+    env:
+      # This machine is thrown away afterwards, so the tests may really install.
+      COMMON_TONE_TEST_INSTALL: "yes"
+      SIGN_MACOS: ${{ inputs.sign && matrix.name == 'macOS' && secrets.MACOS_CERTIFICATES != '' }}
+      NOTARISE: ${{ inputs.sign && matrix.name == 'macOS' && secrets.MACOS_CERTIFICATES != '' && secrets.NOTARY_KEY != '' }}
+      SIGN_WINDOWS: ${{ inputs.sign && matrix.name == 'Windows' && secrets.SIGNPATH_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: tools-${{ matrix.name }}
+      - run: tar xf tools.tar
+      - uses: actions/download-artifact@v8
+        with:
+          name: CommonTone-${{ matrix.name }}
+          path: Outputs
+      - run: mkdir -p Outputs/plugins && unzip -q "Outputs/CommonTone-${{ matrix.name }}.zip" -d Outputs/plugins
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libxml2-utils xvfb libfreetype6 libasound2 libcurl4 libwebkit2gtk-4.0-37 libxcursor1 libgl1 libx11-xcb1
+      - name: Get Inno Setup
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Technical/packaging/windows/get-inno.ps1
+      - name: Try installers with stand-ins for the plugins
+        run: ${{ matrix.python }} -m unittest discover -v -s Technical/packaging/tests
+
+      - name: Optional, get the Apple certificates ready
+        if: env.SIGN_MACOS == 'true'
+        env:
+          MACOS_CERTIFICATES: ${{ secrets.MACOS_CERTIFICATES }}
+          MACOS_CERTIFICATES_PASSWORD: ${{ secrets.MACOS_CERTIFICATES_PASSWORD }}
+        run: Technical/packaging/macos/keychain.sh
+      - name: Optional, collect the Windows files to sign
+        if: env.SIGN_WINDOWS == 'true'
+        run: |
+          python Technical/packaging/build.py --uninstaller Outputs/removal
+          mkdir -p Outputs/to-sign && cp -r Outputs/plugins Outputs/removal Outputs/to-sign/
+      - name: Optional, upload them
+        if: env.SIGN_WINDOWS == 'true'
+        id: parts
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-parts
+          path: Outputs/to-sign
+      - name: Optional, have them signed
+        if: env.SIGN_WINDOWS == 'true'
+        uses: SignPath/github-action-submit-signing-request@v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: parts
+          github-artifact-id: ${{ steps.parts.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: Outputs
+
+      - name: Build the installer
+        run: ${{ matrix.python }} Technical/packaging/build.py ${{ env.SIGN_WINDOWS == 'true' && '--uninstaller Outputs/removal' || '' }}
+
+      - name: Optional, upload the setup program
+        if: env.SIGN_WINDOWS == 'true'
+        id: setup
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-setup
+          path: Outputs/bundles/${{ matrix.file }}
+      - name: Optional, have it signed
+        if: env.SIGN_WINDOWS == 'true'
+        uses: SignPath/github-action-submit-signing-request@v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          artifact-configuration-slug: setup
+          github-artifact-id: ${{ steps.setup.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: Outputs/bundles
+      - name: Optional, let Apple check the package
+        if: env.NOTARISE == 'true'
+        env:
+          NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
+        run: |
+          (umask 077 && printf '%s\n' "$NOTARY_KEY" > "$RUNNER_TEMP/notary.p8")
+          xcrun notarytool submit Outputs/bundles/${{ matrix.file }} --key "$RUNNER_TEMP/notary.p8" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER" --wait
+          rm "$RUNNER_TEMP/notary.p8"
+          xcrun stapler staple Outputs/bundles/${{ matrix.file }}
+          spctl --assess --type install -v Outputs/bundles/${{ matrix.file }}
+
+      - name: Install it, check it, remove it
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a -s "-screen 0 1000x900x24"' || '' }} ${{ matrix.python }} Technical/packaging/tests/try_installer.py Outputs/bundles/${{ matrix.file }} --tools tools
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: CommonTone-Installer-${{ matrix.name }}
+          path: Outputs/bundles/${{ matrix.file }}
+          if-no-files-found: error

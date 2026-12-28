@@ -15,6 +15,10 @@ The binaries link Rust libraries, all under permissive licences. `Cargo.lock` na
 
 The hand models come from Google's MediaPipe and are described in `Technical/crates/ct-camera/assets/README.md`.
 
+## Learned from
+
+The layout of Live's Rack and preset files was learned from four projects under the MIT licence: fxp2adg (Mateusz Kowalczyk), shaperbox3-fst-adg-converter (mamafosho), ableton-vst-presets (Yan White) and ableton-inspector (Owen Bush). None of their files is included. Links are in `Technical/docs/LOADER.md`.
+
 ## Names
 
 Ableton, Live and Push are trademarks of Ableton AG. Max is a trademark of Cycling '74. VST is a trademark of Steinberg Media Technologies GmbH. Apollo is a trademark of Universal Audio. Common Tone is independent of all of them.

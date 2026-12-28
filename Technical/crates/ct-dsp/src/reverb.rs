@@ -1,7 +1,7 @@
 //! Reverberation: feedback delay networks, diffusers, Dattorro plate, early reflections.
 //! All return the wet signal only.
 
-use crate::delay::DelayLine;
+use crate::delay::{DelayLine, hermite};
 use crate::osc::Lfo;
 use crate::util::{PanLaw, flush, flush32, time_coef};
 use std::f64::consts::{LN_10, PI};
@@ -20,35 +20,49 @@ fn next_prime(n: usize) -> usize {
     }
 }
 
-/// First-order shelf with gain `low` at DC and `high` at high frequencies:
+/// One first-order shelf per delay line, with gain `low` at DC and `high` at high frequencies:
 /// `H(s) = low·(1 + √a·s)/(1 + s/√a)`, `a = high/low`.
 /// Its dB curve scales almost linearly with the dB gains, which keeps decay consistent between
-/// delay lines of different length.
-#[derive(Clone, Copy, Debug, Default)]
-struct Shelf {
-    pole: f64,
-    low: f64,
-    high: f64,
-    s: f64,
+/// delay lines of different length. Kept as separate arrays so that `tick` vectorises.
+#[derive(Clone, Debug)]
+struct Shelves<const N: usize> {
+    pole: [f64; N],
+    low: [f64; N],
+    high: [f64; N],
+    s: [f64; N],
 }
 
-impl Shelf {
-    fn set(&mut self, freq: f32, low_db: f64, high_db: f64, sr: f32) {
+impl<const N: usize> Shelves<N> {
+    fn new() -> Self {
+        let zero = [0.0; N];
+        Self {
+            pole: zero,
+            low: zero,
+            high: zero,
+            s: zero,
+        }
+    }
+    fn set(&mut self, line: usize, freq: f32, low_db: f64, high_db: f64, sr: f32) {
         let lin = |db: f64| (db / 20.0 * LN_10).exp();
         let g = (PI * (freq as f64 / sr as f64).clamp(1e-5, 0.49)).tan();
         let g = g * lin(0.5 * (high_db - low_db));
-        self.pole = g / (1.0 + g);
-        self.low = lin(low_db);
-        self.high = lin(high_db);
+        self.pole[line] = g / (1.0 + g);
+        self.low[line] = lin(low_db);
+        self.high[line] = lin(high_db);
     }
     #[inline]
-    fn tick(&mut self, x: f64) -> f64 {
-        let v = (x - self.s) * self.pole;
-        let lp = v + self.s;
-        self.s = flush(lp + v);
-        self.low * lp + self.high * (x - lp)
+    fn tick(&mut self, x: &mut [f64; N]) {
+        for i in 0..N {
+            let v = (x[i] - self.s[i]) * self.pole[i];
+            let lp = v + self.s[i];
+            self.s[i] = flush(lp + v);
+            x[i] = self.low[i] * lp + self.high[i] * (x[i] - lp);
+        }
     }
 }
+
+/// Samples between two values of the slow delay modulation; it glides in between.
+const SWING: usize = 16;
 
 /// How an [`Fdn`] mixes its delay lines.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -73,9 +87,13 @@ pub struct Fdn<const N: usize> {
     len: [f32; N],
     goal: [f32; N],
     slew: f32,
-    low: [Shelf; N],
-    high: [Shelf; N],
+    low: Shelves<N>,
+    high: Shelves<N>,
+    /// Run at `sr / SWING`, a few lines per sample in turn.
     lfo: [Lfo; N],
+    swing: [f32; N],
+    swing_step: [f32; N],
+    turn: usize,
     depth: f32,
     mix: FdnMix,
     decay: Decay,
@@ -126,9 +144,12 @@ impl<const N: usize> Fdn<N> {
             len: [1.0; N],
             goal: [1.0; N],
             slew: 1.0,
-            low: [Shelf::default(); N],
-            high: [Shelf::default(); N],
+            low: Shelves::new(),
+            high: Shelves::new(),
             lfo: std::array::from_fn(|i| Lfo::new(i as u64)),
+            swing: [0.0; N],
+            swing_step: [0.0; N],
+            turn: 0,
             depth: 0.0,
             mix: FdnMix::Hadamard,
             decay: Decay::flat(2.0),
@@ -142,9 +163,10 @@ impl<const N: usize> Fdn<N> {
         self.max_ms = max_ms.max(5.0);
         for (i, l) in self.lines.iter_mut().enumerate() {
             l.prepare(sample_rate, self.max_ms + 10.0);
-            self.lfo[i].prepare(sample_rate);
+            self.lfo[i].prepare(sample_rate / SWING as f32);
             self.lfo[i].set_phase_offset(i as f32 / N as f32);
             self.lfo[i].set_rate(0.31 + 0.057 * i as f32);
+            self.swing[i] = self.lfo[i].peek(0.0);
         }
         self.slew = time_coef(100.0, sample_rate) as f32;
         self.set_size(1.0);
@@ -154,9 +176,8 @@ impl<const N: usize> Fdn<N> {
     pub fn reset(&mut self) {
         self.lines.iter_mut().for_each(DelayLine::reset);
         self.len = self.goal;
-        for s in self.low.iter_mut().chain(&mut self.high) {
-            s.s = 0.0;
-        }
+        self.low.s = [0.0; N];
+        self.high.s = [0.0; N];
     }
     /// Scales the delay lengths, 0.05..1 of the prepared maximum. Lines glide to the new length
     /// (with a pitch bend, as in classic hardware). Decay times are preserved.
@@ -185,8 +206,8 @@ impl<const N: usize> Fdn<N> {
             // outlast the mids, which two shelves cannot do otherwise.
             let part = mid.max(hi);
             let rest = mid - part;
-            self.low[i].set(decay.low_hz, lo - rest, part, self.sr);
-            self.high[i].set(decay.high_hz, rest, hi - part, self.sr);
+            self.low.set(i, decay.low_hz, lo - rest, part, self.sr);
+            self.high.set(i, decay.high_hz, rest, hi - part, self.sr);
         }
     }
     /// Chooses the mixing matrix.
@@ -202,35 +223,55 @@ impl<const N: usize> Fdn<N> {
     pub fn set_freeze(&mut self, on: bool) {
         self.freeze = on;
     }
+    /// Reads every line at its own fractional delay.
+    #[inline]
+    fn read(&self, delay: &[f32; N]) -> [f64; N] {
+        // Collect first, interpolate after: the second loop vectorises.
+        let (mut x, mut t) = ([[0.0f32; N]; 4], [0.0f32; N]);
+        for i in 0..N {
+            let (s, frac) = self.lines[i].around(delay[i]);
+            for k in 0..4 {
+                x[k][i] = s[k];
+            }
+            t[i] = frac;
+        }
+        let mut y = [0.0; N];
+        for i in 0..N {
+            y[i] = hermite(x[0][i], x[1][i], x[2][i], x[3][i], t[i]) as f64;
+        }
+        y
+    }
     /// Processes one stereo sample.
     #[inline]
     pub fn tick(&mut self, l: f32, r: f32) -> (f32, f32) {
-        let mut v = [0.0f64; N];
         for i in 0..N {
-            let d = &mut self.len[i];
-            let gap = self.goal[i] - *d;
-            // Whole-sample reads once settled: exact and lossless.
-            *d = if gap.abs() < 0.01 {
+            let gap = self.goal[i] - self.len[i];
+            self.len[i] = if gap.abs() < 0.01 {
                 self.goal[i]
             } else {
-                *d + self.slew * gap
+                self.len[i] + self.slew * gap
             };
-            let y = if self.freeze {
-                self.lines[i].read((self.goal[i] as usize).saturating_sub(1)) as f64
-            } else if self.depth > 0.0 {
-                let m = self.depth * self.lfo[i].tick();
-                self.lines[i].read_cubic((*d + m - 1.0).max(1.0)) as f64
-            } else if *d == self.goal[i] {
-                self.lines[i].read((*d as usize).saturating_sub(1)) as f64
-            } else {
-                self.lines[i].read_cubic(*d - 1.0) as f64
-            };
-            v[i] = if self.freeze {
-                y
-            } else {
-                let y = self.low[i].tick(y);
-                self.high[i].tick(y)
-            };
+        }
+        let mut v = if self.depth > 0.0 && !self.freeze {
+            self.turn = (self.turn + 1) % SWING;
+            for i in (self.turn..N).step_by(SWING) {
+                self.swing_step[i] = (self.lfo[i].tick() - self.swing[i]) / SWING as f32;
+            }
+            let mut at = [0.0; N];
+            for i in 0..N {
+                self.swing[i] += self.swing_step[i];
+                at[i] = (self.len[i] + self.depth * self.swing[i] - 1.0).max(1.0);
+            }
+            self.read(&at)
+        } else if self.freeze || self.len == self.goal {
+            // Whole-sample reads once settled: exact and lossless.
+            std::array::from_fn(|i| self.lines[i].read((self.goal[i] as usize).saturating_sub(1)) as f64)
+        } else {
+            self.read(&self.len.map(|d| d - 1.0))
+        };
+        if !self.freeze {
+            self.low.tick(&mut v);
+            self.high.tick(&mut v);
         }
         // Even lines to the left, odd to the right, alternating signs to decorrelate.
         let (mut ol, mut or) = (0.0, 0.0);

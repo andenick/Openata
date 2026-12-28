@@ -1,18 +1,36 @@
 name: Release
 # Push a tag such as v0.1.0. The release stays a draft until someone publishes it.
+# Files are signed if certificates are configured, see ci.yml.
 on:
   push:
     tags: ["v*"]
 permissions:
-  contents: write
+  contents: read
 jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: The tag is the version
+        run: |
+          version=$(python3 -c "import sys; sys.path.insert(0, 'Technical/packaging'); import parts; print(parts.version())")
+          [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "The tag is $GITHUB_REF_NAME but Cargo.toml says $version."; exit 1; }
   build:
+    needs: tag
     uses: ./.github/workflows/ci.yml
     with:
       audio_units: true
+      sign: true
+    secrets: inherit
   publish:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      # For the proof of origin below.
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -22,7 +40,13 @@ jobs:
           merge-multiple: true
       - run: |
           (cd Outputs/max_for_live && zip -qr "$GITHUB_WORKSPACE/dist/CommonTone-MaxForLive.zip" . -x 'patchers/*')
-          (cd dist && sha256sum *.zip > SHA256SUMS)
+          (cd dist && sha256sum -- * > SHA256SUMS)
+      - name: Proof that these files were built here from this source
+        # GitHub offers this for public repositories only.
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest@v4
+        with:
+          subject-path: dist/*
       - env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" dist/* --draft --generate-notes --title "Common Tone $GITHUB_REF_NAME"

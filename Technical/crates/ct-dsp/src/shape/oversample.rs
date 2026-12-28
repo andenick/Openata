@@ -162,6 +162,38 @@ impl Stage {
             down: [branch(0), branch(1)],
         }
     }
+    fn copy_state(&mut self, from: &Self) {
+        match (self, from) {
+            (
+                Self::Fir {
+                    up,
+                    down,
+                    down_center,
+                    down_pos,
+                },
+                Self::Fir {
+                    up: u,
+                    down: d,
+                    down_center: c,
+                    down_pos: p,
+                },
+            ) => {
+                for (a, b) in [(up, u), (down, d)] {
+                    a.hist.clone_from(&b.hist);
+                    a.pos = b.pos;
+                }
+                down_center.clone_from(c);
+                *down_pos = *p;
+            }
+            (Self::Iir { up, down }, Self::Iir { up: u, down: d }) => {
+                let from = u.iter().chain(d);
+                for (a, b) in up.iter_mut().chain(down).zip(from) {
+                    a.clone_from(b);
+                }
+            }
+            _ => {}
+        }
+    }
     fn reset(&mut self) {
         match self {
             Self::Fir {
@@ -290,6 +322,14 @@ impl Oversampler {
         self.stages.iter_mut().for_each(Stage::reset);
         self.pad = [0.0; 8];
         self.pad_pos = 0;
+    }
+    /// Takes over the filter memory of another one that was prepared the same way, without
+    /// allocating.
+    pub fn copy_state(&mut self, from: &Self) {
+        for (a, b) in self.stages.iter_mut().zip(&from.stages) {
+            a.copy_state(b);
+        }
+        (self.pad, self.pad_pos) = (from.pad, from.pad_pos);
     }
     /// Oversampling factor.
     pub fn factor(&self) -> usize {

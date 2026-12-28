@@ -141,17 +141,16 @@ impl Plumb {
     }
 
     fn update_live(&mut self, ch: usize, averaging_ms: f32) {
-        self.live[ch].update(f32::INFINITY);
         // Each channel lands every half window.
         let k = 1.0 - (-(self.live_n as f32 / 2.0) / (averaging_ms * 1e-3 * self.sr)).exp();
-        let lv = self.live[ch].levels_db();
+        let lv = self.live[ch].update_power();
         for (b, p) in self.bins.iter().zip(&mut self.live_power) {
             let mut sum = 0.0;
             let mut i = (b.lo + 0.5) as usize;
             while i < lv.len() && i as f32 - 0.5 < b.hi {
                 let share = b.hi.min(i as f32 + 0.5) - b.lo.max(i as f32 - 0.5);
-                if lv[i] > -130.0 {
-                    sum += share.max(0.0) * 10f32.powf(lv[i] * 0.1);
+                if lv[i] > 1e-13 {
+                    sum += share.max(0.0) * lv[i];
                 }
                 i += 1;
             }

@@ -79,7 +79,9 @@ struct Lantern {
     duck: f32,
     spectrum: SpectrumAnalyzer,
     source: SpectrumAnalyzer,
+    /// Seconds since the picture's last column, and whether its source has been looked at since.
     column: f32,
+    looked: bool,
 }
 
 impl Lantern {
@@ -93,7 +95,7 @@ impl Lantern {
             open: 1.0,
             first: Tank::new(1.0),
             second: Tank::new(1.17),
-            climb: [Climb::new(), Climb::new()],
+            climb: [Climb::new(0), Climb::new(1)],
             last: [0.0; 2],
             low: [Svf::new(), Svf::new()],
             dry_env: 0.0,
@@ -104,6 +106,7 @@ impl Lantern {
             spectrum: SpectrumAnalyzer::new(),
             source: SpectrumAnalyzer::new(),
             column: 0.0,
+            looked: true,
         }
     }
     /// Full effect until the source is 3 dB under the tail, none once it is 15 dB under.
@@ -121,17 +124,25 @@ impl Lantern {
     }
     fn publish(&mut self, c: &Ctx) {
         self.column += c.n as f32 / self.sr;
+        // One transform at a time: the source is looked at half a column after the tail.
+        if self.column > 0.5 * COLUMN_S && !self.looked {
+            self.looked = true;
+            self.find_root(c);
+        }
         if self.column < COLUMN_S {
             return;
         }
         self.column -= COLUMN_S;
+        self.looked = false;
         self.spectrum.update(200.0);
         let edge = |k: f32| FLOOR_HZ * 2f32.powf(k / 4.0);
         for k in 0..ROWS {
             let db = self.spectrum.level_between(edge(k as f32), edge(k as f32 + 1.0)) + 3.0 * (edge(k as f32) / 440.0).log2();
             c.viz.push(k / (ROWS / viz::HISTS), ((db + 60.0) / 28.0).clamp(0.0, 1.0));
         }
-        // The loudest partial of the source above Low cut is where the ladder in the picture starts.
+    }
+    /// The loudest partial of the source above Low cut is where the ladder in the picture starts.
+    fn find_root(&mut self, c: &Ctx) {
         self.source.update(200.0);
         let (from, to) = ((c.get(LOWCUT).max(60.0) / self.source.bin_hz(1)) as usize, (1500.0 / self.source.bin_hz(1)) as usize);
         let l = &self.source.levels_db()[..];
@@ -166,6 +177,7 @@ impl Processor for Lantern {
         self.climb.iter_mut().for_each(Climb::reset);
         self.low.iter_mut().for_each(Svf::reset);
         (self.dry_env, self.wet_env, self.sum, self.duck_db, self.duck, self.column) = (0.0, 0.0, [0.0; 2], 0.0, 1.0, 0.0);
+        self.looked = true;
         self.spectrum.reset();
         self.source.reset();
     }

@@ -1,0 +1,14 @@
+One singer, many
+100 BPM. Backing voices from a single take: a second take, a pair in key and a choir far behind
+
+Set the tempo of your Set, then put each Rack on its own track, in this order.
+
+1 Lead: hush: Lead vocal  >  balm: Harsh vocal  >  squeeze: Vocal in a dense mix
+2 Second take: twin: Second take  >  hush: Backing vocals tight
+   A copy of the lead
+3 Pair: chorale: Backing pair  >  hush: Backing vocals tight
+   A copy of the lead; set Chorale's key
+4 Far choir (return track): twin: Small choir  >  stillness: Vocal halo
+   Send the pair
+
+These Racks are made by Common Tone, not by Ableton. If one does not load, tell us, not Ableton.

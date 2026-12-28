@@ -7,10 +7,12 @@ use clack_plugin::{
     prelude::*,
 };
 use ct_core::{Engine, Note, Timed, Transport, engine::MAX_NOTES_PER_BLOCK};
-use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 
 /// Dense automation is applied at most this often, so a block is never cut into slivers.
 const MIN_SEGMENT: u32 = 16;
+/// Most notes with an id that are followed at once.
+const HELD: usize = 128;
 
 pub struct Audio<'a> {
     host: HostAudioProcessorHandle<'a>,
@@ -21,10 +23,31 @@ pub struct Audio<'a> {
     side: [Vec<f32>; 2],
     notes: Vec<Timed>,
     out: Vec<Timed>,
+    /// Held notes that have an id, and those that ended in this block.
+    held: Vec<Pckn>,
+    ended: Vec<Pckn>,
     sr: f64,
     /// Samples since the latency last differed from what the host knows, once it does.
     latency_wait: Option<u32>,
-    silent: u64,
+    /// Silent blocks this instance runs ahead by, see [`stagger`], and how many of them a reset
+    /// has left to do.
+    offset: u32,
+    owed: u32,
+}
+
+/// Instances that start together, as they do when a set loads, would all do their Fourier
+/// transforms in the same block and add up to one very slow one. So each effect first runs through
+/// a different number of silent blocks, up to 40 ms of them, and stays that far off its neighbours.
+fn stagger(engine: &mut Engine, blocks: u32) {
+    if engine.def.kind != ct_core::Kind::Effect {
+        return;
+    }
+    let mut out = vec![];
+    for _ in 0..blocks {
+        let (mut l, mut r) = ([0.0; 64], [0.0; 64]);
+        engine.process(&mut l, &mut r, None, &[], Transport::default(), &mut out);
+    }
+    engine.shared.snap.store(true, Relaxed);
 }
 
 impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
@@ -36,6 +59,10 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
     ) -> Result<Self, PluginError> {
         let mut engine = Engine::new(&shared.plugin.def, shared.state.clone());
         engine.prepare(cfg.sample_rate as f32);
+        // Steps of five land neighbours on different blocks for every hop and buffer size in use.
+        static STARTED: AtomicU32 = AtomicU32::new(0);
+        let offset = STARTED.fetch_add(5, Relaxed) % 32;
+        stagger(&mut engine, offset);
         shared.latency.store(engine.latency() as u32, Relaxed);
         shared.tail.store((engine.tail() as f64 * cfg.sample_rate).min(i32::MAX as f64) as u32, Relaxed);
         shared.active.store(true, Relaxed);
@@ -50,9 +77,12 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
             side: [buf(), buf()],
             notes: Vec::with_capacity(MAX_NOTES_PER_BLOCK),
             out: Vec::with_capacity(MAX_NOTES_PER_BLOCK),
+            held: Vec::with_capacity(HELD),
+            ended: Vec::with_capacity(HELD),
             sr: cfg.sample_rate,
             latency_wait: None,
-            silent: 0,
+            offset,
+            owed: 0,
         })
     }
     fn deactivate(self, _main: &Main<'a>) {
@@ -60,6 +90,9 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
     }
     fn reset(&mut self) {
         self.engine.reset();
+        self.held.clear();
+        // Not here: the host may be waiting, with other tracks playing.
+        self.owed = self.offset;
     }
 
     fn process(&mut self, process: Process, mut audio: clack_plugin::prelude::Audio, events: Events) -> Result<ProcessStatus, PluginError> {
@@ -80,11 +113,22 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
             let [a, b] = &mut self.side;
             read_port(&audio, is_effect as usize, &mut a[..n], &mut b[..n])
         };
-        let heard = |x: &[f32]| x.iter().any(|v| v.abs() > 1e-6);
-        let input_active = heard(&self.l[..n]) || heard(&self.r[..n]) || !events.input.is_empty();
-
         self.out.clear();
         let (mut from, mut idx, count) = (0u32, 0u32, events.input.len());
+        if self.owed > 0 {
+            let still = count == 0 && self.l[..n].iter().chain(&self.r[..n]).all(|x| *x == 0.0);
+            self.owed = if still { self.owed - 1 } else { 0 };
+            if still {
+                stagger(&mut self.engine, 1);
+            }
+        }
+        if count == 0 {
+            // VST3 hosts are never told that a plugin sleeps, so it has to see to that itself.
+            let sc = side.then(|| (&self.side[0][..n], &self.side[1][..n]));
+            if self.engine.rest(&mut self.l[..n], &mut self.r[..n], sc, transport) {
+                from = n as u32;
+            }
+        }
         while from < n as u32 {
             // Everything due at `from`, then up to the next parameter change.
             self.notes.clear();
@@ -98,6 +142,7 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
                     break;
                 }
                 if !apply_param(&self.shared.state, e)
+                    && self.is_current(e)
                     && let Some(note) = read_note(e)
                     && self.notes.len() < self.notes.capacity()
                 {
@@ -119,21 +164,50 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
             write_note(events.output, t);
         }
         send_edits(&self.shared.state, events.output);
+        for p in self.ended.drain(..) {
+            let _ = events.output.try_push(NoteEndEvent::new(n as u32 - 1, p));
+        }
         self.watch_latency(n as u32);
 
-        if input_active || heard(&self.l[..n]) || heard(&self.r[..n]) || !self.out.is_empty() {
-            self.silent = 0;
-        } else {
-            self.silent += n as u64;
-        }
-        let tail = self.shared.tail.load(Relaxed) as u64 + self.shared.latency.load(Relaxed) as u64;
         // Plugins that send notes must keep running to hear the transport.
-        let may_sleep = self.engine.def.kind != ct_core::Kind::Midi && self.silent > tail.max(self.sr as u64);
+        let may_sleep = self.engine.def.kind != ct_core::Kind::Midi && self.engine.is_quiet();
         Ok(if may_sleep { ProcessStatus::Sleep } else { ProcessStatus::Continue })
     }
 }
 
 impl Audio<'_> {
+    /// False for an expression whose note is over. A note id belongs to the latest note that has it, but
+    /// the VST3 wrapper keeps every note until it hears of its end, and repeats an expression for each
+    /// note that ever had the id. So a bend would also reach the key an earlier note was on.
+    fn is_current(&mut self, e: &UnknownEvent) -> bool {
+        let same = |a: &Pckn, b: &Pckn| a.raw_note_id() == b.raw_note_id();
+        match e.as_core_event() {
+            Some(CoreEventSpace::NoteOn(n)) if n.pckn().raw_note_id() >= 0 => {
+                let p = n.pckn();
+                self.held.retain(|h| !same(h, &p));
+                // Ending the old note now would end this one with it.
+                self.ended.retain(|h| !same(h, &p) || h.raw_channel() != p.raw_channel());
+                if self.held.len() == HELD {
+                    self.held.remove(0);
+                }
+                self.held.push(p);
+            }
+            Some(CoreEventSpace::NoteOff(n)) => {
+                if let Some(i) = self.held.iter().position(|h| same(h, &n.pckn())) {
+                    let p = self.held.remove(i);
+                    if self.ended.len() < HELD {
+                        self.ended.push(p);
+                    }
+                }
+            }
+            Some(CoreEventSpace::NoteExpression(x)) if x.pckn().raw_note_id() >= 0 => {
+                return self.held.iter().any(|h| same(h, &x.pckn()) && h.matches(&x.pckn()));
+            }
+            _ => {}
+        }
+        true
+    }
+
     /// Ask for a restart once a changed latency has been still for a third of a second, so
     /// turning a lookahead knob does not interrupt the sound on every step.
     fn watch_latency(&mut self, n: u32) {
@@ -227,6 +301,9 @@ fn read_note(e: &UnknownEvent) -> Option<Note> {
         },
         CoreEventSpace::NoteExpression(x) => {
             let (key, ch, v) = (key(x.pckn()), ch(x.pckn()), x.value() as f32);
+            if !v.is_finite() {
+                return None;
+            }
             match x.expression_type()? {
                 NoteExpressionType::Tuning => Note::Bend { semis: v, ch, key },
                 NoteExpressionType::Pressure => Note::Pressure { v: v.clamp(0.0, 1.0), ch, key },

@@ -81,11 +81,17 @@ impl DelayLine {
     /// missing future sample is replaced by the newest one.
     #[inline]
     pub fn read_cubic(&self, delay: f32) -> f32 {
+        let ([a, b, c, d], t) = self.around(delay);
+        hermite(a, b, c, d, t)
+    }
+    /// The four samples around `delay`, newest first, and the fraction, for [`hermite`].
+    #[inline]
+    pub(crate) fn around(&self, delay: f32) -> ([f32; 4], f32) {
         let d = crate::util::limit(delay, 0.0, self.max as f32);
-        let i = d as usize;
-        let t = d - i as f32;
-        let newer = if i == 0 { self.at(0) } else { self.at(i - 1) };
-        hermite(newer, self.at(i), self.at(i + 1), self.at(i + 2), t)
+        let i = d as i32; // a single instruction, unlike `usize`
+        let k = i as usize;
+        let newer = if k == 0 { self.at(0) } else { self.at(k - 1) };
+        ([newer, self.at(k), self.at(k + 1), self.at(k + 2)], d - i as f32)
     }
 }
 

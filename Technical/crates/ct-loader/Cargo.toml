@@ -1,0 +1,39 @@
+[package]
+name = "ct-loader"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Finds Common Tone plugins, sounds and kits, puts them into Ableton Live as Racks, and checks the installation"
+
+[[bin]]
+name = "common-tone-loader"
+path = "src/main.rs"
+
+[dependencies]
+ct-core.workspace = true
+ct-ui.workspace = true
+ct-registry.workspace = true
+ct-bridge.workspace = true
+ct-kits = { path = "../ct-kits" }
+egui.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+png.workspace = true
+# As in ct-camera: the same minor version as the workspace's egui, and OpenGL like the plugins.
+eframe = { version = "0.37.0", default-features = false, features = ["glow", "x11", "wayland", "accesskit"] }
+clap = { version = "4", features = ["derive"] }
+# Live's files are packed XML; plugin IDs are made from names in the way of RFC 9562.
+flate2 = "1"
+quick-xml = "0.41"
+uuid = { version = "1", features = ["v5"] }
+sha2 = "0.10"
+# Asks the installed library, in a second process, which plugins are in it.
+libloading = "0.8"
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+# Drags files out of our window into Live. On Linux it needs GTK, and there is no Live there.
+drag = "2.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Com", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }

@@ -5,6 +5,7 @@
 mod audio;
 mod entry;
 mod main_thread;
+mod pace;
 mod window;
 
 pub use clack_plugin;

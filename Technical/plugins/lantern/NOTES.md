@@ -10,7 +10,7 @@ A shimmer reverb: the tail is raised in pitch and sent round again, so light cli
 
 - **Two tails in a row.** Tail 1 is an ordinary reverb. Tail 2 receives only raised sound, so Amount goes from plain to all raised without touching the pitch of what stays. Climb sends tail 2 back into the shifter.
 - **Tail.** Eight allpasses into a feedback delay network with a Householder matrix (Jot and Chaigne, 1991), from `ct-dsp`. The diffused input also goes straight out, which fills the gap before the shortest line returns. The output is scaled by the energy the loop stores, so Decay does not change loudness.
-- **Shift.** `PhaseVocoder` with 2048 points (43 ms), one per side and interval, transient reset off. Its delay sits inside a reverb and cannot be heard as latency. The two sides are detuned apart by Detune. A 4-pole lowpass in front, set by Damping, keeps anything out that would land above the band.
+- **Shift.** `PhaseVocoder` with 2048 points (43 ms), one per side and interval, transient reset off. The four transform in different buffers, a quarter of a hop apart. Its delay sits inside a reverb and cannot be heard as latency. The two sides are detuned apart by Detune. A 4-pole lowpass in front, set by Damping, keeps anything out that would land above the band.
 - **Bounded.** The Climb gain stops at 0.92, two intervals are mixed at equal power, the same interval twice counts once, and a soft clip at +3.5 dBFS sits in the loop.
 - **Swell.** An onset shuts the send, which runs 9 ms late so the attack is caught, and opens it along an S-curve. When notes come faster than the swell it shortens to 80 % of their spacing.
 - **Duck** as in Clearing, one band.

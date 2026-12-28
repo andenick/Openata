@@ -1,0 +1,18 @@
+Four on the floor
+124 BPM. Warm house: firm kick, woody bass and brass chords that duck with the beat
+
+Set the tempo of your Set, then put each Rack on its own track, in this order.
+
+1 Kick: thud: Club kick  >  shear: Drum bus headroom
+   Every beat
+2 Bass: nettle: Hollow square  >  pump: Bass under kick
+   Off the beat, one or two notes a bar
+3 Chords: vesper: Evening brass  >  pump: House pump
+   Short stabs; press to push them
+4 Keys: compass: Morning keys  >  orchard: Dotted lead
+   A few high notes, the echo does the rest
+5 Room (return track): clearing: Return track
+   Send chords and keys here
+6 Master (Main track): ember: Mix bus glue  >  ceiling: Safety net
+
+These Racks are made by Common Tone, not by Ableton. If one does not load, tell us, not Ableton.

@@ -56,7 +56,10 @@ impl Tape {
         }
     }
     pub fn reset(&mut self) {
-        self.buf.fill([0.0; 2]);
+        // Only what was written since the last time: clearing all of it takes longer than a buffer.
+        let n = self.buf.len() - TAPS;
+        self.buf[..n.min(self.written as usize)].fill([0.0; 2]);
+        self.buf[n..].fill([0.0; 2]);
         self.written = 0;
     }
     #[inline]

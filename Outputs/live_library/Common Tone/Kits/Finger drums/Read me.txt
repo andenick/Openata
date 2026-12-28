@@ -1,0 +1,17 @@
+Finger drums
+120 BPM. Four pads that answer to pressure: roll the kick, bend the skin, sweep the tom
+
+Set the tempo of your Set, then put each Rack on its own track, in this order.
+
+1 Kick: thud: Tight and dry  >  shear: Finger drumming
+   Press while holding: a roll in time
+2 Tom: thud: Zap tom
+   Pressure and velocity change the fall
+3 Skin: anvil: Frame drum
+   Press to bend the pitch
+4 Sheet: anvil: Struck sheet
+   Accents
+5 Room (return track): clearing: Drum room
+   All pads, a little
+
+These Racks are made by Common Tone, not by Ableton. If one does not load, tell us, not Ableton.

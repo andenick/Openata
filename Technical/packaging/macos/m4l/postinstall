@@ -1,0 +1,54 @@
+#!/bin/sh
+# Copies the Max for Live devices from Applications into the User Library of the person at the Mac.
+# Whatever goes wrong here, the rest of Common Tone is installed, so this never reports a failure.
+here=$(cd "$(dirname "$0")" && pwd)
+. "$here/parts.sh"
+. "$here/person.sh"
+devices="$2/Max for Live"
+support=${COMMON_TONE_SUPPORT:-/Library/Application Support/Common Tone}
+# The installed copy, because the person may not read the Installer's temporary folder.
+tool="$support/devices.sh"
+
+# The Installer leaves devices that this version no longer has where they are.
+mkdir -p "$support"
+if [ -f "$support/devices.txt" ]; then
+  while IFS= read -r f; do
+    printf '%s\n' "$shipped" | grep -qxF "$f" || rm -f "$devices/${f:?}"
+  done <"$support/devices.txt"
+fi
+printf '%s\n' "$shipped" >"$support/devices.txt"
+
+if [ -z "$home" ]; then
+  echo "Nobody is logged in. The Max for Live devices are in $devices."
+  exit 0
+fi
+found=$(as_person sh "$tool" find | head -1 | cut -f1)
+library=$found
+if ! silent; then
+  if answer=$(ask_person - "$found" <"$here/ask.applescript" 2>/dev/null); then
+    library=${answer%/}
+  else
+    library= # The person closed the window.
+  fi
+fi
+if [ -z "$library" ]; then
+  echo "The Max for Live devices were not copied into a User Library. They are in $devices."
+  exit 0
+fi
+# Moving to another library takes the devices out of the last one.
+list="$support/libraries.txt"
+tab=$(printf '\t')
+if [ -f "$list" ]; then
+  while IFS=$tab read -r who where; do
+    if [ "$who" = "$person" ] && [ "$where" != "$library" ] && [ -d "$where" ]; then as_person sh "$tool" remove "$where"; fi
+  done <"$list"
+  awk -F "$tab" -v who="$person" '$1 != who' "$list" >"$list.new"
+fi
+if as_person sh "$tool" install "$library" "$devices"; then
+  echo "Max for Live devices copied to $library."
+else
+  echo "The Max for Live devices could not be copied to $library. They are in $devices."
+fi
+printf '%s\t%s\n' "$person" "$library" >>"$list.new"
+mv -f "$list.new" "$list"
+exit 0

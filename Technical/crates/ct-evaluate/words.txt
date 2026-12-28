@@ -1,0 +1,108 @@
+# The dictionary of knob names. Every name used in three or more plugins belongs here.
+#
+# word: name | quantity | turning it up makes the sound | meaning
+#   quantity: share (percent), level (dB), frequency (Hz), time, pitch (semitones or cents), angle,
+#             ratio, factor, number, choice, switch. Two are written with a slash if both are fine.
+#   direction, if every plugin must agree: louder, brighter, darker, longer, slower, wider, higher
+# except: plugin | name | reason
+#
+# This is a proposal: the quantity is the one most plugins use today. Whoever decides otherwise
+# changes the line here first and the plugins after it.
+
+word: Level | level | louder | Loudness at the end of an instrument
+word: Output | level | louder | Loudness at the end of an effect
+word: Release | time | longer | How long a note or a grip takes to let go
+word: Mix | share | | Dry against wet
+word: Press to | choice | | What pressure moves
+word: Press depth | share | | How far pressure moves it, either way
+word: Slide to | choice | | What the finger's place moves
+word: Slide depth | share | | How far the finger's place moves it, either way
+word: Attack | time | slower | How long a note or a grip takes to arrive
+word: Width | share | wider | Left and right against the middle
+word: Velocity | share | | How much a harder touch changes
+word: Decay | time | longer | Time to fall after the start
+word: Tone | share | brighter | Dark to bright around a neutral middle
+word: Glide | time | | Time to slide from one note to the next
+word: Drive | level | | How hard the sound is pushed into distortion
+word: Spread | share | wider | How far voices or bands stand apart from left to right
+word: Listen | choice | | Which part of the work is heard
+word: Sustain | share | | Level a held note rests at
+word: Space | share | | How much of the built-in space is heard
+word: Room | share | | How much of the built-in room is heard
+word: Tune | pitch | higher | Transpose the instrument
+word: Detune | pitch | | How far voices lie apart in pitch
+word: Resonance | share | | Peak at the filter's cutoff
+word: Shape | share | | Form of a wave or curve
+word: Motion | share | | How much moves by itself
+word: Voices | number/choice | | How many sound at once
+word: Drift | share | | Slow wandering of pitch, as in old oscillators
+word: Feedback | share | | How much goes round again
+word: Length | time | longer | How long a sound or a pattern lasts
+word: Dynamics | share | | How much playing harder changes
+word: Play | choice | | How several keys are treated
+word: Rate | frequency/time | | Speed of a repeating movement
+word: Depth | share | | How far a movement goes
+word: Low cut | frequency | | Everything below goes
+word: High cut | frequency | brighter | Everything above goes
+word: Vibrato | share/pitch | | Depth of a regular wobble in pitch
+word: Vibrato rate | frequency | | Its speed
+word: Vibrato after | time | | How long after the start it begins
+word: Ring | share | | How strongly or how long something rings
+word: Threshold | level | | Level at which it starts to act
+word: Smooth | share | | Rounds off steps
+word: Key follow | share | | How much higher keys change it
+word: Body | share | | How much of the box or lower resonance is heard
+word: Root | choice | | Key of a scale
+word: Scale | choice | | Which notes are allowed
+word: Size | share | | Small to large
+word: Hold | time | | How long it waits before letting go
+word: Position | share | | Place along a string, bar or sound
+word: Cutoff | frequency | brighter | Corner of a filter
+word: Sub | share | | An octave or two below
+word: Brightness | share | brighter | Dark to bright
+word: Look ahead | time | | How early it hears what comes
+word: Filter | choice | | Kind of filter
+word: Morph | share | | From one sound or shape to another
+word: Freeze | switch | | Holds what sounds now
+word: Beat | choice | | A length in beats
+word: Voice | choice | | Which instrument or singer
+word: Delay | time | | Time before it is heard again
+word: Keep below | frequency | | Everything below is left alone
+word: Reverse | switch | | Plays backwards
+word: Duck | level | | How far it goes down for the main sound
+word: Amount | share | | How much of the effect
+word: Space decay | time | longer | How long the built-in space rings
+word: Level match | switch | | Keeps loudness equal, so that only the change of sound is heard
+word: Match level | switch | | The same as Level match: use that name
+word: Speed | choice | | Speed of a machine
+word: Looseness | share | | How human the timing and pitch are
+word: Range | level | | The most it may change
+word: Wind | share | | How much air is heard
+word: Tilt | level | brighter | Turns the whole spectrum around its middle
+word: Formant | pitch | | Moves the vowel without the note
+word: Fade | share | | From nothing to all
+word: Noise | share | | How much noise is mixed in
+word: Octave | number | higher | Whole octaves up or down
+word: Offset | share | | Moves the starting point
+word: Split | frequency | | Border between two bands
+word: Grit | share | | Fine roughness
+word: Character | choice | | Kind of colour
+word: Resolution | choice | | Fineness against speed
+word: Low bypass | frequency | | Everything below is left alone: use Keep below
+word: Chorus | share | | How much several slightly different copies are heard
+word: Snap | share | | Sharpness of the start
+word: Roll speed | choice | | Length of the strokes in a roll
+word: Tremolo | share | | Depth of a regular wobble in level
+word: Swing | share | | How late every second step comes
+word: Sweep | time | | How long the pitch takes to fall
+word: Focus | share | | Narrow to wide
+word: Breath | share | | How much air is heard in a voice or pipe
+word: Balance | share | | One side or part against the other
+word: Low | frequency | | Lower border
+word: High | frequency | | Upper border
+word: Colour | share | | How much character is added
+word: Age | share | darker | New to worn
+
+except: snap | Attack | a level on purpose: it raises or lowers the first moment of a hit
+except: snap | Sustain | a level on purpose: it raises or lowers what follows a hit
+except: thud | Tune | in Hz on purpose: a kick is tuned by its resting frequency

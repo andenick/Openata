@@ -1,0 +1,114 @@
+Squeeze  (squeeze, effect)   measured 2026-12-28 05:29 UTC, code of 2026-12-28 05:24 UTC
+Quality A   Consistency C   Usefulness A   Simulation A   Modulation A
+A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
+
+Quality
+  pass  Q1   False tones from digital fold-back, default sound, worst note          -78.6 dB  want at most -60 dB
+             Worst at a sine of 4999 Hz: a line at 4951 Hz
+  pass  Q2   Noise with nothing playing                                          -120 dBFS A  want at most -100 dBFS A
+  pass  Q2r  What is left after the last note or the tail                        -120 dBFS A  want at most -90 dBFS A
+             One second after the 0.1 s the plugin says it rings
+  pass  Q3   Loudest click when a knob jumps                                        -66.3 dB  want at most -60 dB
+             Loudest: Output from 24.0 dB to -12.0 dB
+  pass  Q3c  Loudest click when a switch or choice changes                          -78.2 dB  want at most -45 dB
+             Loudest: Listen from Removed to Detector
+  pass  Q5p  Loudest preset, true peak                                             2.25 dBTP  want at most 4 dBTP
+             Even bass; read four times per sample
+  pass  Q6   Constant offset of the worst preset                                  -63.3 dBFS  want at most -60 dBFS
+             Snare up front
+  pass  Q7   Reported delay against the real one, worst case                       0 samples  want at most 0 samples
+             5 samples told and measured at 48 kHz. 5 settings and rates tried, at Mix 0 %
+  pass  Q7m  Dry and wet apart at Mix 50 %                                         0 samples  want at most 0.5 samples
+             The wet sound is 100 % like the input
+  pass  Q8l  Loudness at 44.1, 96 and 192 kHz against 48                             0.09 LU  want at most 0.3 LU
+             Pump without a kick at 192 kHz
+  pass  Q8b  Brightness at the other sample rates                               0.03 octaves  want at most 0.06 octaves
+             Vocal in a dense mix at 44.1 kHz
+  pass  Q8p  Pitch at the other sample rates                                         0 cents  want at most 1 cents
+             A sine of 997 Hz at 192 kHz
+  pass  Q9   Blocks of 32, 64, 512 against 256: difference                         -180 dBFS  want at most -120 dBFS
+             Identical
+  pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
+             Largest at 1 samples (brightness); sample by sample -78.5 dBFS
+  pass  Q10l Mean load of one core                                                    2.65 %  want at most 15 %
+             Of the quickest of several runs; other work on the machine can still raise it
+  pass  Q10w Slowest block of 64 samples, share of its time                           2.44 %  want at most 100 %
+             Of the quickest of several runs; other work on the machine can still raise it
+  pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
+             In 1720 s of sound
+  skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
+             No tail or decay under 6 s to compare
+
+Consistency
+  FAIL  C1   Knob names used with another unit than in the dictionary                1 names  want at most 0 names
+             Character is a share here, a choice elsewhere
+  FAIL  C4d  Knobs that do nothing audible (under 3 steps)                           6 knobs  want at most 0 knobs
+             Knee (0.6), Auto release (0.4), Look ahead (2.9), Measures (1.6), Stereo link (0.3), Colour (1.5)
+  FAIL  C4p  Knobs with more than 40 % of dead travel                                5 knobs  want at most 0 knobs
+             Attack (40 % from 0.25 ms), Release (40 % from 28.9 ms), Character (60 % from 0 %), Key low cut (60 % from 20.0 Hz), Range (85 % from 6.9 dB)
+  pass  C2   Presets within 3 LU of the plugin's median                               92.3 %  want at least 90 %
+             26 presets, median -21.4 LUFS; furthest: Pump without a kick -4, Duck under vocal -3
+  pass  C5e  Effect: louder than bypass as it opens                                 -0.47 LU  want at most 1 LU
+             With the test music at -6 dBFS peak
+  pass  C5s  Effect: audible as it opens                                          6.65 steps  want at least 3 steps
+             Mostly brightness
+  pass  C5m  First eight knobs that do nothing audible                               0 knobs  want at most 0 knobs
+  pass  C4l  Knobs that do over 35 % of their work in one twentieth of the way        0 knobs  want at most 0 knobs
+             In steps of 10 % of the way, 5 % where most happens
+  pass  C4b  Knobs whose level or brightness turns back                              0 knobs  want at most 0 knobs
+             Knobs with a neutral middle are left out
+  pass  C6   Knobs that move the sound the other way than their name says            0 knobs  want at most 0 knobs
+             1 names judged
+  info  C3   Loudness between the entries of one choice                              0.48 LU  want at most 2 LU
+             Measures: Average is loudest, Peaks quietest
+
+Usefulness
+  pass  U2s  Random settings that are silent                                             0 %  want at most 2 %
+             64 settings; level and output knobs left alone
+  pass  U2l  Random settings above +6 dBFS                                               0 %  want at most 0 %
+             64 settings; level and output knobs left alone; the loudest peaks at +1.5 dBFS
+  pass  U5m  Presets that lose over 3 dB in mono                                         0 %  want at most 0 %
+  pass  U5c  Presets whose bass is unlike left and right                                 0 %  want at most 0 %
+  info  U1   Presets that sound like another one of this plugin                       73.1 %  want at most 0 %
+             Even bass = Piano kept gentle (0.7), Mix glue = Duck under vocal (0.7), Whisper up close = Louder means dirtier (0.8) and 47 more. 19 pairs left out, because only a hand or a camera tells them apart. For information: presets of a tool are meant for different material
+  info  U2c  Random settings that sound like another                                  92.2 %  want at most 10 %
+             64 settings; level and output knobs left alone
+
+Simulation
+  pass  S13a Compressor: static curve against threshold and ratio                    0.02 dB  want at most 0.25 dB
+             Six levels, 4:1, no knee; worst at 0 dBFS (report 22, S13)
+  pass  S13b Compressor: 63 % of the reduction after, Attack 10 ms                   10.5 ms  want 9 to 11 ms
+             Report 22, S13 asks for 5 %; 10 % here, because it is read in steps of a millisecond
+  pass  S13c Compressor: 63 % of the return after, Release 100 ms                     110 ms  want 85 to 115 ms
+             Report 22, S13
+
+Modulation
+  pass  M3   Loudest click when built-in steps jump a knob, glide 0                 -55.3 dB  want at most -45 dB
+             Loudest: Output
+
+Sound for the click tests: default, held
+
+Knobs, moved from end to end in 10 moves. reach: audible steps between the two places that differ most. dead: longest stretch without one step.
+leap: largest share of the change in one twentieth of the way. back: steps by which level or brightness turn round. Own variation of the sound is taken off.
+
+  knob               reach   dead   leap  back  mostly     measured on 
+  Threshold            9.8   20 %   15 %   0.9  brightness default     
+  Ratio                9.0   30 %   12 %   0.0  brightness default     
+  Attack               6.8   40 %   14 %   0.0  brightness default     
+  Release              5.4   40 %   11 %   1.7  brightness default     
+  Character            5.7   60 %   12 %   0.1  brightness Snare up front
+  Key low cut          5.9   60 %   16 %   0.4  brightness default     
+  Output              47.9    0 %    5 %   0.0  level      default     
+  Mix                  6.0   20 %    6 %   0.0  brightness default     
+  Knee                 0.6  100 %    7 %   0.0  brightness default     
+  Range                5.6   85 %   34 %   0.0  brightness default     
+  Auto release         0.4                 0.0  brightness Backing voices as one
+  Look ahead           2.9   60 %   15 %   0.0  one band   Longer guitar notes
+  Listens to           3.7                 0.0  brightness Vocal in a dense mix
+  Measures             1.6                 0.0  brightness default     
+  Stereo link          0.3  100 %    2 %   0.0  brightness default     
+  Colour               1.5   70 %    9 %   0.0  one band   Electric piano bark
+  Level match          3.5                 0.0  level      default     
+  Listen              10.8                 6.1  brightness default
+
+1720 s of sound, 52 s of processor time, 117 s on the clock with 4 threads

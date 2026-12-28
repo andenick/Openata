@@ -2,6 +2,7 @@
 //! you turn Drive is colour.
 
 mod core;
+mod makeup;
 
 use ct_core::*;
 use ct_dsp::{
@@ -9,11 +10,10 @@ use ct_dsp::{
     filter::{Biquad, Svf, SvfMode, TiltEq},
     meter::k_weighting,
     shape::{OversamplePhase, Oversampler},
-    util::{DcBlock, Noise},
+    util::DcBlock,
 };
 use ct_ui::{Align2, Hero, Plugin, Pos2, Rect, pos2, vec2};
 use core::{Core, FOLD, NAMES};
-use std::sync::OnceLock;
 
 params! {
     DRIVE = P::db("drive", "Drive", 0.0, 36.0, 12.0).desc("How hard the sound is pushed into the curve. 0 dB leaves a trace of colour, 12 is clearly warm, above 24 is distortion. Loudness stays put.");
@@ -33,45 +33,13 @@ params! {
 const OS: usize = 8;
 const CURVE_PIVOT: f32 = 900.0;
 
-/// Loudness gain each character needs for ordinary material (decaying noise at -22 dBFS RMS), by drive
-/// in 3 dB steps and bias in quarters. The result is in dB.
-struct Makeup([[[f32; 5]; 13]; 6]);
-fn makeup() -> &'static Makeup {
-    static T: OnceLock<Makeup> = OnceLock::new();
-    T.get_or_init(|| {
-        let sr = 48_000.0;
-        let mut n = Noise::new(5);
-        n.prepare(sr);
-        // Notes that decay, with the weight in the lows that music has.
-        let mut x: Vec<f32> = (0..6000).map(|i| (n.pink() + n.brown()) * (-((i % 2000) as f32) / 700.0).exp()).collect();
-        let r = (x.iter().map(|v| v * v).sum::<f32>() / x.len() as f32).sqrt();
-        x.iter_mut().for_each(|v| *v *= 0.08 / r);
-        let loud = |f: &mut dyn FnMut(f32) -> f32| {
-            let mut k = Weight::new(sr);
-            let mut dc = DcBlock::new();
-            x.iter().map(|&v| k.tick(dc.tick(f(v))).powi(2)).skip(800).sum::<f32>()
-        };
-        let dry = loud(&mut |v| v);
-        Makeup(std::array::from_fn(|kind| {
-            std::array::from_fn(|d| {
-                std::array::from_fn(|b| {
-                    let mut c = Core::new(sr);
-                    c.reset(kind, b as f32 * 0.25);
-                    let g = core::gain(kind, d as f32 * 3.0);
-                    10.0 * (dry / loud(&mut |v| c.tick(v * g, b as f32 * 0.25))).log10()
-                })
-            })
-        }))
-    })
-}
-impl Makeup {
-    fn db(&self, kind: usize, drive: f32, bias: f32) -> f32 {
-        let (d, b) = ((drive / 3.0).clamp(0.0, 11.999), (bias * 4.0).clamp(0.0, 3.999));
-        let (i, j) = (d as usize, b as usize);
-        let (s, t) = (d - i as f32, b - j as f32);
-        let g = &self.0[kind];
-        (g[i][j] * (1.0 - t) + g[i][j + 1] * t) * (1.0 - s) + (g[i + 1][j] * (1.0 - t) + g[i + 1][j + 1] * t) * s
-    }
+/// Loudness gain in dB that a character needs for ordinary material.
+fn makeup(kind: usize, drive: f32, bias: f32) -> f32 {
+    let (d, b) = ((drive / 3.0).clamp(0.0, 11.999), (bias * 4.0).clamp(0.0, 3.999));
+    let (i, j) = (d as usize, b as usize);
+    let (s, t) = (d - i as f32, b - j as f32);
+    let g = &makeup::DB[kind];
+    (g[i][j] * (1.0 - t) + g[i][j + 1] * t) * (1.0 - s) + (g[i + 1][j] * (1.0 - t) + g[i + 1][j + 1] * t) * s
 }
 
 /// K-weighting, so "equally loud" means what a loudness meter means.
@@ -161,7 +129,6 @@ const FLOOR: f32 = 1e-7;
 impl Processor for Ember {
     fn prepare(&mut self, sr: f32) {
         self.sr = sr;
-        makeup();
         for c in &mut self.ch {
             c.low.prepare(sr);
             c.high.prepare(sr);
@@ -240,7 +207,7 @@ impl Processor for Ember {
                 l.k.reset();
             }
             // Expect what the table says until there is something to measure.
-            let g = 10f32.powf(makeup().db(kind, drive, bias) / 10.0);
+            let g = 10f32.powf(makeup(kind, drive, bias) / 10.0);
             self.loud[0] = self.loud_dry / g;
             self.trim[0] = g.sqrt();
             self.drive[0] = core::gain(kind, drive);
@@ -346,7 +313,7 @@ impl Processor for Ember {
         let mut trims = [(1.0, 1.0); 2];
         for j in 0..lanes {
             self.loud[j] += (energy[j] / n as f32 - self.loud[j]) * k;
-            let table = 10f32.powf(makeup().db(self.kind[j], drive, bias) / 10.0);
+            let table = 10f32.powf(makeup(self.kind[j], drive, bias) / 10.0);
             let g = if c.choice(MATCH) == 0 { (self.loud_dry + FLOOR) / (self.loud[j] + FLOOR / table) } else { table };
             let target = g.sqrt().clamp(0.01, 16.0);
             // A quick glide hides changes of mode and of Drive.

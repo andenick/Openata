@@ -3,12 +3,19 @@
 
 use crate::movement::{LOOP, Movers};
 use crate::shared::recording;
-use crate::{Capture, Kind, ParamSpec, PluginDef, Shared, Source, viz::Viz};
+use crate::{Capture, Family, Kind, ParamSpec, PluginDef, Shared, Source, viz::Viz};
 use std::sync::{Arc, atomic::Ordering::Relaxed};
 
 /// Longest chunk a processor ever sees.
 pub const CHUNK: usize = 32;
 pub const MAX_NOTES_PER_BLOCK: usize = 1024;
+/// A plugin rests once it has been quiet this long, or for its tail if that is longer. By then
+/// slow releases, level riders and loudness memories are back where silence leaves them.
+const REST_AFTER_S: f32 = 30.0;
+/// Output below this is silence, -120 dBFS.
+const INAUDIBLE: f32 = 1e-6;
+/// Input above this wakes a plugin, -160 dBFS: low enough that 60 dB of gain cannot make a step of it.
+const NOTHING: f32 = 1e-8;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Note {
@@ -152,7 +159,9 @@ pub trait Processor: Send {
     fn latency_for(&self, _params: &dyn Fn(usize) -> f32) -> usize {
         self.latency()
     }
-    /// Seconds of sound after the input stops.
+    /// Seconds of sound after the input stops. Also the longest pause after which a sound may still
+    /// come back, such as an echo: a plugin that was quiet for longer is not run until something
+    /// comes in. See [`Engine::rest`].
     fn tail(&self) -> f32 {
         1.0
     }
@@ -200,6 +209,26 @@ impl Drop for FlushDenormals {
     }
 }
 
+/// Largest magnitude. Eight running maxima, because a single one is worked out sample by sample.
+fn peak(x: &[f32]) -> f32 {
+    let (lanes, rest) = x.as_chunks::<8>();
+    let mut top = [0.0f32; 8];
+    for c in lanes {
+        for (t, v) in top.iter_mut().zip(c) {
+            *t = if v.abs() > *t { v.abs() } else { *t };
+        }
+    }
+    rest.iter().chain(&top).fold(0.0, |a, v| a.max(v.abs()))
+}
+/// Looks at every sample, which is faster than stopping at the first bad one.
+fn all_finite(x: &[f32]) -> bool {
+    !x.iter().fold(false, |bad, v| bad | !v.is_finite())
+}
+
+fn heard(x: Option<(&[f32], &[f32])>) -> bool {
+    x.is_some_and(|(a, b)| peak(a).max(peak(b)) > NOTHING)
+}
+
 pub struct Engine {
     pub def: &'static PluginDef,
     pub shared: Arc<Shared>,
@@ -218,6 +247,10 @@ pub struct Engine {
     moving: bool,
     /// Loop position and samples left of a running knob recording.
     rec: (usize, f64),
+    /// Samples since anything was heard, played or changed.
+    silent: u64,
+    /// `Shared::revision` and the transport's state in the last block.
+    seen: (u64, bool),
 }
 
 #[inline]
@@ -244,6 +277,8 @@ impl Engine {
             movers: Movers::new(def.params.len()),
             moving: false,
             rec: (0, 0.0),
+            silent: 0,
+            seen: (0, false),
         }
     }
     pub fn prepare(&mut self, sr: f32) {
@@ -256,6 +291,7 @@ impl Engine {
         self.proc.reset();
         self.movers.reset();
         self.first = true;
+        self.silent = 0;
         for k in &self.shared.viz.keys {
             k.store(0, Relaxed);
         }
@@ -348,6 +384,8 @@ impl Engine {
         }
         let shared = self.shared.clone();
         let viz = &shared.viz;
+        let now = (shared.revision.load(Relaxed), transport.playing);
+        let mut quiet = std::mem::replace(&mut self.seen, now) == now && events.is_empty();
         while let Some((m, bus)) = shared.movement_in.pop() {
             self.movers.set = m;
             if let Some(b) = bus.filter(|_| !self.movers.has_bus()) {
@@ -358,17 +396,10 @@ impl Engine {
         let watching = shared.watching.load(Relaxed);
         let was_moving = std::mem::replace(&mut self.moving, !self.movers.set.is_idle());
         let run_movers = self.moving || was_moving || watching;
-        if !(transport.bpm.is_finite() && transport.bpm > 0.0) {
-            transport.bpm = 120.0;
-        }
-        if !transport.playing {
-            transport.beat = self.free_beat;
-        }
-        viz.bpm.set(transport.bpm as f32);
-        viz.playing.store(transport.playing as u32, Relaxed);
-        for x in l[..total].iter_mut().chain(r[..total].iter_mut()) {
-            if !x.is_finite() {
-                *x = 0.0;
+        self.keep_time(&mut transport, total);
+        for x in [&mut l[..total], &mut r[..total]] {
+            if !all_finite(x) {
+                x.iter_mut().filter(|x| !x.is_finite()).for_each(|x| *x = 0.0);
             }
         }
         if self.def.kind == Kind::Effect {
@@ -378,7 +409,7 @@ impl Engine {
         if let Some((a, _)) = sidechain {
             viz.sidechain.extend(&a[..total.min(a.len())]);
         }
-        self.meter(0, l, r, total);
+        quiet &= self.meter(0, [&l[..total], &r[..total]]) <= NOTHING && !heard(sidechain);
         if self.capture.is_none()
             && let Some(c) = shared.capture.pop()
         {
@@ -411,7 +442,7 @@ impl Engine {
             transport.beat = start_beat + pos as f64 * beats_per_sample;
             if run_movers {
                 let heard: (&[f32], &[f32]) = sidechain.unwrap_or((&*l, &*r));
-                let level = heard.0[pos..pos + n].iter().chain(&heard.1[pos..pos + n]).fold(0.0f32, |a, x| a.max(x.abs()));
+                let level = peak(&heard.0[pos..pos + n]).max(peak(&heard.1[pos..pos + n]));
                 self.movers.tick(n, self.sr, &transport, level);
             }
             self.record_move(n, &transport);
@@ -429,7 +460,7 @@ impl Engine {
             };
             let (cl, cr) = (&mut l[pos..pos + n], &mut r[pos..pos + n]);
             self.proc.process(&mut ctx, cl, cr);
-            if cl.iter().chain(cr.iter()).any(|x| !x.is_finite()) {
+            if !(all_finite(cl) && all_finite(cr)) {
                 cl.fill(0.0);
                 cr.fill(0.0);
                 self.proc.reset();
@@ -443,17 +474,71 @@ impl Engine {
             pos += n;
         }
         if watching {
-            for (slot, s) in shared.movers.iter().zip(Source::all()) {
-                slot.set(self.movers.peek(s, &transport));
-            }
+            self.show_movers(&transport);
         }
-        self.free_beat = start_beat + total as f64 * beats_per_sample;
-        viz.beat.set(start_beat as f32);
         viz.out_l.extend(&l[..total]);
         viz.out_r.extend(&r[..total]);
-        self.meter(2, l, r, total);
+        quiet &= self.meter(2, [&l[..total], &r[..total]]) <= INAUDIBLE && out.is_empty();
+        self.silent = if quiet { self.silent + total as u64 } else { 0 };
         self.record(2, l, r, total);
         shared.blocks.fetch_add(1, Relaxed);
+    }
+
+    /// Nothing came in, went out or was changed for so long that nothing more will come by itself.
+    pub fn is_quiet(&self) -> bool {
+        self.silent as f32 > REST_AFTER_S * self.sr && self.silent as f32 > self.tail() * self.sr + self.latency() as f32
+    }
+    /// Takes the place of [`Self::process`] for a block without events while an effect has nothing
+    /// to do: writes silence, and keeps time, movers and meters going. Returns false, having done
+    /// nothing, when the plugin has to run. For hosts only. What an LFO of the plugin's own does
+    /// while it rests is lost, so offline renders always process.
+    pub fn rest(&mut self, l: &mut [f32], r: &mut [f32], sidechain: Option<(&[f32], &[f32])>, mut transport: Transport) -> bool {
+        let sh = self.shared.clone();
+        // Utilities measure, and silence is something to measure.
+        let may = self.def.kind == Kind::Effect && self.def.family != Family::Utility && self.is_quiet();
+        let recording = [recording::ARMED, recording::RUNNING].contains(&sh.recorder.state.load(Relaxed));
+        let wanted = recording || self.capture.is_some() || !sh.capture.is_empty() || sh.reset_request.load(Relaxed);
+        let same = self.seen == (sh.revision.load(Relaxed), transport.playing);
+        if !may || wanted || !same || heard(Some((l, r))) || heard(sidechain) {
+            return false;
+        }
+        l.fill(0.0);
+        r.fill(0.0);
+        self.keep_time(&mut transport, l.len());
+        let watching = sh.watching.load(Relaxed);
+        if self.moving || watching {
+            self.movers.tick(l.len(), self.sr, &transport, 0.0);
+            for (i, (p, push)) in self.params.iter().zip(&self.movers.offsets).enumerate() {
+                sh.set_live(i, (p.norm + push).clamp(0.0, 1.0));
+            }
+        }
+        if watching {
+            self.show_movers(&transport);
+        }
+        self.meter(0, [l, r]);
+        self.meter(2, [l, r]);
+        sh.blocks.fetch_add(1, Relaxed);
+        true
+    }
+
+    /// Repairs the tempo, and supplies the song position while the host's stands still.
+    fn keep_time(&mut self, t: &mut Transport, n: usize) {
+        if !(t.bpm.is_finite() && t.bpm > 0.0) {
+            t.bpm = 120.0;
+        }
+        if !t.playing {
+            t.beat = self.free_beat;
+        }
+        self.free_beat = t.beat + n as f64 * (t.bpm / 60.0 / self.sr as f64);
+        let viz = &self.shared.viz;
+        viz.bpm.set(t.bpm as f32);
+        viz.playing.store(t.playing as u32, Relaxed);
+        viz.beat.set(t.beat as f32);
+    }
+    fn show_movers(&self, t: &Transport) {
+        for (slot, s) in self.shared.movers.iter().zip(Source::all()) {
+            slot.set(self.movers.peek(s, t));
+        }
     }
 
     fn record(&mut self, base: usize, l: &[f32], r: &[f32], n: usize) {
@@ -476,13 +561,15 @@ impl Engine {
         }
     }
 
-    fn meter(&mut self, base: usize, l: &[f32], r: &[f32], n: usize) {
-        let fall = (-(n as f32) / (0.3 * self.sr)).exp();
-        for (k, ch) in [l, r].into_iter().enumerate() {
-            let p = ch[..n].iter().fold(0.0f32, |a, x| a.max(x.abs()));
+    /// Feeds the input (0) or output (2) meters and returns the peak of this block.
+    fn meter(&mut self, base: usize, x: [&[f32]; 2]) -> f32 {
+        let fall = (-(x[0].len() as f32) / (0.3 * self.sr)).exp();
+        let now = x.map(peak);
+        for (k, p) in now.into_iter().enumerate() {
             let m = &mut self.peaks[base + k];
             *m = p.max(*m * fall);
             self.shared.viz.peak[base + k].set(*m);
         }
+        now[0].max(now[1])
     }
 }

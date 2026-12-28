@@ -1,0 +1,8 @@
+#!/bin/sh
+# Lets the Terminal find `common-tone`. Never replaces something that is not ours.
+bin=${COMMON_TONE_BIN:-/usr/local/bin}
+link="$bin/common-tone" program="$2/common-tone"
+if { [ ! -e "$link" ] && [ ! -L "$link" ]; } || [ "$(readlink "$link")" = "$program" ]; then
+  mkdir -p "$bin" && ln -sfn "$program" "$link"
+fi
+exit 0

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Listen</title>
+<style>
+  :root { color-scheme: light dark; font: 18px/1.5 system-ui, sans-serif; }
+  body { max-width: 34rem; margin: 8vh auto; padding: 0 1rem; }
+  #count { opacity: .7; }
+  #ask { font-size: 1.5rem; min-height: 4.5rem; }
+  button { font: inherit; padding: .8rem 1.2rem; margin: .25rem .25rem .25rem 0; border-radius: .5rem; border: 2px solid; background: none; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 4px solid Highlight; }
+  button[aria-pressed=true] { background: CanvasText; color: Canvas; }
+  #play { font-size: 1.4rem; display: block; width: 100%; }
+  input, textarea { font: inherit; width: 100%; box-sizing: border-box; padding: .5rem; }
+  .hint { opacity: .7; font-size: .85rem; }
+  [hidden] { display: none !important; }
+</style>
+<p id="count" aria-live="polite"></p>
+<p id="ask"></p>
+<button id="play"></button>
+<div id="answers"></div>
+<label id="wordline">One word, if you like: <input id="word" autocomplete="off"></label>
+<p><button id="back">Back</button> <button id="next">Next</button></p>
+<p class="hint">Space plays. 1, 2 and 3 answer. Enter goes on. Nothing leaves this computer.</p>
+<div id="end" hidden>
+  <label>Which three do you still remember? <textarea id="memory" rows="3"></textarea></label>
+  <p><button id="save">Save answers.csv</button></p>
+  <p>Put the file into this folder, over the empty one.</p>
+</div>
+<script>
+const LIST = [
+/*LIST*/
+];
+const $ = id => document.getElementById(id);
+const store = "listen " + location.pathname;
+let kept = {};
+try { kept = JSON.parse(localStorage.getItem(store)) || {}; } catch {}
+let at = 0, sound = new Audio(), run = 0;
+const words = p => p === 1 ? [] : p === 3 ? ["1  Keep", "2  Maybe", "3  Drop"] : ["1  First", "2  Second", "3  No difference"];
+const asks = {
+  1: "Set a comfortable volume. Do not change it again.",
+  2: "/*ASK*/",
+  3: "Keep, maybe or drop?",
+  4: "Which version of the song?",
+};
+function keep() { try { localStorage.setItem(store, JSON.stringify(kept)); } catch {} }
+function stop() { run++; sound.pause(); }
+function play() {
+  stop();
+  const mine = run, files = LIST[at].f;
+  let i = 0;
+  const one = () => {
+    if (mine !== run) return;
+    if (i >= files.length) { label(""); return; }
+    label(files.length > 1 ? (i ? "Second" : "First") : "Playing");
+    sound = new Audio(files[i++].split("/").map(encodeURIComponent).join("/"));
+    sound.onended = () => setTimeout(one, 600);
+    sound.play().catch(() => { if (mine === run) label("This file could not be played"); });
+  };
+  one();
+}
+function label(t) { $("play").textContent = t || (LIST[at].f.length > 1 ? "Play both" : "Play"); }
+function show() {
+  stop();
+  const over = at >= LIST.length;
+  $("end").hidden = !over;
+  for (const id of ["ask", "play", "answers", "wordline"]) $(id).hidden = over;
+  $("back").disabled = at === 0;
+  $("next").hidden = over;
+  if (over) { $("count").textContent = "Done. Thank you."; return; }
+  const q = LIST[at], a = kept[q.n] || {};
+  $("count").textContent = `${at + 1} of ${LIST.length}`;
+  $("ask").textContent = asks[q.p];
+  $("wordline").hidden = q.p !== 3;
+  $("word").value = a.w || "";
+  label("");
+  $("answers").replaceChildren(...words(q.p).map((t, i) => {
+    const b = document.createElement("button");
+    b.textContent = t;
+    b.setAttribute("aria-pressed", a.a === i + 1);
+    b.onclick = () => answer(i + 1);
+    return b;
+  }));
+}
+function answer(v) {
+  const q = LIST[at];
+  if (!q || q.p === 1) return;
+  kept[q.n] = { ...kept[q.n], a: v };
+  keep();
+  [...$("answers").children].forEach((b, i) => b.setAttribute("aria-pressed", i + 1 === v));
+}
+function go(d) { at = Math.max(0, Math.min(LIST.length, at + d)); show(); if (d > 0 && at < LIST.length) play(); }
+$("play").onclick = play;
+$("back").onclick = () => go(-1);
+$("next").onclick = () => go(1);
+$("word").oninput = e => { const n = LIST[at].n; kept[n] = { ...kept[n], w: e.target.value }; keep(); };
+$("save").onclick = () => {
+  const cell = t => `"${String(t || "").replace(/"/g, '""').replace(/\n/g, " ")}"`;
+  const rows = LIST.filter(q => q.p > 1).map(q => [q.n, (kept[q.n] || {}).a || "", cell((kept[q.n] || {}).w)].join(","));
+  const text = ["number,answer,word", ...rows, "remembered,," + cell($("memory").value)].join("\n") + "\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  a.download = "answers.csv";
+  a.click();
+};
+addEventListener("keydown", e => {
+  if (["INPUT", "TEXTAREA"].includes(e.target.tagName)) { if (e.key === "Enter" && e.target.id === "word") { e.target.blur(); go(1); } return; }
+  if (e.key === " ") { e.preventDefault(); if (at < LIST.length) play(); }
+  else if ("123".includes(e.key)) answer(+e.key);
+  else if (e.key === "Enter" && e.target.tagName !== "BUTTON") go(1);
+});
+show();
+</script>
+</html>

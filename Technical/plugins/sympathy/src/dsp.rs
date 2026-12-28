@@ -29,6 +29,8 @@ const SCALES: [&[i32]; 14] = [
 pub const MOST: usize = 24;
 /// Strings that lost their note ring on for a moment, so the pool holds two full sets.
 const POOL: usize = 2 * MOST;
+/// Pairs that follow a moving knob in one buffer; the rest have their turn in the next.
+const AT_ONCE: usize = 4;
 /// Partials measured per string for the picture.
 pub const PARTIALS: usize = 6;
 const HISTORY: usize = 2048;
@@ -164,6 +166,9 @@ pub struct Sympathy {
     tick: usize,
     turn: usize,
     fresh: bool,
+    /// Pairs that have yet to follow a moved knob, and the next one.
+    due: usize,
+    next: usize,
 }
 
 impl Sympathy {
@@ -185,6 +190,8 @@ impl Sympathy {
             tick: 0,
             turn: 0,
             fresh: true,
+            due: 0,
+            next: 0,
         }
     }
 
@@ -194,7 +201,7 @@ impl Sympathy {
         let scale = SCALES[c.choice(SCALE).min(SCALES.len() - 1)];
         let base = 12 * (c.get(OCTAVE).round() as i32 + 1) + c.choice(ROOT) as i32;
         let want = (c.get(VOICES).round() as usize).clamp(1, MOST);
-        let (tuning, detune) = (c.get(TUNING), c.get(DETUNE));
+        let (tuning, detune, decay, bright) = (c.get(TUNING), c.get(DETUNE), c.get(DECAY), c.get(BRIGHTNESS));
         let mut notes = [0; MOST];
         let mut n = 0;
         for (i, slot) in notes.iter_mut().enumerate().take(want) {
@@ -208,7 +215,7 @@ impl Sympathy {
         for p in &mut self.pool {
             if p.on && !notes[..n].contains(&p.note) {
                 p.on = false;
-                p.set_decay(decay_at(p.hz, c.get(DECAY)).min(0.8), 0.4);
+                p.set_decay(decay_at(p.hz, decay).min(0.8), 0.4);
             }
         }
         for (k, note) in notes[..n].iter().enumerate() {
@@ -222,6 +229,7 @@ impl Sympathy {
                 p.tune(tuning, detune);
                 // Pitch changes glide for a moment; a silent string has nothing to glide.
                 p.strings.iter_mut().for_each(KarplusString::reset);
+                p.set_decay(decay_at(p.hz, decay), bright);
                 i
             });
             self.order[k] = at;
@@ -277,7 +285,7 @@ impl Processor for Sympathy {
         self.low_cut.iter_mut().for_each(Svf::reset);
         self.past.iter_mut().for_each(DelayLine::reset);
         (self.fast, self.slow, self.input, self.known, self.out_env) = (0.0, 0.0, 0.0, 0.0, 0.0);
-        (self.count, self.tick, self.turn) = (0, 0, 0);
+        (self.count, self.tick, self.turn, self.due) = (0, 0, 0, 0);
         self.all = Brake::NEW;
         self.fresh = true;
     }
@@ -292,11 +300,19 @@ impl Processor for Sympathy {
         if new_set {
             self.assign(c);
         }
-        if new_set || c.any_changed(&[TUNING, DETUNE, DECAY, BRIGHTNESS]) {
-            for p in self.pool.iter_mut().filter(|p| p.on) {
+        if c.any_changed(&[TUNING, DETUNE, DECAY, BRIGHTNESS]) {
+            self.due = POOL;
+        }
+        let mut free = AT_ONCE;
+        while self.due > 0 && free > 0 {
+            let p = &mut self.pool[self.next];
+            if p.on {
                 p.tune(c.get(TUNING), c.get(DETUNE));
                 p.set_decay(decay_at(p.hz, c.get(DECAY)), c.get(BRIGHTNESS));
+                free -= 1;
             }
+            self.next = (self.next + 1) % POOL;
+            self.due -= 1;
         }
 
         // Pans move by a line over the chunk.

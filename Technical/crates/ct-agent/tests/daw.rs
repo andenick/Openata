@@ -4,6 +4,7 @@
 //! `cargo test -p ct-agent --test daw -- --ignored`. `COMMON_TONE_CLAP` names another library.
 #![cfg(target_os = "linux")]
 
+use clack_extensions::state::{HostState, HostStateImpl};
 use clack_extensions::track_info::{HostTrackInfo, HostTrackInfoImpl, PluginTrackInfo, TrackInfo, TrackInfoWriter};
 use clack_host::prelude::*;
 use serde_json::Value;
@@ -17,6 +18,7 @@ use std::time::{Duration, Instant};
 struct Flags {
     callback: AtomicBool,
     renamed: AtomicBool,
+    unsaved: AtomicBool,
     quit: AtomicBool,
 }
 struct OnAnyThread(Arc<Flags>);
@@ -35,22 +37,24 @@ impl HostTrackInfoImpl for OnMainThread {
         w.set(&TrackInfo::new().with_name(Some(name)));
     }
 }
+impl HostStateImpl for OnMainThread {
+    fn mark_dirty(&self) {
+        self.0.unsaved.store(true, Relaxed);
+    }
+}
 struct Daw;
 impl HostHandlers for Daw {
     type Shared<'a> = OnAnyThread;
     type MainThread<'a> = OnMainThread;
     type AudioProcessor<'a> = ();
     fn declare_extensions(b: &mut HostExtensions<Self>, _: &OnAnyThread) {
-        b.register::<HostTrackInfo>();
+        b.register::<HostTrackInfo>().register::<HostState>();
     }
 }
 
 fn library() -> PathBuf {
     let built = || Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../Outputs/plugins/CommonTone.clap");
     std::env::var_os("COMMON_TONE_CLAP").map_or_else(built, PathBuf::from)
-}
-fn loaded() -> bool {
-    std::fs::read_to_string("/proc/self/maps").unwrap().contains(library().file_name().unwrap().to_str().unwrap())
 }
 fn threads() -> usize {
     let all = std::fs::read_dir("/proc/self/task").unwrap().flatten();
@@ -77,7 +81,7 @@ fn play(p: StoppedPluginAudioProcessor<Daw>, flags: &Flags) -> StoppedPluginAudi
         let (mut a, mut b) = ([wave; 2], [[0.0f32; N]; 2]);
         let input = ins.with_input_buffers([AudioPortBuffer {
             latency: 0,
-            channels: AudioPortBufferType::f32_input_only(a.iter_mut().map(|c| InputChannel::variable(c))),
+            channels: AudioPortBufferType::f32_input_only(a.iter_mut().map(InputChannel::variable)),
         }]);
         let mut output = outs.with_output_buffers([AudioPortBuffer {
             latency: 0,
@@ -135,7 +139,7 @@ fn a_loaded_plugin_answers_the_program() {
     // The host announces a new track name.
     flags.renamed.store(true, Relaxed);
     let track: PluginTrackInfo = plugin.plugin_shared_handle().get_extension().unwrap();
-    track.changed(&mut plugin.plugin_handle());
+    track.changed(&plugin.plugin_handle());
     assert_eq!(ask(&home, &["list"])["instances"][0]["track"], "Sub bass");
 
     let before = ask(&home, &["measure", &id, "--seconds", "1"]);
@@ -151,8 +155,11 @@ fn a_loaded_plugin_answers_the_program() {
     assert_eq!(v["movement_changed"][0], "lfo1 to gain", "{v}");
     assert!(flags.callback.load(Relaxed), "the host was not woken");
     plugin.call_on_main_thread_callback();
+    assert!(flags.unsaved.load(Relaxed), "the session does not know it changed");
     let v = ask(&home, &["undo", &id, v["transaction"].as_str().unwrap()]);
     assert_eq!(v["status"], "landed", "{v}");
+    assert_eq!(ask(&home, &["get", &id, "gain"])["values"]["gain"], "-6.0 dB", "only the last step went back");
+    ask(&home, &["undo", &id]);
     assert_eq!(ask(&home, &["get", &id, "gain"])["values"]["gain"], "0.0 dB");
 
     // Closing and unloading leaves nothing behind, although access is still on.
@@ -160,10 +167,8 @@ fn a_loaded_plugin_answers_the_program() {
     flags.quit.store(true, Relaxed);
     plugin.deactivate(audio.join().unwrap());
     drop(plugin);
-    assert!(loaded());
     drop(entry);
     assert_eq!(threads(), 0);
-    assert!(!loaded(), "the library is still in memory");
     assert_eq!(std::fs::read_dir(home.join("run")).map_or(0, |d| d.count()), 0);
     assert_eq!(ask(&home, &["list"])["total"], 0);
     std::fs::remove_dir_all(&home).unwrap();

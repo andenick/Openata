@@ -271,15 +271,11 @@ fn bells(sr: f32) -> Vec<[f32; 2]> {
 struct Voice {
     rng: Rng,
     due: [f32; 2],
-    low: [[[f32; 2]; 3]; 2],
 }
 
 impl Voice {
-    fn new() -> Self {
-        Self { rng: Rng::new(1), due: [0.0; 2], low: [[[0.0; 2]; 3]; 2] }
-    }
-    fn restart(&mut self, seed: u64) {
-        *self = Self { rng: Rng::new(seed), ..Self::new() };
+    fn new(seed: u64) -> Self {
+        Self { rng: Rng::new(seed), due: [0.0; 2] }
     }
     /// An event on average `p` times per sample, with as much energy as noise.
     #[inline]
@@ -295,10 +291,10 @@ impl Voice {
         let v = 1.0 / p.max(1e-4).sqrt();
         if self.rng.uniform() < 0.5 { v } else { -v }
     }
-    /// The texture `t` samples after the first arrival, in bands, for both channels.
+    /// The texture `t` samples after the first arrival, for both channels.
     #[inline]
-    fn tick(&mut self, p: &Place, store: &Stored, t: usize, size: f32, sr: f32, k: &[f32; 3]) -> [[f32; 4]; 2] {
-        let x: [f32; 2] = match p.texture {
+    fn tick(&mut self, p: &Place, store: &Stored, t: usize, size: f32, sr: f32) -> [f32; 2] {
+        match p.texture {
             Texture::Dense => [self.rng.bipolar() * 1.732, self.rng.bipolar() * 1.732],
             Texture::Drops(rate) => [0, 1].map(|c| self.event(c, rate / (size * sr))),
             Texture::Room { rate, flutter_ms } => {
@@ -324,16 +320,31 @@ impl Voice {
                 let (a, b, c, d) = (v[wrap(i.max(1) - 1)], v[wrap(i)], v[wrap(i + 1)], v[wrap(i + 2)]);
                 [0, 1].map(|ch| hermite(a[ch], b[ch], c[ch], d[ch], f))
             }
-        };
-        [0, 1].map(|c| {
-            let l: [f32; 3] = std::array::from_fn(|j| {
-                let z = &mut self.low[c][j];
-                z[0] += (x[c] - z[0]) * k[j];
-                z[1] += (z[0] - z[1]) * k[j];
-                z[1]
-            });
-            [l[0], l[1] - l[0], l[2] - l[1], x[c] - l[2]]
-        })
+        }
+    }
+}
+
+/// Left and right of both places, side by side: the compiler turns this into one vector.
+type Four = [f32; 4];
+
+/// Three low-passes of two poles, which split the textures into bands.
+#[derive(Clone, Copy, Default)]
+struct Split([[Four; 2]; 3]);
+
+impl Split {
+    #[inline]
+    fn tick(&mut self, x: Four, k: &[f32; 3]) -> [Four; 4] {
+        let mut l = [[0.0; 4]; 3];
+        for ((z, k), l) in self.0.iter_mut().zip(k).zip(&mut l) {
+            let [a, b] = z;
+            for v in 0..4 {
+                a[v] += (x[v] - a[v]) * k;
+                b[v] += (a[v] - b[v]) * k;
+            }
+            *l = *b;
+        }
+        let less = |a: Four, b: Four| -> Four { std::array::from_fn(|v| a[v] - b[v]) };
+        [l[0], less(l[1], l[0]), less(l[2], l[1]), less(x, l[2])]
     }
 }
 
@@ -343,6 +354,7 @@ pub struct Builder {
     store: Arc<Stored>,
     voices: [Voice; 2],
     split: [f32; 3],
+    bands: Split,
     spec: Spec,
     gain: f32,
     share: [f32; 2],
@@ -351,6 +363,8 @@ pub struct Builder {
     len: usize,
     part: usize,
     fill: usize,
+    /// Channels of a finished partition that still have to be handed over.
+    due: usize,
     now: [f32; 4],
     step: [f32; 4],
 }
@@ -360,8 +374,9 @@ impl Builder {
         Self {
             sr: 48_000.0,
             store: Arc::new([vec![], vec![]]),
-            voices: [Voice::new(), Voice::new()],
+            voices: [Voice::new(1), Voice::new(1)],
             split: [0.0; 3],
+            bands: Split::default(),
             spec: Spec::default(),
             gain: 0.0,
             share: [1.0, 0.0],
@@ -370,6 +385,7 @@ impl Builder {
             len: 0,
             part: 0,
             fill: 0,
+            due: 0,
             now: [0.0; 4],
             step: [0.0; 4],
         }
@@ -388,13 +404,13 @@ impl Builder {
         let (s, c) = (spec.morph * std::f32::consts::FRAC_PI_2).sin_cos();
         self.share = [c, s];
         // The same place on both sides is one sound, not two uncorrelated ones.
-        self.voices[0].restart(11 + 101 * spec.a as u64);
-        self.voices[1].restart(11 + 101 * spec.b as u64);
+        self.voices = [spec.a, spec.b].map(|p| Voice::new(11 + 101 * p as u64));
+        self.bands = Split::default();
         if spec.a == spec.b {
             self.share = [1.0, 0.0];
         }
         self.start = if spec.reverse { 0 } else { (spec.start() * self.sr) as usize };
-        (self.t, self.fill) = (0, 0);
+        (self.t, self.fill, self.due) = (0, 0, 0);
         self.part = conv.partition(0);
         self.now = self.goal(0);
     }
@@ -409,6 +425,16 @@ impl Builder {
     }
     /// Renders about `frames` samples of the response. `paint(seconds, level)` sees each group.
     pub fn run(&mut self, frames: usize, conv: &mut Convolver, mut paint: impl FnMut(f32, f32)) {
+        // The transform of a long partition costs as much as rendering does, so it has a turn of its
+        // own for each channel.
+        if self.due > 0 {
+            self.due -= 1;
+            conv.load(self.t - self.part, self.due);
+            if self.due == 0 {
+                self.next_part(conv);
+            }
+            return;
+        }
         let pair = self.spec.pair();
         let mut left = frames.div_ceil(GRAIN);
         while left > 0 && !self.done() {
@@ -424,15 +450,18 @@ impl Builder {
                 let t = self.t + i;
                 if t < self.len && t >= self.start {
                     let u = if self.spec.reverse { ((self.spec.cut * self.sr) as usize).saturating_sub(t) } else { t - self.start };
-                    for (k, p) in pair.iter().enumerate() {
-                        if self.share[k] < 1e-4 {
-                            continue;
-                        }
-                        let v = self.voices[k].tick(p, &self.store, u, self.spec.size, self.sr, &self.split);
-                        for c in 0..2 {
-                            y[c] += self.share[k] * (0..4).map(|b| v[c][b] * (self.now[b] + i as f32 * self.step[b])).sum::<f32>();
+                    let mut x = [0.0; 4];
+                    for (k, p) in pair.iter().enumerate().filter(|(k, _)| self.share[*k] >= 1e-4) {
+                        [x[2 * k], x[2 * k + 1]] = self.voices[k].tick(p, &self.store, u, self.spec.size, self.sr);
+                    }
+                    let mut sum = [0.0f32; 4];
+                    for (b, band) in self.bands.tick(x, &self.split).iter().enumerate() {
+                        let g = self.now[b] + i as f32 * self.step[b];
+                        for v in 0..4 {
+                            sum[v] += band[v] * g;
                         }
                     }
+                    y = [0, 1].map(|c| self.share[0] * sum[c] + self.share[1] * sum[c + 2]);
                 }
                 seg[0][self.fill + i] = y[0];
                 seg[1][self.fill + i] = y[1];
@@ -443,10 +472,17 @@ impl Builder {
             self.t += GRAIN;
             self.fill += GRAIN;
             if self.fill >= self.part {
+                if self.part > frames {
+                    self.due = 2;
+                    return;
+                }
                 conv.commit(self.t - self.part);
-                self.fill = 0;
-                self.part = conv.partition(self.t);
+                self.next_part(conv);
             }
         }
+    }
+    fn next_part(&mut self, conv: &Convolver) {
+        self.fill = 0;
+        self.part = conv.partition(self.t);
     }
 }

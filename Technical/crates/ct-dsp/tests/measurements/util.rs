@@ -141,3 +141,26 @@ fn measurement_helpers_are_themselves_right() {
         .collect();
     assert!((rt60(&ir, sr) - 0.8).abs() < 0.01);
 }
+
+/// The limits written at the fast functions, over every range a level can have.
+#[test]
+fn fast_functions_keep_their_accuracy() {
+    let (mut log, mut db, mut exp, mut lin) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
+    for i in 0..400_000 {
+        let e = -100.0 + 0.0005 * i as f64;
+        let x = e.exp2() as f32;
+        log = log.max((fast_log2(x) as f64 - (x as f64).log2()).abs());
+        // Relative to the level where that is large: no f32 is finer than that.
+        let want = 10.0 * (x as f64).log10();
+        db = db.max((fast_power_db(x) as f64 - want).abs() / want.abs().max(30.0));
+        let e = e as f32;
+        exp = exp.max((fast_exp2(e) as f64 / (e as f64).exp2() - 1.0).abs());
+        lin = lin.max((fast_db_to_lin(e) as f64 / 10f64.powf(e as f64 / 20.0) - 1.0).abs());
+    }
+    show("fast_log2 error * 1e6", log * 1e6, "< 10");
+    show("fast_exp2 relative error * 1e6", exp * 1e6, "< 1");
+    show("fast_power_db error per dB * 1e6", db * 1e6, "< 1");
+    show("fast_db_to_lin relative error * 1e6", lin * 1e6, "< 3");
+    assert!(log < 1e-5 && exp < 1e-6 && db < 1e-6 && lin < 3e-6);
+    assert!(fast_exp2(-1000.0) > 0.0 && fast_exp2(-1000.0) < 1e-37);
+}

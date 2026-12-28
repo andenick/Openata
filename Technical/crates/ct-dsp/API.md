@@ -18,6 +18,7 @@ Pitch shift: `GrainShifter` for monophonic and low latency, `PhaseVocoder` for c
 ```text
 db_to_lin(db) lin_to_db(lin) midi_to_hz(note) hz_to_midi(hz) semitones_to_ratio(st)      all f32 -> f32
 lerp(a, b, t)  smoothstep(t)  fast_tanh(x)  fast_sin(rad)  sin_turns(turns)  voice_gain(n) = 1/sqrt(n)
+fast_log2(x) fast_exp2(x) fast_power_db(power) fast_db_to_lin(db): for loops over bands or bins, they vectorise
 flush(f64) flush32(f32): denormals and NaN to 0, for your own feedback states
 time_coef(ms, sr) -> f64: one-pole coefficient, y += c * (x - y)
 ms_encode(l, r) ms_decode(m, s) stereo_width(l, r, width 0..2) mix_equal_power(mix) -> (dry, wet)
@@ -144,7 +145,8 @@ trait Shaper { fn f(&self, x: f64) -> f64; fn ad(&self, x: f64) -> f64 /* antide
     Tanh  Algebraic  HardClip  Tube::new(bias 0..1.5; add a DcBlock after)  SineFold  TriangleFold
 shape(&shaper, x) -> f32: plain, aliases
 Adaa1::new(shaper): set_shape(shaper) reset() tick(x)    half-sample delay, dulls highs at 1x: use it oversampled
-Oversampler: prepare(sr, factor 1|2|4|8, OversamplePhase { Linear, LowLatency }) tick(x, |v| ..) process(&mut [f32], |v| ..)
+    your own curve: impl Shaper { f, ad = antiderivative, near = 0.01 if the curve has no corners (cheaper) }
+Oversampler: prepare(sr, factor 1|2|4|8, OversamplePhase { Linear, LowLatency }) tick(x, |v| ..) process(&mut [f32], |v| ..) copy_state(&other)
     latency() [Linear 71/79/82, LowLatency 4/5/5 samples] factor()    prepare inner processors with sr * factor
 Hysteresis (tape curve, no bias/wow/head loss; run oversampled): set(drive_db, width 0..1; per block) tick(x)
 Bitcrush: set(bits 1..24, rate_hz, dither: bool) tick(x)
@@ -211,6 +213,7 @@ PhaseVocoder::<1>: prepare(sr, fft_size) set_ratio(0.25..4) set_transient_reset(
 StereoPhaseVocoder: the same, tick(l, r) -> (l, r), keeps the image    pitch only; formants move with it
 SpectralFreeze::new(seed): prepare(sr, fft_size) set_frozen(bool) set_drift(0..1) latency() tick(x)
 SpectrumAnalyzer: prepare(sr, fft_size) push(x) update(fall_db) levels_db() -> &[f32] bin_hz(k) level_between(lo_hz, hi_hz)
+                  update_power() -> &[f32]: power per bin instead of dB, for meters that add bins up
 ```
 FFT work lands on one sample per hop, so the load is uneven at small host buffers.
 ```rust

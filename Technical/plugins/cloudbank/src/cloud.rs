@@ -110,7 +110,9 @@ impl Cloud {
         self.reset();
     }
     pub fn reset(&mut self) {
-        self.tape.iter_mut().for_each(|t| t.fill([0.0; 2]));
+        // Only what was written since the last time: clearing all of it takes longer than a buffer.
+        let used = (self.written as usize).saturating_sub(self.mask + 1).min(self.mask + 1);
+        self.tape.iter_mut().for_each(|t| t[..used].fill([0.0; 2]));
         self.filters.iter_mut().flatten().flatten().for_each(Svf::reset);
         self.grains.fill(Grain::default());
         self.written = (self.mask + 1) as u64;

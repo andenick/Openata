@@ -1,12 +1,12 @@
 //! Reel: a tape machine. Record equaliser, magnetic hysteresis, playback head, transport, hiss.
 
 mod deck;
+mod makeup;
 mod motion;
 
 use ct_core::*;
 use ct_dsp::{
     delay::DelayLine,
-    meter::k_weighting,
     filter::{Biquad, BiquadCoeffs, OnePole},
     shape::{Hysteresis, OversamplePhase, Oversampler},
     util::{DcBlock, Noise},
@@ -14,7 +14,6 @@ use ct_dsp::{
 use ct_ui::{Align2, Hero, Plugin, Pos2, Rect, pos2, vec2};
 use deck::*;
 use motion::{Dropout, Motion, reach};
-use std::sync::OnceLock;
 
 params! {
     DRIVE = P::db("drive", "Drive", -12.0, 24.0, 4.0).desc("Level printed to tape. Low is clean, around 6 dB thickens and rounds peaks, above 12 squashes and growls. Playback level is adjusted to match.");
@@ -39,53 +38,14 @@ const CENTRE_S: f32 = 0.001;
 /// Loop width of Studio tape at neutral bias.
 const WIDTH: f32 = 0.45;
 
-/// Gain that keeps decaying noise at -26 dBFS RMS equally loud, over drive in 3 dB steps from
-/// -12 - 4 dB up and loop width in fifths. In dB.
-struct Makeup([[f32; 6]; 17]);
-const LOWEST: f32 = -18.0;
-fn makeup() -> &'static Makeup {
-    static T: OnceLock<Makeup> = OnceLock::new();
-    T.get_or_init(|| {
-        let mut n = Noise::new(5);
-        n.prepare(48_000.0);
-        let mut x: Vec<f32> = (0..4000).map(|i| (n.pink() + n.brown()) * (-((i % 2000) as f32) / 700.0).exp()).collect();
-        let r = (x.iter().map(|v| v * v).sum::<f32>() / x.len() as f32).sqrt();
-        x.iter_mut().for_each(|v| *v *= 0.05 / r);
-        // K-weighted, so that it is loudness which stays put.
-        let loud = |f: &mut dyn FnMut(f32) -> f32| -> f32 {
-            let mut k = k_weighting(48_000.0).map(|c| {
-                let mut b = Biquad::new();
-                b.set(c);
-                b
-            });
-            x.iter()
-                .map(|&v| {
-                    let y = k[0].tick(f(v));
-                    k[1].tick(y).powi(2)
-                })
-                .sum()
-        };
-        let dry = loud(&mut |v| v);
-        Makeup(std::array::from_fn(|d| {
-            std::array::from_fn(|w| {
-                let mut h = Hysteresis::new();
-                h.set(0.0, w as f32 * 0.2);
-                let g = 10f32.powf((LOWEST + 3.0 * d as f32) / 20.0);
-                let wet = loud(&mut |v| h.tick(v * g));
-                10.0 * (dry / wet).log10()
-            })
-        }))
-    })
-}
-impl Makeup {
-    fn gain(&self, drive: f32, width: f32) -> f32 {
-        let (d, w) = (((drive - LOWEST) / 3.0).clamp(0.0, 15.999), (width * 5.0).clamp(0.0, 4.999));
-        let (i, j) = (d as usize, w as usize);
-        let (s, t) = (d - i as f32, w - j as f32);
-        let g = &self.0;
-        let db = (g[i][j] * (1.0 - t) + g[i][j + 1] * t) * (1.0 - s) + (g[i + 1][j] * (1.0 - t) + g[i + 1][j + 1] * t) * s;
-        10f32.powf(db / 20.0)
-    }
+/// Gain that keeps the loudness, whatever the drive and the loop width.
+fn makeup(drive: f32, width: f32) -> f32 {
+    let (d, w) = (((drive - makeup::LOWEST) / 3.0).clamp(0.0, 15.999), (width * 5.0).clamp(0.0, 4.999));
+    let (i, j) = (d as usize, w as usize);
+    let (s, t) = (d - i as f32, w - j as f32);
+    let g = &makeup::DB;
+    let db = (g[i][j] * (1.0 - t) + g[i][j + 1] * t) * (1.0 - s) + (g[i + 1][j] * (1.0 - t) + g[i + 1][j + 1] * t) * s;
+    10f32.powf(db / 20.0)
 }
 
 /// Playback coefficients for the low end: bump, the dip above it, and the roll-off below.
@@ -180,7 +140,6 @@ impl Reel {
 impl Processor for Reel {
     fn prepare(&mut self, sr: f32) {
         self.sr = sr;
-        makeup();
         self.fir.prepare(sr);
         self.motion.prepare(sr);
         for c in &mut self.ch {
@@ -261,7 +220,7 @@ impl Processor for Reel {
         }
         let width = self.gear[4];
         let hot = c.get(DRIVE) + formula.hot;
-        let target = [10f32.powf(hot / 20.0), makeup().gain(hot, width)];
+        let target = [10f32.powf(hot / 20.0), makeup(hot, width)];
         if first {
             self.drive = target;
         }

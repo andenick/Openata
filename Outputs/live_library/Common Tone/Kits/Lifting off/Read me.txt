@@ -1,0 +1,18 @@
+Lifting off
+136 BPM. Trance: gated strings, short plucks and a path that turns chords into a pulse
+
+Set the tempo of your Set, then put each Rack on its own track, in this order.
+
+1 Kick: thud: Club kick
+   Every beat
+2 Strings: vesper: Wide open strings  >  tracer: Trance gate  >  pump: House pump
+   Hold chords, the gate plays the rhythm
+3 Pluck: nettle: Dry pluck  >  orchard: Dotted lead
+   Sixteenths from the chord
+4 Engine: compass: Sixteenth engine  >  breadth: Wide pad
+   Hold the same chords an octave up
+5 Hall (return track): clearing: Concert hall
+   Send plucks and strings
+6 Master (Main track): press: Mix polish  >  ceiling: Safety net
+
+These Racks are made by Common Tone, not by Ableton. If one does not load, tell us, not Ableton.

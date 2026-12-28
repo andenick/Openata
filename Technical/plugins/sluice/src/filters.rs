@@ -24,6 +24,8 @@ pub struct Cell {
     vowel: FormantBank,
     /// Vowels cost more to retune, so they follow every 16th call.
     count: u32,
+    /// What the filter is tuned to: frequency, resonance, bass.
+    tuned: [f32; 3],
 }
 
 impl Cell {
@@ -37,6 +39,7 @@ impl Cell {
             band_gain: 1.0,
             vowel: FormantBank::new(),
             count: 0,
+            tuned: [f32::NAN; 3],
         };
         u.ladder.prepare(sr);
         u.ladder.set_drive_db(LADDER_DB);
@@ -54,6 +57,7 @@ impl Cell {
     }
     pub fn set_kind(&mut self, kind: usize) {
         self.kind = kind;
+        self.tuned = [f32::NAN; 3];
         use LadderMode::*;
         if let Some(m) = [Lp24, Lp12, Bp12, Hp12, Hp24].get(kind) {
             self.ladder.set_mode(*m);
@@ -62,6 +66,10 @@ impl Cell {
     }
     #[inline]
     pub fn set(&mut self, hz: f32, res: f32, keep: f32) {
+        if self.tuned == [hz, res, keep] && self.kind != VOWEL {
+            return;
+        }
+        self.tuned = [hz, res, keep];
         match self.kind {
             NOTCH => self.svf.set(SvfMode::Notch, hz, notch_q(res), 0.0),
             COMB => {

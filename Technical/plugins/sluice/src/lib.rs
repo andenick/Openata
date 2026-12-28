@@ -198,9 +198,13 @@ impl Processor for Sluice {
                 let hz = (cut * (env * env_amt + ch.lfo * depth).exp2()).clamp(20.0, 20_000.0);
                 let t = (morph + env * em + ch.lfo * lm).clamp(0.0, 1.0);
                 let [a, b] = &mut ch.unit;
-                a.set(hz, res, keep);
-                b.set((hz * offset).clamp(20.0, 20_000.0), res, keep);
                 let w = [(1.0 - t) * self.fade[0], t * self.fade[1]];
+                if w[0] > 0.0 {
+                    a.set(hz, res, keep);
+                }
+                if w[1] > 0.0 {
+                    b.set((hz * offset).clamp(20.0, 20_000.0), res, keep);
+                }
                 // A filter nobody hears rests, and wakes from silence as its share rises from zero.
                 for ((u, w), awake) in ch.unit.iter_mut().zip(w).zip(&mut ch.awake) {
                     if w == 0.0 && *awake {

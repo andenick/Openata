@@ -1,8 +1,7 @@
 use crate::*;
-use ct_dsp::filter::{Svf, SvfMode};
 use ct_dsp::osc::{Osc, Wave};
 use ct_dsp::pitch::Yin;
-use ct_dsp::util::{OnePoleSmoother, Rng, mix_equal_power, semitones_to_ratio, smoothstep, time_coef};
+use ct_dsp::util::{OnePoleSmoother, Rng, fast_db_to_lin, fast_power_db, mix_equal_power, semitones_to_ratio, smoothstep, time_coef};
 
 pub const MOST: usize = 40;
 /// Centres of the lowest and highest band.
@@ -18,36 +17,82 @@ pub fn centre(band: f32, bands: usize) -> f32 {
     LO * (HI / LO).powf(band / (bands - 1) as f32)
 }
 
-/// One band: two band-passes in a row, so 12 dB per octave on either side far away and much
-/// steeper near by. Neighbours are added with opposite signs, which makes the sum flat.
-struct Band {
-    a: Svf,
-    b: Svf,
-    q: f32,
+/// One number for every band. All loops over bands run on whole groups of LANES, so that the
+/// compiler can work out several bands at once; what lies past the last band stays at zero.
+type Row = [f32; MOST];
+const LANES: usize = 8;
+
+/// The filters of all bands for three signals. A band is two band-passes in a row, so 12 dB per
+/// octave on either side far away and much steeper near by. Neighbours are added with opposite
+/// signs, which makes the sum flat. State-variable filters as in `ct_dsp::filter::Svf`.
+struct Bank {
+    k: Row,
+    a1: Row,
+    a2: Row,
+    a3: Row,
+    state: [[Row; 4]; 3],
 }
-impl Band {
+impl Bank {
     fn new() -> Self {
-        Self { a: Svf::new(), b: Svf::new(), q: 1.0 }
+        const Z: Row = [0.0; MOST];
+        Self { k: Z, a1: Z, a2: Z, a3: Z, state: [[Z; 4]; 3] }
     }
-    fn set(&mut self, k: usize, bands: usize) {
-        let hz = centre(k as f32, bands);
+    fn set(&mut self, bands: usize, sr: f32) {
         let half = (HI / LO).powf(0.5 / (bands - 1) as f32);
-        self.q = OVERLAP / (half - 1.0 / half);
-        self.a.set(SvfMode::Bandpass, hz, self.q, 0.0);
-        self.b.set(SvfMode::Bandpass, hz, self.q, 0.0);
+        let k = ((half - 1.0 / half) / OVERLAP) as f64;
+        for i in 0..MOST {
+            let hz = centre(i as f32, bands).min(0.49 * sr);
+            let g = (std::f64::consts::PI * (hz / sr) as f64).tan();
+            let a1 = 1.0 / (1.0 + g * (g + k));
+            let on = if i < bands { 1.0 } else { 0.0 };
+            [self.k[i], self.a1[i], self.a2[i], self.a3[i]] = [k, a1, g * a1, g * g * a1].map(|v| on * v as f32);
+            if i >= bands {
+                self.state.iter_mut().flatten().for_each(|v| v[i] = 0.0);
+            }
+        }
     }
     fn reset(&mut self) {
-        self.a.reset();
-        self.b.reset();
+        self.state = [[[0.0; MOST]; 4]; 3];
     }
-    /// The band, and its momentary squared amplitude: from the band and its copy a quarter period
-    /// later. That has far less ripple than a rectifier, so fast settings do not buzz.
-    #[inline]
-    fn tick(&mut self, x: f32) -> (f32, f32) {
-        let o = self.b.tick_multi(self.a.tick(x));
-        let late = 0.5 * (o.lp - o.hp) / self.q;
-        (o.bp, o.bp * o.bp + late * late)
+    /// Every band of signal `which`, and its momentary squared amplitude: from the band and its copy
+    /// a quarter period later. That has far less ripple than a rectifier, so fast settings do not
+    /// buzz.
+    #[inline(always)]
+    fn tick(&mut self, which: usize, lanes: usize, x: f32) -> (Row, Row) {
+        let (mut out, mut power) = ([0.0; MOST], [0.0; MOST]);
+        let (k, a1, a2, a3) = (&self.k[..lanes], &self.a1[..lanes], &self.a2[..lanes], &self.a3[..lanes]);
+        let [s1, s2, s3, s4] = &mut self.state[which];
+        let (s1, s2, s3, s4) = (&mut s1[..lanes], &mut s2[..lanes], &mut s3[..lanes], &mut s4[..lanes]);
+        let (o, p) = (&mut out[..lanes], &mut power[..lanes]);
+        for i in 0..lanes {
+            let v3 = x - s2[i];
+            let v1 = a1[i] * s1[i] + a2[i] * v3;
+            let v2 = s2[i] + a2[i] * s1[i] + a3[i] * v3;
+            s1[i] = 2.0 * v1 - s1[i];
+            s2[i] = 2.0 * v2 - s2[i];
+            let y = k[i] * v1;
+            let v3 = y - s4[i];
+            let v1 = a1[i] * s3[i] + a2[i] * v3;
+            let v2 = s4[i] + a2[i] * s3[i] + a3[i] * v3;
+            s3[i] = 2.0 * v1 - s3[i];
+            s4[i] = 2.0 * v2 - s4[i];
+            let band = k[i] * v1;
+            let late = 0.5 * k[i] * (2.0 * v2 + band - y);
+            o[i] = band;
+            p[i] = band * band + late * late;
+        }
+        (out, power)
     }
+}
+
+/// What follows from the number of bands and the two times, worked out only when they change.
+struct Times {
+    set: (usize, f32, f32),
+    mid: Row,
+    attack: Row,
+    release: Row,
+    quick: Row,
+    steady: Row,
 }
 /// Width of a band against the distance to the next: chosen for the flattest sum.
 const OVERLAP: f32 = 0.6;
@@ -89,7 +134,8 @@ pub struct Graft {
     voice: Follower,
     tune: Follower,
     /// Filters for the voice, and for left and right of the tune.
-    bank: Vec<[Band; 3]>,
+    bank: Bank,
+    times: Times,
     gain: [f32; MOST],
     slope: [f32; MOST],
     synth: Synth,
@@ -117,7 +163,7 @@ pub struct Graft {
 }
 
 fn db(x: f32) -> f32 {
-    (20.0 * x.max(1e-6).log10()).max(FLOOR)
+    (2.0 * fast_power_db(x.max(1e-6))).max(FLOOR)
 }
 
 impl Graft {
@@ -127,7 +173,8 @@ impl Graft {
             n: 0,
             voice: Follower::new(),
             tune: Follower::new(),
-            bank: (0..MOST).map(|_| std::array::from_fn(|_| Band::new())).collect(),
+            bank: Bank::new(),
+            times: Times { set: (0, 0.0, 0.0), mid: [0.0; MOST], attack: [0.0; MOST], release: [0.0; MOST], quick: [0.0; MOST], steady: [0.0; MOST] },
             gain: [0.0; MOST],
             slope: [0.0; MOST],
             synth: Synth {
@@ -158,9 +205,8 @@ impl Graft {
     fn arrange(&mut self, n: usize) {
         self.n = n;
         (self.truth, self.read, self.fix) = ([0.0; MOST], [0.0; MOST], [1.0; MOST]);
-        for k in 0..n {
-            self.bank[k].iter_mut().for_each(|b| b.set(k, n));
-        }
+        self.bank.set(n, self.sr);
+        self.times.set = (0, 0.0, 0.0);
         for k in n..MOST {
             (self.gain[k], self.slope[k]) = (0.0, 0.0);
         }
@@ -170,10 +216,6 @@ impl Graft {
 impl Processor for Graft {
     fn prepare(&mut self, sr: f32) {
         self.sr = sr;
-        for b in self.bank.iter_mut().flatten() {
-            b.a.prepare(sr);
-            b.b.prepare(sr);
-        }
         self.synth.osc.iter_mut().flatten().for_each(|o| o.prepare(sr));
         self.synth.on.iter_mut().for_each(|s| s.prepare(sr, 20.0));
         self.synth.yin.prepare(sr, 70.0, 900.0);
@@ -183,7 +225,7 @@ impl Processor for Graft {
     }
     fn reset(&mut self) {
         (self.voice, self.tune) = (Follower::new(), Follower::new());
-        self.bank.iter_mut().flatten().for_each(Band::reset);
+        self.bank.reset();
         (self.energy, self.awake, self.trim, self.level) = ([1e-9; 3], 0.0, 0.6, 0.6);
         (self.truth, self.read, self.fix) = ([0.0; MOST], [0.0; MOST], [1.0; MOST]);
         for (k, o) in self.synth.osc.iter_mut().flatten().enumerate() {
@@ -221,14 +263,15 @@ impl Processor for Graft {
         };
         let (chord, root) = (CHORD_NOTES[c.choice(CHORD)], c.get(ROOT) + 12.0 * (c.get(OCTAVE) + 1.0));
         let detune = 18.0 * c.get(DETUNE);
-        let (attack, release) = {
-            let step = sr / STEP as f32;
+        let t = &mut self.times;
+        if t.set != (n, c.get(ATTACK), c.get(RELEASE)) {
+            t.set = (n, c.get(ATTACK), c.get(RELEASE));
+            t.mid = std::array::from_fn(|k| centre(k as f32, n));
             // No faster than the band itself can follow.
-            let slow = |k: usize| 250.0 / centre(k as f32, n);
-            (std::array::from_fn(|k| time_coef(c.get(ATTACK).max(slow(k)), step) as f32), std::array::from_fn(|k| time_coef(c.get(RELEASE).max(2.0 * slow(k)), step) as f32))
-        };
-        let steady: [f32; MOST] = std::array::from_fn(|k| time_coef(12.0f32.max(700.0 / centre(k as f32, n)), sr / STEP as f32) as f32);
-        let quick: [f32; MOST] = std::array::from_fn(|k| time_coef(1.5f32.max(250.0 / centre(k as f32, n)), sr / STEP as f32) as f32);
+            let row = |least: f32, periods: f32| std::array::from_fn(|k| time_coef(least.max(periods * 1000.0 / t.mid[k]), sr / STEP as f32) as f32);
+            (t.attack, t.release) = (row(t.set.1, 0.25), row(t.set.2, 0.5));
+            (t.quick, t.steady) = (row(1.5, 0.25), row(12.0, 0.7));
+        }
         let shift = c.get(FORMANT) / 12.0 * (n - 1) as f32 / (HI / LO).log2();
         let noise = c.get(NOISE);
         let aim = [shift, c.get(MORPH), c.get(CONTRAST)];
@@ -239,6 +282,7 @@ impl Processor for Graft {
         let freeze = c.on(FREEZE);
         let mut mix = c.ramp(MIX);
         let slow = 1.0 / (0.8 * sr);
+        let lanes = n.next_multiple_of(LANES);
 
         for i in 0..c.n {
             let input = [l[i], r[i]];
@@ -306,16 +350,18 @@ impl Processor for Graft {
                 }
             }
 
-            let mut wet = [0.0f32; 2];
-            for (k, [v, a, b]) in self.bank[..n].iter_mut().enumerate() {
+            let (_, heard) = self.bank.tick(0, lanes, voice);
+            let ((mut left, a), (mut right, b)) = (self.bank.tick(1, lanes, tune[0]), self.bank.tick(2, lanes, tune[1]));
+            for k in 0..MOST {
                 self.gain[k] += self.slope[k];
-                let g = if k % 2 == 0 { self.gain[k] } else { -self.gain[k] };
-                let ((_, pv), (ya, pa), (yb, pb)) = (v.tick(voice), a.tick(tune[0]), b.tick(tune[1]));
-                self.voice.now[k] += pv;
-                self.tune.now[k] += 0.5 * (pa + pb);
-                wet[0] += g * ya;
-                wet[1] += g * yb;
+                self.voice.now[k] += heard[k];
+                self.tune.now[k] += 0.5 * (a[k] + b[k]);
+                left[k] *= self.gain[k];
+                right[k] *= self.gain[k];
             }
+            // Every other band counts with the opposite sign.
+            let sum = |y: &Row| y[..lanes].as_chunks::<2>().0.iter().map(|[a, b]| a - b).sum::<f32>();
+            let wet = [sum(&left), sum(&right)];
             // Keep the result as loud as what it is made of. Pauses do not count, so tails can ring.
             if !freeze && voice.abs() > 0.0 {
                 let e = &mut self.energy;
@@ -340,7 +386,7 @@ impl Processor for Graft {
             }
             let [shift, morph, contrast] = self.ease;
             let voice_now: [f32; MOST] = std::array::from_fn(|k| self.voice.now[k] / STEP as f32);
-            self.voice.settle(n, &attack, &release);
+            self.voice.settle(n, &self.times.attack, &self.times.release);
             if !freeze {
                 let c = STEP as f32 * slow * self.awake;
                 for k in 0..n {
@@ -349,7 +395,7 @@ impl Processor for Graft {
                     self.fix[k] = ((self.truth[k] + 1e-9) / (self.read[k] + 1e-9)).sqrt().clamp(0.2, 1.5);
                 }
             }
-            self.tune.settle(n, &quick, &steady);
+            self.tune.settle(n, &self.times.quick, &self.times.steady);
             let [v, t, y] = self.energy;
             self.trim = if y > 1e-8 { ((v.max(1e-9) / t.max(1e-9)).powf(morph) * t.max(1e-9) / y).sqrt().clamp(0.1, 2.0) } else { self.trim };
             let to = if source == 2 { root } else { self.synth.heard };
@@ -361,7 +407,7 @@ impl Processor for Graft {
             for k in 0..n {
                 let v = self.voice.level[k];
                 all += v * v;
-                if centre(k as f32, n) > 3500.0 {
+                if self.times.mid[k] > 3500.0 {
                     high += v * v;
                 }
                 let at = k as f32 - shift;
@@ -396,7 +442,7 @@ impl Processor for Graft {
                 // Below -95 dB there is no voice, only its last traces: close quickly.
                 let want = shape[k] - 8.0 * (-95.0 - shape[k]).max(0.0);
                 let lift = (morph * (want - own)).min(LIFT);
-                let to = if own <= FLOOR + 1.0 && morph > 1e-4 { 0.0 } else { 10f32.powf(lift / 20.0) };
+                let to = if own <= FLOOR + 1.0 && morph > 1e-4 { 0.0 } else { fast_db_to_lin(lift) };
                 self.slope[k] = (to - self.gain[k]) / STEP as f32;
                 c.viz.set_curve(0, k, if freeze { self.held[k] } else { db(self.voice.level[k] * self.fix[k]) });
                 c.viz.set_curve(1, k, own);

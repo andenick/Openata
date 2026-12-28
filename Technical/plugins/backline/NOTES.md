@@ -9,7 +9,8 @@ A valve amp, a speaker cabinet and a microphone in one window, for direct guitar
 - **Power amp**: tanh pair behind a presence shelf. Its supply falls with load (12 ms) and recovers (170 ms), which lowers headroom and gain.
 - **Cabinet**: resonance, three broad bumps, 24 dB/octave roll-off and four short echoes per box. Mic position moves the roll-off and the break-up peak. The parameters were chosen by hand, within the published range of 12-inch guitar speakers (about 70 Hz to 5 kHz); they are not measurements of a product.
 - **Room**: image-source early reflections and a 0.4 s network.
-- 4x linear-phase oversampling with first-order antiderivative curves. Loudness table made at load from decaying fifths.
+- 4x linear-phase oversampling with first-order antiderivative curves. Loudness table in `src/loud.rs`, made from decaying fifths; a test compares it with the amp as it is.
+- While both inputs are the same, which is usual for a guitar, one amp and one cabinet work for both sides after 4 s. The second takes over the state of the first in the sample where the inputs part.
 
 ## Measured
 

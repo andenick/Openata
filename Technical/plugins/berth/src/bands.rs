@@ -4,6 +4,7 @@
 //! signals are never compared with each other.
 
 use ct_dsp::Complex;
+use ct_dsp::util::{fast_db_to_lin, fast_power_db};
 
 pub const BANDS: usize = 240;
 const PER_OCT: f32 = 24.0;
@@ -45,6 +46,7 @@ pub struct Bands {
     scale2: f32,
     /// Power summed up to each bin edge.
     sum: Vec<f64>,
+    hz: Vec<f32>,
     tilt: Vec<f32>,
     /// For each bin, the band below it and how far it is towards the next.
     map: Vec<(usize, f32)>,
@@ -70,6 +72,7 @@ impl Bands {
             hop_s: hop as f32 / sr,
             scale2: amplitude_scale * amplitude_scale,
             sum: vec![0.0; bins + 1],
+            hz: (0..BANDS).map(band_hz).collect(),
             tilt: (0..BANDS).map(|b| 10f32.powf(tilt_db(band_hz(b)) / 10.0)).collect(),
             map: (0..bins)
                 .map(|k| {
@@ -105,9 +108,10 @@ impl Bands {
             self.sum[k + 1] = run;
         }
     }
-    /// Power in a band `oct` wide, tilt taken out. A sine reads as its peak level at any width.
-    fn power(&self, b: usize, oct: f32) -> f32 {
-        let (hz, half) = (band_hz(b), (0.5 * oct).exp2());
+    /// Power from the band's middle divided by `half` to the middle times `half`, tilt taken out.
+    /// A sine reads as its peak level at any width.
+    fn power(&self, b: usize, half: f32) -> f32 {
+        let hz = self.hz[b];
         let bins = (self.sum.len() - 1) as f32;
         let (mut lo, mut hi) = (hz / half / self.bin_hz + 0.5, hz * half / self.bin_hz + 0.5);
         // The window smears a tone over about three bins, so an ear is never narrower.
@@ -126,12 +130,12 @@ impl Bands {
     /// One frame of the sidechain: decides how far every band steps back.
     pub fn listen(&mut self, l: &[Complex<f32>], r: &[Complex<f32>], s: &Settings) {
         self.add_up(l, r);
-        let ear = s.ear_oct();
+        let ear = (0.5 * s.ear_oct()).exp2();
         let mut loudest = 0.0f32;
         for b in 0..BANDS {
             let p = self.power(b, ear);
             loudest = loudest.max(p);
-            self.key_db[b] = (10.0 * (p + 1e-12).log10()).max(-120.0);
+            self.key_db[b] = fast_power_db(p + 1e-12).max(-120.0);
         }
         // Up in 5 ms, down over three seconds: a pause does not make a whisper count as loud.
         let t = if loudest > self.peak { 0.005 } else { 3.0 };
@@ -144,7 +148,7 @@ impl Bands {
         let (up, down) = (pole(s.attack), pole(s.release));
         for b in 0..BANDS {
             let t = 1.0 - ((self.key_db[b] - line) / KNEE).clamp(0.0, 1.0);
-            let aim = s.depth * (1.0 - t * t) * seam(band_hz(b), s.low, s.high);
+            let aim = s.depth * (1.0 - t * t) * seam(self.hz[b], s.low, s.high);
             let c = &mut self.cut_db[b];
             *c += (aim - *c) * if aim > *c { up } else { down };
         }
@@ -152,7 +156,7 @@ impl Bands {
         for (gain, share) in self.gain.iter_mut().zip(share) {
             for b in 0..BANDS {
                 let c = (self.cut_db[b.saturating_sub(1)] + 2.0 * self.cut_db[b] + self.cut_db[(b + 1).min(BANDS - 1)]) * 0.25;
-                gain[b] = 10f32.powf(-c * share / 20.0);
+                gain[b] = fast_db_to_lin(-c * share);
             }
         }
     }
@@ -160,8 +164,9 @@ impl Bands {
     /// One frame of the sound.
     pub fn duck(&mut self, l: &mut [Complex<f32>], r: &mut [Complex<f32>]) {
         self.add_up(l, r);
+        let half = (0.5f32 / 12.0).exp2();
         for b in 0..BANDS {
-            self.main_db[b] = (10.0 * (self.power(b, 1.0 / 12.0) + 1e-12).log10()).max(-120.0);
+            self.main_db[b] = fast_power_db(self.power(b, half) + 1e-12).max(-120.0);
         }
         let before = self.sum[self.sum.len() - 1];
         let mut after = 0.0f64;

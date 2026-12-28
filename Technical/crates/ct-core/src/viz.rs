@@ -28,12 +28,14 @@ impl<const N: usize> Ring<N> {
         self.pos.store(p.wrapping_add(1), Relaxed);
     }
     pub fn extend(&self, v: &[f32]) {
-        let mut p = self.pos.load(Relaxed);
-        for &x in v {
-            self.data[p % N].set(x);
-            p = p.wrapping_add(1);
-        }
-        self.pos.store(p, Relaxed);
+        let p = self.pos.load(Relaxed);
+        // The newest `N`, in two straight runs.
+        let skip = v.len().saturating_sub(N);
+        let at = p.wrapping_add(skip) % N;
+        let (a, b) = v[skip..].split_at((N - at).min(v.len() - skip));
+        self.data[at..].iter().zip(a).for_each(|(d, x)| d.set(*x));
+        self.data.iter().zip(b).for_each(|(d, x)| d.set(*x));
+        self.pos.store(p.wrapping_add(v.len()), Relaxed);
     }
     /// Newest `out.len()` values, oldest first. `out.len()` must not exceed `N`.
     pub fn latest(&self, out: &mut [f32]) {

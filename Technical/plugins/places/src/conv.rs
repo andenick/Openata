@@ -11,8 +11,8 @@ type C32 = Complex<f32>;
 const HEAD: usize = 64;
 /// Samples over which the direct filter fades to a new response.
 const HEAD_FADE: usize = 1024;
-/// Partitions multiplied per step of spread work.
-const STRIDE: usize = 8;
+/// Partitions multiplied per step of spread work: about as much work as one of the transforms.
+const STRIDE: usize = 4;
 
 /// One block length: partitions of `n` samples covering the response from `start` on.
 struct Stage {
@@ -276,19 +276,19 @@ impl Convolver {
     }
     /// Loads the segment into the spare response. The caller goes through all partitions in order.
     pub fn commit(&mut self, t: usize) {
+        (0..2).for_each(|c| self.load(t, c));
+    }
+    /// The same for one channel, to divide the work.
+    pub fn load(&mut self, t: usize, c: usize) {
         let set = 1 - self.live;
         if t == 0 {
-            for c in 0..2 {
-                self.head[set][c].copy_from_slice(&self.seg[c][..HEAD]);
-            }
+            self.head[set][c].copy_from_slice(&self.seg[c][..HEAD]);
             self.stages.iter_mut().for_each(|s| s.used[set] = 0);
             return;
         }
         if let Some(s) = self.stages.iter_mut().rev().find(|s| t >= s.start) {
             let p = (t - s.start) / s.n;
-            for c in 0..2 {
-                s.load(set, c, p, &self.seg[c][..s.n]);
-            }
+            s.load(set, c, p, &self.seg[c][..s.n]);
             s.used[set] = p + 1;
         }
     }

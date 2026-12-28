@@ -25,8 +25,8 @@ impl Slice {
     fn new(m: &Motion, turn: f64) -> Self {
         Self { corner: m.swing(turn), notch: (0..if m.endless { m.notches() } else { 0 }).map(|k| m.climb(turn, k)).collect(), k: m.damping() }
     }
-    /// Gain at `f`.
-    fn gain(&self, m: &Motion, f: f32, fb: f32, mix: f32) -> f32 {
+    /// What the chain does to `f`, before Mix. `top` is what holds the level against feedback.
+    fn chain(&self, m: &Motion, f: f32, fb: f32, top: f32) -> C {
         let one = (1.0, 0.0);
         let loop_gain = if m.endless {
             self.notch.iter().fold(one, |p, (hz, fade)| {
@@ -42,11 +42,13 @@ impl Slice {
         };
         let back = (1.0 - fb * loop_gain.0, -fb * loop_gain.1);
         let through = if m.endless { loop_gain } else { (0.5 * (1.0 + loop_gain.0), 0.5 * loop_gain.1) };
-        let top = chain::hold(fb, if m.endless { chain::CLIMB_FLAT } else { chain::SWING_FLAT });
-        let p = div((through.0 * top, through.1 * top), back);
-        let out = (1.0 - mix + mix * (2.0 * p.0 - 1.0), mix * 2.0 * p.1);
-        (out.0 * out.0 + out.1 * out.1).sqrt()
+        div((through.0 * top, through.1 * top), back)
     }
+}
+/// How dark the picture gets for the chain `p` at `mix`: black at -15 dB.
+fn depth(p: C, mix: f32) -> f32 {
+    let (re, im) = (1.0 - mix + mix * (2.0 * p.0 - 1.0), mix * 2.0 * p.1);
+    (-10.0 * (re * re + im * im).max(1e-6).log10() / 15.0).clamp(0.0, 1.0)
 }
 
 pub fn hero(h: &mut Hero) {
@@ -67,6 +69,8 @@ pub fn hero(h: &mut Hero) {
     let (field, ink) = (h.th.field, h.th.ink);
     let cap = 16.0f32;
     let mut rim = vec![];
+    let top = chain::hold(fb, if m.endless { chain::CLIMB_FLAT } else { chain::SWING_FLAT });
+    let straight: Vec<f32> = (0..=COLS).map(|col| f_of(r.left() + col as f32 / COLS as f32 * r.width())).collect();
     for row in 0..=ROWS {
         let v = row as f32 / ROWS as f32 * 2.0 - 1.0;
         let round = v.asin() / std::f32::consts::PI;
@@ -77,9 +81,10 @@ pub fn hero(h: &mut Hero) {
         rim.push(pos2(r.left() + inset, y));
         for col in 0..=COLS {
             let x = r.left() + inset + col as f32 / COLS as f32 * (r.width() - 2.0 * inset);
-            let depth = |mix: f32| (-20.0 * slice.gain(&m, f_of(x), fb, mix).max(1e-3).log10() / 15.0).clamp(0.0, 1.0);
+            // Only the rows near the rim are shorter than the rest.
+            let p = slice.chain(&m, if inset == 0.0 { straight[col] } else { f_of(x) }, fb, top);
             // Where Mix leaves no notches, a shadow still shows where they would be.
-            let dark = depth(mix).max(0.2 * depth(0.5));
+            let dark = if mix >= 0.5 { depth(p, mix) } else { depth(p, mix).max(0.2 * depth(p, 0.5)) };
             mesh.colored_vertex(pos2(x, y), field.lerp_to_gamma(ink, 0.05 + 0.92 * smooth(dark)));
             if row > 0 && col > 0 {
                 let b = (row * (COLS + 1) + col) as u32;

@@ -1,6 +1,7 @@
 //! Puts `ct_ui::Editor` in the host's window.
 
 use crate::main_thread::{HostRef, Main};
+use crate::pace::Pace;
 use clack_extensions::gui::*;
 use clack_plugin::prelude::*;
 use ct_ui::{Editor, Prefs, egui, preferred_size};
@@ -35,6 +36,7 @@ struct EditorApp {
     zoom: f32,
     /// Agent access when last looked at.
     access: u32,
+    pace: Option<Pace>,
 }
 
 impl App for EditorApp {
@@ -42,6 +44,7 @@ impl App for EditorApp {
         ct_ui::theme::install(&ctx);
         // Space bar and shortcuts stay with the host unless a text field is open.
         frame.set_key_capture(KeyCapture::IgnoreAll);
+        self.pace = cfg!(windows).then(|| Pace::new(&ctx, frame.baseview_window()));
         Ok(())
     }
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut Frame) {
@@ -65,6 +68,9 @@ impl App for EditorApp {
             self.link.pending.store(true, Relaxed);
             self.host.get().request_callback();
         }
+        if let Some(p) = &mut self.pace {
+            p.next(frame.baseview_window());
+        }
     }
 }
 
@@ -87,12 +93,15 @@ impl Window {
             host,
             zoom: prefs.zoom,
             access: main.shared.state.agent.access.load(Relaxed),
+            pace: None,
         };
         let settings = EguiWindowSettings::new()
             .with_title(main.shared.plugin.def.name)
             .with_size(LogicalSize::new(base.x as f64, base.y as f64))
             .with_zoom_factor(prefs.zoom)
             .with_resizable(false)
+            // Polls a notifier we do not use, 64 times a second unless told otherwise.
+            .with_repaint_poll_interval(std::time::Duration::from_secs(3600))
             .with_wait_for_parent(true);
         let window = EguiWindow::create_with_host(settings, app, Some(WindowHost::new().with_main_thread(Caller(host))))
             .map_err(|_| PluginError::Message("Could not open the plugin window"))?;

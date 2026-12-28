@@ -1,0 +1,103 @@
+Stillness  (stillness, effect)   measured 2026-12-28 05:31 UTC, code of 2026-12-28 05:24 UTC
+Quality B   Consistency C   Usefulness C   Simulation -   Modulation A
+A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
+
+Quality
+  FAIL  Q6   Constant offset of the worst preset                                    -58 dBFS  want at most -60 dBFS
+             Loop through a wall, and 1 more over the limit
+  pass  Q1   False tones from digital fold-back, default sound, worst note          -74.6 dB  want at most -60 dB
+             Worst at a sine of 4999 Hz: a line at 1816 Hz
+  pass  Q2   Noise with nothing playing                                          -120 dBFS A  want at most -100 dBFS A
+  pass  Q2r  What is left after the last note or the tail                        -120 dBFS A  want at most -90 dBFS A
+             One second after the 20 s the plugin says it rings
+  pass  Q3   Loudest click when a knob jumps                                        -80.4 dB  want at most -60 dB
+             Loudest: Output from 12.0 dB to -15.0 dB
+  pass  Q3c  Loudest click when a switch or choice changes                           -120 dB  want at most -45 dB
+             Nothing stands out
+  pass  Q5p  Loudest preset, true peak                                            -3.54 dBTP  want at most 4 dBTP
+             Hold this chord; read four times per sample
+  pass  Q7   Reported delay against the real one, worst case                       0 samples  want at most 0 samples
+             4096 samples told and measured at 48 kHz. 3 settings and rates tried, at Mix 0 %
+  pass  Q7m  Dry and wet apart at Mix 50 %                                         0 samples  want at most 0.5 samples
+             The wet sound is 92 % like the input
+  pass  Q8l  Loudness at 44.1, 96 and 192 kHz against 48                             0.05 LU  want at most 0.3 LU
+             Notes into pads at 192 kHz
+  pass  Q8b  Brightness at the other sample rates                               0.04 octaves  want at most 0.06 octaves
+             Notes into pads at 44.1 kHz
+  pass  Q8d  Decay at the other sample rates                                          2.11 %  want at most 5 %
+             default at 44.1 kHz; 3 of 9 comparisons left out: the sound differs as much from itself
+  pass  Q8p  Pitch at the other sample rates                                         0 cents  want at most 1 cents
+             A sine of 997 Hz at 192 kHz
+  pass  Q9   Blocks of 32, 64, 512 against 256: difference                         -180 dBFS  want at most -120 dBFS
+             Identical
+  pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
+             Largest at 1 samples (nothing); sample by sample -180 dBFS
+  pass  Q10l Mean load of one core                                                    1.74 %  want at most 15 %
+             Of the quickest of several runs; other work on the machine can still raise it
+  pass  Q10w Slowest block of 64 samples, share of its time                            9.4 %  want at most 100 %
+             Of the quickest of several runs; other work on the machine can still raise it
+  pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
+             In 1058 s of sound
+
+Consistency
+  FAIL  C2   Presets within 3 LU of the plugin's median                               81.5 %  want at least 90 %
+             27 presets, median -20.6 LUFS; furthest: Endless haze +6, Hold this chord +6, Splinters of ice -6, Glass drone -5 and 1 more
+  FAIL  C4p  Knobs with more than 40 % of dead travel                                1 knobs  want at most 0 knobs
+             Spread (50 % from 50 %)
+  pass  C1   Knob names used with another unit than in the dictionary                0 names  want at most 0 names
+  pass  C5e  Effect: louder than bypass as it opens                                  0.81 LU  want at most 1 LU
+             With the test music at -6 dBFS peak
+  pass  C5s  Effect: audible as it opens                                          4.46 steps  want at least 3 steps
+             Mostly brightness
+  pass  C4d  Knobs that do nothing audible (under 3 steps)                           0 knobs  want at most 0 knobs
+             All 11 are heard at the default sound or in a preset that uses them
+  pass  C5m  First eight knobs that do nothing audible                               0 knobs  want at most 0 knobs
+  pass  C4l  Knobs that do over 35 % of their work in one twentieth of the way        0 knobs  want at most 0 knobs
+             In steps of 10 % of the way, 5 % where most happens
+  pass  C4b  Knobs whose level or brightness turns back                              0 knobs  want at most 0 knobs
+             Knobs with a neutral middle are left out
+  pass  C6   Knobs that move the sound the other way than their name says            0 knobs  want at most 0 knobs
+             3 names judged
+  skip  C3   Loudness between the entries of one choice                                    -  want at most 2 LU
+             No choice that changes the sound
+
+Usefulness
+  FAIL  U1   Presets that sound like another one of this plugin                       7.41 %  want at most 0 %
+             Just soften = Whispered double (2.4). 5 pairs left out, because only a hand or a camera tells them apart
+  FAIL  U2c  Random settings that sound like another                                  35.9 %  want at most 10 %
+             64 settings; level and output knobs left alone
+  FAIL  U5c  Presets whose bass is unlike left and right                              11.1 %  want at most 0 %
+             Loop through a wall (0.65), Wind made of the song (0.03), Glacier (0.37)
+  pass  U2s  Random settings that are silent                                             0 %  want at most 2 %
+             64 settings; level and output knobs left alone
+  pass  U2l  Random settings above +6 dBFS                                               0 %  want at most 0 %
+             64 settings; level and output knobs left alone; the loudest peaks at +2.3 dBFS
+  pass  U5m  Presets that lose over 3 dB in mono                                         0 %  want at most 0 %
+
+Simulation
+  skip  S    Against the reference named in the note                                       -  
+             No reference is measured here for this plugin; see NOTES.md for its own claims
+
+Modulation
+  pass  M3   Loudest click when built-in steps jump a knob, glide 0                 -51.3 dB  want at most -45 dB
+             Loudest: Output
+
+Sound for the click tests: default, held
+
+Knobs, moved from end to end in 10 moves. reach: audible steps between the two places that differ most. dead: longest stretch without one step.
+leap: largest share of the change in one twentieth of the way. back: steps by which level or brightness turn round. Own variation of the sound is taken off.
+
+  knob               reach   dead   leap  back  mostly     measured on 
+  Freeze              13.5                 0.0  release    default     
+  Blur                23.2   20 %   13 %   0.0  release    default     
+  Smear                7.3   30 %    8 %   0.0  brightness default     
+  Tilt                35.4    0 %    8 %   0.4  brightness default     
+  Low                  4.9   30 %   21 %   1.4  one band   default     
+  High                 6.2    0 %   13 %   0.0  brightness default     
+  Drift                3.4   25 %   12 %   0.1  brightness default     
+  Mix                  6.2   25 %   25 %   1.3  timbre     default     
+  Fade in              7.2   25 %   16 %   0.0  brightness default     
+  Spread               3.3   50 %    9 %   0.0  width      Drums into weather
+  Output              35.9    0 %    5 %   0.0  level      default
+
+1058 s of sound, 21 s of processor time, 48 s on the clock with 4 threads

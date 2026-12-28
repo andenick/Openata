@@ -425,7 +425,7 @@ Missing before a file can be loaded: dropped files reach our window, a file dial
 
 | # | Try | With | Minutes | Decides |
 |---:|---|---|---:|---|
-| 1 | The questions of 8.4 with the probe. This takes the place of step 18: today's plugins have no tool mode to turn | `Technical/checks/live-probe`, its README, items 1 to 12. **It must be built for Windows before the day** (`build.py`); if it is not, it drops out, and the questions wait until the end of wave 1 | 40 | How Mode is offered, dry branches, Racks, Sampler |
+| 1 | The questions of 8.4 with the probe. This takes the place of step 18: today's plugins have no tool mode to turn | `Technical/checks/live-probe`, its README, items 1 to 15. Built for Windows on 28 December | 40 | How Mode is offered, dry branches, Racks, Sampler |
 | 2 | Listen to `swell_one_finger.wav`, then four of our plugins in one Instrument Rack, pressure on Macro 1 | [briefs/film_instrument.md](briefs/film_instrument.md), "Test first" | 15 | What the twelve sounds should be. **It does not cancel or shrink the tool**: stacked plugins without the shared curves are weaker than the plan |
 | 3 | A drive and an empty chain side by side, a click through both | the probe's item 11, or by hand | 5 | Dry branches in chain Racks |
 | 4 | Hold a chord on Synth Lite; press one finger, slide one, move one sideways; then "Chord: Minor 7" and one pad | Max device, runs today; it tells Live by itself that it wants MPE [read] | 5 | Whether the gestures feel right |
@@ -527,7 +527,7 @@ Gate per tool: null test for all presets; every pair of modes changed under a he
 
 ### 8.4 Questions for a real Live and a Push
 
-The probe plugin for them exists since 28 December: `Technical/checks/live-probe`, three plugins in one file, with a list of 12 items in its README. It is used on the day with Live if it is built for Windows in time, otherwise at the end of wave 1. **It does not ask the last four questions of the table yet.** The answers must be there before the pictures, guides and Racks of wave 5 are made. The move of wave 4, the null tests and the sweep are the same with either answer.
+The probe for them exists since 28 December: `Technical/checks/live-probe`, five plugins in one file, with a list of 15 items in its README, built for Windows. It covers all but the last row of the table and the row on the Sound knob, which its item 5 answers in part. The answers must be there before the pictures, guides and Racks of wave 5 are made. The move of wave 4, the null tests and the sweep are the same with either answer.
 
 | Try | Decides |
 |---|---|

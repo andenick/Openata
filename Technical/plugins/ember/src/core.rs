@@ -59,6 +59,11 @@ impl Shaper for Curve {
             Self::Sine => -x.cos(),
         }
     }
+    /// Only the rails have corners.
+    #[inline]
+    fn near(&self) -> f64 {
+        if *self == Self::Rails { 1e-4 } else { 0.01 }
+    }
 }
 
 /// The gain in front of the curve. Folding gets busy much sooner than clipping does, so its knob is

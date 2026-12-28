@@ -15,7 +15,7 @@ A convolution reverb without samples. Ten impulse responses are calculated insid
 
 **Morph** blends decay times by ratio, levels and arrival in a straight line, and mixes the textures at equal power. Halfway between a 0.5 s room and a 6 s cathedral is one 1.7 s space. A plain crossfade would give the room with a cathedral behind it.
 
-**Rendering** happens on the audio thread, 20 samples of response per sample of audio, with no allocation. A change is heard after 0.1 to 0.5 s. Only the first block after loading waits for its response.
+**Rendering** happens on the audio thread, 20 samples of response per sample of audio, with no allocation. A change is heard after 0.1 to 0.5 s. Long partitions are transformed one channel at a time in a block that renders nothing. Only the first block after loading waits for its response.
 
 **Loudness.** Each response is scaled by its weighted energy, with a small fixed trim per place.
 
@@ -38,9 +38,9 @@ At 48 kHz unless noted.
 | Echo density: Wooden room at 40 ms, hall at 180 ms, plate at 12 ms | 0.85 | 0.98, 1.15, 1.34 |
 | Clicks above 4 kHz when any control jumps, 220 Hz sine | -45 dB | -70 dB |
 | Cathedral after a 300 ms cut-off | -70 dB | -97 dB |
-| Longest response rendered while playing | 700 ms | 390 ms |
+| Longest response rendered while playing | 700 ms | 550 ms |
 | Load, CPU time, dev build | 15 % | 1.9 to 2.5 % |
-| Load while Morph never stops, and the longest 128-sample block | 15 %, under 2.67 ms | 14.9 %, 0.57 ms |
+| Load while Morph never stops, and the longest 128-sample block, optimised build | 15 %, under 2.67 ms | 5.7 %, 0.25 ms |
 | Memory allocated while rendering | none | none |
 
 ## Limits

@@ -52,7 +52,7 @@ impl LadderMode {
 ///
 /// Each stage is `dy_i/dt = ωc (tanh y_{i-1} - tanh y_i)` with global feedback, integrated by the
 /// trapezoidal rule. The implicit equations are solved by writing each tanh as a signal-dependent
-/// gain and repeating the exact linear solution three times. References: S. D'Angelo and
+/// gain and repeating the exact linear solution until it settles, three times at most. References: S. D'Angelo and
 /// V. Välimäki, "Generalized Moog Ladder Filter" (IEEE TASLP, 2014); V. Zavalishin, "The Art of VA
 /// Filter Design", ch. 6.
 ///
@@ -134,11 +134,13 @@ impl Ladder {
         for _ in 0..3 {
             // y_i = b_i + a_i·u: accumulate the affine map from u to y4, then close the loop.
             t0 = tanh_gain(u);
+            let gains = y.map(tanh_gain);
+            let last = u;
             let mut t = t0;
             let (mut a, mut b) = ([0.0; 4], [0.0; 4]);
             let (mut pa, mut pb) = (1.0, 0.0);
             for i in 0..4 {
-                let ti = tanh_gain(y[i]);
+                let ti = gains[i];
                 let d = 1.0 / (1.0 + g * ti);
                 a[i] = g * t * pa * d;
                 b[i] = (s[i] + g * t * pb) * d;
@@ -149,6 +151,9 @@ impl Ladder {
             u = (x - k * b[3]) / (1.0 + k * a[3]);
             for i in 0..4 {
                 y[i] = a[i] * u + b[i];
+            }
+            if (u - last).abs() < 1e-6 {
+                break;
             }
         }
         for i in 0..4 {

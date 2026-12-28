@@ -1,0 +1,9 @@
+Loud enough
+120 BPM. A mastering chain: tone, glue, tape, width, peaks and a meter that says when to stop
+
+Set the tempo of your Set, then put each Rack on its own track, in this order.
+
+1 Song: contour: Mix bus polish  >  squeeze: Mix glue  >  reel: Master polish  >  breadth: Mix bus opener  >  shear: Before the limiter  >  ceiling: Streaming master  >  plumb: Streaming master
+   Plumb last: aim at -14 LUFS, or stop sooner
+
+These Racks are made by Common Tone, not by Ableton. If one does not load, tell us, not Ableton.

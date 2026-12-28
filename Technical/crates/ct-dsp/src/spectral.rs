@@ -2,7 +2,7 @@
 //!
 //! Every type here runs its FFT inside a single `tick` once per hop, so CPU load is bursty.
 
-use crate::util::{Rng, sin_turns};
+use crate::util::{Rng, fast_power_db, sin_turns};
 use realfft::num_complex::Complex;
 use realfft::{ComplexToReal, RealFftPlanner, RealToComplex};
 use std::f32::consts::TAU;
@@ -265,6 +265,9 @@ impl StereoStft {
 /// the original duration, so pitch is exact at every frequency. Frames with a strong broadband onset
 /// reset their phases to keep attacks sharp. All channels receive the same phase rotation (measured
 /// on the loudest one), which preserves the stereo image. Formants move with the pitch.
+///
+/// Shifting up by more than about a semitone leaves time before the first output of a frame, so the
+/// second half of the work then waits for 64 samples and falls into another audio block.
 pub struct PhaseVocoder<const C: usize = 1> {
     n: usize,
     hop: usize,
@@ -275,11 +278,30 @@ pub struct PhaseVocoder<const C: usize = 1> {
     window: Vec<f32>,
     mag: Vec<f32>,
     last_mag: Vec<f32>,
+    /// Synthesis phase minus analysis phase of every bin, as angle and as factor.
     rotation: Vec<f32>,
+    turn: Vec<C32>,
+    turned: Vec<C32>,
+    grain: Grain,
+    /// The analysed frame waits for [`synthesise`](Self::synthesise).
+    waiting: bool,
     primed: bool,
     transients: bool,
     fft: Fft,
 }
+
+/// How an output grain reads its frame: it only depends on the ratio.
+#[derive(Default)]
+struct Grain {
+    ratio: f32,
+    first: usize,
+    /// Window, source index and fraction per output sample.
+    map: Vec<(f32, u32, f32)>,
+    gain: f32,
+}
+
+/// Samples between the two halves of the work of one frame, where the ratio allows it.
+const LATER: usize = 64;
 
 /// Two-channel [`PhaseVocoder`].
 pub type StereoPhaseVocoder = PhaseVocoder<2>;
@@ -330,6 +352,10 @@ impl<const C: usize> PhaseVocoder<C> {
             mag: Vec::new(),
             last_mag: Vec::new(),
             rotation: Vec::new(),
+            turn: Vec::new(),
+            turned: Vec::new(),
+            grain: Grain::default(),
+            waiting: false,
             primed: false,
             transients: true,
             fft: Fft::new(64),
@@ -339,7 +365,7 @@ impl<const C: usize> PhaseVocoder<C> {
     }
     /// Allocates. `fft_size` (rounded up to a power of two) should span at least three periods of
     /// the lowest note: 2048 at 48 kHz suits most material, 4096 bass and dense mixes; double it at
-    /// 96 kHz. Overlap is 8, or 16 for ratios above 2.
+    /// 96 kHz. Overlap is 8, or 16 for ratios above 2.03.
     pub fn prepare(&mut self, _sample_rate: f32, fft_size: usize) {
         let n = fft_size.clamp(256, 32768).next_power_of_two();
         let bins = n / 2 + 1;
@@ -358,6 +384,12 @@ impl<const C: usize> PhaseVocoder<C> {
         self.mag = vec![0.0; bins];
         self.last_mag = vec![0.0; bins];
         self.rotation = vec![0.0; bins];
+        self.turn = vec![C32::new(1.0, 0.0); bins];
+        self.turned = vec![C32::default(); bins];
+        self.grain = Grain {
+            map: Vec::with_capacity(n),
+            ..Default::default()
+        };
         self.fft = Fft::new(n);
         self.reset();
     }
@@ -370,6 +402,7 @@ impl<const C: usize> PhaseVocoder<C> {
         self.last_mag.fill(0.0);
         self.pos = 0;
         self.count = 0;
+        self.waiting = false;
         self.primed = false;
     }
     /// Pitch ratio, 0.25..4 (2 = an octave up). Takes effect at the next frame.
@@ -395,16 +428,22 @@ impl<const C: usize> PhaseVocoder<C> {
         self.pos = (self.pos + 1) & m;
         self.count += 1;
         if self.count >= self.hop {
-            self.process_frame();
+            self.analyse();
             self.count = 0;
+            self.waiting = true;
+        }
+        if self.waiting && (self.count == LATER || self.grain.first < LATER || self.hop <= LATER) {
+            self.waiting = false;
+            self.synthesise();
         }
         y
     }
-    fn process_frame(&mut self) {
+    fn analyse(&mut self) {
         let n = self.n;
         // Grains get shorter as the ratio rises, so high ratios need a smaller hop. `count` still
         // holds the distance to the previous frame.
-        self.hop = if self.ratio > 2.0 { n / 16 } else { n / 8 };
+        // An octave up may be out of tune by 25 cents before that is worth twice the work.
+        self.hop = if self.ratio > 2.03 { n / 16 } else { n / 8 };
         self.mag.fill(0.0);
         for c in &mut self.ch {
             for i in 0..n {
@@ -424,50 +463,55 @@ impl<const C: usize> PhaseVocoder<C> {
         }
         if !self.primed || (self.transients && rise > 0.35 * total) {
             self.rotation.fill(0.0);
+            self.turn.fill(C32::new(1.0, 0.0));
             self.primed = true;
         } else {
             self.lock_phases();
         }
         self.last_mag.copy_from_slice(&self.mag);
 
-        // Resample the central part of the frame by the ratio and overlap-add it, windowed again.
-        let r = self.ratio;
+        if self.grain.ratio != self.ratio {
+            self.plan_grain();
+        }
+    }
+    /// Resamples the central part of the frame by the ratio and overlap-adds it, windowed again.
+    fn synthesise(&mut self) {
+        let n = self.n;
+        let g = &self.grain;
+        let scale = self.hop as f32 / (g.gain * n as f32);
+        for c in &mut self.ch {
+            for ((y, x), turn) in self.turned.iter_mut().zip(&c.spec).zip(&self.turn) {
+                *y = x * turn;
+            }
+            self.fft.inverse(&mut self.turned, &mut c.frame);
+            let start = self.pos + 2 * n - self.count + g.first;
+            for (i, &(w, j, f)) in g.map.iter().enumerate() {
+                let s = &c.frame[j as usize - 1..j as usize + 3];
+                let v = crate::delay::hermite(s[0], s[1], s[2], s[3], f);
+                c.output[(start + i) & (2 * n - 1)] += v * w * scale;
+            }
+        }
+    }
+    fn plan_grain(&mut self) {
+        let (n, r) = (self.n, self.ratio);
         let centre = 0.5 * n as f32;
         let len = if r > 1.0 { n as f32 / r } else { n as f32 }; // output grain length
         let first = (centre - 0.5 * len).ceil() as usize;
         let last = ((centre + 0.5 * len).floor() as usize).min(n - 1);
-        // Output index -> grain window, source index and fraction.
-        let map = |i: usize| {
+        let g = &mut self.grain;
+        (g.ratio, g.first, g.gain) = (r, first, 0.0);
+        g.map.clear();
+        for i in first..=last {
             let t = i as f32 - centre;
             let x = centre + t * r;
             let j = x as usize;
-            (0.5 + 0.5 * sin_turns(t / len + 0.25), j, x - j as f32)
-        };
-        let inside = |j: usize| j >= 1 && j + 2 < n;
-        let mut gain = 0.0f32;
-        for i in first..=last {
-            let (w, j, f) = map(i);
-            if inside(j) {
-                gain += w * (self.window[j] + f * (self.window[j + 1] - self.window[j]));
-            }
-        }
-        let scale = self.hop as f32 / (gain * n as f32);
-        for c in &mut self.ch {
-            for (f, v) in c.last.iter_mut().zip(&c.spec) {
-                *f = *v; // keep the analysis for the next frame
-            }
-            for (v, &a) in c.spec.iter_mut().zip(&self.rotation) {
-                *v *= C32::from_polar(1.0, a);
-            }
-            self.fft.inverse(&mut c.spec, &mut c.frame);
-            c.spec.copy_from_slice(&c.last);
-            for i in first..=last {
-                let (w, j, f) = map(i);
-                if inside(j) {
-                    let s = &c.frame[j - 1..j + 3];
-                    let v = crate::delay::hermite(s[0], s[1], s[2], s[3], f);
-                    c.output[(self.pos + i) & (2 * n - 1)] += v * w * scale;
-                }
+            let (w, f) = (0.5 + 0.5 * sin_turns(t / len + 0.25), x - j as f32);
+            // The interpolation needs a neighbour before and two after.
+            if j >= 1 && j + 2 < n {
+                g.gain += w * (self.window[j] + f * (self.window[j + 1] - self.window[j]));
+                g.map.push((w, j as u32, f));
+            } else {
+                g.map.push((0.0, 1, 0.0));
             }
         }
     }
@@ -504,6 +548,7 @@ impl<const C: usize> PhaseVocoder<C> {
             let a = self.rotation[k] / TAU + (self.ratio - 1.0) * turns;
             let a = (a - a.round()) * TAU;
             self.rotation[start..end].fill(a);
+            self.turn[start..end].fill(C32::from_polar(1.0, a));
             start = end;
             k = end;
         }
@@ -679,9 +724,28 @@ impl SpectrumAnalyzer {
         self.fft.forward(&mut self.frame, &mut self.spec);
         let k = 4.0 / self.n as f32; // Hann has a coherent gain of 1/2
         for (l, c) in self.level.iter_mut().zip(&self.spec) {
-            let db = 20.0 * (c.norm() * k).max(1e-8).log10();
+            let db = fast_power_db((c.norm_sqr() * (k * k)).max(1e-16));
             *l = db.max(*l - fall_db).max(-160.0);
         }
+    }
+    /// Transforms the newest samples and returns the power in each bin, where a full-scale sine
+    /// reads 1. For meters that add powers up: it saves going to dB and back. Shares its memory with
+    /// the dB levels, so use an analyser for one or the other.
+    pub fn update_power(&mut self) -> &[f32] {
+        let (new, old) = self.ring.split_at(self.pos);
+        let (start, end) = self.window.split_at(old.len());
+        for ((f, x), w) in self.frame.iter_mut().zip(old).zip(start) {
+            *f = x * w;
+        }
+        for ((f, x), w) in self.frame[old.len()..].iter_mut().zip(new).zip(end) {
+            *f = x * w;
+        }
+        self.fft.forward(&mut self.frame, &mut self.spec);
+        let k = 16.0 / (self.n as f32 * self.n as f32);
+        for (l, c) in self.level.iter_mut().zip(&self.spec) {
+            *l = c.norm_sqr() * k;
+        }
+        &self.level
     }
     /// Level of each bin in dB; a full-scale sine reads 0.
     pub fn levels_db(&self) -> &[f32] {

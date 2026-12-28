@@ -1,0 +1,41 @@
+Shared engine  (engine, engine)   measured 2026-12-28 05:27 UTC, code of 2026-12-28 05:24 UTC
+Quality -   Consistency -   Usefulness -   Simulation -   Modulation C
+A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
+
+Quality
+  nothing measured
+
+Consistency
+  nothing measured
+
+Usefulness
+  nothing measured
+
+Simulation
+  nothing measured
+
+Modulation
+  FAIL  M1s  LFO shape against its formula, away from edges                     2 % of depth  want at most 1 % of depth
+             Worst: Triangle at 30 Hz, once its delay is taken off. Random and Drift have no formula. False lines at 30 Hz: -68 dB
+  FAIL  M3w  Notes on a grid line that get another step's value                       19.8 %  want at most 0 %
+             202 of 1020 notes, each on the first sample of its step, at four tempos and glide 0
+  pass  M1r  LFO speed                                                               0 % off  want at most 0.01 % off
+             0.5, 2, 7.3 and 30 Hz over 100 cycles; worst at 7.3 Hz
+  pass  M1d  Movement arrives late by                                                0.04 ms  want at most 1 ms
+             -2 samples (below zero: early), worst at 5 Hz. Between points 32 samples apart the value goes in a straight line
+  pass  M2   Worst bar line after ten minutes in time                                0.98 ms  want at most 1 ms
+             120, 87.3 and 174 bpm, middle of the edge; worst at 120 bpm. The tempo stays the same: ramps, loops and jumps were not tried
+  pass  M3g  Glide between steps against what is shown                        0.13 % of a step  want at most 5 % of a step
+             Half way at glide 25, 50 and 100 %; worst at 100 %
+  pass  M4   Note start against its place in the block                             0 samples  want at most 0 samples
+             1000 notes at random places, blocks of 32 to 1024. Measured in the engine, not through the host wrapper
+  pass  M5t  A knob jump is 90 % there after                                         27.6 ms  want 26 to 30 ms
+             Half after 8.3 ms, 99 % after 55 ms
+  pass  M6p  Half of a pressure jump after                                           5.33 ms  want 4 to 8 ms
+             One voice's view of the finger, as instruments use it
+  pass  M8   Depth that arrives against depth as set                           0 % of travel  want at most 2 % of travel
+             Worst: knob at 100 %, depth 100 %. Depth is a share of the knob's travel and is cut off at its ends
+
+7 shapes, 16 synced lengths.
+
+9 s on the clock

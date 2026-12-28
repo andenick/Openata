@@ -2,6 +2,7 @@
 
 mod amp;
 mod cab;
+mod loud;
 
 use amp::{Amp, Knobs};
 use cab::Cab;
@@ -9,14 +10,12 @@ use ct_core::*;
 use ct_dsp::{
     delay::DelayLine,
     dynamics::Gate,
-    filter::{Biquad, Svf, SvfMode},
-    meter::k_weighting,
+    filter::{Svf, SvfMode},
     reverb::{Decay, EarlyReflections, Fdn8, Room},
     shape::{OversamplePhase, Oversampler},
-    util::{DcBlock, Rng},
+    util::DcBlock,
 };
 use ct_ui::{Align2, Hero, Plugin, Pos2, Rect, pos2};
-use std::sync::OnceLock;
 
 const fn dial(id: &'static str, name: &'static str, v: f32) -> P {
     P::lin(id, name, 0.0, 10.0, v)
@@ -46,60 +45,14 @@ fn knobs(p: &dyn Fn(usize) -> f32) -> Knobs {
     Knobs { gain: p(GAIN) / 10.0, bass: p(BASS) / 10.0, mid: p(MIDDLE) / 10.0, treble: p(TREBLE) / 10.0, master: p(MASTER) / 10.0, presence: p(PRESENCE) / 10.0, sag: p(SAG) }
 }
 
-/// Loudness of each amp in dB relative to its input: `[amp][gain in eighths][master in quarters]`.
-struct Loud([[[f32; 5]; 9]; 4]);
-fn loud() -> &'static Loud {
-    static T: OnceLock<Loud> = OnceLock::new();
-    T.get_or_init(|| {
-        // Plucked fifths with a decay, about as loud as a guitar track.
-        let sr = 48_000.0;
-        let mut rng = Rng::new(3);
-        let x: Vec<f32> = (0..6000)
-            .map(|i| {
-                let (t, e) = (i as f32 / sr, (-((i % 3000) as f32) / 1500.0).exp());
-                let s: f32 = [110.0, 164.8, 220.0, 331.0, 442.0, 664.0].iter().map(|f| (std::f32::consts::TAU * f * t).sin() * (110.0 / f).sqrt()).sum();
-                e * (0.09 * s + 0.01 * rng.bipolar())
-            })
-            .collect();
-        let energy = |f: &mut dyn FnMut(f32) -> f32| -> f32 {
-            let mut k = k_weighting(sr).map(|c| {
-                let mut b = Biquad::new();
-                b.set(c);
-                b
-            });
-            let mut top = Svf::new();
-            top.prepare(sr);
-            // The speaker removes what lies above 5 kHz, so it should not count.
-            top.set(SvfMode::Lowpass, 5000.0, 0.7, 0.0);
-            x.iter()
-                .map(|&v| {
-                    let y = k[0].tick(top.tick(f(v)));
-                    k[1].tick(y).powi(2)
-                })
-                .sum()
-        };
-        let dry = energy(&mut |v| v);
-        Loud(std::array::from_fn(|kind| {
-            std::array::from_fn(|g| {
-                std::array::from_fn(|m| {
-                    let mut a = Amp::new();
-                    a.prepare(sr);
-                    a.set(kind, &Knobs { gain: g as f32 / 8.0, bass: 0.5, mid: 0.55, treble: 0.55, master: m as f32 / 4.0, presence: 0.4, sag: 0.35 }, true);
-                    10.0 * (energy(&mut |v| a.tick(v).1) / dry).log10()
-                })
-            })
-        }))
-    })
-}
-impl Loud {
-    fn gain(&self, kind: usize, gain: f32, master: f32) -> f32 {
-        let (g, m) = ((gain * 8.0).clamp(0.0, 7.999), (master * 4.0).clamp(0.0, 3.999));
-        let (i, j) = (g as usize, m as usize);
-        let (s, t) = (g - i as f32, m - j as f32);
-        let v = &self.0[kind];
-        let db = (v[i][j] * (1.0 - t) + v[i][j + 1] * t) * (1.0 - s) + (v[i + 1][j] * (1.0 - t) + v[i + 1][j + 1] * t) * s;
-        10f32.powf(-db / 20.0)
-    }
+/// Gain that makes an amp as loud as what goes into it.
+fn loud(kind: usize, gain: f32, master: f32) -> f32 {
+    let (g, m) = ((gain * 8.0).clamp(0.0, 7.999), (master * 4.0).clamp(0.0, 3.999));
+    let (i, j) = (g as usize, m as usize);
+    let (s, t) = (g - i as f32, m - j as f32);
+    let v = &loud::DB[kind];
+    let db = (v[i][j] * (1.0 - t) + v[i][j + 1] * t) * (1.0 - s) + (v[i + 1][j] * (1.0 - t) + v[i + 1][j + 1] * t) * s;
+    10f32.powf(-db / 20.0)
 }
 
 struct Channel {
@@ -122,6 +75,9 @@ struct Backline {
     sr: f32,
     ch: [Channel; 2],
     gate: Gate,
+    /// Samples since the two inputs last differed. After `SAME_S` both channels hold the same state,
+    /// so the second one rests and copies the first until they differ again.
+    same: usize,
     cabs: [Cab; 2],
     cab_fade: f32,
     cab_kind: usize,
@@ -138,6 +94,8 @@ struct Backline {
     first: bool,
 }
 
+/// The slowest memory, the supply, forgets with 170 ms: what is left after this time is 200 dB down.
+const SAME_S: f32 = 4.0;
 /// Length of the stretch shown in the picture.
 const VIEW_S: f32 = 0.02;
 
@@ -148,6 +106,7 @@ impl Backline {
             sr: 48_000.0,
             ch: [ch(), ch()],
             gate: Gate::new(),
+            same: 0,
             cabs: [Cab::new(), Cab::new()],
             cab_fade: 1.0,
             cab_kind: 0,
@@ -168,7 +127,6 @@ impl Backline {
 impl Processor for Backline {
     fn prepare(&mut self, sr: f32) {
         self.sr = sr;
-        loud();
         for c in &mut self.ch {
             c.dry.prepare(sr, 5.0);
             c.tight.prepare(sr);
@@ -199,6 +157,7 @@ impl Processor for Backline {
             c.dc.reset();
         }
         self.gate.reset();
+        self.same = (SAME_S * self.sr) as usize;
         self.cabs.iter_mut().for_each(Cab::reset);
         self.early.reset();
         self.late.reset();
@@ -247,10 +206,26 @@ impl Processor for Backline {
         if first {
             self.cabs[0].reset();
         }
-        let target = loud().gain(self.kind, k.gain, k.master);
+        let target = loud(self.kind, k.gain, k.master);
         let to = if first { target } else { self.trim + (target - self.trim) * (1.0 - (-(n as f32) / (0.008 * sr)).exp()) };
         let mut trim = Ramp::new(if first { target } else { self.trim }, to, n);
         self.trim = to;
+
+        let settled = (SAME_S * sr) as usize;
+        if l[..n] == r[..n] {
+            self.same = (self.same + n).min(settled + n);
+        } else {
+            if self.same >= settled {
+                let [a, b] = &mut self.ch;
+                b.tight.clone_from(&a.tight);
+                b.os.copy_state(&a.os);
+                b.amp.clone_from(&a.amp);
+                b.dc.clone_from(&a.dc);
+                self.cabs.iter_mut().for_each(Cab::copy_side);
+            }
+            self.same = 0;
+        }
+        let sides = if self.same >= settled { 1 } else { 2 };
 
         let (mut room, mut mix, mut out) = (c.ramp(ROOM), c.ramp(MIX), c.ramp_db(OUTPUT));
         let lat = self.latency();
@@ -266,7 +241,7 @@ impl Processor for Backline {
                         ch.amp.set(want, &k, true);
                         ch.amp.reset();
                     });
-                    self.trim = loud().gain(want, k.gain, k.master);
+                    self.trim = loud(want, k.gain, k.master);
                     trim = Ramp::new(self.trim, self.trim, 1);
                 }
             } else {
@@ -280,9 +255,9 @@ impl Processor for Backline {
             let t = trim.tick() * self.swap;
             let mut y = [0.0f32; 2];
             let (mut a, mut b) = (0.0, 0.0);
-            for (k, y) in y.iter_mut().enumerate() {
+            self.ch.iter_mut().zip(x).for_each(|(ch, x)| ch.dry.push(x));
+            for (k, y) in y.iter_mut().enumerate().take(sides) {
                 let ch = &mut self.ch[k];
-                ch.dry.push(x[k]);
                 let v = ch.tight.tick(x[k] * g);
                 let amp = &mut ch.amp;
                 let p = ch.os.tick(v, |v| {
@@ -298,6 +273,9 @@ impl Processor for Backline {
                     let old = self.cabs[1].tick(k, v);
                     *y = old + (*y - old) * self.cab_fade;
                 }
+            }
+            if sides == 1 {
+                y[1] = y[0];
             }
             // The four taps of the picture, kept in step with each other.
             let tap = &mut self.tap;

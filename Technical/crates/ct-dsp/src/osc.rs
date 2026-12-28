@@ -859,14 +859,14 @@ impl Lfo {
     #[inline]
     pub fn peek(&self, extra: f32) -> f32 {
         let p = self.phase as f32 + self.offset + extra;
-        let p = p - p.floor();
+        let wrapped = || p - p.floor();
         match self.shape {
-            LfoShape::Sine => sin_turns(p),
-            LfoShape::Triangle => triangle(p),
-            LfoShape::SawUp => 2.0 * p - 1.0,
-            LfoShape::SawDown => 1.0 - 2.0 * p,
+            LfoShape::Sine => sin_turns(p), // wraps by itself, without a call to `floor`
+            LfoShape::Triangle => triangle(wrapped()),
+            LfoShape::SawUp => 2.0 * wrapped() - 1.0,
+            LfoShape::SawDown => 1.0 - 2.0 * wrapped(),
             LfoShape::Square => {
-                if p < 0.5 {
+                if wrapped() < 0.5 {
                     1.0
                 } else {
                     -1.0

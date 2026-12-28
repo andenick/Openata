@@ -45,6 +45,17 @@ pub fn bend(rpm: f32, rotor: usize, doppler: f32) -> f32 {
     1200.0 * (1.0 + rpm / 60.0 * TAU * RADIUS[rotor] * doppler / SOUND).log2()
 }
 
+/// Where each path from a rotor to a microphone stands is worked out once in this many samples and
+/// moves in a straight line in between. A rotor turns by a degree at most in that time.
+const EVERY: usize = 8;
+
+/// One way from a rotor to a microphone: read point in the delay lines, gain of lows and of highs.
+#[derive(Clone, Copy, Default)]
+struct Path {
+    now: [f32; 3],
+    step: [f32; 3],
+}
+
 struct Rotor {
     /// Radians, and radians per second.
     angle: f32,
@@ -55,6 +66,8 @@ struct Rotor {
     low: DelayLine,
     high: DelayLine,
     level: [f32; 2],
+    /// Per microphone: the direct way, then the reflections.
+    paths: [[Path; 1 + IMAGES.len()]; 2],
 }
 
 pub struct Rotors {
@@ -69,6 +82,9 @@ pub struct Rotors {
     glide: f32,
     /// Gain that keeps the average level when beaming changes, `[rotor][low, high]`.
     even: [[f32; 2]; 2],
+    /// Samples until the paths are worked out again, and whether they have a past to move from.
+    due: usize,
+    fresh: bool,
     /// Level of the horn's direct sound at each microphone, and its pitch bend at the left.
     pub heard: [f32; 2],
     pub cents: f32,
@@ -76,7 +92,7 @@ pub struct Rotors {
 
 impl Rotors {
     pub fn new() -> Self {
-        let r = |dir| Rotor { angle: 0.0, speed: 0.0, dir, split: OnePole::new(), low: DelayLine::new(), high: DelayLine::new(), level: [1.0; 2] };
+        let r = |dir| Rotor { angle: 0.0, speed: 0.0, dir, split: OnePole::new(), low: DelayLine::new(), high: DelayLine::new(), level: [1.0; 2], paths: Default::default() };
         let s = Setup { distance: 0.8, spread: 2.0, doppler: 1.0, tremolo: 1.0, reflect: 0.5, balance: 0.0 };
         Self {
             sr: 48_000.0,
@@ -89,6 +105,8 @@ impl Rotors {
             base: 0.0,
             glide: 0.0,
             even: [[1.0; 2]; 2],
+            due: 0,
+            fresh: true,
             heard: [1.0; 2],
             cents: 0.0,
         }
@@ -127,6 +145,7 @@ impl Rotors {
             r.angle = a;
         }
         self.now = self.to;
+        (self.due, self.fresh) = (0, true);
     }
     pub fn set_tone(&mut self, crossover: f32, top: f32) {
         self.cross.set_freq(crossover);
@@ -177,52 +196,77 @@ impl Rotors {
         n.tremolo += (t.tremolo - n.tremolo) * g;
         n.reflect += (t.reflect - n.reflect) * g;
         n.balance += (t.balance - n.balance) * g;
-        let s = self.now;
         let (lo, hi) = self.cross.tick(self.rumble.tick(x));
         let horn = self.voice.iter_mut().fold(hi, |v, f| f.tick(v));
-        let per_metre = self.sr / SOUND;
-        let mut out = [0.0f32; 2];
-        let reflected: f32 = IMAGES.iter().map(|i| i.3 * i.3).sum();
-        // The last factor makes up for the crossover and the limited horn.
-        let keep = 1.13 / (1.0 + reflected * s.reflect * s.reflect).sqrt();
-        for (k, (r, x)) in self.r.iter_mut().zip([horn, lo]).enumerate() {
+        for ((r, x), even) in self.r.iter_mut().zip([horn, lo]).zip(self.even) {
             let low = r.split.tick_lp(x);
             r.low.push(low);
             r.high.push(x - low);
             r.angle = (r.angle + r.dir * r.speed / self.sr).rem_euclid(TAU);
-            for (level, to) in r.level.iter_mut().zip(self.even[k]) {
+            for (level, to) in r.level.iter_mut().zip(even) {
                 *level += (to - *level) * g;
             }
-            let share = if k == 0 { 1.0 + s.balance } else { 1.0 - s.balance }.min(1.0) * keep;
-            let (rad, d) = (RADIUS[k], s.distance);
-            let lost = [BEAM[k][0] * s.tremolo, BEAM[k][1] * s.tremolo];
-            for (m, out) in out.iter_mut().enumerate() {
-                let mic = if m == 0 { -0.5 } else { 0.5 } * s.spread;
-                let hear = |angle: f32, extra: f32, dull: f32| {
-                    let (sin, cos) = (r.angle - angle).sin_cos();
-                    let path = (d * d + rad * rad - 2.0 * d * rad * cos).sqrt();
-                    let at = self.base + extra + (path - d) * s.doppler * per_metre;
-                    // Nearness raises the level as well, more so close up.
-                    let near = 1.0 + (d / path - 1.0) * s.tremolo;
-                    let (a, b) = (beam(cos, lost[0]) * r.level[0], beam(cos, lost[1]) * r.level[1]);
-                    (near * (a * r.low.read_cubic(at) + dull * b * r.high.read_cubic(at)), near * b, sin * d / path)
-                };
-                let (mut y, level, slope) = hear(mic, 0.0, 1.0);
-                if k == 0 {
-                    self.heard[m] = level;
-                    if m == 0 {
-                        self.cents = -r.dir * r.speed * rad * slope * s.doppler / SOUND * 1731.2;
-                    }
+        }
+        if self.due == 0 {
+            self.due = EVERY;
+            self.aim();
+        }
+        self.due -= 1;
+        let heard = if self.now.reflect > 1e-3 { 1 + IMAGES.len() } else { 1 };
+        let mut out = [0.0f32; 2];
+        for r in &mut self.r {
+            for (out, paths) in out.iter_mut().zip(&mut r.paths) {
+                for p in paths.iter_mut() {
+                    p.now = [0, 1, 2].map(|i| p.now[i] + p.step[i]);
                 }
-                if s.reflect > 1e-3 {
-                    for (mirrored, angle, ms, gain) in IMAGES {
-                        let a = if mirrored { angle - mic } else { angle + mic };
-                        y += s.reflect * gain * hear(a, ms * 0.001 * self.sr, 0.6).0;
-                    }
+                for p in &paths[..heard] {
+                    let [at, low, high] = p.now;
+                    *out += low * r.low.read_cubic(at) + high * r.high.read_cubic(at);
                 }
-                *out += y * share;
             }
         }
         (out[0], out[1])
+    }
+    /// Sends every path to where it has to be on the last of the next EVERY samples.
+    fn aim(&mut self) {
+        let s = self.now;
+        let fresh = std::mem::take(&mut self.fresh);
+        let reflected: f32 = IMAGES.iter().map(|i| i.3 * i.3).sum();
+        // The last factor makes up for the crossover and the limited horn.
+        let keep = 1.13 / (1.0 + reflected * s.reflect * s.reflect).sqrt();
+        for (k, r) in self.r.iter_mut().enumerate() {
+            let share = if k == 0 { 1.0 + s.balance } else { 1.0 - s.balance }.min(1.0) * keep;
+            let (rad, d) = (RADIUS[k], s.distance);
+            let lost = [BEAM[k][0] * s.tremolo, BEAM[k][1] * s.tremolo];
+            let ahead = r.angle + r.dir * r.speed / self.sr * (EVERY - 1) as f32;
+            for (m, paths) in r.paths.iter_mut().enumerate() {
+                let mic = if m == 0 { -0.5 } else { 0.5 } * s.spread;
+                for (i, p) in paths.iter_mut().enumerate() {
+                    let (angle, extra, gain, dull) = if i == 0 {
+                        (mic, 0.0, share, 1.0)
+                    } else {
+                        let (mirrored, angle, ms, gain) = IMAGES[i - 1];
+                        (if mirrored { angle - mic } else { angle + mic }, ms * 0.001 * self.sr, share * s.reflect * gain, 0.6)
+                    };
+                    let (sin, cos) = (ahead - angle).sin_cos();
+                    let path = (d * d + rad * rad - 2.0 * d * rad * cos).sqrt();
+                    let at = self.base + extra + (path - d) * s.doppler * self.sr / SOUND;
+                    // Nearness raises the level as well, more so close up.
+                    let near = 1.0 + (d / path - 1.0) * s.tremolo;
+                    let (a, b) = (near * beam(cos, lost[0]) * r.level[0], near * beam(cos, lost[1]) * r.level[1]);
+                    let to = [at, gain * a, gain * dull * b];
+                    if fresh {
+                        p.now = to;
+                    }
+                    p.step = [0, 1, 2].map(|i| (to[i] - p.now[i]) / EVERY as f32);
+                    if k == 0 && i == 0 {
+                        self.heard[m] = b;
+                        if m == 0 {
+                            self.cents = -r.dir * r.speed * rad * sin * d / path * s.doppler / SOUND * 1731.2;
+                        }
+                    }
+                }
+            }
+        }
     }
 }

@@ -3,12 +3,12 @@
 
 use ct_analysis::analyse;
 use ct_core::{Entry, Kind, Note, PluginDef, Timed};
-use ct_test::{Rig, db, music, on, peak, phrase, rms};
+use ct_test::{OFFSET_LIMIT, PRESSED_LIMIT, Rig, db, music, on, peak, play, pressed, rms};
 
 const SR: f32 = 48_000.0;
 const SECS: f32 = 6.0;
 
-fn render(d: &'static PluginDef, e: &Entry, press: f32) -> (Vec<f32>, Vec<f32>, bool) {
+fn rig(d: &'static PluginDef, e: &Entry) -> Rig {
     let mut rig = Rig::new(d, SR);
     for (i, v) in e.sound.knobs.iter().enumerate() {
         rig.shared.store_norm(i, *v);
@@ -16,6 +16,11 @@ fn render(d: &'static PluginDef, e: &Entry, press: f32) -> (Vec<f32>, Vec<f32>, 
     rig.shared.set_movement(e.sound.movement);
     rig.shared.snap.store(true, std::sync::atomic::Ordering::Relaxed);
     rig.block = 128;
+    rig
+}
+
+fn render(d: &'static PluginDef, e: &Entry, press: f32) -> (Vec<f32>, Vec<f32>, bool) {
+    let mut rig = rig(d, e);
     let (l, r) = if d.kind == Kind::Effect {
         let (l, r) = music(SR, SECS, 11);
         let side = d.sidechain.then(|| music(SR, SECS, 18));
@@ -23,11 +28,12 @@ fn render(d: &'static PluginDef, e: &Entry, press: f32) -> (Vec<f32>, Vec<f32>, 
     } else {
         // Two bars of chords, then one long note that shows attack, movement and pressure.
         let z = vec![0.0; (SR * SECS) as usize];
-        let mut ev = phrase(SR, 2.0);
+        let mut ev = play(d, SR, 2.0);
+        let key = if d.family == ct_core::Family::Drum { 36 } else { 48 };
         let at = (2.5 * SR) as u32;
-        ev.push(on(at, 48, 0.8));
+        ev.push(on(at, key, 0.8));
         if press > 0.0 {
-            ev.extend((0..40).map(|k| Timed { at: at + 14_400 + k * 480, note: Note::Pressure { v: press * (k + 1) as f32 / 40.0, ch: 0, key: Some(48) } }));
+            ev.extend((0..40).map(|k| Timed { at: at + 14_400 + k * 480, note: Note::Pressure { v: press * (k + 1) as f32 / 40.0, ch: 0, key: Some(key) } }));
         }
         rig.run(&z, &z, None, &ev)
     };
@@ -35,6 +41,16 @@ fn render(d: &'static PluginDef, e: &Entry, press: f32) -> (Vec<f32>, Vec<f32>, 
     (l, r, bad)
 }
 
+/// Loudness in dB and brightness in octaves of one piece, faded at both ends so that cutting it out adds no click.
+fn colour(x: &[f32]) -> (f32, Option<f32>) {
+    let n = x.len() as f32;
+    let w: Vec<f32> = x.iter().enumerate().map(|(i, v)| v * (0.5 - 0.5 * (std::f32::consts::TAU * i as f32 / n).cos())).collect();
+    (db(rms(x).max(1e-6)), if rms(x) > 1e-4 { analyse(&w, &w, SR).centroid_hz.map(|h| (h as f32).log2()) } else { None })
+}
+fn spread(x: &[f32]) -> f32 {
+    let mean = x.iter().sum::<f32>() / x.len().max(1) as f32;
+    (x.iter().map(|b| (b - mean).powi(2)).sum::<f32>() / x.len().max(1) as f32).sqrt()
+}
 /// Level in dB in steps of 50 ms.
 fn levels(x: &[f32]) -> Vec<f32> {
     x.chunks(2_400).map(|c| db(rms(c).max(1e-6))).collect()
@@ -50,7 +66,7 @@ fn main() {
     let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../plugins").join(d.slug).join("presets.json");
     let text = std::fs::read_to_string(&file).unwrap_or_default();
     let (all, mut bad) = d.read_library_with(&text);
-    println!("{:<29}{:<17}{:>6}{:>7}{:>9}{:>7}{:>8}{:>7}{:>8}", "preset", "group", "LUFS", "peak", "centre", "width", "attack", "moves", "press");
+    println!("{:<29}{:<17}{:>6}{:>7}{:>9}{:>7}{:>8}{:>9}{:>11}{:>7}", "preset", "group", "LUFS", "peak", "centre", "width", "attack", "moves", "press", "hard");
     for (k, e) in all.iter().enumerate() {
         if args.get(1).is_some_and(|n| !n.eq_ignore_ascii_case(&e.name)) {
             continue;
@@ -92,21 +108,32 @@ fn main() {
         // Time to come within 3 dB of the loudest moment of the held note.
         let top = lv.iter().fold(-120.0f32, |a, b| a.max(*b));
         let attack = lv.iter().position(|v| *v > top - 3.0).unwrap_or(0) * 50;
-        // Movement: spread of brightness between eighth notes, in octaves.
-        let bright: Vec<f32> = mid[held..].chunks_exact(12_000).filter(|c| rms(c) > 1e-4).filter_map(|c| analyse(c, c, SR).centroid_hz).map(|h| (h as f32).log2()).collect();
-        let mean = bright.iter().sum::<f32>() / bright.len().max(1) as f32;
-        let moves = (bright.iter().map(|b| (b - mean).powi(2)).sum::<f32>() / bright.len().max(1) as f32).sqrt();
-        let press = if d.kind == Kind::Instrument {
+        // Movement in sixteenths at 120 bpm: spread of brightness in octaves and of level in dB.
+        let steps: Vec<(f32, Option<f32>)> = mid[held..].chunks_exact(6_000).map(colour).collect();
+        let bright: Vec<f32> = steps.iter().filter_map(|s| s.1).collect();
+        let loud: Vec<f32> = steps.iter().map(|s| s.0).filter(|v| *v > -80.0).collect();
+        let moves = format!("{:.2}/{:.0}", spread(&bright), spread(&loud));
+        // What a finger pressed to the bottom does to a held note, and how loud four of them get.
+        let (press, hard) = if d.kind == Kind::Instrument {
             let hard = render(d, e, 1.0).0;
-            let from = held + 40_000;
-            let diff: Vec<f32> = l[from..].iter().zip(&hard[from..]).map(|(a, b)| a - b).collect();
-            format!("{:+.0} dB", db(rms(&diff).max(1e-6) / rms(&l[from..]).max(1e-6)))
+            let (from, to) = (held + 14_400, held + 62_400);
+            let (a, b) = (colour(&l[from..to]), colour(&hard[from..to]));
+            let hands = [false, true].map(|slide| pressed(&mut rig(d, e), slide));
+            let hot = hands.iter().fold(0.0, |m, h| h.peak.max(m));
+            let offset = hands.iter().fold(0.0, |m, h| h.offset.max(m));
+            if offset > OFFSET_LIMIT {
+                bad.push(format!("{}: constant offset {:.0} dB under the sound of a pressed chord", e.name, db(offset)));
+            }
+            if !(hot <= PRESSED_LIMIT) {
+                bad.push(format!("{}: a pressed chord peaks at {:+.1} dBFS, the limit is +6", e.name, db(hot)));
+            }
+            (format!("{:+.0}dB{:+.1}", b.0 - a.0, b.1.unwrap_or(0.0) - a.1.unwrap_or(0.0)), format!("{:+.1}", db(hot)))
         } else {
-            String::new()
+            (String::new(), String::new())
         };
         println!(
-            "{:<29}{:<17}{:>6.1}{:>7.1}{:>7.0}Hz{:>6.0}%{:>6}ms{:>7.2}{:>8}",
-            e.name, e.group, a.integrated_lufs.unwrap_or(-120.0), db(pk), a.centroid_hz.unwrap_or(0.0), width, attack, moves, press
+            "{:<29}{:<17}{:>6.1}{:>7.1}{:>7.0}Hz{:>6.0}%{:>6}ms{:>9}{:>11}{:>7}",
+            e.name, e.group, a.integrated_lufs.unwrap_or(-120.0), db(pk), a.centroid_hz.unwrap_or(0.0), width, attack, moves, press, hard
         );
         if args.len() > 1 {
             println!("\n{}\ntags: {}\nmovement: {}", e.desc, e.tags.join(", "), e.sound.movement.save(d.params));
@@ -120,7 +147,7 @@ fn main() {
         }
     }
     println!("\n{} presets: {}", all.len(), groups.iter().map(|(g, n)| format!("{g} {n}")).collect::<Vec<_>>().join(", "));
-    println!("attack in 50 ms steps; moves is the spread of brightness in octaves; press is the change caused by full pressure");
+    println!("attack in 50 ms steps; moves: spread of brightness in octaves / of level in dB, in sixteenths (decay counts too)\npress: change of level and of brightness in octaves under full pressure; hard: peak in dBFS of four pads struck, pressed and slid as far as they go");
     if bad.is_empty() {
         println!("No mistakes.");
     } else {

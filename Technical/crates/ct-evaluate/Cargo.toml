@@ -1,0 +1,27 @@
+[package]
+name = "ct-evaluate"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Measures every plugin for quality, consistency, usefulness, simulation and modulation, and renders blind listening tests"
+
+[features]
+default = ["suite"]
+# Leave it out to build and test the measuring code alone, without seventy plugins:
+# cargo test -p ct-evaluate --no-default-features
+suite = ["dep:ct-registry"]
+
+[[bin]]
+name = "ct-evaluate"
+path = "src/main.rs"
+required-features = ["suite"]
+
+[dependencies]
+ct-analysis.workspace = true
+ct-core.workspace = true
+ct-dsp.workspace = true
+ct-registry = { workspace = true, optional = true }
+ct-test.workspace = true
+ct-ui.workspace = true
+realfft.workspace = true

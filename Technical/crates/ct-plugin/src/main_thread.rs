@@ -97,20 +97,20 @@ pub struct Main<'a> {
     host: HostMainThreadHandle<'a>,
     pub shared: &'a Host<'a>,
     pub window: RefCell<Option<Window>>,
+    #[cfg(feature = "agent")]
     track: Option<HostTrackInfo>,
     #[cfg(feature = "agent")]
     agent: ct_bridge::Instance,
 }
 impl<'a> Main<'a> {
     pub fn new(host: HostMainThreadHandle<'a>, shared: &'a Host<'a>) -> Self {
-        if let Some(params) = shared.handle.get_extension::<HostParams>() {
-            let h = shared.host_ref();
-            shared.state.set_waker(Some(Box::new(move || {
-                params.request_flush(h.get());
-                h.get().request_callback();
-            })));
-        }
-        let track = shared.handle.get_extension::<HostTrackInfo>();
+        let (h, params) = (shared.host_ref(), shared.handle.get_extension::<HostParams>());
+        shared.state.set_waker(Some(Box::new(move || {
+            if let Some(p) = &params {
+                p.request_flush(h.get());
+            }
+            h.get().request_callback();
+        })));
         #[cfg(feature = "agent")]
         let agent = {
             let name = shared.handle.info().name().map(|n| n.to_string_lossy().into_owned());
@@ -120,7 +120,8 @@ impl<'a> Main<'a> {
             host,
             shared,
             window: RefCell::new(None),
-            track,
+            #[cfg(feature = "agent")]
+            track: shared.handle.get_extension(),
             #[cfg(feature = "agent")]
             agent,
         };
@@ -329,9 +330,9 @@ impl PluginNotePortsImpl for Main<'_> {
 
 impl PluginAsVST3Impl for Main<'_> {
     fn num_midi_channels(&self, _port: u32) -> u32 {
-        // One channel is enough for pitch bend, pressure and CC, and keeps 1,965 of the wrapper's
-        // 2,096 MIDI parameters out of the host's list.
-        1
+        // All of them. With MPE a host plays each note on its own channel, and for a channel that is not
+        // declared the wrapper answers "parameter 0": a finger's slide would move the first macro.
+        16
     }
     fn supported_note_expressions(&self) -> SupportedNoteExpressions {
         use SupportedNoteExpressions as E;

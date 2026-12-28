@@ -117,15 +117,14 @@ impl Ears {
         self.n / 2
     }
     fn transform(&mut self, ch: usize) {
-        self.an[ch].update(f32::INFINITY);
-        let lv = self.an[ch].levels_db();
+        let lv = self.an[ch].update_power();
         for (&(lo, hi), p) in self.edges.iter().zip(&mut self.band) {
             let mut i = (lo + 0.5) as usize;
             while i < lv.len() && i as f32 - 0.5 < hi {
                 let share = hi.min(i as f32 + 0.5) - lo.max(i as f32 - 0.5);
-                if lv[i] > -130.0 {
+                if lv[i] > 1e-13 {
                     // Peak-sine reading to power (1/2) and Hann noise bandwidth (1/1.5).
-                    *p += share.max(0.0) * 10f32.powf(lv[i] * 0.1) / 3.0;
+                    *p += share.max(0.0) * lv[i] / 3.0;
                 }
                 i += 1;
             }
@@ -305,10 +304,11 @@ impl Reference {
 /// Gaussian average over neighbouring bands, `octaves` wide at half height. Values in dB.
 pub fn smooth(x: &[f32; BANDS], octaves: f32) -> [f32; BANDS] {
     let s = (octaves * 3.0 / 2.355).max(0.05);
+    let bell: [f32; BANDS] = std::array::from_fn(|d| (-0.5 * (d as f32 / s).powi(2)).exp());
     std::array::from_fn(|b| {
         let (mut sum, mut w) = (0.0, 0.0);
         for (i, v) in x.iter().enumerate() {
-            let g = (-0.5 * ((i as f32 - b as f32) / s).powi(2)).exp();
+            let g = bell[i.abs_diff(b)];
             sum += g * v;
             w += g;
         }

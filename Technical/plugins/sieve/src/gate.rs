@@ -1,6 +1,7 @@
 //! The gate itself, working on the spectrum of one frame.
 
 use ct_dsp::Complex;
+use ct_dsp::util::{fast_db_to_lin, fast_exp2, fast_power_db};
 
 /// Rows of the picture, 20 Hz to 20 kHz in even steps of pitch.
 pub const ROWS: usize = 64;
@@ -37,8 +38,12 @@ pub struct Gate {
     scale2: f32,
     size: usize,
     hop: usize,
-    /// Octaves above 1 kHz, for each bin.
+    /// Octaves above 1 kHz for each bin, not counting below 62 Hz.
     octave: Vec<f32>,
+    /// How far each bin lies inside Low and High, and the limits this was worked out for.
+    inside: Vec<f32>,
+    limits: (f32, f32),
+    apply: Vec<f32>,
     side: [Side; 2],
     sum: Vec<f64>,
     copy: Vec<Complex<f32>>,
@@ -69,6 +74,18 @@ fn dice(round: i64, tile: usize) -> (f32, f32) {
     ((x & 0xFFFF) as f32 / 65536.0, (x >> 32 & 0xFFFF) as f32 / 65536.0)
 }
 
+/// Summed power, in eight lanes the compiler can do side by side.
+fn energy(x: &[Complex<f32>]) -> f64 {
+    let (eights, rest) = x.as_chunks::<8>();
+    let mut sum = [0.0f32; 8];
+    for v in eights {
+        for i in 0..8 {
+            sum[i] += v[i].norm_sqr();
+        }
+    }
+    sum.into_iter().chain(rest.iter().map(|v| v.norm_sqr())).sum::<f32>() as f64
+}
+
 impl Gate {
     pub fn new(sr: f32, size: usize, hop: usize, amplitude_scale: f32) -> Self {
         let bins = size / 2 + 1;
@@ -79,7 +96,10 @@ impl Gate {
             scale2: amplitude_scale * amplitude_scale,
             size,
             hop,
-            octave: (0..bins).map(|k| ((k as f32).max(0.5) * bin_hz * 0.001).log2()).collect(),
+            octave: (0..bins).map(|k| ((k as f32).max(0.5) * bin_hz * 0.001).log2().max(-4.0)).collect(),
+            inside: vec![1.0; bins],
+            limits: (0.0, 0.0),
+            apply: vec![1.0; bins],
             side: std::array::from_fn(|_| Side { level: vec![0.0; bins], gain: vec![1.0; bins] }),
             sum: vec![0.0; bins + 1],
             copy: vec![Complex::new(0.0, 0.0); bins],
@@ -118,10 +138,14 @@ impl Gate {
         let (wide, least) = (0.115 * s.smooth, 2.5 * s.smooth);
         let mut loudest = 0.0f32;
         for (n, side) in self.side.iter_mut().enumerate().take(sides) {
+            let power = |k: usize| self.scale2 * if s.link { l[k].norm_sqr().max(r[k].norm_sqr()) } else if n == 0 { l[k].norm_sqr() } else { r[k].norm_sqr() };
+            if s.smooth <= 0.0 {
+                side.level.iter_mut().enumerate().for_each(|(k, v)| *v = power(k));
+                continue;
+            }
             let mut run = 0.0f64;
             for k in 0..bins {
-                let p = if s.link { l[k].norm_sqr().max(r[k].norm_sqr()) } else if n == 0 { l[k].norm_sqr() } else { r[k].norm_sqr() };
-                run += (p * self.scale2) as f64;
+                run += power(k) as f64;
                 self.sum[k + 1] = run;
             }
             for k in 0..bins {
@@ -135,15 +159,21 @@ impl Gate {
                 side.level[k] = p + (side.level[k] - p) * keep;
             }
         }
-        // Levels in dB after the tilt, and the loudest of them.
-        for side in self.side.iter_mut().take(sides) {
-            for k in 1..bins {
-                let hz = k as f32 * self.bin_hz;
-                if hz >= s.low && hz <= s.high {
-                    let lifted = side.level[k] * (0.332_193 * s.tilt * self.octave[k].max(-4.0)).exp2();
-                    loudest = loudest.max(lifted);
+        // The loudest level between Low and High after the tilt.
+        let to = ((s.high / self.bin_hz) as usize + 1).min(bins);
+        let from = ((s.low / self.bin_hz).ceil() as usize).clamp(1, to.max(1));
+        for side in self.side.iter().take(sides) {
+            let (levels, rest) = side.level[from..to.max(from)].as_chunks::<8>();
+            let (octaves, high) = self.octave[from..to.max(from)].as_chunks::<8>();
+            let lift = |p: f32, octave: f32| p * fast_exp2(0.332_193 * s.tilt * octave);
+            let mut top = [0.0f32; 8];
+            for (p, o) in levels.iter().zip(octaves) {
+                for i in 0..8 {
+                    let v = lift(p[i], o[i]);
+                    top[i] = if v > top[i] { v } else { top[i] };
                 }
             }
+            loudest = rest.iter().zip(high).map(|(p, o)| lift(*p, *o)).chain(top).fold(loudest, f32::max);
         }
         // Follows up in 5 ms and down over two seconds, so a pause does not open the gate.
         let t = if loudest > self.peak { 0.005 } else { 2.0 };
@@ -156,38 +186,37 @@ impl Gate {
         // The labelled time is when nine tenths of the way are done.
         let pole = |ms: f32| 1.0 - (-2.303 * self.hop_s / (ms * 0.001)).exp();
         let (up, down) = (pole(s.attack), pole(s.release));
-        let (mut open, mut count, mut before, mut after) = (0.0f32, 0.0f32, 1e-12f64, 1e-12f64);
+        if self.limits != (s.low, s.high) {
+            self.limits = (s.low, s.high);
+            self.inside.iter_mut().enumerate().for_each(|(k, v)| *v = seam(k as f32 * self.bin_hz, s.low, s.high));
+        }
+        let (mut open, mut count) = (0u32, 0u32);
+        let before = 1e-12 + energy(l) + energy(r);
         for (n, side) in self.side.iter_mut().enumerate().take(sides) {
-            for k in 0..bins {
-                let level = 10.0 * (side.level[k] + 1e-14).log10() + s.tilt * self.octave[k].max(-4.0);
-                let under = (line - level).max(0.0) * slope;
-                let aim = 10f32.powf(-under.min(s.range) / 20.0);
-                let g = &mut side.gain[k];
+            // Plain loops over slices, which the compiler turns into vector code.
+            for ((g, p), octave) in side.gain.iter_mut().zip(&side.level).zip(&self.octave) {
+                let level = fast_power_db(*p + 1e-14) + s.tilt * octave;
+                let under = (line - level) * slope;
+                let under = if under < 0.0 { 0.0 } else { under };
+                let under = if under > s.range { s.range } else { under };
+                let aim = fast_db_to_lin(-under);
                 *g += (aim - *g) * if aim > *g { up } else { down };
-                // Outside Low and High nothing changes; the seam is a sixth of an octave.
-                let hz = k as f32 * self.bin_hz;
-                let inside = seam(hz, s.low, s.high);
+            }
+            // Outside Low and High nothing changes; the seam is a sixth of an octave.
+            for ((apply, g), inside) in self.apply.iter_mut().zip(&side.gain).zip(&self.inside) {
                 let kept = if s.quiet { 1.0 - *g } else { *g };
-                let gain = 1.0 + inside * (kept - 1.0);
-                if inside > 0.5 {
-                    count += 1.0;
-                    open += (kept > 0.25) as u8 as f32;
-                }
-                let p = l[k].norm_sqr() + r[k].norm_sqr();
-                if s.link || n == 0 {
-                    before += p as f64;
-                }
-                if s.link || n == 0 {
-                    l[k] *= gain;
-                }
-                if s.link || n == 1 {
-                    r[k] *= gain;
-                }
-                if n + 1 == sides {
-                    after += (l[k].norm_sqr() + r[k].norm_sqr()) as f64;
-                }
+                *apply = 1.0 + inside * (kept - 1.0);
+                count += (*inside > 0.5) as u32;
+                open += ((*inside > 0.5) & (kept > 0.25)) as u32;
+            }
+            if s.link || n == 0 {
+                l.iter_mut().zip(&self.apply).for_each(|(x, g)| *x *= *g);
+            }
+            if s.link || n == 1 {
+                r.iter_mut().zip(&self.apply).for_each(|(x, g)| *x *= *g);
             }
         }
+        let after = 1e-12 + energy(l) + energy(r);
         // The side that did not run keeps up, so that Link can be switched at any time.
         if s.link {
             let (a, b) = self.side.split_at_mut(1);
@@ -195,7 +224,7 @@ impl Gate {
             b[0].level.copy_from_slice(&a[0].level);
         }
         let ease = 1.0 - (-self.hop_s / 0.15).exp();
-        self.open_share += (open / count.max(1.0) - self.open_share) * ease;
+        self.open_share += (open as f32 / count.max(1) as f32 - self.open_share) * ease;
         let taken = if before > 1e-9 { (10.0 * (before / after).log10()) as f32 } else { 0.0 };
         self.taken_db += (taken.clamp(0.0, 80.0) - self.taken_db) * ease;
 
@@ -225,11 +254,10 @@ impl Gate {
             let (sin, cos) = (turn * std::f32::consts::TAU).sin_cos();
             let spin = Complex::new(cos, sin);
             for k in to..end {
-                let hz = k as f32 * self.bin_hz;
-                let w = seam(hz, s.low, s.high);
+                let w = self.inside[k];
                 let i = src + (k - to);
                 // What lies outside the limits stays there and is not carried in.
-                let moved = if i < src_end { self.copy[i] * spin * seam(i as f32 * self.bin_hz, s.low, s.high) } else { Complex::new(0.0, 0.0) };
+                let moved = if i < src_end { self.copy[i] * spin * self.inside[i] } else { Complex::new(0.0, 0.0) };
                 x[k] = x[k] * (1.0 - w) + moved * w;
             }
         }
@@ -246,7 +274,7 @@ impl Gate {
                 before = before.max(self.side[0].level[i]).max(self.side[1].level[i]);
                 after = after.max(l[i].norm_sqr().max(r[i].norm_sqr()) * self.scale2);
             }
-            let tilt = s.tilt * self.octave[mid].max(-4.0) - self.reference;
+            let tilt = s.tilt * self.octave[mid] - self.reference;
             let db = |p: f32| (10.0 * (p + 1e-14).log10() + tilt).max(-120.0);
             *row = (db(before), db(after));
         }

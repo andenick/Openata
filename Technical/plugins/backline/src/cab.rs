@@ -128,6 +128,13 @@ impl Cab {
             self.gain = self.to;
         }
     }
+    /// Puts the second channel in the state of the first.
+    pub fn copy_side(&mut self) {
+        let [a, b] = &mut self.f;
+        b.clone_from(a);
+        let [a, b] = &mut self.line;
+        (0..=a.max_delay()).rev().for_each(|d| b.push(a.read(d)));
+    }
     #[inline]
     pub fn tick(&mut self, ch: usize, x: f32) -> f32 {
         if ch == 0 {

@@ -9,7 +9,7 @@ Input, record emphasis (high shelf at 3.5 kHz, 3 to 14 dB depending on speed), b
 - **Speed.** Playback loss follows `exp(-k d) sin(kg/2)/(kg/2)`, `k = 2 pi f / v`, with 4 um gap and 0.5 um spacing (`Inputs/research/04_dsp.md` section 17). It assumes a machine whose equaliser already corrects thickness loss. It runs as a linear-phase filter designed from that formula, and the picture plots the same function. Slow speeds use more emphasis, so treble saturates first.
 - **Head bump** frequencies (98, 60, 45, 38, 34 Hz) and the 3 dB height are chosen by judgement. I looked for published measurements by speed and found none I could cite.
 - **Wow and flutter** are defined as pitch in cents and integrated into a delay, so the depth does not change with the rate. Wow is a sine plus random drift, flutter three sines plus noise. A 0.05 Hz leak keeps the read point centred.
-- **Level** is matched by a table of K-weighted loudness over drive and loop width, made once from decaying noise.
+- **Level** is matched by a table of K-weighted loudness over drive and loop width, made from decaying noise. It is written down in `src/makeup.rs`; a test compares it with the tape as it is.
 - **Bias** changes loop width and the treble reaching the tape. There is no bias oscillator.
 - **Age** increases head spacing to 9.5 um, adds noise that follows the signal, and drop-outs of up to 24 dB.
 

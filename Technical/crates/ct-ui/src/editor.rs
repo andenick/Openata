@@ -135,8 +135,12 @@ pub struct Editor {
     pub moving: bool,
     /// Group and search text of the preset list.
     browse: (Option<String>, String),
+    /// The user's own presets, read from disk once each time the list opens.
+    mine: Option<Vec<(String, std::path::PathBuf)>>,
     /// Audio blocks seen, and when the count last changed, to rest while nothing plays.
     seen: (u64, u64),
+    /// When the pointer last moved or held a button.
+    used: u64,
     save_name: String,
     message: Option<(u64, String)>,
     styled: Option<Prefs>,
@@ -157,7 +161,9 @@ impl Editor {
             panel: Panel::default(),
             moving: false,
             browse: (None, String::new()),
+            mine: None,
             seen: (0, 0),
+            used: 0,
             save_name: String::new(),
             message: None,
             styled: None,
@@ -241,14 +247,17 @@ impl Editor {
         if let Some(i) = self.shared.finish_recording() {
             self.say(format!("{} now repeats that move", self.def().params[i].name));
         }
-        // Meters and visualisers move whenever audio does. While nothing plays and nobody points at
-        // the window, four pictures a second are enough to notice a change from elsewhere.
+        // Meters and visualisers move whenever audio does. While nothing plays and nobody works in
+        // the window, four pictures a second are enough to notice a change from elsewhere. A pointer
+        // that only rests here changes nothing; tooltips ask for their own pictures.
         let (blocks, now) = (self.shared.blocks.load(Relaxed), now_ms());
         if blocks != self.seen.0 {
             self.seen = (blocks, now);
         }
-        let used = ctx.input(|i| i.pointer.has_pointer());
-        let ms = match (now.saturating_sub(self.seen.1) < 1500, used) {
+        if ctx.input(|i| i.pointer.delta() != Vec2::ZERO || i.pointer.any_down()) {
+            self.used = now;
+        }
+        let ms = match (now.saturating_sub(self.seen.1) < 1500, now.saturating_sub(self.used) < 300) {
             (_, true) => 16,
             (true, false) => 33,
             _ => 250,
@@ -423,7 +432,7 @@ impl Editor {
         ui.painter().rect(mid, 4.0, if resp.hovered() { th.raised_hover } else { th.raised }, Stroke::new(1.0, th.line), egui::StrokeKind::Inside);
         fit_text(ui, mid.center(), current.as_deref().unwrap_or("Choose a preset"), regular(13.0), th.text, mid.width() - 12.0);
         resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Presets"));
-        Popup::menu(&resp).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
+        let list = Popup::menu(&resp).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
             ui.set_width(520.0);
             ui.add(egui::TextEdit::singleline(&mut self.browse.1).hint_text("Search sounds, uses or moods").desired_width(f32::INFINITY));
             ui.add_space(4.0);
@@ -453,7 +462,7 @@ impl Editor {
                     ui.set_width(ui.available_width() - 6.0);
                     let mut last = "";
                     for e in all.iter().filter(|e| group.as_ref().is_none_or(|g| *g == e.group)) {
-                        if !fits(format!("{} {} {} {}", e.name, e.group, e.desc, e.tags.join(" ")).to_lowercase()) {
+                        if !words.is_empty() && !fits(format!("{} {} {} {}", e.name, e.group, e.desc, e.tags.join(" ")).to_lowercase()) {
                             continue;
                         }
                         if group.is_none() && last != e.group {
@@ -469,15 +478,16 @@ impl Editor {
                         }
                     }
                     if group.as_deref().is_none_or(|g| g == "Yours") {
-                        let mine = paths::user_presets(def.slug);
+                        let mine = self.mine.take().unwrap_or_else(|| paths::user_presets(def.slug));
                         if mine.is_empty() && group.is_some() {
                             ui.label(RichText::new("Sounds you save appear here.").font(regular(12.5)).color(th.muted));
                         }
-                        for (name, path) in mine.into_iter().filter(|(n, _)| fits(n.to_lowercase())) {
-                            if ui.selectable_label(current.as_deref() == Some(&name), RichText::new(&name).font(regular(13.0))).clicked() {
-                                self.load_user(&name, &path);
+                        for (name, path) in mine.iter().filter(|(n, _)| fits(n.to_lowercase())) {
+                            if ui.selectable_label(current.as_ref() == Some(name), RichText::new(name).font(regular(13.0))).clicked() {
+                                self.load_user(name, path);
                             }
                         }
+                        self.mine = Some(mine);
                     }
                 });
             });
@@ -499,6 +509,9 @@ impl Editor {
                 }
             });
         });
+        if list.is_none() {
+            self.mine = None;
+        }
     }
     fn load_factory(&mut self, p: &Entry) {
         self.shared.apply_sound(&p.name, &p.sound, Some(&p.name));

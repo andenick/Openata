@@ -1,0 +1,13 @@
+Low end in order
+124 BPM. Kick and bass that share the floor: one gives way only while the other hits
+
+Set the tempo of your Set, then put each Rack on its own track, in this order.
+
+1 Kick: thud: Club kick  >  snap: Kick knock
+   Or your own kick: the chain after Thud stays the same
+2 Bass (choose Kick as sidechain): footing: Bass foundation  >  contour: Kick and bass room  >  squeeze: Even bass  >  ember: Bass that speaks
+   Check on small speakers
+3 Bus (Main track): shear: Round and warm  >  plumb: Bass check
+   Plumb plays only the lows: switch it off after checking
+
+These Racks are made by Common Tone, not by Ableton. If one does not load, tell us, not Ableton.

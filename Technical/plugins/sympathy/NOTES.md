@@ -5,7 +5,7 @@ Up to 24 strings tuned to a root and a scale, set in motion by whatever plays: d
 ## Method
 
 - **Strings.** Each is a pair of the library's `KarplusString` (tuned delay loop with calibrated decay), one fed from the left input and one from the right, Detune apart.
-- **Tuner.** Root, Scale, Octave and Voices give a list of notes. A string whose note stays keeps ringing; one whose note is gone gets a decay of at most 0.8 s and fades; a new note takes the quietest free string of a pool of 48. Automating Root therefore neither clicks nor smears. Notes above 5 kHz are left out.
+- **Tuner.** Root, Scale, Octave and Voices give a list of notes. A string whose note stays keeps ringing; one whose note is gone gets a decay of at most 0.8 s and fades; a new note takes the quietest free string of a pool of 48. Automating Root therefore neither clicks nor smears. Notes above 5 kHz are left out. While a knob moves, 4 strings follow it per 32 samples, in turn.
 - **Decay** is the time at middle C. Others follow (261.6 / f) to the power 0.3, roughly as on real instruments.
 - **Drive.** The input passes Low cut, then a gate. Attack is the ratio of a fast to a slow envelope. At Exciter 0 sustained sound drives with 32 % and attacks with 100 %; at 100 % sustained sound does not drive at all.
 - **Struck at** subtracts the input delayed by that share of the period, which removes the partials that have a node there.

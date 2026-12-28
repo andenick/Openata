@@ -151,7 +151,8 @@ impl Memory {
     }
 
     /// Lets the memory run on by one hop, partial by partial, so that all bins of a partial turn
-    /// together and its shape in the spectrum stays intact.
+    /// together and its shape in the spectrum stays intact. Called half way between two frames,
+    /// because it is as much work as a frame itself.
     fn advance(&mut self, s: &Set) {
         let n = self.level.len();
         let keep = (-self.hop / (0.8 * self.sr)).exp();
@@ -239,7 +240,6 @@ impl Memory {
                 self.colour[k] = db_to_lin(s.tilt * ((k as f32 * bin).max(40.0) / 1000.0).log2());
             }
         }
-        self.advance(s);
         if !(self.frozen && s.freeze) {
             self.follow([l, r], s);
             for (v, x) in self.last.iter_mut().zip([&*l, &*r]) {
@@ -375,6 +375,8 @@ pub struct Stillness {
     /// Dry gain, ramped over one hop so that it moves with the frames.
     level: Ramp,
     first: bool,
+    /// Samples until the memory runs on.
+    rest: usize,
 }
 
 impl Stillness {
@@ -385,6 +387,7 @@ impl Stillness {
             dry: std::array::from_fn(|_| DelayLine::new()),
             level: Ramp::new(1.0),
             first: true,
+            rest: 0,
         }
     }
 }
@@ -404,6 +407,7 @@ impl Processor for Stillness {
         self.memory.reset();
         self.dry.iter_mut().for_each(DelayLine::reset);
         self.first = true;
+        self.rest = self.stft.hop() / 2;
     }
     fn latency(&self) -> usize {
         self.stft.latency()
@@ -442,8 +446,17 @@ impl Processor for Stillness {
         for i in 0..c.n {
             self.dry[0].push(l[i]);
             self.dry[1].push(r[i]);
-            let memory = &mut self.memory;
-            let (a, b) = self.stft.tick(l[i], r[i], |x, y| memory.run(x, y, &set, viz));
+            if self.rest > 0 {
+                self.rest -= 1;
+                if self.rest == 0 {
+                    self.memory.advance(&set);
+                }
+            }
+            let (memory, rest, half) = (&mut self.memory, &mut self.rest, self.stft.hop() / 2);
+            let (a, b) = self.stft.tick(l[i], r[i], |x, y| {
+                memory.run(x, y, &set, viz);
+                *rest = half;
+            });
             let (d, g) = (self.level.tick(), out.tick());
             l[i] = (self.dry[0].read(n) * d + a) * g;
             r[i] = (self.dry[1].read(n) * d + b) * g;

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Every plugin is an Audio Unit of its own. The Installer leaves those that this version no longer
+# has where they are, and Logic would go on showing them.
+here=$(cd "$(dirname "$0")" && pwd)
+. "$here/parts.sh"
+. "$here/person.sh"
+for f in "$2"/CommonTone_*.component; do
+  printf '%s\n' "$units" | grep -qxF "${f##*/}" && continue
+  if [ -d "$f" ] && ours "$f"; then rm -rf "${f:?}"; fi
+done
+exit 0

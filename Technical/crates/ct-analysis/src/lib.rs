@@ -130,7 +130,7 @@ pub fn analyse(l: &[f32], r: &[f32], sr: f32) -> Report {
 
 /// Only the level, several times faster than [`analyse_while`].
 pub fn level_while(l: &[f32], r: &[f32], sr: f32, go: &dyn Fn() -> bool) -> Option<Level> {
-    let tp = levels::true_peak(l, go)?.max(levels::true_peak(r, go)?);
+    let tp = levels::true_peak(l, r, go)?;
     let lufs = levels::loudness(l, r, sr).integrated;
     Some(Level { integrated_lufs: lufs.map(round), true_peak_dbtp: power_db(tp * tp).map(round) })
 }
@@ -144,7 +144,7 @@ pub fn analyse_while(l: &[f32], r: &[f32], sr: f32, go: &dyn Fn() -> bool) -> Op
     if !go() {
         return None;
     }
-    let tp = levels::true_peak(l, go)?.max(levels::true_peak(r, go)?);
+    let tp = levels::true_peak(l, r, go)?;
     let sp = spectrum::measure(l, r, fs, go)?;
     let pitch = if power_db(lv.mean_square).is_some() { pitch::estimate(l, r, sr) } else { None };
     if !go() {

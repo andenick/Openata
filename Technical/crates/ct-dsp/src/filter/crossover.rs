@@ -152,6 +152,7 @@ pub struct TiltEq {
     pivot: f32,
     tilt_db: f32,
     pole: f64,
+    coef: f64,
     lo: f64,
     hi: f64,
     s: f64,
@@ -165,6 +166,7 @@ impl TiltEq {
             pivot: 1000.0,
             tilt_db: 0.0,
             pole: 0.0,
+            coef: 0.0,
             lo: 1.0,
             hi: 1.0,
             s: 0.0,
@@ -188,6 +190,7 @@ impl TiltEq {
         let a = db_to_lin(tilt_db.clamp(-40.0, 40.0)) as f64;
         // H(s) = (1/a)·(1 + a·s)/(1 + s/a): 1/a at DC, 1 at the pivot, a at infinity.
         self.pole = warp(pivot, self.sr) * a;
+        self.coef = self.pole / (1.0 + self.pole);
         self.lo = 1.0 / a;
         self.hi = a;
     }
@@ -195,7 +198,7 @@ impl TiltEq {
     #[inline]
     pub fn tick(&mut self, x: f32) -> f32 {
         let x = x as f64;
-        let v = (x - self.s) * self.pole / (1.0 + self.pole);
+        let v = (x - self.s) * self.coef;
         let lp = v + self.s;
         self.s = flush(lp + v);
         (self.lo * lp + self.hi * (x - lp)) as f32

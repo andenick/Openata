@@ -77,18 +77,40 @@ pub fn loudness(l: &[f32], r: &[f32], sr: f32) -> Loudness {
     }
 }
 
-/// Linear. `None` if told to stop.
-pub fn true_peak(x: &[f32], go: &dyn Fn() -> bool) -> Option<f64> {
-    let mut m = TruePeak::new();
-    let mut peak = 0.0f32;
-    for block in x.chunks(1 << 16) {
-        if !go() {
-            return None;
+/// Linear, of the louder channel. `None` if told to stop.
+///
+/// Interpolates only where that can beat the loudest sample.
+pub fn true_peak(l: &[f32], r: &[f32], go: &dyn Fn() -> bool) -> Option<f64> {
+    /// How late the interpolator reports.
+    const LATE: usize = 16;
+    /// More than the interpolator can add to the loudest sample it sees (1.96 times is its limit).
+    const GAIN: f32 = 2.0;
+    const BLOCK: usize = 64;
+    let top = |x: &[f32]| x.iter().fold(0.0f32, |p, v| p.max(v.abs()));
+    let mut peak = top(l).max(top(r));
+    for x in [l, r] {
+        let mut m = TruePeak::new();
+        let mut fed = 0;
+        for start in (0..x.len() + LATE).step_by(BLOCK) {
+            if start % (BLOCK << 10) == 0 && !go() {
+                return None;
+            }
+            let (from, end) = (start.saturating_sub(LATE), start + BLOCK);
+            if top(&x[from.min(x.len())..end.min(x.len())]) * GAIN <= peak {
+                continue;
+            }
+            let at = |i: usize| x.get(i).copied().unwrap_or(0.0);
+            // After a gap, what came just before has to go in again. It cannot be the peak.
+            if fed != start {
+                for i in from..start {
+                    m.tick(at(i));
+                }
+            }
+            peak = (start..end).fold(peak, |p, i| p.max(m.tick(at(i))));
+            fed = end;
         }
-        peak = block.iter().fold(peak, |p, &v| p.max(m.tick(v)));
     }
-    // The interpolator reports a few samples late.
-    Some((0..16).fold(peak, |p, _| p.max(m.tick(0.0))) as f64)
+    Some(peak as f64)
 }
 
 /// Counts jumps of 9 dB or more within about 20 ms, at least 50 ms apart and no more than 40 dB

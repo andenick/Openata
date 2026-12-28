@@ -8,6 +8,8 @@
 //! Two ears listen at each band, one as wide as Sharpness says and one a third of that. The wide one
 //! notices a honk, the narrow one a whistle that the wide one would dilute among its neighbours.
 
+use ct_dsp::util::{fast_db_to_lin, fast_exp2, fast_power_db};
+
 pub const BANDS: usize = 240;
 const PER_OCT: f32 = 24.0;
 /// Neighbourhood on each side, in bands.
@@ -56,6 +58,7 @@ pub struct Spotter {
     ears: [Ear; 2],
     /// Fourth powers of the levels.
     fourths: Vec<f64>,
+    hz: Vec<f32>,
     tilt: Vec<f32>,
     gain: Vec<f32>,
     /// For each bin, the band below it and how far it is towards the next.
@@ -70,6 +73,13 @@ type Bin = ct_dsp::Complex<f32>;
 /// Share of one side's neighbourhood that lies outside the audible range.
 fn sides_short(b: usize, reach: usize) -> f32 {
     (reach.saturating_sub(b) + (b + reach + 1).saturating_sub(BANDS)) as f32 / reach as f32
+}
+
+/// Sum in four lanes, which the compiler can do side by side.
+fn add_up(x: &[f64]) -> f64 {
+    let (fours, rest) = x.as_chunks::<4>();
+    let sum = fours.iter().fold([0.0; 4], |a: [f64; 4], v| std::array::from_fn(|i| a[i] + v[i]));
+    sum.iter().chain(rest).sum()
 }
 
 struct Ear {
@@ -105,6 +115,7 @@ impl Spotter {
             sum: vec![0.0; bins + 1],
             ears: std::array::from_fn(|_| Ear::new()),
             fourths: vec![0.0; BANDS],
+            hz: (0..BANDS).map(band_hz).collect(),
             tilt: (0..BANDS).map(|b| (band_hz(b) * 0.001).powf(1.5)).collect(),
             gain: vec![1.0; BANDS],
             map,
@@ -184,18 +195,18 @@ impl Spotter {
             let gap = ((0.8 * width * s.ear_oct() * PER_OCT) as usize).max(2);
             for b in 0..BANDS {
                 // At low frequencies the FFT itself smears a peak over many bands.
-                let smear = (1.5 * self.bin_hz / band_hz(b) * PER_OCT / std::f32::consts::LN_2) as usize;
+                let smear = (1.5 * self.bin_hz / self.hz[b] * PER_OCT / std::f32::consts::LN_2) as usize;
                 let gap = gap.max(smear).min(AROUND * 2);
                 let reach = AROUND.max(gap + 12);
                 // Added up afresh each time: a running sum of such high powers would drown quiet
                 // parts of the spectrum in the rounding error of loud ones.
                 let sides = [b.saturating_sub(reach)..b.saturating_sub(gap), (b + gap + 1).min(BANDS)..(b + reach + 1).min(BANDS)];
                 let count = (sides[0].len() + sides[1].len()).max(1) as f64;
-                let sum: f64 = sides.into_iter().map(|s| self.fourths[s].iter().sum::<f64>()).sum();
+                let sum: f64 = sides.into_iter().map(|s| add_up(&self.fourths[s])).sum();
                 let around = (sum / count).sqrt().sqrt() as f32;
                 // At the ends one side runs out, and a mere slope would look like a peak.
                 let missing = sides_short(b, reach);
-                ear.over[b] = 10.0 * ((ear.power[b] + 1e-20) / around.max(floor)).log10() + PEAKY - s.select - ear.margin[b] - 4.0 * missing;
+                ear.over[b] = fast_power_db((ear.power[b] + 1e-20) / around.max(floor)) + PEAKY - s.select - ear.margin[b] - 4.0 * missing;
             }
         }
         let attack = 1.0 - (-self.hop_s / (0.12 * s.recovery * 0.001).max(0.004)).exp();
@@ -204,10 +215,10 @@ impl Spotter {
             let over = self.ears[0].over[b].max(self.ears[1].over[b]);
             let d = self.limit_db[b];
             // Slope 2 at first, bending until Depth is the most there is.
-            let aim = if over > 0.0 && d > 0.01 { d * (1.0 - (-2.0 * over / d).exp()) } else { 0.0 };
+            let aim = if over > 0.0 && d > 0.01 { d * (1.0 - fast_exp2(-2.0 * std::f32::consts::LOG2_E * over / d)) } else { 0.0 };
             let c = &mut self.cut_db[b];
             *c += (aim - *c) * if aim > *c { attack } else { release };
-            self.level_db[b] = (10.0 * (self.ears[1].power[b] / self.tilt[b] + 1e-12).log10()).max(-120.0);
+            self.level_db[b] = fast_power_db(self.ears[1].power[b] / self.tilt[b] + 1e-12).max(-120.0);
         }
         // Neighbouring gains never differ by a step.
         let mut last = self.cut_db[0];
@@ -215,7 +226,7 @@ impl Spotter {
             let next = self.cut_db[(b + 1).min(BANDS - 1)];
             let g = 0.25 * last + 0.5 * self.cut_db[b] + 0.25 * next;
             last = self.cut_db[b];
-            self.gain[b] = 10f32.powf(-g / 20.0);
+            self.gain[b] = fast_db_to_lin(-g);
         }
     }
     pub fn apply(&self, l: &mut [Bin], r: &mut [Bin], place: usize) {

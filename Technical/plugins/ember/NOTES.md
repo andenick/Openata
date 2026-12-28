@@ -17,7 +17,7 @@ Characters, all with first-order antiderivative antialiasing (Parker, Zavalishin
 
 These are original curves chosen for behaviour, not models of named units. Biased curves subtract their resting value, so silence stays silent.
 
-**Level match.** Follow compares K-weighted energy (BS.1770 filters) of the band before and after with a one-second window. Both sides use the same window, so the ratio is right from the first note. A new character starts from a table of expected gains and then follows. Fixed uses only that table (decaying noise at -22 dBFS RMS).
+**Level match.** Follow compares K-weighted energy (BS.1770 filters) of the band before and after with a one-second window. Both sides use the same window, so the ratio is right from the first note. A new character starts from a table of expected gains and then follows. Fixed uses only that table (decaying noise at -22 dBFS RMS). It is written down in `src/makeup.rs`; a test compares it with the curves as they are.
 
 **Dynamics** compares fast envelopes (two 8 ms stages) before and after, relative to their slow averages, and multiplies by that ratio to the power of the knob. At +100 % the original envelope returns, at -100 % the flattening is doubled.
 

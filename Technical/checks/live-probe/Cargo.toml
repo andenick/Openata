@@ -1,0 +1,40 @@
+[package]
+name = "openata-live-probe"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "A test plugin for the first day with a real Live"
+
+# A workspace of its own: this must never land in the suite, the installer or the registry.
+[workspace]
+
+[lib]
+name = "openata_probe"
+crate-type = ["cdylib"]
+
+[dependencies]
+ct-core = { path = "../../crates/ct-core" }
+ct-ui = { path = "../../crates/ct-ui" }
+clack-plugin = "0.2.0"
+clap-sys = "0.5.0"
+clack-extensions = { version = "0.2.0", features = ["clack-plugin", "audio-ports", "clap-wrapper", "gui", "latency", "note-ports", "params", "raw-window-handle_06", "remote-controls", "state", "tail", "track-info"] }
+clap-wrapper = "0.18.0"
+egui-baseview = "0.9.0"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", features = ["Win32_Graphics_Gdi", "Win32_System_Com_StructuredStorage", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Ole", "Win32_System_SystemServices", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+windows-core = "0.62.2"
+
+[dev-dependencies]
+clack-host = { version = "0.2.0", features = ["clack-plugin"] }
+clack-extensions = { version = "0.2.0", features = ["clack-host"] }
+
+# The feature belongs to the shell. It stays off, so there is no code for agents and none for a network.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("agent"))'] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = "symbols"

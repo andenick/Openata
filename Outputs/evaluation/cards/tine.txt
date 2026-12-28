@@ -1,0 +1,156 @@
+Tine  (tine, instrument)   measured 2026-12-28 05:47 UTC, code of 2026-12-28 05:24 UTC
+Quality C   Consistency D   Usefulness C   Simulation D   Modulation C
+A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
+
+Quality
+  FAIL  Q3   Loudest click when a knob jumps                                        -53.9 dB  want at most -60 dB
+             1 over the limit: Tone from -100 % to 0 % (-54)
+  FAIL  Q3c  Loudest click when a switch or choice changes                          -35.5 dB  want at most -45 dB
+             1 over the limit: Type from Tine to Reed (-36)
+  pass  Q1   False tones from digital fold-back, default sound, worst note          -91.7 dB  want at most -60 dB
+             Worst at key 98 (2349 Hz): a line at 5153 Hz; 1 of 8 tones left out, because they are over 1 dB louder or softer at 192 kHz and so another sound
+  pass  Q1x  The same with every drive knob at full                                 -79.2 dB  want at most -48 dB
+             Worst at key 79 (784 Hz): a line at 1396 Hz; 1 of 8 tones left out, because they are over 1 dB louder or softer at 192 kHz and so another sound
+  pass  Q2   Noise with nothing playing                                          -120 dBFS A  want at most -100 dBFS A
+  pass  Q2r  What is left after the last note or the tail                        -120 dBFS A  want at most -90 dBFS A
+             10 s after letting go
+  pass  Q4   Click when a note is released                                          -82.5 dB  want at most -60 dB
+             Worst with Release at its shortest
+  pass  Q4s  Click when a note is struck again or its voice is taken over            -101 dB  want at most -60 dB
+             Worst: a soft note after 36 held ones
+  pass  Q5   One note of the default sound, peak                                  -13.7 dBFS  want -18 to -9 dBFS
+             Middle C, or the kick, at velocity 0.8
+  pass  Q5p  Loudest preset, true peak                                            -1.41 dBTP  want at most 4 dBTP
+             Typewriter with a soul; read four times per sample
+  pass  Q5h  Four pads struck, pressed and slid to the end, loudest preset        -1.57 dBFS  want at most 6 dBFS
+             Typewriter with a soul
+  pass  Q6   Constant offset of the worst preset                                  -77.6 dBFS  want at most -60 dBFS
+             Triplet pulse
+  pass  Q8l  Loudness at 44.1, 96 and 192 kHz against 48                             0.24 LU  want at most 0.3 LU
+             Suitcase ballad at 44.1 kHz
+  pass  Q8b  Brightness at the other sample rates                               0.01 octaves  want at most 0.06 octaves
+             Suitcase ballad at 44.1 kHz
+  pass  Q8p  Pitch at the other sample rates                                         0 cents  want at most 1 cents
+             default at 44.1 kHz
+  pass  Q9   Blocks of 32, 64, 512 against 256: difference                         -180 dBFS  want at most -120 dBFS
+             Identical
+  pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
+             Largest at 1 samples (nothing); sample by sample -41.3 dBFS
+  pass  Q10l Mean load of one core                                                    2.33 %  want at most 15 %
+             Of the quickest of several runs; other work on the machine can still raise it
+  pass  Q10w Slowest block of 64 samples, share of its time                           3.14 %  want at most 100 %
+             Of the quickest of several runs; other work on the machine can still raise it
+  pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
+             In 1839 s of sound
+  info  Q4a  Rise time of the default sound                                             0 ms  
+             From 20 to 3 dB under the loudest moment; readings under 10 ms are only an upper limit
+  skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
+             No tail or decay under 6 s to compare
+
+Consistency
+  FAIL  C2   Presets within 3 LU of the plugin's median                               83.8 %  want at least 90 %
+             37 presets, median -17.5 LUFS; furthest: Played by pressure -11, Reeds on the breath -9, Reed soul -6, Broken reed bass -4 and 2 more
+  FAIL  C5   Instrument: loudness of the default sound                            -15.8 LUFS  want -22 to -16 LUFS
+             Chords
+  FAIL  C4d  Knobs that do nothing audible (under 3 steps)                           2 knobs  want at most 0 knobs
+             Rate (2.8), Speaker (2.7)
+  FAIL  C4p  Knobs with more than 40 % of dead travel                                1 knobs  want at most 0 knobs
+             Stereo (85 % from 0 %)
+  FAIL  C4l  Knobs that do over 35 % of their work in one twentieth of the way        2 knobs  want at most 0 knobs
+             Tremolo (36 % at 35 %), Stereo (78 % at 90 %)
+  FAIL  C3   Loudness between the entries of one choice                              2.63 LU  want at most 2 LU
+             Type: Reed is loudest, Tine quietest
+  pass  C1   Knob names used with another unit than in the dictionary                0 names  want at most 0 names
+  pass  C2m  Instrument: median loudness of its presets                           -17.5 LUFS  want -21 to -17 LUFS
+             Each preset with the phrase of its use: chords, a held chord, a bass line or a beat
+  pass  C5t  Time until the default sound is heard                                      0 ms  want at most 100 ms
+             Until -50 dBFS is passed
+  pass  C5m  First eight knobs that do nothing audible                               0 knobs  want at most 0 knobs
+  pass  C4b  Knobs whose level or brightness turns back                              0 knobs  want at most 0 knobs
+             Knobs with a neutral middle are left out
+  pass  C6   Knobs that move the sound the other way than their name says            0 knobs  want at most 0 knobs
+             4 names judged
+
+Usefulness
+  FAIL  U5   Presets that a plain backing hides                                       18.9 %  want at most 10 %
+             6 LU under drums, bass and chords; median heard in 35 % of its cells. Knock and gone (7 %), Left hand of the band (12 %), Broken reed bass (19 %) and 4 more
+  FAIL  U5c  Presets whose bass is unlike left and right                               2.7 %  want at most 0 %
+             Bell foundry (0.26)
+  pass  U1   Presets that sound like another one of this plugin                          0 %  want at most 0 %
+             Closest: Tape left in the sun and Push into the growl, 1.4 steps. 2 pairs left out, because only a hand or a camera tells them apart
+  pass  U2s  Random settings that are silent                                             0 %  want at most 2 %
+             64 settings; level and output knobs left alone
+  pass  U2l  Random settings above +6 dBFS                                               0 %  want at most 0 %
+             64 settings; level and output knobs left alone; the loudest peaks at +0.7 dBFS
+  pass  U2c  Random settings that sound like another                                     0 %  want at most 10 %
+             64 settings; level and output knobs left alone
+  pass  U3k  Octaves with even level and right pitch                               5 octaves  want at least 4 octaves
+             Keys 24 to 96 in sixes, longest unbroken run; vibrato and drift turned off; over 12 LU quieter: 84, 96
+  pass  U3v  Soft against hard touch, 1 = 6 dB or 0.15 octave                     7.51 times  want at least 1 times
+             Velocity 0.1 to 1.0: +13.8 LU, +1.13 octaves of brightness
+  pass  U4p  What pressing changes                                                19.9 steps  want at least 4 steps
+             Mostly brightness: +3.9 LU, +1.28 octaves of brightness (Growl)
+  pass  U4s  What sliding changes                                                 5.63 steps  want at least 4 steps
+             Mostly timbre: -1.5 LU, -0.12 octaves of brightness (Offset)
+  pass  U4b  Pressing turns back on its way                                          0 steps  want at most 3 steps
+             Six pressures: level 0 and brightness 0 steps back
+  pass  U6   Held pads that stand still for eight bars                              0 sounds  want at most 0 sounds
+             Vibraphone in fog 3.8 steps of level, Frost on the wire 4.1 steps of level, Overlapping chords 8.4 steps of level
+  pass  U5m  Presets that lose over 3 dB in mono                                         0 %  want at most 0 %
+  info  U6r  Difference between eight equal notes                                 1.84 steps  
+             Largest difference among notes 2 to 8
+
+Simulation
+  FAIL  S9a  Tine: second mode against the note                                   6.27 times  want 7.15 to 7.45 times
+             key 50 6.27, key 59 6.27, key 65 6.27, key 71 6.27; real instruments measured in report 11
+  FAIL  S9b  Tine: third mode against the note                                    17.5 times  want 19.8 to 20.8 times
+             key 38 17.55, key 47 17.55, key 50 17.55; real instruments measured in report 11
+  FAIL  S9c  Reed: second mode against the note                                    5.4 times  want 4.3 to 4.7 times
+             key 56 5.40, key 61 5.40, key 66 5.40, key 68 5.40; real instruments measured in report 11
+  FAIL  S9d  Tine: ring time of the note, soft                                         7.7 s  want 17.5 to 32.5 s
+             Key 50, at the default Decay; real instruments measured in report 11, single values uncertain by 30 %
+  FAIL  S9e  Tine: ring time of the note, soft                                         4.9 s  want 9.8 to 18.2 s
+             Key 71, at the default Decay; real instruments measured in report 11, single values uncertain by 30 %
+
+Modulation
+  FAIL  M3   Loudest click when built-in steps jump a knob, glide 0                 -32.4 dB  want at most -45 dB
+             1 over the limit: Tone (-32)
+  FAIL  M6n  Pressing one of two notes: change of the other                         -45.2 dB  want at most -80 dB
+             Partials 1 and 2 of key 41 while key 72 is pressed, a change of 0.05 dB. Drive, Tremolo, Speaker, Chorus, Room turned down; what else is shared counts too
+  pass  M4   Note start against its place in the block                             0 samples  want at most 0 samples
+             Six places in blocks of 64 to 1024. The wave starts elsewhere each time, so this holds only to 1.5 samples
+  pass  M6   Pitch bend, 7 and 19 half tones each way                             0.25 cents  want at most 2 cents
+             Worst at -7 half tones; 4 of 4 bends had a clear pitch. Vibrato and drift turned off where there is a knob for them
+
+Sound for the click tests: Played by pressure, held
+
+Knobs, moved from end to end in 10 moves. reach: audible steps between the two places that differ most. dead: longest stretch without one step.
+leap: largest share of the change in one twentieth of the way. back: steps by which level or brightness turn round. Own variation of the sound is taken off.
+
+  knob               reach   dead   leap  back  mostly     measured on 
+  Type                 8.5                 0.0  brightness default     
+  Hardness            22.1   10 %   10 %   0.0  brightness default     
+  Pickup distance     21.1    0 %   10 %   0.0  brightness default     
+  Pickup offset       20.0    0 %    9 %  13.2  pitch      default     
+  Decay               20.0    0 %    7 %   2.8  decay      default     
+  Bell                12.0   10 %    9 %   0.0  brightness default     
+  Drive               25.6    0 %    7 %   1.4  brightness default     
+  Tremolo              5.4   20 %   36 %   0.1  attack     Vibraphone in fog
+  Rate                 2.8   20 %   10 %   1.6  one band   Amp on its last legs
+  Stereo               5.6   85 %   78 %   0.0  attack     Reeds in a school hall
+  Release              9.7   30 %   10 %   0.0  release    default     
+  Key noise            6.8   10 %   11 %   0.0  brightness Knock and gone
+  Velocity            27.1    0 %    7 %   0.0  brightness default     
+  Wear                 3.3   30 %    6 %   0.0  brightness default     
+  Tune                20.0    0 %    8 %   0.6  pitch      default     
+  Tone                14.9    5 %    6 %   0.0  brightness default     
+  Speaker              2.7   40 %    7 %   0.0  brightness Broken reed bass
+  Chorus               5.9   20 %    6 %   0.8  width      default     
+  Room                 8.4   10 %   21 %   1.0  width      default     
+  Level               47.9    0 %    5 %   0.0  level      default     
+  Press to            15.9                 2.1  decay      default     
+  Press depth         11.5    0 %   11 %   1.0  brightness default     
+  Slide to             6.1                 1.0  brightness default     
+  Slide depth         20.0    0 %   14 %   2.7  pitch      default
+
+1839 s of sound, 59 s of processor time, 42 s on the clock with 4 threads

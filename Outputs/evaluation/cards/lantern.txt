@@ -1,0 +1,110 @@
+Lantern  (lantern, effect)   measured 2026-12-28 04:44 UTC, code of 2026-12-28 04:20 UTC
+Quality C   Consistency C   Usefulness D   Simulation -   Modulation B
+A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
+
+Quality
+  FAIL  Q1   False tones from digital fold-back, default sound, worst note          -44.1 dB  want at most -60 dB
+             Worst at a sine of 997 Hz: a line at 7885 Hz; 2 of 3 tones left out, because they are over 1 dB louder or softer at 192 kHz and so another sound
+  FAIL  Q8l  Loudness at 44.1, 96 and 192 kHz against 48                                1 LU  want at most 0.3 LU
+             default at 44.1 kHz; 7 of 9 comparisons left out: the sound differs as much from itself
+  pass  Q2   Noise with nothing playing                                          -120 dBFS A  want at most -100 dBFS A
+  pass  Q2r  What is left after the last note or the tail                        -120 dBFS A  want at most -90 dBFS A
+             One second after the 20 s the plugin says it rings
+  pass  Q3c  Loudest click when a switch or choice changes                          -64.8 dB  want at most -45 dB
+             Loudest: Interval from Fifth up to Octave up
+  pass  Q5p  Loudest preset, true peak                                            -6.04 dBTP  want at most 4 dBTP
+             Lamp on a chain; read four times per sample
+  pass  Q6   Constant offset of the worst preset                                  -68.6 dBFS  want at most -60 dBFS
+             Just a sheen
+  pass  Q7   Reported delay against the real one, worst case                       0 samples  want at most 0 samples
+             0 samples told and measured at 48 kHz. 3 settings and rates tried, at Mix 0 %
+  pass  Q8b  Brightness at the other sample rates                               0.01 octaves  want at most 0.06 octaves
+             default at 96 kHz; 3 of 9 comparisons left out: the sound differs as much from itself
+  pass  Q8p  Pitch at the other sample rates                                       0.1 cents  want at most 1 cents
+             A sine of 997 Hz at 192 kHz
+  pass  Q9   Blocks of 32, 64, 512 against 256: difference                         -180 dBFS  want at most -120 dBFS
+             Identical
+  pass  Q9o  Blocks of 1, 100, 441: audible steps apart                              0 steps  want at most 1 steps
+             Largest at 1 samples (nothing); sample by sample -72.1 dBFS
+  pass  Q10l Mean load of one core                                                    5.75 %  want at most 15 %
+             Of the quickest of several runs; other work on the machine can still raise it
+  pass  Q10w Slowest block of 64 samples, share of its time                           7.48 %  want at most 100 %
+             Of the quickest of several runs; other work on the machine can still raise it
+  pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
+             In 1512 s of sound
+  skip  Q3   Loudest click when a knob jumps                                               -  want at most -60 dB
+             The sound is too bright itself to tell a click
+  skip  Q7m  Dry and wet apart at Mix 50 %                                                 -  want at most 0.5 samples
+             The wet sound is meant to be different (likeness 0.04), so a comb cannot be told from the effect
+  skip  Q8d  Decay at the other sample rates                                               -  want at most 5 %
+             3 of 3 comparisons left out: the sound differs as much from itself
+
+Consistency
+  FAIL  C1   Knob names used with another unit than in the dictionary                1 names  want at most 0 names
+             Hold is a switch here, a time elsewhere
+  FAIL  C2   Presets within 3 LU of the plugin's median                               88.5 %  want at least 90 %
+             26 presets, median -22.9 LUFS; furthest: Bowed clouds -8, Only the glow -7, Fifths like still water -3
+  FAIL  C4l  Knobs that do over 35 % of their work in one twentieth of the way        3 knobs  want at most 0 knobs
+             Amount (56 % at 25 %), Duck (66 % at 1.2 dB), Duck return (40 % at 223 ms)
+  pass  C5e  Effect: louder than bypass as it opens                                 -1.47 LU  want at most 1 LU
+             With the test music at -6 dBFS peak
+  pass  C5s  Effect: audible as it opens                                          8.36 steps  want at least 3 steps
+             Mostly timbre
+  pass  C4d  Knobs that do nothing audible (under 3 steps)                           0 knobs  want at most 0 knobs
+             All 16 are heard at the default sound or in a preset that uses them
+  pass  C5m  First eight knobs that do nothing audible                               0 knobs  want at most 0 knobs
+  pass  C4p  Knobs with more than 40 % of dead travel                                0 knobs  want at most 0 knobs
+             In steps of 10 % of the way, 5 % where most happens
+  pass  C4b  Knobs whose level or brightness turns back                              0 knobs  want at most 0 knobs
+             Knobs with a neutral middle are left out
+  pass  C3   Loudness between the entries of one choice                              0.15 LU  want at most 2 LU
+             Interval: Two octaves is loudest, Octave down quietest
+  pass  C6   Knobs that move the sound the other way than their name says            0 knobs  want at most 0 knobs
+             1 names judged
+
+Usefulness
+  FAIL  U1   Presets that sound like another one of this plugin                       19.2 %  want at most 0 %
+             Guitar halo = Organ stack (2.0), Just a sheen = Piano by candlelight (2.4), Undertow = Piano by candlelight (2.6). 9 pairs left out, because only a hand or a camera tells them apart
+  FAIL  U2c  Random settings that sound like another                                  76.2 %  want at most 10 %
+             64 settings; level and output knobs left alone
+  FAIL  U5m  Presets that lose over 3 dB in mono                                      3.85 %  want at most 0 %
+             Only the glow (-3.1 dB)
+  FAIL  U5c  Presets whose bass is unlike left and right                              11.5 %  want at most 0 %
+             Undertow (0.88), Endless staircase (0.89), Through the floor (0.04)
+  pass  U2s  Random settings that are silent                                          1.56 %  want at most 2 %
+             64 settings; level and output knobs left alone
+  pass  U2l  Random settings above +6 dBFS                                               0 %  want at most 0 %
+             64 settings; level and output knobs left alone; the loudest peaks at -6.0 dBFS
+
+Simulation
+  skip  S    Against the reference named in the note                                       -  
+             No reference is measured here for this plugin; see NOTES.md for its own claims
+
+Modulation
+  FAIL  M3   Loudest click when built-in steps jump a knob, glide 0                 -28.4 dB  want at most -45 dB
+             2 over the limit: Motion (-28), Decay (-40)
+
+Sound for the click tests: default, held
+
+Knobs, moved from end to end in 10 moves. reach: audible steps between the two places that differ most. dead: longest stretch without one step.
+leap: largest share of the change in one twentieth of the way. back: steps by which level or brightness turn round. Own variation of the sound is taken off.
+
+  knob               reach   dead   leap  back  mostly     measured on 
+  Decay               16.7   10 %    9 %   2.7  release    default     
+  Interval            12.7                 0.0  release    default     
+  Amount              18.9   10 %   56 %   0.1  release    default     
+  Swell                9.3   40 %   10 %   0.0  brightness default     
+  Damping             16.8   10 %   11 %   0.2  release    default     
+  Motion              33.1   10 %   31 %   0.1  release    held tone   
+  Duck                17.9   10 %   66 %   0.4  release    default     
+  Mix                 33.9    0 %   10 %   0.0  brightness default     
+  Climb               17.7    0 %   21 %   0.1  release    default     
+  Second              11.6                 1.6  release    default     
+  Blend                3.8   20 %   14 %   1.0  release    Only the glow
+  Detune              15.1   10 %   18 %   0.3  release    default     
+  Size                11.3    5 %   13 %   1.3  decay      held tone   
+  Low cut              5.0   40 %   18 %   0.1  one band   default     
+  Duck return          6.1   20 %   40 %   0.0  release    held tone   
+  Hold                 4.9                 0.0  brightness default
+
+1512 s of sound, 110 s of processor time, 166 s on the clock with 4 threads

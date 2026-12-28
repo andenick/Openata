@@ -31,4 +31,4 @@ ct-registry.workspace = true
 
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 clack-host = "0.2.0"
-clack-extensions = { version = "0.2.0", features = ["clack-host", "track-info"] }
+clack-extensions = { version = "0.2.0", features = ["clack-host", "state", "track-info"] }

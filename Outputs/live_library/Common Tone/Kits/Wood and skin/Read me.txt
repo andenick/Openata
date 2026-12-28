@@ -1,0 +1,18 @@
+Wood and skin
+96 BPM. Mallets, frame drum and a kick with a beater: nothing sounds like a machine
+
+Set the tempo of your Set, then put each Rack on its own track, in this order.
+
+1 Kick: thud: Wood beater
+   Sparse
+2 Marimba: anvil: Rosewood  >  snap: Soften the pick
+   A two-bar pattern; press to make it sing
+3 Frame drum: anvil: Frame drum  >  snap: Big room
+   Around the kick; pressure bends the pitch
+4 Mallets: sextet: Wooden rain  >  orchard: Slapback
+   Fast patterns up high
+5 Room (return track): places: Drums in a wooden room
+   Everything, a little
+6 Master (Main track): ember: Mix bus glue  >  ceiling: Acoustic and wide
+
+These Racks are made by Common Tone, not by Ableton. If one does not load, tell us, not Ableton.

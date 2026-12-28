@@ -1,0 +1,11 @@
+Room for the voice
+100 BPM. The band opens a gap exactly where the singer is, and nowhere else
+
+Set the tempo of your Set, then put each Rack on its own track, in this order.
+
+1 Vocal: hush: Lead vocal  >  squeeze: Vocal in a dense mix
+2 Band (choose Vocal as sidechain): berth: Room for the voice  >  breadth: Mix bus opener
+   Berth delays by about 43 ms: for mixing, not for playing
+3 Master (Main track): squeeze: Mix glue  >  ceiling: Safety net
+
+These Racks are made by Common Tone, not by Ableton. If one does not load, tell us, not Ableton.

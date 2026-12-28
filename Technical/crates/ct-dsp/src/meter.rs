@@ -411,6 +411,9 @@ impl Correlation {
 ///
 /// Bands follow the base-ten centres of IEC 61260 and are summed from an FFT with at most 3 Hz per
 /// bin, so the lowest three bands leak into each other by a few dB for pure tones.
+///
+/// The work of one frame is spread over the next 400 samples, so that no single audio block pays for
+/// it all; [`levels_db`](Self::levels_db) includes the frame after that.
 pub struct ThirdOctave {
     sr: f32,
     n: usize,
@@ -418,13 +421,22 @@ pub struct ThirdOctave {
     pos: usize,
     count: usize,
     window: Vec<f32>,
-    frame: Vec<f32>,
-    spec: Vec<Complex<f32>>,
+    /// Position of the oldest sample of the frame in work, and the next step to do.
+    from: usize,
+    step: usize,
+    /// Even and odd samples of the frame, their spectra, and the power of the whole.
+    half: [Vec<f32>; 2],
+    spec: [Vec<Complex<f32>>; 2],
+    twiddle: Vec<Complex<f32>>,
+    power: Vec<f32>,
     scratch: Vec<Complex<f32>>,
     fft: Arc<dyn RealToComplex<f32>>,
     sums: [f64; Self::BANDS],
     frames: u64,
 }
+
+/// Steps in which [`ThirdOctave`] works off one frame, one every 64 samples.
+const STEPS: usize = 7;
 
 impl ThirdOctave {
     /// Number of bands.
@@ -438,8 +450,12 @@ impl ThirdOctave {
             pos: 0,
             count: 0,
             window: Vec::new(),
-            frame: Vec::new(),
-            spec: Vec::new(),
+            from: 0,
+            step: STEPS,
+            half: [Vec::new(), Vec::new()],
+            spec: [Vec::new(), Vec::new()],
+            twiddle: Vec::new(),
+            power: Vec::new(),
             scratch: Vec::new(),
             fft: RealFftPlanner::new().plan_fft_forward(16),
             sums: [0.0; Self::BANDS],
@@ -456,17 +472,24 @@ impl ThirdOctave {
         self.window = (0..n)
             .map(|i| 0.5 - 0.5 * sin_turns(i as f32 / n as f32 + 0.25))
             .collect();
-        self.fft = RealFftPlanner::new().plan_fft_forward(n);
+        self.fft = RealFftPlanner::new().plan_fft_forward(n / 2);
         self.ring = vec![0.0; n];
-        self.frame = vec![0.0; n];
-        self.spec = vec![Complex::default(); n / 2 + 1];
+        self.half = [vec![0.0; n / 2], vec![0.0; n / 2]];
+        self.spec = [(); 2].map(|_| vec![Complex::default(); n / 4 + 1]);
+        self.twiddle = (0..=n / 4)
+            .map(|k| {
+                let turn = k as f32 / n as f32;
+                Complex::new(sin_turns(turn + 0.25), -sin_turns(turn))
+            })
+            .collect();
+        self.power = vec![0.0; n / 2 + 1];
         self.scratch = vec![Complex::default(); self.fft.get_scratch_len()];
         self.reset();
     }
     /// Starts a new average.
     pub fn reset(&mut self) {
         self.ring.fill(0.0);
-        (self.pos, self.count, self.frames) = (0, 0, 0);
+        (self.pos, self.count, self.frames, self.step) = (0, 0, 0, STEPS);
         self.sums = [0.0; Self::BANDS];
     }
     /// Centre frequency of a band (exact base-ten value, e.g. 1995.3 for "2 kHz").
@@ -481,33 +504,68 @@ impl ThirdOctave {
         self.count += 1;
         if self.count == self.n {
             self.count = self.n / 2;
-            self.transform();
+            (self.from, self.step) = (self.pos, 0);
+        }
+        if self.step < STEPS && self.count & 63 == 0 {
+            self.work(self.step);
+            self.step += 1;
         }
     }
-    fn transform(&mut self) {
+    fn work(&mut self, step: usize) {
         let n = self.n;
-        for i in 0..n {
-            self.frame[i] = self.ring[(self.pos + i) & (n - 1)] * self.window[i];
+        match step {
+            // Oldest samples first, before new ones overwrite them.
+            0 | 1 => {
+                let [even, odd] = &mut self.half;
+                for i in step * n / 4..(step + 1) * n / 4 {
+                    let at = |i: usize| self.ring[(self.from + i) & (n - 1)] * self.window[i];
+                    (even[i], odd[i]) = (at(2 * i), at(2 * i + 1));
+                }
+            }
+            2 | 3 => {
+                let k = step - 2;
+                let _ = self.fft.process_with_scratch(
+                    &mut self.half[k],
+                    &mut self.spec[k],
+                    &mut self.scratch,
+                );
+            }
+            // Join the halves: X[k] = E + W·O and X[n/2 - k] = conj(E - W·O).
+            4 => {
+                let [even, odd] = &self.spec;
+                for k in 0..=n / 4 {
+                    let turned = odd[k] * self.twiddle[k];
+                    self.power[k] = (even[k] + turned).norm_sqr();
+                    self.power[n / 2 - k] = (even[k] - turned).norm_sqr();
+                }
+            }
+            // The top three bands hold as many bins as all others.
+            5 => self.add_bands(0..Self::BANDS - 3),
+            _ => {
+                self.add_bands(Self::BANDS - 3..Self::BANDS);
+                self.frames += 1;
+            }
         }
-        let _ = self
-            .fft
-            .process_with_scratch(&mut self.frame, &mut self.spec, &mut self.scratch);
+    }
+    fn add_bands(&mut self, bands: std::ops::Range<usize>) {
+        let n = self.n;
         // One-sided power; the Hann window has a mean square of 3/8.
         let k = 2.0 / (0.375 * (n as f64) * (n as f64));
         let bin = self.sr as f64 / n as f64;
-        for b in 0..Self::BANDS {
+        let edge = 10f64.powf(0.05);
+        for b in bands {
             let f = Self::center_hz(b) as f64;
-            let edge = 10f64.powf(0.05);
             let (lo, hi) = (f / edge / bin, (f * edge / bin).min(n as f64 / 2.0));
-            let mut i = (lo + 0.5).floor() as usize;
-            while i < self.spec.len() && (i as f64 - 0.5) < hi {
-                // Bins count by the share of their width that lies inside the band.
-                let share = (hi.min(i as f64 + 0.5) - lo.max(i as f64 - 0.5)).max(0.0);
-                self.sums[b] += share * k * self.spec[i].norm_sqr() as f64;
-                i += 1;
+            if lo >= hi {
+                continue; // above the Nyquist frequency
             }
+            let (first, last) = ((lo + 0.5) as usize, (hi + 0.5) as usize);
+            // Bins count by the share of their width that lies inside the band.
+            let whole: f64 = self.power[first..=last].iter().map(|p| *p as f64).sum();
+            let below = (lo + 0.5 - first as f64) * self.power[first] as f64;
+            let above = (last as f64 + 0.5 - hi) * self.power[last] as f64;
+            self.sums[b] += k * (whole - below - above);
         }
-        self.frames += 1;
     }
     /// Average RMS level of each band in dB since the reset (a full-scale sine reads -3.01).
     pub fn levels_db(&self) -> [f32; Self::BANDS] {

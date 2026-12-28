@@ -67,6 +67,24 @@ fn true_peak_sees_between_samples() {
 }
 
 #[test]
+fn skipping_quiet_parts_finds_the_same_peak() {
+    let full = |x: &[f32]| {
+        let mut m = ct_dsp::meter::TruePeak::new();
+        x.iter().chain(&[0.0; 16]).fold(0.0f32, |p, &v| p.max(m.tick(v))) as f64
+    };
+    for seed in 1..60 {
+        // Bursts of noise and of tones near the top, whose peaks lie between the samples.
+        let (mut x, tone) = (noise(3000 + seed as usize * 7, seed), sine(11_000.0 + 150.0 * seed as f64, 0.5, 0.1, SR));
+        for (i, v) in x.iter_mut().enumerate() {
+            let loud = (i / (40 + seed as usize)).is_multiple_of(5);
+            *v = (if seed % 2 == 0 { *v } else { tone[i] }) * if loud { 1.0 } else { 0.05 };
+        }
+        let y: Vec<f32> = x.iter().rev().map(|v| v * 0.9).collect();
+        assert_eq!(levels::true_peak(&x, &y, &|| true), Some(full(&x).max(full(&y))), "{seed}");
+    }
+}
+
+#[test]
 fn stereo_relations() {
     let (a, b) = (noise(96_000, 1), noise(96_000, 77));
     let inv: Vec<f32> = a.iter().map(|x| -x).collect();

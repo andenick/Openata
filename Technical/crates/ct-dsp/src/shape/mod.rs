@@ -19,6 +19,13 @@ pub trait Shaper {
     fn f(&self, x: f64) -> f64;
     /// Its first antiderivative (any constant offset).
     fn ad(&self, x: f64) -> f64;
+    /// Between inputs closer than this, [`Adaa1`] takes the curve at the midpoint instead of the
+    /// costly antiderivative. For a smooth curve 0.01 is right (error -110 dBFS); a curve with
+    /// corners needs the default.
+    #[inline]
+    fn near(&self) -> f64 {
+        1e-4
+    }
 }
 
 /// `tanh(x)`: symmetric soft clipping, odd harmonics.
@@ -41,6 +48,10 @@ impl Shaper for Tanh {
     fn ad(&self, x: f64) -> f64 {
         ln_cosh(x)
     }
+    #[inline]
+    fn near(&self) -> f64 {
+        0.01
+    }
 }
 
 /// `x / sqrt(1 + x²)`: like tanh with a softer knee, and cheaper.
@@ -55,6 +66,10 @@ impl Shaper for Algebraic {
     #[inline]
     fn ad(&self, x: f64) -> f64 {
         (1.0 + x * x).sqrt()
+    }
+    #[inline]
+    fn near(&self) -> f64 {
+        0.01
     }
 }
 
@@ -110,6 +125,10 @@ impl Shaper for Tube {
     fn ad(&self, x: f64) -> f64 {
         (ln_cosh(x + self.bias) - x * self.offset) * self.gain
     }
+    #[inline]
+    fn near(&self) -> f64 {
+        0.01
+    }
 }
 
 /// `sin(πx/2)`: smooth wavefolder. Peaks at ±1 for x = ±1 and folds back beyond.
@@ -124,6 +143,10 @@ impl Shaper for SineFold {
     #[inline]
     fn ad(&self, x: f64) -> f64 {
         -(x * std::f64::consts::FRAC_PI_2).cos() * std::f64::consts::FRAC_2_PI
+    }
+    #[inline]
+    fn near(&self) -> f64 {
+        0.01
     }
 }
 
@@ -158,42 +181,44 @@ impl Shaper for TriangleFold {
 pub struct Adaa1<S: Shaper> {
     shape: S,
     x1: f64,
-    ad1: f64,
+    /// Antiderivative at `x1`, if it was needed.
+    ad1: Option<f64>,
 }
 
 impl<S: Shaper> Adaa1<S> {
     /// Wraps a curve. No sample rate is needed.
     pub fn new(shape: S) -> Self {
-        let ad1 = shape.ad(0.0);
         Self {
             shape,
             x1: 0.0,
-            ad1,
+            ad1: None,
         }
     }
     /// Clears state.
     pub fn reset(&mut self) {
         self.x1 = 0.0;
-        self.ad1 = self.shape.ad(0.0);
+        self.ad1 = None;
     }
     /// Replaces the curve; safe while running.
     pub fn set_shape(&mut self, shape: S) {
-        self.ad1 = shape.ad(self.x1);
+        self.ad1 = None;
         self.shape = shape;
     }
     /// Processes one sample.
     #[inline]
     pub fn tick(&mut self, x: f32) -> f32 {
         let x = flush(x as f64).clamp(-1e6, 1e6);
-        let ad = self.shape.ad(x);
         let d = x - self.x1;
-        let y = if d.abs() < 1e-4 {
+        let y = if d.abs() < self.shape.near() {
+            self.ad1 = None;
             self.shape.f(0.5 * (x + self.x1))
         } else {
-            (ad - self.ad1) / d
+            let last = self.ad1.unwrap_or_else(|| self.shape.ad(self.x1));
+            let ad = self.shape.ad(x);
+            self.ad1 = Some(ad);
+            (ad - last) / d
         };
         self.x1 = x;
-        self.ad1 = ad;
         y as f32
     }
 }

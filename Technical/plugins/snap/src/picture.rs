@@ -20,7 +20,19 @@ pub fn hero(h: &mut Hero) {
     let (attack, sustain, length) = (h.p(ATTACK), h.p(SUSTAIN), h.p(LENGTH));
     let (tail, thresh) = (h.p(TAIL), h.p(THRESH));
     let n = 256;
-    let model = model(attack, sustain, length, tail, thresh, n);
+    // Drawn with the real detector, which takes a while, so it is kept until a knob moves.
+    let key = [attack, sustain, length, tail, thresh];
+    let keep = &mut h.mem.store;
+    if keep[..5] != key {
+        keep[..5].copy_from_slice(&key);
+        // How far Sustain gets by the end of the picture, so that its handle sits on the line.
+        keep[5] = model(0.0, 10.0, length, tail, thresh, 2)[1][2].max(1.0) / 10.0;
+        for (to, m) in keep[6..].chunks_exact_mut(3).zip(model(attack, sustain, length, tail, thresh, n)) {
+            to.copy_from_slice(&m);
+        }
+    }
+    let reach = keep[5];
+    let model: Vec<[f32; 3]> = keep[6..].as_chunks().0[..n].to_vec();
 
     // The last hit, or the drawn example while nothing has played.
     let live = h.slot(3) >= 1.0;
@@ -83,8 +95,6 @@ pub fn hero(h: &mut Hero) {
     h.note(pos2(r.left(), ty), anchor, "Attack");
     let (ty, anchor) = side(at(SPAN_MS));
     h.note(pos2(right - 68.0, ty), anchor, "Sustain");
-    // How far Sustain gets by the end of the picture, so that its handle sits on the line.
-    let reach = crate::model(0.0, 10.0, length, tail, thresh, 2)[1][2].max(1.0) / 10.0;
     h.handle(pos2(right - 8.0, gy(at(SPAN_MS))), 8.0, None, Some((SUSTAIN, &|p| at_gy(p) / reach)));
     h.handle(pos2(x(length), gy(at(length))), 6.0, Some((LENGTH, &ms_at)), None);
     h.handle(pos2(r.left() + 8.0, gy(attack)), 8.0, None, Some((ATTACK, &at_gy)));

@@ -1,0 +1,134 @@
+{
+  "about": [
+    "The one description of what Common Tone consists of and where each part goes.",
+    "Read by build.py (Windows setup, macOS package, Linux archive), Technical/scripts/install.py, its doctor, the tests, and anyone else who needs to know. Change folders here and nowhere else.",
+    "'everyone' is for all accounts of a computer and needs administrator rights, 'me' is for one person. 'used' says which of the two the installers and install.py choose; 'always' in a part overrides it, because Live on Windows looks for VST3 plugins in one folder only and two copies would hide each other.",
+    "In folders, {Home}, {Documents}, {AppData}, {LocalAppData}, {ProgramFiles} and {CommonProgramFiles} stand for the folders that the system names; all others are written out. A part without folders for a system does not exist there. Files may hold a * for many files of one kind. A macOS bundle counts as ours only if its identifier starts with one of identifiers."
+  ],
+  "name": "Common Tone",
+  "identifiers": ["org.common-tone.", "org.commontone."],
+  "windows_app_id": "{8CFDEFED-3895-4D4D-BE28-1B46C77E0502}",
+  "used": {
+    "installer": { "windows": "everyone", "macos": "everyone", "linux": "me" },
+    "script": { "windows": "me", "macos": "me", "linux": "me" }
+  },
+  "parts": [
+    {
+      "id": "vst3",
+      "title": "VST3 plugins",
+      "note": "All effects and instruments, for Ableton Live and most other music programs",
+      "kind": "plugin",
+      "default": true,
+      "always": { "windows": "everyone" },
+      "files": { "windows": ["CommonTone.vst3"], "macos": ["CommonTone.vst3"], "linux": ["CommonTone.vst3"] },
+      "folders": {
+        "windows": { "everyone": "{CommonProgramFiles}/VST3", "me": "{LocalAppData}/Programs/Common/VST3" },
+        "macos": { "everyone": "/Library/Audio/Plug-Ins/VST3", "me": "{Home}/Library/Audio/Plug-Ins/VST3" },
+        "linux": { "everyone": "/usr/lib/vst3", "me": "{Home}/.vst3" }
+      }
+    },
+    {
+      "id": "clap",
+      "title": "CLAP plugins",
+      "note": "The same plugins for Bitwig, Reaper and other CLAP programs. Live does not use them",
+      "kind": "plugin",
+      "default": true,
+      "always": { "windows": "everyone" },
+      "files": { "windows": ["CommonTone.clap"], "macos": ["CommonTone.clap"], "linux": ["CommonTone.clap"] },
+      "folders": {
+        "windows": { "everyone": "{CommonProgramFiles}/CLAP", "me": "{LocalAppData}/Programs/Common/CLAP" },
+        "macos": { "everyone": "/Library/Audio/Plug-Ins/CLAP", "me": "{Home}/Library/Audio/Plug-Ins/CLAP" },
+        "linux": { "everyone": "/usr/lib/clap", "me": "{Home}/.clap" }
+      }
+    },
+    {
+      "id": "au",
+      "title": "Audio Units",
+      "note": "The same plugins for Logic, GarageBand and MainStage. Large; Live does not need them",
+      "kind": "plugin",
+      "default": false,
+      "files": { "macos": ["CommonTone_*.component"] },
+      "folders": {
+        "macos": { "everyone": "/Library/Audio/Plug-Ins/Components", "me": "{Home}/Library/Audio/Plug-Ins/Components" }
+      }
+    },
+    {
+      "id": "m4l",
+      "title": "Max for Live devices",
+      "note": "For Live Suite, or Live with Max for Live. Goes into your Ableton User Library",
+      "kind": "devices",
+      "default": true,
+      "files": { "windows": ["Max for Live"], "macos": ["Max for Live"] },
+      "folders": {
+        "windows": { "everyone": "{ProgramFiles}/Common Tone" },
+        "macos": { "everyone": "/Applications/Common Tone" }
+      }
+    },
+    {
+      "id": "loader",
+      "title": "Common Tone Loader",
+      "note": "Find plugins, sounds and kits, and check the installation",
+      "kind": "program",
+      "default": true,
+      "menu": { "name": "Common Tone Loader" },
+      "files": { "windows": ["common-tone-loader.exe"], "macos": ["Common Tone Loader.app"], "linux": ["common-tone-loader"] },
+      "folders": {
+        "windows": { "everyone": "{ProgramFiles}/Common Tone", "me": "{LocalAppData}/Programs/Common Tone" },
+        "macos": { "everyone": "/Applications/Common Tone", "me": "{Home}/Applications/Common Tone" },
+        "linux": { "me": "{Home}/.local/bin" }
+      }
+    },
+    {
+      "id": "camera",
+      "title": "Common Tone Camera",
+      "note": "Turns hand movements in front of a webcam into control. Pictures never leave the program",
+      "kind": "program",
+      "default": true,
+      "menu": { "name": "Common Tone Camera" },
+      "files": { "windows": ["common-tone-camera.exe"], "macos": ["Common Tone Camera.app"], "linux": ["common-tone-camera"] },
+      "folders": {
+        "windows": { "everyone": "{ProgramFiles}/Common Tone", "me": "{LocalAppData}/Programs/Common Tone" },
+        "macos": { "everyone": "/Applications/Common Tone", "me": "{Home}/Applications/Common Tone" },
+        "linux": { "me": "{Home}/.local/bin" }
+      }
+    },
+    {
+      "id": "agent",
+      "title": "Program for AI agents",
+      "note": "Lets an AI agent work with the plugins. Agents stay locked out until you allow them",
+      "kind": "program",
+      "default": true,
+      "menu": { "name": "Common Tone command line", "console": "agent status" },
+      "files": {
+        "windows": ["common-tone.exe", "common-tone-live-mcp.js"],
+        "macos": ["common-tone", "common-tone-live-mcp.js"],
+        "linux": ["common-tone"]
+      },
+      "folders": {
+        "windows": { "everyone": "{ProgramFiles}/Common Tone", "me": "{LocalAppData}/Programs/Common Tone" },
+        "macos": { "everyone": "/Applications/Common Tone", "me": "{Home}/.local/bin" },
+        "linux": { "me": "{Home}/.local/bin" }
+      }
+    }
+  ],
+  "devices": {
+    "subfolder": "Common Tone",
+    "record": "Common Tone files.txt",
+    "kinds": {
+      "Audio Effects": "Presets/Audio Effects/Max Audio Effect",
+      "Instruments": "Presets/Instruments/Max Instrument",
+      "MIDI Effects": "Presets/MIDI Effects/Max MIDI Effect",
+      "MIDI Generators": "MIDI Tools/Max Generators",
+      "MIDI Transformations": "MIDI Tools/Max Transformations"
+    }
+  },
+  "live": {
+    "settings": { "windows": "{AppData}/Ableton", "macos": "{Home}/Library/Preferences/Ableton" },
+    "library": { "windows": "{Documents}/Ableton/User Library", "macos": "{Home}/Music/Ableton/User Library" }
+  },
+  "kept": {
+    "windows": "{AppData}/Common Tone",
+    "macos": "{Home}/Library/Application Support/Common Tone",
+    "linux": "{Home}/.config/Common Tone"
+  }
+}

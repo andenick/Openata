@@ -1,0 +1,9 @@
+Guitar rig
+100 BPM. Gate, amp, chorus, echo and spring for a guitar plugged into the interface
+
+Set the tempo of your Set, then put each Rack on its own track, in this order.
+
+1 Guitar: latch: Amp hum  >  backline: Edge of breakup  >  sway: Clean guitar shine  >  orchard: Slapback  >  places: Surf spring
+   Play softer to clean up
+
+These Racks are made by Common Tone, not by Ableton. If one does not load, tell us, not Ableton.

@@ -1,0 +1,9 @@
+Speaking desk
+100 BPM. A clean, even voice for a podcast or a lecture, ending at -16 LUFS
+
+Set the tempo of your Set, then put each Rack on its own track, in this order.
+
+1 Voice: latch: Voice, room down  >  ride: Podcast voice  >  hush: Low voice and speech  >  ceiling: Podcast and speech  >  plumb: Podcast
+   Record first, then add the chain
+
+These Racks are made by Common Tone, not by Ableton. If one does not load, tell us, not Ableton.

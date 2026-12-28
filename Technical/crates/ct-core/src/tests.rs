@@ -342,3 +342,79 @@ fn fingers_are_told_apart() {
     }
     assert!((last - 0.9).abs() < 0.01);
 }
+
+#[test]
+fn a_quiet_effect_rests_and_wakes_in_the_same_block() {
+    static EFFECT: PluginDef = PluginDef { family: Family::Space, ..DEF };
+    let start = |def| {
+        let sh = Arc::new(Shared::new(PARAMS));
+        let mut e = Engine::new(def, sh.clone());
+        e.prepare(48_000.0);
+        let mut m = Movement::default();
+        (m.lfo[0].sync, m.lfo[0].hz) = (false, 0.7);
+        m.connect(Source::Lfo(0), GAIN, 0.2);
+        sh.set_movement(m);
+        (sh, e)
+    };
+    // As the host wrapper does it. Returns whether the engine rested.
+    let block = |e: &mut Engine, x: f32, side: Option<f32>, playing: bool| {
+        let (mut l, mut r) = ([x; 64], [x; 64]);
+        let key = side.map(|v| [v; 64]);
+        let (side, t) = (key.as_ref().map(|k| (&k[..], &k[..])), Transport { playing, ..Default::default() });
+        let rested = e.rest(&mut l, &mut r, side, t);
+        if !rested {
+            e.process(&mut l, &mut r, side, &[], t, &mut Vec::new());
+        }
+        (rested, l[63])
+    };
+    let ((sh, mut e), (awake_sh, mut awake)) = (start(&EFFECT), start(&EFFECT));
+    block(&mut e, 0.5, None, false);
+    awake.process(&mut [0.5; 64], &mut [0.5; 64], None, &[], Transport::default(), &mut Vec::new());
+    let quiet = (0..40 * 750).filter(|_| block(&mut e, 0.0, None, false).0).count();
+    (0..40 * 750).for_each(|_| awake.process(&mut [0.0; 64], &mut [0.0; 64], None, &[], Transport::default(), &mut Vec::new()));
+    assert!((9 * 750..=10 * 750).contains(&quiet), "rested for {quiet} blocks of 40 s of silence");
+    assert_eq!(sh.blocks.load(std::sync::atomic::Ordering::Relaxed), 40 * 750 + 1);
+    assert!(sh.viz.peak[0].get() < 1e-6 && (sh.viz.beat.get() - awake_sh.viz.beat.get()).abs() < 1e-3);
+    // The movers kept their place, and the first loud sample gets through.
+    let mut l = [0.5; 64];
+    awake.process(&mut l, &mut [0.5; 64], None, &[], Transport::default(), &mut Vec::new());
+    let (rested, x) = block(&mut e, 0.5, None, false);
+    assert!(!rested && (x - l[63]).abs() < 1e-3 && x != 0.5, "{x} instead of {}", l[63]);
+
+    let quieten = |e: &mut Engine| {
+        (0..31 * 750).for_each(|_| _ = block(e, 0.0, None, false));
+        assert!(block(e, 0.0, None, false).0);
+    };
+    quieten(&mut e);
+    assert!(!block(&mut e, 1e-7, None, false).0, "faint input wakes it");
+    quieten(&mut e);
+    assert!(!block(&mut e, 0.0, Some(0.1), false).0, "so does the sidechain");
+    quieten(&mut e);
+    assert!(!block(&mut e, 0.0, None, true).0, "and the transport starting");
+    quieten(&mut e);
+    sh.store_plain(MIX, 0.9);
+    assert!(!block(&mut e, 0.0, None, false).0, "and a knob");
+    quieten(&mut e);
+    let _ = sh.capture.push(Capture::new(100));
+    assert!((0..2).all(|_| !block(&mut e, 0.0, None, false).0), "and a recording, until it is full");
+    assert!(block(&mut e, 0.0, None, false).0 && sh.captured.pop().unwrap().is_full());
+    // What measures must hear silence too.
+    let (_, mut e) = start(&DEF);
+    assert!((0..40 * 750).all(|_| !block(&mut e, 0.0, None, false).0));
+}
+
+#[test]
+fn rings_wrap_and_keep_the_newest() {
+    let (a, b) = (viz::Ring::<16>::default(), viz::Ring::<16>::default());
+    let mut next = 0.0;
+    for n in [3, 16, 7, 40, 0, 15, 1, 33] {
+        let x: Vec<f32> = (0..n).map(|k| next + k as f32).collect();
+        next += n as f32;
+        a.extend(&x);
+        x.iter().for_each(|v| b.push(*v));
+        let (mut p, mut q) = ([0.0; 16], [0.0; 16]);
+        a.latest(&mut p);
+        b.latest(&mut q);
+        assert_eq!((p, a.total()), (q, b.total()), "after {n} values");
+    }
+}

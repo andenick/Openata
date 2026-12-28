@@ -1,0 +1,155 @@
+Anvil  (anvil, instrument)   measured 2026-12-28 05:48 UTC, code of 2026-12-28 05:24 UTC
+Quality C   Consistency C   Usefulness D   Simulation B   Modulation C
+A: no test fails, B: one, C: two or three, D: more. Letters count failed tests. They do not say that a sound is good.
+
+Quality
+  FAIL  Q8l  Loudness at 44.1, 96 and 192 kHz against 48                             1.06 LU  want at most 0.3 LU
+             default at 192 kHz; 3 of 9 comparisons left out: the sound differs as much from itself
+  FAIL  Q8b  Brightness at the other sample rates                               0.33 octaves  want at most 0.06 octaves
+             default at 192 kHz; 3 of 9 comparisons left out: the sound differs as much from itself
+  pass  Q1   False tones from digital fold-back, default sound, worst note           -120 dB  want at most -60 dB
+             Worst at key 108 (4186 Hz); 1 of 8 tones left out, because they are over 1 dB louder or softer at 192 kHz and so another sound
+  pass  Q1x  The same with every drive knob at full                                  -120 dB  want at most -48 dB
+             Worst at key 98 (2349 Hz); 5 of 8 tones left out, because they are over 1 dB louder or softer at 192 kHz and so another sound
+  pass  Q2   Noise with nothing playing                                          -120 dBFS A  want at most -100 dBFS A
+  pass  Q2r  What is left after the last note or the tail                        -120 dBFS A  want at most -90 dBFS A
+             10 s after letting go
+  pass  Q3   Loudest click when a knob jumps                                        -63.1 dB  want at most -60 dB
+             Loudest: String from 75 % to 0 %; 1 could not be judged because the sound is bright itself
+  pass  Q3c  Loudest click when a switch or choice changes                           -120 dB  want at most -45 dB
+             Nothing stands out
+  pass  Q4   Click when a note is released                                          -70.7 dB  want at most -60 dB
+             Worst with Release at its shortest
+  pass  Q4s  Click when a note is struck again or its voice is taken over           -60.3 dB  want at most -60 dB
+             Nothing stands out
+  pass  Q5   One note of the default sound, peak                                    -13 dBFS  want -18 to -9 dBFS
+             Middle C, or the kick, at velocity 0.8
+  pass  Q5p  Loudest preset, true peak                                             0.06 dBTP  want at most 4 dBTP
+             Nervous clavichord; read four times per sample
+  pass  Q5h  Four pads struck, pressed and slid to the end, loudest preset            0 dBFS  want at most 6 dBFS
+             Nervous clavichord
+  pass  Q6   Constant offset of the worst preset                                  -82.8 dBFS  want at most -60 dBFS
+             Bowed sheet of brass
+  pass  Q8p  Pitch at the other sample rates                                      0.03 cents  want at most 1 cents
+             default at 44.1 kHz
+  pass  Q8d  Decay at the other sample rates                                          0.75 %  want at most 5 %
+             default at 44.1 kHz
+  pass  Q9   Blocks of 32, 64, 512 against 256: difference                         -180 dBFS  want at most -120 dBFS
+             Identical
+  pass  Q9o  Blocks of 1, 100, 441: audible steps apart                           0.72 steps  want at most 1 steps
+             Largest at 1 samples (one band); sample by sample -29.3 dBFS
+  pass  Q10l Mean load of one core                                                    1.38 %  want at most 15 %
+             Of the quickest of several runs; other work on the machine can still raise it
+  pass  Q10w Slowest block of 64 samples, share of its time                           2.07 %  want at most 100 %
+             Of the quickest of several runs; other work on the machine can still raise it
+  pass  Q10  Broken numbers in everything rendered here                              0 times  want at most 0 times
+             In 1897 s of sound
+  info  Q4a  Rise time of the default sound                                             0 ms  
+             From 20 to 3 dB under the loudest moment; readings under 10 ms are only an upper limit
+
+Consistency
+  FAIL  C2   Presets within 3 LU of the plugin's median                               42.1 %  want at least 90 %
+             38 presets, median -20.3 LUFS; furthest: Frame drum -10, Bowed sheet of brass +9, Bells rubbed, not rung +7, Glass harp +7 and 18 more
+  FAIL  C4d  Knobs that do nothing audible (under 3 steps)                           1 knobs  want at most 0 knobs
+             Width (0.5)
+  FAIL  C4b  Knobs whose level or brightness turns back                              2 knobs  want at most 0 knobs
+             Shape (4 steps of brightness), Bow (5 steps of brightness)
+  pass  C1   Knob names used with another unit than in the dictionary                0 names  want at most 0 names
+  pass  C2m  Instrument: median loudness of its presets                           -20.3 LUFS  want -21 to -17 LUFS
+             Each preset with the phrase of its use: chords, a held chord, a bass line or a beat
+  pass  C5   Instrument: loudness of the default sound                            -21.9 LUFS  want -22 to -16 LUFS
+             Chords
+  pass  C5t  Time until the default sound is heard                                      0 ms  want at most 100 ms
+             Until -50 dBFS is passed
+  pass  C5m  First eight knobs that do nothing audible                               0 knobs  want at most 0 knobs
+  pass  C4p  Knobs with more than 40 % of dead travel                                0 knobs  want at most 0 knobs
+             In steps of 10 % of the way, 5 % where most happens
+  pass  C4l  Knobs that do over 35 % of their work in one twentieth of the way        0 knobs  want at most 0 knobs
+             In steps of 10 % of the way, 5 % where most happens
+  pass  C6   Knobs that move the sound the other way than their name says            0 knobs  want at most 0 knobs
+             3 names judged
+  skip  C3   Loudness between the entries of one choice                                    -  want at most 2 LU
+             No choice that changes the sound
+
+Usefulness
+  FAIL  U2s  Random settings that are silent                                          4.69 %  want at most 2 %
+             64 settings; level and output knobs left alone
+  FAIL  U4s  What sliding changes                                                 1.15 steps  want at least 4 steps
+             Mostly brightness: +0.9 LU, -0.07 octaves of brightness (Position)
+  FAIL  U5   Presets that a plain backing hides                                       10.5 %  want at most 10 %
+             6 LU under drums, bass and chords; median heard in 47 % of its cells. Gong below the stairs (16 %), Wind over bottles (22 %), Never the same spot (24 %) and 1 more
+  FAIL  U5c  Presets whose bass is unlike left and right                              10.5 %  want at most 0 %
+             Temple bell (-0.14), Gong below the stairs (-0.12), Pinch to stop the bell (0.67), Shipyard at night (-0.01)
+  pass  U1   Presets that sound like another one of this plugin                          0 %  want at most 0 %
+             Closest: Never the same spot and Squeezed hand drum, 4.1 steps
+  pass  U2l  Random settings above +6 dBFS                                               0 %  want at most 0 %
+             64 settings; level and output knobs left alone; the loudest peaks at -0.0 dBFS
+  pass  U2c  Random settings that sound like another                                     0 %  want at most 10 %
+             64 settings; level and output knobs left alone
+  pass  U3k  Octaves with even level and right pitch                             6.5 octaves  want at least 4 octaves
+             Keys 24 to 96 in sixes, longest unbroken run; vibrato and drift turned off
+  pass  U3v  Soft against hard touch, 1 = 6 dB or 0.15 octave                     8.13 times  want at least 1 times
+             Velocity 0.1 to 1.0: +15.6 LU, +1.22 octaves of brightness
+  pass  U4p  What pressing changes                                                27.2 steps  want at least 4 steps
+             Mostly level: +27.2 LU, -0.49 octaves of brightness (Bow)
+  pass  U4b  Pressing turns back on its way                                        1.5 steps  want at most 3 steps
+             Six pressures: level 0 and brightness 1.5 steps back
+  pass  U6   Held pads that stand still for eight bars                              0 sounds  want at most 0 sounds
+             Temple bell 4.9 steps of brightness, Glass harp 3.5 steps of brightness, Played by pressure 4.9 steps of brightness
+  pass  U5m  Presets that lose over 3 dB in mono                                         0 %  want at most 0 %
+  info  U6r  Difference between eight equal notes                                 2.71 steps  
+             Largest difference among notes 2 to 8
+
+Simulation
+  FAIL  S1b  Bar: overtones against an undercut bar, 1 : 4 : 10                    111 cents  want at most 17 cents
+             Measured 1 4.000 9.380. Report 12 for tuned bars, 1 % allowed. Real wooden marimbas lie elsewhere, 2.4 to 3.0 and 4.6 to 5.5
+  pass  S1a  Skin: worst overtone against the ideal membrane                         0 cents  want at most 5 cents
+             Measured 1 1.593 2.295 2.653 2.917; 1 not heard with this stroke. Zeros of the Bessel functions (report 22, S1)
+  pass  S1c  Bell: overtones against hum 0.5, tierce 1.2, quint 1.5, nominal 2        0 cents  want at most 17 cents
+             Measured 1 0.500 1.200 1.500 2.000. Church bells (report 22, S1), 1 % allowed. One real bell: 0.500 1.183 1.506 2.000
+  pass  S2a  String: partials against the law of a stiff string                      0 cents  want at most 3 cents
+             n f0 sqrt(1 + B n2), 20 partials found, B = 0.000060
+
+Modulation
+  FAIL  M3   Loudest click when built-in steps jump a knob, glide 0                 -34.5 dB  want at most -45 dB
+             1 over the limit: String (-34)
+  FAIL  M6   Pitch bend, 7 and 19 half tones each way                             2.81 cents  want at most 2 cents
+             Worst at -7 half tones; 4 of 4 bends had a clear pitch. Vibrato and drift turned off where there is a knob for them
+  pass  M4   Note start against its place in the block                             0 samples  want at most 0 samples
+             Six places in blocks of 64 to 1024: the same sound, sample by sample
+  skip  M6n  Pressing one of two notes: change of the other                                -  want at most -80 dB
+             Reads -68 dB, but noise of the pressed voice changes as much where no partial lies
+
+Sound for the click tests: Gong below the stairs, held
+
+Knobs, moved from end to end in 10 moves. reach: audible steps between the two places that differ most. dead: longest stretch without one step.
+leap: largest share of the change in one twentieth of the way. back: steps by which level or brightness turn round. Own variation of the sound is taken off.
+
+  knob               reach   dead   leap  back  mostly     measured on 
+  Shape               11.9   10 %   21 %   4.0  wobble     default     
+  Hardness            34.6    0 %    9 %   1.6  brightness default     
+  Brightness          27.2    0 %    7 %   0.3  brightness default     
+  Decay               25.8    0 %    7 %   0.3  brightness default     
+  Position            27.5    0 %   12 %   0.0  brightness default     
+  Scrape              15.7   20 %   26 %   0.5  brightness default     
+  Bow                 19.7   10 %   20 %   5.5  brightness default     
+  String              28.8   10 %   17 %   0.2  brightness default     
+  Strike              50.7    0 %   15 %   0.0  level      default     
+  Grit                17.7   10 %    8 %   0.0  brightness default     
+  Rise                13.0   10 %   12 %   0.2  level      Bowed sheet of brass
+  Stretch              4.5    0 %    7 %   0.4  one band   default     
+  Release              7.5   40 %   21 %   0.0  release    Nervous clavichord
+  Width                0.5  100 %    5 %   0.0  width      Nervous clavichord
+  Tune                20.0    0 %    8 %   9.4  pitch      default     
+  Box                  9.3   10 %    5 %   0.0  brightness default     
+  Box tone             3.7   20 %   12 %   1.5  brightness default     
+  Room                 8.3   10 %   13 %   0.6  width      default     
+  Room time            8.7   30 %   13 %   0.5  release    default     
+  Velocity            18.5    0 %   11 %   0.0  level      default     
+  Level               47.2    0 %    5 %   0.0  level      default     
+  Press to            29.6                14.7  brightness default     
+  Press depth         16.1    0 %   17 %  16.1  brightness default     
+  Slide to            10.1                 1.5  attack     default     
+  Slide depth          5.5   20 %   13 %   0.0  brightness default
+
+1897 s of sound, 42 s of processor time, 34 s on the clock with 4 threads

@@ -1,43 +1,71 @@
 slug,family,mean_64_pct,worst_32_pct,worst_64_pct,worst_128_pct,moving_64_pct,latency_samples
-backline,Colour,8.31,9.5,9.4,9.5,11.63,79
-balm,Tone,1.11,10.4,4.5,2.3,1.27,2048
-berth,Dynamics,1.49,12.2,6.1,3.1,1.62,2048
-breadth,Utility,1.30,1.5,1.4,1.4,1.32,0
-ceiling,Dynamics,3.15,5.9,5.0,4.7,3.49,486
-chorale,Pitch & Spectrum,1.21,6.3,3.7,2.5,1.55,1280
-clearing,Space,8.27,12.3,10.7,10.0,10.37,0
-cloudbank,Space,3.43,5.4,4.4,3.9,3.47,0
-contour,Tone,0.12,0.2,0.1,0.1,0.91,0
-ember,Colour,4.40,5.0,5.1,5.0,4.49,82
-footing,Utility,1.11,1.5,1.4,1.2,1.30,0
-graft,Pitch & Spectrum,5.31,8.3,6.6,5.8,6.43,0
-hush,Dynamics,0.66,0.9,0.8,0.8,0.78,144
-keel,Utility,0.11,0.2,0.1,0.1,0.16,0
-keepsake,Colour,4.42,4.6,4.7,4.9,4.62,127
-lantern,Space,15.42,42.7,28.1,20.3,20.96,0
-latch,Dynamics,0.19,0.2,0.2,0.2,0.42,48
-orchard,Space,2.89,3.2,3.1,3.1,3.34,0
-places,Space,1.19,7.1,3.6,2.8,6.63,0
-plumb,Utility,1.53,38.4,20.5,10.8,2.19,0
-press,Dynamics,1.09,1.2,1.2,1.2,1.21,0
-pump,Dynamics,0.45,0.6,0.5,0.5,0.48,0
-reel,Colour,9.89,13.1,12.7,12.3,20.93,158
-ride,Dynamics,0.74,0.8,0.8,0.8,0.80,0
-scatter,Motion,0.42,1.0,0.9,0.7,0.86,16
-shear,Colour,1.93,2.5,2.3,2.2,1.88,83
-sieve,Tone,1.47,12.1,6.0,3.1,1.58,2048
-skew,Pitch & Spectrum,1.88,2.1,2.0,2.3,2.17,4
-slowtime,Motion,0.45,0.7,0.7,0.5,0.83,16
-sluice,Tone,7.02,7.5,7.4,7.7,7.19,71
-snap,Dynamics,2.32,2.6,2.5,2.4,2.44,101
-spiral,Motion,0.62,0.7,0.6,0.6,0.82,0
-squeeze,Dynamics,2.30,2.5,2.5,2.4,2.26,5
-stillness,Space,1.58,30.9,15.5,7.8,2.55,4096
-sway,Motion,1.10,1.3,1.3,1.2,1.65,0
-sympathy,Pitch & Spectrum,2.80,4.4,3.5,3.3,11.25,0
-thud,Drum,0.43,0.7,0.7,0.6,0.57,0
-tide,Motion,0.81,0.9,0.9,0.9,1.81,0
-tracer,Motion,1.11,1.2,1.2,1.2,3.27,82
-twin,Pitch & Spectrum,0.54,3.1,1.6,1.2,0.71,0
-whirl,Motion,4.18,4.5,4.4,4.5,4.33,108
-yardstick,Utility,0.40,20.3,10.4,5.4,4.10,0
+anvil,Synth,1.46,2.3,1.9,1.7,2.76,0
+backline,Colour,8.01,9.4,9.1,9.1,11.01,79
+balm,Tone,0.91,8.0,3.5,1.8,1.06,2048
+bend,Synth,1.34,1.7,1.7,1.8,1.56,0
+berth,Dynamics,1.23,10.0,4.9,2.6,1.32,2048
+bowl,Synth,1.44,2.0,1.8,1.9,1.59,0
+breadth,Utility,1.27,1.5,1.3,1.3,1.38,0
+ceiling,Dynamics,2.98,5.6,4.8,4.4,3.28,486
+chorale,Pitch & Spectrum,1.11,5.6,3.2,2.3,1.52,1280
+clearing,Space,3.99,5.6,4.8,4.4,5.37,0
+cloudbank,Space,2.37,3.9,3.2,3.0,2.50,0
+compass,Synth,1.84,2.5,2.4,2.4,2.08,0
+contour,Tone,0.10,0.1,0.1,0.1,0.89,0
+drawbar,Synth,2.19,2.9,2.8,2.8,2.45,0
+ember,Colour,3.32,4.7,4.6,4.4,4.00,82
+footing,Utility,1.02,1.3,1.1,1.1,1.24,0
+graft,Pitch & Spectrum,1.92,4.8,3.2,2.4,2.79,0
+hearth,Synth,2.35,2.5,2.5,2.5,3.25,0
+hollow,Synth,1.99,2.1,2.1,2.1,2.09,0
+hush,Dynamics,0.64,0.8,0.8,0.7,0.71,144
+keel,Utility,0.09,0.1,0.1,0.1,0.13,0
+keepsake,Colour,3.45,3.8,3.7,3.8,3.54,127
+lantern,Space,5.15,10.6,7.5,6.1,10.17,0
+latch,Dynamics,0.16,0.2,0.2,0.2,0.38,48
+loom,Synth,2.88,3.4,3.3,3.3,3.46,4
+mist,Synth,1.24,1.6,1.5,1.5,1.55,0
+mosaic,Synth,1.63,1.9,1.8,1.7,2.37,0
+nettle,Synth,1.12,2.5,2.5,2.4,1.34,2
+orbit,Synth,3.18,3.5,3.4,3.4,2.90,0
+orchard,Space,2.46,2.8,2.7,2.7,2.95,0
+palm,Drum,1.62,2.4,2.2,2.0,1.75,4
+partials,Synth,1.62,2.1,1.9,1.9,2.62,0
+pixel,Synth,0.30,0.6,0.5,0.5,0.44,16
+places,Space,1.10,3.5,2.1,1.9,4.21,0
+plumb,Utility,1.29,6.8,3.9,2.6,1.81,0
+press,Dynamics,1.09,1.2,1.2,1.2,1.14,0
+pump,Dynamics,0.43,0.5,0.5,0.5,0.48,0
+reed,Synth,1.20,1.7,1.6,1.6,1.31,0
+reel,Colour,4.05,6.1,5.9,6.0,4.48,158
+ride,Dynamics,0.64,0.8,0.7,0.7,0.76,0
+rosin,Synth,1.96,2.9,2.8,2.7,2.12,0
+rudiment,Drum,1.91,3.1,3.1,2.9,2.46,4
+satchel,Synth,1.81,3.5,3.2,3.3,2.00,4
+scatter,Motion,0.36,0.7,0.6,0.6,0.76,16
+sextet,Synth,1.41,2.0,1.9,1.9,1.93,0
+shear,Colour,1.56,2.0,1.9,1.8,1.74,83
+sieve,Tone,0.91,7.2,3.6,1.8,0.98,2048
+skew,Pitch & Spectrum,1.82,2.0,1.9,1.9,2.06,4
+slowtime,Motion,0.42,0.6,0.6,0.5,0.75,16
+sluice,Tone,4.96,5.5,5.5,5.3,5.08,71
+snap,Dynamics,2.21,2.5,2.4,2.4,2.35,101
+spiral,Motion,0.58,0.7,0.6,0.6,0.80,0
+squeeze,Dynamics,2.20,2.4,2.4,2.4,2.27,5
+stillness,Space,1.46,18.0,8.8,3.9,2.36,4096
+sway,Motion,1.04,1.2,1.2,1.2,1.63,0
+sympathy,Pitch & Spectrum,2.77,4.2,3.5,3.1,9.91,0
+tether,Synth,1.90,2.9,2.8,2.3,3.04,0
+thicket,Synth,3.25,3.6,3.4,3.4,2.98,0
+thud,Drum,0.31,0.7,0.6,0.6,0.47,0
+tide,Motion,0.79,0.9,0.9,0.8,1.80,0
+tine,Synth,2.29,2.8,3.0,2.7,2.51,4
+tracer,Motion,1.03,1.2,1.2,1.2,3.14,82
+twin,Pitch & Spectrum,0.51,2.9,1.6,1.1,0.65,0
+vesper,Synth,1.04,1.2,1.2,1.2,1.38,2
+vowel,Synth,2.06,3.6,3.5,3.2,3.59,0
+wand,Synth,1.07,1.6,1.4,1.4,1.24,0
+weather,Synth,1.61,2.2,2.0,2.1,2.13,0
+whirl,Motion,2.07,2.2,2.2,2.2,2.24,108
+yardstick,Utility,0.18,5.2,2.8,1.4,1.64,0
+zither,Synth,1.91,2.3,2.3,2.2,3.14,0

@@ -1,0 +1,13 @@
+Drums, start to finish
+110 BPM. Gate, punch, tape and headroom for a drum bus, with a wooden room beside it
+
+Set the tempo of your Set, then put each Rack on its own track, in this order.
+
+1 Drums: latch: Tight drums  >  snap: Drum bus lift  >  squeeze: Drum punch  >  reel: Drum bus print  >  shear: Drum bus headroom
+   Skip the gate for programmed drums
+2 Smash (return track): squeeze: Room smash
+   Blend in until you miss it when it is off
+3 Room (return track): places: Drums in a wooden room
+   Snare and overheads
+
+These Racks are made by Common Tone, not by Ableton. If one does not load, tell us, not Ableton.

@@ -1,0 +1,27 @@
+#!/bin/sh
+# Looks for copies of the plugins in the person's own Library folder, made by install.py or by hand.
+# macOS lets those win, so they would hide the version that was just installed.
+here=$(cd "$(dirname "$0")" && pwd)
+. "$here/parts.sh"
+. "$here/person.sh"
+[ -n "$home" ] || exit 0
+
+tab=$(printf '\t')
+copies=$(printf '%s\n' "$personal" | while IFS=$tab read -r folder pattern; do
+  IFS= # So that a space in a name does not make two names of it.
+  for f in "$home${folder#"{Home}"}"/$pattern; do
+    if [ -e "$f" ] && ours "$f"; then printf '%s\n' "$f"; fi
+  done
+done)
+[ -n "$copies" ] || exit 0
+
+if ! silent && ask_person -e 'on run argv
+  activate
+  display dialog "There are older copies of Common Tone in your own Library folder:" & return & return & (item 1 of argv) & return & return & "Music programs would use them instead of the new version. Delete them?" buttons {"Keep them", "Delete"} default button "Delete" cancel button "Keep them" with title "Common Tone"
+end run' "$copies" >/dev/null 2>&1; then
+  printf '%s\n' "$copies" | while IFS= read -r f; do as_person rm -rf "${f:?}"; done
+else
+  echo "Older copies hide the new version:"
+  echo "$copies"
+fi
+exit 0

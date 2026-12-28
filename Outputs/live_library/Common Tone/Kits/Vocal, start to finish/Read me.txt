@@ -1,0 +1,13 @@
+Vocal, start to finish
+100 BPM. Esses, ride, tone, compression and warmth in that order, with a plate and a short echo
+
+Set the tempo of your Set, then put each Rack on its own track, in this order.
+
+1 Vocal: hush: Lead vocal  >  ride: Lead vocal  >  contour: Vocal in a dense mix  >  squeeze: Vocal in a dense mix  >  ember: Vocal warmth
+   Set Ride first, by watching its line
+2 Plate (return track): clearing: Vocal, close and clear
+   About -14 dB of send
+3 Echo (return track): orchard: Dotted lead
+   Turn up at the ends of lines
+
+These Racks are made by Common Tone, not by Ableton. If one does not load, tell us, not Ableton.

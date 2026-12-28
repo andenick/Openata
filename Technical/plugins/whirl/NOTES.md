@@ -5,7 +5,7 @@ The rotating speaker of electric organs: valve amp, crossover, a horn and a drum
 ## Method
 
 - Mono in, valve curve (4x oversampled, antiderivative form, loudness table), Linkwitz-Riley crossover at 800 Hz.
-- Each rotor's mouth travels on a circle: 19 cm radius for the horn, 14 cm for the drum. The delay to each microphone is the exact distance divided by the speed of sound, so pitch bend follows from size, speed and microphone position.
+- Each rotor's mouth travels on a circle: 19 cm radius for the horn, 14 cm for the drum. The delay to each microphone is the exact distance divided by the speed of sound, so pitch bend follows from size, speed and microphone position. Paths are worked out every 8 samples and joined by straight lines.
 - Beaming: highs lose more than lows when the mouth turns away (up to 28 dB at the top of the horn, a few dB at the bottom of the drum). The average level is held.
 - Three reflections per microphone, from mirrored angles, with their own bend and beaming.
 - Speed: constant pull, easing in at the end. Default speeds (48 and 405 rpm horn, 40 and 342 drum) and ramp times (0.9 / 1.0 s horn, 5.5 / 4.8 s drum) come from owners' measurements of 122 and 147 cabinets posted on [diyAudio](https://www.diyaudio.com/community/threads/leslie-speaker-spin-speed.277275/) and [alt.music.hammond-organ](https://groups.google.com/g/alt.music.hammond-organ/c/eTiqh_4QsvE).

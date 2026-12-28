@@ -6,6 +6,11 @@ use ct_dsp::util::semitones_to_ratio;
 
 pub struct Climb {
     sr: f32,
+    /// Samples between two transforms. The two channels of a voice take turns half of it apart and
+    /// the second voice comes in between, so that they never transform in the same buffer.
+    hop: usize,
+    voice: usize,
+    now: usize,
     shift: [PhaseVocoder<1>; 2],
     low: [Svf; 2],
     high: [[Svf; 2]; 2],
@@ -17,10 +22,14 @@ pub struct Climb {
 }
 
 impl Climb {
-    pub fn new() -> Self {
+    /// `voice` is 0 or 1.
+    pub fn new(voice: usize) -> Self {
         let s = || Svf::new();
         Self {
             sr: 48_000.0,
+            hop: 256,
+            voice,
+            now: 0,
             shift: [PhaseVocoder::new(), PhaseVocoder::new()],
             low: [s(), s()],
             high: [[s(), s()], [s(), s()]],
@@ -38,18 +47,25 @@ impl Climb {
             p.prepare(sr, n);
             p.set_transient_reset(false);
         });
+        self.hop = n / 8;
         self.low.iter_mut().chain(self.high.iter_mut().flatten()).for_each(|f| f.prepare(sr));
         self.reset();
     }
     pub fn reset(&mut self) {
-        self.shift.iter_mut().for_each(PhaseVocoder::reset);
-        // Half a hop apart, so the two channels never transform in the same buffer.
-        for _ in 0..self.shift[1].latency() / 16 {
-            self.shift[1].tick(0.0);
-        }
+        self.now = 0;
+        self.clear();
         self.low.iter_mut().chain(self.high.iter_mut().flatten()).for_each(Svf::reset);
         self.gain = 0.0;
         self.fresh = true;
+    }
+    /// Empties the shifters and puts each back in its place in the hop.
+    fn clear(&mut self) {
+        for (k, p) in self.shift.iter_mut().enumerate() {
+            p.reset();
+            for _ in 0..(self.now + (self.voice + 2 * k) * self.hop / 4) % self.hop {
+                p.tick(0.0);
+            }
+        }
     }
     /// `interval` in semitones, or `None` for silence. `detune` in cents, opposite on each side.
     pub fn set(&mut self, interval: Option<f32>, detune: f32, top_hz: f32) {
@@ -64,7 +80,7 @@ impl Climb {
             && let Some(r) = want
         {
             self.ratio = r;
-            self.shift.iter_mut().for_each(PhaseVocoder::reset);
+            self.clear();
         }
         for (k, p) in self.shift.iter_mut().enumerate() {
             let side = if k == 0 { -0.01 } else { 0.01 };
@@ -80,6 +96,7 @@ impl Climb {
     }
     #[inline]
     pub fn tick(&mut self, x: [f32; 2]) -> [f32; 2] {
+        self.now = (self.now + 1) % self.hop;
         self.gain += (self.on as u8 as f32 - self.gain) * (30.0 / self.sr);
         if !self.on && self.gain < 1e-3 {
             return [0.0; 2];
