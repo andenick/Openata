@@ -27,6 +27,7 @@ var chPress_ = reals_(16), chSlide_ = reals_(16), chBend_ = reals_(16), range_ =
 var HELD_ = 128, held = 0, heldKey = list_(HELD_, 0), heldChannel = list_(HELD_, 0), heldVelocity = list_(HELD_, 0);
 // Strummed notes that wait. live: 1 the key is down, 2 only the pedal keeps them.
 var WAIT_ = 64, waits_ = 0, waitLive_ = list_(WAIT_, 0), waitMark_ = list_(WAIT_, 0), waitKey_ = list_(WAIT_, 0), waitChannel_ = list_(WAIT_, 0), waitPitch_ = list_(WAIT_, 0), waitVelocity_ = list_(WAIT_, 0);
+var waitLanding_ = reals_(WAIT_), waitSlide_ = reals_(WAIT_), waitBend_ = reals_(WAIT_);
 var CHORDS_ = PLAY.chords, group_ = list_(32, 0), played_ = list_(16, 0), plays_ = 0, kept_ = list_(16, 0), keeps_ = 1;
 // What the voices were told last, one list for each name in SIGNAL_: the pitch bend, the goals, and what goes to them as it is.
 var GOALS_ = PLAY.goals, SIGNAL_ = [PLAY.pitch].concat(GOALS_, PLAY.raw), told_ = [], i_;
@@ -92,14 +93,14 @@ function strike(c, k, v) {
   hold_(c, k, v); keyPress_[c * 128 + k] = 0;
   if (mode_) {
     j = chosen_(); if (j !== held - 1) return;                                       // another key goes first
-    if (mode_ === 2 && before && held > 1) { i = 0; slide_(j); } else i = sound_(c, k, k, v);
+    if (mode_ === 2 && before && held > 1) { i = 0; slide_(j); } else i = sound_(c, k, k, v, -1);
   } else {
     n = chord_(k); step = Math.abs(P.strum || 0);
     drop_(c, k, 0);
     for (j = 0; j < VOICES; j++) if (stateOf[j] === 1 && keyOf[j] === k && channelOf[j] === c && !within_(pitchOf[j], n)) end_(j);
     for (j = 0; j < n; j++) {
       p = group_[P.strum < 0 ? n - 1 - j : j];
-      if (step * j < 1 || !wait_(c, k, p, v, step * j)) i = sound_(c, k, p, v);
+      if (step * j < 1 || !wait_(c, k, p, v, step * j)) i = sound_(c, k, p, v, -1);
     }
     remember_();
   }
@@ -118,19 +119,22 @@ function letGo(c, k, v) {
   keyPress_[c * 128 + k] = 0;
   after_();
 }
-/** Starts a note on a voice of its own. First what the finger says, then the blow. */
-function sound_(c, k, p, v) {
+/** Starts a note on a voice of its own. First what the finger says, then the blow. slot is -1 unless the note waited for a strum. */
+function sound_(c, k, p, v, slot) {
   var i = pick_(c, k, p);
   if (pitchOf[i] !== p) caughtOf[i] = 0;
-  pitchOf[i] = p; keyOf[i] = k; channelOf[i] = c; velocityOf[i] = v; stateOf[i] = 1; orderOf[i] = ++order_; timeOf[i] = now(); lift_[i] = off_[i] = 0;
-  own_(i); land_(i); finger_(i);
+  pitchOf[i] = p; keyOf[i] = k; channelOf[i] = c; velocityOf[i] = v; stateOf[i] = slot >= 0 ? waitLive_[slot] : 1; orderOf[i] = ++order_; timeOf[i] = now(); lift_[i] = off_[i] = 0;
+  if (stateOf[i] === 2) { ownPress_[i] = 0; ownSlide_[i] = waitSlide_[slot]; ownBend_[i] = waitBend_[slot]; }
+  else own_(i);
+  landed_[i] = slot >= 0 ? waitLanding_[slot] : landing_(c);
+  finger_(i);
   outlet(0, "target", i + 1); outlet(0, p, v);
   return i;
 }
 /** One voice alone: goes to another key that is down, without a new blow. */
 function slide_(j) {
   var k = heldKey[j], other = pitchOf[0] !== k;
-  keyOf[0] = pitchOf[0] = k; channelOf[0] = heldChannel[j]; stateOf[0] = 1; own_(0); land_(0); finger_(0);
+  keyOf[0] = pitchOf[0] = k; channelOf[0] = heldChannel[j]; stateOf[0] = 1; own_(0); landed_[0] = landing_(channelOf[0]); finger_(0);
   if (other) { caughtOf[0] = 0; outlet(0, "target", 1); outlet(0, "param", "pitch", k); }
 }
 /** The finger is off: a pedal may still hold the note. */
@@ -212,7 +216,7 @@ function power(on) { on = !!on; if (on === awake) return; awake = on; status_ = 
 // ---- fingers
 /** Reads what the finger of a note does from its channel. A note on the channel that speaks for all has no channel of its own. */
 function own_(i) { var c = channelOf[i], alone = master_[c] !== c; ownPress_[i] = alone ? chPress_[c] : 0; ownSlide_[i] = alone ? chSlide_[c] : 0; ownBend_[i] = alone ? chBend_[c] * range_[c] : 0; }
-function land_(i) { landed_[i] = PLAY.landing ? Math.max(ownSlide_[i], chSlide_[master_[channelOf[i]]]) : 0; }
+function landing_(c) { return PLAY.landing ? Math.max(chSlide_[c], chSlide_[master_[c]]) : 0; }
 /** A finger moved: k is its key, or -1 for all notes of the channel. The channel that speaks for all also reaches notes that only a pedal holds. */
 function touch_(c, k) {
   for (var i = 0, all = master_[c] === c; i < VOICES; i++) {
@@ -309,19 +313,29 @@ function capture_() { if (!plays_) return; for (var i = 0; i < plays_; i++) kept
 function wait_(c, k, p, v, ms) {
   for (var i = 0; i < WAIT_; i++) if (!waitLive_[i]) {
     waitLive_[i] = 1; waitMark_[i] = waits_ * WAIT_ + i; waitKey_[i] = k; waitChannel_[i] = c; waitPitch_[i] = p; waitVelocity_[i] = v;
+    waitLanding_[i] = landing_(c);
     waits_ = (waits_ + 1) % 1000000; outlet(5, waitMark_[i], ms); return true;
   }
   return false;
 }
 /** A strummed note comes back from the pipe. */
 function due(mark) {
-  var i = mark % WAIT_, live = waitLive_[i], n;
-  if (!live || waitMark_[i] !== mark) return;
-  waitLive_[i] = 0; n = sound_(waitChannel_[i], waitKey_[i], waitPitch_[i], waitVelocity_[i]);
-  if (live === 2) leave_(n, 0);
+  var i = mark % WAIT_;
+  if (!waitLive_[i] || waitMark_[i] !== mark) return;
+  sound_(waitChannel_[i], waitKey_[i], waitPitch_[i], waitVelocity_[i], i);
+  waitLive_[i] = 0;
   after_();
 }
-function drop_(c, k, live) { for (var i = 0; i < WAIT_; i++) if (waitLive_[i] && waitKey_[i] === k && waitChannel_[i] === c) waitLive_[i] = live; }
+/** Once the finger lifts its channel may be reused. Freeze just its part, so the strip and wheel keep working. */
+function drop_(c, k, live) {
+  for (var i = 0; i < WAIT_; i++) if (waitLive_[i] && waitKey_[i] === k && waitChannel_[i] === c) {
+    if (live === 2 && waitLive_[i] === 1) {
+      waitSlide_[i] = master_[c] === c ? 0 : chSlide_[c];
+      waitBend_[i] = master_[c] === c ? 0 : chBend_[c] * range_[c];
+    }
+    waitLive_[i] = live;
+  }
+}
 // Live keeps the captured chord in the Set.
 function getvalueof() { return kept_.slice(0, keeps_); }
 function setvalueof() {

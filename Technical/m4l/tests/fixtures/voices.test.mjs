@@ -1,6 +1,6 @@
 // The module for notes and fingers (builder/voices.js), tested in the built fixture "fingers" from MIDI byte to gen~ Param. The model below says
 // what must sound after every single message. It is written apart from the module and in another way: a list of notes, no voices, no messages.
-// One test breaks the module on purpose, 27 times, and ask that this file notices each time.
+// One test plants faults in the module and checks that this file notices each one.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -61,7 +61,7 @@ class Model {
   start(c, k, pitch, vel) {
     let n = this.notes.find(x => x.pitch === pitch && x.finger && x.k === k && x.c === c)
     if (!n) { const kept = this.notes.filter(x => x.pitch === pitch && !x.finger).sort((a, b) => a.born - b.born)[0]; n = { caught: kept?.caught ?? false }; if (kept) this.notes = this.notes.filter(x => x !== kept); this.notes.push(n) }
-    Object.assign(n, { c, k, pitch, vel, finger: true, born: ++this.born }); this.read(n); this.blows++; count.notes++
+    Object.assign(n, { c, k, pitch, vel, finger: true, born: ++this.born }); this.read(n); this.blows++; count.notes++; return n
   }
   on(c, k, vel) {
     this.keys = this.keys.filter(x => x.c !== c || x.k !== k); this.keys.push({ c, k, vel }); delete this.poly[c * 128 + k]
@@ -74,7 +74,11 @@ class Model {
   off(c, k) {
     this.keys = this.keys.filter(x => x.c !== c || x.k !== k)
     if (this.v('mode')) { const n = this.notes.find(x => x.finger && x.c === c && x.k === k); if (n && this.keys.length) return this.one(false); if (n) this.leave(n) }
-    else { for (const w of this.waiting) if (w.c === c && w.k === k) w.down = false; if (!this.pedal) this.waiting = this.waiting.filter(w => w.down); for (const n of this.notes.filter(x => x.finger && x.c === c && x.k === k)) this.leave(n) }
+    else {
+      for (const w of this.waiting) if (w.down && w.c === c && w.k === k) { w.down = false; this.read(w) }
+      if (!this.pedal) this.waiting = this.waiting.filter(w => w.down)
+      for (const n of this.notes.filter(x => x.finger && x.c === c && x.k === k)) this.leave(n)
+    }
     delete this.poly[c * 128 + k]
   }
   leave(n) { n.finger = false; if (!this.pedal && !n.caught) this.notes = this.notes.filter(x => x !== n) }
@@ -91,7 +95,13 @@ class Model {
   end() { this.rest(); this.pedal = this.middle = false; this.wheel = 0; this.poly = {}; for (const c of this.ch) Object.assign(c, { press: 0, slide: 0, bend: 0 }) }
   go(ms) {
     const until = this.t + ms
-    for (;;) { const w = this.waiting.filter(x => x.at <= until).sort((a, b) => a.at - b.at)[0]; if (!w) break; this.waiting = this.waiting.filter(x => x !== w); this.t = w.at; this.start(w.c, w.k, w.pitch, w.vel); if (!w.down) this.leave(this.notes.at(-1).k === w.k ? this.notes.findLast(n => n.finger && n.c === w.c && n.k === w.k && n.pitch === w.pitch) : null) }
+    for (;;) {
+      const w = this.waiting.filter(x => x.at <= until).sort((a, b) => a.at - b.at)[0]
+      if (!w) break
+      this.waiting = this.waiting.filter(x => x !== w); this.t = w.at
+      const n = this.start(w.c, w.k, w.pitch, w.vel)
+      if (!w.down) { n.own = w.own; this.leave(n) }
+    }
     this.t = until
   }
 }
@@ -165,6 +175,7 @@ function strummed(o) {
     assert.deepEqual(seen.map(x => x.length), [1, 2, 3, 4, 5, 5]); assert.equal(seen[0][0], strum > 0 ? 48 : 62); h.off(0, 48); assert.equal(sounding(h.p).length, 0)
     h.on(0, 48).wait(50).off(0, 48).wait(500); assert.equal(sounding(h.p).length, 0, 'let go early')
     h.sustain(true).on(0, 48).off(0, 48).wait(500); assert.equal(sounding(h.p).length, 5, 'the pedal is down'); h.sustain(false); assert.equal(sounding(h.p).length, 0)
+    h.sustain(true).on(1, 48).bend(1, 200).slide(1, 42).off(1, 48).bend(1, -200).slide(1, 90).wait(500).sustain(false)
     h.sustain(true).on(0, 48).off(0, 48).wait(60).sustain(false).wait(500); assert.equal(sounding(h.p).length, 0, 'the pedal goes up too early')
     h.on(0, 48).wait(50).silence().wait(500); assert.equal(sounding(h.p).length, 0, 'panic'); h.on(0, 48).wait(50).power(false).wait(500); assert.equal(sounding(h.p).length, 0, 'power off')
   }
@@ -265,10 +276,11 @@ test('200 random storms: 100 where the model knows every note after every messag
 const FAULTS = [
   ['Math.max(keyPress_[c * 128 + keyOf[i]]', 'Math.max(keyPress_[c * 128 + 48]', 'pressure of one key reaches the whole channel'],
   ['ownBend_[i] = alone ? chBend_[c] * range_[c] : 0', 'ownBend_[i] = alone ? chBend_[1] * range_[c] : 0', 'the wrong channel bends'], ['else if (stateOf[i] === 1 && channelOf[i] === c) own_(i);', 'else if (channelOf[i] === c) own_(i);', 'a new finger bends what the pedal holds'],
-  ['own_(i); land_(i); finger_(i);\n  outlet(0, "target", i + 1); outlet(0, p, v);', 'own_(i); land_(i);\n  outlet(0, "target", i + 1); outlet(0, p, v);', 'a note begins with the finger before'], ['if (pedal || caughtOf[i])', 'if (pedal)', 'sostenuto does nothing'],
+  ['finger_(i);\n  outlet(0, "target", i + 1); outlet(0, p, v);', 'outlet(0, "target", i + 1); outlet(0, p, v);', 'a note begins with the finger before'], ['if (pedal || caughtOf[i])', 'if (pedal)', 'sostenuto does nothing'],
   ['stateOf[i] === 2 && !pedal && !caughtOf[i]', 'stateOf[i] === 2 && !pedal', 'sustain up ends what sostenuto holds'], ['caughtOf[i] = on && stateOf[i] === 1 ? 1 : 0;', 'caughtOf[i] = on && stateOf[i] ? 1 : 0;', 'sostenuto catches pedal notes'],
   ['drop_(c, k, pedal ? 2 : 0);', '', 'a strum goes on after the key'], ['if (waitLive_[i] === 2) waitLive_[i] = 0;', '', 'a strum goes on after the pedal'], ['fill_(waitLive_, 0); for (i = 0; i < VOICES; i++) if (stateOf[i]) end_(i);', 'for (i = 0; i < VOICES; i++) if (stateOf[i]) end_(i);', 'a strum goes on after power off'],
-  ['if (live === 2) leave_(n, 0);', '', 'a strummed pedal note hangs'], ['waitMark_[i] !== mark', 'false', 'an old strum plays a new note'], ['&& !within_(pitchOf[j], n)) end_(j);', '&& false) end_(j);', 'notes of the old chord hang'], ['status_ = 0; first_ = -1; panic(); }', 'status_ = 0; first_ = -1; }', 'power off leaves notes'],
+  ['slot >= 0 ? waitLive_[slot] : 1', '1', 'a strummed pedal note hangs'], ['waitBend_[slot]', 'chBend_[c] * range_[c]', 'a new finger bends the rest of a strum'],
+  ['waitMark_[i] !== mark', 'false', 'an old strum plays a new note'], ['&& !within_(pitchOf[j], n)) end_(j);', '&& false) end_(j);', 'notes of the old chord hang'], ['status_ = 0; first_ = -1; panic(); }', 'status_ = 0; first_ = -1; }', 'power off leaves notes'],
   ['if (held) slide_(chosen_()); else leave_(0, x);', 'leave_(0, x);', 'one voice forgets the other keys'], ['P.priority === 1 ? heldKey[i] < heldKey[best]', 'P.priority === 1 ? heldKey[i] > heldKey[best]', 'low plays high'], ['if (other) { caughtOf[0] = 0;', 'if (false) { caughtOf[0] = 0;', 'one voice keeps the old pitch'],
   ['if (id === "mode" && value !== mode_) { finish_();', 'if (id === "mode" && value !== mode_) {', 'a change of mode leaves notes'], ['range_[i] = master_[i] === i ? 2 : 48;', 'range_[i] = 48;', 'the touch strip bends 48 semitones'], ['master_[i] === master_[c] && master_[i] !== i)) range_[i]', 'false)) range_[i]', 'the range counts for one channel only'],
   ['stateOf[i] === 1 ? Math.max(keyPress_', 'true ? Math.max(keyPress_', 'pressure stays on a pedal note'], ['if (told_[n][i] === value) return;', 'if (Math.abs(told_[n][i] - value) < 0.02) return;', 'small movements are lost'],

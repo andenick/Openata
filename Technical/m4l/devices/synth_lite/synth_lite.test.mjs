@@ -172,6 +172,34 @@ test('one key plays a chord, a strum follows, and the finger on the key moves ev
   // Every chord of the menu, each with ten keys at once, below full scale.
   const many = d.params.chord.spec.parameter_enum.length; let most = 0; for (let c = 1; c < many; c++) { const e = ready({ chord: c, spread: c % 3 }); e.press(127); for (const k of TEN) e.down(k, 127); const y = e.run(0.15); assert.ok(e.playing > 9); most = Math.max(most, top(y)); assert.deepEqual(e.errors(), []) } below(most, 0.98)
 })
+test('strummed notes measure slide from the original landing even when the finger moves before they start', () => {
+  for (const strum of [100, -100]) {
+    const d = ready({ chord: 4, strum })
+    d.slide(64, 1).down(60, 90, 1).slide(120, 1).bend(3, 1).press(127, 1)
+    d.clock.advance(210)
+    for (const pitch of [60, 64, 67]) {
+      const t = d.of(pitch).dsp.told
+      near(t.peak ?? 0, 0.8 * (120 - 64) / 127, 0.001, `slide of ${pitch}`)
+      near(t.bend ?? 0, 3, 0.01)
+      near(t.bright ?? 0, 0.45, 0.001)
+    }
+  }
+})
+test('strummed notes under the pedal keep their finger when its MPE channel is reused', () => {
+  const d = ready({ chord: 4, strum: 100 })
+  d.cc(64, 127).slide(64, 1).down(60, 90, 1).slide(120, 1).bend(3, 1).up(60, 1)
+  d.slide(32, 1).bend(-3, 1).press(127, 1).down(72, 90, 1).bend(1, 0)
+  d.clock.advance(210)
+  for (const pitch of [60, 64, 67]) {
+    const t = d.of(pitch).dsp.told
+    near(t.bend ?? 0, 4, 0.01, `released finger plus strip on ${pitch}`)
+    near(t.peak ?? 0, 0.8 * (120 - 64) / 127, 0.001)
+    assert.equal(t.bright ?? 0, 0)
+  }
+  d.cc(64, 0)
+  for (const pitch of [60, 64, 67]) assert.equal(d.of(pitch), undefined)
+  for (const pitch of [72, 76, 79]) near(d.of(pitch).dsp.told.bend, -2, 0.01)
+})
 test('one voice: Mono strikes every key anew, Legato slides without a new blow, Glide takes its time, Priority decides, let go returns', () => {
   const q = { ...dry, wave_1: TRIANGLE, cutoff: 3000 }, line_ = p => { const d = ready({ ...q, ...p }); return d }, keys = d => d.poly.voices.filter(v => v.dsp.told.velocity).map(v => v.dsp.told.pitch)
   for (const mode of [MONO, LEGATO]) { const d = line_({ mode, decay: 150, sustain: 10 }); d.down(60, 100); d.run(0.5); const a = M.rms(d.run(0.05)[0]); d.down(67, 100); d.run(0.01); const b = M.rms(d.run(0.05)[0]); assert.equal(d.playing, 1); assert.deepEqual(keys(d), [67]); if (mode === MONO) above(b, 3 * a, 'Mono strikes again'); else near(dB(b / a), 0, 1.5, 'Legato does not'); d.up(67); assert.deepEqual(keys(d), [60], 'back to the key that is still down'); d.up(60); assert.deepEqual(keys(d), []) }

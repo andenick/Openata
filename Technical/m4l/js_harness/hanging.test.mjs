@@ -87,7 +87,7 @@ for (const slug of of('instrument')) test(`${slug}: silent voices rest, notes an
 })
 // Instruments whose script hands out the voices (builder/voices.js), with everything the device adds to it.
 for (const slug of of('instrument').filter(s => open(s).doc.patcher.boxes.some(({ box }) => box.varname === 'script' && box.code?.includes('var PLAY =')))) test(`${slug}: after 25 storms of keys, fingers, pedals and controls nothing hangs; switched off or deleted in the middle, all of it ends at once`, () => {
-  let most = 0
+  let most = 0, voices, poweredOff = 0, deleted = 0
   for (let seed = 1; seed <= 25; seed++) {
     const p = new Patch(slug), r = random(seed * 15485863), int = n => Math.floor(r() * n), pick = l => l[int(l.length)], down = [], last = p.poly.voices.map(() => 0), held = () => last.filter(Boolean).length; p.poly.voices.forEach((v, i) => { const { set } = v.dsp; v.dsp.set = (n, x) => { if (n === 'velocity') last[i] = x; return set(n, x) } })
     for (let i = 0; i < 80; i++) {
@@ -96,8 +96,13 @@ for (const slug of of('instrument').filter(s => open(s).doc.patcher.boxes.some((
       else if (q < 0.9) { const id = pick(Object.keys(p.params)), v = p.params[id].spec; p.set(id, (v.parameter_mmin ?? 0) + r() * ((v.parameter_mmax ?? 127) - (v.parameter_mmin ?? 0))) } else p.clock.advance(r() * 80)
       most = Math.max(most, held())
     }
-    if (seed % 5 === 0) p.power(0); else if (seed % 5 === 1) p.free(); else { for (const [c, k] of down) p.send(0x80 | c, k, 64); p.send(0xb0, 64, 0, 0xb0, 66, 0) }
+    voices = p.poly.voices.length
+    if (seed % 5 === 0) { poweredOff += held(); p.power(0) }
+    else if (seed % 5 === 1) { deleted += held(); p.free() }
+    else { for (const [c, k] of down) p.send(0x80 | c, k, 64); p.send(0xb0, 64, 0, 0xb0, 66, 0) }
     assert.equal(seed % 5 < 2 ? held() : 0, 0, `storm ${seed}: not at once`); p.clock.advance(5000); assert.equal(held(), 0, `storm ${seed}`); assert.deepEqual(p.errors(), [])
   }
-  assert.ok(most > 3, `never more than ${most} notes`)
+  // Bass Synth Lite and Kick Lite have one voice. Both interruptions must actually cut a sounding note.
+  assert.ok(most >= Math.min(4, voices), `only ${most} of ${voices} voices used`)
+  assert.ok(poweredOff > 0 && deleted > 0, `notes at switch-off: ${poweredOff}, at deletion: ${deleted}`)
 })
