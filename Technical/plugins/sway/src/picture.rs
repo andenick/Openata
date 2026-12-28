@@ -29,7 +29,7 @@ pub fn hero(h: &mut Hero) {
     let full = h.rect;
     let r = Rect::from_min_max(full.min + vec2(78.0, 12.0), full.max - vec2(200.0, 12.0));
     let beat = h.p(BEAT) as usize;
-    let hz = if beat > 0 { h.sh.viz.bpm.get() as f64 / 60.0 / sync::beats(beat - 1) } else { h.p(RATE) as f64 };
+    let hz = if beat > 0 { h.sh.viz.bpm.get() as f64 / 60.0 / sync::in_meter(beat - 1, h.sh.clock.beats_per_bar.get() as f64) } else { h.p(RATE) as f64 };
     let m = Motion { voice: h.p(VOICE) as usize, centre: h.p(DELAY) as f64, depth: h.p(DEPTH) as f64, width: h.p(WIDTH) as f64, hz };
     let flanger = m.voice == FLANGER;
     let (mut lo, mut hi) = (f64::MAX, f64::MIN);

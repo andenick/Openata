@@ -1,6 +1,7 @@
 //! The contract every Common Tone plugin is written against.
 
 pub mod camera;
+pub mod clock;
 mod def;
 pub mod engine;
 mod history;

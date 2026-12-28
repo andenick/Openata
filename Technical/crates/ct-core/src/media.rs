@@ -261,6 +261,9 @@ impl Shared {
 impl PluginDef {
     pub fn project_state(&self, sh: &Shared) -> serde_json::Value {
         let mut v = self.save(sh);
+        if let Some(local) = sh.clock.local() {
+            v["clock"] = local.save();
+        }
         if self.slug == "sampler"
             && let Some(wav) = sh.media.current()
         {
@@ -273,6 +276,7 @@ impl PluginDef {
     /// recording. Loading one must also clear any previously embedded recording.
     pub fn restore_project(&self, sh: &Shared, v: &serde_json::Value) -> Result<(), String> {
         let Sound { knobs, movement } = self.load_sound(v)?;
+        let local = crate::clock::LocalTime::read(v)?;
         let recording = match v.get("embedded_wav") {
             None => None,
             Some(value) if self.slug == "sampler" => {
@@ -288,6 +292,7 @@ impl PluginDef {
         if self.slug == "sampler" {
             sh.media.replace(recording);
         }
+        sh.clock.restore(local);
         sh.restore(&knobs);
         sh.reread.store(false, Relaxed);
         sh.set_movement(movement);

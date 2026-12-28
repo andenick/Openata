@@ -74,7 +74,7 @@ pub fn hero(h: &mut Hero) {
 
     let run = h.p(RUN) as usize;
     let once = run >= 2 && h.on(ONCE);
-    let beats = sync::beats(h.p(LENGTH) as usize);
+    let beats = sync::in_meter(h.p(LENGTH) as usize, h.sh.clock.beats_per_bar.get() as f64);
     let bpm = h.sh.viz.bpm.get().max(1.0) as f64;
     let seconds = if run == 1 { 1.0 / h.p(RATE) as f64 } else { beats * 60.0 / bpm };
     let x = |p: f64| r.left() + p as f32 * r.width();

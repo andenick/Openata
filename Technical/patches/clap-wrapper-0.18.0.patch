@@ -29,7 +29,15 @@
 +  _silent_samples = (int32)numSamples;
 +
    _processData.in_events = &_in_events;
-@@ -321,4 +329,7 @@
+@@ -197,6 +205,4 @@
+                                                                               : 0) |
+-        ((_vstdata->processContext->state & Vst::ProcessContext::kBarPositionValid)
+-             ? CLAP_TRANSPORT_HAS_BEATS_TIMELINE
+-             : 0) |
++        // Only kProjectTimeMusicValid supplies an absolute beat position below.
+         ((_vstdata->processContext->state & Vst::ProcessContext::kTimeSigValid)
+              ? CLAP_TRANSPORT_HAS_TIME_SIGNATURE
+@@ -321,4 +327,7 @@
            int32 offset;
 -          if (k->getPoint(nums - 1, offset, value) == kResultOk)
 +          // MIDI messages are events: each of them counts, not only the last one in the block

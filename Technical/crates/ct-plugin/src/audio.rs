@@ -28,6 +28,7 @@ pub struct Audio<'a> {
     held: Vec<Pckn>,
     ended: Vec<Pckn>,
     sr: f64,
+    timeline: crate::timeline::Timeline,
     /// Samples since the latency last differed from what the host knows, once it does.
     latency_wait: Option<u32>,
     /// The host plays: a reset now is heard, and one before the next start is not.
@@ -59,6 +60,8 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
         }
         shared.latency.store(engine.latency() as u32, Relaxed);
         shared.tail.store((engine.tail() as f64 * cfg.sample_rate).min(i32::MAX as f64) as u32, Relaxed);
+        engine.rewind_clock();
+        shared.state.clock.activate(cfg.max_frames_count);
         shared.active.store(true, Relaxed);
         let n = cfg.max_frames_count as usize;
         let buf = || vec![0.0; n];
@@ -74,11 +77,13 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
             held: Vec::with_capacity(HELD),
             ended: Vec::with_capacity(HELD),
             sr: cfg.sample_rate,
+            timeline: crate::timeline::Timeline::new(&shared.state.clock),
             latency_wait: None,
             running: false,
         })
     }
     fn deactivate(self, _main: &Main<'a>) {
+        self.shared.state.clock.activate(0);
         self.shared.active.store(false, Relaxed);
     }
     fn start_processing(&mut self) -> Result<(), PluginError> {
@@ -95,16 +100,22 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
 
     fn process(&mut self, process: Process, mut audio: clack_plugin::prelude::Audio, events: Events) -> Result<ProcessStatus, PluginError> {
         let n = (audio.frames_count() as usize).min(self.l.len());
+        let clock = &self.shared.state.clock;
+        if let Some(t) = process.transport {
+            self.timeline.update(t, clock, self.sr);
+        }
         if n == 0 {
+            for event in events.input.iter() {
+                if let Some(CoreEventSpace::Transport(t)) = event.as_core_event() {
+                    self.timeline.update(t, clock, self.sr);
+                }
+            }
             // Live sends parameter changes in empty blocks.
             PluginAudioProcessorParams::flush(self, events.input, events.output);
             return Ok(ProcessStatus::Continue);
         }
         let _fast = ct_core::engine::FlushDenormals::new();
-        let mut transport = Transport::default();
-        if let Some(t) = process.transport {
-            read_transport(t, &mut transport);
-        }
+        clock.frames.store(n as u32, Relaxed);
         let is_effect = self.engine.def.kind != ct_core::Kind::Instrument;
         read_port(&audio, if is_effect { 0 } else { usize::MAX }, &mut self.l[..n], &mut self.r[..n]);
         let side = self.engine.def.sidechain && {
@@ -113,10 +124,11 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
         };
         self.out.clear();
         let (mut from, mut idx, count) = (0u32, 0u32, events.input.len());
-        if count == 0 {
+        if count == 0 && !self.timeline.ramping() {
             // VST3 hosts are never told that a plugin sleeps, so it has to see to that itself.
             let sc = side.then(|| (&self.side[0][..n], &self.side[1][..n]));
-            if self.engine.rest(&mut self.l[..n], &mut self.r[..n], sc, transport) {
+            if self.engine.rest(&mut self.l[..n], &mut self.r[..n], sc, self.timeline.now) {
+                self.timeline.span(n as u32, self.sr);
                 from = n as u32;
             }
         }
@@ -128,6 +140,21 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
             while idx < count {
                 let Some(e) = events.input.get(idx) else { break };
                 let at = e.header().time().min(n as u32 - 1);
+                // Transport changes are sample-accurate, even closer than the
+                // automation coalescing interval or in a block with no notes.
+                if self.timeline.ramping() && at >= from + ct_core::CHUNK as u32 {
+                    to = from + ct_core::CHUNK as u32;
+                    break;
+                }
+                if let Some(CoreEventSpace::Transport(time)) = e.as_core_event() {
+                    if at > from {
+                        to = at;
+                        break;
+                    }
+                    self.timeline.update(time, clock, self.sr);
+                    idx += 1;
+                    continue;
+                }
                 let is_param = matches!(e.as_core_event(), Some(CoreEventSpace::ParamValue(_)));
                 if (is_param && at >= from + MIN_SEGMENT)
                     || (self.notes.len() == MAX_NOTES_PER_BLOCK && at > from + self.notes.last().unwrap().at)
@@ -155,12 +182,15 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
                 }
                 idx += 1;
             }
+            if self.timeline.ramping() {
+                to = to.min(from + ct_core::CHUNK as u32);
+            }
+            let transport = self.timeline.span(to - from, self.sr);
             let (a, b) = (from as usize, to as usize);
             let sc = side.then(|| (&self.side[0][a..b], &self.side[1][a..b]));
             let start = self.out.len();
             self.engine.process(&mut self.l[a..b], &mut self.r[a..b], sc, &self.notes, transport, &mut self.out);
             self.out[start..].iter_mut().for_each(|t| t.at += from);
-            transport.beat += (to - from) as f64 * transport.bpm / 60.0 / self.sr;
             from = to;
         }
 
@@ -300,22 +330,6 @@ fn write_port(audio: &mut clack_plugin::prelude::Audio, l: &[f32], r: &[f32]) {
             Ok(SampleType::F64(ch)) => write(ch, port == 0, |x| x as f64, l, r),
             Err(_) => {}
         }
-    }
-}
-
-fn read_transport(t: &TransportEvent, out: &mut Transport) {
-    use clack_plugin::events::event_types::TransportFlags as F;
-    if t.flags.contains(F::HAS_TEMPO) {
-        out.bpm = t.tempo;
-    }
-    out.playing = t.flags.contains(F::IS_PLAYING);
-    if t.flags.contains(F::HAS_BEATS_TIMELINE) {
-        out.beat = t.song_pos_beats.to_float();
-    } else if t.flags.contains(F::HAS_SECONDS_TIMELINE) {
-        out.beat = t.song_pos_seconds.to_float() * out.bpm / 60.0;
-    }
-    if t.flags.contains(F::HAS_TIME_SIGNATURE) && t.time_signature_denominator > 0 {
-        out.beats_per_bar = (t.time_signature_numerator as f64 * 4.0 / t.time_signature_denominator as f64).max(0.25);
     }
 }
 

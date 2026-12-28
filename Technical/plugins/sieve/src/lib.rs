@@ -128,7 +128,7 @@ impl Processor for Sieve {
             range: c.get(RANGE),
             reach: c.get(REACH),
             link: c.on(LINK),
-            round: (c.transport.beat / sync::beats(c.choice(EVERY))).floor() as i64,
+            round: (c.transport.beat / sync::in_meter(c.choice(EVERY), c.transport.beats_per_bar)).floor() as i64,
         };
         let (stft, gate) = (&mut self.stft[self.now], &mut self.gate[self.now]);
         let latency = stft.latency();

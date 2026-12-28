@@ -10,6 +10,7 @@ on:
       - 'rust-toolchain.toml'
       - 'Technical/native/**'
       - 'Technical/tools/openata_racks/**'
+      - 'Technical/tools/vst3_mpe_host/**'
       - 'Technical/tools/sample_import/**'
       - 'Outputs/Openata Racks/**'
       - 'Outputs/Openata Kits/**'
@@ -66,11 +67,13 @@ jobs:
         if: runner.os == 'Linux'
         with:
           node-version: 24
-      - name: Check packaged expression and preset migration
+      - name: Check device timing, expression and preset migration
         if: runner.os == 'Linux'
         run: |
           export CLAP_WRAPPER_CPP_DIR=$(python3 -c 'import sys;sys.path.insert(0,"Technical/scripts");import bundle; print(bundle.mended_wrapper())' | tail -1)
           sh Technical/tools/vst3_mpe_host/run.sh "$PWD/target/Openata/Openata.vst3" --all
+          sh Technical/tools/vst3_mpe_host/run.sh "$PWD/target/Openata/Openata.vst3" --timing
+          cargo test --locked -p ct-core -p ct-plugin -p ct-bridge --profile tools
           cargo test --locked -p openata --profile tools --lib compare_source_audio -- --ignored
           python3 Technical/tools/openata_racks/verify_host.py target/Openata/Openata.vst3 --all
           cargo test --locked -p openata --profile tools --example stress

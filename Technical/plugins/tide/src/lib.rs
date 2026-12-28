@@ -177,7 +177,7 @@ impl Processor for Tide {
         }
         let beat = c.choice(BEAT);
         let locked = beat > 0;
-        let beats = sync::beats(beat.max(1) - 1);
+        let beats = sync::in_meter(beat.max(1) - 1, c.transport.beats_per_bar);
         let wander = 2f32.powf(self.drift.tick() * 0.35 * c.get(DRIFT));
         let step = (c.get(RATE) * wander / self.sr) as f64;
         let (mut depth, mut pan, mut harmonic, mut level) = (c.ramp(DEPTH), c.ramp(PAN), c.ramp(HARMONIC), c.ramp_db(LEVEL));

@@ -34,7 +34,7 @@ fn hero(h: &mut Hero) {
     let trigger = if h.slot(3) > 1.5 { BEAT } else { h.p(TRIGGER) as usize };
     let bpm = h.sh.viz.bpm.get().max(1.0) as f64;
     let rate = h.p(RATE) as usize;
-    let ms = if trigger == FREE { h.p(FREE_MS) } else { (sync::seconds(rate, bpm) * 1000.0) as f32 };
+    let ms = if trigger == FREE { h.p(FREE_MS) } else { (sync::in_meter(rate, h.sh.clock.beats_per_bar.get() as f64) * 60. / bpm.max(1.) * 1000.0) as f32 };
     let shape = Shape::new(length, hold, h.p(SHAPE), h.p(DROP), ms);
     // Position of the beat-relative curve on the cycle.
     let shift = match trigger {

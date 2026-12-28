@@ -251,7 +251,7 @@ impl Processor for Tracer {
         }
         jump |= c.any_changed(&[LENGTH, OFFSET, SPREAD, SMOOTH, SWING]);
 
-        let beats = sync::beats(c.choice(LENGTH));
+        let beats = sync::in_meter(c.choice(LENGTH), c.transport.beats_per_bar);
         let beat_step = c.transport.bpm / 60.0 / self.sr as f64;
         jump |= run == 0 && ((c.transport.beat - self.next_beat).abs() > 1e-4 || c.transport.playing != self.playing);
         self.next_beat = c.transport.beat + c.n as f64 * beat_step;

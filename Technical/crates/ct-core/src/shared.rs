@@ -85,6 +85,7 @@ impl Capture {
 }
 
 pub struct Shared {
+    pub clock: crate::clock::Clock,
     pub media: crate::media::Media,
     pub specs: &'static [ParamSpec],
     values: Vec<AtomicF32>,
@@ -130,6 +131,7 @@ pub struct Recorder {
     pub state: AtomicU32,
     pub param: AtomicU32,
     pub beats: AtomicF32,
+    pub bars: AtomicU32,
     pub base: AtomicF32,
     /// Where in the loop recording began, 0..1.
     pub start: AtomicF32,
@@ -155,6 +157,7 @@ impl Shared {
         Self {
             specs, selector, banks,
             media: Default::default(),
+            clock: Default::default(),
             values: specs.iter().map(|s| AtomicF32::new(s.to_norm(s.default))).collect(),
             edits: ArrayQueue::new(4096),
             revision: AtomicU64::new(1),
@@ -185,6 +188,7 @@ impl Shared {
                 state: AtomicU32::new(recording::IDLE),
                 param: AtomicU32::new(0),
                 beats: AtomicF32::new(4.0),
+                bars: AtomicU32::new(0),
                 base: AtomicF32::new(0.0),
                 start: AtomicF32::new(0.0),
                 data: std::array::from_fn(|_| AtomicF32::new(0.0)),
@@ -225,8 +229,17 @@ impl Shared {
     }
     /// Wait for the knob to move, then record it for `beats` quarter notes.
     pub fn record_move(&self, i: usize, beats: f32) {
+        self.arm_move(i, beats, 0)
+    }
+    pub fn record_bars(&self, i: usize, bars: u8) {
+        if matches!(bars, 1 | 2 | 4 | 8) {
+            self.arm_move(i, self.clock.beats_per_bar.get() * bars as f32, bars)
+        }
+    }
+    fn arm_move(&self, i: usize, beats: f32, bars: u8) {
         let r = &self.recorder;
         r.param.store(i as u32, Relaxed);
+        r.bars.store(bars as u32, Relaxed);
         r.beats.set(beats.clamp(0.25, 64.0));
         r.base.set(self.norm(i));
         r.state.store(recording::ARMED, std::sync::atomic::Ordering::Release);
@@ -255,6 +268,7 @@ impl Shared {
         let mut m = self.movement();
         m.looped = data;
         m.loop_beats = r.beats.get();
+        m.loop_bars = r.bars.load(Relaxed) as u8;
         for r in &mut m.routes {
             if r.source == Source::Loop {
                 *r = crate::Route { source: Source::None, param: 0, depth: 0.0 };

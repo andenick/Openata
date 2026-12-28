@@ -9,11 +9,20 @@ Technical/tools/vst3_mpe_host/run.sh                                  # builds t
 Technical/tools/vst3_mpe_host/run.sh path/to/CommonTone.vst3          # the same for a finished file
 Technical/tools/vst3_mpe_host/run.sh path/to/CommonTone.vst3 Reed     # chosen plugins
 Technical/tools/vst3_mpe_host/run.sh path/to/CommonTone.vst3 --all    # every plugin, shorter
+Technical/tools/vst3_mpe_host/run.sh "$PWD/target/Openata/Openata.vst3" --timing
 ```
 
 Linux only. Needs `g++`, `python3` and `cargo`. Steinberg's headers come from the copy of `clap-wrapper` that cargo
 has fetched, so nothing is downloaded or stored here. Everything built goes to `target/vst3_mpe_host`, or to the
 folder in `MPE_HOST_BUILD`. The exit code is 0 if every check passed.
+
+## Openata tempo and position
+
+Use `--timing` on its own for nine timing checks. Run `--all` separately for the 134 Openata expression and bus checks.
+
+The timing test passes a constant signal through Openata Volume Shaper in Tremolo mode. It measures eighth notes at 120 and 150 BPM, changing tempo on a block boundary 307 frames after the first second. It repeats at 44.1, 48 and 96 kHz with buffer lengths from 1 to 1024 frames.
+
+The host also tests two partial VST3 process contexts. A musical position without a bar start must move the gain from a crest to a trough when the host jumps half a swing. With only the bar start and sample position, the swing must continue through the tempo change. In that test the host reports tempo only at the start and when it changes. A peak difference above 0.00001 from the full continuous timeline fails the check.
 
 ## What it does
 

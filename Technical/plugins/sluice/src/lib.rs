@@ -45,8 +45,11 @@ const OVER: usize = 2;
 
 /// Note length nearest to a rate, as an index into `sync::BEATS`.
 pub fn nearest_division(hz: f32, bpm: f64) -> usize {
+    division_in(hz, bpm, 4.)
+}
+fn division_in(hz: f32, bpm: f64, bar: f64) -> usize {
     let beats = (bpm / 60.0 / hz.max(1e-3) as f64).ln();
-    let off = |i: usize| (sync::BEATS[i].ln() - beats).abs();
+    let off = |i: usize| (sync::in_meter(i, bar).ln() - beats).abs();
     (0..sync::BEATS.len()).min_by(|a, b| off(*a).total_cmp(&off(*b))).unwrap_or(sync::D_1_BAR)
 }
 
@@ -152,7 +155,8 @@ impl Processor for Sluice {
         let shape = c.choice(SHAPE);
         let stereo = c.get(STEREO) as f64 / 360.0;
         let step = if c.on(SYNC) {
-            let beats = sync::beats(nearest_division(c.get(RATE), c.transport.bpm));
+            let bar = c.transport.beats_per_bar;
+            let beats = sync::in_meter(division_in(c.get(RATE), c.transport.bpm, bar), bar);
             self.turns = c.transport.beat / beats;
             c.transport.bpm / 60.0 / sr as f64 / beats
         } else {

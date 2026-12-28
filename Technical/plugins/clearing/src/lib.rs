@@ -56,7 +56,11 @@ pub fn depth_s(decay: f32) -> f32 {
 }
 /// The knobs turned into a tail, with the decay lock applied.
 pub fn shape_of(p: impl Fn(usize) -> f32, bpm: f64) -> Shape {
+    shape_in(p, bpm, 4.)
+}
+fn shape_in(p: impl Fn(usize) -> f32, bpm: f64, bar: f64) -> Shape {
     let beats = LOCK[(p(LOCKED) as usize).min(LOCK.len() - 1)];
+    let beats = if beats >= 4.0 { beats * 0.25 * bar } else { beats };
     let decay = if beats > 0.0 { (beats * 60.0 / bpm.max(20.0)) as f32 } else { p(DECAY) };
     Shape { size: p(SIZE), decay_s: decay.clamp(0.2, 20.0), bass: p(BASS), damping: p(DAMP), damp_hz: p(DAMP_HZ) }
 }
@@ -138,7 +142,7 @@ impl Processor for Clearing {
         20.0
     }
     fn process(&mut self, c: &mut Ctx, l: &mut [f32], r: &mut [f32]) {
-        let shape = shape_of(|i| c.get(i), c.transport.bpm);
+        let shape = shape_in(|i| c.get(i), c.transport.bpm, c.transport.beats_per_bar);
         self.space.set(shape, c.get(PRE), c.get(MOTION), c.on(FREEZE), c.n);
         for f in &mut self.low {
             f.set(SvfMode::Highpass, c.get(LOWCUT), 0.707, 0.0);

@@ -23,12 +23,11 @@ pub struct Panel {
     page: Page,
     touch: Source,
     camera: u8,
-    /// Loop length to record, in quarter notes.
-    beats: f32,
+    bars: u8,
 }
 impl Default for Panel {
     fn default() -> Self {
-        Self { page: Page::Lfo(0), touch: Source::Pressure, camera: 0, beats: 4.0 }
+        Self { page: Page::Lfo(0), touch: Source::Pressure, camera: 0, bars: 1 }
     }
 }
 const TOUCH: [(Source, &str); 6] = [
@@ -41,8 +40,8 @@ const TOUCH: [(Source, &str); 6] = [
 ];
 
 impl Panel {
-    pub fn beats(&self) -> f32 {
-        self.beats
+    pub fn bars(&self) -> u8 {
+        self.bars
     }
     pub fn source(&self) -> Source {
         match self.page {
@@ -446,7 +445,7 @@ fn loop_page(k: &mut Ink, r: Rect, m: &Movement, panel: &mut Panel) {
     let say = match state {
         recording::ARMED => format!("Turn {knob} now. Recording starts when it moves."),
         recording::RUNNING => format!("Recording {knob}…"),
-        _ if m.loop_beats > 0.0 => format!("Repeats every {} beats.", m.loop_beats),
+        _ if m.loop_beats > 0.0 => format!("Repeats every {} beats.", m.loop_length(k.sh.clock.beats_per_bar.get() as f64)),
         _ => "Right-click a knob and choose Record a move.".into(),
     };
     k.text(r.left_top(), Align2::LEFT_TOP, &say, state != recording::IDLE);
@@ -464,13 +463,17 @@ fn loop_page(k: &mut Ink, r: Rect, m: &Movement, panel: &mut Panel) {
     }
     let y = r.bottom() - 28.0;
     let w = (r.width() - 24.0) / 5.0;
-    for (n, (b, name)) in [(4.0, "1 bar"), (8.0, "2 bars"), (16.0, "4 bars"), (32.0, "8 bars")].into_iter().enumerate() {
+    for (n, (b, name)) in [(1, "1 bar"), (2, "2 bars"), (4, "4 bars"), (8, "8 bars")].into_iter().enumerate() {
         let c = Rect::from_min_size(pos2(r.left() + n as f32 * (w + 6.0), y), vec2(w, 26.0));
-        if k.button(c, ("beats", n), name, panel.beats == b).clicked() {
-            panel.beats = b;
+        if k.button(c, ("beats", n), name, if m.loop_beats > 0. { m.loop_bars == b } else { panel.bars == b }).clicked() {
+            panel.bars = b;
             // Before a recording this chooses its length; afterwards it stretches the loop.
             if m.loop_beats > 0.0 {
-                k.undoable(|m| m.loop_beats = b);
+                let span = k.sh.clock.beats_per_bar.get() * b as f32;
+                k.undoable(|m| {
+                    m.loop_bars = b;
+                    m.loop_beats = span.clamp(0.25, 64.);
+                });
             }
         }
     }
@@ -481,6 +484,7 @@ fn loop_page(k: &mut Ink, r: Rect, m: &Movement, panel: &mut Panel) {
         if !busy {
             k.undoable(|m| {
                 m.loop_beats = 0.0;
+                m.loop_bars = 0;
                 m.looped = [0.0; LOOP];
                 let to: Vec<_> = m.routes().filter(|r| r.source == Source::Loop).map(|r| r.param as usize).collect();
                 to.into_iter().for_each(|i| _ = m.connect(Source::Loop, i, 0.0));

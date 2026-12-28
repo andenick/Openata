@@ -92,7 +92,32 @@ fn load(shared: &Shared, sound: &Sound) {
 /// Render `input` (silence for instruments) and `notes`, sorted by position. Starts from a freshly
 /// reset plugin at the first beat of the song, so equal arguments give equal results. `None` if `go` said to stop.
 pub fn render(def: &'static PluginDef, sound: &Sound, input: &Audio, notes: &[Timed], bpm: f32, go: &dyn Fn() -> bool) -> Option<Rendered> {
-    const BLOCK: usize = 512;
+    render_at(def, sound, input, notes, Timing { bpm, bar: 4., frames: 512 }, go)
+}
+
+/// Keep timing identical for all candidates, even if the user starts a new
+/// transport section or changes their interface during the comparison.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) struct Timing {
+    pub bpm: f32,
+    pub bar: f32,
+    pub frames: usize,
+}
+impl Timing {
+    pub fn capture(sh: &Shared) -> Self {
+        let local = sh.clock.local();
+        let frames = sh.clock.frames.load(std::sync::atomic::Ordering::Relaxed) as usize;
+        Self {
+            bpm: local.map_or_else(|| sh.clock.host_bpm().unwrap_or_else(|| sh.viz.bpm.get()), |t| t.bpm),
+            bar: local.map_or_else(|| sh.clock.host_meter().map_or_else(|| sh.clock.beats_per_bar.get(),
+                |(n,d)| n as f32 * 4. / d as f32), |t| t.beats_per_bar() as f32),
+            frames: if frames == 0 { 512 } else { frames },
+        }
+    }
+}
+
+pub(crate) fn render_at(def: &'static PluginDef, sound: &Sound, input: &Audio, notes: &[Timed], time: Timing, go: &dyn Fn() -> bool) -> Option<Rendered> {
+    let Timing { bpm, bar, frames } = time;
     let shared = Arc::new(Shared::new(def.params));
     load(&shared, sound);
     let mut engine = Engine::new(def, shared.clone());
@@ -101,16 +126,16 @@ pub fn render(def: &'static PluginDef, sound: &Sound, input: &Audio, notes: &[Ti
     let mut out = input.clone();
     out.l.resize(input.len() + lat, 0.0);
     out.r.resize(input.len() + lat, 0.0);
-    let mut transport = Transport { playing: true, bpm: bpm as f64, ..Default::default() };
+    let mut transport = Transport { playing: true, bpm: bpm as f64, beats_per_bar: bar as f64, ..Default::default() };
     let (mut sent, mut all) = (Vec::with_capacity(4096), vec![]);
     let mut meters = vec![[0.0, f32::MAX, f32::MIN]; def.meters.len()];
-    let blocks = out.len().div_ceil(BLOCK).max(1) as f32;
+    let blocks = out.len().div_ceil(frames).max(1) as f32;
     let (mut pos, mut next) = (0, 0);
     while pos < out.len() {
         if !go() {
             return None;
         }
-        let n = BLOCK.min(out.len() - pos);
+        let n = frames.min(out.len() - pos);
         let mut events = vec![];
         while let Some(t) = notes.get(next).filter(|t| (t.at as usize) < pos + n) {
             events.push(Timed { at: t.at - pos as u32, note: t.note });

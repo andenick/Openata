@@ -1,6 +1,6 @@
 // A small VST3 host that plays our instruments the way a host with MPE does, and measures what comes out.
 //
-// usage: vst3_mpe_host <bundle.vst3> [--all] [plugin name ...]
+// usage: vst3_mpe_host <bundle.vst3> [--all | --timing | plugin name ...]
 //
 // See README.md. Every take loads a fresh instance, so two takes differ only in what is played.
 #include "pluginterfaces/base/funknownimpl.h"
@@ -24,6 +24,7 @@
 #include <cstdarg>
 #include <cstdio>
 #include <functional>
+#include <iterator>
 #include <memory>
 #include <map>
 #include <set>
@@ -543,20 +544,111 @@ static void holes(const Plugin& p) {
           ins == 1 ? "" : same ? ", plays on without its sidechain" : ", SILENT without its sidechain");
 }
 
+// VST3 supplies transport once per process call. Make the 120 -> 150 BPM
+// change on a deliberately short block boundary, 307 frames after a second.
+// Only projectTimeMusic is a beat cursor. The bar start may stay unchanged for
+// thousands of samples, and the tempo flag may be missing between changes.
+enum class Timing { Full, ProjectOnly, BarOnly };
+static vector<float> tremolo(const Plugin& p, int rate, Timing timing) {
+    auto x = p.open();
+    // Eighth-note swing in Tremolo, index 9 of the 0..21 Length range.
+    string json = R"({"plugin":"volume-shaper","params":{"mode":1,"shape":0.5,)"
+                  R"("length":0.42857142857142855,"depth":1,"pan":-1,"offset":0,"output":0}})";
+    MemoryStream stream(json.data(), json.size());
+    ProcessSetup setup{kRealtime, kSample32, 1024, double(rate)};
+    if (x->comp->setState(&stream) != kResultOk || x->proc->setupProcessing(setup) != kResultOk)
+        throw std::runtime_error("cannot set up Volume Shaper");
+    for (auto dir : {kInput, kOutput})
+        for (int32 b = 0; b < x->comp->getBusCount(kAudio, dir); ++b)
+            x->comp->activateBus(kAudio, dir, b, true);
+    if (x->comp->setActive(true) != kResultOk || x->proc->setProcessing(true) != kResultOk)
+        throw std::runtime_error("cannot start Volume Shaper");
+    HostProcessData d;
+    d.prepare(*x->comp, setup.maxSamplesPerBlock, kSample32);
+    ProcessContext t{};
+    d.processMode = kRealtime;
+    d.processContext = &t;
+    t.sampleRate = rate;
+    t.timeSigNumerator = 4;
+    t.timeSigDenominator = 4;
+    const int change = rate + 307;
+    vector<float> audio(2 * rate);
+    constexpr int sizes[] = {37, 256, 511, 64, 1024, 1, 128};
+    for (int at = 0, k = 0; at < 2 * rate; ++k) {
+        const int n = std::min(sizes[k % std::size(sizes)], (at < change ? change : 2 * rate) - at);
+        const double beat = 2.0 * at / rate + 0.5 * std::max(0, at - change) / rate;
+        t.state = ProcessContext::kPlaying | ProcessContext::kTimeSigValid;
+        if (timing != Timing::ProjectOnly) t.state |= ProcessContext::kBarPositionValid;
+        if (timing != Timing::BarOnly) t.state |= ProcessContext::kProjectTimeMusicValid;
+        if (timing != Timing::BarOnly || at == 0 || at == change) t.state |= ProcessContext::kTempoValid;
+        t.projectTimeSamples = at;
+        t.tempo = at < change ? 120 : 150;
+        // ProjectOnly seeks half a swing, testing that a supplied musical
+        // position takes precedence over seconds even without a bar flag.
+        t.projectTimeMusic = beat + (timing == Timing::ProjectOnly && at >= change ? 0.25 : 0);
+        t.barPositionMusic = 4 * std::floor(beat / 4);
+        d.numSamples = n;
+        for (int32 b = 0; b < d.numInputs; ++b)
+            for (int32 c = 0; c < d.inputs[b].numChannels; ++c)
+                std::fill_n(d.inputs[b].channelBuffers32[c], n, b == 0 ? 0.25f : 0.f);
+        auto out = d.outputs[0].channelBuffers32;
+        std::fill_n(out[0], n, NAN);
+        if (x->proc->process(d) != kResultOk) throw std::runtime_error("Volume Shaper process failed");
+        std::copy_n(out[0], n, audio.data() + at);
+        at += n;
+    }
+    x->proc->setProcessing(false);
+    x->comp->setActive(false);
+    return audio;
+}
+
+static void timing_checks(const Plugin& p) {
+    for (int rate : {44100, 48000, 96000}) {
+        const int change = rate + 307;
+        auto full = tremolo(p, rate, Timing::Full);
+        auto seek = tremolo(p, rate, Timing::ProjectOnly);
+        auto bars = tremolo(p, rate, Timing::BarOnly);
+        // Measure one period from each rising threshold crossing to the next.
+        int last = 0, before = 0, after = 0;
+        bool periods = true, finite = true;
+        float error = 0;
+        for (int i = rate / 10; i < 2 * rate; ++i) {
+            finite &= std::isfinite(full[i]) && std::isfinite(seek[i]) && std::isfinite(bars[i]);
+            error = std::max(error, std::abs(full[i] - bars[i]));
+            if (full[i - 1] < 0.125f && full[i] >= 0.125f) {
+                if (last && (i < change || last >= change)) {
+                    const int bpm = i < change ? 120 : 150;
+                    periods &= std::abs(i - last - rate * 30.0 / bpm) <= 2;
+                    if (i < change) ++before;
+                    else ++after;
+                }
+                last = i;
+            }
+        }
+        check(finite && periods && before >= 2 && after >= 2,
+              "%d Hz, eighth notes follow 120 then 150 BPM, blocks of 1 to 1024 frames", rate);
+        check(seek[change - 1] > 0.18f && seek[change + 512] < 0.05f && full[change + 512] > 0.18f,
+              "%d Hz, project beat seek without bar position", rate);
+        check(finite && error < 1e-5f, "%d Hz, bar start without project beat, peak difference %.7f", rate, error);
+    }
+}
+
 int main(int argc, char** argv) {
     // The wrapper prints notes of its own to the standard output. They go where its errors go.
     report = fdopen(dup(1), "w");
     setvbuf(report, nullptr, _IOLBF, 0);
     dup2(2, 1);
-    if (argc < 2) return fprintf(report, "usage: %s <bundle.vst3> [--all] [plugin name ...]\n", argv[0]), 2;
+    if (argc < 2) return fprintf(report, "usage: %s <bundle.vst3> [--all | --timing | plugin name ...]\n", argv[0]), 2;
     string error;
     auto module = VST3::Hosting::Module::create(argv[1], error);
     if (!module) return fprintf(report, "cannot load %s: %s\n", argv[1], error.c_str()), 2;
     module->getFactory().setHostContext(&app);
     bool all = false;
+    const bool timing = argc == 3 && string(argv[2]) == "--timing";
     std::set<string> names;
     for (int i = 2; i < argc; ++i) string(argv[i]) == "--all" ? (void)(all = true) : (void)names.insert(argv[i]);
     if (!all && names.empty()) names = {"Loom", "Vesper", "Tine", "Keel"};
+    if (timing) names = {"Openata Volume Shaper"};
 
     // Knobs that must stand elsewhere. Loom's slide turns a warp that is off. All of Tine's notes go through one
     // amplifier, so a louder note presses down the others, as in a real one: with less drive this can be told
@@ -571,6 +663,10 @@ int main(int argc, char** argv) {
             p.look();
             found++;
             fprintf(report, "%s\n", c.name().c_str());
+            if (timing) {
+                timing_checks(p);
+                continue;
+            }
             parameters(p);
             all || p.event_inputs == 0 ? quick(p, c.name()) : full(p);
             holes(p);

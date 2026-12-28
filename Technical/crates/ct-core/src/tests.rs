@@ -593,3 +593,60 @@ fn expression_flood_preserves_releases_without_growing_the_buffer() {
         }
     }
 }
+
+#[test]
+fn host_clock_overrides_are_project_local_and_survive_reopen() {
+    use crate::clock::LocalTime;
+    let sh = Arc::new(Shared::new(PARAMS));
+    let mut engine = Engine::new(&DEF, sh.clone());
+    let local = LocalTime { bpm: 93.5, numerator: 7, denominator: 8 };
+    let original = DEF.project_state(&sh);
+    assert!(original.get("clock").is_none());
+    assert!(sh.set_clock(Some(local)));
+    assert_eq!(DEF.save(&sh), original);
+    let project = DEF.project_state(&sh);
+    assert!(!sh.set_clock(Some(LocalTime { bpm: f32::NAN, ..local })));
+    let mut broken = project.clone();
+    broken["clock"]["denominator"] = 3.into();
+    broken["params"]["gain"] = (-30.).into();
+    assert!(DEF.restore_project(&sh, &broken).is_err());
+    assert_eq!(DEF.project_state(&sh), project);
+    let fresh = Shared::new(PARAMS);
+    DEF.restore_project(&fresh, &project).unwrap();
+    assert_eq!(fresh.clock.local(), Some(local));
+    let host = Transport { beat: 8.5, bpm: 156., beats_per_bar: 3., playing: true };
+    for sr in [44100., 48000., 96000.] {
+        engine.prepare(sr);
+        for n in [1, 31, 64, 173, 1024] {
+            let mut l = vec![0.; n];
+            let mut r = vec![0.; n];
+            engine.process(&mut l, &mut r, None, &[], host, &mut vec![]);
+            assert_eq!(sh.viz.sample_rate.get(), sr);
+            assert_eq!(sh.viz.bpm.get(), 93.5);
+            assert_eq!(sh.clock.beats_per_bar.get(), 3.5);
+        }
+    }
+    DEF.restore_project(&sh, &original).unwrap();
+    engine.process(&mut [0.; 32], &mut [0.; 32], None, &[], host, &mut vec![]);
+    assert_eq!(sh.viz.beat.get(), 8.5);
+    assert_eq!(sh.viz.bpm.get(), 156.);
+    assert_eq!(sh.clock.beats_per_bar.get(), 3.);
+}
+
+#[test]
+fn bars_use_the_meter_but_notes_and_legacy_loops_keep_their_beats() {
+    for bar in [3., 3.5, 4., 5.] {
+        for i in 0..4 {
+            assert_eq!(sync::in_meter(sync::D_1_BAR+i, bar), bar * (1 << i) as f64);
+            assert_eq!(movement::cycle_beats(3-i as u8, bar), bar * (1 << i) as f64);
+        }
+        assert_eq!(sync::in_meter(sync::D_1_8, bar), 0.5);
+        assert_eq!(movement::cycle_beats(11, bar), 0.5);
+    }
+    let mut m = Movement { loop_beats: 4., ..Default::default() };
+    assert_eq!(Movement::load(&m.save(PARAMS), PARAMS).unwrap().loop_length(3.), 4.);
+    m.loop_bars = 1;
+    let reopened = Movement::load(&m.save(PARAMS), PARAMS).unwrap();
+    assert_eq!(reopened.loop_length(3.), 3.);
+    assert_eq!(reopened.loop_length(3.5), 3.5);
+}

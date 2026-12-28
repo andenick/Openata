@@ -13,6 +13,14 @@ The [54-tool native preview](Technical/docs/NATIVE_PREVIEW.md) contains CLAP and
 - Drop a WAV into [Openata Sample Import](Outputs/Openata%20Sample%20Import.html) to make a Sampler Rack with embedded audio or an SFZ for another player. Map the whole keyboard, cue points or 4–64 equal slices to pads.
 - Browse [Openata Studio](Outputs/Openata%20Studio.html) for 2,337 sound recipes, 324 rhythm references, per-drum timing and velocity editing, and MIDI file export.
 
+## Timing in your DAW
+
+The sample rate and audio buffer follow the host. Change them in the host’s audio preferences. Installation leaves the existing settings intact.
+
+- **Native instruments and effects** follow host tempo and meter by default. Click the clock at the lower right to see audio settings or choose a local BPM and meter for one instance. See [the native guide](Technical/native/README.md#host-audio-and-clock).
+- **Max for Live** devices with a [Timing bank](Technical/m4l/OPENATA_MAX.md#timing) start on Follow Live. MIDI Tools with a Meter menu follow clip or Set timing by default.
+- **Offline Studio** follows an imported file’s tempo and time signatures. [Manual reference settings](Technical/tools/studio/README.md) leave its original events in the exported MIDI.
+
 ## Earlier Common Tone baseline
 
 The following table records the original suite. For the current preview, see the [implementation checkpoint](Technical/docs/NATIVE_PREVIEW.md).

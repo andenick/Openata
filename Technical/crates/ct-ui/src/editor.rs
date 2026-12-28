@@ -240,7 +240,7 @@ impl Editor {
             self.set_moving(true);
         }
         if let Some(i) = self.ctl.record.take() {
-            self.shared.record_move(i, self.panel.beats());
+            self.shared.record_bars(i, self.panel.bars());
             self.panel.open(Source::Loop);
             self.set_moving(true);
         }
@@ -550,12 +550,13 @@ impl Editor {
         if !head.is_empty() {
             x = p.text(pos2(x, y), Align2::LEFT_CENTER, head, bold(12.5), th.text).right() + 8.0;
         }
-        let mut job = egui::text::LayoutJob::simple(text, regular(12.5), th.muted, WIDTH - x - PAD - 108.0);
+        let mut job = egui::text::LayoutJob::simple(text, regular(12.5), th.muted, WIDTH - x - PAD - 202.0);
         job.wrap.max_rows = 1;
         job.wrap.overflow_character = Some('…');
         let g = p.layout_job(job);
         p.galley(pos2(x, y - g.size().y / 2.0), g, th.muted);
-        p.text(pos2(WIDTH - PAD, y), Align2::RIGHT_CENTER, if def.params[0].host.is_some() { "Openata · Draft" } else { "Common Tone" }, regular(11.5), th.muted);
+        let clock = Rect::from_center_size(pos2(WIDTH - PAD - 96., y), vec2(192., 24.));
+        crate::clock::show(ui, clock, &self.shared, th);
     }
 }
 

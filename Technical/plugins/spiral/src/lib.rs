@@ -171,7 +171,7 @@ impl Processor for Spiral {
         self.fresh = false;
         let keep = c.get(KEEP) > 20.5;
         let beat = c.choice(BEAT);
-        let beats = sync::beats(beat.max(1) - 1);
+        let beats = sync::in_meter(beat.max(1) - 1, c.transport.beats_per_bar);
         let hz = if beat > 0 { c.transport.bpm / 60.0 / beats } else { c.get(RATE) as f64 };
         let (mut mix, mut gain, mut feedback) = (c.ramp(MIX), c.ramp_db(LEVEL), c.ramp(FEEDBACK));
         let hurry = 1.0 / (0.005 * self.sr);

@@ -17,6 +17,16 @@ This development package contains 26 instruments and 28 effects in **one VST3 bu
 | Linux | `~/.vst3` and `~/.clap` |
 | macOS builds | `~/Library/Audio/Plug-Ins/VST3` and `~/Library/Audio/Plug-Ins/CLAP` |
 
+## Host audio and clock
+
+Installation leaves your DAW and interface settings alone. Use the DAW’s audio preferences to change sample rate or hardware buffer size. All instances take the audio format from the host on activation, including after the DAW restarts its audio engine. During playback or export the host can send shorter or unequal blocks.
+
+Click **Clock** (or the tempo readout) at the lower right of the editor. **Host audio** shows the sample rate, maximum block length and last block processed. The last block can differ from your hardware buffer.
+
+**Follow host tempo and meter** starts on. Synced controls follow the host’s musical position, tempo and time signature. One bar in 7/8 lasts 3½ quarter notes. Free rates in hertz and times in milliseconds stay absolute. If timing information is incomplete, Openata keeps the last valid values. Before any arrive, it uses 120 BPM and 4/4.
+
+To run one device independently, clear **Follow host tempo and meter**. Drag or click the BPM and meter values. Local timing starts with the host settings and advances independently of tempo changes and timeline jumps, while playback remains under host control. Recheck the box to rejoin the current host clock. Overrides travel with each instance when you save the project. Changing sounds leaves that choice alone. Older projects start in Follow mode.
+
 ## Sounds and controls
 
 - The preset browser includes 2,277 converted sounds, 60 new candidates and 15 starting settings for the new engines. Try **Felt to Foil** in Electric Piano and **Glass Bellows** in Synth. The new sounds still need listening and loudness review.

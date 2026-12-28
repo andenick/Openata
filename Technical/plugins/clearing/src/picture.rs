@@ -27,7 +27,7 @@ pub fn hero(h: &mut Hero) {
     let full = h.rect;
     let view = View { r: Rect::from_min_max(full.min + vec2(0.0, 2.0), full.max - vec2(132.0, 20.0)) };
     let bpm = h.sh.viz.bpm.get() as f64;
-    let shape = shape_of(|i| h.p(i), bpm);
+    let shape = shape_in(|i| h.p(i), bpm, h.sh.clock.beats_per_bar.get() as f64);
     let frozen = h.on(FREEZE);
     let depth = depth_s(shape.decay_s);
     let (lc, hc) = (h.p(LOWCUT), h.p(HIGHCUT));

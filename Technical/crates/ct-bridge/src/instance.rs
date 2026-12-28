@@ -111,6 +111,7 @@ struct State {
 /// current sound of the next one.
 struct Probe {
     of: Heard,
+    time: offline::Timing,
     input: Audio,
     input_lufs: Option<f64>,
     notes: Vec<Timed>,
@@ -385,6 +386,12 @@ impl Entry {
             let sr = self.shared.viz.sample_rate.get();
             v["latency_samples"] = offline::latency(self.def, &snap, sr).into();
             v["sample_rate"] = view::tidy(sr);
+            let time = offline::Timing::capture(&self.shared);
+            v["clock"] = json!({
+                "follow": self.shared.clock.local().is_none(), "bpm": time.bpm, "beats_per_bar": time.bar,
+                "last_block_frames": self.shared.clock.frames.load(Relaxed),
+                "max_block_frames": self.shared.clock.maximum.load(Relaxed)
+            });
         }
         Ok(v)
     }
@@ -454,7 +461,7 @@ impl Entry {
         let limit = (peak[2].get().max(peak[3].get()) * 1.41).max(1.0);
         let tx = self.write(s, client, reason, to, moving, preset)?;
         if let (Some(tx), true) = (&tx, self.def.kind != Kind::Midi) {
-            let once = movement::cycle(&self.shared.movement(), self.shared.viz.bpm.get()).min(WATCH_AT_MOST);
+            let once = movement::cycle(&self.shared.movement(), self.shared.viz.bpm.get(), self.shared.clock.beats_per_bar.get() as f64).min(WATCH_AT_MOST);
             s.watch = Some(Watch { tx: tx.clone(), until: Instant::now() + WATCH_FOR.max(Duration::from_secs_f32(once)), limit });
         }
         Ok(tx)
@@ -644,7 +651,8 @@ impl Entry {
 
     /// The input for a prediction, kept for the next one if it still fits.
     fn probe(&self, old: Option<Probe>) -> Result<Probe, Error> {
-        let (sr, bpm) = (self.shared.viz.sample_rate.get(), self.shared.viz.bpm.get());
+        let time = offline::Timing::capture(&self.shared);
+        let (sr, bpm) = (self.shared.viz.sample_rate.get(), time.bpm);
         let recorded = self.with(|s| s.heard.as_ref().filter(|(_, a)| a.peak() >= 1e-3 && self.def.kind == Kind::Effect).map(|h| h.0));
         let of = match recorded {
             Some(at) => Heard::Recording(at),
@@ -653,7 +661,7 @@ impl Entry {
                 Heard::Test { step: if live > 1e-3 { (2.0 * live.log2()).round() as i32 } else { -2 }, bpm, sr }
             }
         };
-        if let Some(p) = old.filter(|p| p.of == of) {
+        if let Some(p) = old.filter(|p| p.of == of && p.time == time) {
             return Ok(p);
         }
         let mut notes = vec![];
@@ -672,7 +680,7 @@ impl Entry {
             a
         };
         let input_lufs = ct_analysis::level_while(&input.l, &input.r, input.sr, &|| true).and_then(|l| l.integrated_lufs);
-        Ok(Probe { of, input, input_lufs, notes, known: VecDeque::new() })
+        Ok(Probe { of, time, input, input_lufs, notes, known: VecDeque::new() })
     }
 
     /// The level of a sound. If something moves in it, the loudest of it running, held at the top
@@ -686,10 +694,9 @@ impl Entry {
             let still = |knobs| Sound { knobs, movement: Movement::default() };
             all.extend(movement::extremes(&sound.knobs, &sound.movement).map(still));
         }
-        let bpm = self.shared.viz.bpm.get();
         let mut level = Level::default();
         for s in &all {
-            let a = offline::render(self.def, s, &p.input, &p.notes, bpm, go)?.audio;
+            let a = offline::render_at(self.def, s, &p.input, &p.notes, p.time, go)?.audio;
             level = level.louder(ct_analysis::level_while(&a.l, &a.r, a.sr, go)?);
         }
         if p.known.len() == 8 {
@@ -825,7 +832,7 @@ impl Entry {
             };
             // One render per turn, so other clients are not kept waiting for all of them.
             if let Some((_, sound)) = todo.get(done.len()) {
-                let Some(r) = offline::render(e.def, sound, &m.audio, &m.notes, m.bpm, go) else { return stopped() };
+                let Some(r) = offline::render_at(e.def, sound, &m.audio, &m.notes, m.time, go) else { return stopped() };
                 let mut a = r.audio.skip(m.settle);
                 a.fade(m.settle > 0, true);
                 let Some(report) = ct_analysis::analyse_while(&a.l, &a.r, a.sr, go) else { return stopped() };
@@ -846,11 +853,12 @@ impl Entry {
     }
 
     fn material(&self, seconds: f32) -> Material {
-        let (sr, bpm) = (self.shared.viz.sample_rate.get(), self.shared.viz.bpm.get());
+        let time = offline::Timing::capture(&self.shared);
+        let (sr, bpm) = (self.shared.viz.sample_rate.get(), time.bpm);
         if self.def.kind != Kind::Effect {
             let text = offline::default_notes(self.def);
             let notes = offline::parse_notes(text, bpm, sr).expect("the built-in phrase is valid");
-            return Material { audio: Audio::silence(seconds, sr), notes, bpm, settle: 0, from: "a built-in test phrase; the notes in the project are not recorded".into() };
+            return Material { audio: Audio::silence(seconds, sr), notes, time, settle: 0, from: "a built-in test phrase; the notes in the project are not recorded".into() };
         }
         if let Some((age, mut audio)) = self.recent_input(0.0) {
             audio.truncate((seconds * audio.sr) as usize);
@@ -859,16 +867,16 @@ impl Entry {
             p.prepare(audio.sr);
             let settle = ((p.tail() * audio.sr) as usize).min(audio.len() / 4);
             let from = format!("{:.1} s of real input, recorded {age:.0} s ago", audio.len() as f32 / audio.sr);
-            return Material { audio, notes: vec![], bpm, settle, from };
+            return Material { audio, notes: vec![], time, settle, from };
         }
         let name = offline::default_source(self.def);
         let audio = offline::source(name, seconds, sr, bpm).unwrap_or_else(|| Audio::silence(seconds, sr));
-        Material { audio, notes: vec![], bpm, settle: 0, from: format!("the built-in test sound {name}, because no input was heard; play the track for a real answer") }
+        Material { audio, notes: vec![], time, settle: 0, from: format!("the built-in test sound {name}, because no input was heard; play the track for a real answer") }
     }
 
     fn tried(&self, todo: &[(Vec<Change>, Sound)], done: &[Tried], m: &Material, full: bool) -> Value {
         let midi = self.def.kind == Kind::Midi;
-        let show = |d: &Tried| if midi { view::notes(&d.notes, m.audio.sr, m.bpm) } else { view::report(&d.report, full) };
+        let show = |d: &Tried| if midi { view::notes(&d.notes, m.audio.sr, m.time.bpm) } else { view::report(&d.report, full) };
         let key = if midi { "notes" } else { "output" };
         let input = m.audio.report();
         let (current, rest) = (&done[0], &done[1..]);
@@ -923,7 +931,7 @@ struct Tried {
 struct Material {
     audio: Audio,
     notes: Vec<Timed>,
-    bpm: f32,
+    time: offline::Timing,
     /// Samples to ignore at the start.
     settle: usize,
     from: String,

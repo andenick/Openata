@@ -3,6 +3,7 @@
 //! A plugin library is one line: `ct_plugin::export!(&[&ct_keel::PLUGIN]);`
 
 mod audio;
+mod timeline;
 mod entry;
 mod main_thread;
 mod pace;

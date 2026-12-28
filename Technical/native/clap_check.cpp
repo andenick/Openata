@@ -3,6 +3,8 @@
 #include <clap/ext/remote-controls.h>
 #include <cassert>
 #include <algorithm>
+#include <array>
+#include <iterator>
 #include <cstdlib>
 #include <clap/ext/state.h>
 #include <cmath>
@@ -113,12 +115,15 @@ static float play_block(const clap_plugin_t *p, bool retrigger) {
     return peak;
 }
 
-// Recall a recording from short host reads. The test waveform is digital silence.
-// Clearing it must make the built-in piano audible again on the next activation.
-static void check_recording(const clap_plugin_t *p) {
-    auto state = static_cast<const clap_plugin_state_t *>(p->get_extension(p, CLAP_EXT_STATE));
-    assert(state);
-    auto load = [&](const std::string &text) {
+// Deliberately use short reads and writes so host state must survive stream boundaries.
+struct Project {
+    const clap_plugin_t *p;
+    const clap_plugin_state_t *state;
+    explicit Project(const clap_plugin_t *plugin)
+        : p(plugin), state(static_cast<const clap_plugin_state_t *>(p->get_extension(p, CLAP_EXT_STATE))) {
+        assert(state);
+    }
+    bool load(const std::string &text) const {
         struct Reader { const std::string &data; size_t i; } cursor{text, 0};
         clap_istream_t stream{&cursor, [](const clap_istream_t *s, void *buf, uint64_t size) -> int64_t {
             auto &c = *static_cast<Reader *>(s->ctx);
@@ -128,8 +133,8 @@ static void check_recording(const clap_plugin_t *p) {
             return n;
         }};
         return state->load(p, &stream);
-    };
-    auto save = [&]() {
+    }
+    std::string save() const {
         std::string text;
         clap_ostream_t stream{&text, [](const clap_ostream_t *s, const void *buf, uint64_t size) -> int64_t {
             auto n = std::min<uint64_t>(size, 61);
@@ -138,7 +143,15 @@ static void check_recording(const clap_plugin_t *p) {
         }};
         assert(state->save(p, &stream));
         return text;
-    };
+    }
+};
+
+// Recall a recording from short host reads. The test waveform is digital silence.
+// Clearing it must make the built-in piano audible again on the next activation.
+static void check_recording(const clap_plugin_t *p) {
+    Project project(p);
+    auto load = [&](const std::string &text) { return project.load(text); };
+    auto save = [&]() { return project.save(); };
     auto peak = [&]() { return play_block(p, false); };
     // 4096 mono frames at 48 kHz. One project, one recording, no external path.
     auto original = save();
@@ -158,6 +171,142 @@ static void check_recording(const clap_plugin_t *p) {
         assert(save() == original);
     }
     puts("CLAP Sampler playback, recording recall and legacy bank reset passed");
+}
+
+// A steady stereo input makes the Tremolo mode's eighth notes visible directly
+// in the output. The host jumps from a crest to a trough and changes tempo 307
+// samples into one buffer. Compare with a host that splits at the same sample.
+static clap_event_transport_t transport(double bpm, double beat, uint32_t time = 0) {
+    clap_event_transport_t t{};
+    t.header.size = sizeof t;
+    t.header.type = CLAP_EVENT_TRANSPORT;
+    t.header.time = time;
+    t.flags = CLAP_TRANSPORT_HAS_TEMPO | CLAP_TRANSPORT_HAS_BEATS_TIMELINE |
+              CLAP_TRANSPORT_HAS_TIME_SIGNATURE | CLAP_TRANSPORT_IS_PLAYING;
+    t.tempo = bpm;
+    t.song_pos_beats = std::llround(beat * CLAP_BEATTIME_FACTOR);
+    t.tsig_num = 4;
+    t.tsig_denom = 4;
+    t.bar_number = int32_t(beat / 4);
+    t.bar_start = int64_t(t.bar_number) * 4 * CLAP_BEATTIME_FACTOR;
+    return t;
+}
+
+using Transition = std::array<float, 1024>;
+static Transition measure_clock(const clap_plugin_t *p, unsigned rate, bool split, bool manual) {
+    constexpr unsigned offset = 307;
+    const unsigned jump = rate + offset;
+    constexpr unsigned sizes[] = {37, 256, 511, 64, 1024, 1, 128};
+    float left[1024], right[1024], a[1024], b[1024];
+    float *in[] = {left, right}, *out[] = {a, b};
+    clap_audio_buffer_t source{}, result{};
+    source.channel_count = result.channel_count = 2;
+    source.data32 = in;
+    result.data32 = out;
+    auto change = transport(150, 2.25, offset);
+    clap_input_events_t events{};
+    events.size = [](const clap_input_events_t *e) { return e->ctx ? 1u : 0u; };
+    events.get = [](const clap_input_events_t *e, uint32_t i) {
+        return e->ctx && i == 0 ? &static_cast<const clap_event_transport_t *>(e->ctx)->header : nullptr;
+    };
+    clap_output_events_t output{};
+    output.try_push = [](const clap_output_events_t *, const clap_event_header_t *) { return true; };
+    clap_process_t block{};
+    block.audio_inputs_count = block.audio_outputs_count = 1;
+    block.audio_inputs = &source;
+    block.audio_outputs = &result;
+    block.in_events = &events;
+    block.out_events = &output;
+    Transition transition{};
+    unsigned edges[16]{}, count = 0;
+    float prev = 0;
+    assert(p->activate(p, rate, 1, 1024));
+    p->reset(p);
+    assert(p->start_processing(p));
+    for (unsigned at = 0, k = 0; at < 2 * rate; ++k) {
+        unsigned n = std::min(sizes[k % std::size(sizes)], 2 * rate - at);
+        if (at < rate) n = std::min(n, rate - at);
+        if (at == rate) n = split ? offset : 1024;
+        if (at == jump) n = 1024 - offset;
+        auto t = at < jump ? transport(120, 2.0 * at / rate)
+                           : transport(150, 2.25 + 2.5 * (at - jump) / rate);
+        events.ctx = !split && at == rate ? &change : nullptr;
+        block.steady_time = at;
+        block.frames_count = n;
+        block.transport = &t;
+        std::fill_n(left, n, 0.25f);
+        std::fill_n(right, n, 0.25f);
+        std::fill_n(a, n, NAN);
+        std::fill_n(b, n, NAN);
+        assert(p->process(p, &block) != CLAP_PROCESS_ERROR);
+        for (unsigned i = 0; i < n; ++i) {
+            unsigned frame = at + i;
+            assert(std::isfinite(a[i]) && std::isfinite(b[i]));
+            if (frame >= rate && frame < rate + transition.size()) transition[frame - rate] = a[i];
+            if (frame > rate / 10 && prev < 0.125f && a[i] >= 0.125f) {
+                assert(count < std::size(edges));
+                edges[count++] = frame;
+            }
+            prev = a[i];
+        }
+        at += n;
+    }
+    p->stop_processing(p);
+    p->deactivate(p);
+
+    // Eighth-note period = sample rate * 30 / BPM. In manual mode even the
+    // interval spanning the host's beat jump must stay on the 90 BPM grid.
+    unsigned before = 0, after = 0;
+    for (unsigned i = 1; i < count; ++i) {
+        if (!manual && edges[i - 1] < jump && edges[i] >= jump) continue;
+        const double bpm = manual ? 90 : (edges[i] < jump ? 120 : 150);
+        const unsigned interval = edges[i] - edges[i - 1];
+        if (std::abs(interval - rate * 30.0 / bpm) > 2)
+            fprintf(stderr, "At %u Hz expected %.0f BPM, observed %.3f BPM\n", rate, bpm, rate * 30.0 / interval);
+        assert(std::abs(interval - rate * 30.0 / bpm) <= 2);
+        if (edges[i] < jump) ++before;
+        else ++after;
+    }
+    assert(before >= 2 && after >= 2);
+    return transition;
+}
+
+static void check_clock(const clap_plugin_t *p) {
+    Project project(p);
+    // Length is the normalized list index, 9/21 for an eighth note in Tremolo.
+    const std::string base = R"({"plugin":"volume-shaper","params":{"mode":1,"shape":0.5,)"
+                             R"("length":0.42857142857142855,"depth":1,"pan":-1,"offset":0,"output":0})";
+    const auto follow = base + "}";
+    const auto manual = base + R"(,"clock":{"follow":false,"bpm":90.0,"numerator":3,"denominator":4}})";
+    for (unsigned rate : {44100u, 48000u, 96000u}) {
+        assert(project.load(follow));
+        assert(project.save().find("\"clock\"") == std::string::npos);
+        auto reference = measure_clock(p, rate, true, false);
+        auto event = measure_clock(p, rate, false, false);
+        assert(reference[306] > 0.18f && reference.back() < 0.05f);
+        for (unsigned i = 0; i < event.size(); ++i) {
+            if (std::abs(reference[i] - event[i]) >= 1e-5f)
+                fprintf(stderr, "Transport mismatch at %u Hz frame %u, split %.7f, event %.7f\n",
+                        rate, i, reference[i], event[i]);
+            assert(std::abs(reference[i] - event[i]) < 1e-5f);
+        }
+        assert(project.load(manual));
+        auto saved = project.save();
+        for (auto field : {"\"clock\":", "\"follow\":false", "\"bpm\":90", "\"numerator\":3", "\"denominator\":4"})
+            assert(saved.find(field) != std::string::npos);
+        assert(project.load(follow));
+        assert(project.save().find("\"clock\"") == std::string::npos);
+        assert(project.load(saved));
+        assert(project.save() == saved);
+        measure_clock(p, rate, false, true);
+        printf("CLAP Tremolo at %u Hz followed 120 to 150 BPM at frame 307 and recalled manual 90 BPM\n", rate);
+    }
+    // Invalid timing must leave the previous sound and local clock intact.
+    const auto previous = project.save();
+    assert(!project.load(R"({"plugin":"volume-shaper","params":{},"clock":{"follow":false,"bpm":90,"numerator":3,"denominator":0}})"));
+    assert(project.save() == previous);
+    assert(project.load(base + R"(,"clock":{"follow":true}})"));
+    assert(project.save().find("\"clock\"") == std::string::npos);
 }
 
 int main(int argc, char **argv) {
@@ -201,6 +350,7 @@ int main(int argc, char **argv) {
         if (!strcmp(d->id,"org.openata.synth")) exercise(p,params);
         if (!strcmp(d->id,"org.openata.sampler")) check_recording(p);
         if (!strcmp(d->id,"org.openata.chip-synth")) play_block(p, true);
+        if (!strcmp(d->id,"org.openata.volume-shaper")) check_clock(p);
         p->destroy(p);
     }
     entry->deinit();

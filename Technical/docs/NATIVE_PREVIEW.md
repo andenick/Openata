@@ -7,6 +7,7 @@ The 54-tool preview can run alongside Common Tone. Choose the Openata VST3 for t
 | Area | Implementation and checks |
 |---|---|
 | Native library | 26 instruments, 28 effects. `tools.json` connects the original 70 engines and 1,573 parameters to the new tools. The 1,681 host controls have an [ID and menu lock](../native/ids.lock). The window also exposes additional settings. |
+| Host timing | All native devices use the [host audio format and clock](../native/README.md#host-audio-and-clock). Changes to the musical clock apply per project instance. Automation IDs are unchanged. |
 | Modes | Preallocated children, 30 ms transitions in the original multimode tools, independent knob banks, shared Reverb Mix, mode-first processing for simultaneous automation and a reserved Mode ID of 990. Inactive controls are labelled. Switching some effects requires a host latency update. |
 | Instruments | The shared chord player keeps note ownership through changes, with delayed attacks, voicings, touch curves and channel monitoring. Sampler and FM Bass & Drums have their own voice players. Layer Synth combines four parts. |
 | Sampler | [Embed a WAV](../native/README.md#keep-a-wav-with-the-project) per instance with its cue points. The editor accepts 32 MiB. [Offline Sample Import](../../Outputs/Openata%20Sample%20Import.html) accepts 8 MiB and creates a Live Rack or an SFZ mapping that uses the original file. Select keyboard, cue points or equal slices starting on MIDI note 36. |
@@ -57,6 +58,7 @@ For Linux hosts and the slower audio comparison use the following commands. The 
 python3 Technical/scripts/openata.py --skip-build --probe
 export CLAP_WRAPPER_CPP_DIR="$PWD/target/clap-wrapper-mended"
 sh Technical/tools/vst3_mpe_host/run.sh "$PWD/target/Openata/Openata.vst3" --all
+sh Technical/tools/vst3_mpe_host/run.sh "$PWD/target/Openata/Openata.vst3" --timing
 python3 Technical/tools/openata_racks/verify_host.py target/Openata/Openata.vst3 --all
 cargo test --locked -p openata --profile tools --lib -- --include-ignored --test-threads 1
 cargo run --locked -p openata --example views

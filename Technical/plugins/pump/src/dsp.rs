@@ -121,7 +121,7 @@ impl Processor for Pump {
             SIDECHAIN if key.is_none() => BEAT,
             t => t,
         };
-        let beats = sync::beats(c.choice(RATE));
+        let beats = sync::in_meter(c.choice(RATE), c.transport.beats_per_bar);
         let seconds = if trigger == FREE { c.get(FREE_MS) / 1000.0 } else { (beats * 60.0 / c.transport.bpm) as f32 };
         let shape = Shape::new(c.get(LENGTH), c.get(HOLD), c.get(SHAPE), c.get(DROP), seconds * 1000.0);
         let step = 1.0 / (seconds * sr);

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the host, and a bundle to test if none is given, then plays the instruments with MPE.
-# usage: run.sh [bundle.vst3 [--all] [plugin name ...]]        Linux only. See README.md.
+# usage: run.sh [bundle.vst3 [--all | --timing | plugin name ...]]        Linux only. See README.md.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../../.." && pwd)
 out=${MPE_HOST_BUILD:-$root/target/vst3_mpe_host}; mkdir -p "$out"

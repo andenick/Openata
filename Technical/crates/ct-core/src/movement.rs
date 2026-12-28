@@ -23,6 +23,11 @@ pub const LENGTHS: &[(&str, f64)] = &[
     ("1/8", 0.5), ("1/8 triplet", 1.0 / 3.0), ("1/16", 0.25), ("1/16 triplet", 1.0 / 6.0), ("1/32", 0.125),
 ];
 
+pub fn cycle_beats(index: u8, beats_per_bar: f64) -> f64 {
+    let beats = LENGTHS[(index as usize).min(LENGTHS.len() - 1)].1;
+    if index < 4 { beats * 0.25 * beats_per_bar } else { beats }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Source {
     None,
@@ -135,6 +140,8 @@ pub struct Movement {
     pub looped: [f32; LOOP],
     /// In quarter notes; 0 when nothing is recorded.
     pub loop_beats: f32,
+    /// Bar loops stretch with the meter. Legacy recordings retain fixed beat lengths.
+    pub loop_bars: u8,
     /// Keep the last value when the hand leaves the picture, instead of returning to rest.
     pub camera_hold: bool,
     pub routes: [Route; ROUTES],
@@ -158,6 +165,7 @@ impl Default for Movement {
             follow_release: 150.0,
             looped: [0.0; LOOP],
             loop_beats: 0.0,
+            loop_bars: 0,
             camera_hold: false,
             routes: [NO_ROUTE; ROUTES],
         }
@@ -165,6 +173,9 @@ impl Default for Movement {
 }
 
 impl Movement {
+    pub fn loop_length(&self, bar: f64) -> f64 {
+        if self.loop_bars == 0 { self.loop_beats as f64 } else { self.loop_bars as f64 * bar }
+    }
     pub fn routes(&self) -> impl Iterator<Item = &Route> {
         self.routes.iter().filter(|r| r.source != Source::None && r.depth != 0.0)
     }
@@ -218,7 +229,9 @@ impl Movement {
             o.insert("follow".into(), json!({ "attack": self.follow_attack, "release": self.follow_release }));
         }
         if self.loop_beats > 0.0 {
-            o.insert("loop".into(), json!({ "beats": self.loop_beats, "values": self.looped.to_vec() }));
+            let mut span = json!({ "beats": self.loop_beats, "values": self.looped.to_vec() });
+            if self.loop_bars > 0 { span["bars"] = self.loop_bars.into(); }
+            o.insert("loop".into(), span);
         }
         if self.camera_hold {
             o.insert("camera_hold".into(), true.into());
@@ -288,6 +301,9 @@ impl Movement {
                 }
                 "loop" => {
                     m.loop_beats = num(v, "beats", 0.0, 64.0, 0.0)?;
+                    if let Some(bars) = v.get("bars") {
+                        m.loop_bars = bars.as_u64().filter(|n| matches!(*n, 1 | 2 | 4 | 8)).ok_or("Invalid bar length")? as u8;
+                    }
                     let a = v.get("values").and_then(Value::as_array).filter(|a| !a.is_empty()).ok_or("'loop' needs values")?;
                     for k in 0..LOOP {
                         // Any number of points is stretched over the loop.
@@ -459,12 +475,12 @@ impl Movers {
             Source::Lfo(k) => {
                 let k = (k as usize).min(LFOS - 1);
                 let l = &m.lfo[k];
-                let cycles = if l.sync { (t.beat - self.origin[k]) / LENGTHS[(l.length as usize).min(LENGTHS.len() - 1)].1 } else { self.free[k] };
+                let cycles = if l.sync { (t.beat - self.origin[k]) / cycle_beats(l.length, t.beats_per_bar) } else { self.free[k] };
                 shape(l.shape, k, cycles + l.phase as f64)
             }
             Source::Steps => {
                 let n = (m.step_count as i64).clamp(1, STEPS as i64);
-                let x = t.beat / LENGTHS[(m.step_length as usize).min(LENGTHS.len() - 1)].1;
+                let x = t.beat / cycle_beats(m.step_length, t.beats_per_bar);
                 let at = |k: i64| m.steps[k.rem_euclid(n) as usize];
                 let (k, f) = (x.floor() as i64, x.rem_euclid(1.0) as f32);
                 let g = m.step_glide;
@@ -476,7 +492,7 @@ impl Movers {
                 if m.loop_beats <= 0.0 {
                     return 0.0;
                 }
-                let x = (t.beat / m.loop_beats as f64).rem_euclid(1.0) as f32 * LOOP as f32;
+                let x = (t.beat / m.loop_length(t.beats_per_bar)).rem_euclid(1.0) as f32 * LOOP as f32;
                 let (a, b) = (m.looped[x as usize % LOOP], m.looped[(x as usize + 1) % LOOP]);
                 a + (b - a) * x.fract()
             }

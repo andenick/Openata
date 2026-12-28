@@ -40,6 +40,11 @@ pub const D_1_BAR: usize = 17;
 pub fn beats(choice: usize) -> f64 {
     BEATS[choice.min(BEATS.len() - 1)]
 }
+/// Only entries explicitly labelled in bars stretch with the project meter.
+pub fn in_meter(choice: usize, beats_per_bar: f64) -> f64 {
+    let length = beats(choice);
+    if choice >= D_1_BAR { length * 0.25 * beats_per_bar } else { length }
+}
 pub fn seconds(choice: usize, bpm: f64) -> f64 {
     beats(choice) * 60.0 / bpm.max(1.0)
 }

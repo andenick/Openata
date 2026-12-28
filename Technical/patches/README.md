@@ -1,9 +1,10 @@
 # Patches
 
-`clap-wrapper-0.18.0.patch` corrects five faults in the C++ part of `clap-wrapper` 0.18.0 (MIT), which turns our CLAP plugins into VST3. `Technical/scripts/bundle.py` builds it in.
+`clap-wrapper-0.18.0.patch` corrects six faults in the C++ part of `clap-wrapper` 0.18.0 (MIT), which turns our CLAP plugins into VST3. `Technical/scripts/bundle.py` builds it in.
 
 | Fault in the wrapper | What a player notices |
 |---|---|
+| A bar start alone advertises a beat position of zero | Synced modulation can restart each buffer. The timing check now exercises hosts sending a bar start without project music time. |
 | Pressure on a key without a note number goes to the newest note | Pressing one pad changes another. Matters for Push without MPE, if Live sends no note numbers (unknown) |
 | Only the last bend in a block of sound arrives | A new note can start up to one block out of tune |
 | The middle of the bend range is cut off, not rounded | Everything 0.6 cents low while bend is in use |

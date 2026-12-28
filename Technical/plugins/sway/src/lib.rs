@@ -184,7 +184,7 @@ impl Processor for Sway {
     }
     fn process(&mut self, c: &mut Ctx, l: &mut [f32], r: &mut [f32]) {
         let beat = c.choice(BEAT);
-        let beats = sync::beats(beat.max(1) - 1);
+        let beats = sync::in_meter(beat.max(1) - 1, c.transport.beats_per_bar);
         let hz = if beat > 0 { c.transport.bpm / 60.0 / beats } else { c.get(RATE) as f64 };
         if self.fresh {
             self.voice = c.choice(VOICE);

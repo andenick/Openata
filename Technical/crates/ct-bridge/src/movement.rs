@@ -34,7 +34,7 @@ impl Part {
             Self::Steps => (a.steps, a.step_count, a.step_length, a.step_glide) == (b.steps, b.step_count, b.step_length, b.step_glide),
             Self::Envelope => (a.env_attack, a.env_decay) == (b.env_attack, b.env_decay),
             Self::Follow => (a.follow_attack, a.follow_release) == (b.follow_attack, b.follow_release),
-            Self::Loop => (a.looped, a.loop_beats) == (b.looped, b.loop_beats),
+            Self::Loop => (a.looped, a.loop_beats, a.loop_bars) == (b.looped, b.loop_beats, b.loop_bars),
             Self::CameraHold => a.camera_hold == b.camera_hold,
             Self::Route(s, p) => (a.depth(s, p as usize) - b.depth(s, p as usize)).abs() < 1e-4,
         }
@@ -46,7 +46,7 @@ impl Part {
             Self::Steps => (to.steps, to.step_count, to.step_length, to.step_glide) = (from.steps, from.step_count, from.step_length, from.step_glide),
             Self::Envelope => (to.env_attack, to.env_decay) = (from.env_attack, from.env_decay),
             Self::Follow => (to.follow_attack, to.follow_release) = (from.follow_attack, from.follow_release),
-            Self::Loop => (to.looped, to.loop_beats) = (from.looped, from.loop_beats),
+            Self::Loop => (to.looped, to.loop_beats, to.loop_bars) = (from.looped, from.loop_beats, from.loop_bars),
             Self::CameraHold => to.camera_hold = from.camera_hold,
             Self::Route(s, p) => return to.connect(s, p as usize, from.depth(s, p as usize)),
         }
@@ -232,9 +232,9 @@ pub fn uses_camera(m: &Movement) -> bool {
 }
 
 /// Seconds until the slowest mover in use has been everywhere.
-pub fn cycle(m: &Movement, bpm: f32) -> f32 {
+pub fn cycle(m: &Movement, bpm: f32, bar: f64) -> f32 {
     let beats = |b: f64| b as f32 * 60.0 / bpm.max(1.0);
-    let length = |i: u8| LENGTHS[(i as usize).min(LENGTHS.len() - 1)].1;
+    let length = |i| ct_core::movement::cycle_beats(i, bar);
     m.routes()
         .map(|r| match r.source {
             Source::Lfo(k) => {
@@ -242,7 +242,7 @@ pub fn cycle(m: &Movement, bpm: f32) -> f32 {
                 if l.sync { beats(length(l.length)) } else { 1.0 / l.hz.max(0.001) }
             }
             Source::Steps => beats(length(m.step_length) * m.step_count as f64),
-            Source::Loop => beats(m.loop_beats as f64),
+            Source::Loop => beats(m.loop_length(bar)),
             _ => 0.0,
         })
         .fold(0.0, f32::max)

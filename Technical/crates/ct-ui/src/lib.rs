@@ -1,5 +1,6 @@
 //! Common Tone's visual identity and everything a plugin needs to have a window.
 
+mod clock;
 pub mod controls;
 pub mod editor;
 pub mod hero;

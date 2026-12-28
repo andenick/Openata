@@ -308,7 +308,7 @@ pub struct Engine {
     movers: Movers,
     /// Movement was active, so knobs must be put back when it stops.
     moving: bool,
-    /// Loop position and samples left of a running knob recording.
+    /// Loop position and fraction of a cycle left of a running knob recording.
     rec: (usize, f64),
     /// Samples since anything was heard, played or changed.
     silent: u64,
@@ -438,6 +438,10 @@ impl Engine {
         self.reset();
         does
     }
+    /// Discard activation warm-up time before the first real host buffer.
+    pub fn rewind_clock(&mut self) {
+        self.free_beat = 0.;
+    }
     /// Back to the state right after [`Self::prepare`], silent at once.
     pub fn reset(&mut self) {
         self.faded = self.fade[0].len();
@@ -513,14 +517,15 @@ impl Engine {
             return;
         }
         let v = self.shared.norm((r.param.load(Relaxed) as usize).min(self.def.params.len() - 1));
-        let beats = r.beats.get() as f64;
+        let bars = r.bars.load(Relaxed);
+        let beats = if bars == 0 { r.beats.get() as f64 } else { transport.beats_per_bar * bars as f64 };
         let at = ((transport.beat / beats).rem_euclid(1.0) * LOOP as f64) as usize % LOOP;
         if state == recording::ARMED {
             if (v - r.base.get()).abs() < 0.003 {
                 return;
             }
             r.start.set(at as f32 / LOOP as f32);
-            self.rec = (at, beats * 60.0 / transport.bpm * self.sr as f64);
+            self.rec = (at, 1.0);
             r.data[at].set(v);
             r.state.store(recording::RUNNING, Relaxed);
             return;
@@ -530,7 +535,7 @@ impl Engine {
             self.rec.0 = (self.rec.0 + 1) % LOOP;
             r.data[self.rec.0].set(v);
         }
-        self.rec.1 -= n as f64;
+        self.rec.1 -= n as f64 * transport.bpm / (60.0 * self.sr as f64 * beats);
         if self.rec.1 <= 0.0 {
             r.state.store(recording::DONE, std::sync::atomic::Ordering::Release);
         }
@@ -742,9 +747,17 @@ impl Engine {
         if !(t.bpm.is_finite() && t.bpm > 0.0) {
             t.bpm = 120.0;
         }
-        if !t.playing {
+        if let Some(local) = self.shared.clock.local() {
+            t.bpm = local.bpm as f64;
+            t.beats_per_bar = local.beats_per_bar();
+            t.beat = self.free_beat;
+        } else if !t.playing || !t.beat.is_finite() {
             t.beat = self.free_beat;
         }
+        if !t.beats_per_bar.is_finite() || t.beats_per_bar <= 0.0 {
+            t.beats_per_bar = 4.0;
+        }
+        self.shared.clock.beats_per_bar.set(t.beats_per_bar as f32);
         self.free_beat = t.beat + n as f64 * (t.bpm / 60.0 / self.sr as f64);
         self.transport = *t;
         let viz = &self.shared.viz;

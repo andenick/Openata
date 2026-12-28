@@ -95,7 +95,7 @@ pub fn hero(h: &mut Hero) {
     let head = if now >= 1000.0 { format!("{:.2} kHz", now / 1000.0) } else { format!("{now:.0} Hz") };
     h.number(pos2(r.right(), r.top() - 2.0), Align2::RIGHT_TOP, 24.0, head);
     if h.on(SYNC) && (h.p(DEPTH) > 0.0 || h.p(LFO_MORPH) != 0.0) {
-        let d = nearest_division(h.p(RATE), h.sh.viz.bpm.get() as f64);
+        let d = division_in(h.p(RATE), h.sh.viz.bpm.get() as f64, h.sh.clock.beats_per_bar.get() as f64);
         h.note(pos2(r.right(), r.top() + 28.0), Align2::RIGHT_TOP, format!("LFO {}", sync::NAMES[d]));
     }
     h.rect = full;
