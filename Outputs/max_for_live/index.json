@@ -239,14 +239,114 @@
   },
   {
    "slug": "anvil_m",
-   "name": "Anvil M",
+   "name": "Bells & Mallets Lite",
    "type": "instrument",
    "family": "Synth",
-   "summary": "Struck strings, bars, bells and drums on one Shape dial that can move while a note rings. Live's Collision, a Suite device, has fixed resonator types instead.",
-   "file": "Instruments/Anvil M.amxd",
+   "summary": "Struck strings, bars, bells and drums on one Shape dial that can move while a note rings. Press a held pad to rub that note into a singing tone, move the finger up to turn wood into metal. Live's Collision, a Suite device, has fixed resonator types instead.",
+   "file": "Instruments/Bells & Mallets Lite.amxd",
    "minimum_live": "12.2",
    "opened_in_live": false,
    "parameters": [
+    {
+     "id": "electronic",
+     "name": "Electronic",
+     "short": "Electronic",
+     "hint": "Presets for house, techno, broken beats. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Warehouse Bell, Glass Sequence, Rubber Tom Line, Ping and Choke, Pressure Drone, Tin Groove. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Warehouse Bell",
+      "Glass Sequence",
+      "Rubber Tom Line",
+      "Ping and Choke",
+      "Pressure Drone",
+      "Tin Groove"
+     ]
+    },
+    {
+     "id": "hiphop",
+     "name": "Hip-Hop",
+     "short": "Hip-Hop",
+     "hint": "Presets for bells, keys and basses for beats. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Music Box, Dark Marimba, Crooked Bell, Long Low Drum, Muted String. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Music Box",
+      "Dark Marimba",
+      "Crooked Bell",
+      "Long Low Drum",
+      "Muted String"
+     ]
+    },
+    {
+     "id": "ambient",
+     "name": "Ambient",
+     "short": "Ambient",
+     "hint": "Presets for ambient and film. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Bowed Bells, Temple at Dusk, Breathing Glass, Rain on Metal, Turning to Stone, Distant Thunder. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Bowed Bells",
+      "Temple at Dusk",
+      "Breathing Glass",
+      "Rain on Metal",
+      "Turning to Stone",
+      "Distant Thunder"
+     ]
+    },
+    {
+     "id": "songs",
+     "name": "Songs",
+     "short": "Songs",
+     "hint": "Presets for singer and band ballads, soul, pop. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Vibraphone, Soft Mallets, Plucked Nylon, Lullaby, Hammered Strings, Chapel. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Vibraphone",
+      "Soft Mallets",
+      "Plucked Nylon",
+      "Lullaby",
+      "Hammered Strings",
+      "Chapel"
+     ]
+    },
+    {
+     "id": "bands",
+     "name": "Bands",
+     "short": "Bands",
+     "hint": "Presets for mallets and drums for a band. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Marimba, Xylophone, Glockenspiel, Tall Tubes, Hand Drum, Kettle Drums, Oil Drum. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Marimba",
+      "Xylophone",
+      "Glockenspiel",
+      "Tall Tubes",
+      "Hand Drum",
+      "Kettle Drums",
+      "Oil Drum"
+     ]
+    },
     {
      "id": "shape",
      "name": "Shape",
@@ -306,7 +406,7 @@
      "id": "rub",
      "name": "Rub %",
      "short": "Rub",
-     "hint": "Rubs the object with noise for as long as the key is held, which turns the hit into a pad. At 0 there is only the hit. Range 0 to 100 %, default 0 %.",
+     "hint": "Rubs the object with noise for as long as the key is held, which turns the hit into a pad. At 0 there is only the hit. Pressing a pad can add to it. Range 0 to 100 %, default 0 %.",
      "kind": "float",
      "min": 0,
      "max": 100,
@@ -369,6 +469,28 @@
      "unit": "st"
     },
     {
+     "id": "pulse",
+     "name": "Pulse %",
+     "short": "Pulse",
+     "hint": "Depth of a slow swell in level for all notes, like the turning discs of a vibraphone. At 0 it is off. The mod wheel adds to it. Range 0 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "speed",
+     "name": "Pulse Rate Hz",
+     "short": "Rate",
+     "hint": "Speed of the pulse. Needs Pulse above 0, or a finger or wheel that adds to it. Range 0.3 to 12 Hz, default 5 Hz.",
+     "kind": "float",
+     "min": 0.3,
+     "max": 12,
+     "default": 5,
+     "unit": "Hz"
+    },
+    {
      "id": "width",
      "name": "Width %",
      "short": "Width",
@@ -383,12 +505,248 @@
      "id": "level",
      "name": "Output dB",
      "short": "Output",
-     "hint": "Output level, after everything else. Range -24 to 12 dB, default 0 dB.",
+     "hint": "Output level, after everything else. A ceiling behind it keeps every chord below full scale. Range -24 to 12 dB, default 0 dB.",
      "kind": "float",
      "min": -24,
      "max": 12,
      "default": 0,
      "unit": "dB"
+    },
+    {
+     "id": "press_to",
+     "name": "Press To",
+     "short": "Press To",
+     "hint": "What this changes: pressing a held pad or key. Pitch moves it by up to an octave. Rub and Shape add to the knobs of those names, Ring makes the note last longer, or chokes it below 0, Bright hardens mallet and object, Pulse is one for all notes. Choices: Off, Pitch, Rub, Shape, Ring, Bright, Pulse. Default Rub.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 2,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Rub",
+      "Shape",
+      "Ring",
+      "Bright",
+      "Pulse"
+     ]
+    },
+    {
+     "id": "press_amt",
+     "name": "Press Depth %",
+     "short": "Press",
+     "hint": "Pressing a held pad or key counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 60 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 60,
+     "unit": "%"
+    },
+    {
+     "id": "press_curve",
+     "name": "Press Curve %",
+     "short": "Press Crv",
+     "hint": "Above 0 the first part of the way does little and the end does a lot. Below 0 a light touch is enough. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "slide_to",
+     "name": "Slide To",
+     "short": "Slide To",
+     "hint": "What this changes: moving a finger up the pad. Pitch moves it by up to an octave. Rub and Shape add to the knobs of those names, Ring makes the note last longer, or chokes it below 0, Bright hardens mallet and object, Pulse is one for all notes. Slide counts from where the finger landed. Choices: Off, Pitch, Rub, Shape, Ring, Bright, Pulse. Default Shape.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 3,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Rub",
+      "Shape",
+      "Ring",
+      "Bright",
+      "Pulse"
+     ]
+    },
+    {
+     "id": "slide_amt",
+     "name": "Slide Depth %",
+     "short": "Slide",
+     "hint": "Moving a finger up the pad counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 50 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 50,
+     "unit": "%"
+    },
+    {
+     "id": "slide_curve",
+     "name": "Slide Curve %",
+     "short": "Slide Crv",
+     "hint": "Above 0 the first part of the way does little and the end does a lot. Below 0 a light touch is enough. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "side_to",
+     "name": "Side To",
+     "short": "Side To",
+     "hint": "What this changes: moving a finger left or right on the pad. Pitch bends the note as far as the pad or wheel says. Rub and Shape add to the knobs of those names, Ring makes the note last longer, or chokes it below 0, Bright hardens mallet and object, Pulse is one for all notes. Choices: Off, Pitch, Rub, Shape, Ring, Bright, Pulse. Default Pitch.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Rub",
+      "Shape",
+      "Ring",
+      "Bright",
+      "Pulse"
+     ]
+    },
+    {
+     "id": "side_amt",
+     "name": "Side Depth %",
+     "short": "Side",
+     "hint": "Moving a finger left or right on the pad counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "strip_to",
+     "name": "Strip To",
+     "short": "Strip To",
+     "hint": "What this changes: the touch strip or pitch wheel. Pitch bends the note as far as the pad or wheel says. Rub and Shape add to the knobs of those names, Ring makes the note last longer, or chokes it below 0, Bright hardens mallet and object, Pulse is one for all notes. Choices: Off, Pitch, Rub, Shape, Ring, Bright, Pulse. Default Pitch.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Rub",
+      "Shape",
+      "Ring",
+      "Bright",
+      "Pulse"
+     ]
+    },
+    {
+     "id": "strip_amt",
+     "name": "Strip Depth %",
+     "short": "Strip",
+     "hint": "The touch strip or pitch wheel counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "wheel_to",
+     "name": "Wheel To",
+     "short": "Wheel To",
+     "hint": "What this changes: the mod wheel. Pitch moves it by up to an octave. Rub and Shape add to the knobs of those names, Ring makes the note last longer, or chokes it below 0, Bright hardens mallet and object, Pulse is one for all notes. Choices: Off, Pitch, Rub, Shape, Ring, Bright, Pulse. Default Pulse.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 6,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Rub",
+      "Shape",
+      "Ring",
+      "Bright",
+      "Pulse"
+     ]
+    },
+    {
+     "id": "wheel_amt",
+     "name": "Wheel Depth %",
+     "short": "Wheel",
+     "hint": "The mod wheel counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "chord",
+     "name": "Chord",
+     "short": "Chord",
+     "hint": "Adds notes to every key. They follow the finger on that key. Last Held plays the keys you last held together, from the key you press now. Choices: Off, Octave, Fifth, Power, Major, Minor, Sus 2, Sus 4, Dim, Aug, Major 6, Minor 6, Major 7, Minor 7, Seventh, Major 9, Minor 9, Ninth, Last Held. Default Off.",
+     "kind": "choice",
+     "min": 0,
+     "max": 18,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Off",
+      "Octave",
+      "Fifth",
+      "Power",
+      "Major",
+      "Minor",
+      "Sus 2",
+      "Sus 4",
+      "Dim",
+      "Aug",
+      "Major 6",
+      "Minor 6",
+      "Major 7",
+      "Minor 7",
+      "Seventh",
+      "Major 9",
+      "Minor 9",
+      "Ninth",
+      "Last Held"
+     ]
+    },
+    {
+     "id": "spread",
+     "name": "Spread",
+     "short": "Spread",
+     "hint": "Close keeps the added notes together, Open lifts every second one by an octave, Wide spreads them over three octaves. Choices: Close, Open, Wide. Default Close.",
+     "kind": "choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Close",
+      "Open",
+      "Wide"
+     ]
+    },
+    {
+     "id": "strum",
+     "name": "Strum ms",
+     "short": "Strum",
+     "hint": "Time from one note of the chord to the next, from below. Below 0 it begins at the top. Let go early and the rest is not played. Range -200 to 200 ms, default 0 ms.",
+     "kind": "float",
+     "min": -200,
+     "max": 200,
+     "default": 0,
+     "unit": "ms"
     }
    ],
    "push_banks": [
@@ -396,13 +754,23 @@
      "name": "Main",
      "parameters": [
       "Shape",
-      "Decay s",
-      "Material %",
       "Mallet %",
+      "Material %",
       "Position %",
       "Rub %",
-      "Slack st",
-      "Release s"
+      "Decay s",
+      "Release s",
+      "Slack st"
+     ]
+    },
+    {
+     "name": "Presets",
+     "parameters": [
+      "Electronic",
+      "Hip-Hop",
+      "Ambient",
+      "Songs",
+      "Bands"
      ]
     },
     {
@@ -411,8 +779,40 @@
       "Noise %",
       "Velocity %",
       "Tune st",
+      "Pulse %",
+      "Pulse Rate Hz",
       "Width %",
       "Output dB"
+     ]
+    },
+    {
+     "name": "Fingers",
+     "parameters": [
+      "Press To",
+      "Press Depth %",
+      "Slide To",
+      "Slide Depth %",
+      "Wheel To",
+      "Wheel Depth %",
+      "Press Curve %",
+      "Slide Curve %"
+     ]
+    },
+    {
+     "name": "Bend & Strip",
+     "parameters": [
+      "Side To",
+      "Side Depth %",
+      "Strip To",
+      "Strip Depth %"
+     ]
+    },
+    {
+     "name": "Keys",
+     "parameters": [
+      "Chord",
+      "Spread",
+      "Strum ms"
      ]
     }
    ]
@@ -925,14 +1325,109 @@
   },
   {
    "slug": "bend_m",
-   "name": "Bend M",
+   "name": "Phase Synth Lite",
    "type": "instrument",
    "family": "Synth",
-   "summary": "A phase distortion synth in the manner of the 1980s: two lines bend a sine into saws, pulses and resonant sweeps without any filter. Live's Wavetable can warp one wave; this adds the resonant shapes and two lines that ring together.",
-   "file": "Instruments/Bend M.amxd",
+   "summary": "Phase distortion in the manner of the 1980s: two lines bend a sine into saws, pulses and resonant sweeps without any filter. Press a held pad to bend that note further, move the finger up to raise its ringing peak. Live's Wavetable can warp one wave; this adds the resonant shapes and two lines that ring together.",
+   "file": "Instruments/Phase Synth Lite.amxd",
    "minimum_live": "12.2",
    "opened_in_live": false,
    "parameters": [
+    {
+     "id": "electronic",
+     "name": "Electronic",
+     "short": "Electronic",
+     "hint": "Presets for house, techno, garage. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Warehouse Floor, Corner Squelch, Pressed Open, One-Finger Stab, Tearing Lead. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Warehouse Floor",
+      "Corner Squelch",
+      "Pressed Open",
+      "One-Finger Stab",
+      "Tearing Lead"
+     ]
+    },
+    {
+     "id": "hiphop",
+     "name": "Hip-Hop",
+     "short": "Hip-Hop",
+     "hint": "Presets for basses, keys and bells for beats. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Plastic Upright, Toy Bells, Ring Finger, Wide Sub, Lazy Keys. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Plastic Upright",
+      "Toy Bells",
+      "Ring Finger",
+      "Wide Sub",
+      "Lazy Keys"
+     ]
+    },
+    {
+     "id": "ambient",
+     "name": "Ambient",
+     "short": "Ambient",
+     "hint": "Presets for ambient and film. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Winter Window, Dark Velvet, Bow of Straight Lines, Fifths in Fog, Second Moon. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Winter Window",
+      "Dark Velvet",
+      "Bow of Straight Lines",
+      "Fifths in Fog",
+      "Second Moon"
+     ]
+    },
+    {
+     "id": "songs",
+     "name": "Songs",
+     "short": "Songs",
+     "hint": "Presets for pads, keys and leads behind a singer. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Press to Hush, Glass Whistle, Second Verse, Ballad Bells, Slow Brass. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Press to Hush",
+      "Glass Whistle",
+      "Second Verse",
+      "Ballad Bells",
+      "Slow Brass"
+     ]
+    },
+    {
+     "id": "bands",
+     "name": "Bands",
+     "short": "Bands",
+     "hint": "Presets for leads, basses and stabs for a band. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Hollow Steps, Thin and Funky, Parallel Fifths, Lip and Valve, Row of Teeth. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Hollow Steps",
+      "Thin and Funky",
+      "Parallel Fifths",
+      "Lip and Valve",
+      "Row of Teeth"
+     ]
+    },
     {
      "id": "shape_a",
      "name": "Shape A",
@@ -1104,7 +1599,18 @@
      "unit": "%"
     },
     {
-     "id": "spread",
+     "id": "rest",
+     "name": "Rest Level %",
+     "short": "Rest",
+     "hint": "Level of a key that is held but not pressed. Turn it down and lead Press to Level, and pressure brings each note in like a bow. Range 0 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "width",
      "name": "Width %",
      "short": "Width",
      "hint": "Moves line A to the left and line B to the right. At 0 the sound is mono. Range 0 to 100 %, default 45 %.",
@@ -1118,12 +1624,296 @@
      "id": "level",
      "name": "Output dB",
      "short": "Output",
-     "hint": "Output level, after everything else. Range -24 to 12 dB, default 0 dB.",
+     "hint": "Output level, after everything else. A ceiling behind it keeps every chord below full scale. Range -24 to 12 dB, default 0 dB.",
      "kind": "float",
      "min": -24,
      "max": 12,
      "default": 0,
      "unit": "dB"
+    },
+    {
+     "id": "press_to",
+     "name": "Press To",
+     "short": "Press To",
+     "hint": "What this changes: pressing a held pad or key. Pitch moves it by up to an octave. Bend, Ring and Mix add to the knob of that name, Peak moves it by up to two octaves, Level fades or doubles the note, Shake is vibrato. Each note follows its own finger. Choices: Off, Pitch, Bend, Peak, Ring, Mix, Level, Shake. Default Bend.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 2,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Bend",
+      "Peak",
+      "Ring",
+      "Mix",
+      "Level",
+      "Shake"
+     ]
+    },
+    {
+     "id": "press_amt",
+     "name": "Press Depth %",
+     "short": "Press",
+     "hint": "Pressing a held pad or key counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 60 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 60,
+     "unit": "%"
+    },
+    {
+     "id": "press_curve",
+     "name": "Press Curve %",
+     "short": "Press Crv",
+     "hint": "Above 0 the first part of the way does little and the end does a lot. Below 0 a light touch is enough. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "slide_to",
+     "name": "Slide To",
+     "short": "Slide To",
+     "hint": "What this changes: moving a finger up the pad. Pitch moves it by up to an octave. Bend, Ring and Mix add to the knob of that name, Peak moves it by up to two octaves, Level fades or doubles the note, Shake is vibrato. Each note follows its own finger. Slide counts from where the finger landed. Choices: Off, Pitch, Bend, Peak, Ring, Mix, Level, Shake. Default Peak.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 3,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Bend",
+      "Peak",
+      "Ring",
+      "Mix",
+      "Level",
+      "Shake"
+     ]
+    },
+    {
+     "id": "slide_amt",
+     "name": "Slide Depth %",
+     "short": "Slide",
+     "hint": "Moving a finger up the pad counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "slide_curve",
+     "name": "Slide Curve %",
+     "short": "Slide Crv",
+     "hint": "Above 0 the first part of the way does little and the end does a lot. Below 0 a light touch is enough. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "side_to",
+     "name": "Side To",
+     "short": "Side To",
+     "hint": "What this changes: moving a finger left or right on the pad. Pitch bends the note as far as the pad or wheel says. Bend, Ring and Mix add to the knob of that name, Peak moves it by up to two octaves, Level fades or doubles the note, Shake is vibrato. Each note follows its own finger. Choices: Off, Pitch, Bend, Peak, Ring, Mix, Level, Shake. Default Pitch.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Bend",
+      "Peak",
+      "Ring",
+      "Mix",
+      "Level",
+      "Shake"
+     ]
+    },
+    {
+     "id": "side_amt",
+     "name": "Side Depth %",
+     "short": "Side",
+     "hint": "Moving a finger left or right on the pad counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "strip_to",
+     "name": "Strip To",
+     "short": "Strip To",
+     "hint": "What this changes: the touch strip or pitch wheel. Pitch bends the note as far as the pad or wheel says. Bend, Ring and Mix add to the knob of that name, Peak moves it by up to two octaves, Level fades or doubles the note, Shake is vibrato. Each note follows its own finger. Choices: Off, Pitch, Bend, Peak, Ring, Mix, Level, Shake. Default Pitch.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Bend",
+      "Peak",
+      "Ring",
+      "Mix",
+      "Level",
+      "Shake"
+     ]
+    },
+    {
+     "id": "strip_amt",
+     "name": "Strip Depth %",
+     "short": "Strip",
+     "hint": "The touch strip or pitch wheel counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "wheel_to",
+     "name": "Wheel To",
+     "short": "Wheel To",
+     "hint": "What this changes: the mod wheel. Pitch moves it by up to an octave. Bend, Ring and Mix add to the knob of that name, Peak moves it by up to two octaves, Level fades or doubles the note, Shake is vibrato. Each note follows its own finger. Choices: Off, Pitch, Bend, Peak, Ring, Mix, Level, Shake. Default Shake.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 7,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Bend",
+      "Peak",
+      "Ring",
+      "Mix",
+      "Level",
+      "Shake"
+     ]
+    },
+    {
+     "id": "wheel_amt",
+     "name": "Wheel Depth %",
+     "short": "Wheel",
+     "hint": "The mod wheel counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 50 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 50,
+     "unit": "%"
+    },
+    {
+     "id": "chord",
+     "name": "Chord",
+     "short": "Chord",
+     "hint": "Adds notes to every key. They follow the finger on that key. Last Held plays the keys you last held together, from the key you press now. Choices: Off, Octave, Fifth, Power, Major, Minor, Sus 2, Sus 4, Dim, Aug, Major 6, Minor 6, Major 7, Minor 7, Seventh, Major 9, Minor 9, Ninth, Last Held. Default Off.",
+     "kind": "choice",
+     "min": 0,
+     "max": 18,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Off",
+      "Octave",
+      "Fifth",
+      "Power",
+      "Major",
+      "Minor",
+      "Sus 2",
+      "Sus 4",
+      "Dim",
+      "Aug",
+      "Major 6",
+      "Minor 6",
+      "Major 7",
+      "Minor 7",
+      "Seventh",
+      "Major 9",
+      "Minor 9",
+      "Ninth",
+      "Last Held"
+     ]
+    },
+    {
+     "id": "spread",
+     "name": "Spread",
+     "short": "Spread",
+     "hint": "Close keeps the added notes together, Open lifts every second one by an octave, Wide spreads them over three octaves. Choices: Close, Open, Wide. Default Close.",
+     "kind": "choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Close",
+      "Open",
+      "Wide"
+     ]
+    },
+    {
+     "id": "strum",
+     "name": "Strum ms",
+     "short": "Strum",
+     "hint": "Time from one note of the chord to the next, from below. Below 0 it begins at the top. Let go early and the rest is not played. Range -200 to 200 ms, default 0 ms.",
+     "kind": "float",
+     "min": -200,
+     "max": 200,
+     "default": 0,
+     "unit": "ms"
+    },
+    {
+     "id": "mode",
+     "name": "Voices",
+     "short": "Voices",
+     "hint": "Poly plays all keys. Mono plays one key at a time, and each new key strikes again. Legato strikes only when no other key is down, else it moves the pitch. Choices: Poly, Mono, Legato. Default Poly.",
+     "kind": "choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Poly",
+      "Mono",
+      "Legato"
+     ]
+    },
+    {
+     "id": "priority",
+     "name": "Priority",
+     "short": "Priority",
+     "hint": "Which key sounds in Mono and Legato when several are down: the last, the lowest or the highest. Choices: Last, Low, High. Default Last.",
+     "kind": "choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Last",
+      "Low",
+      "High"
+     ]
+    },
+    {
+     "id": "glide",
+     "name": "Glide ms",
+     "short": "Glide",
+     "hint": "How long the pitch takes to slide to the next key when Voices is on Mono or Legato. Poly ignores it. Range 0 to 2000 ms, default 0 ms.",
+     "kind": "float",
+     "min": 0,
+     "max": 2000,
+     "default": 0,
+     "unit": "ms"
     }
    ],
    "push_banks": [
@@ -1131,13 +1921,23 @@
      "name": "Main",
      "parameters": [
       "Shape A",
-      "Shape B",
       "Bend %",
+      "Shape B",
       "Env Bend %",
-      "Decay ms",
-      "Line Mix %",
+      "Attack ms",
+      "Release ms",
       "Detune ct",
-      "Ring %"
+      "Width %"
+     ]
+    },
+    {
+     "name": "Presets",
+     "parameters": [
+      "Electronic",
+      "Hip-Hop",
+      "Ambient",
+      "Songs",
+      "Bands"
      ]
     },
     {
@@ -1145,12 +1945,46 @@
      "parameters": [
       "Peak x",
       "Interval st",
-      "Attack ms",
+      "Decay ms",
       "Sustain %",
-      "Release ms",
+      "Line Mix %",
       "Velocity %",
-      "Width %",
+      "Ring %",
       "Output dB"
+     ]
+    },
+    {
+     "name": "Fingers",
+     "parameters": [
+      "Press To",
+      "Press Depth %",
+      "Slide To",
+      "Slide Depth %",
+      "Wheel To",
+      "Wheel Depth %",
+      "Rest Level %",
+      "Press Curve %"
+     ]
+    },
+    {
+     "name": "Bend & Strip",
+     "parameters": [
+      "Side To",
+      "Side Depth %",
+      "Strip To",
+      "Strip Depth %",
+      "Slide Curve %"
+     ]
+    },
+    {
+     "name": "Keys",
+     "parameters": [
+      "Chord",
+      "Spread",
+      "Strum ms",
+      "Voices",
+      "Priority",
+      "Glide ms"
      ]
     }
    ]
@@ -3624,19 +4458,114 @@
   },
   {
    "slug": "hearth_m",
-   "name": "Hearth M",
+   "name": "String Machine Lite",
    "type": "instrument",
    "family": "Synth",
-   "summary": "A 1970s string machine: three organ-like registers from one divider, blurred by a three-phase ensemble. Live has no string machine: its Chorus-Ensemble brings the blur, not the registers or the locked octaves.",
-   "file": "Instruments/Hearth M.amxd",
+   "summary": "A 1970s string machine: three organ-like registers from one divider, blurred by a three-phase ensemble. Press a held pad to open that note, move the finger up to bring in its violins and down for the cellos. Live has no string machine: its Chorus-Ensemble brings the blur, not the registers or the locked octaves.",
+   "file": "Instruments/String Machine Lite.amxd",
    "minimum_live": "12.2",
    "opened_in_live": false,
    "parameters": [
     {
+     "id": "electronic",
+     "name": "Electronic",
+     "short": "Electronic",
+     "hint": "Presets for house, disco, techno. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Filter House Bed, Four-Floor Stab, Warehouse Haze, Pulse Organ, Night Train. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Filter House Bed",
+      "Four-Floor Stab",
+      "Warehouse Haze",
+      "Pulse Organ",
+      "Night Train"
+     ]
+    },
+    {
+     "id": "hiphop",
+     "name": "Hip-Hop",
+     "short": "Hip-Hop",
+     "hint": "Presets for dusty chords for beats. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Crate Dust, Low Bow, Hook Violins, Half-Speed Choir, Lead-In Swell. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Crate Dust",
+      "Low Bow",
+      "Hook Violins",
+      "Half-Speed Choir",
+      "Lead-In Swell"
+     ]
+    },
+    {
+     "id": "ambient",
+     "name": "Ambient",
+     "short": "Ambient",
+     "hint": "Presets for ambient and film. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Frost Line, Still Water, Long Exposure, One Bow Each, Weather Front. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Frost Line",
+      "Still Water",
+      "Long Exposure",
+      "One Bow Each",
+      "Weather Front"
+     ]
+    },
+    {
+     "id": "songs",
+     "name": "Songs",
+     "short": "Songs",
+     "hint": "Presets for beds and lines behind a singer. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Second Chorus, Low Candle, Paper Hearts, Curtain Call, Lullaby Reed. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Second Chorus",
+      "Low Candle",
+      "Paper Hearts",
+      "Curtain Call",
+      "Lullaby Reed"
+     ]
+    },
+    {
+     "id": "bands",
+     "name": "Bands",
+     "short": "Bands",
+     "hint": "Presets for stage strings and organs for a band. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Second Keyboard, Sunday Seventies, Glam Organ, Cold Post, Tour Bus. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Second Keyboard",
+      "Sunday Seventies",
+      "Glam Organ",
+      "Cold Post",
+      "Tour Bus"
+     ]
+    },
+    {
      "id": "stops",
      "name": "Register %",
      "short": "Register",
-     "hint": "Mix of the three octaves, from low at 0 (16', cello) through all three at 50 to high at 100 (4', violin). Range 0 to 100 %, default 45 %.",
+     "hint": "Mix of the three octaves: only the low one at 0 (16', cello), all three in the middle, only the high one at 100 (4', violin). Range 0 to 100 %, default 45 %.",
      "kind": "float",
      "min": 0,
      "max": 100,
@@ -3647,11 +4576,11 @@
      "id": "tone",
      "name": "Tone Hz",
      "short": "Tone",
-     "hint": "Brightness. Lower is a dark pad, higher is thin and glassy. Range 200 to 14000 Hz, default 3800 Hz.",
+     "hint": "Brightness. Lower is a dark pad, higher is thin and glassy. Range 200 to 14000 Hz, default 2200 Hz.",
      "kind": "float",
      "min": 200,
      "max": 14000,
-     "default": 3800,
+     "default": 2200,
      "unit": "Hz"
     },
     {
@@ -3732,7 +4661,18 @@
      "unit": "%"
     },
     {
-     "id": "spread",
+     "id": "rest",
+     "name": "Rest Level %",
+     "short": "Rest",
+     "hint": "Level of a key that is held but not pressed. Turn it down and lead Press to Level, and pressure brings each note in like a bow. Range 0 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "width",
      "name": "Width %",
      "short": "Width",
      "hint": "Stereo width of the ensemble. At 0 it is mono. Range 0 to 100 %, default 80 %.",
@@ -3746,12 +4686,253 @@
      "id": "level",
      "name": "Output dB",
      "short": "Output",
-     "hint": "Output level, after everything else. Range -24 to 12 dB, default 0 dB.",
+     "hint": "Output level, after everything else. A limiter behind it keeps every chord below full scale. Range -24 to 12 dB, default 0 dB.",
      "kind": "float",
      "min": -24,
      "max": 12,
      "default": 0,
      "unit": "dB"
+    },
+    {
+     "id": "press_to",
+     "name": "Press To",
+     "short": "Press To",
+     "hint": "What this changes: pressing a held pad or key. Pitch moves it by up to an octave. Bright opens Tone by up to four octaves, Violin moves Register for this note, up to the violins or down to the cellos, Level fades or doubles the note, Beat is a tremolo, Shake is vibrato. Each note follows its own finger. Swirl stirs the ensemble of all notes. Choices: Off, Pitch, Bright, Violin, Level, Beat, Shake, Swirl. Default Bright.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 2,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Bright",
+      "Violin",
+      "Level",
+      "Beat",
+      "Shake",
+      "Swirl"
+     ]
+    },
+    {
+     "id": "press_amt",
+     "name": "Press Depth %",
+     "short": "Press",
+     "hint": "Pressing a held pad or key counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 75 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 75,
+     "unit": "%"
+    },
+    {
+     "id": "press_curve",
+     "name": "Press Curve %",
+     "short": "Press Crv",
+     "hint": "Above 0 the first part of the way does little and the end does a lot. Below 0 a light touch is enough. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "slide_to",
+     "name": "Slide To",
+     "short": "Slide To",
+     "hint": "What this changes: moving a finger up the pad. Pitch moves it by up to an octave. Bright opens Tone by up to four octaves, Violin moves Register for this note, up to the violins or down to the cellos, Level fades or doubles the note, Beat is a tremolo, Shake is vibrato. Each note follows its own finger. Swirl stirs the ensemble of all notes. Slide counts from where the finger landed. Choices: Off, Pitch, Bright, Violin, Level, Beat, Shake, Swirl. Default Violin.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 3,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Bright",
+      "Violin",
+      "Level",
+      "Beat",
+      "Shake",
+      "Swirl"
+     ]
+    },
+    {
+     "id": "slide_amt",
+     "name": "Slide Depth %",
+     "short": "Slide",
+     "hint": "Moving a finger up the pad counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 60 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 60,
+     "unit": "%"
+    },
+    {
+     "id": "slide_curve",
+     "name": "Slide Curve %",
+     "short": "Slide Crv",
+     "hint": "Above 0 the first part of the way does little and the end does a lot. Below 0 a light touch is enough. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "side_to",
+     "name": "Side To",
+     "short": "Side To",
+     "hint": "What this changes: moving a finger left or right on the pad. Pitch bends the note as far as the pad or wheel says. Bright opens Tone by up to four octaves, Violin moves Register for this note, up to the violins or down to the cellos, Level fades or doubles the note, Beat is a tremolo, Shake is vibrato. Each note follows its own finger. Swirl stirs the ensemble of all notes. Choices: Off, Pitch, Bright, Violin, Level, Beat, Shake, Swirl. Default Pitch.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Bright",
+      "Violin",
+      "Level",
+      "Beat",
+      "Shake",
+      "Swirl"
+     ]
+    },
+    {
+     "id": "side_amt",
+     "name": "Side Depth %",
+     "short": "Side",
+     "hint": "Moving a finger left or right on the pad counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "strip_to",
+     "name": "Strip To",
+     "short": "Strip To",
+     "hint": "What this changes: the touch strip or pitch wheel. Pitch bends the note as far as the pad or wheel says. Bright opens Tone by up to four octaves, Violin moves Register for this note, up to the violins or down to the cellos, Level fades or doubles the note, Beat is a tremolo, Shake is vibrato. Each note follows its own finger. Swirl stirs the ensemble of all notes. Choices: Off, Pitch, Bright, Violin, Level, Beat, Shake, Swirl. Default Pitch.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Bright",
+      "Violin",
+      "Level",
+      "Beat",
+      "Shake",
+      "Swirl"
+     ]
+    },
+    {
+     "id": "strip_amt",
+     "name": "Strip Depth %",
+     "short": "Strip",
+     "hint": "The touch strip or pitch wheel counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "wheel_to",
+     "name": "Wheel To",
+     "short": "Wheel To",
+     "hint": "What this changes: the mod wheel. Pitch moves it by up to an octave. Bright opens Tone by up to four octaves, Violin moves Register for this note, up to the violins or down to the cellos, Level fades or doubles the note, Beat is a tremolo, Shake is vibrato. Each note follows its own finger. Swirl stirs the ensemble of all notes. Choices: Off, Pitch, Bright, Violin, Level, Beat, Shake, Swirl. Default Swirl.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 7,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Bright",
+      "Violin",
+      "Level",
+      "Beat",
+      "Shake",
+      "Swirl"
+     ]
+    },
+    {
+     "id": "wheel_amt",
+     "name": "Wheel Depth %",
+     "short": "Wheel",
+     "hint": "The mod wheel counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "chord",
+     "name": "Chord",
+     "short": "Chord",
+     "hint": "Adds notes to every key. They follow the finger on that key. Last Held plays the keys you last held together, from the key you press now. Choices: Off, Octave, Fifth, Power, Major, Minor, Sus 2, Sus 4, Dim, Aug, Major 6, Minor 6, Major 7, Minor 7, Seventh, Major 9, Minor 9, Ninth, Last Held. Default Off.",
+     "kind": "choice",
+     "min": 0,
+     "max": 18,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Off",
+      "Octave",
+      "Fifth",
+      "Power",
+      "Major",
+      "Minor",
+      "Sus 2",
+      "Sus 4",
+      "Dim",
+      "Aug",
+      "Major 6",
+      "Minor 6",
+      "Major 7",
+      "Minor 7",
+      "Seventh",
+      "Major 9",
+      "Minor 9",
+      "Ninth",
+      "Last Held"
+     ]
+    },
+    {
+     "id": "spread",
+     "name": "Spread",
+     "short": "Spread",
+     "hint": "Close keeps the added notes together, Open lifts every second one by an octave, Wide spreads them over three octaves. Choices: Close, Open, Wide. Default Close.",
+     "kind": "choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Close",
+      "Open",
+      "Wide"
+     ]
+    },
+    {
+     "id": "strum",
+     "name": "Strum ms",
+     "short": "Strum",
+     "hint": "Time from one note of the chord to the next, from below. Below 0 it begins at the top. Let go early and the rest is not played. Range -200 to 200 ms, default 0 ms.",
+     "kind": "float",
+     "min": -200,
+     "max": 200,
+     "default": 0,
+     "unit": "ms"
     }
    ],
    "push_banks": [
@@ -3759,18 +4940,54 @@
      "name": "Main",
      "parameters": [
       "Register %",
+      "Rate Hz",
+      "Phaser %",
       "Tone Hz",
       "Attack ms",
       "Release ms",
       "Ensemble %",
-      "Rate Hz",
-      "Phaser %",
       "Age %"
      ]
     },
     {
-     "name": "Out",
+     "name": "Presets",
      "parameters": [
+      "Electronic",
+      "Hip-Hop",
+      "Ambient",
+      "Songs",
+      "Bands"
+     ]
+    },
+    {
+     "name": "Fingers",
+     "parameters": [
+      "Press To",
+      "Press Depth %",
+      "Slide To",
+      "Slide Depth %",
+      "Wheel To",
+      "Wheel Depth %",
+      "Rest Level %",
+      "Press Curve %"
+     ]
+    },
+    {
+     "name": "Bend & Strip",
+     "parameters": [
+      "Side To",
+      "Side Depth %",
+      "Strip To",
+      "Strip Depth %",
+      "Slide Curve %"
+     ]
+    },
+    {
+     "name": "Keys & Out",
+     "parameters": [
+      "Chord",
+      "Spread",
+      "Strum ms",
       "Velocity %",
       "Width %",
       "Output dB"
@@ -4015,19 +5232,114 @@
   },
   {
    "slug": "hollow_m",
-   "name": "Hollow M",
+   "name": "Drone Synth Lite",
    "type": "instrument",
    "family": "Synth",
-   "summary": "Six voices that bend each other and an echo chamber that bends them back: hold one key for a drone that never quite repeats. We know of no instrument in Live made for drones.",
-   "file": "Instruments/Hollow M.amxd",
+   "summary": "A drone for every finger: six voices that bend each other and an echo chamber that bends them back, so a held key never quite repeats. Press a key to make that note snarl, move the finger up to open it, and hold it all with Hold.",
+   "file": "Instruments/Drone Synth Lite.amxd",
    "minimum_live": "12.2",
    "opened_in_live": false,
    "parameters": [
     {
+     "id": "electronic",
+     "name": "Electronic",
+     "short": "Electronic",
+     "hint": "Presets for techno, industrial, breakdowns. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Concrete Hum, Breakdown Bed, Strobe Metal, Sub Fault, Slow Alarm. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Concrete Hum",
+      "Breakdown Bed",
+      "Strobe Metal",
+      "Sub Fault",
+      "Slow Alarm"
+     ]
+    },
+    {
+     "id": "hiphop",
+     "name": "Hip-Hop",
+     "short": "Hip-Hop",
+     "hint": "Presets for beds and basses for beats. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Basement Choir, Tape Fog, Long Bass, Reed Loop, Sample Bait. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Basement Choir",
+      "Tape Fog",
+      "Long Bass",
+      "Reed Loop",
+      "Sample Bait"
+     ]
+    },
+    {
+     "id": "ambient",
+     "name": "Ambient",
+     "short": "Ambient",
+     "hint": "Presets for ambient and film. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Slow Glacier, Breath of Pipes, Suspended Light, Finger Bows, Deep Field. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Slow Glacier",
+      "Breath of Pipes",
+      "Suspended Light",
+      "Finger Bows",
+      "Deep Field"
+     ]
+    },
+    {
+     "id": "songs",
+     "name": "Songs",
+     "short": "Songs",
+     "hint": "Presets for quiet beds behind a singer. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Under the Verse, Open Prayer, Harmonium Grain, Last Light Chord, Hush. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Under the Verse",
+      "Open Prayer",
+      "Harmonium Grain",
+      "Last Light Chord",
+      "Hush"
+     ]
+    },
+    {
+     "id": "bands",
+     "name": "Bands",
+     "short": "Bands",
+     "hint": "Presets for intros, noise and organ points for a band. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Amp Left On, Organ Point, Wall of Fifths, Intro Weather, Lead Wire. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Amp Left On",
+      "Organ Point",
+      "Wall of Fifths",
+      "Intro Weather",
+      "Lead Wire"
+     ]
+    },
+    {
      "id": "stack",
      "name": "Stack",
      "short": "Stack",
-     "hint": "The pitches of the six voices over the key you play, in pure tuning. The voices slide to a new stack over the Glide time. Choices: Unison, Octaves, Fifths, Minor, Major, Suspended, Seventh, Harmonics. Default Fifths.",
+     "hint": "The pitches of the six voices over the key you play, in pure tuning. Minor to Seventh make a chord of every key. The voices slide to a new stack over the Glide time. Choices: Unison, Octaves, Fifths, Minor, Major, Suspended, Seventh, Harmonics. Default Fifths.",
      "kind": "choice",
      "min": 0,
      "max": 7,
@@ -4114,7 +5426,7 @@
      "id": "hold",
      "name": "Hold",
      "short": "Hold",
-     "hint": "Keeps the drone sounding after you let the key go. Another key moves it there. Turn it off to let the drone fade. Choices: Off, On. Default Off.",
+     "hint": "Keeps the notes sounding after you let the keys go. The next key you play begins a new grip and ends the old one. With the sustain pedal down it adds to it. Turn Hold off to let the drone fade. Presets leave it as it is. Choices: Off, On. Default Off.",
      "kind": "toggle",
      "min": 0,
      "max": 1,
@@ -4129,11 +5441,11 @@
      "id": "attack",
      "name": "Attack s",
      "short": "Attack",
-     "hint": "How long the drone takes to reach 90 percent of its level. Range 0.005 to 20 s, default 0.6 s.",
+     "hint": "How long the drone takes to reach 90 percent of its level. Range 0.005 to 20 s, default 0.25 s.",
      "kind": "float",
      "min": 0.005,
      "max": 20,
-     "default": 0.6,
+     "default": 0.25,
      "unit": "s"
     },
     {
@@ -4151,7 +5463,7 @@
      "id": "glide",
      "name": "Glide s",
      "short": "Glide",
-     "hint": "How long the voices take to slide to a new key while the drone sounds. At 0 they jump. Range 0 to 10 s, default 0.4 s.",
+     "hint": "How long the voices take to slide to a new key on a note that still sounds, or to a new Stack. At 0 they jump. Range 0 to 10 s, default 0.4 s.",
      "kind": "float",
      "min": 0,
      "max": 10,
@@ -4162,10 +5474,10 @@
      "id": "pace",
      "name": "Pace s",
      "short": "Pace",
-     "hint": "How long one move of Drift takes, from about half to one and a half times this value. Range 0.5 to 60 s, default 7 s.",
+     "hint": "How long one move of Drift takes, from about half to one and a half times this value. Range 0.5 to 30 s, default 7 s.",
      "kind": "float",
      "min": 0.5,
-     "max": 60,
+     "max": 30,
      "default": 7,
      "unit": "s"
     },
@@ -4178,6 +5490,17 @@
      "min": 0,
      "max": 100,
      "default": 40,
+     "unit": "%"
+    },
+    {
+     "id": "rest",
+     "name": "Rest Level %",
+     "short": "Rest",
+     "hint": "Level of a key that is held but not pressed. Turn it down and lead Press to Level, and pressure brings each note in like a bow. Range 0 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 100,
      "unit": "%"
     },
     {
@@ -4195,7 +5518,7 @@
      "id": "level",
      "name": "Output dB",
      "short": "Output",
-     "hint": "Output level, after everything else. Range -24 to 12 dB, default 0 dB.",
+     "hint": "Output level, after everything else. A limiter behind it keeps every chord below full scale. Range -24 to 12 dB, default 0 dB.",
      "kind": "float",
      "min": -24,
      "max": 12,
@@ -4212,6 +5535,220 @@
      "max": 100,
      "default": 1,
      "unit": ""
+    },
+    {
+     "id": "press_to",
+     "name": "Press To",
+     "short": "Press To",
+     "hint": "What this changes: pressing a held pad or key. Pitch moves it by up to an octave. Cross and Feed move the knob of that name for this note, at 100 all the way to its end, and Cross opens the filter along with it so that the note does not sink. Drift and Detune add to their knobs. Tone opens the filter by up to three octaves, Level fades or doubles the note. Each note follows its own finger. Choices: Off, Pitch, Cross, Tone, Feed, Level, Drift, Detune. Default Cross.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 2,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Cross",
+      "Tone",
+      "Feed",
+      "Level",
+      "Drift",
+      "Detune"
+     ]
+    },
+    {
+     "id": "press_amt",
+     "name": "Press Depth %",
+     "short": "Press",
+     "hint": "Pressing a held pad or key counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 50 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 50,
+     "unit": "%"
+    },
+    {
+     "id": "press_curve",
+     "name": "Press Curve %",
+     "short": "Press Crv",
+     "hint": "Above 0 the first part of the way does little and the end does a lot. Below 0 a light touch is enough. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "slide_to",
+     "name": "Slide To",
+     "short": "Slide To",
+     "hint": "What this changes: moving a finger up the pad. Pitch moves it by up to an octave. Cross and Feed move the knob of that name for this note, at 100 all the way to its end, and Cross opens the filter along with it so that the note does not sink. Drift and Detune add to their knobs. Tone opens the filter by up to three octaves, Level fades or doubles the note. Each note follows its own finger. Slide counts from where the finger landed. Choices: Off, Pitch, Cross, Tone, Feed, Level, Drift, Detune. Default Tone.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 3,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Cross",
+      "Tone",
+      "Feed",
+      "Level",
+      "Drift",
+      "Detune"
+     ]
+    },
+    {
+     "id": "slide_amt",
+     "name": "Slide Depth %",
+     "short": "Slide",
+     "hint": "Moving a finger up the pad counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 60 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 60,
+     "unit": "%"
+    },
+    {
+     "id": "slide_curve",
+     "name": "Slide Curve %",
+     "short": "Slide Crv",
+     "hint": "Above 0 the first part of the way does little and the end does a lot. Below 0 a light touch is enough. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "side_to",
+     "name": "Side To",
+     "short": "Side To",
+     "hint": "What this changes: moving a finger left or right on the pad. Pitch bends the note as far as the pad or wheel says. Cross and Feed move the knob of that name for this note, at 100 all the way to its end, and Cross opens the filter along with it so that the note does not sink. Drift and Detune add to their knobs. Tone opens the filter by up to three octaves, Level fades or doubles the note. Each note follows its own finger. Choices: Off, Pitch, Cross, Tone, Feed, Level, Drift, Detune. Default Pitch.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Cross",
+      "Tone",
+      "Feed",
+      "Level",
+      "Drift",
+      "Detune"
+     ]
+    },
+    {
+     "id": "side_amt",
+     "name": "Side Depth %",
+     "short": "Side",
+     "hint": "Moving a finger left or right on the pad counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "strip_to",
+     "name": "Strip To",
+     "short": "Strip To",
+     "hint": "What this changes: the touch strip or pitch wheel. Pitch bends the note as far as the pad or wheel says. Cross and Feed move the knob of that name for this note, at 100 all the way to its end, and Cross opens the filter along with it so that the note does not sink. Drift and Detune add to their knobs. Tone opens the filter by up to three octaves, Level fades or doubles the note. Each note follows its own finger. Choices: Off, Pitch, Cross, Tone, Feed, Level, Drift, Detune. Default Pitch.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Cross",
+      "Tone",
+      "Feed",
+      "Level",
+      "Drift",
+      "Detune"
+     ]
+    },
+    {
+     "id": "strip_amt",
+     "name": "Strip Depth %",
+     "short": "Strip",
+     "hint": "The touch strip or pitch wheel counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "wheel_to",
+     "name": "Wheel To",
+     "short": "Wheel To",
+     "hint": "What this changes: the mod wheel. Pitch moves it by up to an octave. Cross and Feed move the knob of that name for this note, at 100 all the way to its end, and Cross opens the filter along with it so that the note does not sink. Drift and Detune add to their knobs. Tone opens the filter by up to three octaves, Level fades or doubles the note. Each note follows its own finger. Choices: Off, Pitch, Cross, Tone, Feed, Level, Drift, Detune. Default Feed.",
+     "kind": "choice",
+     "min": 0,
+     "max": 7,
+     "default": 4,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Cross",
+      "Tone",
+      "Feed",
+      "Level",
+      "Drift",
+      "Detune"
+     ]
+    },
+    {
+     "id": "wheel_amt",
+     "name": "Wheel Depth %",
+     "short": "Wheel",
+     "hint": "The mod wheel counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 70 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 70,
+     "unit": "%"
+    },
+    {
+     "id": "mode",
+     "name": "Voices",
+     "short": "Voices",
+     "hint": "Poly plays all keys. Mono plays one key at a time, and each new key strikes again. Legato strikes only when no other key is down, else it moves the pitch. On Mono and Legato the voices glide from key to key. Choices: Poly, Mono, Legato. Default Poly.",
+     "kind": "choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Poly",
+      "Mono",
+      "Legato"
+     ]
+    },
+    {
+     "id": "priority",
+     "name": "Priority",
+     "short": "Priority",
+     "hint": "Which key sounds in Mono and Legato when several are down: the last, the lowest or the highest. Choices: Last, Low, High. Default Last.",
+     "kind": "choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Last",
+      "Low",
+      "High"
+     ]
     }
    ],
    "push_banks": [
@@ -4221,24 +5758,59 @@
       "Stack",
       "Cross %",
       "Feedback %",
-      "Drift %",
       "Tone Hz",
-      "Space %",
-      "Detune ct",
-      "Hold"
+      "Drift %",
+      "Attack s",
+      "Release s",
+      "Space %"
+     ]
+    },
+    {
+     "name": "Presets",
+     "parameters": [
+      "Electronic",
+      "Hip-Hop",
+      "Ambient",
+      "Songs",
+      "Bands"
      ]
     },
     {
      "name": "More",
      "parameters": [
-      "Attack s",
-      "Release s",
+      "Detune ct",
+      "Hold",
       "Glide s",
       "Pace s",
       "Velocity %",
       "Width %",
       "Output dB",
       "Seed"
+     ]
+    },
+    {
+     "name": "Fingers",
+     "parameters": [
+      "Press To",
+      "Press Depth %",
+      "Slide To",
+      "Slide Depth %",
+      "Wheel To",
+      "Wheel Depth %",
+      "Rest Level %",
+      "Press Curve %"
+     ]
+    },
+    {
+     "name": "Bend & Keys",
+     "parameters": [
+      "Side To",
+      "Side Depth %",
+      "Strip To",
+      "Strip Depth %",
+      "Slide Curve %",
+      "Voices",
+      "Priority"
      ]
     }
    ]
@@ -6195,14 +7767,109 @@
   },
   {
    "slug": "nettle_m",
-   "name": "Nettle M",
+   "name": "Bass Synth Lite",
    "type": "instrument",
    "family": "Synth",
-   "summary": "An acid bass you can programme from the velocity of each step: soft notes slide, hard notes accent, and accents in a row climb. Live has no dedicated acid synth.",
-   "file": "Instruments/Nettle M.amxd",
+   "summary": "An acid bass you can programme from the velocity of each step: soft notes slide, hard notes accent, and accents in a row climb. Press the held pad to open the filter, move the finger up to make it whistle. Live has no dedicated acid synth.",
+   "file": "Instruments/Bass Synth Lite.amxd",
    "minimum_live": "12.2",
    "opened_in_live": false,
    "parameters": [
+    {
+     "id": "electronic",
+     "name": "Electronic",
+     "short": "Electronic",
+     "hint": "Presets for house, techno, electro. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Corner Club, Hollow Warehouse, Screaming Wire, Dry Click Line, Closed Until Pressed. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Corner Club",
+      "Hollow Warehouse",
+      "Screaming Wire",
+      "Dry Click Line",
+      "Closed Until Pressed"
+     ]
+    },
+    {
+     "id": "hiphop",
+     "name": "Hip-Hop",
+     "short": "Hip-Hop",
+     "hint": "Presets for basses for beats. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Night Bus, Rubber Sole, Slow Glide, Dirty Speaker, Whistle Lead. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Night Bus",
+      "Rubber Sole",
+      "Slow Glide",
+      "Dirty Speaker",
+      "Whistle Lead"
+     ]
+    },
+    {
+     "id": "ambient",
+     "name": "Ambient",
+     "short": "Ambient",
+     "hint": "Presets for drones and slow sequences. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Slow Machine, Deep Current, Far Signal, Water Clock, Undertow. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Slow Machine",
+      "Deep Current",
+      "Far Signal",
+      "Water Clock",
+      "Undertow"
+     ]
+    },
+    {
+     "id": "songs",
+     "name": "Songs",
+     "short": "Songs",
+     "hint": "Presets for basses behind a singer. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Plain Bass, Chorus Lift, Quiet Verse, Synth Pop Eighths, Low Hymn. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Plain Bass",
+      "Chorus Lift",
+      "Quiet Verse",
+      "Synth Pop Eighths",
+      "Low Hymn"
+     ]
+    },
+    {
+     "id": "bands",
+     "name": "Bands",
+     "short": "Bands",
+     "hint": "Presets for basses for a band. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Funk Pluck, Stage Fuzz, Pedal Notes, Trill Lead, Reggae Floor. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Funk Pluck",
+      "Stage Fuzz",
+      "Pedal Notes",
+      "Trill Lead",
+      "Reggae Floor"
+     ]
+    },
     {
      "id": "cutoff",
      "name": "Cutoff Hz",
@@ -6261,7 +7928,7 @@
     {
      "id": "glide",
      "name": "Slide Time ms",
-     "short": "Slide",
+     "short": "SlideTime",
      "hint": "How long a sliding note takes to reach its pitch. Slide By decides which notes slide. Range 5 to 500 ms, default 65 ms.",
      "kind": "float",
      "min": 5,
@@ -6284,7 +7951,7 @@
      "id": "drive",
      "name": "Drive dB",
      "short": "Drive",
-     "hint": "Distortion after the filter. More is louder in feel and rougher, but peaks stay about the same. At 0 it is clean. Range 0 to 36 dB, default 8 dB.",
+     "hint": "Distortion after the filter. More is rougher and also louder, so turn Output down with it. A finger led here adds the dirt without the loudness. At 0 it is clean. Range 0 to 36 dB, default 8 dB.",
      "kind": "float",
      "min": 0,
      "max": 36,
@@ -6295,7 +7962,7 @@
      "id": "slide_by",
      "name": "Slide By",
      "short": "Slide By",
-     "hint": "Which notes slide from the note held before them. Soft Notes are those with a velocity below 50. Overlap is for notes that overlap or touch, such as lines from Acidline. Choices: Soft Notes, Overlap, Both, Never. Default Soft Notes.",
+     "hint": "Which notes slide from the note held before them. Soft Notes are those with a velocity below 50. Overlap is for notes that overlap or touch, such as lines from Acidline. When you let go of a key and another is still down, the sound slides back to it, or jumps with Never. Choices: Soft Notes, Overlap, Both, Never. Default Soft Notes.",
      "kind": "choice",
      "min": 0,
      "max": 3,
@@ -6306,6 +7973,22 @@
       "Overlap",
       "Both",
       "Never"
+     ]
+    },
+    {
+     "id": "priority",
+     "name": "Priority",
+     "short": "Priority",
+     "hint": "Which key sounds when several are down: the last, the lowest or the highest. Choices: Last, Low, High. Default Last.",
+     "kind": "choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Last",
+      "Low",
+      "High"
      ]
     },
     {
@@ -6334,35 +8017,245 @@
      "id": "level",
      "name": "Output dB",
      "short": "Output",
-     "hint": "Output level, after everything else. Range -24 to 12 dB, default 0 dB.",
+     "hint": "Output level, after everything else. A ceiling behind it keeps every sound below full scale. Range -24 to 12 dB, default 0 dB.",
      "kind": "float",
      "min": -24,
      "max": 12,
      "default": 0,
      "unit": "dB"
+    },
+    {
+     "id": "press_to",
+     "name": "Press To",
+     "short": "Press To",
+     "hint": "What this changes: pressing a held pad or key. Pitch moves it by up to an octave. Cutoff opens the filter by up to 4 octaves, Reso goes up until the filter whistles or down to none, Drive adds up to 24 dB of dirt but no loudness, Decay makes the filter close up to 8 times slower, Shake is vibrato and wah. It follows the key that sounds. Choices: Off, Pitch, Cutoff, Reso, Drive, Decay, Shake. Default Cutoff.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 2,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Cutoff",
+      "Reso",
+      "Drive",
+      "Decay",
+      "Shake"
+     ]
+    },
+    {
+     "id": "press_amt",
+     "name": "Press Depth %",
+     "short": "Press",
+     "hint": "Pressing a held pad or key counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 50 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 50,
+     "unit": "%"
+    },
+    {
+     "id": "press_curve",
+     "name": "Press Curve %",
+     "short": "Press Crv",
+     "hint": "Above 0 the first part of the way does little and the end does a lot. Below 0 a light touch is enough. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "slide_to",
+     "name": "Slide To",
+     "short": "Slide To",
+     "hint": "What this changes: moving a finger up the pad. Pitch moves it by up to an octave. Cutoff opens the filter by up to 4 octaves, Reso goes up until the filter whistles or down to none, Drive adds up to 24 dB of dirt but no loudness, Decay makes the filter close up to 8 times slower, Shake is vibrato and wah. It follows the key that sounds. Slide counts from where the finger landed. Choices: Off, Pitch, Cutoff, Reso, Drive, Decay, Shake. Default Reso.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 3,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Cutoff",
+      "Reso",
+      "Drive",
+      "Decay",
+      "Shake"
+     ]
+    },
+    {
+     "id": "slide_amt",
+     "name": "Slide Depth %",
+     "short": "Slide",
+     "hint": "Moving a finger up the pad counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "slide_curve",
+     "name": "Slide Curve %",
+     "short": "Slide Crv",
+     "hint": "Above 0 the first part of the way does little and the end does a lot. Below 0 a light touch is enough. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "side_to",
+     "name": "Side To",
+     "short": "Side To",
+     "hint": "What this changes: moving a finger left or right on the pad. Pitch bends the note as far as the pad or wheel says. Cutoff opens the filter by up to 4 octaves, Reso goes up until the filter whistles or down to none, Drive adds up to 24 dB of dirt but no loudness, Decay makes the filter close up to 8 times slower, Shake is vibrato and wah. It follows the key that sounds. Choices: Off, Pitch, Cutoff, Reso, Drive, Decay, Shake. Default Pitch.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Cutoff",
+      "Reso",
+      "Drive",
+      "Decay",
+      "Shake"
+     ]
+    },
+    {
+     "id": "side_amt",
+     "name": "Side Depth %",
+     "short": "Side",
+     "hint": "Moving a finger left or right on the pad counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "strip_to",
+     "name": "Strip To",
+     "short": "Strip To",
+     "hint": "What this changes: the touch strip or pitch wheel. Pitch bends the note as far as the pad or wheel says. Cutoff opens the filter by up to 4 octaves, Reso goes up until the filter whistles or down to none, Drive adds up to 24 dB of dirt but no loudness, Decay makes the filter close up to 8 times slower, Shake is vibrato and wah. It follows the key that sounds. Choices: Off, Pitch, Cutoff, Reso, Drive, Decay, Shake. Default Pitch.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Cutoff",
+      "Reso",
+      "Drive",
+      "Decay",
+      "Shake"
+     ]
+    },
+    {
+     "id": "strip_amt",
+     "name": "Strip Depth %",
+     "short": "Strip",
+     "hint": "The touch strip or pitch wheel counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "wheel_to",
+     "name": "Wheel To",
+     "short": "Wheel To",
+     "hint": "What this changes: the mod wheel. Pitch moves it by up to an octave. Cutoff opens the filter by up to 4 octaves, Reso goes up until the filter whistles or down to none, Drive adds up to 24 dB of dirt but no loudness, Decay makes the filter close up to 8 times slower, Shake is vibrato and wah. It follows the key that sounds. Choices: Off, Pitch, Cutoff, Reso, Drive, Decay, Shake. Default Drive.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 4,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Cutoff",
+      "Reso",
+      "Drive",
+      "Decay",
+      "Shake"
+     ]
+    },
+    {
+     "id": "wheel_amt",
+     "name": "Wheel Depth %",
+     "short": "Wheel",
+     "hint": "The mod wheel counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 60 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 60,
+     "unit": "%"
     }
    ],
    "push_banks": [
     {
      "name": "Main",
      "parameters": [
+      "Wave %",
       "Cutoff Hz",
       "Resonance %",
       "Env Mod %",
       "Decay ms",
       "Accent %",
       "Slide Time ms",
-      "Wave %",
       "Drive dB"
+     ]
+    },
+    {
+     "name": "Presets",
+     "parameters": [
+      "Electronic",
+      "Hip-Hop",
+      "Ambient",
+      "Songs",
+      "Bands"
      ]
     },
     {
      "name": "Setup",
      "parameters": [
       "Slide By",
+      "Priority",
       "Tune st",
       "Release ms",
       "Output dB"
+     ]
+    },
+    {
+     "name": "Fingers",
+     "parameters": [
+      "Press To",
+      "Press Depth %",
+      "Slide To",
+      "Slide Depth %",
+      "Wheel To",
+      "Wheel Depth %",
+      "Press Curve %",
+      "Slide Curve %"
+     ]
+    },
+    {
+     "name": "Bend & Strip",
+     "parameters": [
+      "Side To",
+      "Side Depth %",
+      "Strip To",
+      "Strip Depth %"
      ]
     }
    ]
@@ -8657,8 +10550,8 @@
       "Kit",
       "Tune st",
       "Length %",
-      "Snap %",
       "Material %",
+      "Snap %",
       "Tone %",
       "Drive dB",
       "Room %"
@@ -10554,15 +12447,1143 @@
    ]
   },
   {
-   "slug": "thud_m",
-   "name": "Thud M",
+   "slug": "synth_lite",
+   "name": "Synth Lite",
    "type": "instrument",
-   "family": "Drum",
-   "summary": "A kick that stretches into a sliding 808 bass. Tuned in Hz, every hit identical, and Drive keeps the peak. Live's kick synths play single hits; this one also slides between notes.",
-   "file": "Instruments/Thud M.amxd",
+   "family": "Synth",
+   "summary": "An analogue-style synth for chords, leads and basses that needs no computer beside a Push. Every finger bends, opens or shakes its own note of a chord.",
+   "file": "Instruments/Synth Lite.amxd",
    "minimum_live": "12.2",
    "opened_in_live": false,
    "parameters": [
+    {
+     "id": "pads",
+     "name": "Pads",
+     "short": "Pads",
+     "hint": "Presets for long chords. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Harbour Fog, Paper Lanterns, Long Exhale, Fifths Over Water, Rises Under the Hand, Tide in the Room, Gate in the Dark, Two Thousand Stars. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 8,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Harbour Fog",
+      "Paper Lanterns",
+      "Long Exhale",
+      "Fifths Over Water",
+      "Rises Under the Hand",
+      "Tide in the Room",
+      "Gate in the Dark",
+      "Two Thousand Stars"
+     ]
+    },
+    {
+     "id": "keys",
+     "name": "Keys",
+     "short": "Keys",
+     "hint": "Presets for chords and parts that are played like a piano or an organ. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Late Electric Keys, Basement Organ, Wiry Funk Pulse, House Chord, Soft Square Piano, Small Church, Warped Tape Keys, Clean Glass Keys. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 8,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Late Electric Keys",
+      "Basement Organ",
+      "Wiry Funk Pulse",
+      "House Chord",
+      "Soft Square Piano",
+      "Small Church",
+      "Warped Tape Keys",
+      "Clean Glass Keys"
+     ]
+    },
+    {
+     "id": "brass",
+     "name": "Brass & Strings",
+     "short": "Brass & Strings",
+     "hint": "Presets for brass and string sections. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Evening Brass, Short Horn Stab, Far Off Horns, Bright Fanfare, Wide Open Strings, Ensemble Machine, Low Bows, Bows on Ice. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 8,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Evening Brass",
+      "Short Horn Stab",
+      "Far Off Horns",
+      "Bright Fanfare",
+      "Wide Open Strings",
+      "Ensemble Machine",
+      "Low Bows",
+      "Bows on Ice"
+     ]
+    },
+    {
+     "id": "leads",
+     "name": "Leads",
+     "short": "Leads",
+     "hint": "Presets for melodies, most with one voice that slides between keys. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Plain Saw Lead, Hollow Solo, Singing Filter, Growling Solo, Nasal Reed, Soft Wooden Flute, Fifth Column, Chords That Bend. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 8,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Plain Saw Lead",
+      "Hollow Solo",
+      "Singing Filter",
+      "Growling Solo",
+      "Nasal Reed",
+      "Soft Wooden Flute",
+      "Fifth Column",
+      "Chords That Bend"
+     ]
+    },
+    {
+     "id": "basses",
+     "name": "Basses",
+     "short": "Basses",
+     "hint": "Presets for bass lines with one voice. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Round Bottom, Sub with a Knuckle, Rubber Band, Acid Grin, Two Saws in a Tunnel, Wobble Under Thumb, Short Funk Pulse, Slow Heavy Water. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 8,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Round Bottom",
+      "Sub with a Knuckle",
+      "Rubber Band",
+      "Acid Grin",
+      "Two Saws in a Tunnel",
+      "Wobble Under Thumb",
+      "Short Funk Pulse",
+      "Slow Heavy Water"
+     ]
+    },
+    {
+     "id": "plucks",
+     "name": "Plucks",
+     "short": "Plucks",
+     "hint": "Presets for short notes, riffs and arpeggios. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Glass Drops, Muted Strings, Echo Garden, Small Harp, Big Room Pluck, Wooden Knock, Rain on Tin, Held or Plucked. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 8,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Glass Drops",
+      "Muted Strings",
+      "Echo Garden",
+      "Small Harp",
+      "Big Room Pluck",
+      "Wooden Knock",
+      "Rain on Tin",
+      "Held or Plucked"
+     ]
+    },
+    {
+     "id": "cutoff",
+     "name": "Cutoff Hz",
+     "short": "Cutoff",
+     "hint": "Where the filter starts to dull the sound. Low is dark and round, high is open and bright. Range 30 to 18000 Hz, default 700 Hz.",
+     "kind": "float",
+     "min": 30,
+     "max": 18000,
+     "default": 700,
+     "unit": "Hz"
+    },
+    {
+     "id": "resonance",
+     "name": "Resonance %",
+     "short": "Reson",
+     "hint": "Emphasis at the cutoff. A little adds a vowel and bite. Above 92 the filter sings a note of its own. Range 0 to 100 %, default 16 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 16,
+     "unit": "%"
+    },
+    {
+     "id": "filter_env",
+     "name": "Filter Env %",
+     "short": "Filt Env",
+     "hint": "How far each note opens the filter, up to seven octaves, before it settles: the bark of brass, the snap of a bass. Below 0 it closes it. Range -100 to 100 %, default 40 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 40,
+     "unit": "%"
+    },
+    {
+     "id": "attack",
+     "name": "Attack ms",
+     "short": "Attack",
+     "hint": "How long a note takes to reach full level. Below 5 it punches, above 300 it swells. Range 0.3 to 8000 ms, default 12 ms.",
+     "kind": "float",
+     "min": 0.3,
+     "max": 8000,
+     "default": 12,
+     "unit": "ms"
+    },
+    {
+     "id": "release",
+     "name": "Release ms",
+     "short": "Release",
+     "hint": "How long a note rings after the key is let go, for level and filter together, to 60 dB down. Range 5 to 12000 ms, default 600 ms.",
+     "kind": "float",
+     "min": 5,
+     "max": 12000,
+     "default": 600,
+     "unit": "ms"
+    },
+    {
+     "id": "detune",
+     "name": "Detune ct",
+     "short": "Detune",
+     "hint": "Distance between the two oscillators. A few cents shimmer, 10 to 20 are wide, 50 is sour. Needs Osc Balance away from its ends. Range 0 to 100 ct, default 10 ct.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 10,
+     "unit": "ct"
+    },
+    {
+     "id": "drive",
+     "name": "Drive dB",
+     "short": "Drive",
+     "hint": "How hard the oscillators hit the filter. Thickens, then growls, and tames the resonance. The level stays about the same. Range 0 to 24 dB, default 6 dB.",
+     "kind": "float",
+     "min": 0,
+     "max": 24,
+     "default": 6,
+     "unit": "dB"
+    },
+    {
+     "id": "width",
+     "name": "Width %",
+     "short": "Width",
+     "hint": "Spreads the notes of a chord between the speakers. Low notes stay in the middle, and so does a single voice in Mono and Legato. Range 0 to 100 %, default 70 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 70,
+     "unit": "%"
+    },
+    {
+     "id": "wave_1",
+     "name": "Wave 1",
+     "short": "Wave 1",
+     "hint": "Waveform of the first oscillator. Saw is full, Pulse is hollow, Both together are the thickest, Triangle is soft. Choices: Saw, Pulse, Both, Triangle. Default Saw.",
+     "kind": "choice",
+     "min": 0,
+     "max": 3,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Saw",
+      "Pulse",
+      "Both",
+      "Triangle"
+     ]
+    },
+    {
+     "id": "wave_2",
+     "name": "Wave 2",
+     "short": "Wave 2",
+     "hint": "Waveform of the second oscillator. You hear it when Osc Balance is above 0. Choices: Saw, Pulse, Both, Triangle. Default Both.",
+     "kind": "choice",
+     "min": 0,
+     "max": 3,
+     "default": 2,
+     "unit": "",
+     "items": [
+      "Saw",
+      "Pulse",
+      "Both",
+      "Triangle"
+     ]
+    },
+    {
+     "id": "balance",
+     "name": "Osc Balance %",
+     "short": "Balance",
+     "hint": "Balance between the oscillators: at 0 only the first sounds, at 100 only the second. Range 0 to 100 %, default 50 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 50,
+     "unit": "%"
+    },
+    {
+     "id": "pitch_2",
+     "name": "Pitch 2 st",
+     "short": "Pitch 2",
+     "hint": "Interval of the second oscillator above the first. 7 is a fifth, 12 an octave. Range -24 to 36 st, default 0 st.",
+     "kind": "int",
+     "min": -24,
+     "max": 36,
+     "default": 0,
+     "unit": "st"
+    },
+    {
+     "id": "pulse_width",
+     "name": "Pulse Width %",
+     "short": "Pulse W",
+     "hint": "Share of each cycle that the pulse is high. 50 is hollow like a clarinet, the ends are thin and nasal. Only for waves with a pulse. Range 5 to 95 %, default 50 %.",
+     "kind": "float",
+     "min": 5,
+     "max": 95,
+     "default": 50,
+     "unit": "%"
+    },
+    {
+     "id": "pulse_motion",
+     "name": "Pulse Motion %",
+     "short": "Pulse Mot",
+     "hint": "Lets the pulse width sway slowly, in every note at its own pace, so that one note moves like an ensemble. Only for waves with a pulse. Range 0 to 100 %, default 35 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 35,
+     "unit": "%"
+    },
+    {
+     "id": "sub_osc",
+     "name": "Sub %",
+     "short": "Sub",
+     "hint": "Square wave an octave below the first oscillator. Weight for basses and single lines. Range 0 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "hiss",
+     "name": "Noise %",
+     "short": "Noise",
+     "hint": "Hiss before the filter: breath for pads, wind and surf with high resonance. Range 0 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "slope",
+     "name": "Filter",
+     "short": "Filter",
+     "hint": "24 dB is dark, thick and round. 12 dB is brassy and open and lets more top through. Choices: 24 dB, 12 dB. Default 24 dB.",
+     "kind": "choice",
+     "min": 0,
+     "max": 1,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "24 dB",
+      "12 dB"
+     ]
+    },
+    {
+     "id": "key_follow",
+     "name": "Key Follow %",
+     "short": "Key Foll",
+     "hint": "How much the filter opens for higher notes. At 100 a singing filter plays in tune. Range 0 to 100 %, default 45 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 45,
+     "unit": "%"
+    },
+    {
+     "id": "filter_attack",
+     "name": "Filter Attack ms",
+     "short": "Filt Att",
+     "hint": "Time the filter takes to open. 30 to 80 gives brass its bloom. Range 0.3 to 6000 ms, default 8 ms.",
+     "kind": "float",
+     "min": 0.3,
+     "max": 6000,
+     "default": 8,
+     "unit": "ms"
+    },
+    {
+     "id": "filter_decay",
+     "name": "Filter Decay ms",
+     "short": "Filt Dec",
+     "hint": "Time the filter takes to fall to Filter Sustain, to 60 dB down. Short is a pluck, long is a sigh. Range 10 to 12000 ms, default 1500 ms.",
+     "kind": "float",
+     "min": 10,
+     "max": 12000,
+     "default": 1500,
+     "unit": "ms"
+    },
+    {
+     "id": "filter_sustain",
+     "name": "Filter Sustain %",
+     "short": "Filt Sus",
+     "hint": "How open the filter stays while the key is held. Range 0 to 100 %, default 30 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 30,
+     "unit": "%"
+    },
+    {
+     "id": "decay",
+     "name": "Decay ms",
+     "short": "Decay",
+     "hint": "Time the level takes to fall to Sustain after the attack, to 60 dB down. Range 10 to 12000 ms, default 2500 ms.",
+     "kind": "float",
+     "min": 10,
+     "max": 12000,
+     "default": 2500,
+     "unit": "ms"
+    },
+    {
+     "id": "sustain",
+     "name": "Sustain %",
+     "short": "Sustain",
+     "hint": "Level while the key is held. At 0 every note is a pluck. Range 0 to 100 %, default 75 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 75,
+     "unit": "%"
+    },
+    {
+     "id": "touch",
+     "name": "Velocity %",
+     "short": "Velocity",
+     "hint": "How much softer playing lowers the level and the opening of the filter. At 0 every note is alike and full. Range 0 to 100 %, default 55 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 55,
+     "unit": "%"
+    },
+    {
+     "id": "vibrato",
+     "name": "Vibrato ct",
+     "short": "Vibrato",
+     "hint": "Depth of each note's own vibrato, which fades in within half a second. A finger set to Shake adds up to 60 cents, and the filter trembles along. Range 0 to 100 ct, default 0 ct.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 0,
+     "unit": "ct"
+    },
+    {
+     "id": "vibrato_rate",
+     "name": "Vibrato Rate Hz",
+     "short": "Vib Rate",
+     "hint": "Speed of each note's own LFO, for Vibrato, Filter LFO and Shake. Range 0.05 to 12 Hz, default 5.2 Hz.",
+     "kind": "float",
+     "min": 0.05,
+     "max": 12,
+     "default": 5.2,
+     "unit": "Hz"
+    },
+    {
+     "id": "lfo_filter",
+     "name": "Filter LFO %",
+     "short": "Filt LFO",
+     "hint": "The LFO of each note also moves its filter, by up to an octave and a half up and down. Range 0 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "wobble",
+     "name": "Wobble %",
+     "short": "Wobble",
+     "hint": "Depth of the LFO that all notes share. It moves what Wobble To says. Below 0 it starts the other way. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "wobble_to",
+     "name": "Wobble To",
+     "short": "Wob To",
+     "hint": "What Wobble moves: the filter by up to three octaves, the level down to silence, or the pitch by up to an octave. Choices: Filter, Level, Pitch. Default Filter.",
+     "kind": "choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Filter",
+      "Level",
+      "Pitch"
+     ]
+    },
+    {
+     "id": "wobble_shape",
+     "name": "Wobble Shape",
+     "short": "Shape",
+     "hint": "Wave of the shared LFO: Sine, falling Saw, Square, or a new Random level at every turn. Choices: Sine, Saw, Square, Random. Default Sine.",
+     "kind": "choice",
+     "min": 0,
+     "max": 3,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Sine",
+      "Saw",
+      "Square",
+      "Random"
+     ]
+    },
+    {
+     "id": "wobble_sync",
+     "name": "Wobble Sync",
+     "short": "Sync",
+     "hint": "Speed of Wobble as a note value at the tempo of the Set. Free uses Wobble Rate. It begins again with the first key after a rest. Choices: Free, 1/1, 1/2, 1/4, 1/8, 1/8 T, 1/16. Default Free.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Free",
+      "1/1",
+      "1/2",
+      "1/4",
+      "1/8",
+      "1/8 T",
+      "1/16"
+     ]
+    },
+    {
+     "id": "wobble_rate",
+     "name": "Wobble Rate Hz",
+     "short": "Wob Rate",
+     "hint": "Speed of the shared LFO when Wobble Sync is Free. Range 0.05 to 20 Hz, default 4 Hz.",
+     "kind": "float",
+     "min": 0.05,
+     "max": 20,
+     "default": 4,
+     "unit": "Hz"
+    },
+    {
+     "id": "glide",
+     "name": "Glide ms",
+     "short": "Glide",
+     "hint": "Time to slide to a new note. In Legato only keys that overlap slide. In Poly every note slides from the one its voice played last. Range 0 to 3000 ms, default 0 ms.",
+     "kind": "float",
+     "min": 0,
+     "max": 3000,
+     "default": 0,
+     "unit": "ms"
+    },
+    {
+     "id": "tune",
+     "name": "Tune st",
+     "short": "Tune",
+     "hint": "Transposes the keyboard, also notes that sound. -12 is an octave lower. Range -24 to 24 st, default 0 st.",
+     "kind": "int",
+     "min": -24,
+     "max": 24,
+     "default": 0,
+     "unit": "st"
+    },
+    {
+     "id": "drift",
+     "name": "Drift %",
+     "short": "Drift",
+     "hint": "How much notes differ in tuning, brightness and timing. 0 is a computer, 25 a well-kept instrument, 100 one that needs service. Range 0 to 100 %, default 25 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 25,
+     "unit": "%"
+    },
+    {
+     "id": "chorus",
+     "name": "Chorus %",
+     "short": "Chorus",
+     "hint": "Two slowly moving copies, left and right. Makes strings and pads wide. Range 0 to 100 %, default 20 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 20,
+     "unit": "%"
+    },
+    {
+     "id": "echo",
+     "name": "Echo %",
+     "short": "Echo",
+     "hint": "Level of the echoes, and how long they go on. They change sides. Range 0 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "echo_time",
+     "name": "Echo Time",
+     "short": "Echo Time",
+     "hint": "Time from echo to echo as a note value at the tempo of the Set. What would be longer than 1.9 seconds is halved. Choices: 1/16, 1/8 triplet, 1/8, 1/8 dotted, 1/4, 1/4 dotted. Default 1/8 dotted.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 3,
+     "unit": "",
+     "items": [
+      "1/16",
+      "1/8 triplet",
+      "1/8",
+      "1/8 dotted",
+      "1/4",
+      "1/4 dotted"
+     ]
+    },
+    {
+     "id": "room",
+     "name": "Room %",
+     "short": "Room",
+     "hint": "Amount of a small room around the sound. Range 0 to 100 %, default 15 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 15,
+     "unit": "%"
+    },
+    {
+     "id": "level",
+     "name": "Output dB",
+     "short": "Output",
+     "hint": "Output level, after everything else. A limiter behind it keeps every sound below full scale. Range -24 to 12 dB, default -2 dB.",
+     "kind": "float",
+     "min": -24,
+     "max": 12,
+     "default": -2,
+     "unit": "dB"
+    },
+    {
+     "id": "rest",
+     "name": "Rest Level %",
+     "short": "Rest",
+     "hint": "Level of a key that is held but not pressed. Turn it down and lead Press to Level, and pressure brings each note in like a bow. Range 0 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "press_to",
+     "name": "Press To",
+     "short": "Press To",
+     "hint": "What this changes: pressing a held pad or key. Pitch moves it by up to an octave. Bright opens the filter by up to four octaves, Reson adds Resonance, or takes it away and closes the filter a little, Ring makes a note fade up to six times as slowly or as fast, Level fades or doubles it. Each note follows its own finger. Wobble moves all notes. Choices: Off, Pitch, Bright, Level, Shake, Reson, Detune, Pulse, Drive, Wobble, Ring. Default Bright.",
+     "kind": "choice",
+     "min": 0,
+     "max": 10,
+     "default": 2,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Bright",
+      "Level",
+      "Shake",
+      "Reson",
+      "Detune",
+      "Pulse",
+      "Drive",
+      "Wobble",
+      "Ring"
+     ]
+    },
+    {
+     "id": "press_amt",
+     "name": "Press Depth %",
+     "short": "Press",
+     "hint": "Pressing a held pad or key counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 45 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 45,
+     "unit": "%"
+    },
+    {
+     "id": "press_curve",
+     "name": "Press Curve %",
+     "short": "Press Crv",
+     "hint": "Above 0 the first part of the way does little and the end does a lot. Below 0 a light touch is enough. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "slide_to",
+     "name": "Slide To",
+     "short": "Slide To",
+     "hint": "What this changes: moving a finger up the pad. Pitch moves it by up to an octave. Bright opens the filter by up to four octaves, Reson adds Resonance, or takes it away and closes the filter a little, Ring makes a note fade up to six times as slowly or as fast, Level fades or doubles it. Each note follows its own finger. Wobble moves all notes. Slide counts from where the finger landed. Choices: Off, Pitch, Bright, Level, Shake, Reson, Detune, Pulse, Drive, Wobble, Ring. Default Reson.",
+     "kind": "choice",
+     "min": 0,
+     "max": 10,
+     "default": 5,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Bright",
+      "Level",
+      "Shake",
+      "Reson",
+      "Detune",
+      "Pulse",
+      "Drive",
+      "Wobble",
+      "Ring"
+     ]
+    },
+    {
+     "id": "slide_amt",
+     "name": "Slide Depth %",
+     "short": "Slide",
+     "hint": "Moving a finger up the pad counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 80 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 80,
+     "unit": "%"
+    },
+    {
+     "id": "slide_curve",
+     "name": "Slide Curve %",
+     "short": "Slide Crv",
+     "hint": "Above 0 the first part of the way does little and the end does a lot. Below 0 a light touch is enough. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "side_to",
+     "name": "Side To",
+     "short": "Side To",
+     "hint": "What this changes: moving a finger left or right on the pad. Pitch bends the note as far as the pad or wheel says. Bright opens the filter by up to four octaves, Reson adds Resonance, or takes it away and closes the filter a little, Ring makes a note fade up to six times as slowly or as fast, Level fades or doubles it. Each note follows its own finger. Wobble moves all notes. Choices: Off, Pitch, Bright, Level, Shake, Reson, Detune, Pulse, Drive, Wobble, Ring. Default Pitch.",
+     "kind": "choice",
+     "min": 0,
+     "max": 10,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Bright",
+      "Level",
+      "Shake",
+      "Reson",
+      "Detune",
+      "Pulse",
+      "Drive",
+      "Wobble",
+      "Ring"
+     ]
+    },
+    {
+     "id": "side_amt",
+     "name": "Side Depth %",
+     "short": "Side",
+     "hint": "Moving a finger left or right on the pad counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "strip_to",
+     "name": "Strip To",
+     "short": "Strip To",
+     "hint": "What this changes: the touch strip or pitch wheel. Pitch bends the note as far as the pad or wheel says. Bright opens the filter by up to four octaves, Reson adds Resonance, or takes it away and closes the filter a little, Ring makes a note fade up to six times as slowly or as fast, Level fades or doubles it. Each note follows its own finger. Wobble moves all notes. Choices: Off, Pitch, Bright, Level, Shake, Reson, Detune, Pulse, Drive, Wobble, Ring. Default Pitch.",
+     "kind": "choice",
+     "min": 0,
+     "max": 10,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Bright",
+      "Level",
+      "Shake",
+      "Reson",
+      "Detune",
+      "Pulse",
+      "Drive",
+      "Wobble",
+      "Ring"
+     ]
+    },
+    {
+     "id": "strip_amt",
+     "name": "Strip Depth %",
+     "short": "Strip",
+     "hint": "The touch strip or pitch wheel counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "wheel_to",
+     "name": "Wheel To",
+     "short": "Wheel To",
+     "hint": "What this changes: the mod wheel. Pitch moves it by up to an octave. Bright opens the filter by up to four octaves, Reson adds Resonance, or takes it away and closes the filter a little, Ring makes a note fade up to six times as slowly or as fast, Level fades or doubles it. Each note follows its own finger. Wobble moves all notes. Choices: Off, Pitch, Bright, Level, Shake, Reson, Detune, Pulse, Drive, Wobble, Ring. Default Shake.",
+     "kind": "choice",
+     "min": 0,
+     "max": 10,
+     "default": 4,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Bright",
+      "Level",
+      "Shake",
+      "Reson",
+      "Detune",
+      "Pulse",
+      "Drive",
+      "Wobble",
+      "Ring"
+     ]
+    },
+    {
+     "id": "wheel_amt",
+     "name": "Wheel Depth %",
+     "short": "Wheel",
+     "hint": "The mod wheel counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 80 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 80,
+     "unit": "%"
+    },
+    {
+     "id": "chord",
+     "name": "Chord",
+     "short": "Chord",
+     "hint": "Adds notes to every key. They follow the finger on that key. Last Held plays the keys you last held together, from the key you press now. Choices: Off, Octave, Fifth, Power, Major, Minor, Sus 2, Sus 4, Dim, Aug, Major 6, Minor 6, Major 7, Minor 7, Seventh, Major 9, Minor 9, Ninth, Last Held. Default Off.",
+     "kind": "choice",
+     "min": 0,
+     "max": 18,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Off",
+      "Octave",
+      "Fifth",
+      "Power",
+      "Major",
+      "Minor",
+      "Sus 2",
+      "Sus 4",
+      "Dim",
+      "Aug",
+      "Major 6",
+      "Minor 6",
+      "Major 7",
+      "Minor 7",
+      "Seventh",
+      "Major 9",
+      "Minor 9",
+      "Ninth",
+      "Last Held"
+     ]
+    },
+    {
+     "id": "spread",
+     "name": "Spread",
+     "short": "Spread",
+     "hint": "Close keeps the added notes together, Open lifts every second one by an octave, Wide spreads them over three octaves. Choices: Close, Open, Wide. Default Close.",
+     "kind": "choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Close",
+      "Open",
+      "Wide"
+     ]
+    },
+    {
+     "id": "strum",
+     "name": "Strum ms",
+     "short": "Strum",
+     "hint": "Time from one note of the chord to the next, from below. Below 0 it begins at the top. Let go early and the rest is not played. Range -200 to 200 ms, default 0 ms.",
+     "kind": "float",
+     "min": -200,
+     "max": 200,
+     "default": 0,
+     "unit": "ms"
+    },
+    {
+     "id": "mode",
+     "name": "Voices",
+     "short": "Voices",
+     "hint": "Poly plays all keys. Mono plays one key at a time, and each new key strikes again. Legato strikes only when no other key is down, else it moves the pitch. Choices: Poly, Mono, Legato. Default Poly.",
+     "kind": "choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Poly",
+      "Mono",
+      "Legato"
+     ]
+    },
+    {
+     "id": "priority",
+     "name": "Priority",
+     "short": "Priority",
+     "hint": "Which key sounds in Mono and Legato when several are down: the last, the lowest or the highest. Choices: Last, Low, High. Default Last.",
+     "kind": "choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Last",
+      "Low",
+      "High"
+     ]
+    }
+   ],
+   "push_banks": [
+    {
+     "name": "Main",
+     "parameters": [
+      "Wave 1",
+      "Cutoff Hz",
+      "Resonance %",
+      "Filter Env %",
+      "Attack ms",
+      "Release ms",
+      "Detune ct",
+      "Width %"
+     ]
+    },
+    {
+     "name": "Presets",
+     "parameters": [
+      "Pads",
+      "Keys",
+      "Brass & Strings",
+      "Leads",
+      "Basses",
+      "Plucks",
+      "Output dB",
+      "Drift %"
+     ]
+    },
+    {
+     "name": "Fingers",
+     "parameters": [
+      "Press To",
+      "Press Depth %",
+      "Press Curve %",
+      "Slide To",
+      "Slide Depth %",
+      "Slide Curve %",
+      "Side To",
+      "Side Depth %"
+     ]
+    },
+    {
+     "name": "Chords",
+     "parameters": [
+      "Chord",
+      "Spread",
+      "Strum ms",
+      "Voices",
+      "Priority",
+      "Glide ms",
+      "Tune st",
+      "Velocity %"
+     ]
+    },
+    {
+     "name": "Waves",
+     "parameters": [
+      "Wave 2",
+      "Osc Balance %",
+      "Pitch 2 st",
+      "Pulse Width %",
+      "Pulse Motion %",
+      "Sub %",
+      "Noise %",
+      "Drive dB"
+     ]
+    },
+    {
+     "name": "Envelopes",
+     "parameters": [
+      "Decay ms",
+      "Sustain %",
+      "Filter Attack ms",
+      "Filter Decay ms",
+      "Filter Sustain %",
+      "Key Follow %",
+      "Filter",
+      "Rest Level %"
+     ]
+    },
+    {
+     "name": "LFOs",
+     "parameters": [
+      "Vibrato ct",
+      "Vibrato Rate Hz",
+      "Filter LFO %",
+      "Wobble %",
+      "Wobble Rate Hz",
+      "Wobble Sync",
+      "Wobble To",
+      "Wobble Shape"
+     ]
+    },
+    {
+     "name": "FX, Wheels",
+     "parameters": [
+      "Chorus %",
+      "Echo %",
+      "Echo Time",
+      "Room %",
+      "Wheel To",
+      "Wheel Depth %",
+      "Strip To",
+      "Strip Depth %"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "thud_m",
+   "name": "Kick Lite",
+   "type": "instrument",
+   "family": "Drum",
+   "summary": "A kick that stretches into a long sliding bass. Tuned in Hz, every hit identical, and Drive keeps the peak. Hold the pad down and press to let it ring on. Live's kick synths play single hits; this one also slides between notes.",
+   "file": "Instruments/Kick Lite.amxd",
+   "minimum_live": "12.2",
+   "opened_in_live": false,
+   "parameters": [
+    {
+     "id": "electronic",
+     "name": "Electronic",
+     "short": "Electronic",
+     "hint": "Presets for house, techno, drum and bass. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Straight House, Concrete, Tight Roller, Rubber Floor, Laser Tap. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Straight House",
+      "Concrete",
+      "Tight Roller",
+      "Rubber Floor",
+      "Laser Tap"
+     ]
+    },
+    {
+     "id": "hiphop",
+     "name": "Hip-Hop",
+     "short": "Hip-Hop",
+     "hint": "Presets for kicks and long sliding basses for beats. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Long Boom, Gliding Low End, Torn Cone, Boxy Break, Neck Snap. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Long Boom",
+      "Gliding Low End",
+      "Torn Cone",
+      "Boxy Break",
+      "Neck Snap"
+     ]
+    },
+    {
+     "id": "ambient",
+     "name": "Ambient",
+     "short": "Ambient",
+     "hint": "Presets for low pulses and booms for ambient and film. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Heartbeat, Far Cannon, Deep Sonar, Ground Swell, Soft Pulse. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Heartbeat",
+      "Far Cannon",
+      "Deep Sonar",
+      "Ground Swell",
+      "Soft Pulse"
+     ]
+    },
+    {
+     "id": "songs",
+     "name": "Songs",
+     "short": "Songs",
+     "hint": "Presets for kicks behind a singer. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Felt Beater, Pop Centre, Late Chorus, Bare Room, Slow Dance. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Felt Beater",
+      "Pop Centre",
+      "Late Chorus",
+      "Bare Room",
+      "Slow Dance"
+     ]
+    },
+    {
+     "id": "bands",
+     "name": "Bands",
+     "short": "Bands",
+     "hint": "Presets for kicks for a band. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Wooden Beater, Metal Double, Open Shell, Stomp, Arena. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Wooden Beater",
+      "Metal Double",
+      "Open Shell",
+      "Stomp",
+      "Arena"
+     ]
+    },
     {
      "id": "tune",
      "name": "Tune Hz",
@@ -10578,7 +13599,7 @@
      "id": "decay",
      "name": "Decay ms",
      "short": "Decay",
-     "hint": "How long the sound rings after Hold, until it is 60 dB down. Past 1 second it becomes an 808 bass. Range 40 to 4000 ms, default 450 ms.",
+     "hint": "How long the sound rings after Hold, until it is 60 dB down. Past 1 second it becomes a bass note. Pressing a pad can stretch it. Range 40 to 4000 ms, default 450 ms.",
      "kind": "float",
      "min": 40,
      "max": 4000,
@@ -10677,7 +13698,7 @@
      "id": "level",
      "name": "Output dB",
      "short": "Output",
-     "hint": "Output level, after everything else. Range -24 to 12 dB, default 0 dB.",
+     "hint": "Output level, after everything else. A ceiling behind it keeps every sound below full scale. Range -24 to 12 dB, default 0 dB.",
      "kind": "float",
      "min": -24,
      "max": 12,
@@ -10699,7 +13720,7 @@
      "id": "glide",
      "name": "Glide ms",
      "short": "Glide",
-     "hint": "Time for the pitch to reach the next note when Slide is on. Range 5 to 500 ms, default 90 ms.",
+     "hint": "Time for the pitch to reach the next note when Legato is on. Range 5 to 500 ms, default 90 ms.",
      "kind": "float",
      "min": 5,
      "max": 500,
@@ -10708,9 +13729,9 @@
     },
     {
      "id": "bind",
-     "name": "Slide",
-     "short": "Slide",
-     "hint": "For 808 lines. When on, a new key that overlaps or touches the last note bends the ringing sound to its pitch over the Glide time. The same key always hits again. Choices: Off, On. Default Off.",
+     "name": "Legato",
+     "short": "Legato",
+     "hint": "For bass lines. When on, a new key that overlaps or touches the last note bends the ringing sound to its pitch over the Glide time, and letting go of it bends back to a key that is still down. The same key always hits again. Choices: Off, On. Default Off.",
      "kind": "toggle",
      "min": 0,
      "max": 1,
@@ -10752,6 +13773,194 @@
       "C1",
       "C3"
      ]
+    },
+    {
+     "id": "priority",
+     "name": "Priority",
+     "short": "Priority",
+     "hint": "Which key sounds when Legato is on and several are down: the last, the lowest or the highest. With Legato off every key hits. Choices: Last, Low, High. Default Last.",
+     "kind": "choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Last",
+      "Low",
+      "High"
+     ]
+    },
+    {
+     "id": "press_to",
+     "name": "Press To",
+     "short": "Press To",
+     "hint": "What this changes: pressing a held pad or key. Pitch moves it by up to an octave. Ring makes the sound fall up to 8 times slower, Drive adds up to 24 dB of dirt, Tone opens or closes the filter by up to 4 octaves, Shake makes the tail tremble. It follows the key that sounds. Choices: Off, Pitch, Ring, Drive, Tone, Shake. Default Ring.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 2,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Ring",
+      "Drive",
+      "Tone",
+      "Shake"
+     ]
+    },
+    {
+     "id": "press_amt",
+     "name": "Press Depth %",
+     "short": "Press",
+     "hint": "Pressing a held pad or key counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 60 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 60,
+     "unit": "%"
+    },
+    {
+     "id": "press_curve",
+     "name": "Press Curve %",
+     "short": "Press Crv",
+     "hint": "Above 0 the first part of the way does little and the end does a lot. Below 0 a light touch is enough. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "slide_to",
+     "name": "Slide To",
+     "short": "Slide To",
+     "hint": "What this changes: moving a finger up the pad. Pitch moves it by up to an octave. Ring makes the sound fall up to 8 times slower, Drive adds up to 24 dB of dirt, Tone opens or closes the filter by up to 4 octaves, Shake makes the tail tremble. It follows the key that sounds. Slide counts from where the finger landed. Choices: Off, Pitch, Ring, Drive, Tone, Shake. Default Drive.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 3,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Ring",
+      "Drive",
+      "Tone",
+      "Shake"
+     ]
+    },
+    {
+     "id": "slide_amt",
+     "name": "Slide Depth %",
+     "short": "Slide",
+     "hint": "Moving a finger up the pad counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 60 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 60,
+     "unit": "%"
+    },
+    {
+     "id": "slide_curve",
+     "name": "Slide Curve %",
+     "short": "Slide Crv",
+     "hint": "Above 0 the first part of the way does little and the end does a lot. Below 0 a light touch is enough. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "side_to",
+     "name": "Side To",
+     "short": "Side To",
+     "hint": "What this changes: moving a finger left or right on the pad. Pitch bends the note as far as the pad or wheel says. Ring makes the sound fall up to 8 times slower, Drive adds up to 24 dB of dirt, Tone opens or closes the filter by up to 4 octaves, Shake makes the tail tremble. It follows the key that sounds. Choices: Off, Pitch, Ring, Drive, Tone, Shake. Default Pitch.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Ring",
+      "Drive",
+      "Tone",
+      "Shake"
+     ]
+    },
+    {
+     "id": "side_amt",
+     "name": "Side Depth %",
+     "short": "Side",
+     "hint": "Moving a finger left or right on the pad counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "strip_to",
+     "name": "Strip To",
+     "short": "Strip To",
+     "hint": "What this changes: the touch strip or pitch wheel. Pitch bends the note as far as the pad or wheel says. Ring makes the sound fall up to 8 times slower, Drive adds up to 24 dB of dirt, Tone opens or closes the filter by up to 4 octaves, Shake makes the tail tremble. It follows the key that sounds. Choices: Off, Pitch, Ring, Drive, Tone, Shake. Default Pitch.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Ring",
+      "Drive",
+      "Tone",
+      "Shake"
+     ]
+    },
+    {
+     "id": "strip_amt",
+     "name": "Strip Depth %",
+     "short": "Strip",
+     "hint": "The touch strip or pitch wheel counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "wheel_to",
+     "name": "Wheel To",
+     "short": "Wheel To",
+     "hint": "What this changes: the mod wheel. Pitch moves it by up to an octave. Ring makes the sound fall up to 8 times slower, Drive adds up to 24 dB of dirt, Tone opens or closes the filter by up to 4 octaves, Shake makes the tail tremble. It follows the key that sounds. Choices: Off, Pitch, Ring, Drive, Tone, Shake. Default Shake.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 5,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Ring",
+      "Drive",
+      "Tone",
+      "Shake"
+     ]
+    },
+    {
+     "id": "wheel_amt",
+     "name": "Wheel Depth %",
+     "short": "Wheel",
+     "hint": "The mod wheel counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
     }
    ],
    "push_banks": [
@@ -10759,26 +13968,59 @@
      "name": "Main",
      "parameters": [
       "Tune Hz",
-      "Decay ms",
       "Punch st",
-      "Sweep ms",
       "Click %",
-      "Drive dB",
       "Tone Hz",
-      "Slide"
+      "Sweep ms",
+      "Decay ms",
+      "Hold ms",
+      "Drive dB"
+     ]
+    },
+    {
+     "name": "Presets",
+     "parameters": [
+      "Electronic",
+      "Hip-Hop",
+      "Ambient",
+      "Songs",
+      "Bands"
      ]
     },
     {
      "name": "Shape",
      "parameters": [
-      "Hold ms",
       "Curve %",
       "Click Tone Hz",
       "Velocity %",
       "Output dB",
       "Keys",
+      "Legato",
       "Glide ms",
       "Stop on Release"
+     ]
+    },
+    {
+     "name": "Fingers",
+     "parameters": [
+      "Press To",
+      "Press Depth %",
+      "Slide To",
+      "Slide Depth %",
+      "Wheel To",
+      "Wheel Depth %",
+      "Press Curve %",
+      "Slide Curve %"
+     ]
+    },
+    {
+     "name": "Bend & Strip",
+     "parameters": [
+      "Side To",
+      "Side Depth %",
+      "Strip To",
+      "Strip Depth %",
+      "Priority"
      ]
     }
    ]
@@ -10797,7 +14039,7 @@
      "id": "electronic",
      "name": "Electronic",
      "short": "Electronic",
-     "hint": "Presets for house, techno, broken beats. Choosing one sets every other control; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Warehouse Stab, Glass Pulse, Hollow Octave, Rubber Bass, Broken Toy, Night Drive. Default -.",
+     "hint": "Presets for house, techno, broken beats. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Warehouse Stab, Glass Pulse, Hollow Octave, Rubber Bass, Broken Toy, Night Drive. Default -.",
      "kind": "choice",
      "min": 0,
      "max": 6,
@@ -10817,7 +14059,7 @@
      "id": "hiphop",
      "name": "Hip-Hop",
      "short": "Hip-Hop",
-     "hint": "Presets for chords and basses for beats. Choosing one sets every other control; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Dusty Loop, Velvet Chords, Slow Smoke, Low Reed Bass, Crate Reed, Sunday Keys. Default -.",
+     "hint": "Presets for chords and basses for beats. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Dusty Loop, Velvet Chords, Slow Smoke, Low Reed Bass, Crate Reed, Sunday Keys. Default -.",
      "kind": "choice",
      "min": 0,
      "max": 6,
@@ -10837,7 +14079,7 @@
      "id": "ambient",
      "name": "Ambient",
      "short": "Ambient",
-     "hint": "Presets for ambient and film. Choosing one sets every other control; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Melted Chords, Swell by Touch, Frozen Lake, Fog Bells, Endless Hold, Iron Underwater. Default -.",
+     "hint": "Presets for ambient and film. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Melted Chords, Swell by Touch, Frozen Lake, Fog Bells, Endless Hold, Iron Underwater. Default -.",
      "kind": "choice",
      "min": 0,
      "max": 6,
@@ -10857,7 +14099,7 @@
      "id": "songs",
      "name": "Songs",
      "short": "Songs",
-     "hint": "Presets for singer and band ballads, soul, pop. Choosing one sets every other control; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Slow Ballad, Glassy Ballad, Gentle Reed, Round and Warm, Push to Growl, Music Box. Default -.",
+     "hint": "Presets for singer and band ballads, soul, pop. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Slow Ballad, Glassy Ballad, Gentle Reed, Round and Warm, Push to Growl, Music Box. Default -.",
      "kind": "choice",
      "min": 0,
      "max": 6,
@@ -10877,7 +14119,7 @@
      "id": "bands",
      "name": "Bands",
      "short": "Bands",
-     "hint": "Presets for funk, rock, reggae, jazz. Choosing one sets every other control; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Cuts Through, Dirty Funk, Reed Soul, Hand Mute Funk, Offbeat Reed, Amp on Fire. Default -.",
+     "hint": "Presets for funk, rock, reggae, jazz. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Cuts Through, Dirty Funk, Reed Soul, Hand Mute Funk, Offbeat Reed, Amp on Fire. Default -.",
      "kind": "choice",
      "min": 0,
      "max": 6,
@@ -11172,6 +14414,65 @@
      "max": 12,
      "default": 0,
      "unit": "dB"
+    },
+    {
+     "id": "chord",
+     "name": "Chord",
+     "short": "Chord",
+     "hint": "Adds notes to every key. They follow the finger on that key. Last Held plays the keys you last held together, from the key you press now. Choices: Off, Octave, Fifth, Power, Major, Minor, Sus 2, Sus 4, Dim, Aug, Major 6, Minor 6, Major 7, Minor 7, Seventh, Major 9, Minor 9, Ninth, Last Held. Default Off.",
+     "kind": "choice",
+     "min": 0,
+     "max": 18,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Off",
+      "Octave",
+      "Fifth",
+      "Power",
+      "Major",
+      "Minor",
+      "Sus 2",
+      "Sus 4",
+      "Dim",
+      "Aug",
+      "Major 6",
+      "Minor 6",
+      "Major 7",
+      "Minor 7",
+      "Seventh",
+      "Major 9",
+      "Minor 9",
+      "Ninth",
+      "Last Held"
+     ]
+    },
+    {
+     "id": "spread",
+     "name": "Spread",
+     "short": "Spread",
+     "hint": "Close keeps the added notes together, Open lifts every second one by an octave, Wide spreads them over three octaves. Choices: Close, Open, Wide. Default Close.",
+     "kind": "choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Close",
+      "Open",
+      "Wide"
+     ]
+    },
+    {
+     "id": "strum",
+     "name": "Strum ms",
+     "short": "Strum",
+     "hint": "Time from one note of the chord to the next, from below. Below 0 it begins at the top. Let go early and the rest is not played. Range -200 to 200 ms, default 0 ms.",
+     "kind": "float",
+     "min": -200,
+     "max": 200,
+     "default": 0,
+     "unit": "ms"
     }
    ],
    "push_banks": [
@@ -11179,13 +14480,13 @@
      "name": "Main",
      "parameters": [
       "Type",
-      "Pickup Distance mm",
       "Hardness %",
+      "Pickup Distance mm",
       "Bell %",
+      "Decay ms",
       "Drive dB",
       "Tremolo %",
-      "Tremolo Rate Hz",
-      "Decay ms"
+      "Room %"
      ]
     },
     {
@@ -11218,10 +14519,18 @@
       "Tone %",
       "Speaker %",
       "Chorus %",
-      "Room %",
+      "Tremolo Rate Hz",
       "Stereo %",
       "Tune st",
       "Output dB"
+     ]
+    },
+    {
+     "name": "Keys",
+     "parameters": [
+      "Chord",
+      "Spread",
+      "Strum ms"
      ]
     }
    ]
@@ -11644,19 +14953,114 @@
   },
   {
    "slug": "weather_m",
-   "name": "Weather M",
+   "name": "Wind & Rain Lite",
    "type": "instrument",
    "family": "Synth",
-   "summary": "Wind and rain that you play like a synth: Focus takes them from open weather to a tuned pad with chiming drops. All of it is synthesised, so Push needs no samples. We know of no such instrument in Live.",
-   "file": "Instruments/Weather M.amxd",
+   "summary": "Wind and rain that you play like a synth: Focus takes them from open weather to a tuned pad with chiming drops. Press a held pad and the wind of that note rises, move the finger up and it rains harder. All of it is synthesised, so Push needs no samples. We know of no such instrument in Live.",
+   "file": "Instruments/Wind & Rain Lite.amxd",
    "minimum_live": "12.2",
    "opened_in_live": false,
    "parameters": [
     {
+     "id": "electronic",
+     "name": "Electronic",
+     "short": "Electronic",
+     "hint": "Presets for house, techno, broken beats. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Static Garden, Liquid Steps, Turbine Hall, Particle Pulse, Riser on a Leash. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Static Garden",
+      "Liquid Steps",
+      "Turbine Hall",
+      "Particle Pulse",
+      "Riser on a Leash"
+     ]
+    },
+    {
+     "id": "hiphop",
+     "name": "Hip-Hop",
+     "short": "Hip-Hop",
+     "hint": "Presets for textures and chimes behind beats. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Window Seat, Leaking Tap, Worn Record, Night Chimes, Heavy Air. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Window Seat",
+      "Leaking Tap",
+      "Worn Record",
+      "Night Chimes",
+      "Heavy Air"
+     ]
+    },
+    {
+     "id": "ambient",
+     "name": "Ambient",
+     "short": "Ambient",
+     "hint": "Presets for ambient and film. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Open Moor, Glass Rain, Polar Night, Monsoon, Cave Pool. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Open Moor",
+      "Glass Rain",
+      "Polar Night",
+      "Monsoon",
+      "Cave Pool"
+     ]
+    },
+    {
+     "id": "songs",
+     "name": "Songs",
+     "short": "Songs",
+     "hint": "Presets for beds and chimes behind a singer. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Soft Horizon, First Snow, Drizzle, Breath, Porch Bells. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Soft Horizon",
+      "First Snow",
+      "Drizzle",
+      "Breath",
+      "Porch Bells"
+     ]
+    },
+    {
+     "id": "bands",
+     "name": "Bands",
+     "short": "Bands",
+     "hint": "Presets for swells, wind and chimes for a band. Choosing one sets every other control of the sound; you can change them afterwards. The line at the top leaves the sound alone. Choices: -, Curtain Up, Desert Road, Bar Chimes, Bottle Band, Tin Roof. Default -.",
+     "kind": "choice",
+     "min": 0,
+     "max": 5,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "-",
+      "Curtain Up",
+      "Desert Road",
+      "Bar Chimes",
+      "Bottle Band",
+      "Tin Roof"
+     ]
+    },
+    {
      "id": "wind",
      "name": "Wind %",
      "short": "Wind",
-     "hint": "Level of the wind, which whistles at the key you play. Range 0 to 100 %, default 55 %.",
+     "hint": "Level of the wind, which whistles at the key you play. Pressing a pad can add to it. Range 0 to 100 %, default 55 %.",
      "kind": "float",
      "min": 0,
      "max": 100,
@@ -11821,7 +15225,7 @@
      "id": "level",
      "name": "Output dB",
      "short": "Output",
-     "hint": "Output level, after everything else. Range -24 to 12 dB, default 0 dB.",
+     "hint": "Output level, after everything else. A ceiling behind it keeps every chord below full scale. Range -24 to 12 dB, default 0 dB.",
      "kind": "float",
      "min": -24,
      "max": 12,
@@ -11832,12 +15236,248 @@
      "id": "seed",
      "name": "Seed",
      "short": "Seed",
-     "hint": "Picks the times, pitches and places of the drops and the course of the gusts. The same key and seed always give the same weather. Range 1 to 100, default 1.",
+     "hint": "Picks the times, pitches and places of the drops and the course of the gusts. The same key and seed always give the same weather. Counts from the next note. Range 1 to 100, default 1.",
      "kind": "int",
      "min": 1,
      "max": 100,
      "default": 1,
      "unit": ""
+    },
+    {
+     "id": "press_to",
+     "name": "Press To",
+     "short": "Press To",
+     "hint": "What this changes: pressing a held pad or key. Pitch moves it by up to an octave. Wind blows harder and louder, Rain lets more drops fall, Focus adds to its knob, Ring makes the drops of the note ring longer, Tone opens it. Each note has its own weather. Choices: Off, Pitch, Wind, Rain, Focus, Ring, Tone. Default Wind.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 2,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Wind",
+      "Rain",
+      "Focus",
+      "Ring",
+      "Tone"
+     ]
+    },
+    {
+     "id": "press_amt",
+     "name": "Press Depth %",
+     "short": "Press",
+     "hint": "Pressing a held pad or key counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 60 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 60,
+     "unit": "%"
+    },
+    {
+     "id": "press_curve",
+     "name": "Press Curve %",
+     "short": "Press Crv",
+     "hint": "Above 0 the first part of the way does little and the end does a lot. Below 0 a light touch is enough. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "slide_to",
+     "name": "Slide To",
+     "short": "Slide To",
+     "hint": "What this changes: moving a finger up the pad. Pitch moves it by up to an octave. Wind blows harder and louder, Rain lets more drops fall, Focus adds to its knob, Ring makes the drops of the note ring longer, Tone opens it. Each note has its own weather. Slide counts from where the finger landed. Choices: Off, Pitch, Wind, Rain, Focus, Ring, Tone. Default Rain.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 3,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Wind",
+      "Rain",
+      "Focus",
+      "Ring",
+      "Tone"
+     ]
+    },
+    {
+     "id": "slide_amt",
+     "name": "Slide Depth %",
+     "short": "Slide",
+     "hint": "Moving a finger up the pad counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 80 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 80,
+     "unit": "%"
+    },
+    {
+     "id": "slide_curve",
+     "name": "Slide Curve %",
+     "short": "Slide Crv",
+     "hint": "Above 0 the first part of the way does little and the end does a lot. Below 0 a light touch is enough. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "side_to",
+     "name": "Side To",
+     "short": "Side To",
+     "hint": "What this changes: moving a finger left or right on the pad. Pitch bends the note as far as the pad or wheel says. Wind blows harder and louder, Rain lets more drops fall, Focus adds to its knob, Ring makes the drops of the note ring longer, Tone opens it. Each note has its own weather. Choices: Off, Pitch, Wind, Rain, Focus, Ring, Tone. Default Pitch.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Wind",
+      "Rain",
+      "Focus",
+      "Ring",
+      "Tone"
+     ]
+    },
+    {
+     "id": "side_amt",
+     "name": "Side Depth %",
+     "short": "Side",
+     "hint": "Moving a finger left or right on the pad counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "strip_to",
+     "name": "Strip To",
+     "short": "Strip To",
+     "hint": "What this changes: the touch strip or pitch wheel. Pitch bends the note as far as the pad or wheel says. Wind blows harder and louder, Rain lets more drops fall, Focus adds to its knob, Ring makes the drops of the note ring longer, Tone opens it. Each note has its own weather. Choices: Off, Pitch, Wind, Rain, Focus, Ring, Tone. Default Pitch.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 1,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Wind",
+      "Rain",
+      "Focus",
+      "Ring",
+      "Tone"
+     ]
+    },
+    {
+     "id": "strip_amt",
+     "name": "Strip Depth %",
+     "short": "Strip",
+     "hint": "The touch strip or pitch wheel counts this much. Below 0 it works the other way round. Range -100 to 100 %, default 100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "wheel_to",
+     "name": "Wheel To",
+     "short": "Wheel To",
+     "hint": "What this changes: the mod wheel. Pitch moves it by up to an octave. Wind blows harder and louder, Rain lets more drops fall, Focus adds to its knob, Ring makes the drops of the note ring longer, Tone opens it. Each note has its own weather. Choices: Off, Pitch, Wind, Rain, Focus, Ring, Tone. Default Focus.",
+     "kind": "choice",
+     "min": 0,
+     "max": 6,
+     "default": 4,
+     "unit": "",
+     "items": [
+      "Off",
+      "Pitch",
+      "Wind",
+      "Rain",
+      "Focus",
+      "Ring",
+      "Tone"
+     ]
+    },
+    {
+     "id": "wheel_amt",
+     "name": "Wheel Depth %",
+     "short": "Wheel",
+     "hint": "The mod wheel counts this much. Below 0 it works the other way round. Range -100 to 100 %, default -100 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": -100,
+     "unit": "%"
+    },
+    {
+     "id": "chord",
+     "name": "Chord",
+     "short": "Chord",
+     "hint": "Adds notes to every key. They follow the finger on that key. Last Held plays the keys you last held together, from the key you press now. Choices: Off, Octave, Fifth, Power, Major, Minor, Sus 2, Sus 4, Dim, Aug, Major 6, Minor 6, Major 7, Minor 7, Seventh, Major 9, Minor 9, Ninth, Last Held. Default Off.",
+     "kind": "choice",
+     "min": 0,
+     "max": 18,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Off",
+      "Octave",
+      "Fifth",
+      "Power",
+      "Major",
+      "Minor",
+      "Sus 2",
+      "Sus 4",
+      "Dim",
+      "Aug",
+      "Major 6",
+      "Minor 6",
+      "Major 7",
+      "Minor 7",
+      "Seventh",
+      "Major 9",
+      "Minor 9",
+      "Ninth",
+      "Last Held"
+     ]
+    },
+    {
+     "id": "spread",
+     "name": "Spread",
+     "short": "Spread",
+     "hint": "Close keeps the added notes together, Open lifts every second one by an octave, Wide spreads them over three octaves. Choices: Close, Open, Wide. Default Close.",
+     "kind": "choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Close",
+      "Open",
+      "Wide"
+     ]
+    },
+    {
+     "id": "strum",
+     "name": "Strum ms",
+     "short": "Strum",
+     "hint": "Time from one note of the chord to the next, from below. Below 0 it begins at the top. Let go early and the rest is not played. Range -200 to 200 ms, default 0 ms.",
+     "kind": "float",
+     "min": -200,
+     "max": 200,
+     "default": 0,
+     "unit": "ms"
     }
    ],
    "push_banks": [
@@ -11847,18 +15487,28 @@
       "Wind %",
       "Rain %",
       "Focus %",
+      "Tone Hz",
       "Density /s",
-      "Ring ms",
+      "Splash %",
       "Gusts %",
-      "Scatter oct",
-      "Tone Hz"
+      "Ring ms"
+     ]
+    },
+    {
+     "name": "Presets",
+     "parameters": [
+      "Electronic",
+      "Hip-Hop",
+      "Ambient",
+      "Songs",
+      "Bands"
      ]
     },
     {
      "name": "Detail",
      "parameters": [
+      "Scatter oct",
       "Rise st",
-      "Splash %",
       "Pace s",
       "Attack s",
       "Release s",
@@ -11868,8 +15518,33 @@
      ]
     },
     {
-     "name": "Seed",
+     "name": "Fingers",
      "parameters": [
+      "Press To",
+      "Press Depth %",
+      "Slide To",
+      "Slide Depth %",
+      "Wheel To",
+      "Wheel Depth %",
+      "Press Curve %",
+      "Slide Curve %"
+     ]
+    },
+    {
+     "name": "Bend & Strip",
+     "parameters": [
+      "Side To",
+      "Side Depth %",
+      "Strip To",
+      "Strip Depth %"
+     ]
+    },
+    {
+     "name": "Keys",
+     "parameters": [
+      "Chord",
+      "Spread",
+      "Strum ms",
       "Seed"
      ]
     }
