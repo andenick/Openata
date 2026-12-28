@@ -1,10 +1,10 @@
 //! Keys into registers, registers through their fixed filters, then ensemble, phaser and room.
 
 use crate::bucket::{Bucket, Filters};
-use crate::guard::Guard;
 use crate::tones::{Bow, CORNERS, Generators, KEYS, Key, Phases, warm_up};
 use crate::*;
 use ct_dsp::filter::{Biquad, BiquadCoeffs as B};
+use ct_dsp::guard::Guard;
 use ct_dsp::reverb::Plate;
 use ct_dsp::util::{Rng, fast_tanh, sin_turns};
 

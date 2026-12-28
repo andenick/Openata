@@ -132,8 +132,6 @@ pub struct Voice {
     pub hz: f32,
     vel: f32,
     swell: f32,
-    cut: f32,
-    cutting: bool,
     pub awake: bool,
 }
 
@@ -155,8 +153,6 @@ impl Voice {
             hz: 261.6,
             vel: 0.0,
             swell: 0.0,
-            cut: 1.0,
-            cutting: false,
             awake: false,
         }
     }
@@ -170,7 +166,7 @@ impl Voice {
         self.slow.clear();
         self.env.reset();
         self.filter.iter_mut().for_each(|f| f.reset());
-        (self.awake, self.cutting, self.since) = (false, false, 0);
+        (self.awake, self.since) = (false, 0);
     }
     fn limit(&self, c: &Common) -> usize {
         ((0.43 * c.sr).min(20_000.0) / self.hz) as usize
@@ -201,13 +197,9 @@ impl Voice {
         }
         self.env.set(c.env[0], c.env[1], c.env[2], c.env[3]);
         self.env.trigger();
-        (self.cut, self.cutting, self.awake) = (1.0, false, true);
+        self.awake = true;
     }
     pub fn release(&mut self) {
-        self.env.release();
-    }
-    pub fn cut(&mut self) {
-        self.cutting = true;
         self.env.release();
     }
     pub fn render(&mut self, kit: &mut Kit, law: &Law, c: &Common, p: &Play, l: &mut [f32], r: &mut [f32], gain: (f32, f32)) -> bool {
@@ -222,7 +214,6 @@ impl Voice {
             f.set(SvfMode::Lowpass, cutoff, 0.6 + 7.0 * c.resonance * c.resonance, 0.0);
         }
         let swell_k = 1.0 - (-1000.0 / (12.0 * c.sr)).exp();
-        let cut_k = (-1000.0 / (3.0 * c.sr)).exp();
         let level = 0.05 + 0.95 * self.vel * self.vel;
         let (mut g, dg) = (gain.0, (gain.1 - gain.0) / n as f32);
         for (l, r) in l.iter_mut().zip(r.iter_mut()) {
@@ -240,11 +231,8 @@ impl Voice {
             let t = self.since as f32 / self.hop as f32;
             self.since += 1;
             self.swell += (p.swell.unwrap_or(1.0) - self.swell) * if p.swell.is_some() { swell_k } else { 1.0 };
-            if self.cutting {
-                self.cut *= cut_k;
-            }
             g += dg;
-            let a = self.env.tick() * level * g * self.swell * self.cut;
+            let a = self.env.tick() * level * g * self.swell;
             let mut y = [0.0f32; 2];
             for k in 0..2 {
                 let at = self.phase[k] * TABLE as f32;
@@ -259,7 +247,7 @@ impl Voice {
             *l += y[0];
             *r += y[1];
         }
-        self.awake = self.env.is_active() && self.cut > 1e-4;
+        self.awake = self.env.is_active();
         self.awake
     }
     /// The wave that is heard right now, 0..1 of a cycle.

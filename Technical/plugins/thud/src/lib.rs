@@ -162,7 +162,7 @@ impl Processor for Thud {
                 }
                 Note::AllOff => {
                     self.held.clear();
-                    self.releasing = true;
+                    self.releasing = c.on(GATE);
                 }
                 _ => {}
             }

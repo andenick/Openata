@@ -1,8 +1,8 @@
 //! A true-peak limiting stage: a precise peak finder in front of the shared look-ahead limiter.
 //!
-//! The shared limiter's own detector (32 taps) reads clipped noise up to 1 dB low, because much of
-//! its energy sits right below half the sample rate. Here the peak is found with 96 taps at 8
-//! points per sample and a parabola between those, and the limiter only turns that number into a gain.
+//! Each side hears itself in full and the other by the share of Link, which the shared limiter cannot
+//! do. So the peak is found here, with 32 or 96 taps at 8 points per sample and a parabola between those,
+//! and the limiter only turns that number into a gain.
 
 use ct_dsp::delay::DelayLine;
 use ct_dsp::dynamics::Limiter;
@@ -119,8 +119,8 @@ impl Stage {
     }
     pub fn prepare(&mut self, sr: f32, look_ahead_ms: f32) {
         for l in &mut self.limit {
-            l.prepare(sr, look_ahead_ms);
             l.set_true_peak(false);
+            l.prepare(sr, look_ahead_ms);
         }
         let n = self.latency() + 4;
         self.line = std::array::from_fn(|_| DelayLine::with_capacity(n));

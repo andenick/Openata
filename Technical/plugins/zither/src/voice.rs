@@ -66,7 +66,6 @@ pub struct Voice {
     stiff: f32,
     twang: f32,
     held: bool,
-    cut: bool,
     trill: f32,
     bow: f32,
     buzz: f32,
@@ -98,7 +97,6 @@ impl Voice {
             stiff: 0.0,
             twang: 0.0,
             held: false,
-            cut: false,
             trill: 0.0,
             bow: 0.0,
             buzz: 0.0,
@@ -122,7 +120,7 @@ impl Voice {
         self.heard.0 = 0.0;
         (self.soft, self.rattle, self.spread) = ([0.0; 2], [0.0; 2], [0.0; SPREAD]);
         (self.left, self.bow, self.size, self.loud, self.twang, self.trill) = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-        (self.held, self.cut) = (false, false);
+        self.held = false;
     }
     pub fn reseed(&mut self, seed: u64) {
         self.rng = Rng::new(seed);
@@ -134,7 +132,7 @@ impl Voice {
             self.send = 1.0;
         }
         self.key = key as f32;
-        (self.held, self.cut) = (true, false);
+        self.held = true;
         self.vel = 1.0 - c.velocity * (1.0 - vel);
         self.twang = c.twang * self.vel * self.vel;
         self.tune(c, p, fresh);
@@ -159,18 +157,12 @@ impl Voice {
     pub fn release(&mut self) {
         self.held = false;
     }
-    pub fn cut(&mut self) {
-        (self.held, self.cut, self.left) = (false, true, 0.0);
-    }
     fn tune(&mut self, c: &Common, p: &Play, jump: bool) {
         self.bent = p.bend;
         self.hz = midi_to_hz(self.key + c.tune + p.bend + self.twang).clamp(16.0, 0.14 * c.sr);
         let mut t60 = c.t60 * (self.hz / 130.81).powf(-0.35) * (-5.0 * p.mute).exp();
         if !self.held {
             t60 = t60.min(c.release);
-        }
-        if self.cut {
-            t60 = 0.02;
         }
         let apart = 2f32.powf(c.course / 2400.0);
         // On a buzzing bridge the highs are made anew at every swing.

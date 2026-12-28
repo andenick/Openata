@@ -117,9 +117,11 @@ GainSmoother: set(attack_ms, Release) tick(target_db) -> gain_db  gain_db()
     Release { Fixed { ms }, Auto { ms }, Opto }
 Compressor::new(Detector): pub curve: GainComputer; set_times(attack_ms, Release) tick(sidechain) -> linear gain  gain_db()
 Limiter (stereo-linked lookahead): prepare(sr, lookahead_ms) set_ceiling_db set_release_ms set_true_peak(bool)
-    tick(l, r) -> (l, r)  latency()  gain_db()    true peak: leave 0.2 dB below a hard dBTP spec
+    tick(l, r) -> (l, r)  latency()  gain_db()    set_true_peak comes before prepare; leave 0.2 dB below a hard dBTP spec
 Gate: set_threshold(open_db, hysteresis_db, range_db) set_times(attack_ms, hold_ms, release_ms)
     tick(key) -> linear gain  is_open()  gain_db()
+guard::Guard: prepare(sr) tick(l, r) -> (l, r)    ceiling at -0.5 dBFS without delay, for instruments; clean below -4.4 dBFS
+guard::ChunkGuard: run(&mut l, &mut r, sr)    the same per chunk of 32, near -1.1 dBFS; softer on sudden blows
 TransientDetector: set_sensitivity(threshold_db, floor_db) tick(x) -> Transient { attack_db, sustain_db, onset }
 ```
 ```rust
@@ -148,6 +150,8 @@ Adaa1::new(shaper): set_shape(shaper) reset() tick(x)    half-sample delay, dull
     your own curve: impl Shaper { f, ad = antiderivative, near = 0.01 if the curve has no corners (cheaper) }
 Oversampler: prepare(sr, factor 1|2|4|8, OversamplePhase { Linear, LowLatency }) tick(x, |v| ..) process(&mut [f32], |v| ..) copy_state(&other)
     latency() [Linear 71/79/82, LowLatency 4/5/5 samples] factor()    prepare inner processors with sr * factor
+Down::new(factor 1|2|4): run(&mut bus, l, r)  latency()    only the way down of LowLatency, both channels at once, for synths
+    whose `bus` is written at factor times the rate; run_two() adds a second bus at twice the rate, lead() samples early
 Hysteresis (tape curve, no bias/wow/head loss; run oversampled): set(drive_db, width 0..1; per block) tick(x)
 Bitcrush: set(bits 1..24, rate_hz, dither: bool) tick(x)
 ```
@@ -209,6 +213,7 @@ let (pl, pr) = plate.tick(el + ll, er + lr);
 ```text
 Stft: prepare(sr, fft_size, overlap 2|4|8|16) tick(x, |bins: &mut [Complex<f32>]| ..) size() bins() hop() latency() bin_hz(k)
     amplitude_scale(): |bin| * scale = sine peak amplitude     StereoStft: the same, tick(l, r, |bl, br| ..) -> (l, r)
+    set_start(samples): how far into its first hop it starts, after every reset too; from Processor::set_start
 PhaseVocoder::<1>: prepare(sr, fft_size) set_ratio(0.25..4) set_transient_reset(bool) latency() tick(x)
 StereoPhaseVocoder: the same, tick(l, r) -> (l, r), keeps the image    pitch only; formants move with it
 SpectralFreeze::new(seed): prepare(sr, fft_size) set_frozen(bool) set_drift(0..1) latency() tick(x)
@@ -287,6 +292,12 @@ VoiceAllocator<N>: set_mode(VoiceMode { Poly, Mono, Legato }) set_glide_ms(ms) n
 VoiceEvent { Start { voice, note, velocity, kind }, Release { voice } }
 StartKind { Fresh: reset and trigger, Retrigger: trigger only, Legato: do nothing }
 ```
+- `voice_finished(v)` says that the voice has died away. Call it whenever the envelope is idle, but after the events of the
+  sample were read: a voice that was handed to a new note in the meantime is kept, so no guard of your own is needed.
+- An instrument hears two messages that end notes. `Note::AllOff` (CC 123, all notes off) is a normal release: lift every key
+  and the pedal with `all_notes_off()`, and let releases, echo and room ring. `Note::SoundOff` (CC 120, all sound off) and a
+  reset by the host are the engine's work: it calls `Processor::reset`, fades what was sounding over 3 ms and passes on
+  `AllOff`. So `reset` must silence everything, tails too, and must not allocate. `ct_test::standard` checks both.
 ```rust
 use ct_dsp::{osc::*, synth::*, util::midi_to_hz};
 let mut va = VoiceAllocator::<8>::new(); va.prepare(48000.0);

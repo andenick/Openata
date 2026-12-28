@@ -1,15 +1,14 @@
 //! Reed: air in a tube. Reeds, a flute's jet and brass lips on one bore, played by breath.
 
 mod bore;
-mod guard;
 mod picture;
 mod voice;
 
 use ct_core::*;
+use ct_dsp::guard::Guard;
 use ct_dsp::reverb::Plate;
 use ct_dsp::synth::{StartKind, VoiceAllocator, VoiceEvent, VoiceMode};
 use ct_ui::Plugin;
-use guard::Guard;
 use bore::{Clock, Tube, run};
 use voice::{Common, PLAYERS, Voice};
 
@@ -119,9 +118,10 @@ impl Processor for Reed {
     }
     fn reset(&mut self) {
         self.alloc.prepare(self.sr);
-        for (i, v) in self.voices.iter_mut().enumerate() {
-            *v = Voice::new(i as u64 + 1);
+        for i in 1..=self.voices.len() as u64 {
+            let mut v = self.voices.remove(0).renewed(i);
             v.prepare(self.sr);
+            self.voices.push(v);
         }
         self.touch.reset();
         self.plate.reset();
@@ -205,7 +205,7 @@ impl Processor for Reed {
         for i in (0..VOICES).filter(|i| sounding[*i]) {
             let v = &mut self.voices[i];
             v.add(c, &k, l, r);
-            // Handed over means taken, even if the old note died away at this very moment.
+            // The allocator cannot know of a key struck again, whose new note waits in `late`.
             if !v.active() && !ends[i] {
                 self.alloc.voice_finished(i);
             }

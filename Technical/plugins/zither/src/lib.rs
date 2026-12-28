@@ -1,6 +1,5 @@
 //! Zither: plucked courses over strings that ring along, with a finger pressing behind the bridge.
 
-mod guard;
 mod picture;
 mod poly;
 mod string;
@@ -8,10 +7,10 @@ mod voice;
 
 use ct_core::*;
 use ct_dsp::filter::{Svf, SvfMode};
+use ct_dsp::guard::ChunkGuard;
 use ct_dsp::reverb::Plate;
 use ct_dsp::util::{DcBlock, midi_to_hz};
 use ct_ui::Plugin;
-use guard::Guard;
 use poly::{Do, Poly};
 use string::{HALO, Loop, NAMES, halo_key};
 use voice::{Common, Play, Voice};
@@ -68,7 +67,7 @@ struct Zither {
     body: [Svf; 6],
     room: Plate,
     dc: [DcBlock; 2],
-    guard: Guard,
+    guard: ChunkGuard,
     still: f32,
     shown: usize,
     since_drawn: usize,
@@ -85,7 +84,7 @@ impl Zither {
             body: std::array::from_fn(|_| Svf::new()),
             room: Plate::new(),
             dc: std::array::from_fn(|_| DcBlock::new()),
-            guard: Guard::new(),
+            guard: ChunkGuard::new(),
             still: 1e9,
             shown: 0,
             since_drawn: 0,
@@ -154,7 +153,7 @@ impl Processor for Zither {
         self.body.iter_mut().for_each(|b| b.reset());
         self.room.reset();
         self.dc.iter_mut().for_each(|d| d.reset());
-        self.guard = Guard::new();
+        self.guard = ChunkGuard::new();
         self.still = 1e9;
         self.since_drawn = 0;
     }
@@ -196,7 +195,6 @@ impl Processor for Zither {
                     *shown = v;
                 }
                 Do::Release => voice.release(),
-                Do::Cut => voice.cut(),
                 Do::Render { from, to, gain } => {
                     let (seen, age) = &mut strum[v];
                     *age += (to - from) as f32 / sr;

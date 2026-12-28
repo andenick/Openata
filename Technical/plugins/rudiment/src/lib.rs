@@ -211,10 +211,7 @@ impl Processor for Rudiment {
                     self.slots[i].hold(&self.touch);
                 }
                 Note::Off { key, .. } => self.slots.iter_mut().filter(|s| s.key == key).for_each(|s| s.held = false),
-                Note::AllOff => self.slots.iter_mut().for_each(|s| {
-                    s.held = false;
-                    s.choke();
-                }),
+                Note::AllOff => self.slots.iter_mut().for_each(|s| s.held = false),
                 _ => {}
             }
         }

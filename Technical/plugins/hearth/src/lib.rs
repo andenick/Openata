@@ -2,7 +2,6 @@
 //! ensemble of three bucket-brigade delays that never agree.
 
 mod bucket;
-mod guard;
 mod machine;
 mod picture;
 mod tones;

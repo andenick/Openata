@@ -89,6 +89,10 @@ impl Processor for Sieve {
         self.fresh = true;
         self.since_column = 0.0;
     }
+    fn set_start(&mut self, samples: usize) -> bool {
+        self.stft.iter_mut().for_each(|s| s.set_start(samples));
+        true
+    }
     fn latency(&self) -> usize {
         fft_size(self.now, self.sr)
     }

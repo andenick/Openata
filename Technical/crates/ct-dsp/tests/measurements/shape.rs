@@ -339,3 +339,26 @@ fn shapers_survive_torture() {
         }
     }
 }
+
+#[test]
+fn hysteresis_settings_change_without_a_step() {
+    let mut h = Hysteresis::new();
+    let x = sine(50.0, 96_000.0, 40_000, 0.5);
+    let step = |y: &[f32]| y.windows(2).fold(0.0f32, |m, w| m.max((w[1] - w[0]).abs()));
+    let y: Vec<f32> = x
+        .iter()
+        .enumerate()
+        .map(|(i, &v)| {
+            if i % 1000 == 500 {
+                h.set(0.0, if i % 2000 < 1000 { 0.9 } else { 0.1 });
+            }
+            h.tick(v)
+        })
+        .collect();
+    let mut still = Hysteresis::new();
+    still.set(0.0, 0.9);
+    let calm: Vec<f32> = x.iter().map(|&v| still.tick(v)).collect();
+    let (moved, calm) = (step(&y), step(&calm));
+    show("hysteresis step at a new width", (moved / calm) as f64, "times the steepest step of the sound, < 10");
+    assert!(moved < 10.0 * calm);
+}

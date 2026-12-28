@@ -18,7 +18,18 @@
    }
 --- a/src/detail/vst3/process.cpp
 +++ b/src/detail/vst3/process.cpp
-@@ -321,4 +321,7 @@
+@@ -96,2 +96,10 @@
+ 
++  // what stands in for a bus the host leaves out
++  uint32_t widest = 0;
++  for (auto i = 0U; i < numInputs; ++i) widest = std::max(widest, _input_ports[i].channel_count);
++  for (auto i = 0U; i < numOutputs; ++i) widest = std::max(widest, _output_ports[i].channel_count);
++  _silent_input_channels.assign(widest, _silent_input.get());
++  _silent_output_channels.assign(widest, _silent_output.get());
++  _silent_samples = (int32)numSamples;
++
+   _processData.in_events = &_in_events;
+@@ -321,4 +329,7 @@
            int32 offset;
 -          if (k->getPoint(nums - 1, offset, value) == kResultOk)
 +          // MIDI messages are events: each of them counts, not only the last one in the block
@@ -27,27 +38,92 @@
 +            if (k->getPoint(point, offset, value) != kResultOk) continue;
 +            const auto midivalue = static_cast<uint16_t>(param->asClapValue(value) + 0.5);
              // create MIDI event
-@@ -336,3 +339,3 @@
+@@ -336,3 +347,3 @@
                  n.midi.data[0] = 0xD0 | param->channel;
 -                n.midi.data[1] = param->asClapValue(value);
 +                n.midi.data[1] = midivalue & 0x7F;
                  n.midi.data[2] = 0;
-@@ -341,3 +344,3 @@
+@@ -341,3 +352,3 @@
                {
 -                auto val = (uint16_t)param->asClapValue(value);
 +                auto val = midivalue;
                  n.midi.data[0] = 0xE0 | param->channel;  // $Ec
-@@ -349,3 +352,3 @@
+@@ -349,3 +360,3 @@
                {
 -                auto val = (uint16_t)param->asClapValue(value);
 +                auto val = midivalue;
                  n.midi.data[0] = 0xC0 | param->channel;  // $Cc
-@@ -358,3 +361,3 @@
+@@ -358,3 +369,3 @@
                  n.midi.data[1] = param->controller;
 -                n.midi.data[2] = param->asClapValue(value);
 +                n.midi.data[2] = midivalue & 0x7F;
                  break;
-@@ -612,13 +615,8 @@
+@@ -404,3 +415,15 @@
+   {
+-    // setting the buffers
++    // A host may leave out a bus or give it another width, such as a sidechain that nobody feeds.
++    // The plugin then hears silence there, or plays into a buffer that nobody reads.
++    const auto fits = [](const Vst::AudioBusBuffers *busses, int32 count, uint32_t i, uint32_t channels)
++    {
++      return busses && i < (uint32_t)count && busses[i].channelBuffers32 &&
++             busses[i].numChannels == (int32)channels;
++    };
++    const auto spare = [&](std::vector<float *> &channels)
++    {
++      // these buffers are only as long as the block the host announced
++      doProcess = doProcess && _vstdata->numSamples <= _silent_samples;
++      return channels.data();
++    };
+     auto inbusses = _audioinputs->size();
+@@ -408,12 +431,6 @@
+     {
+-      // a host may provide fewer busses than we declared; treat a missing bus like a channel mismatch
+-      if (_vstdata->inputs && i < (uint32_t)_vstdata->numInputs &&
+-          _vstdata->inputs[i].numChannels == (Steinberg::int32)_input_ports[i].channel_count)
+-      {
+-        _input_ports[i].data32 = _vstdata->inputs[i].channelBuffers32;
+-      }
+-      else
+-      {
+-        doProcess = false;
+-      }
++      _input_ports[i].data32 =
++          fits(_vstdata->inputs, _vstdata->numInputs, i, _input_ports[i].channel_count)
++              ? _vstdata->inputs[i].channelBuffers32
++              : spare(_silent_input_channels);
+     }
+@@ -423,11 +440,6 @@
+     {
+-      if (_vstdata->outputs && i < (uint32_t)_vstdata->numOutputs &&
+-          _vstdata->outputs[i].numChannels == (Steinberg::int32)_output_ports[i].channel_count)
+-      {
+-        _output_ports[i].data32 = _vstdata->outputs[i].channelBuffers32;
+-      }
+-      else
+-      {
+-        doProcess = false;
+-      }
++      _output_ports[i].data32 =
++          fits(_vstdata->outputs, _vstdata->numOutputs, i, _output_ports[i].channel_count)
++              ? _vstdata->outputs[i].channelBuffers32
++              : spare(_silent_output_channels);
+     }
+@@ -442,2 +454,14 @@
+     }
++    // Whatever the plugin did not write to still holds old sound. Not before: inputs may be the same memory.
++    for (int32 i = 0; _vstdata->outputs && i < _vstdata->numOutputs; ++i)
++    {
++      auto &out = _vstdata->outputs[i];
++      if ((doProcess && (uint32_t)i < outbusses && _output_ports[i].data32 == out.channelBuffers32) ||
++          !out.channelBuffers32)
++        continue;
++      for (int32 c = 0; c < out.numChannels; ++c)
++      {
++        if (out.channelBuffers32[c]) std::fill_n(out.channelBuffers32[c], _vstdata->numSamples, 0.f);
++      }
++    }
+   }
+@@ -612,13 +636,8 @@
            n.noteexpression.note_id = vstevent.polyPressure.noteId;
 -          for (auto &i : _activeNotes)
 -          {
@@ -67,7 +143,7 @@
 +          n.noteexpression.channel = vstevent.polyPressure.channel;
 +          n.noteexpression.value = vstevent.polyPressure.pressure;
            _eventindices.push_back(_events.size());
-@@ -637,19 +635,7 @@
+@@ -637,19 +656,7 @@
            n.midi.data[0] = 0xA0 + vstevent.polyPressure.channel;
 -          int key{-1};
 -          for (auto &i : _activeNotes)
@@ -91,7 +167,7 @@
 +          _eventindices.push_back(_events.size());
 +          _events.push_back(n);
          }
-@@ -918,2 +904,12 @@
+@@ -918,2 +925,12 @@
  {
 +  // An id belongs to the latest note that has it. Without this, an expression also reaches
 +  // every earlier note with the same id, and the list grows with each note played.
@@ -104,6 +180,14 @@
 +    }
 +  }
    for (auto &i : _activeNotes)
+--- a/src/detail/vst3/process.h
++++ b/src/detail/vst3/process.h
+@@ -127,2 +127,5 @@
+   std::unique_ptr<float[]> _silent_output;
++  std::vector<float *> _silent_input_channels;
++  std::vector<float *> _silent_output_channels;
++  Steinberg::int32 _silent_samples = 0;
+ 
 --- a/src/wrapasvst3.cpp
 +++ b/src/wrapasvst3.cpp
 @@ -878,5 +878,6 @@

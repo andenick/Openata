@@ -62,8 +62,61 @@ fn norm_plain_round_trip_and_parse() {
         }
     }
     assert!((PARAMS[TIME].to_plain(0.5) - 1.0).abs() < 1e-3);
-    assert_eq!(PARAMS[FREQ].parse("2k"), Some(2000.0));
     assert_eq!(PARAMS[FREQ].to_plain(f32::NAN), PARAMS[FREQ].default);
+}
+
+/// What a value looks like must not change when a host reads its own text back.
+#[test]
+fn shown_values_read_back_the_same() {
+    static MORE: &[ParamSpec] = &[
+        P::ms("a", "A", 0.05, 20_000.0, 1.0),
+        P::skew("b", "B", 0.0, 8000.0, 600.0, 10.0).unit(Unit::Ms),
+        P::hz("c", "C", 0.01, 20_000.0, 1.0),
+        P::skew("d", "D", 0.0005, 40.0, 1.0, 1.0).unit(Unit::Sec),
+        P::lin("e", "E", -24.0, 24.0, 0.0).unit(Unit::Semi),
+        P::log("f", "F", 1.0, 200.0, 4.0).unit(Unit::Ratio),
+        P::lin("g", "G", -200.0, 200.0, 0.0),
+        P::lin("h", "H", 0.0, 1.0, 0.1).unit(Unit::Semi),
+    ];
+    for s in PARAMS.iter().chain(MORE) {
+        for k in 0..=20_000 {
+            let text = s.format(s.to_plain(k as f32 / 20_000.0));
+            for p in [s.parse(&text), s.parse_strict(&text).ok()] {
+                let p = p.unwrap_or_else(|| panic!("{} cannot read {text}", s.id));
+                assert_eq!(s.format(s.to_plain(s.to_norm(p))), text, "{}", s.id);
+            }
+        }
+    }
+    let ms = P::ms("a", "A", 1.0, 5000.0, 1.0);
+    assert_eq!([9.996, 99.96, 999.6].map(|v| ms.format(v)), ["10.0 ms", "100 ms", "1.00 s"]);
+}
+
+#[test]
+fn values_are_read_the_way_people_type_them() {
+    let read = |i: usize, t: &str| PARAMS[i].parse(t).unwrap_or_else(|| panic!("cannot read {t}"));
+    for t in ["2k", "2 K", "2 kHz", "2000", "2,000.0 hz", "2.000,0", "2,0k"] {
+        assert_eq!(read(FREQ, t), 2000.0, "{t}");
+    }
+    assert!((read(FREQ, "a3") - 440.0).abs() < 0.01 && (read(FREQ, "Bb2") - 233.08).abs() < 0.01 && read(FREQ, "c-2") == 20.0);
+    for t in ["1,5", "1.5 s", "1500ms", "1,5 sec"] {
+        assert_eq!(read(TIME, t), 1.5, "{t}");
+    }
+    for t in ["-6", "\u{2212}6 dB", "-6,0db"] {
+        assert_eq!(read(GAIN, t), -6.0, "{t}");
+    }
+    for t in ["25 L", "25l", "L25", "-25", "25 left"] {
+        assert_eq!(read(PAN, t), -0.5, "{t}");
+    }
+    assert_eq!((read(PAN, "C"), read(PAN, "12,5 r"), read(MIX, "50"), read(MIX, "12,5 %")), (0.0, 0.25, 0.5, 0.125));
+    let root = P::choice("root", "Root", &["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"], 0);
+    for (t, k) in [("c#", 1.0), ("Db", 1.0), ("e♭", 3.0), ("B", 11.0), ("G♯", 8.0)] {
+        assert_eq!((root.parse(t), root.parse_strict(t).ok()), (Some(k), Some(k)), "{t}");
+    }
+    let key = P::int("lowest", "Lowest note", 24, 84, 45);
+    assert_eq!((key.parse("C3"), key.parse("47"), key.parse("C7")), (Some(60.0), Some(47.0), None));
+    let sync = P::sync("rate", "Rate", 0);
+    assert_eq!(sync.parse(" 1 BAR"), sync.parse("1bar"));
+    assert_eq!((PARAMS[GAIN].parse("loud"), PARAMS[FREQ].parse(""), PARAMS[OCT].parse("C3")), (None, None, None));
 }
 
 #[test]
@@ -101,6 +154,49 @@ fn state_round_trips_and_rejects_other_plugins() {
     assert!((PARAMS[FREQ].to_plain(snap[FREQ]) - 440.0).abs() < 0.1);
     assert!(DEF.load(&serde_json::json!({"plugin": "x", "params": {}})).is_err());
     assert_eq!(PARAMS[GAIN].to_plain(DEF.preset_snapshot(&DEF.presets[0])[GAIN]).round(), -6.0);
+}
+
+#[test]
+fn saving_twice_gives_the_same_bytes_and_positions() {
+    let sh = Shared::new(PARAMS);
+    let mut m = Movement::default();
+    m.lfo[0].hz = 0.1 + 0.2;
+    m.looped = std::array::from_fn(|k| (k as f32 * 0.37).sin() / 3.0);
+    m.loop_beats = 4.0;
+    m.connect(Source::Loop, FREQ, 1.0 / 3.0);
+    sh.set_movement(m);
+    let mut x = 0.123_456_79f32;
+    for _ in 0..5000 {
+        for i in 0..PARAMS.len() {
+            x = (x * 997.0 + 0.1).fract();
+            sh.store_norm(i, x);
+        }
+        let first = DEF.save(&sh).to_string();
+        let back = DEF.load_sound(&serde_json::from_str(&first).unwrap()).unwrap();
+        assert!(back.knobs.iter().zip(sh.snapshot()).all(|(a, b)| a.to_bits() == b.to_bits()) && back.movement == m);
+        let other = Shared::new(PARAMS);
+        back.knobs.iter().enumerate().for_each(|(i, v)| other.store_norm(i, *v));
+        other.set_movement(back.movement);
+        assert_eq!(DEF.save(&other).to_string(), first);
+    }
+}
+
+#[test]
+fn older_and_edited_states_load() {
+    // Written before positions were saved.
+    let old = r#"{"format":1,"movement":{"routes":[{"depth":0.25,"from":"lfo1","to":"mix"}]},"params":{"freq":645.7089843750,"gain":-6.0,"mix":0.25,"mode":2.0,"oct":-1.0,"on":0.0,"pan":0.5,"time":1.5},"plugin":"t"}"#;
+    let s = DEF.load_sound(&serde_json::from_str(old).unwrap()).unwrap();
+    let plain: Vec<f32> = PARAMS.iter().zip(&s.knobs).map(|(p, n)| p.to_plain(*n)).collect();
+    for (a, b) in plain.iter().zip([-6.0, 645.709, 1.5, 2.0, 0.0, -1.0, 0.5, 0.25]) {
+        assert!((a - b).abs() < 1e-3, "{plain:?}");
+    }
+    assert_eq!(s.movement.depth(Source::Lfo(0), MIX), 0.25);
+    // Someone changed a value by hand: that counts, not the position from before.
+    let mut v = DEF.save(&Shared::new(PARAMS));
+    v["params"]["freq"] = 1000.1.into();
+    v["params"].as_object_mut().unwrap().remove("mix");
+    let k = DEF.load(&v).unwrap();
+    assert!((PARAMS[FREQ].to_plain(k[FREQ]) - 1000.1).abs() < 1e-2 && k[MIX] == 0.5);
 }
 
 #[test]
@@ -189,6 +285,30 @@ fn a_control_is_held_between_begin_and_end() {
     assert!(!sh.is_held(GAIN));
 }
 
+#[test]
+fn a_preset_asks_the_host_to_read_all_again() {
+    use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
+    let sh = Shared::new(PARAMS);
+    let calls = Arc::new(AtomicUsize::new(0));
+    let c = calls.clone();
+    sh.set_waker(Some(Box::new(move || _ = c.fetch_add(1, Relaxed))));
+    let e = &DEF.library()[1];
+    for again in [true, false] {
+        sh.apply_sound(&e.name, &e.sound, None);
+        sh.wake();
+        assert!(sh.edits.is_empty(), "no gesture for a knob nobody touched");
+        assert_eq!(sh.reread.swap(false, Relaxed), again, "only when something changed");
+        sh.unsaved.store(false, Relaxed);
+    }
+    sh.undo();
+    assert!(sh.edits.is_empty() && sh.reread.load(Relaxed) && sh.unsaved.load(Relaxed));
+    sh.wake();
+    assert_eq!(calls.load(Relaxed), 2);
+    // A hand on a knob is still a gesture.
+    sh.edit_plain(GAIN, 3.0);
+    assert_eq!(std::iter::from_fn(|| sh.edits.pop()).count(), 3);
+}
+
 // ---- movement ----
 
 fn rig() -> (Engine, Arc<Shared>) {
@@ -220,6 +340,24 @@ fn lfo_moves_the_knob_and_lets_go() {
     sh.set_movement(Movement::default());
     run(&mut e, 64, 2.1, &[]);
     assert!((sh.live(FREQ) - base).abs() < 1e-6);
+}
+
+/// A host makes a new engine when it restarts the plugin, for instance because the latency changed.
+#[test]
+fn movement_goes_on_in_a_new_engine() {
+    let (mut e, sh) = rig();
+    let mut m = Movement::default();
+    m.connect(Source::Lfo(0), FREQ, 0.25);
+    m.lfo[0].shape = 4;
+    sh.set_movement(m);
+    run(&mut e, 64, 0.0, &[]);
+    let (moved, base) = (sh.live(FREQ), sh.norm(FREQ));
+    drop(e);
+    let mut e = Engine::new(&DEF, sh.clone());
+    e.prepare(96_000.0);
+    run(&mut e, 64, 0.0, &[]);
+    assert_eq!(sh.live(FREQ), moved);
+    assert!(moved > base + 0.2);
 }
 
 #[test]
@@ -398,6 +536,23 @@ fn a_quiet_effect_rests_and_wakes_in_the_same_block() {
     let _ = sh.capture.push(Capture::new(100));
     assert!((0..2).all(|_| !block(&mut e, 0.0, None, false).0), "and a recording, until it is full");
     assert!(block(&mut e, 0.0, None, false).0 && sh.captured.pop().unwrap().is_full());
+    // And movement that goes where it has not been: here the camera, after more than half a minute.
+    let path = std::env::temp_dir().join(format!("ct-wake-{}", std::process::id())).join("camera.bus");
+    let bus = camera::Bus::open_at(&path).unwrap();
+    let mut m = Movement::default();
+    m.connect(Source::Camera(0), MIX, 0.5);
+    sh.movement_in.force_push((m, Some(Arc::new(camera::Bus::open_at(&path).unwrap()))));
+    sh.store_plain(MIX, 0.2);
+    quieten(&mut e);
+    let before = sh.live(MIX);
+    let mut v = [0.0; camera::VALUES];
+    v[0] = 1.0;
+    let woke = (0..750).any(|_| {
+        bus.write(&v);
+        !block(&mut e, 0.0, None, false).0
+    });
+    assert!(woke && sh.live(MIX) > before + 0.01, "the hand in front of the camera went unnoticed");
+    let _ = std::fs::remove_dir_all(path.parent().unwrap());
     // What measures must hear silence too.
     let (_, mut e) = start(&DEF);
     assert!((0..40 * 750).all(|_| !block(&mut e, 0.0, None, false).0));

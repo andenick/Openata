@@ -107,8 +107,11 @@ pub struct Shared {
     pub blocks: AtomicU64,
     waker: Mutex<Option<Waker>>,
     movement: Mutex<Movement>,
-    /// Movement changed and the host has not been told that the session needs saving.
+    /// Something the host cannot see changed, and it has not been told that the session needs saving.
     pub unsaved: AtomicBool,
+    /// A preset, undo or A/B changed many values at once: the host should read them all again. Three
+    /// messages per knob would record automation for all of them.
+    pub reread: AtomicBool,
     /// Newest movement settings on their way to the audio thread.
     pub(crate) movement_in: ArrayQueue<(Movement, Option<std::sync::Arc<Bus>>)>,
     /// Knob positions including movement, for drawing. Equal to the plain value while at rest.
@@ -164,6 +167,7 @@ impl Shared {
             waker: Mutex::new(None),
             movement: Mutex::default(),
             unsaved: AtomicBool::new(false),
+            reread: AtomicBool::new(false),
             movement_in: ArrayQueue::new(2),
             live: specs.iter().map(|s| AtomicF32::new(s.to_norm(s.default))).collect(),
             watching: AtomicBool::new(false),
@@ -184,7 +188,7 @@ impl Shared {
     /// Replace the movement settings. From the window, the host's state or an agent; never from
     /// the audio thread, because the first use of the camera opens a file.
     pub fn set_movement(&self, m: Movement) {
-        let bus = m.uses(|s| matches!(s, Source::Camera(_))).then(crate::camera::shared).flatten();
+        let bus = m.bus();
         // Pushed under the lock so that two callers cannot reach the audio thread in the wrong order.
         self.unsaved.store(true, Relaxed);
         let mut now = self.movement.lock().unwrap_or_else(|e| e.into_inner());
@@ -260,7 +264,7 @@ impl Shared {
     }
     /// Call after making edits. Never from the audio thread.
     pub fn wake(&self) {
-        if (!self.edits.is_empty() || self.unsaved.load(Relaxed))
+        if (!self.edits.is_empty() || self.unsaved.load(Relaxed) || self.reread.load(Relaxed))
             && let Some(w) = &*self.waker.lock().unwrap_or_else(|e| e.into_inner())
         {
             w();
@@ -316,14 +320,15 @@ impl Shared {
     pub fn snapshot(&self) -> Vec<f32> {
         (0..self.specs.len()).map(|i| self.norm(i)).collect()
     }
-    /// Restore a snapshot, telling the host only about values that really change.
+    /// Restore a snapshot, and have the host read all values again if any changed.
     pub fn restore(&self, snap: &[f32]) {
+        let before = self.snapshot();
         for (i, &v) in snap.iter().enumerate().take(self.specs.len()) {
-            if (self.norm(i) - v).abs() > 1e-7 {
-                self.begin(i);
-                self.set_norm(i, v);
-                self.end(i);
-            }
+            self.store_norm(i, v);
+        }
+        if self.snapshot() != before {
+            self.unsaved.store(true, Relaxed);
+            self.reread.store(true, Relaxed);
         }
     }
 }

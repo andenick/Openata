@@ -8,7 +8,7 @@
 //! fn standard() { ct_test::standard(&ct_keel::PLUGIN); }
 //! ```
 
-use ct_core::{Engine, Kind, Note, PluginDef, Shared, Timed, Transport};
+use ct_core::{Engine, Kind, Note, ParamSpec, PluginDef, Shared, Timed, Transport};
 use ct_ui::{Headless, Plugin};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
@@ -354,8 +354,15 @@ pub fn worst_block(p: &'static Plugin, size: usize) -> f32 {
 pub fn standard(p: &'static Plugin) {
     let mut bad = vec![];
     metadata(p, &mut bad);
+    settings(p, &mut bad);
     library(p, &mut bad);
     sound(p, &mut bad);
+    if p.def.kind == Kind::Instrument {
+        silence(p, &mut bad);
+        stealing(p, &mut bad);
+    } else {
+        starts(p, &mut bad);
+    }
     interface(p, &mut bad);
     assert!(bad.is_empty(), "{} fails the standard battery:\n - {}", p.def.slug, bad.join("\n - "));
 }
@@ -393,6 +400,34 @@ fn metadata(p: &'static Plugin, bad: &mut Vec<String>) {
                 None => need(false, format!("preset {}: unknown parameter {id}", pr.name)),
                 Some(s) => need(*v >= s.min() - 1e-4 && *v <= s.max() + 1e-4, format!("preset {}: {id} = {v} is out of range", pr.name)),
             }
+        }
+    }
+}
+
+/// Values survive being saved and being read back from their text, for any position of any knob.
+pub fn settings(p: &'static Plugin, bad: &mut Vec<String>) {
+    let d = &p.def;
+    let mut rng = Rng(0x5EED_CAFE);
+    let shared = Shared::new(d.params);
+    let sure = |s: &ParamSpec, n: f32| {
+        let text = s.format(s.to_plain(n));
+        let again = |p: Option<f32>| p.map(|p| s.format(s.to_plain(s.to_norm(p))));
+        ([again(s.parse(&text)), again(s.parse_strict(&text).ok())] != [Some(text.clone()), Some(text.clone())]).then_some(text)
+    };
+    for s in d.params {
+        if let Some(text) = (0..=1000).map(|k| k as f32 / 1000.0).chain((0..1000).map(|_| rng.next_f32())).find_map(|n| sure(s, n)) {
+            bad.push(format!("{}: \"{text}\" does not read back as itself", s.id));
+        }
+    }
+    for _ in 0..200 {
+        for i in 0..d.params.len() {
+            shared.store_norm(i, rng.next_f32());
+        }
+        let text = d.save(&shared).to_string();
+        let back = ct_core::serde_json::from_str(&text).ok().and_then(|v| d.load(&v).ok()).unwrap_or_default();
+        let lost = d.params.iter().enumerate().find(|(i, _)| back.get(*i).is_none_or(|n| n.to_bits() != shared.norm(*i).to_bits()));
+        if let Some((_, s)) = lost {
+            return bad.push(format!("{}: a saved value comes back changed", s.id));
         }
     }
 }
@@ -444,6 +479,10 @@ fn library(p: &'static Plugin, bad: &mut Vec<String>) {
     }
 }
 
+fn sorted(mut notes: Vec<Timed>) -> Vec<Timed> {
+    notes.sort_by_key(|t| t.at);
+    notes
+}
 fn sound(p: &'static Plugin, bad: &mut Vec<String>) {
     let d = &p.def;
     // Every preset, at a sensible level, without faults.
@@ -503,10 +542,19 @@ fn sound(p: &'static Plugin, bad: &mut Vec<String>) {
         }
         println!("{:<12} loudest pressed chord {:+.1} dBFS ({})", d.slug, db(hot.0), hot.1);
     }
-    // Sample rates.
-    for sr in [44_100.0, 96_000.0, 192_000.0] {
+    // Sample rates. No sound card runs at the first two, but hosts and validators try them.
+    for sr in [1_234.57, 8_000.0, 22_050.0, 44_100.0, 96_000.0, 192_000.0] {
         let mut rig = Rig::new(d, sr);
-        let out = feed(&mut rig, 0.5, 5);
+        let mut out = feed(&mut rig, 0.5, 5);
+        if sr < 10_000.0 && d.kind == Kind::Instrument {
+            // Few samples for each period: up the whole keyboard, with bends.
+            let bend = |at, key| Timed { at, note: Note::Bend { semis: 7.3, ch: 0, key: Some(key) } };
+            let climb: Vec<Timed> = (0..88).flat_map(|i| [on(500 * i, 21 + i as u8, 0.9), bend(500 * i + 200, 21 + i as u8), off(500 * i + 700, 21 + i as u8)]).collect();
+            let z = vec![0.0; 45_000];
+            let (l, r) = rig.run(&z, &z, None, &sorted(climb));
+            out.0.extend(l);
+            out.1.extend(r);
+        }
         if rig.shared.viz.faults.load(Relaxed) > 0 || !finite(&out) {
             bad.push(format!("unstable at {sr} Hz"));
         }
@@ -597,6 +645,11 @@ fn sound(p: &'static Plugin, bad: &mut Vec<String>) {
                 k += 1;
             }
             out.clear();
+            if b == 200 {
+                rig.engine.stop();
+            } else if b % 100 == 50 {
+                ev.push(Timed { at: 255, note: Note::SoundOff });
+            }
             let ev: &[Timed] = if d.kind == Kind::Effect { &[] } else { &ev };
             rig.engine.process(&mut l[a..a + 256], &mut r[a..a + 256], None, ev, rig.transport, &mut out);
         }
@@ -617,6 +670,107 @@ fn sound(p: &'static Plugin, bad: &mut Vec<String>) {
         // Generous: test builds are only lightly optimised.
         if load > 0.6 {
             bad.push(format!("uses {:.0} % of a core", load * 100.0));
+        }
+    }
+}
+
+/// Copies of an effect in different places of their Fourier windows, see `Processor::set_start`, must
+/// not fall into step when the host resets them.
+fn starts(p: &'static Plugin, bad: &mut Vec<String>) {
+    // The same sound in a fresh copy and again after a reset.
+    let twice = |start: usize| {
+        let mut rig = Rig::new(&p.def, 48_000.0);
+        rig.engine.set_start(start);
+        let fresh = feed(&mut rig, 0.4, 9);
+        rig.engine.reset();
+        (fresh, feed(&mut rig, 0.4, 9))
+    };
+    let (zero, late) = (twice(0), twice(640));
+    // Some reverbs keep their slow motion through a reset, and never repeat themselves exactly.
+    let kept = if zero.0 == zero.1 { late.0 == late.1 } else { late.1 != zero.1 };
+    if late.0 != zero.0 && !kept {
+        bad.push("a reset loses the start that set_start gave".into());
+    }
+}
+
+/// What MIDI asks of an instrument that is told to be quiet.
+fn silence(p: &'static Plugin, bad: &mut Vec<String>) {
+    let d = &p.def;
+    let keys = if d.family == ct_core::Family::Drum { [36, 38, 46] } else { [48, 60, 67] };
+    // All sound off: nothing after 5 ms, and no click on the way there.
+    const AT: usize = 14_417;
+    let z = vec![0.0; AT + 7_200];
+    for pr in d.library() {
+        let render = |ev: &[Timed]| {
+            let mut rig = Rig::new(d, 48_000.0);
+            rig.preset(&pr.name);
+            rig.run(&z, &z, None, ev).0
+        };
+        let (chord, alone) = (keys.map(|k| on(0, k, 0.8)), peak(&render(&[])));
+        // On all channels, as hosts do.
+        let y = render(&[&chord[..], &[Timed { at: AT as u32, note: Note::SoundOff }; 16]].concat());
+        let left = peak(&y[AT + 240..]);
+        // What sounds without a key, such as Wand under a still hand, begins anew.
+        if left > 1e-6 + 1.1 * alone {
+            bad.push(format!("preset {}: {:.0} dBFS are left 5 ms after all sound off", pr.name, db(left)));
+        }
+        let step = |y: &[f32]| y.windows(2).fold(0.0f32, |m, w| m.max((w[1] - w[0]).abs()));
+        let there = step(&y[AT - 1..]);
+        let clicks = |sound: f32| there > 1.1 * sound + 1e-3;
+        // Some sounds grow steeper by themselves just then, so ask how this one would have gone on.
+        if clicks(step(&y[..AT])) && clicks(step(&render(&chord)[..AT + 240])) {
+            bad.push(format!("preset {}: all sound off clicks, {:.0} dB above the steepest step until then", pr.name, db(there / step(&y[..AT]))));
+        }
+    }
+    // All notes off: the same as lifting the finger, or the pedal that holds the note.
+    for pedal in [false, true] {
+        let render = |last: Note| {
+            let mut ev = vec![Timed { at: 0, note: Note::Cc { cc: 64, v: pedal as u8 as f32, ch: 0 } }, on(0, keys[1], 0.8)];
+            ev.extend(pedal.then(|| off(4_800, keys[1])));
+            ev.push(Timed { at: 9_600, note: last });
+            let z = vec![0.0; 38_400];
+            Rig::new(d, 48_000.0).run(&z, &z, None, &ev).0
+        };
+        let lifted = render(if pedal { Note::Cc { cc: 64, v: 0.0, ch: 0 } } else { off(0, keys[1]).note });
+        if render(Note::AllOff) != lifted {
+            bad.push(format!("all notes off is not the same as lifting the {}", if pedal { "pedal" } else { "key" }));
+        }
+    }
+}
+
+/// A chord takes over voices whose notes die away at that very moment: its notes are heard, and they stop.
+fn stealing(p: &'static Plugin, bad: &mut Vec<String>) {
+    let d = &p.def;
+    let at = |t: f32| (t * 48_000.0) as u32;
+    let z = vec![0.0; at(0.45) as usize];
+    // How loud the last of the new keys is while it is held and after it, by itself or as it takes a voice.
+    let last = |voices: u8, alone: bool, t: f32| {
+        let mut rig = Rig::new(d, 48_000.0);
+        for id in ["mode", "attack", "release", "tail", "ring", "sympathy", "room", "space", "echo", "vibrato", "looseness"] {
+            if let Some(i) = rig.shared.index_of(id) {
+                rig.shared.store_norm(i, 0.0);
+            }
+        }
+        rig.shared.snap.store(true, Relaxed);
+        // Three keys go up while the others stay down, and a little later three new ones are struck.
+        let mut ev: Vec<Timed> = (0..voices).flat_map(|i| [on(0, 36 + 2 * i, 0.8), off(at(if i < 3 { 0.06 } else { t + 0.02 }), 36 + 2 * i)]).collect();
+        ev.extend((voices..voices + 3).flat_map(|i| [on(at(t), 36 + 2 * i, 0.8), off(at(t + if i == voices + 2 { 0.15 } else { 0.02 }), 36 + 2 * i)]));
+        ev.retain(|e| !alone || matches!(e.note, Note::On { key, .. } | Note::Off { key, .. } if key == 36 + 2 * (voices + 2)));
+        ev.sort_by_key(|e| e.at);
+        let y = rig.run(&z, &z, None, &ev).0;
+        let level = |a: f32, b: f32| rms(&y[at(t + a) as usize..at(t + b) as usize]);
+        (level(0.1, 0.15), level(0.25, 0.33))
+    };
+    for voices in [6, 8, 10, 12, 24] {
+        let alone = last(voices, true, 0.06);
+        let worst = (0..36).map(|k| last(voices, false, 0.06 + k as f32 * 64.0 / 48_000.0)).fold((f32::MAX, 0.0f32), |w, v| (w.0.min(v.0), w.1.max(v.1)));
+        println!("{:<12} {voices:>2} keys: the last of three new ones is at {:+.0} dB, then {:+.0} dB (alone {:+.0}, {:+.0})", d.slug, db(worst.0), db(worst.1), db(alone.0), db(alone.1));
+        if worst.0 < 0.2 * alone.0 {
+            bad.push(format!("a new note that takes a dying voice of {voices} is lost"));
+        }
+        // A drum rings on whatever the key does.
+        if d.family != ct_core::Family::Drum && worst.1 > 4.0 * alone.1 + 3e-4 {
+            bad.push(format!("a new note that takes a dying voice of {voices} does not end"));
         }
     }
 }

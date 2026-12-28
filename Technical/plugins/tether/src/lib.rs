@@ -1,16 +1,15 @@
 //! Tether: scanned synthesis. A slow string moves by itself; the keys read its shape as a wave.
 
-mod guard;
 mod picture;
 mod poly;
 mod string;
 mod voice;
 
 use ct_core::*;
+use ct_dsp::guard::ChunkGuard;
 use ct_dsp::reverb::Plate;
 use ct_dsp::util::sin_turns;
 use ct_ui::Plugin;
-use guard::Guard;
 use poly::{Do, Poly};
 use string::{Law, Material, PATHS, REST, STEPS, WAVES};
 use voice::{Common, Kit, Play, Voice};
@@ -58,7 +57,7 @@ struct Tether {
     /// Samples since the first voice's turn to move its string. The others follow evenly spread, or
     /// a chord would do all its work in one block.
     clock: usize,
-    guard: Guard,
+    guard: ChunkGuard,
     room: Plate,
     still: f32,
     shown: usize,
@@ -75,7 +74,7 @@ impl Tether {
             law: Law::new(),
             vibrato: 0.0,
             clock: 0,
-            guard: Guard::new(),
+            guard: ChunkGuard::new(),
             room: Plate::new(),
             still: 1e9,
             shown: 0,
@@ -119,7 +118,7 @@ impl Processor for Tether {
             v.clear(SEED + k as u64);
         }
         self.room.reset();
-        self.guard = Guard::new();
+        self.guard = ChunkGuard::new();
         (self.vibrato, self.clock) = (0.0, 0);
         self.still = 1e9;
         self.since_drawn = 0;
@@ -165,7 +164,6 @@ impl Processor for Tether {
                     *shown = v;
                 }
                 Do::Release => voice.release(),
-                Do::Cut => voice.cut(),
                 Do::Render { from, to, gain } => {
                     now = to;
                     return voice.render(kit, law, &common, &p, &mut l[from..to], &mut r[from..to], gain);

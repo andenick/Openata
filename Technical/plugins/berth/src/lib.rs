@@ -92,6 +92,10 @@ impl Processor for Berth {
         self.fade = 1.0;
         self.fresh = true;
     }
+    fn set_start(&mut self, samples: usize) -> bool {
+        self.engine.iter_mut().flat_map(|e| [&mut e.main, &mut e.key]).for_each(|s| s.set_start(samples));
+        true
+    }
     fn latency(&self) -> usize {
         fft_size(self.now, self.sr)
     }

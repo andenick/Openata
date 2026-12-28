@@ -51,6 +51,7 @@ fn main() {
     let mut l = Limiter::new();
     time("Limiter, stereo, true peak", |x| l.tick(3.0 * x, x).0);
     l.set_true_peak(false);
+    l.prepare(SR, 5.0);
     time("Limiter, stereo, sample peak", |x| l.tick(3.0 * x, x).0);
     let mut a = Adaa1::new(Tanh);
     time("Adaa1<Tanh>", |x| a.tick(4.0 * x));

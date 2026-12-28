@@ -1,7 +1,6 @@
 //! Anvil: strike, scrape or bow an object that glides from a string to a bell.
 
 mod body;
-mod guard;
 mod picture;
 mod poly;
 mod string;
@@ -10,10 +9,10 @@ mod voice;
 use body::{MODES, NAMES, log_ratios, weight};
 use ct_core::*;
 use ct_dsp::filter::{Svf, SvfMode};
+use ct_dsp::guard::ChunkGuard;
 use ct_dsp::reverb::Plate;
 use ct_dsp::util::DcBlock;
 use ct_ui::Plugin;
-use guard::Guard;
 use poly::{Do, Poly};
 use voice::{Common, Play, Voice};
 
@@ -56,7 +55,7 @@ struct Anvil {
     /// A bow and a rubbing hand push to one side.
     dc: [DcBlock; 2],
     room: Plate,
-    guard: Guard,
+    guard: ChunkGuard,
     /// Samples since the room last had something to do.
     still: f32,
     shown: usize,
@@ -72,7 +71,7 @@ impl Anvil {
             body: std::array::from_fn(|_| Svf::new()),
             dc: std::array::from_fn(|_| DcBlock::new()),
             room: Plate::new(),
-            guard: Guard::new(),
+            guard: ChunkGuard::new(),
             still: 0.0,
             shown: 0,
             since_drawn: 0,
@@ -119,7 +118,7 @@ impl Processor for Anvil {
         self.body.iter_mut().for_each(|b| b.reset());
         self.dc.iter_mut().for_each(|d| d.reset());
         self.room.reset();
-        self.guard = Guard::new();
+        self.guard = ChunkGuard::new();
         self.still = 1e9;
         self.since_drawn = 0;
     }
@@ -157,7 +156,6 @@ impl Processor for Anvil {
                     *shown = v;
                 }
                 Do::Release => voice.release(),
-                Do::Cut => voice.cut(),
                 Do::Render { from, to, gain } => return voice.render(&common, &p, &mut l[from..to], &mut r[from..to], gain),
             }
             true

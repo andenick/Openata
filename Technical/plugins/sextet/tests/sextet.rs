@@ -274,27 +274,3 @@ fn look() {
         h.save(&screenshot_dir().join(format!("sextet_{k}.png"))).unwrap();
     }
 }
-
-/// A chord takes over voices whose notes die away at that very moment: its notes are heard, and they stop.
-#[test]
-fn a_taken_voice_keeps_its_new_note() {
-    const VOICES: u8 = 12;
-    let at = |t: f32| (t * SR) as u32;
-    let mut worst = (f32::MAX, 0.0f32);
-    for step in 0..72 {
-        // Three keys go up while the others stay down, and a little later three new ones are struck.
-        let t = 0.06 + step as f32 * 32.0 / SR;
-        let mut rig = Rig::new(&PLUGIN.def, SR);
-        rig.set(&[("attack", 0.0), ("release", 0.1)]);
-        let mut ev: Vec<Timed> = (0..VOICES).flat_map(|i| [on(0, 36 + 2 * i, 0.8), off(at(if i < 3 { 0.06 } else { t + 0.02 }), 36 + 2 * i)]).collect();
-        // Only the last of the new keys is held, so that it can be heard alone.
-        ev.extend((VOICES..VOICES + 3).flat_map(|i| [on(at(t), 36 + 2 * i, 0.8), off(at(t + if i == VOICES + 2 { 0.3 } else { 0.02 }), 36 + 2 * i)]));
-        ev.sort_by_key(|e| e.at);
-        let still = vec![0.0; at(0.9) as usize];
-        let y = rig.run(&still, &still, None, &ev).0;
-        let level = |a: f32, b: f32| rms(&y[at(t + a) as usize..at(t + b) as usize]);
-        worst = (worst.0.min(level(0.2, 0.28)), worst.1.max(level(0.6, 0.7)));
-    }
-    println!("the new note is at least at {:.0} dB and leaves at most {:.0} dB behind", db(worst.0), db(worst.1));
-    assert!(worst.0 > 0.003 && worst.1 < 0.000_3);
-}

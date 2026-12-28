@@ -320,7 +320,7 @@ impl Processor for Compass {
         let to = |i: usize, k: usize, v: f32| if c.choice(i) == k { v } else { 0.0 };
         let glide = |ms: f32| 1.0 - (-1000.0 * secs / ms).exp();
         let (settle, fall) = (glide(9.0), (-6.9 * 1000.0 * secs / (0.4 * c.get(DECAY))).exp());
-        let times = [c.get(ATTACK), c.get(DECAY), c.get(SUSTAIN), if self.pool.choke { 12.0 } else { c.get(RELEASE) }];
+        let times = [c.get(ATTACK), c.get(DECAY), c.get(SUSTAIN), c.get(RELEASE)];
         if self.times != times {
             self.times = times;
             self.voices.iter_mut().for_each(|v| v.amp.set(times[0], times[1], times[2], times[3]));
@@ -461,7 +461,7 @@ impl Processor for Compass {
             c.viz.set(i * 3 + 1, v.pos[1]);
             c.viz.set(i * 3 + 2, v.amp.level() * gain);
             if !v.amp.is_active() {
-                self.pool.finished(i);
+                self.pool.va.voice_finished(i);
             }
             if i == self.newest {
                 c.viz.set(NEWEST_X, v.pos[0]);

@@ -2,17 +2,15 @@
 //! make a line out of notes: slides between overlapping notes, and accents that pile up.
 
 mod diode;
-mod down;
 mod picture;
 
 use ct_core::*;
 use ct_dsp::osc::poly_blep;
-use ct_dsp::shape::{Adaa1, Tanh};
+use ct_dsp::shape::{Adaa1, Down, Tanh};
 use ct_dsp::synth::{StartKind, VoiceAllocator, VoiceEvent, VoiceMode};
 use ct_dsp::util::{DcBlock, fast_tanh, sin_turns, smoothstep};
 use ct_ui::Plugin;
 pub use diode::{Diode, SING, gain_at};
-use down::Down;
 
 params! {
     CUTOFF = P::hz("cutoff", "Cutoff", 40.0, 8000.0, 260.0).desc("Where the filter rests between hits. Low is dark and round, high is bright. The envelope opens it from here.");

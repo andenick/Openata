@@ -191,7 +191,6 @@ impl Processor for Tine {
                     *shown = v;
                 }
                 Do::Release => voice.release(&common),
-                Do::Cut => voice.cut(),
                 Do::Render { from, to, gain } => {
                     let (a, b) = (side[v], sides(extra));
                     next[v] = b;

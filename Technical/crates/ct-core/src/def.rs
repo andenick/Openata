@@ -109,7 +109,9 @@ impl PluginDef {
     pub fn save(&self, shared: &Shared) -> serde_json::Value {
         let params: serde_json::Map<_, _> =
             self.params.iter().enumerate().map(|(i, s)| (s.id.to_string(), shared.plain(i).into())).collect();
-        let mut v = serde_json::json!({ "format": 1, "plugin": self.slug, "params": params });
+        // `params` is for people and agents. Going back from a unit to a position rounds, so the exact
+        // positions go along.
+        let mut v = serde_json::json!({ "format": 1, "plugin": self.slug, "params": params, "positions": shared.snapshot() });
         let movement = shared.movement().save(self.params);
         if movement.as_object().is_some_and(|o| !o.is_empty()) {
             v["movement"] = movement;
@@ -123,11 +125,15 @@ impl PluginDef {
             return Err(format!("this preset is for {}, not {}", v["plugin"], self.slug));
         }
         let p = v["params"].as_object().ok_or("preset has no params object")?;
-        Ok(self
-            .params
-            .iter()
-            .map(|s| s.to_norm(p.get(s.id).and_then(|x| x.as_f64()).map_or(s.default, |x| x as f32)))
-            .collect())
+        let number = |x: &serde_json::Value| x.as_f64().map(|x| x as f32);
+        let read = |(i, s): (usize, &ParamSpec)| {
+            let Some(plain) = p.get(s.id).and_then(number) else { return s.to_norm(s.default) };
+            // A position counts only if it still means the value: people edit files, and ranges change.
+            // Two systems may work out the value a hair apart.
+            let same = |n: &f32| (0.0..=1.0).contains(n) && (s.to_plain(*n) - plain).abs() <= 1e-6 * plain.abs().max(s.min().abs());
+            v["positions"].get(i).and_then(number).filter(same).unwrap_or_else(|| s.to_norm(plain))
+        };
+        Ok(self.params.iter().enumerate().map(read).collect())
     }
     /// Knobs and movement of what [`Self::save`] wrote.
     pub fn load_sound(&self, v: &serde_json::Value) -> Result<crate::Sound, String> {

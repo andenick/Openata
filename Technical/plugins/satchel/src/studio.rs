@@ -139,12 +139,12 @@ impl Satchel {
         let faded: [f32; VOICES] = std::array::from_fn(|k| self.keys.gain(k));
         (a..b).for_each(|_| self.keys.tick());
         // A gain that grew means that a stolen voice was handed over inside this stretch. Its new note starts with the
-        // next one, so the old one only has to finish fading, and the voice is not free.
+        // next one, so the old one only has to finish fading.
         let handed: [bool; VOICES] = std::array::from_fn(|k| self.keys.gain(k) > faded[k]);
         let (from, to) = (a * self.over, b * self.over);
         for (k, v) in self.voices.iter_mut().enumerate() {
             if v.is_silent() {
-                if self.keys.is_active(k) && !handed[k] {
+                if self.keys.is_active(k) {
                     self.keys.voice_finished(k);
                 }
                 continue;
@@ -160,7 +160,7 @@ impl Satchel {
             self.gain[k] = goal;
             let (l, r) = self.bus.split_at_mut(1);
             v.render(d, f.bend + vibrato, [start, goal], &mut l[0][from..to], &mut r[0][from..to]);
-            if v.is_silent() && !handed[k] {
+            if v.is_silent() {
                 self.keys.voice_finished(k);
             }
         }

@@ -28,6 +28,7 @@ pub mod delay;
 pub mod dynamics;
 pub mod filter;
 pub mod grain;
+pub mod guard;
 pub mod measure;
 pub mod meter;
 pub mod osc;

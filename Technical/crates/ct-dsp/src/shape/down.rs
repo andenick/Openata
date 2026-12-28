@@ -1,8 +1,8 @@
 //! Brings two channels from two or four times the host's rate down to it.
 //!
-//! The filters are those of the shared library's `Oversampler` in its low-latency setting, but only
+//! The filters are those of [`Oversampler`](super::Oversampler) in its low-latency setting, but only
 //! their way down: a synth has nothing to send up, and the way up costs as much. Both channels go
-//! through together. The same file serves Sextet, Bend, Vesper and Nettle.
+//! through together.
 
 type Pair = [f64; 2];
 
@@ -53,6 +53,8 @@ impl<const A: usize, const B: usize> Half<A, B> {
     }
 }
 
+/// Two channels from `factor` times the host's rate down to it.
+///
 /// Elliptic designs after R. Valenzuela and A. Constantinides (IEE Proc. G, 1983): the first stops
 /// from 0.5465 of the host's rate at 90 dB, the second only has to protect what the first keeps.
 #[derive(Clone, Copy)]
@@ -63,7 +65,6 @@ pub struct Down {
     /// Last sample of the bus at twice the rate.
     late: Pair,
 }
-#[allow(dead_code)]
 impl Down {
     /// `factor` 1, 2 or 4.
     pub fn new(factor: usize) -> Self {
@@ -77,6 +78,7 @@ impl Down {
             coarse: Half { a: Chain::new([0.04494128238611239, 0.4053376861137375]), b: Chain::new([0.178824723259975, 0.7535321475706392]) },
         }
     }
+    /// Silence in all filters.
     pub fn reset(&mut self) {
         *self = Self::new(self.factor);
     }
@@ -141,8 +143,8 @@ impl Down {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ct_dsp::shape::{OversamplePhase, Oversampler};
-    use ct_dsp::util::Rng;
+    use crate::shape::{OversamplePhase, Oversampler};
+    use crate::util::Rng;
 
     /// The same samples as the shared filter, and a delay that is as long as it says.
     #[test]

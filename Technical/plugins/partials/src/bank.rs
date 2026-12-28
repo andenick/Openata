@@ -148,8 +148,6 @@ struct Voice {
     fall: [f32; MAX],
     wander: [f32; MAX],
     down: bool,
-    quick: bool,
-    gone: f32,
     vel: f32,
     time: f32,
     /// Partials up to here were heard in the last chunk.
@@ -165,8 +163,6 @@ impl Voice {
             fall: [1.0; MAX],
             wander: [0.0; MAX],
             down: false,
-            quick: false,
-            gone: 1.0,
             vel: 0.0,
             time: 0.0,
             last: 0,
@@ -308,13 +304,12 @@ impl Bank for Core {
             s.time = 40.0 * self.rng.uniform();
         }
         if kind != StartKind::Legato {
-            (s.down, s.quick, s.gone, s.vel) = (true, false, 1.0, hand.vel);
+            (s.down, s.vel) = (true, hand.vel);
             s.fall = [1.0; MAX];
         }
     }
-    fn release(&mut self, v: usize, quick: bool) {
+    fn release(&mut self, v: usize) {
         self.voice[v].down = false;
-        self.voice[v].quick |= quick;
     }
     fn render(&mut self, v: usize, hand: &Hand, from: usize, to: usize) -> bool {
         let (k, sr, t) = (self.sound, self.sr, &self.table);
@@ -345,9 +340,6 @@ impl Bank for Core {
         let extra = if k.press_to == 4 { press(4) } else { 0.0 };
 
         s.time += secs;
-        if s.quick {
-            s.gone *= (-secs / 0.004).exp();
-        }
         // Blur widens each partial into a band: its pitch and level wander several times a second.
         let wide = blur * blur;
         let top = EDGE[1].min(0.46 * sr);
@@ -374,7 +366,7 @@ impl Bank for Core {
             plain[i] = if hz[i] < top { t.amp[i] } else { 0.0 };
             level[i] = plain[i] * exp2(lift * t.log[i] + formant_db(hz[i], at, depth) * DB);
         }
-        let even = (power(&level) / power(&plain).max(1e-12)).max(1.0).powf(-0.4) * s.gone;
+        let even = (power(&level) / power(&plain).max(1e-12)).max(1.0).powf(-0.4);
 
         // Envelopes.
         for i in 0..m {

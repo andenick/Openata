@@ -17,6 +17,10 @@ pub struct Hysteresis {
     drive: f64,
     c: f64,
     makeup: f64,
+    /// Where `makeup` glides to, and how much per sample.
+    target: f64,
+    step: f64,
+    left: u32,
     key: (f32, f32),
     h: f64,
     m: f64,
@@ -104,6 +108,9 @@ fn reversible(width: f64) -> f64 {
     1.0 - 0.9 * width
 }
 
+/// Samples in which the make-up gain follows a new setting: a chunk of the engine at 2x.
+const GLIDE: u32 = 64;
+
 const DRIVES: usize = 33; // 2.5 dB apart, -40..40
 const WIDTHS: usize = 17;
 /// Logarithm of the make-up gain over drive and width. A trace takes too long for the audio thread.
@@ -125,6 +132,9 @@ impl Hysteresis {
             drive: 3.0,
             c: 0.5,
             makeup: 1.0,
+            target: 1.0,
+            step: 0.0,
+            left: 0,
             key: (f32::NAN, f32::NAN),
             h: 0.0,
             m: 0.0,
@@ -140,10 +150,13 @@ impl Hysteresis {
     pub fn reset(&mut self) {
         self.h = 0.0;
         self.m = 0.0;
+        self.makeup = self.target;
+        self.left = 0;
     }
     /// `drive_db` pushes the tape harder, `width` 0..1 opens the hysteresis loop. The output is
     /// scaled so a -12 dBFS sine keeps its level, within 0.02 dB near 0 dB drive and 0.2 dB
-    /// anywhere.
+    /// anywhere. That gain glides to a new setting within 64 samples; the curve changes at once, which
+    /// is only heard when it moves far in one step.
     pub fn set(&mut self, drive_db: f32, width: f32) {
         if self.key == (drive_db, width) {
             return;
@@ -159,7 +172,14 @@ impl Hysteresis {
         let (i, j) = ((x as usize).min(DRIVES - 2), (y as usize).min(WIDTHS - 2));
         let along = |row: &[f64; WIDTHS]| row[j] + (y - j as f64) * (row[j + 1] - row[j]);
         let (a, b) = (along(&MAKEUP[i]), along(&MAKEUP[i + 1]));
-        self.makeup = (a + (x - i as f64) * (b - a)).exp();
+        self.target = (a + (x - i as f64) * (b - a)).exp();
+        if self.m == 0.0 {
+            // Nothing is heard yet.
+            (self.makeup, self.left) = (self.target, 0);
+        } else {
+            self.step = (self.target - self.makeup) / GLIDE as f64;
+            self.left = GLIDE;
+        }
     }
     /// Processes one sample.
     #[inline]
@@ -168,6 +188,14 @@ impl Hysteresis {
         if h != self.h {
             self.m = flush(advance(self.m, self.h, h, self.c));
             self.h = h;
+        }
+        if self.left > 0 {
+            self.left -= 1;
+            self.makeup = if self.left == 0 {
+                self.target
+            } else {
+                self.makeup + self.step
+            };
         }
         (self.m * self.makeup) as f32
     }

@@ -275,6 +275,23 @@ fn measure_switch_holds_then_starts_over() {
     assert!((get(&rig, "integrated") + 10.0).abs() < 0.05);
 }
 
+/// Pressing Play starts the averages over in every copy at once. Their heavy blocks must not meet from
+/// then on.
+#[test]
+fn copies_stay_apart_when_the_song_starts() {
+    let (l, r) = music(48_000.0, 1.0, 5);
+    let first_reading = |start: usize| {
+        let mut rig = Rig::new(&PLUGIN.def, 48_000.0);
+        rig.engine.set_start(start);
+        rig.transport.playing = false;
+        rig.run(&l[..24_000], &r[..24_000], None, &[]);
+        rig.transport.playing = true;
+        rig.run(&l[24_000..27_000], &r[24_000..27_000], None, &[]);
+        (rig.shared.viz.get(slot::SECONDS) * 48_000.0).round() as usize
+    };
+    assert_eq!((first_reading(0), first_reading(640)), (2_400, 1_760));
+}
+
 /// Half a minute of a song with a loud part, drawn where `CT_SCREENSHOTS` points.
 #[test]
 #[ignore = "writes a picture for looking at"]

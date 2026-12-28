@@ -866,6 +866,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "103a00f784a6477d82dc4580ea125e875074729c2703ccb29e5e9fb40bea5308"
 dependencies = [
  "clack-common",
+ "clack-plugin",
  "clap-sys",
  "libloading",
  "objc2-foundation 0.3.2",
@@ -1701,10 +1702,13 @@ name = "ct-plugin"
 version = "0.1.0"
 dependencies = [
  "clack-extensions",
+ "clack-host",
  "clack-plugin",
+ "clap-sys",
  "clap-wrapper",
  "ct-bridge",
  "ct-core",
+ "ct-registry",
  "ct-ui",
  "egui-baseview",
 ]

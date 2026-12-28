@@ -63,7 +63,6 @@ pub struct Voice {
     /// Swell leaves only a trace of the strike.
     touch: f32,
     held: bool,
-    cut: bool,
     /// Envelope of scraping and bowing.
     rub: f32,
     bow: f32,
@@ -100,7 +99,6 @@ impl Voice {
             contact: 1.0,
             touch: 1.0,
             held: false,
-            cut: false,
             rub: 0.0,
             bow: 0.0,
             scrape: 0.0,
@@ -133,7 +131,7 @@ impl Voice {
         (self.place, self.swing, self.hair) = (0.0, 0.0, 0.0);
         (self.left, self.rub, self.bow, self.scrape, self.noise, self.noise_low) = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
         (self.shelf, self.glare, self.loud) = ([0.0; 2], 0.0, 0.0);
-        (self.held, self.cut, self.ringing) = (false, false, 0.0);
+        (self.held, self.ringing) = (false, 0.0);
     }
     pub fn start(&mut self, c: &Common, p: &Play, key: u8, vel: f32, fresh: bool) {
         if fresh {
@@ -141,7 +139,7 @@ impl Voice {
         }
         self.key = key as f32;
         self.vel = 1.0 - c.velocity * (1.0 - vel);
-        (self.held, self.cut) = (true, false);
+        self.held = true;
         self.tune(c, p);
         // Felt compresses under a hard blow, so force shortens the contact: loud is also bright.
         let hard = (c.hardness + 0.75 * c.velocity * (vel - 0.7)).clamp(0.0, 1.0);
@@ -155,18 +153,12 @@ impl Voice {
         self.held = false;
         self.stale = true;
     }
-    pub fn cut(&mut self) {
-        (self.held, self.cut, self.stale, self.left) = (false, true, true, 0.0);
-    }
     fn tune(&mut self, c: &Common, p: &Play) {
         self.hz = midi_to_hz(self.key + c.tune + p.bend).clamp(16.0, 0.2 * c.sr);
         let mut t60 = c.t60 * 6f32.powf(p.decay) * (self.hz / 130.81).powf(-0.35);
         t60 *= (-6.0 * p.damp).exp();
         if !self.held {
             t60 = t60.min(c.release);
-        }
-        if self.cut {
-            t60 = 0.03;
         }
         self.t60 = t60.clamp(0.02, 60.0);
         let ln = log_ratios(c.shape + p.shape, c.stretch);

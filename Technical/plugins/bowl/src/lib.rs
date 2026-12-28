@@ -1,15 +1,14 @@
 //! Bowl: singing bowls and bowed glass. Strike the rim, press to rub it, let go and it rings.
 
 use ct_core::*;
+use ct_dsp::guard::ChunkGuard;
 use ct_dsp::reverb::{Decay, Diffuser, Fdn8};
 use ct_dsp::util::{DcBlock, midi_to_hz, sin_turns};
 use ct_ui::Plugin;
 
-mod guard;
 mod picture;
 mod rim;
 mod voices;
-use guard::Guard;
 use rim::{BOWLS, Hand, MODES, Rim};
 use voices::{State, Voices};
 
@@ -71,7 +70,7 @@ struct Bowl {
     room: Fdn8,
     /// A mallet pushes the rim to one side as well, which makes no sound.
     still: [DcBlock; 2],
-    guard: Guard,
+    guard: ChunkGuard,
     last: usize,
     frames: u32,
 }
@@ -87,7 +86,7 @@ impl Bowl {
             smear: [Diffuser::new(), Diffuser::new()],
             room: Fdn8::new(),
             still: [DcBlock::new(), DcBlock::new()],
-            guard: Guard::new(),
+            guard: ChunkGuard::new(),
             last: 0,
             frames: 0,
         }
@@ -110,7 +109,7 @@ impl Processor for Bowl {
         self.smear.iter_mut().for_each(Diffuser::reset);
         self.room.reset();
         self.still.iter_mut().for_each(|d| d.prepare_with_cutoff(self.sr, 18.0));
-        self.guard = Guard::new();
+        self.guard = ChunkGuard::new();
         (self.last, self.frames) = (0, 0);
     }
     fn tail(&self) -> f32 {

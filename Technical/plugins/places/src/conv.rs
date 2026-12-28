@@ -77,12 +77,12 @@ impl Stage {
             fades: HEAD_FADE.div_ceil(n),
         }
     }
-    fn reset(&mut self) {
+    fn reset(&mut self, start: usize) {
         self.input.iter_mut().for_each(|v| v.fill(0.0));
         self.frame.iter_mut().for_each(|v| v.fill(0.0));
         self.x.iter_mut().for_each(|v| v.fill(C32::default()));
         self.out.iter_mut().flatten().flatten().for_each(|v| v.fill(0.0));
-        self.pos = 0;
+        self.pos = start % self.n;
         self.step = usize::MAX;
     }
     /// Loads partition `p` of response `set` from `n` samples.
@@ -220,6 +220,8 @@ pub struct Convolver {
     stages: Vec<Stage>,
     seg: [Vec<f32>; 2],
     len: usize,
+    /// Samples into a block after a reset.
+    pub start: usize,
 }
 
 impl Convolver {
@@ -233,6 +235,7 @@ impl Convolver {
             stages: vec![],
             seg: [vec![], vec![]],
             len: 0,
+            start: 0,
         }
     }
     /// Allocates for responses of up to `seconds`.
@@ -256,7 +259,7 @@ impl Convolver {
     pub fn reset(&mut self) {
         self.line = [[0.0; 2 * HEAD]; 2];
         self.at = 0;
-        self.stages.iter_mut().for_each(Stage::reset);
+        self.stages.iter_mut().for_each(|s| s.reset(self.start));
     }
     /// Longest response in samples.
     pub fn capacity(&self) -> usize {

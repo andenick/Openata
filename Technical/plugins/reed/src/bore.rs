@@ -119,9 +119,18 @@ pub struct Tube {
 
 impl Tube {
     pub fn new(seed: u64) -> Self {
+        Self::with(Box::new([0.0; LONG]), Box::new([0.0; SHOCK]), seed)
+    }
+    /// As new, in the memory it has: resets come on the audio thread.
+    pub fn renewed(mut self, seed: u64) -> Self {
+        self.line.fill(0.0);
+        self.shock.fill(0.0);
+        Self::with(self.line, self.shock, seed)
+    }
+    fn with(line: Box<[f32; LONG]>, shock: Box<[f32; SHOCK]>, seed: u64) -> Self {
         Self {
             kind: Kind::Cane,
-            line: Box::new([0.0; LONG]),
+            line,
             at: 0,
             len: 200.0,
             hole: [0.0; 2],
@@ -142,7 +151,7 @@ impl Tube {
             fresh: true,
             blow: Blow { hz: 220.0, breath: 0.3, lip: 0.5, bell: 0.5, air: 0.0, growl: 0.0, blare: 0.0 },
             heard: [0.0; CHUNK],
-            shock: Box::new([0.0; SHOCK]),
+            shock,
             body: 0.0,
         }
     }

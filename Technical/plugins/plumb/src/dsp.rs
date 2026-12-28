@@ -79,6 +79,8 @@ pub struct Plumb {
     live: [SpectrumAnalyzer; 2],
     live_n: usize,
     live_wait: usize,
+    /// Where `live_wait` and `count` begin.
+    start: usize,
     bins: [Bins; BANDS],
     live_power: [f32; BANDS],
     history: Vec<[f32; 3]>,
@@ -113,6 +115,7 @@ impl Plumb {
             live: std::array::from_fn(|_| SpectrumAnalyzer::new()),
             live_n: 8192,
             live_wait: 0,
+            start: 0,
             bins: [Bins::default(); BANDS],
             live_power: [0.0; BANDS],
             history: vec![[NOTHING; 3]; HISTORY],
@@ -129,6 +132,8 @@ impl Plumb {
         }
     }
 
+    /// Clears the averages. The rhythm of the transforms and points stays: all copies do this at once
+    /// when the song starts, and would work in the same block from then on.
     fn restart(&mut self) {
         self.lufs.reset();
         self.integrated = None;
@@ -137,7 +142,7 @@ impl Plumb {
         (self.top, self.column_top) = (0.0, 0.0);
         self.sums = [0.0; 6];
         self.history.fill([NOTHING; 3]);
-        (self.points, self.count, self.samples) = (0, 0, 0);
+        (self.points, self.samples) = (0, 0);
     }
 
     fn update_live(&mut self, ch: usize, averaging_ms: f32) {
@@ -296,7 +301,8 @@ impl Processor for Plumb {
             let f = ThirdOctave::center_hz(b);
             Bins { lo: f / edge / bin, hi: (f * edge / bin).min(self.live_n as f32 / 2.0) }
         });
-        // Rounded to the loudness meter's 10 ms grid, so a point always sees whole blocks.
+        // Rounded to the loudness meter's 10 ms grid, so a point sees whole blocks. When the song starts the
+        // meter's grid begins anew, and a point may then read a block that is up to 10 ms old.
         self.point_len = (sr / 100.0).round() as usize * 5;
         for (k, f) in self.phone.iter_mut().enumerate() {
             f.prepare(sr);
@@ -313,11 +319,15 @@ impl Processor for Plumb {
         self.phone.iter_mut().for_each(Biquad::reset);
         self.live.iter_mut().for_each(SpectrumAnalyzer::reset);
         self.live_power = [0.0; BANDS];
-        (self.live_wait, self.silent) = (0, 0);
+        (self.live_wait, self.count, self.silent) = (self.start % (self.live_n / 2), self.start % self.point_len, 0);
         (self.measuring, self.was_playing) = (true, false);
         for (k, m) in self.mix.iter_mut().enumerate() {
             m.reset((k == 0) as u8 as f32);
         }
+    }
+    fn set_start(&mut self, samples: usize) -> bool {
+        self.start = samples;
+        true
     }
     fn tail(&self) -> f32 {
         0.05

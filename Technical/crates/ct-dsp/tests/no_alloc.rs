@@ -1,9 +1,9 @@
 //! Proves that `tick`, setters and `reset` never touch the allocator after `prepare`.
 
 use ct_dsp::{
-    delay::*, dynamics::*, filter::*, grain::*, meter::*, osc::*, physical::*, pitch::*, reverb::*,
+    delay::*, dynamics::*, filter::*, grain::*, guard::*, meter::*, osc::*, physical::*, pitch::*,
 };
-use ct_dsp::{shape::*, spectral::*, synth::*, util::*};
+use ct_dsp::{reverb::*, shape::*, spectral::*, synth::*, util::*};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 
@@ -187,6 +187,17 @@ fn nothing_allocates_after_prepare() {
         bow.set_bow(0.5, 0.5, 0.1);
         bow.tick();
         reed.tick();
+    });
+    let mut guard = ready!(Guard::new());
+    let mut chunk = ChunkGuard::new();
+    let mut down = Down::new(4);
+    check("guards and down", |x, _| {
+        guard.tick(4.0 * x, x);
+        let (mut bus, mut half) = ([[x; 128]; 2], [[x; 64]; 2]);
+        let (mut l, mut r) = ([0.0; 32], [0.0; 32]);
+        down.run(&mut bus, &mut l, &mut r);
+        down.run_two(None, &mut half, &mut l, &mut r);
+        chunk.run(&mut l, &mut r, 48_000.0);
     });
     let mut env = ready!(Adsr::new());
     let mut va = ready!(VoiceAllocator::<8>::new());

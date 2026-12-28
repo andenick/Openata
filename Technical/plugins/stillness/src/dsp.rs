@@ -117,8 +117,9 @@ impl Memory {
         self.wander = vec![Wander::default(); n];
         let step = (TOP / BOTTOM).ln() / ROWS as f32;
         for (k, r) in self.rows.iter_mut().enumerate() {
-            let hz = |k: f32| BOTTOM * (k * step).exp() / stft.bin_hz(1);
-            *r = (hz(k as f32), hz(k as f32 + 1.0).min(n as f32 - 2.0));
+            // Below 32 kHz the picture reaches higher than the sound.
+            let bin = |k: f32| (BOTTOM * (k * step).exp() / stft.bin_hz(1)).min(n as f32 - 2.0);
+            *r = (bin(k as f32), bin(k as f32 + 1.0));
         }
         self.made_for = [0.0; 3];
         self.reset();
@@ -377,6 +378,7 @@ pub struct Stillness {
     first: bool,
     /// Samples until the memory runs on.
     rest: usize,
+    start: usize,
 }
 
 impl Stillness {
@@ -388,6 +390,7 @@ impl Stillness {
             level: Ramp::new(1.0),
             first: true,
             rest: 0,
+            start: 0,
         }
     }
 }
@@ -407,7 +410,12 @@ impl Processor for Stillness {
         self.memory.reset();
         self.dry.iter_mut().for_each(DelayLine::reset);
         self.first = true;
-        self.rest = self.stft.hop() / 2;
+        self.rest = (self.stft.hop() / 2).saturating_sub(self.start);
+    }
+    fn set_start(&mut self, samples: usize) -> bool {
+        self.start = samples % self.stft.hop();
+        self.stft.set_start(samples);
+        true
     }
     fn latency(&self) -> usize {
         self.stft.latency()

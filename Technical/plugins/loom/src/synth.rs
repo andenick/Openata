@@ -154,7 +154,7 @@ impl Processor for Loom {
         let faded: [f32; VOICES] = std::array::from_fn(|k| self.keys.gain(k));
         (0..n).for_each(|_| self.keys.tick());
         // A gain that grew means that a stolen voice was handed over inside this chunk. Its new note starts with the
-        // next one, so the old one only has to finish fading, and the voice is not free.
+        // next one, so the old one only has to finish fading.
         let handed: [bool; VOICES] = std::array::from_fn(|k| self.keys.gain(k) > faded[k]);
 
         let m = n * self.over;
@@ -164,7 +164,7 @@ impl Processor for Loom {
         for (k, v) in self.voices.iter_mut().enumerate() {
             c.viz.set(k * 4, 0.0);
             if v.is_silent() {
-                if self.keys.is_active(k) && !handed[k] {
+                if self.keys.is_active(k) {
                     self.keys.voice_finished(k);
                 }
                 continue;
@@ -202,7 +202,7 @@ impl Processor for Loom {
             };
             let (a, b) = self.bus.split_at_mut(1);
             v.render(table, &aim, &mut a[0][..m], &mut b[0][..m]);
-            if v.is_silent() && !handed[k] {
+            if v.is_silent() {
                 self.keys.voice_finished(k);
             }
             c.viz.set(k * 4, v.shown[0] * loud.min(1.0));

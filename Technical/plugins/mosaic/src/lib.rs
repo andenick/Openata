@@ -176,7 +176,7 @@ impl Processor for Mosaic {
         let to = |i: usize, k: usize, v: f32| if c.choice(i) == k { v } else { 0.0 };
         let ease = |ms: f32| 1.0 - (-1000.0 * secs / ms).exp();
         let (settle, snap) = (ease(7.0), (-4.0 * 1000.0 * secs / c.get(SNAP_MS)).exp());
-        let release = if self.pool.choke { 12.0 } else { c.get(RELEASE) };
+        let release = c.get(RELEASE);
         let (drift, scatter, colour, sub, width) = (c.get(DRIFT), c.get(SCATTER), c.get(COLOUR), c.get(SUB), c.get(WIDTH));
         let step = 1.0 / n as f32;
         let mut sounding = 0;
@@ -280,7 +280,7 @@ impl Processor for Mosaic {
                 v.strike = Some(0.6 * v.vel);
             }
             if !v.amp.is_active() {
-                self.pool.finished(i);
+                self.pool.va.voice_finished(i);
             }
             if i == self.newest {
                 (0..3).for_each(|k| c.viz.set(NOW + k, v.knobs[k]));

@@ -13,14 +13,11 @@ Found by the people who built, tested and wrote presets for the plugins. "Measur
 | Squeeze, Press | Level match restarts on every parameter change, so it fights built-in movement and camera routes | Measured |
 | Graft | With Freeze on from the start it holds silence, so a saved set opens silent. Itself as carrier makes stereo mono. No peak protection | Measured |
 | Berth | With a whole drum bus as sidechain it hardly ducks; it works with the kick alone | Measured: 0 dB against 12 dB |
+| Places | clap-validator's test of many sample rates, up to 768 kHz, needs 15 s of computing. On a busy machine it runs into the validator's limit of 45 s and counts as a crash. Likely because springs and bells are rendered anew for each rate | Measured; cause read |
 | Places | Loudness differs between places on tonal music | Measured: -21.3 to -11.2 LUFS |
 | Chorale | Lead range Low stops at 45 Hz, but a bass goes down to 41 Hz; low F is sung a semitone wrong | Measured |
 | Sieve | Scramble builds rumble below 100 Hz | Measured: +24 to +29 dB |
 | Yardstick | A set saved with Capture on starts capturing again when opened | Read |
-| Shell | A plugin asleep after silence may not wake when movement or the camera raises the sound without a note (Wand) | Read |
-| All plugins (save and load) | A saved value can change in its last digits when loaded: 645.70898 became 645.70880. clap-validator calls the state not reproducible for 34 plugins | clap-validator, 28 December 2026: 55 failures in 2,597 checks |
-| 18 plugins | A shown value does not convert back to itself, for instance "1.00 s" becomes "1000 ms" | Same run |
-| Lantern, Stillness | Fail when the sample rate changes between runs. Cause not looked into | Same run |
 
 ## Instruments
 
@@ -41,7 +38,6 @@ The faults found while 850 presets were being written are fixed, and tests in th
 | Rudiment | Closed tune also shifts the open hat (team) |
 | Rudiment, Vesper, Drawbar | A square LFO or a step that throws Drive from one end to the other overshoots by 7 to 8 dB for a moment, up to +1 dBFS, and clicks (Rudiment, Vesper: highs near -38 dBFS). Smooth movement is clean |
 | Tine, Reed, Zither | Pitch thrown over four octaves at once leaves a faint click (highs near -50 dBFS) |
-| All but Bend, Drawbar, Nettle, Palm, Partials, Rudiment, Sextet, Thud, Vesper | "All notes off" is an ordinary release and leaves echo and room alone, although the engine promises to stop everything now: sound for another 0.8 s (Reed) to 6.4 s (Bowl) |
 | Camera tilt sources | 0.5 for an upright hand but 0 with no hand, so a tilt route jumps when a hand appears |
 | Movement steps | With glide 0, a note exactly on the grid sometimes still gets the previous step |
 | Slowtime, reverse | After the very first start the window before is empty, so "Double-time lift" is silent for half a bar. It should play the present until there is a past |
@@ -50,17 +46,17 @@ The faults found while 850 presets were being written are fixed, and tests in th
 
 | Where | Fault |
 |---|---|
-| ct-dsp Limiter, TruePeak | Detector too short; Ceiling has its own corrected version |
-| ct-dsp TransientDetector | Does not re-arm |
-| ct-dsp Hysteresis | Make-up gain jumps |
+| ct-dsp TruePeak | The meter behind the peak displays of Ceiling and Shear and behind ct-analysis looks at four points per sample with 12 taps, as BS.1770 describes. Very bright sound can read a few tenths of a dB low. Limiter has a longer detector of its own: white noise passes its ceiling by at most 0.2 dB (measured) |
 | ct-dsp Lfo::sync_to_beats | Order of divisions differs from ct-core |
 | ct-dsp Osc | Its kernel folds back at 2x oversampling behind a saturator; Vesper has its own |
-| ct-dsp VoiceAllocator | Works per sample and cannot say whether a key is down. Several instruments carry their own copy of a replacement (`guard.rs`, `poly.rs`, `pool.rs`, `hands.rs`): merge them |
-| ct-dsp VoiceAllocator | `voice_finished` frees a voice that was just handed to a new note, if the old note dies away in the same 3 ms: the new note is silent, or never ends. Fourteen instruments did this; they now guard themselves, each with the test `a_taken_voice_keeps_its_new_note`. Reed, Tine and Zither have the guard too, but no case that failed without it. The guard belongs in the allocator and the test in `ct_test::standard` |
+| ct-dsp VoiceAllocator | Works per sample and cannot say whether a key is down. Several instruments therefore carry a copy of a replacement: `poly.rs` (Anvil, Tether, Zither the same, Tine nearly), `pool.rs` (Compass, Mosaic, Orbit, Thicket), `hands.rs` (Bend, Drawbar, Partials, Sextet). Merge them |
+| Reed, Rosin | Keep a guard of their own around a voice that a new note takes over, because their notes wait for the next step before they start. Without it the sound changes |
 | ct-ui | Lists of choices are cut short; empty right half in small groups; no clickable tiles or free dragging |
 | params! | Its constants silently replace constants of the same name from a glob import |
-| Wrapper (VST3) | Four faults with per-note pressure, bend and visible helper parameters. Patch written and tested, not built in yet: see `Technical/patches` (measured in a test host) |
+| Wrapper (VST3) | clap-wrapper has five faults of its own, with per-note pressure, bend, visible helper parameters and missing buses. `bundle.py` builds in our patch, see `Technical/patches`. A plain `cargo build` does not |
 | Satchel, Rudiment | With 16 visible program-change helpers they show 80 and 64 automatable parameters. Live may hide Satchel's knobs. The patch should bring both back to their own 64 and 48 (counted) |
+| Windows of our plugins | Files dragged from the desktop or from Live are refused. The window library (`baseview`) delivers them on all three systems, but `egui-baseview` 0.9.0 throws them away in `EguiWindow::on_event` and answers "no", and its constructor is private, so our shell cannot step in between. Needs about 25 lines inside that crate: fill `hovered_files` and `dropped_files` and answer `AcceptDrop(Copy)`. The probe (`checks/live-probe/src/drop.rs`) goes around it on Windows only, with 120 lines of system calls. Sampler will need this (read) |
+| Copies in step | Graft, Lantern, Places, Cloudbank, Ceiling, Chorale and Twin do uneven work besides their Fourier transforms, so eight copies in one set can still have busy blocks together: 14 to 72 % of a block of 64 (measured) |
 | Touch | The same key held on two MIDI channels: the later channel's pressure and slide win for both notes (read) |
 | Max for Live devices | Light colours only: they do not follow Live's dark theme (builder/theme.py) |
 

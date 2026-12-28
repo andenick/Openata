@@ -191,6 +191,10 @@ impl Movement {
     pub fn uses(&self, f: impl Fn(Source) -> bool) -> bool {
         self.routes().any(|r| f(r.source))
     }
+    /// The camera's values, if a route needs them. The first use in a process opens a file.
+    pub(crate) fn bus(&self) -> Option<Arc<Bus>> {
+        self.uses(|s| matches!(s, Source::Camera(_))).then(crate::camera::shared).flatten()
+    }
 
     /// Only what differs from the defaults, by name, for sessions, presets and agents.
     pub fn save(&self, specs: &[ParamSpec]) -> Value {

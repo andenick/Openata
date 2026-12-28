@@ -91,7 +91,6 @@ pub struct Sound {
 #[derive(Clone, Copy, Default)]
 struct Key {
     down: bool,
-    quick: bool,
     vel: f32,
     age: f32,
     /// Milliseconds until each contact closes.
@@ -230,17 +229,17 @@ impl Bank for Generator {
         if kind == StartKind::Fresh {
             *k = Key { shaft: self.shaft, ..Default::default() };
         }
-        (k.down, k.quick, k.vel, k.age, k.clicked) = (true, false, hand.vel, 0.0, 0);
+        (k.down, k.vel, k.age, k.clicked) = (true, hand.vel, 0.0, 0);
         // The nine contacts close one after another; a slow finger spreads them.
         let spread = 1.0 + 11.0 * s.velocity * (1.0 - hand.vel).powi(2);
         for w in &mut k.wait {
             *w = spread * self.rng.uniform();
         }
     }
-    fn release(&mut self, v: usize, quick: bool) {
+    fn release(&mut self, v: usize) {
         let k = &mut self.key[v];
         self.down -= k.down as usize;
-        (k.down, k.quick, k.age, k.clicked) = (false, k.quick || quick, 0.0, 0);
+        (k.down, k.age, k.clicked) = (false, 0.0, 0);
     }
     fn render(&mut self, v: usize, hand: &Hand, from: usize, to: usize) -> bool {
         let s = self.sound;
@@ -274,14 +273,14 @@ impl Bank for Generator {
         k.age += ms;
         let mut alive = k.down;
         // Closing takes 0.4 ms, opening the Release time.
-        let open = if k.quick { 15.0 } else { s.release };
+        let open = s.release;
         let fall = if k.down { 1.0 } else { (-6.9 * ms / open).exp() };
         for b in 0..9 {
             if k.down {
                 if k.age >= k.wait[b] {
                     k.contact[b] = (k.contact[b] + ms / 0.4).min(1.0);
                 }
-            } else if k.age >= 0.4 * k.wait[b] || k.quick {
+            } else if k.age >= 0.4 * k.wait[b] {
                 k.contact[b] *= fall;
                 if k.contact[b] < 1e-4 {
                     k.contact[b] = 0.0;

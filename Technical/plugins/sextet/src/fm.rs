@@ -1,10 +1,10 @@
 //! Six sine operators per voice, computed at four times the sample rate, one operator at a time
 //! over a whole chunk so that the compiler can use vector instructions.
 
-use crate::down::Down;
 use crate::hands::{Bank, Hand};
 use crate::recipes::{Op, RECIPES};
 use ct_core::engine::CHUNK;
+use ct_dsp::shape::Down;
 use ct_dsp::synth::StartKind;
 use ct_dsp::util::midi_to_hz;
 
@@ -152,7 +152,6 @@ struct Rates {
     key: (usize, usize),
     op: [Rate; 6],
     lift: f32,
-    quick: f32,
 }
 impl Rates {
     fn new(k: &Sound, recipe: usize, len: usize, sr: f32) -> Self {
@@ -166,7 +165,7 @@ impl Rates {
                 out: part(r.release * k.release * release, n),
             }
         });
-        Self { key: (recipe, len), op, lift: part(500.0, n), quick: part(25.0, n) }
+        Self { key: (recipe, len), op, lift: part(500.0, n) }
     }
 }
 impl Env {
@@ -238,7 +237,6 @@ pub struct Voice {
     full: bool,
     loud: f32,
     vel: f32,
-    quick: bool,
     /// Fades to 0 and back while the recipe changes under a held note.
     swap: f32,
     pub seen: [f32; 6],
@@ -349,12 +347,11 @@ impl Bank for Core {
         }
         if kind != StartKind::Legato {
             s.env.iter_mut().for_each(|e| e.stage = Stage::Attack);
-            (s.vel, s.quick) = (hand.vel, false);
+            s.vel = hand.vel;
         }
     }
-    fn release(&mut self, v: usize, quick: bool) {
+    fn release(&mut self, v: usize) {
         let s = &mut self.voice[v];
-        s.quick |= quick;
         s.env.iter_mut().filter(|e| e.stage != Stage::Off).for_each(|e| e.stage = Stage::Release);
     }
     fn render(&mut self, v: usize, hand: &Hand, from: usize, to: usize) -> bool {
@@ -405,7 +402,7 @@ impl Bank for Core {
         for i in (0..6).rev() {
             let o = &r.op[i];
             hz[i] = (base * k.ratio_of(i, clang)).min(0.45 * sr);
-            let out = if s.quick { rates.quick } else { rates.op[i].out };
+            let out = rates.op[i].out;
             let e = s.env[i].step(o, &rates.op[i], out, rates.lift, if o.s > 0.5 { lean.min(0.99) } else { lean });
             if o.to == 0 {
                 alive |= s.env[i].stage != Stage::Off;
@@ -423,7 +420,7 @@ impl Bank for Core {
             }
         }
         // Keep the side bands below where they would fold back into hearing.
-        let room = self.factor as f32 * sr - 18_000.0;
+        let room = (self.factor as f32 * sr - 18_000.0).max(0.0);
         let widest = (0..6).filter(|&i| r.op[i].to == 0).fold(0.0f32, |a, i| a.max(band[i]));
         // Half the rate does for most voices; one that has needed more keeps it until its next note.
         // Strong feedback needs a shorter loop.

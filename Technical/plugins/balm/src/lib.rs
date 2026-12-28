@@ -92,6 +92,10 @@ impl Processor for Balm {
         self.after = 0.0;
         self.trim = 1.0;
     }
+    fn set_start(&mut self, samples: usize) -> bool {
+        self.stft.iter_mut().for_each(|s| s.set_start(samples));
+        true
+    }
     fn latency(&self) -> usize {
         fft_size(self.now, self.sr)
     }

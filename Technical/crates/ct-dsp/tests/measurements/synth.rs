@@ -346,10 +346,40 @@ fn voices_poly_and_stealing() {
     a.set_pedal(true);
     a.note_off(50);
     assert_eq!(drain(&mut a).len(), 1);
+    a.tick();
     a.set_pedal(false);
     assert_eq!(drain(&mut a), [VoiceEvent::Release { voice: 0 }]);
     a.voice_finished(0);
     assert!(!a.is_active(0));
+}
+
+#[test]
+fn a_dying_note_does_not_take_its_successors_voice() {
+    // A plugin reports at different moments: before it reads the new start, right after, or a chunk later.
+    for report in 0..3 {
+        let mut a = VoiceAllocator::<1>::new();
+        a.prepare(48000.0);
+        a.note_on(60, 1.0);
+        a.tick();
+        drain(&mut a);
+        a.note_on(64, 1.0);
+        while a.gain(0) < 1.0 || a.pitch(0) != 64.0 {
+            a.tick();
+        }
+        if report == 0 {
+            a.voice_finished(0);
+        }
+        assert!(matches!(drain(&mut a)[..], [VoiceEvent::Start { voice: 0, note: 64, .. }]));
+        if report == 1 {
+            a.voice_finished(0);
+        }
+        assert!(a.is_active(0), "report {report}");
+        a.note_off(64);
+        assert_eq!(drain(&mut a), [VoiceEvent::Release { voice: 0 }], "report {report}");
+        a.tick();
+        a.voice_finished(0);
+        assert!(!a.is_active(0), "a later report means the new note");
+    }
 }
 
 #[test]
