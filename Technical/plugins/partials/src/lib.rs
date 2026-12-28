@@ -1,14 +1,13 @@
 //! Partials: additive synthesis with shaped and drawn spectra.
 
 mod bank;
-mod guard;
 mod hands;
 mod picture;
 
 use bank::{Core, DRAWN, Sound};
 use ct_core::*;
+use ct_dsp::guard::Guard;
 use ct_ui::Plugin;
-use guard::Guard;
 use hands::Hands;
 
 const fn drawn(id: &'static str, name: &'static str, default: f32) -> P {

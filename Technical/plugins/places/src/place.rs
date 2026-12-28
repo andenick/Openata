@@ -217,7 +217,7 @@ fn springs(sr: f32) -> Vec<[f32; 2]> {
     let n = (3.0 * sr) as usize;
     let mut out = vec![[0.0f32; 2]; n];
     for (which, (delay, corner)) in [(0.0371, 4300.0), (0.0433, 3900.0)].into_iter().enumerate() {
-        let k = (sr / (2.0 * corner)).round() as usize;
+        let k = ((sr / (2.0 * corner)).round() as usize).max(1);
         let d = (delay * sr) as usize;
         let a = 0.62f32;
         let mut mem = vec![[0.0f32; 2]; CHAIN * k];

@@ -1,16 +1,15 @@
 //! Rosin: bowed strings. A bow grips and lets go of a string, and a wooden box answers.
 
-mod guard;
 mod picture;
 mod string;
 mod voice;
 
 use ct_core::*;
+use ct_dsp::guard::ChunkGuard;
 use ct_dsp::reverb::Plate;
 use ct_dsp::synth::{StartKind, VoiceAllocator, VoiceEvent, VoiceMode};
 use ct_dsp::util::DcBlock;
 use ct_ui::Plugin;
-use guard::Guard;
 use voice::{Common, PLAYERS, Voice};
 
 params! {
@@ -53,7 +52,7 @@ struct Rosin {
     plate: Plate,
     /// The start of a stroke pushes the string to one side for a moment, which no box radiates.
     still: [DcBlock; 2],
-    guard: Guard,
+    guard: ChunkGuard,
     /// Samples for which the room keeps ringing after the last voice.
     ring: f32,
     wet: f32,
@@ -72,7 +71,7 @@ impl Rosin {
             held: [false; 128],
             plate: Plate::new(),
             still: [DcBlock::new(), DcBlock::new()],
-            guard: Guard::new(),
+            guard: ChunkGuard::new(),
             shown: 0.0,
             ring: 0.0,
             wet: 0.0,
@@ -101,14 +100,15 @@ impl Processor for Rosin {
     }
     fn reset(&mut self) {
         self.alloc.prepare(self.sr);
-        for (i, v) in self.voices.iter_mut().enumerate() {
-            *v = Voice::new(i as u64 + 1);
+        for i in 1..=self.voices.len() as u64 {
+            let mut v = self.voices.remove(0).renewed(i);
             v.prepare(self.sr);
+            self.voices.push(v);
         }
         self.touch.reset();
         self.plate.reset();
         self.still.iter_mut().for_each(|d| d.prepare_with_cutoff(self.sr, 18.0));
-        self.guard = Guard::new();
+        self.guard = ChunkGuard::new();
         (self.held, self.ring, self.newest) = ([false; 128], 0.0, 0);
     }
     fn tail(&self) -> f32 {
@@ -180,7 +180,7 @@ impl Processor for Rosin {
             let pitch = if ends { v.pitch } else { self.alloc.pitch(i) };
             v.render(c, &k, &self.touch, held, pitch, gain, l, r);
             active += 1;
-            // Handed over means taken, even if the old note died away at this very moment.
+            // The allocator cannot know of a key struck again, whose new note waits in `late`.
             if !v.active() && !ends {
                 self.alloc.voice_finished(i);
             }

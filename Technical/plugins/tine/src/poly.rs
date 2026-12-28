@@ -9,8 +9,6 @@ pub enum Do {
     /// `fresh` is false when the same key is struck again while it still rings.
     Start { key: u8, vel: f32, fresh: bool },
     Release,
-    /// Silence the voice within a few milliseconds.
-    Cut,
     /// Add samples `from..to`; the gain glides between the two values. Answer false when silent.
     Render { from: usize, to: usize, gain: (f32, f32) },
 }
@@ -68,9 +66,6 @@ impl<const N: usize> Poly<N> {
                 Note::AllOff => {
                     self.down = [false; 128];
                     self.va.all_notes_off();
-                    for v in 0..N {
-                        f(v, &self.finger[v], Do::Cut);
-                    }
                 }
                 _ => {}
             }
@@ -109,7 +104,7 @@ impl<const N: usize> Poly<N> {
                 }
                 let restarts = next.iter().flatten().any(|e| matches!(e, VoiceEvent::Start { voice, .. } if *voice == v));
                 let gain = (before[v], if restarts { 0.0 } else { self.va.gain(v).max(0.0) });
-                if !f(v, &self.finger[v], Do::Render { from, to, gain }) && !restarts {
+                if !f(v, &self.finger[v], Do::Render { from, to, gain }) {
                     self.va.voice_finished(v);
                 }
             }

@@ -1,15 +1,14 @@
 //! Vowel: a singing throat. Pulses from the vocal folds travel through a tube shaped by tongue and lips.
 
-mod guard;
 mod picture;
 pub mod tract;
 mod voice;
 
 use ct_core::*;
+use ct_dsp::guard::Guard;
 use ct_dsp::reverb::Plate;
 use ct_dsp::synth::{StartKind, VoiceAllocator, VoiceEvent, VoiceMode};
 use ct_ui::Plugin;
-use guard::Guard;
 use voice::{Common, SINGERS, Voice};
 
 params! {
@@ -166,8 +165,7 @@ impl Processor for Vowel {
             let pitch = if ends { v.pitch } else { self.alloc.pitch(i) };
             v.render(c, &k, &self.touch, held, pitch, gain, l, r);
             active += 1;
-            // Handed over means taken, even if the old note died away at this very moment.
-            if !v.active() && !ends {
+            if !v.active() {
                 self.alloc.voice_finished(i);
             }
         }

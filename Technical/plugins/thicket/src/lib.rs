@@ -201,7 +201,7 @@ impl Processor for Thicket {
         let to = |i: usize, k: usize, v: f32| if c.choice(i) == k { v } else { 0.0 };
         let ease = |ms: f32| 1.0 - (-1000.0 * secs / ms).exp();
         let (settle, wane) = (ease(7.0), (-4.0 * 1000.0 * secs / c.get(FLARE_MS)).exp());
-        let release = if self.pool.choke { 12.0 } else { c.get(RELEASE) };
+        let release = c.get(RELEASE);
         // A new interval is reached by a quick slide.
         self.ratio += (RATIOS[c.choice(INTERVAL).min(5)] - self.ratio) * ease(12.0);
         let (ratio, graft, herd) = (self.ratio, c.get(GRAFT), c.get(HERD));
@@ -339,7 +339,7 @@ impl Processor for Thicket {
             c.viz.set(slot + 1, v.amp.level() * want.level);
             c.viz.set(slot + 2, v.sys[0].peak / v.now.c);
             if !v.amp.is_active() {
-                self.pool.finished(i);
+                self.pool.va.voice_finished(i);
             }
             if drawing {
                 c.viz.set(EDGE_NOW, edge);

@@ -122,6 +122,7 @@ class Setup(Case):
             if code or not exe.exists():
                 break
             time.sleep(0.1)
+        time.sleep(0.5)  # Its folder goes a moment after it.
         return code
 
     @contextlib.contextmanager

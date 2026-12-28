@@ -77,7 +77,7 @@ jobs:
       SIGN_MACOS: ${{ inputs.sign && matrix.name == 'macOS' && secrets.MACOS_CERTIFICATES != '' }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/cache@v6
+      - uses: actions/cache/restore@v6
         with:
           path: |
             ~/.cargo/registry
@@ -85,7 +85,7 @@ jobs:
             target
           key: bundle-${{ matrix.name }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
           restore-keys: bundle-${{ matrix.name }}-${{ hashFiles('Cargo.lock') }}-
-      - uses: actions/cache@v6
+      - uses: actions/cache/restore@v6
         id: tools
         with:
           path: tools
@@ -104,8 +104,6 @@ jobs:
         run: ${{ matrix.python }} Technical/scripts/bundle.py ${{ matrix.args }}
       - name: Programs with a window
         run: ${{ matrix.python }} Technical/scripts/bundle.py --programs ${{ matrix.args }}
-      - name: What the files need from the computer
-        run: ${{ matrix.python }} Technical/packaging/tests/needs.py Outputs/plugins
       - name: Audio Units
         if: runner.os == 'macOS'
         run: python3 Technical/scripts/bundle.py --au ${{ matrix.args }} ${{ inputs.audio_units && ' ' || '--only keel' }}
@@ -119,6 +117,16 @@ jobs:
         with:
           name: CommonTone-${{ matrix.name }}
           path: Outputs/CommonTone-${{ matrix.name }}.zip
+      # Now, and not at the end: a job that fails keeps no cache, and the next run would start from nothing.
+      - uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: bundle-${{ matrix.name }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+      - name: What the files need from the computer
+        run: ${{ matrix.python }} Technical/packaging/tests/needs.py Outputs/plugins
       - name: Get validators
         if: steps.tools.outputs.cache-hit != 'true'
         run: |
@@ -127,6 +135,11 @@ jobs:
           cp tools/cargo/bin/clap-validator* tools/
           curl -fsSL -o tools/pluginval.zip "https://github.com/Tracktion/pluginval/releases/download/$PLUGINVAL/pluginval_${{ matrix.name }}.zip"
           cd tools && unzip -q pluginval.zip && rm -r pluginval.zip cargo
+      - uses: actions/cache/save@v6
+        if: steps.tools.outputs.cache-hit != 'true'
+        with:
+          path: tools
+          key: tools-${{ matrix.name }}-${{ env.CLAP_VALIDATOR }}-${{ env.PLUGINVAL }}
       # As one archive, because artifacts forget which files are programs.
       - run: tar cf tools.tar tools
       - uses: actions/upload-artifact@v7
@@ -144,10 +157,10 @@ jobs:
         if: runner.os == 'macOS'
         run: tools/pluginval.app/Contents/MacOS/pluginval --strictness-level 8 --validate Outputs/plugins/CommonTone.vst3
       - name: Validate VST3 (Windows)
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && !cancelled()
         shell: pwsh
         run: |
-          $p = Start-Process tools/pluginval.exe -ArgumentList '--strictness-level','8','--validate',"$PWD/Outputs/plugins/CommonTone.vst3" -Wait -PassThru -NoNewWindow
+          $p = Start-Process tools/pluginval.exe -ArgumentList '--strictness-level','8','--timeout-ms','300000','--validate',"$PWD/Outputs/plugins/CommonTone.vst3" -Wait -PassThru -NoNewWindow
           exit $p.ExitCode
       - name: Validate Audio Units
         if: runner.os == 'macOS'
@@ -193,10 +206,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          name: tools-${{ matrix.name }}
-      - run: tar xf tools.tar
-      - uses: actions/download-artifact@v8
-        with:
           name: CommonTone-${{ matrix.name }}
           path: Outputs
       - run: mkdir -p Outputs/plugins && unzip -q "Outputs/CommonTone-${{ matrix.name }}.zip" -d Outputs/plugins
@@ -206,8 +215,6 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: Technical/packaging/windows/get-inno.ps1
-      - name: Try installers with stand-ins for the plugins
-        run: ${{ matrix.python }} -m unittest discover -v -s Technical/packaging/tests
 
       - name: Optional, get the Apple certificates ready
         if: env.SIGN_MACOS == 'true'
@@ -275,7 +282,16 @@ jobs:
           xcrun stapler staple Outputs/bundles/${{ matrix.file }}
           spctl --assess --type install -v Outputs/bundles/${{ matrix.file }}
 
+      - name: Try installers with stand-ins for the plugins
+        run: ${{ matrix.python }} -m unittest discover -v -s Technical/packaging/tests
+      - if: ${{ !cancelled() }}
+        uses: actions/download-artifact@v8
+        with:
+          name: tools-${{ matrix.name }}
+      - if: ${{ !cancelled() }}
+        run: tar xf tools.tar
       - name: Install it, check it, remove it
+        if: ${{ !cancelled() }}
         run: ${{ runner.os == 'Linux' && 'xvfb-run -a -s "-screen 0 1000x900x24"' || '' }} ${{ matrix.python }} Technical/packaging/tests/try_installer.py Outputs/bundles/${{ matrix.file }} --tools tools
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7

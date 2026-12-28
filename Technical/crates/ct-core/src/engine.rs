@@ -16,6 +16,8 @@ const REST_AFTER_S: f32 = 30.0;
 const INAUDIBLE: f32 = 1e-6;
 /// Input above this wakes a plugin, -160 dBFS: low enough that 60 dB of gain cannot make a step of it.
 const NOTHING: f32 = 1e-8;
+/// How long the last sound takes to fade after [`Engine::stop`].
+const STOP_S: f32 = 0.003;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Note {
@@ -28,8 +30,12 @@ pub enum Note {
     /// MPE slide / CC74, 0..=1.
     Timbre { v: f32, ch: u8, key: Option<u8> },
     Cc { cc: u8, v: f32, ch: u8 },
-    /// Stop everything now.
+    /// All notes off (CC 123): the pedal and every key go up. Notes end as they do when played,
+    /// with their release, and drums and echoes ring on.
     AllOff,
+    /// All sound off (CC 120). [`Engine::stop`] sees to it for every instrument, so no processor ever
+    /// receives it, only `AllOff` in its place.
+    SoundOff,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -76,6 +82,8 @@ struct Smooth {
     norm: f32,
     /// How far movement pushed it in the last chunk.
     push: f32,
+    /// Lowest and highest push since the plugin fell silent.
+    tried: (f32, f32),
     prev: f32,
     now: f32,
     changed: bool,
@@ -147,6 +155,13 @@ pub trait Processor: Send {
     fn prepare(&mut self, sample_rate: f32);
     /// Return to the state right after `prepare`.
     fn reset(&mut self);
+    /// For work that comes once in many blocks, such as a Fourier transform: from the next `reset` on,
+    /// begin `samples` into that cycle. Hosts give each copy another value, or all copies would do
+    /// this work in the same block after a reset. Offline renders never call it and begin at 0, so they
+    /// stay the same. False means that there is no such cycle, or that this does not help.
+    fn set_start(&mut self, _samples: usize) -> bool {
+        false
+    }
     /// Effects read and overwrite `l`/`r` in place. Instruments receive silence and write into it.
     /// Both slices have length `ctx.n`.
     fn process(&mut self, ctx: &mut Ctx, l: &mut [f32], r: &mut [f32]);
@@ -251,6 +266,11 @@ pub struct Engine {
     silent: u64,
     /// `Shared::revision` and the transport's state in the last block.
     seen: (u64, bool),
+    /// The last block's, for [`Self::stop`].
+    transport: Transport,
+    /// What an instrument still had to say when it was stopped, and how much of that is out.
+    fade: [Vec<f32>; 2],
+    faded: usize,
 }
 
 #[inline]
@@ -260,7 +280,13 @@ fn is_smoothed(s: &ParamSpec) -> bool {
 
 impl Engine {
     pub fn new(def: &'static PluginDef, shared: Arc<Shared>) -> Self {
-        let params = def.params.iter().map(|_| Smooth { norm: 0.0, push: 0.0, prev: 0.0, now: 0.0, changed: true }).collect();
+        // A host makes a new engine whenever it restarts the plugin, and movement has to go on then.
+        let mut movers = Movers::new(def.params.len());
+        movers.set = shared.movement();
+        if let Some(b) = movers.set.bus() {
+            movers.set_bus(b);
+        }
+        let params = def.params.iter().map(|_| Smooth { norm: 0.0, push: 0.0, tried: (0.0, 0.0), prev: 0.0, now: 0.0, changed: true }).collect();
         Self {
             def,
             shared,
@@ -274,20 +300,69 @@ impl Engine {
             peaks: [0.0; 4],
             capture: None,
             cap_pos: 0,
-            movers: Movers::new(def.params.len()),
+            movers,
             moving: false,
             rec: (0, 0.0),
             silent: 0,
             seen: (0, false),
+            transport: Transport::default(),
+            fade: Default::default(),
+            faded: 0,
         }
     }
     pub fn prepare(&mut self, sr: f32) {
         self.sr = sr;
+        self.faded = if self.def.kind == Kind::Instrument { (STOP_S * sr) as usize } else { 0 };
+        self.fade = [vec![0.0; self.faded], vec![0.0; self.faded]];
         self.shared.viz.sample_rate.set(sr);
         self.proc.prepare(sr);
         self.first = true;
     }
+    /// See [`Processor::set_start`]. Call it right after [`Self::prepare`].
+    pub fn set_start(&mut self, samples: usize) -> bool {
+        let does = self.proc.set_start(samples);
+        self.reset();
+        does
+    }
+    /// Back to the state right after [`Self::prepare`], silent at once.
     pub fn reset(&mut self) {
+        self.faded = self.fade[0].len();
+        self.start_over();
+    }
+    /// All sound off, and a host's reset between two blocks. The same as [`Self::reset`], with pedal,
+    /// bends and wheel at rest, but an instrument's last sound, echoes and room included, fades
+    /// within 3 ms instead of clicking. For that the old state plays on under the new one, so notes
+    /// may follow at once.
+    pub fn stop(&mut self) {
+        self.stop_at(Transport { beat: self.free_beat, ..self.transport });
+    }
+    fn stop_at(&mut self, transport: Transport) {
+        let len = self.fade[0].len();
+        self.notes.clear();
+        // Hosts send one message for each of the 16 channels: after the first there is nothing left to fade.
+        if len > 0 && !self.first {
+            let mut fade = std::mem::take(&mut self.fade);
+            for x in &mut fade {
+                x.copy_within(self.faded.., 0);
+                x[len - self.faded..].fill(0.0);
+            }
+            self.faded = 0;
+            for pos in (0..len).step_by(CHUNK) {
+                let n = CHUNK.min(len - pos);
+                let mut x = [[0.0; CHUNK]; 2];
+                let [l, r] = &mut x;
+                self.chunk(transport, None, &mut l[..n], &mut r[..n]);
+                for (old, x) in fade.iter_mut().zip(&x) {
+                    for (i, (o, x)) in old[pos..pos + n].iter_mut().zip(x).enumerate() {
+                        *o += x * (0.5 + 0.5 * (std::f32::consts::PI * (pos + i + 1) as f32 / len as f32).cos());
+                    }
+                }
+            }
+            self.fade = fade;
+        }
+        self.start_over();
+    }
+    fn start_over(&mut self) {
         self.proc.reset();
         self.movers.reset();
         self.first = true;
@@ -323,6 +398,7 @@ impl Engine {
                 }
             }
             p.push = push;
+            p.tried = (p.tried.0.min(push), p.tried.1.max(push));
             let at = (p.norm + push).clamp(0.0, 1.0);
             self.shared.set_live(i, at);
             let v = s.to_plain(at);
@@ -363,6 +439,30 @@ impl Engine {
         self.rec.1 -= n as f64;
         if self.rec.1 <= 0.0 {
             r.state.store(recording::DONE, std::sync::atomic::Ordering::Release);
+        }
+    }
+
+    /// The processor's next chunk, with what is in `self.notes`.
+    fn chunk(&mut self, transport: Transport, sidechain: Option<(&[f32], &[f32])>, l: &mut [f32], r: &mut [f32]) {
+        let n = l.len();
+        self.update_params(n);
+        self.chunk_out.clear();
+        let mut ctx = Ctx {
+            sr: self.sr,
+            n,
+            transport,
+            notes: &self.notes,
+            sidechain,
+            midi_out: &mut self.chunk_out,
+            viz: &self.shared.viz,
+            params: &self.params,
+        };
+        self.proc.process(&mut ctx, l, r);
+        if !(all_finite(l) && all_finite(r)) {
+            l.fill(0.0);
+            r.fill(0.0);
+            self.proc.reset();
+            self.shared.viz.faults.fetch_add(1, Relaxed);
         }
     }
 
@@ -424,11 +524,19 @@ impl Engine {
         let (mut pos, mut ev) = (0usize, 0usize);
         while pos < total {
             self.notes.clear();
+            transport.beat = start_beat + pos as f64 * beats_per_sample;
             while ev < events.len() && events[ev].at as usize <= pos {
+                let mut note = events[ev].note;
+                if note == Note::SoundOff {
+                    note = Note::AllOff;
+                    if self.def.kind == Kind::Instrument {
+                        self.stop_at(transport);
+                    }
+                }
                 if self.notes.len() < MAX_NOTES_PER_BLOCK {
-                    self.notes.push(events[ev].note);
-                    self.movers.note(&events[ev].note, start_beat + pos as f64 * beats_per_sample);
-                    match events[ev].note {
+                    self.notes.push(note);
+                    self.movers.note(&note, transport.beat);
+                    match note {
                         Note::On { key, .. } => viz.key(key, true),
                         Note::Off { key, .. } => viz.key(key, false),
                         Note::AllOff => viz.keys.iter().for_each(|k| k.store(0, Relaxed)),
@@ -439,32 +547,19 @@ impl Engine {
             }
             let next = events.get(ev).map_or(total, |e| (e.at as usize).min(total));
             let n = (next - pos).min(CHUNK);
-            transport.beat = start_beat + pos as f64 * beats_per_sample;
             if run_movers {
                 let heard: (&[f32], &[f32]) = sidechain.unwrap_or((&*l, &*r));
                 let level = peak(&heard.0[pos..pos + n]).max(peak(&heard.1[pos..pos + n]));
                 self.movers.tick(n, self.sr, &transport, level);
             }
             self.record_move(n, &transport);
-            self.update_params(n);
-            self.chunk_out.clear();
-            let mut ctx = Ctx {
-                sr: self.sr,
-                n,
-                transport,
-                notes: &self.notes,
-                sidechain: sidechain.map(|(a, b)| (&a[pos..pos + n], &b[pos..pos + n])),
-                midi_out: &mut self.chunk_out,
-                viz,
-                params: &self.params,
-            };
             let (cl, cr) = (&mut l[pos..pos + n], &mut r[pos..pos + n]);
-            self.proc.process(&mut ctx, cl, cr);
-            if !(all_finite(cl) && all_finite(cr)) {
-                cl.fill(0.0);
-                cr.fill(0.0);
-                self.proc.reset();
-                viz.faults.fetch_add(1, Relaxed);
+            self.chunk(transport, sidechain.map(|(a, b)| (&a[pos..pos + n], &b[pos..pos + n])), cl, cr);
+            if self.faded < self.fade[0].len() {
+                for (x, old) in [cl, cr].into_iter().zip(&self.fade) {
+                    x.iter_mut().zip(&old[self.faded..]).for_each(|(x, o)| *x += o);
+                }
+                self.faded = (self.faded + n).min(self.fade[0].len());
             }
             for t in &self.chunk_out {
                 if out.len() < out.capacity() {
@@ -480,10 +575,18 @@ impl Engine {
         viz.out_r.extend(&r[..total]);
         quiet &= self.meter(2, [&l[..total], &r[..total]]) <= INAUDIBLE && out.is_empty();
         self.silent = if quiet { self.silent + total as u64 } else { 0 };
+        if self.silent == 0 && run_movers {
+            self.params.iter_mut().for_each(|p| p.tried = (p.push, p.push));
+        }
         self.record(2, l, r, total);
         shared.blocks.fetch_add(1, Relaxed);
     }
 
+    /// True while a mover is connected. Such a plugin has to be called even when nothing comes in: a
+    /// camera or a slow LFO may raise its sound.
+    pub fn is_moving(&self) -> bool {
+        self.moving
+    }
     /// Nothing came in, went out or was changed for so long that nothing more will come by itself.
     pub fn is_quiet(&self) -> bool {
         self.silent as f32 > REST_AFTER_S * self.sr && self.silent as f32 > self.tail() * self.sr + self.latency() as f32
@@ -499,7 +602,9 @@ impl Engine {
         let recording = [recording::ARMED, recording::RUNNING].contains(&sh.recorder.state.load(Relaxed));
         let wanted = recording || self.capture.is_some() || !sh.capture.is_empty() || sh.reset_request.load(Relaxed);
         let same = self.seen == (sh.revision.load(Relaxed), transport.playing);
-        if !may || wanted || !same || heard(Some((l, r))) || heard(sidechain) {
+        // A knob pushed to where it has not been since the plugin fell silent might make it sound.
+        let new = self.moving && self.params.iter().zip(&self.movers.offsets).any(|(p, o)| *o < p.tried.0 - 1e-4 || *o > p.tried.1 + 1e-4);
+        if !may || wanted || !same || new || heard(Some((l, r))) || heard(sidechain) {
             return false;
         }
         l.fill(0.0);
@@ -530,6 +635,7 @@ impl Engine {
             t.beat = self.free_beat;
         }
         self.free_beat = t.beat + n as f64 * (t.bpm / 60.0 / self.sr as f64);
+        self.transport = *t;
         let viz = &self.shared.viz;
         viz.bpm.set(t.bpm as f32);
         viz.playing.store(t.playing as u32, Relaxed);

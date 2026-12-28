@@ -1,6 +1,5 @@
 //! Vesper: a big analogue-style polysynth. Twelve voices, no two of them quite alike.
 
-mod down;
 mod edge;
 mod keys;
 mod picture;

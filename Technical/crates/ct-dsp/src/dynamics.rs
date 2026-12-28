@@ -363,8 +363,11 @@ impl<const T: usize> InterSample<T> {
     }
 }
 
-/// Detector used by the limiter; longer than the meter's, to see peaks close to Nyquist.
-type LimiterDetector = InterSample<32>;
+/// Detector used by the limiter; longer than the meter's, because clipped noise and bright cymbals have
+/// much of their peaks right below half the sample rate.
+type LimiterDetector = InterSample<96>;
+/// Samples the sound waits beyond the lookahead when only sample peaks are looked at.
+const SAMPLE_DELAY: usize = 16;
 
 /// Stereo-linked lookahead limiter with optional true-peak detection.
 ///
@@ -372,7 +375,7 @@ type LimiterDetector = InterSample<32>;
 /// exponentially, then averaged by two cascaded moving averages that together span the window. The
 /// result is smooth and by construction never larger than any gain needed inside it, so sample
 /// peaks cannot exceed the ceiling. With true-peak detection, inter-sample peaks are
-/// measured at a rate of at least 350 kHz. The changing gain can create new ones, so allow about
+/// measured with 96 taps at a rate of at least 350 kHz. The changing gain can create new ones, so allow about
 /// 0.2 dB below a hard true-peak specification for dense, bright material.
 #[derive(Clone, Debug)]
 pub struct Limiter {
@@ -439,7 +442,7 @@ impl Limiter {
             ceiling: 1.0,
             true_peak: true,
             rel: 0.0,
-            isp: std::array::from_fn(|_| LimiterDetector::new(8, 5.0)),
+            isp: std::array::from_fn(|_| LimiterDetector::new(8, 7.0)),
             prev_peak: 0.0,
             audio: Vec::new(),
             audio_pos: 0,
@@ -467,12 +470,18 @@ impl Limiter {
         } else {
             2
         };
-        self.isp = std::array::from_fn(|_| LimiterDetector::new(factor, 5.0));
+        self.isp = std::array::from_fn(|_| LimiterDetector::new(factor, 7.0));
         // Averages of length a and b together reach a + b - 1 samples.
         self.boxes = [MovingAverage::new(a), MovingAverage::new(b)];
         self.window = n;
         self.queue = vec![(0, 1.0); n + 2];
-        self.audio = vec![(0.0, 0.0); n - 1 + LimiterDetector::DELAY];
+        let wait = if self.true_peak {
+            LimiterDetector::DELAY
+        } else {
+            SAMPLE_DELAY
+        };
+        self.audio = vec![(0.0, 0.0); n - 1 + wait];
+        self.audio_pos = 0;
         self.set_release_ms(100.0);
         self.reset();
     }
@@ -495,7 +504,7 @@ impl Limiter {
     pub fn set_release_ms(&mut self, ms: f32) {
         self.rel = time_coef(ms, self.sr);
     }
-    /// Detects inter-sample peaks when on. The latency does not change.
+    /// Detects inter-sample peaks when on. Call it before `prepare`: it takes 32 samples more latency.
     pub fn set_true_peak(&mut self, on: bool) {
         self.true_peak = on;
     }
@@ -519,12 +528,13 @@ impl Limiter {
             self.audio_pos + 1
         };
 
-        // Peak around the sample DELAY ago. An inter-sample peak belongs to both of
-        // its neighbours, so include the previous interval.
+        // Peak around the sample that has to be turned down by the end of the lookahead. An inter-sample
+        // peak belongs to both of its neighbours, so include the previous interval.
         let here = if self.true_peak {
             self.isp[0].tick(l).max(self.isp[1].tick(r))
         } else {
-            self.isp[0].push(l).max(self.isp[1].push(r))
+            let (l, r) = self.audio[(self.audio_pos + self.window - 2) % self.audio.len()];
+            l.abs().max(r.abs())
         };
         let p = here.max(self.prev_peak);
         self.prev_peak = if self.true_peak { here } else { 0.0 };
@@ -682,6 +692,9 @@ pub struct TransientDetector {
     threshold: f32,
     floor: f32,
     armed: bool,
+    /// Highest level since the last onset, and the lowest once it fell from there.
+    top: f32,
+    low: f32,
     wait: u32,
     sr: f32,
     hold: [f32; 2],
@@ -696,6 +709,8 @@ impl TransientDetector {
             threshold: 6.0,
             floor: 1e-3,
             armed: true,
+            top: 0.0,
+            low: f32::INFINITY,
             wait: 0,
             sr: 48000.0,
             hold: [0.0; 2],
@@ -722,6 +737,7 @@ impl TransientDetector {
     pub fn reset(&mut self) {
         self.env.iter_mut().for_each(|e| e.reset());
         self.armed = true;
+        (self.top, self.low) = (0.0, f32::INFINITY);
         self.wait = 0;
         self.hold = [0.0; 2];
         self.held = 0;
@@ -750,7 +766,17 @@ impl TransientDetector {
         let attack_db = diff(e[0], e[1]);
         let mut onset = false;
         self.wait = self.wait.saturating_sub(1);
-        if self.armed && self.wait == 0 && attack_db > self.threshold && e[0] > self.floor {
+        // After a short hit both envelopes fall side by side, so their difference stays large and says
+        // nothing about the next one. That one shows in a rise from the lowest level in between.
+        if self.wait > 0 {
+            (self.top, self.low) = (e[0], f32::INFINITY);
+        } else if e[0] < 0.7 * self.top {
+            self.low = self.low.min(e[0]);
+        } else {
+            self.top = self.top.max(e[0]);
+        }
+        let rose = diff(e[0], self.low) > self.threshold;
+        if (self.armed || rose) && self.wait == 0 && attack_db > self.threshold && e[0] > self.floor {
             onset = true;
             self.armed = false;
             self.wait = (0.03 * self.sr) as u32;

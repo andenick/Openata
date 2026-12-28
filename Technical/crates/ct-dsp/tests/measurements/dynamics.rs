@@ -195,10 +195,10 @@ fn limiter_never_exceeds_the_ceiling() {
                     ("fs/4", tone),
                 ] {
                     let mut l = Limiter::new();
+                    l.set_true_peak(tp);
                     l.prepare(sr, lookahead);
                     l.set_ceiling_db(-1.0);
                     l.set_release_ms(50.0);
-                    l.set_true_peak(tp);
                     let c = db_to_lin(-1.0);
                     let y: Vec<f32> = x.iter().map(|&v| l.tick(v, -0.5 * v).0).collect();
                     assert!(peak(&y) <= c, "{name} {sr} {lookahead} {tp}: {}", peak(&y));
@@ -212,7 +212,7 @@ fn limiter_never_exceeds_the_ceiling() {
                         if name != "white noise" {
                             worst_tp = worst_tp.max(over);
                         }
-                        assert!(over < 0.8);
+                        assert!(over < 0.25);
                     }
                 }
             }
@@ -287,6 +287,20 @@ fn transient_detector() {
         let top = |v: &[Transient]| v.iter().map(|t| t.attack_db).fold(0.0, f32::max);
         assert!(top(&loud) > 12.0 && (top(&loud) - top(&quiet)).abs() < 1.5);
         assert_eq!(loud.iter().filter(|t| t.onset).count(), 1);
+        // Short hits in quick succession, each a new beginning; and a swell, which is one.
+        let onsets = |level: &dyn Fn(f32) -> f32| {
+            let mut t = TransientDetector::new();
+            t.prepare(sr);
+            let wave = |s: f32| (s * 1000.0 * std::f32::consts::TAU).sin();
+            (0..sr as usize)
+                .filter(|i| {
+                    let s = *i as f32 / sr;
+                    t.tick(level(s) * wave(s)).onset
+                })
+                .count()
+        };
+        assert_eq!(onsets(&|s| (-(s % 0.125) * 300.0).exp()), 8);
+        assert_eq!(onsets(&|s| (0.01 * (s * 40.0).exp()).min(1.0)), 1);
         assert!(
             loud[sr as usize / 4..]
                 .iter()
@@ -341,5 +355,32 @@ fn dynamics_survive_torture() {
             },
             |c, x| c.tick(x),
         );
+    }
+}
+
+/// Both ceilings: clean below their knee, never past full scale, and back within half a second.
+#[test]
+fn guards_hold_hard_chords() {
+    use ct_dsp::guard::*;
+    let sr = 48_000.0;
+    let mut by_sample = |x: &mut [f32]| {
+        let mut g = Guard::new();
+        g.prepare(sr);
+        x.iter_mut().for_each(|x| *x = g.tick(*x, 0.0).0);
+    };
+    let mut by_chunk = |x: &mut [f32]| {
+        let mut g = ChunkGuard::new();
+        x.chunks_mut(32).for_each(|c| g.run(c, &mut [0.0; 32][..c.len()], sr));
+    };
+    let guards: [&mut dyn FnMut(&mut [f32]); 2] = [&mut by_sample, &mut by_chunk];
+    for guard in guards {
+        let level = |i: usize| if (4_800..9_600).contains(&i) { 3.0 } else { 0.5 };
+        let x: Vec<f32> = sine(110.0, sr, 48_000, 1.0).iter().enumerate().map(|(i, x)| x * level(i)).collect();
+        let mut y = x.clone();
+        guard(&mut y);
+        assert_eq!(x[..4_800], y[..4_800]);
+        assert_eq!(x[40_000..], y[40_000..]);
+        let top = peak(&y);
+        assert!((0.85..1.0).contains(&top), "{top}");
     }
 }

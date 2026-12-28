@@ -55,7 +55,7 @@ impl Touch {
                 self.key_press = [0.0; 128];
                 self.ch_press = [0.0; 16];
             }
-            Note::Off { .. } | Note::Cc { .. } => {}
+            Note::Off { .. } | Note::Cc { .. } | Note::SoundOff => {}
         }
     }
     fn both(&self, ch: &[f32; 16], key: u8) -> (f32, f32) {

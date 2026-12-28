@@ -16,8 +16,6 @@ pub struct Pool {
     pub pitch: [f32; VOICES],
     /// Steal fade at the start and end of this chunk.
     pub fade: [(f32, f32); VOICES],
-    /// All sound off was received: end quickly.
-    pub choke: bool,
 }
 
 impl Pool {
@@ -30,7 +28,6 @@ impl Pool {
             keys: [false; 128],
             pitch: [60.0; VOICES],
             fade: [(1.0, 1.0); VOICES],
-            choke: false,
         }
     }
     pub fn prepare(&mut self, sr: f32) {
@@ -48,7 +45,6 @@ impl Pool {
             self.touch.note(note);
             match *note {
                 Note::On { key, vel, .. } => {
-                    self.choke = false;
                     self.keys[key as usize & 127] = true;
                     self.va.note_on(key, vel);
                 }
@@ -60,7 +56,6 @@ impl Pool {
                 Note::AllOff => {
                     self.va.all_notes_off();
                     self.keys = [false; 128];
-                    self.choke = true;
                 }
                 _ => {}
             }
@@ -82,13 +77,6 @@ impl Pool {
                 self.finger[v].follow(&self.touch, self.key[v], self.keys[self.key[v] as usize & 127], n, sr);
                 self.pitch[v] = self.va.pitch(v) + self.finger[v].bend;
             }
-        }
-    }
-    /// The voice has become silent. A voice that was just handed over already belongs to its new note, which has yet
-    /// to start: calling it free would leave that note without a voice.
-    pub fn finished(&mut self, voice: usize) {
-        if self.fade[voice].1 > 0.0 {
-            self.va.voice_finished(voice);
         }
     }
     fn drain(&mut self, act: &mut impl FnMut(VoiceEvent)) {

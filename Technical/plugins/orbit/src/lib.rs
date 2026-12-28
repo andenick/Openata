@@ -287,7 +287,7 @@ impl Processor for Orbit {
         let to = |i: usize, k: usize, v: f32| if c.choice(i) == k { v } else { 0.0 };
         let ease = |ms: f32| 1.0 - (-1000.0 * secs / ms).exp();
         let (settle, even_out, fall) = (ease(8.0), ease(2.0), (-6.9 * 1000.0 * secs / (0.4 * c.get(DECAY))).exp());
-        let release = if self.pool.choke { 12.0 } else { c.get(RELEASE) };
+        let release = c.get(RELEASE);
         // A new number of petals would tear the path, so the loops close first and open again.
         let same = self.petals == c.int(PETALS);
         self.fold = (self.fold + if same { secs } else { -secs } / 0.012).clamp(0.0, 1.0);
@@ -424,7 +424,7 @@ impl Processor for Orbit {
                 c.viz.set(slot + k, x);
             }
             if !v.amp.is_active() {
-                self.pool.finished(i);
+                self.pool.va.voice_finished(i);
             }
             if i == self.newest {
                 c.viz.set(NEWEST_SIZE, size);

@@ -144,8 +144,10 @@ impl Lantern {
     /// The loudest partial of the source above Low cut is where the ladder in the picture starts.
     fn find_root(&mut self, c: &Ctx) {
         self.source.update(200.0);
-        let (from, to) = ((c.get(LOWCUT).max(60.0) / self.source.bin_hz(1)) as usize, (1500.0 / self.source.bin_hz(1)) as usize);
         let l = &self.source.levels_db()[..];
+        // At very low sample rates 1500 Hz is past the last bin.
+        let bin = |hz: f32| ((hz / self.source.bin_hz(1)) as usize).min(l.len() - 1);
+        let (from, to) = (bin(c.get(LOWCUT).max(60.0)), bin(1500.0));
         let best = (from..to).max_by(|&a, &b| l[a].total_cmp(&l[b])).unwrap_or(from);
         if l[best] > -60.0 {
             c.viz.set(slot::ROOT, self.source.bin_hz(best));

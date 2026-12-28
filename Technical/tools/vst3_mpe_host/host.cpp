@@ -489,6 +489,57 @@ static void quick(Plugin& p) {
           still ? "still" : "MOVED", noise > -999 && sounds ? " (not the same twice)" : "");
 }
 
+/// 6. Null stands for a channel that nobody uses, and a bus can be missing. A plugin that goes to such an
+/// address takes the host down with it: then this program ends here, without its last line.
+static void holes(const Plugin& p) {
+    const int n = 256;
+    /// Two bits for each bus, the output last: is there a left and a right channel? Of the inputs only the
+    /// first `given` are handed over. Gives the loudness, or -1 if old memory is left in an output.
+    auto run = [&](unsigned open, int given, bool output = true) {
+        auto x = p.open();
+        ProcessSetup setup{kRealtime, kSample32, n, SR};
+        x->proc->setupProcessing(setup);
+        const int ins = x->comp->getBusCount(kAudio, kInput);
+        for (int32 b = 0; b < given; ++b) x->comp->activateBus(kAudio, kInput, b, open >> 2 * b & 3);
+        x->comp->activateBus(kAudio, kOutput, 0, true);
+        x->comp->setActive(true);
+        x->proc->setProcessing(true);
+        double sum = 0;
+        for (int block = 0; block < 12; ++block) {
+            vector<float> in(n), out[2] = {vector<float>(n, 9.f), vector<float>(n, 9.f)};
+            for (int i = 0; i < n; ++i) in[i] = 0.3f * (float)std::sin((block * n + i) * 0.05);
+            vector<float*> to(2 * ins + 2);
+            for (int c = 0; c < 2 * ins + 2; ++c) to[c] = open >> c & 1 ? (c < 2 * ins ? in.data() : out[c & 1].data()) : nullptr;
+            vector<AudioBusBuffers> bus(ins + 1);
+            for (int b = 0; b <= ins; ++b) bus[b].numChannels = 2, bus[b].channelBuffers32 = &to[2 * b];
+            ProcessData d;
+            d.processMode = kRealtime, d.symbolicSampleSize = kSample32, d.numSamples = n;
+            d.numInputs = given, d.inputs = given ? bus.data() : nullptr;
+            d.numOutputs = output, d.outputs = output ? &bus[ins] : nullptr;
+            x->proc->process(d);
+            for (int c = 0; c < 2 && output; ++c)
+                for (float y : out[c]) {
+                    if (to[2 * ins + c] && y == 9.f) sum = NAN;
+                    if (to[2 * ins + c]) sum += y * y;
+                }
+        }
+        x->proc->setProcessing(false);
+        x->comp->setActive(false);
+        return std::isnan(sum) ? -1 : std::sqrt(sum);
+    };
+    const int ins = p.open()->comp->getBusCount(kAudio, kInput);
+    const unsigned all = (4u << 2 * ins) - 1;
+    bool written = true;
+    for (unsigned open = 0; open <= all; ++open) written &= run(open, ins) >= 0;
+    check(written, "6  null for channels nobody uses, %u mixtures: no crash, %s", all + 1, written ? "all others written" : "OLD MEMORY IN AN OUTPUT");
+    if (ins == 0) return;
+    double none = run(all, 0), without = run(all, ins - 1), closed = run(all & ~(3u << 2 * (ins - 1)), ins);
+    run(all, ins, false);
+    bool same = ins == 1 || without > closed / 2;
+    limit(none >= 0 && without >= 0 && same, "6  missing buses: %s%s", none < 0 || without < 0 ? "OLD MEMORY IN AN OUTPUT" : "outputs written",
+          ins == 1 ? "" : same ? ", plays on without its sidechain" : ", SILENT without its sidechain");
+}
+
 int main(int argc, char** argv) {
     // The wrapper prints notes of its own to the standard output. They go where its errors go.
     report = fdopen(dup(1), "w");
@@ -519,6 +570,7 @@ int main(int argc, char** argv) {
             fprintf(report, "%s\n", c.name().c_str());
             parameters(p);
             all || p.event_inputs == 0 ? quick(p) : full(p);
+            holes(p);
         }
     } catch (std::exception& e) {
         return fprintf(report, "%s\n", e.what()), 2;

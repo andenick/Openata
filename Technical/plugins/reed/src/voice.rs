@@ -116,11 +116,19 @@ pub struct Common {
 
 impl Voice {
     pub fn new(seed: u64) -> Self {
+        Self::with(Tube::new, seed)
+    }
+    /// See [`Tube::renewed`].
+    pub fn renewed(self, seed: u64) -> Self {
+        let mut old = self.players.map(|p| p.tube).into_iter();
+        Self::with(|s| old.next().expect("as many as before").renewed(s), seed)
+    }
+    fn with(mut tube: impl FnMut(u64) -> Tube, seed: u64) -> Self {
         let mut rng = Rng::new(seed * 733 + 5);
         let players = std::array::from_fn(|i| {
             let s = seed * 64 + i as u64 * 11 + 1;
             let own = if i == 0 { 0.2 } else { 1.0 };
-            Player { tube: Tube::new(s), mute: Svf::new(), pitch: Wander::new(s + 1), lungs: Wander::new(s + 2), vib: rng.uniform(), tune: rng.bipolar() * own, rate: rng.bipolar(), late: 0.0, scoop: 0.0, cover: [0.0; 2], dc: 0.0, tone: 0.0, cup: [0.0; 2], even: 1.0, wind: Rng::new(s + 3), hush: [0.0; 3], sway: 1.0, cup_hz: 5000.0 }
+            Player { tube: tube(s), mute: Svf::new(), pitch: Wander::new(s + 1), lungs: Wander::new(s + 2), vib: rng.uniform(), tune: rng.bipolar() * own, rate: rng.bipolar(), late: 0.0, scoop: 0.0, cover: [0.0; 2], dc: 0.0, tone: 0.0, cup: [0.0; 2], even: 1.0, wind: Rng::new(s + 3), hush: [0.0; 3], sway: 1.0, cup_hz: 5000.0 }
         });
         Self { players, env: Adsr::new(), finger: Finger::default(), key: 60, pitch: 60.0, vel: 0.8, age: 0.0, gain: 1.0, kind: Kind::Cane, rng, loud: 0.0, dull: 0.1, muted: 0.0, windy: 0.0, hz: 220.0, breath: 0.0, goal: Goal { gain: 1.0, loud: 0.0, dull: 0.1, mute: 0.0, windy: 0.0 } }
     }

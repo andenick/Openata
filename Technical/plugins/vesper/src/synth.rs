@@ -1,11 +1,11 @@
 //! The instrument: shares keys among voices, turns knobs and fingers into targets once per chunk,
 //! and mixes the voices at twice the host rate.
 
-use crate::down::Down;
 use crate::keys::{Act, Keys, VOICES};
 use crate::voice::*;
 use crate::*;
 use ct_dsp::pitch::Drift;
+use ct_dsp::shape::Down;
 use ct_dsp::util::{Rng, sin_turns};
 
 /// Samples between two steps of the slow wander.

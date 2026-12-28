@@ -61,7 +61,8 @@ class Computer:
         return self.copies_in(p, folder) if folder and folder.is_dir() else []
 
     def copies_in(self, p, folder):
-        return sorted(f for pattern in p["files"][self.system] for f in folder.glob(pattern) if ours(f))
+        # In the order of parts.json: the first file of a program is the one that can be started.
+        return [f for pattern in p["files"][self.system] for f in sorted(folder.glob(pattern)) if ours(f)]
 
     # ------------------------------------------------------------------------ Ableton Live
 

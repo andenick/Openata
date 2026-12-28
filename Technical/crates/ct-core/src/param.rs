@@ -93,6 +93,43 @@ const fn const_log2(x: f64) -> f64 {
     int + frac
 }
 
+/// Reads "c#", "Db" or "F♯3": semitones above C, and the octave if there is one.
+fn read_note(text: &str) -> Option<(i32, Option<i32>)> {
+    let low = text.trim().to_lowercase();
+    let mut rest = low.chars();
+    let step = match rest.next()? {
+        'c' => 0,
+        'd' => 2,
+        'e' => 4,
+        'f' => 5,
+        'g' => 7,
+        'a' => 9,
+        'b' => 11,
+        _ => return None,
+    };
+    let rest = rest.as_str();
+    let (shift, octave) = match rest.strip_prefix(['#', '♯']) {
+        Some(o) => (1, o),
+        None => rest.strip_prefix(['b', '♭']).map_or((0, rest), |o| (-1, o)),
+    };
+    let octave = if octave.trim().is_empty() { None } else { Some(octave.trim().parse().ok().filter(|o| (-2..=8).contains(o))?) };
+    Some((step + shift, octave))
+}
+/// Reads "C3" as 60, as Live does.
+fn read_key(text: &str) -> Option<f32> {
+    let (step, octave) = read_note(text)?;
+    Some((step + (octave? + 2) * 12) as f32)
+}
+/// The position of a choice, however it is spaced or capitalised. Flats find their sharps.
+fn read_choice(options: &[&str], text: &str) -> Option<usize> {
+    let bare = |s: &str| s.to_lowercase().replace(' ', "");
+    let note = |s: &str| read_note(s).filter(|n| n.1.is_none()).map(|n| n.0.rem_euclid(12));
+    let find = |f: &dyn Fn(&str) -> bool| options.iter().position(|o| f(o));
+    find(&|o| o == text.trim())
+        .or_else(|| find(&|o| bare(o) == bare(text)))
+        .or_else(|| note(text).and_then(|n| find(&|o| note(o) == Some(n))))
+}
+
 impl ParamSpec {
     const fn base(id: &'static str, name: &'static str, range: Range, default: f32) -> Self {
         Self { id, name, range, unit: Unit::None, default, desc: "", group: "", smooth_ms: 12.0 }
@@ -234,11 +271,13 @@ impl ParamSpec {
             _ => {}
         }
         let int = matches!(self.range, Range::Int { .. });
+        // Digits and unit follow from the rounded number. Otherwise "1.00 s", read back as 999.9999 ms,
+        // would turn into "1000 ms".
         let sig = |v: f32| {
             let a = v.abs();
-            if int || a >= 100.0 {
+            if int || a >= 99.95 {
                 format!("{v:.0}")
-            } else if a >= 10.0 {
+            } else if a >= 9.995 {
                 format!("{v:.1}")
             } else {
                 format!("{v:.2}")
@@ -247,19 +286,16 @@ impl ParamSpec {
         match self.unit {
             Unit::None => sig(plain),
             Unit::Db => format!("{plain:.1} dB"),
-            Unit::Hz if plain >= 1000.0 => format!("{:.2} kHz", plain / 1000.0),
+            Unit::Hz if plain >= 999.5 => format!("{:.2} kHz", plain / 1000.0),
             Unit::Hz => format!("{} Hz", sig(plain)),
-            Unit::Ms if plain >= 1000.0 => format!("{:.2} s", plain / 1000.0),
+            Unit::Ms if plain >= 999.5 => format!("{:.2} s", plain / 1000.0),
             Unit::Ms => format!("{} ms", sig(plain)),
-            Unit::Sec if plain < 1.0 => format!("{:.0} ms", plain * 1000.0),
+            Unit::Sec if plain < 0.9995 => format!("{:.0} ms", plain * 1000.0),
             Unit::Sec => format!("{} s", sig(plain)),
             Unit::Percent => format!("{:.0} %", plain * 100.0),
             Unit::Semi => {
-                if int || (plain - plain.round()).abs() < 5e-3 {
-                    format!("{plain:.0} st")
-                } else {
-                    format!("{plain:.2} st")
-                }
+                let s = format!("{plain:.2}");
+                format!("{} st", s.strip_suffix(".00").unwrap_or(&s))
             }
             Unit::Cents => format!("{plain:.0} ct"),
             Unit::Ratio => format!("{}:1", sig(plain)),
@@ -272,47 +308,60 @@ impl ParamSpec {
         }
     }
 
-    /// Accepts what [`Self::format`] prints, plus bare numbers, "2k", "1.5 s", choice names, on/off.
+    /// Whole numbers without a unit can be MIDI keys, so a note's name will do if the knob reaches that far.
+    fn read_own_key(&self, text: &str) -> Option<f32> {
+        let is_key = matches!(self.range, Range::Int { .. }) && self.unit == Unit::None;
+        read_key(text).filter(|k| is_key && (self.min()..=self.max()).contains(k))
+    }
+
+    /// Accepts what [`Self::format`] prints, and what people type: bare numbers, "2k", "1,5 s",
+    /// "L25", choices in any case, on/off, and names of notes for keys and frequencies.
     pub fn parse(&self, text: &str) -> Option<f32> {
-        let t = text.trim();
-        let low = t.to_lowercase();
-        match self.range {
-            Range::Choice(o) => {
-                if let Some(i) = o.iter().position(|s| s.to_lowercase() == low) {
+        let low = text.trim().to_lowercase().replace('\u{2212}', "-");
+        let within = |v: f32| v.is_finite().then(|| v.clamp(self.min(), self.max()));
+        if let Some(key) = self.read_own_key(&low) {
+            return Some(key);
+        }
+        match (self.range, self.unit) {
+            (Range::Choice(o), _) => {
+                if let Some(i) = read_choice(o, text) {
                     return Some(i as f32);
                 }
             }
-            Range::Toggle => match low.as_str() {
+            (Range::Toggle, _) => match low.as_str() {
                 "on" | "true" | "yes" => return Some(1.0),
                 "off" | "false" | "no" => return Some(0.0),
                 _ => {}
             },
-            _ => {}
-        }
-        if self.unit == Unit::Pan {
-            if low == "c" {
-                return Some(0.0);
-            }
-            for (suffix, sign) in [("l", -1.0), ("r", 1.0)] {
-                if let Some(v) = low.strip_suffix(suffix) {
-                    return v.trim().parse::<f32>().ok().map(|v| sign * v / 50.0);
+            (_, Unit::Hz) => {
+                if let Some(key) = read_key(&low) {
+                    return within(440.0 * 2f32.powf((key - 69.0) / 12.0));
                 }
             }
+            (_, Unit::Pan) => {
+                if matches!(low.as_str(), "c" | "center" | "centre") {
+                    return within(0.0);
+                }
+                let number = low.trim_matches(|c: char| c.is_alphabetic() || c == ' ').replace(',', ".");
+                return within(number.parse::<f32>().ok()? * if low.contains('l') { -0.02 } else { 0.02 });
+            }
+            _ => {}
         }
-        let end = low
-            .char_indices()
-            .find(|(_, c)| !(c.is_ascii_digit() || matches!(c, '.' | '-' | '+')))
-            .map_or(low.len(), |(i, _)| i);
-        let v: f32 = low[..end].parse().ok()?;
-        let suffix = low[end..].trim();
-        let v = match (self.unit, suffix) {
-            (Unit::Percent, _) => v / 100.0,
-            (Unit::Hz, "k" | "khz") => v * 1000.0,
-            (Unit::Ms, "s") => v * 1000.0,
-            (Unit::Sec, "ms") => v / 1000.0,
-            _ => v,
+        let end = low.find(|c: char| !(c.is_ascii_digit() || matches!(c, '.' | ',' | '-' | '+'))).unwrap_or(low.len());
+        let (number, suffix) = (&low[..end], low[end..].trim());
+        // The last of the two is the decimal sign: "1,5", "1,234.5" and "1.234,5".
+        let number = match number.rfind('.') > number.rfind(',') {
+            true => number.replace(',', ""),
+            false => number.replace('.', "").replace(',', "."),
         };
-        v.is_finite().then(|| v.clamp(self.min(), self.max()))
+        let v: f32 = number.parse().ok()?;
+        within(match self.unit {
+            Unit::Percent => v / 100.0,
+            _ if suffix.starts_with('k') => v * 1000.0,
+            Unit::Ms if suffix.starts_with('s') => v * 1000.0,
+            Unit::Sec if suffix.starts_with('m') => v / 1000.0,
+            _ => v,
+        })
     }
 
     /// Factor from the plain value to the number people read: 100 for percentages, 50 for pan.
@@ -333,9 +382,7 @@ impl ParamSpec {
         let (id, unit) = (self.id, self.unit);
         match self.range {
             Range::Choice(o) => {
-                let exact = o.iter().position(|s| *s == t);
-                return exact
-                    .or_else(|| o.iter().position(|s| s.to_lowercase() == low))
+                return read_choice(o, &t)
                     .map(|i| i as f32)
                     .ok_or_else(|| Refusal::NotAValue(format!("{id} has no choice \"{t}\". Choices: {}.", o.join(", "))));
             }
@@ -350,6 +397,9 @@ impl ParamSpec {
         }
         if unit == Unit::Pan && matches!(low.as_str(), "c" | "center" | "centre") {
             return Ok(0.0);
+        }
+        if let Some(key) = self.read_own_key(&low) {
+            return Ok(key);
         }
         let end = low.find(|c: char| !(c.is_ascii_digit() || matches!(c, '.' | '-' | '+'))).unwrap_or(low.len());
         let suffix = low[end..].trim();
@@ -398,7 +448,9 @@ impl ParamSpec {
         let (min, max) = (self.min() as f64, self.max() as f64);
         // The ends are f32, so 0.05 typed exactly may land just outside.
         let slack = 1e-6 * min.abs().max(max.abs());
-        if v < min - slack || v > max + slack {
+        // Nor may an end be refused for looking rounder than it is: 0.5 ms is shown as "0 ms".
+        let shown = |end: f32| self.format(v as f32) == self.format(end);
+        if (v < min - slack && !shown(self.min())) || (v > max + slack && !shown(self.max())) {
             let (side, end) = if v < min { ("below the minimum", self.min()) } else { ("above the maximum", self.max()) };
             return Err(Refusal::OutOfRange(format!("{id} = {t} is {side} {}. Range {}.", self.format(end), range())));
         }

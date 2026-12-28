@@ -24,6 +24,8 @@ folder in `MPE_HOST_BUILD`. The exit code is 0 if every check passed.
    Then one note alone, while everything moves on the next channel: every sample must stay the same.
 4. Does the same with VST3 note expression, which other hosts use.
 5. Counts the parameters the host sees, and how they are marked.
+6. Gives null for channels, as VST3 allows when nobody uses them: every mixture on every port. Then leaves out
+   buses. A plugin that reads there anyway ends the whole program, without the last line of the report.
 
 After every take the saved state and all knob values are compared with those from before.
 
@@ -32,9 +34,10 @@ near the note over one second, so instruments with detuned voices read up to a c
 
 ## What the words mean
 
-`pass` and `FAIL` are ours. `wrap` marks a fault of `clap-wrapper` 0.18.0 that we cannot mend from here. It is shown but
+`pass` and `FAIL` are ours. `wrap` marks a fault of `clap-wrapper` 0.18.0 that only `Technical/patches` can mend. It is shown but
 not counted:
 
 - Poly pressure from a host that sends no note ids goes to the newest note instead of the pressed one.
 - Of several bends in one block only the last arrives.
 - The middle of the bend range is 0.6 cents low, because the wrapper cuts off decimals.
+- If a bus is missing, the plugin is not called, and what the output held before stays in it.

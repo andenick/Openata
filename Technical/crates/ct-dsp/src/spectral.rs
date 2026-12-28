@@ -101,6 +101,7 @@ struct Core {
     hop: usize,
     pos: usize,
     count: usize,
+    start: usize,
     window: Vec<f32>,
     scale: f32,
     fft: Fft,
@@ -120,10 +121,15 @@ impl Core {
             hop,
             pos: 0,
             count: 0,
+            start: 0,
             window,
             scale,
             fft: Fft::new(n),
         }
+    }
+    fn reset(&mut self) {
+        self.pos = 0;
+        self.count = self.start;
     }
     /// Advances one sample; true when a frame is due.
     #[inline]
@@ -172,6 +178,11 @@ macro_rules! stft_common {
         pub fn latency(&self) -> usize {
             self.core.n
         }
+        /// From the next reset until the next `prepare`, frames begin `samples` into a hop, so that
+        /// copies of a plugin with different values do not all transform in the same block.
+        pub fn set_start(&mut self, samples: usize) {
+            self.core.start = samples % self.core.hop;
+        }
         /// Centre frequency of a bin.
         pub fn bin_hz(&self, bin: usize) -> f32 {
             bin as f32 * self.core.sr / self.core.n as f32
@@ -199,8 +210,7 @@ impl Stft {
     /// Clears buffers.
     pub fn reset(&mut self) {
         self.ch.reset();
-        self.core.pos = 0;
-        self.core.count = 0;
+        self.core.reset();
     }
     stft_common!();
     /// Processes one sample. `f` receives the bins (DC to Nyquist) once per hop and edits them.
@@ -232,8 +242,7 @@ impl StereoStft {
     /// Clears buffers.
     pub fn reset(&mut self) {
         self.ch.iter_mut().for_each(Channel::reset);
-        self.core.pos = 0;
-        self.core.count = 0;
+        self.core.reset();
     }
     stft_common!();
     /// Processes one stereo sample. `f` receives the left and right bins once per hop.

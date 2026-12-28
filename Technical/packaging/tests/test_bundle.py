@@ -49,7 +49,7 @@ class Bundle(Case):
     def bundle(self, system, *args, **env):
         for more in ([], ["--programs"]):
             r = subprocess.run([sys.executable, "-c", RUN.format(system), PACKAGING.parent / "scripts/bundle.py", "--out", self.out, *more, *args], capture_output=True, text=True,
-                               env={**os.environ, "PATH": f"{self.t / 'bin'}:{os.environ['PATH']}", "CT_LOG": str(self.t / "log"), "CARGO_TARGET_DIR": str(self.t / "target"), **env})
+                               env={**os.environ, "PATH": f"{self.t / 'bin'}:{os.environ['PATH']}", "CT_LOG": str(self.t / "log"), "CARGO_TARGET_DIR": str(self.t / "target"), "CLAP_WRAPPER_CPP_DIR": str(self.t), **env})
             self.assertEqual(r.returncode, 0, r.stderr)
         return [json.loads(line) for line in (self.t / "log").read_text().splitlines()]
 

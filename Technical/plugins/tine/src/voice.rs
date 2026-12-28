@@ -138,7 +138,6 @@ pub struct Voice {
     thump_low: [f32; 2],
     rng: Rng,
     held: bool,
-    cut: bool,
     stale: bool,
     tuned: Play,
     set: Setup,
@@ -169,7 +168,6 @@ impl Voice {
             thump_low: [0.0; 2],
             rng: Rng::new(seed),
             held: false,
-            cut: false,
             stale: true,
             tuned: Play::default(),
             set: Setup::of(60, 0.0),
@@ -190,7 +188,7 @@ impl Voice {
         // Keys feel best when level follows a curve a little steeper than linear.
         let v = 1.0 - c.velocity * (1.0 - vel.powf(1.4));
         self.vel = v;
-        (self.held, self.cut) = (true, false);
+        self.held = true;
         self.tune(c, p);
         self.full = swing_mm(self.hz);
         let hard = (c.hardness + 0.45 * c.velocity * (vel - 0.7)).clamp(0.0, 1.0);
@@ -213,9 +211,6 @@ impl Voice {
         (self.held, self.stale) = (false, true);
         self.thump = self.thump.max(0.25 * c.action);
     }
-    pub fn cut(&mut self) {
-        (self.held, self.cut, self.stale, self.left, self.thump) = (false, true, true, 0.0, 0.0);
-    }
     fn tune(&mut self, c: &Common, p: &Play) {
         self.hz = midi_to_hz(self.key + c.tune + p.bend).clamp(10.0, 0.1 * c.sr);
         let scale = (self.hz / 130.81).powf(-0.42);
@@ -229,9 +224,6 @@ impl Voice {
             t60 *= (-5.0 * p.mute).exp();
             if !self.held {
                 t60 = t60.min(c.release * if i < 2 { 1.0 } else { 0.5 });
-            }
-            if self.cut {
-                t60 = 0.02;
             }
             let r = (-6.907_755 / (t60.max(0.005) as f64 * c.sr as f64)).exp();
             let (s, co) = (std::f64::consts::TAU * hz as f64 / c.sr as f64).sin_cos();

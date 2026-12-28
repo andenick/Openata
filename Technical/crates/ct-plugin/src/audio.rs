@@ -5,6 +5,7 @@ use clack_extensions::{params::PluginAudioProcessorParams, tail::*};
 use clack_plugin::{
     events::{Pckn, event_types::*, spaces::CoreEventSpace},
     prelude::*,
+    process::audio::{InputChannels, OutputChannels},
 };
 use ct_core::{Engine, Note, Timed, Transport, engine::MAX_NOTES_PER_BLOCK};
 use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
@@ -29,25 +30,8 @@ pub struct Audio<'a> {
     sr: f64,
     /// Samples since the latency last differed from what the host knows, once it does.
     latency_wait: Option<u32>,
-    /// Silent blocks this instance runs ahead by, see [`stagger`], and how many of them a reset
-    /// has left to do.
-    offset: u32,
-    owed: u32,
-}
-
-/// Instances that start together, as they do when a set loads, would all do their Fourier
-/// transforms in the same block and add up to one very slow one. So each effect first runs through
-/// a different number of silent blocks, up to 40 ms of them, and stays that far off its neighbours.
-fn stagger(engine: &mut Engine, blocks: u32) {
-    if engine.def.kind != ct_core::Kind::Effect {
-        return;
-    }
-    let mut out = vec![];
-    for _ in 0..blocks {
-        let (mut l, mut r) = ([0.0; 64], [0.0; 64]);
-        engine.process(&mut l, &mut r, None, &[], Transport::default(), &mut out);
-    }
-    engine.shared.snap.store(true, Relaxed);
+    /// The host plays: a reset now is heard, and one before the next start is not.
+    running: bool,
 }
 
 impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
@@ -59,10 +43,20 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
     ) -> Result<Self, PluginError> {
         let mut engine = Engine::new(&shared.plugin.def, shared.state.clone());
         engine.prepare(cfg.sample_rate as f32);
-        // Steps of five land neighbours on different blocks for every hop and buffer size in use.
+        // Copies that start together, as they do when a set loads, would all do their Fourier transforms
+        // in the same block. Steps of five land neighbours on different blocks for every hop and buffer
+        // size in use.
         static STARTED: AtomicU32 = AtomicU32::new(0);
-        let offset = STARTED.fetch_add(5, Relaxed) % 32;
-        stagger(&mut engine, offset);
+        let apart = STARTED.fetch_add(5, Relaxed) as usize % 32;
+        let keeps = engine.set_start(apart * 64);
+        if engine.def.kind == ct_core::Kind::Effect {
+            // Some work only happens in the first block, such as computing a room. Do it while there is
+            // time. More silence sets apart those that have no start of their own, until the next reset.
+            for _ in 0..1 + if keeps { 0 } else { apart } {
+                engine.process(&mut [0.0; 64], &mut [0.0; 64], None, &[], Transport::default(), &mut vec![]);
+            }
+            shared.state.snap.store(true, Relaxed);
+        }
         shared.latency.store(engine.latency() as u32, Relaxed);
         shared.tail.store((engine.tail() as f64 * cfg.sample_rate).min(i32::MAX as f64) as u32, Relaxed);
         shared.active.store(true, Relaxed);
@@ -81,18 +75,22 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
             ended: Vec::with_capacity(HELD),
             sr: cfg.sample_rate,
             latency_wait: None,
-            offset,
-            owed: 0,
+            running: false,
         })
     }
     fn deactivate(self, _main: &Main<'a>) {
         self.shared.active.store(false, Relaxed);
     }
+    fn start_processing(&mut self) -> Result<(), PluginError> {
+        self.running = true;
+        Ok(())
+    }
+    fn stop_processing(&mut self) {
+        self.running = false;
+    }
     fn reset(&mut self) {
-        self.engine.reset();
+        if self.running { self.engine.stop() } else { self.engine.reset() }
         self.held.clear();
-        // Not here: the host may be waiting, with other tracks playing.
-        self.owed = self.offset;
     }
 
     fn process(&mut self, process: Process, mut audio: clack_plugin::prelude::Audio, events: Events) -> Result<ProcessStatus, PluginError> {
@@ -115,13 +113,6 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
         };
         self.out.clear();
         let (mut from, mut idx, count) = (0u32, 0u32, events.input.len());
-        if self.owed > 0 {
-            let still = count == 0 && self.l[..n].iter().chain(&self.r[..n]).all(|x| *x == 0.0);
-            self.owed = if still { self.owed - 1 } else { 0 };
-            if still {
-                stagger(&mut self.engine, 1);
-            }
-        }
         if count == 0 {
             // VST3 hosts are never told that a plugin sleeps, so it has to see to that itself.
             let sc = side.then(|| (&self.side[0][..n], &self.side[1][..n]));
@@ -170,7 +161,7 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
         self.watch_latency(n as u32);
 
         // Plugins that send notes must keep running to hear the transport.
-        let may_sleep = self.engine.def.kind != ct_core::Kind::Midi && self.engine.is_quiet();
+        let may_sleep = self.engine.def.kind != ct_core::Kind::Midi && !self.engine.is_moving() && self.engine.is_quiet();
         Ok(if may_sleep { ProcessStatus::Sleep } else { ProcessStatus::Continue })
     }
 }
@@ -238,34 +229,58 @@ impl PluginTailImpl for Audio<'_> {
     }
 }
 
-/// Copies a port into two channels. Mono becomes both, a missing port becomes silence.
+/// VST3 hosts may give null as the address of a channel that nobody uses (ivstaudioprocessor.h).
+/// Turning such a channel into a slice would crash, so look at the address first.
+fn is_there<S>(channels: &[*mut S], c: u32) -> bool {
+    channels.get(c as usize).is_some_and(|x| !x.is_null())
+}
+/// Copies a port into two channels. Mono becomes both; a missing port or channel becomes silence.
+/// False if nothing is there.
 fn read_port(audio: &clack_plugin::prelude::Audio, port: usize, l: &mut [f32], r: &mut [f32]) -> bool {
-    if let Some(ch) = audio.input_port(port).and_then(|p| p.channels().ok()).and_then(|c| c.into_f32())
-        && let Some(a) = ch.channel(0)
-    {
-        let b = ch.channel(1).unwrap_or(a);
-        let n = l.len();
-        l.copy_from_slice(&a[..n]);
-        r.copy_from_slice(&b[..n]);
-        return true;
+    fn read<S: Copy>(ch: InputChannels<S>, f32: impl Fn(S) -> f32, out: [&mut [f32]; 2]) -> bool {
+        let mut any = false;
+        for (c, out) in (0..).zip(out) {
+            let c = if ch.channel_count() == 1 { 0 } else { c };
+            if is_there(ch.raw_data(), c)
+                && let Some(x) = ch.channel(c)
+            {
+                out.iter_mut().zip(x).for_each(|(o, x)| *o = f32(*x));
+                any = true;
+            }
+        }
+        any
     }
     l.fill(0.0);
     r.fill(0.0);
-    false
+    match audio.input_port(port).and_then(|p| p.channels().ok()) {
+        Some(SampleType::F32(ch) | SampleType::Both(ch, _)) => read(ch, |x| x, [l, r]),
+        Some(SampleType::F64(ch)) => read(ch, |x| x as f32, [l, r]),
+        None => false,
+    }
 }
 fn write_port(audio: &mut clack_plugin::prelude::Audio, l: &[f32], r: &[f32]) {
-    for port in 0..audio.output_port_count() {
-        let Some(mut p) = audio.output_port(port) else { continue };
-        let Some(mut ch) = p.channels().ok().and_then(|c| c.into_f32()) else { continue };
+    fn write<S: Copy>(mut ch: OutputChannels<S>, main: bool, sample: impl Fn(f32) -> S, l: &[f32], r: &[f32]) {
         let channels = ch.channel_count();
         for c in 0..channels {
-            let Some(out) = ch.channel_mut(c) else { continue };
-            match (port, c, channels) {
-                (0, 0, 1) => out.iter_mut().zip(l.iter().zip(r)).for_each(|(o, (a, b))| *o = 0.5 * (a + b)),
-                (0, 0, _) => out[..l.len()].copy_from_slice(l),
-                (0, 1, _) => out[..r.len()].copy_from_slice(r),
-                _ => out.fill(0.0),
+            if !is_there(ch.raw_data(), c) {
+                continue;
             }
+            let Some(out) = ch.channel_mut(c) else { continue };
+            let out = out.iter_mut().zip(l.iter().zip(r));
+            match (main, c, channels) {
+                (true, 0, 1) => out.for_each(|(o, (l, r))| *o = sample(0.5 * (l + r))),
+                (true, 0, _) => out.for_each(|(o, (l, _))| *o = sample(*l)),
+                (true, 1, _) => out.for_each(|(o, (_, r))| *o = sample(*r)),
+                _ => out.for_each(|(o, _)| *o = sample(0.0)),
+            }
+        }
+    }
+    for port in 0..audio.output_port_count() {
+        let Some(mut p) = audio.output_port(port) else { continue };
+        match p.channels() {
+            Ok(SampleType::F32(ch) | SampleType::Both(ch, _)) => write(ch, port == 0, |x| x, l, r),
+            Ok(SampleType::F64(ch)) => write(ch, port == 0, |x| x as f64, l, r),
+            Err(_) => {}
         }
     }
 }
@@ -297,7 +312,7 @@ fn read_note(e: &UnknownEvent) -> Option<Note> {
         },
         CoreEventSpace::NoteChoke(n) => match key(n.pckn()) {
             Some(k) => Note::Off { key: k, vel: 1.0, ch: ch(n.pckn()) },
-            None => Note::AllOff,
+            None => Note::SoundOff,
         },
         CoreEventSpace::NoteExpression(x) => {
             let (key, ch, v) = (key(x.pckn()), ch(x.pckn()), x.value() as f32);
@@ -319,7 +334,8 @@ fn read_note(e: &UnknownEvent) -> Option<Note> {
                 0x90 if b > 0 => Note::On { key: a, vel: u(b), ch },
                 0x80 | 0x90 => Note::Off { key: a, vel: u(b), ch },
                 0xa0 => Note::Pressure { v: u(b), ch, key: Some(a) },
-                0xb0 if a == 120 || a == 123 => Note::AllOff,
+                0xb0 if a == 120 => Note::SoundOff,
+                0xb0 if a == 123 => Note::AllOff,
                 0xb0 if a == 74 => Note::Timbre { v: u(b), ch, key: None },
                 0xb0 => Note::Cc { cc: a, v: u(b), ch },
                 0xd0 => Note::Pressure { v: u(a), ch, key: None },
@@ -349,5 +365,6 @@ fn write_note(out: &mut OutputEvents, t: &Timed) {
             out.try_push(MidiEvent::new(t.at, 0, [0xe0 | ch, (x & 127) as u8, (x >> 7) as u8]))
         }
         Note::AllOff => out.try_push(midi(0xb0, 123, 0.0)),
+        Note::SoundOff => out.try_push(midi(0xb0, 120, 0.0)),
     };
 }

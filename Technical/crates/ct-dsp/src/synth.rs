@@ -300,6 +300,8 @@ struct Voice {
     step: f32,
     gain: f32,
     pending: Option<(u8, f32, bool)>, // note, velocity, still held
+    starts: u8,                       // `Start` events still in the queue
+    taken: bool,                      // a `Start` was read since the last tick
 }
 
 /// Maps MIDI notes to `N` voices: polyphony, mono, legato, glide, sustain pedal and click-free
@@ -326,6 +328,7 @@ pub struct VoiceAllocator<const N: usize> {
     queue: [Option<VoiceEvent>; 128],
     head: usize,
     len: usize,
+    any_taken: bool,
 }
 
 impl<const N: usize> VoiceAllocator<N> {
@@ -341,6 +344,8 @@ impl<const N: usize> VoiceAllocator<N> {
             step: 0.0,
             gain: 1.0,
             pending: None,
+            starts: 0,
+            taken: false,
         };
         Self {
             voices: [v; N],
@@ -356,6 +361,7 @@ impl<const N: usize> VoiceAllocator<N> {
             queue: [None; 128],
             head: 0,
             len: 0,
+            any_taken: false,
         }
     }
     /// Sets the sample rate and frees all voices.
@@ -370,6 +376,7 @@ impl<const N: usize> VoiceAllocator<N> {
             v.state = VoiceState::Free;
             v.pending = None;
             v.gain = 1.0;
+            (v.starts, v.taken) = (0, false);
         }
         self.held = 0;
         self.len = 0;
@@ -392,6 +399,9 @@ impl<const N: usize> VoiceAllocator<N> {
         if self.len < self.queue.len() {
             self.queue[(self.head + self.len) % self.queue.len()] = Some(e);
             self.len += 1;
+            if let VoiceEvent::Start { voice, .. } = e {
+                self.voices[voice].starts += 1;
+            }
         }
     }
     /// Next pending instruction. Drain it before rendering each sample or block.
@@ -403,6 +413,11 @@ impl<const N: usize> VoiceAllocator<N> {
         let e = self.queue[self.head].take();
         self.head = (self.head + 1) % self.queue.len();
         self.len -= 1;
+        if let Some(VoiceEvent::Start { voice, .. }) = e {
+            self.voices[voice].starts -= 1;
+            self.voices[voice].taken = true;
+            self.any_taken = true;
+        }
         e
     }
     fn set_pitch(&mut self, i: usize, note: u8, from: Option<f32>) {
@@ -565,9 +580,15 @@ impl<const N: usize> VoiceAllocator<N> {
         }
     }
     /// Tells the allocator that a voice has become silent.
+    ///
+    /// A note that dies away while its voice is being handed to a new one means the old note: the
+    /// report is ignored while the new `Start` waits in the queue, and after it has been read until
+    /// the next [`tick`](Self::tick). So render the old note to its end first, report, then start.
     pub fn voice_finished(&mut self, voice: usize) {
         if let Some(v) = self.voices.get_mut(voice)
             && v.pending.is_none()
+            && v.starts == 0
+            && !v.taken
         {
             v.state = VoiceState::Free;
         }
@@ -575,6 +596,9 @@ impl<const N: usize> VoiceAllocator<N> {
     /// Advances glides and steal fades by one sample.
     #[inline]
     pub fn tick(&mut self) {
+        if std::mem::take(&mut self.any_taken) {
+            self.voices.iter_mut().for_each(|v| v.taken = false);
+        }
         for i in 0..N {
             let v = &mut self.voices[i];
             if v.step != 0.0 {

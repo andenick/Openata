@@ -1,6 +1,5 @@
 //! Bend: phase distortion with two lines.
 
-mod down;
 mod hands;
 mod line;
 mod picture;

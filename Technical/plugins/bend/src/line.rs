@@ -1,9 +1,9 @@
 //! Phase distortion: a cosine read at an uneven speed. Every shape is a continuous function of the
 //! phase and of `d`, the distortion, so nothing clicks while it moves.
 
-use crate::down::Down;
 use crate::hands::{Bank, Hand};
 use ct_core::CHUNK;
+use ct_dsp::shape::Down;
 use ct_dsp::synth::{Adsr, StartKind};
 use ct_dsp::util::midi_to_hz;
 use std::sync::OnceLock;
@@ -171,7 +171,6 @@ struct Voice {
     phase: [u32; 2],
     env: Adsr,
     vel: f32,
-    quick: bool,
     /// Sweep envelope: rising or falling, and where it is.
     rising: bool,
     bend: f32,
@@ -185,7 +184,7 @@ struct Voice {
 }
 impl Voice {
     fn new() -> Self {
-        Self { phase: [0; 2], env: Adsr::new(), vel: 0.0, quick: false, rising: false, bend: 0.0, was: None, still: 0.0, loud: 0.0, shape: [0; 2], swap: 1.0 }
+        Self { phase: [0; 2], env: Adsr::new(), vel: 0.0, rising: false, bend: 0.0, was: None, still: 0.0, loud: 0.0, shape: [0; 2], swap: 1.0 }
     }
 }
 
@@ -267,11 +266,10 @@ impl Bank for Core {
         }
         if kind != StartKind::Legato {
             s.env.trigger();
-            (s.vel, s.quick, s.rising) = (hand.vel, false, true);
+            (s.vel, s.rising) = (hand.vel, true);
         }
     }
-    fn release(&mut self, v: usize, quick: bool) {
-        self.voice[v].quick |= quick;
+    fn release(&mut self, v: usize) {
         self.voice[v].env.release();
     }
     fn render(&mut self, v: usize, hand: &Hand, from: usize, to: usize) -> bool {
@@ -337,7 +335,7 @@ impl Bank for Core {
 
         let e = {
             let [a, d, sus, r] = k.env;
-            s.env.set(a.max(0.5), d, sus.max(if k.press_to == 3 { hand.press } else { 0.5 * press(0).max(0.0) }), if s.quick { 25.0 } else { r });
+            s.env.set(a.max(0.5), d, sus.max(if k.press_to == 3 { hand.press } else { 0.5 * press(0).max(0.0) }), r);
             (0..to - from).fold(0.0, |_, _| s.env.tick())
         };
         let swell = if k.press_to == 3 {

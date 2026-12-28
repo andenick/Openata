@@ -14,7 +14,8 @@ const LONG: usize = 4096;
 /// that a stretch of this length can always be read in one piece.
 const BLOCK: usize = 32;
 const ROOM: usize = LONG + BLOCK + 4;
-/// Steps in a chunk of 32 samples, down to a host rate of 16 kHz.
+/// Most steps in a chunk of 32 samples: enough down to a host rate of 16 kHz. Below that the string is
+/// too low, but nothing breaks.
 const MOST: usize = 200;
 
 /// What the right hand and the left hand do during one chunk.
@@ -131,7 +132,16 @@ pub fn hurry(speed: f32) -> f32 {
 
 impl Bowed {
     pub fn new(seed: u64) -> Self {
-        Self { neck: Box::new([0.0; ROOM]), body: Box::new([0.0; ROOM]), at: 0, len: 400.0, near: 48.0, speed: 0.0, force: 0.0, gain: 0.0, thin: 0.0, grain: 0.0, lp: 0.0, grips: true, ear: Ear::new(), tick: 0, dust: (seed as u32).wrapping_mul(2_654_435_761) | 1, noise: 0.0, out: [0.0; 2], hist: [0.0; 4], pos: 0.0, fresh: true, known: [0; 2], start: 0.0, corner: 0.7 }
+        Self::with(Box::new([0.0; ROOM]), Box::new([0.0; ROOM]), seed)
+    }
+    /// As new, in the memory it has: resets come on the audio thread.
+    pub fn renewed(mut self, seed: u64) -> Self {
+        self.neck.fill(0.0);
+        self.body.fill(0.0);
+        Self::with(self.neck, self.body, seed)
+    }
+    fn with(neck: Box<[f32; ROOM]>, body: Box<[f32; ROOM]>, seed: u64) -> Self {
+        Self { neck, body, at: 0, len: 400.0, near: 48.0, speed: 0.0, force: 0.0, gain: 0.0, thin: 0.0, grain: 0.0, lp: 0.0, grips: true, ear: Ear::new(), tick: 0, dust: (seed as u32).wrapping_mul(2_654_435_761) | 1, noise: 0.0, out: [0.0; 2], hist: [0.0; 4], pos: 0.0, fresh: true, known: [0; 2], start: 0.0, corner: 0.7 }
     }
     /// Silence, except that the string already moves as if a bow of speed `start` had been on it.
     /// Real players need years to make a note speak at once; this is the shortcut.
@@ -251,12 +261,13 @@ impl Bowed {
             }
             *s = (total, self.pos);
         }
+        let total = total.min(MOST);
         let mut heard = [0.0f32; MOST + 4];
         heard[..4].copy_from_slice(&self.hist);
         let (mut behind, mut before, mut moved) = ([0.0f32; BLOCK], [0.0f32; BLOCK], [0.0f32; BLOCK]);
         let (mut lp, mut noise, mut grips, mut low) = (self.lp, self.noise, self.grips, self.out);
         let mut done = 0;
-        while done < total.min(MOST) {
+        while done < total {
             // Both waves come back after no fewer steps than this, so so many can be read at once.
             let (x, y) = (self.near + dp - 1.0, self.len + dl - self.near - dp - 1.0);
             let m = (total - done).min(BLOCK).min(x as i32 as usize).min(y as i32 as usize).min(Self::steady(x, dp)).min(Self::steady(y, dl - dp)).max(1);

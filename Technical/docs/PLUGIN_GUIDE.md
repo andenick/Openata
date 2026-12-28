@@ -40,7 +40,7 @@ The battery writes `Outputs/screenshots/<slug>_dark.png` (defaults) and `<slug>_
 - Random generators have a fixed seed. Two instances must render the same.
 - Work at any sample rate from 44.1 to 192 kHz with the same tuning and times.
 - Tempo sync reads `c.transport`; lock phase to `beat` while playing so loops repeat exactly, and keep running when stopped.
-- Instruments: handle velocity, sustain pedal (CC 64), pitch bend (`Bend` with and without key), pressure and timbre where they make sense, voice stealing without clicks, and `AllOff`. Default level: one note at velocity 0.8 peaks between -18 and -9 dBFS, and a four-note chord does not clip.
+- Instruments: handle velocity, sustain pedal (CC 64), pitch bend (`Bend` with and without key), pressure and timbre where they make sense, voice stealing without clicks, and `AllOff` (CC 123), which is a normal release. CC 120 and a reset by the host are done by the engine through `reset`, which has to silence tails too and must not allocate. Default level: one note at velocity 0.8 peaks between -18 and -9 dBFS, and a four-note chord does not clip.
 - CPU budget in the battery's printout (optimised test build): under 5 % of a core for simple effects, 15 % for heavy ones and for eight-voice instruments. Explain anything above that in NOTES.
 
 ### Touch: pressure, slide and bend (instruments)

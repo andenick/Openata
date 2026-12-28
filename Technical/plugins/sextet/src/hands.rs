@@ -27,8 +27,7 @@ pub struct Hand {
 pub trait Bank {
     /// Begin a note. `Legato` only changes the pitch.
     fn start(&mut self, v: usize, hand: &Hand, kind: StartKind);
-    /// `quick`: everything must stop.
-    fn release(&mut self, v: usize, quick: bool);
+    fn release(&mut self, v: usize);
     /// Add samples `from..to` of the chunk; false when the voice has become silent.
     fn render(&mut self, v: usize, hand: &Hand, from: usize, to: usize) -> bool;
 }
@@ -71,10 +70,7 @@ impl<const N: usize> Hands<N> {
                 Note::On { key, vel, .. } => self.va.note_on(key, vel),
                 Note::Off { key, .. } => self.va.note_off(key),
                 Note::Cc { cc: 64, v, .. } => self.va.set_pedal(v >= 0.5),
-                Note::AllOff => {
-                    self.va.all_notes_off();
-                    (0..N).filter(|&v| self.va.is_active(v)).for_each(|v| bank.release(v, true));
-                }
+                Note::AllOff => self.va.all_notes_off(),
                 _ => {}
             }
         }
@@ -126,8 +122,7 @@ impl<const N: usize> Hands<N> {
             }
             let h = &mut self.hand[v];
             h.pitch = self.va.pitch(v) + h.finger.bend;
-            // At gain 0 the voice already belongs to a note that has yet to start.
-            if !bank.render(v, h, from, to) && h.gain[1] > 0.0 {
+            if !bank.render(v, h, from, to) {
                 self.va.voice_finished(v);
             }
             h.gain[0] = h.gain[1];
@@ -153,7 +148,7 @@ impl<const N: usize> Hands<N> {
             }
             VoiceEvent::Release { voice } => {
                 self.hand[voice].held = false;
-                bank.release(voice, false);
+                bank.release(voice);
             }
         }
     }

@@ -1,0 +1,2278 @@
+slug,preset,checksum,peak_dbfs,lufs,latency_samples
+anvil,"Rosewood",bf6adf537d7dd2a4,-7.11,-22.09,0
+anvil,"Temple bell",ec2c05c953b8c52b,-3.28,-15.94,0
+anvil,"Hammered wire",1a6f5c4ab61f8909,-5.30,-23.58,0
+anvil,"Glass harp",4308845bc25d06ce,-9.97,-21.51,0
+anvil,"Played by pressure",4e3ca14278d9e7ce,-9.21,-22.41,0
+anvil,"Frame drum",8b34ee95342559b1,-8.05,-27.09,0
+anvil,"Struck sheet",b8f3fb06ef1ad71c,-6.64,-20.72,0
+anvil,"Breath in a pipe",b8395cccc5dd71c5,-9.60,-23.45,0
+anvil,"Tiny glockenspiel",699dcf37278f5ba6,-5.29,-18.94,0
+anvil,"Kalimba in the kitchen",06bfe595d38e8654,-2.24,-19.40,0
+anvil,"Wood block melody",8172f798c0c39516,-1.84,-22.57,0
+anvil,"Handbell row",5068e654f75aa447,-2.15,-17.02,0
+anvil,"Gong below the stairs",6eed9f0efcefb5e1,-5.00,-17.53,0
+anvil,"Nylon by the window",5fad143b03f52aae,-2.79,-17.39,0
+anvil,"Muted wire bass",183f605901a8b2de,-1.80,-20.21,0
+anvil,"Toy piano upstairs",6e7cb8800cc8936c,-1.15,-22.11,0
+anvil,"Harp in a stairwell",bf1a463f8d1fdf31,-3.28,-15.80,0
+anvil,"Nervous clavichord",174d11c111ff9f99,-0.19,-22.22,0
+anvil,"Bowed sheet of brass",181c001c124ff396,-6.61,-17.61,0
+anvil,"Cello of planks",a839b153e6798704,-4.88,-18.91,0
+anvil,"Wind over bottles",8f491d1dcb58f6d7,-9.62,-21.50,0
+anvil,"Bells rubbed, not rung",1a5c979a82ebe12b,-10.22,-21.89,0
+anvil,"Vibraphone with a motor",64154d7ab1abebaa,-4.34,-18.98,0
+anvil,"Scraped sixteenths",19e286885e15cf90,-2.50,-16.64,0
+anvil,"Wood turns to bronze",79c5dbce67661c28,-4.57,-17.62,0
+anvil,"Never the same spot",501a5176ec5e9652,-2.89,-17.85,0
+anvil,"Vibes that sing on",e7f7bf58ff5161c3,-3.41,-15.41,0
+anvil,"Squeezed hand drum",d796cac4f1dc3ed0,-3.20,-19.32,0
+anvil,"Palm on the strings",2ac593036aea60a2,-2.03,-19.09,0
+anvil,"Only the finger",f4514d69e81dcf5d,-10.81,-20.49,0
+anvil,"Leaning steel guitar",afda97af65e8a837,-2.11,-17.16,0
+anvil,"Rub with the thumb",904c154dff538190,-3.13,-18.92,0
+anvil,"Hand on the bow",eaf9f7979d81d241,-4.56,-20.06,0
+anvil,"Hall behind the hand",5688af1adf83d3f2,-1.56,-17.08,0
+anvil,"Pinch to stop the bell",3855248cba080b08,-2.32,-15.37,0
+anvil,"Shipyard at night",3bfbe2e8660754f8,-3.06,-16.84,0
+anvil,"Gravel in a drum",2640a1e6ae76fe6c,-3.82,-17.51,0
+anvil,"Broken clock tower",3428d22ce095c484,-2.20,-15.05,0
+backline,"Edge of breakup",b941db78256962ea,-13.30,-24.07,79
+backline,"Glass clean",225fdc437a3e311a,-10.58,-22.04,79
+backline,"Classic rock rhythm",05fb01ceaccf2ca2,-16.69,-26.08,79
+backline,"Tight and modern",0befe11fe1f31a94,-13.79,-24.27,79
+backline,"Singing lead",c085c2b2accc8357,-17.68,-27.57,79
+backline,"Bass with a voice",91fc60a0e755f207,-13.21,-23.76,79
+backline,"Cranked little combo",dda49ffa024367e8,-15.81,-26.37,79
+backline,"Battery amp",693f03d76b48f650,-12.18,-22.03,79
+backline,"Late-night blues",a87a058f0e393d19,-15.27,-25.09,79
+backline,"Jazz box, tone rolled off",417665a58e9ddeac,-11.15,-22.79,79
+backline,"Hollow wall of chords",8f78190c67fe9469,-14.28,-23.63,79
+backline,"Electric piano in a combo",3c79a3acb6229a63,-13.80,-25.22,79
+backline,"For your own cabinet",bdc1f963afff91de,-19.59,-23.37,79
+backline,"Flatwound thump",886c1d24bd8b93eb,-9.72,-20.47,79
+backline,"Pick and grind",f9ed04af0446245d,-6.68,-19.24,79
+backline,"Synth bass through a stack",a62ed1fc78675d4d,-10.27,-20.55,79
+backline,"Drum loop in the garage",0656a09a4e153b9b,-8.68,-21.59,79
+backline,"Snare through a tiny speaker",94175debdb2a7ac8,-7.31,-20.22,79
+backline,"Loop through the bass rig",76051563e16804ea,-12.95,-21.13,79
+backline,"Eighth-note tremolo",3ddfe896550bf967,-8.18,-22.67,79
+backline,"Mic swings past the cone",205f233bf2879fe4,-15.07,-25.55,79
+backline,"Gain climbs for four bars",a8857f98b85f8313,-13.24,-24.60,79
+backline,"Dig in for dirt",c6cca5fb9bd3fafe,-14.69,-24.91,79
+backline,"Open hand, open gain",72effdb662d35039,-12.79,-23.42,79
+backline,"Walk the microphone",7fa919c8b1ce9cfb,-15.08,-24.35,79
+backline,"Conduct the tone knobs",a75e0733ebc7ba4b,-13.24,-24.65,79
+backline,"Supply about to fail",c356c2264790edc0,-15.36,-24.98,79
+backline,"Wasp in a tin",e95d975c54d617f5,-17.03,-24.19,79
+backline,"Band behind the wall",52c6b59b78f2bac2,-15.20,-25.69,79
+balm,"Harsh vocal",a3e6b71142b28f16,-6.02,-20.59,2048
+balm,"Gentle mix polish",578b87f13b221d95,-6.02,-20.54,4096
+balm,"Brittle cymbals",b90aa57270c46a01,-6.02,-20.59,2048
+balm,"Ringing snare",9f7360a7a7360e75,-6.15,-20.76,1024
+balm,"Honky guitar",a3fbd7b0d173d2ce,-6.02,-20.65,2048
+balm,"Mud and boom",9a54198cefd5c081,-6.17,-20.61,4096
+balm,"Flatten everything",8c44eef12845f6d0,-6.43,-20.44,2048
+balm,"What does it hear",f64018ae7b6eeef5,-22.56,-39.31,2048
+balm,"Only the S sounds",6a2062fc473ac13f,-6.02,-20.61,1024
+balm,"Shouted takes, calmer",c23ccdf3fe01ea0e,-6.02,-20.59,2048
+balm,"Nose out of the voice",3998c9ce377eed66,-6.02,-20.59,2048
+balm,"Tom without the drone",f32b1718657166b4,-6.37,-20.66,4096
+balm,"Wash off the sides",db6e96267cebd914,-6.02,-20.59,2048
+balm,"Clap without the sting",5b35a761719bc15b,-6.02,-20.61,1024
+balm,"Glassy synth, less glass",da1c4b965612af0a,-6.02,-20.52,4096
+balm,"Piano hammers in felt",d37afd115eb376ed,-6.02,-20.59,2048
+balm,"Feedback on a leash",e28b5ea9cfafb2bb,-6.02,-20.52,4096
+balm,"Overtones light up in turn",f6e901a0a4484c04,-6.31,-23.37,2048
+balm,"Hazy beat, sharp beat",e67a49a7f8a70f55,-7.82,-21.33,1024
+balm,"Louder means softer",faa423f073ddcc7f,-7.10,-21.22,2048
+balm,"Hand smooths the sound",15813b599bac6fd3,-6.78,-21.34,1024
+balm,"Point at the sore spot",784993e17aabf441,-7.00,-21.55,1024
+balm,"Pinch to hear the pain",342cbc018b3c9f52,-6.24,-20.80,1024
+balm,"Only the ringing",d6c26d9f43c2e821,-12.94,-27.98,2048
+balm,"Wax museum",4b4405d565211fea,-5.43,-20.04,2048
+balm,"Hollow centre, raw sides",e55b851d70f90b0a,-7.84,-22.30,2048
+bend,"Plastic sunset",2699d0142378103b,-0.79,-17.69,0
+bend,"Rubber band",39dbdd4ef5b14af9,-16.59,-29.50,0
+bend,"Toy brass",6cc3e28ae0e93521,-1.81,-17.42,0
+bend,"Glass organ",7614e41d8c19d807,-0.04,-16.13,0
+bend,"Whistling comb",053d539a98ee2b51,-12.01,-21.68,0
+bend,"Ice bells",d40a13fcfb375d94,-2.29,-17.90,0
+bend,"Breath and bow",bf310e45f750382e,-12.46,-26.04,0
+bend,"Opening door",394b44f49e4f0199,-2.69,-17.30,0
+bend,"Warehouse floor",f6b4e4619ddfb09d,-10.37,-18.68,0
+bend,"Squelch in the corner",85b4ac0649913da1,-10.77,-20.92,0
+bend,"Hollow steps",16556a064d52d708,-13.12,-19.56,0
+bend,"Upright in plastic",b0e63ddaa4305801,-8.98,-18.99,0
+bend,"Thin and funky",88daff98ba37abac,-2.92,-21.60,0
+bend,"Parallel fifths",4493222d8014e77a,-11.36,-19.72,0
+bend,"Glass whistle",e2c46ee819dd7267,-9.70,-21.11,0
+bend,"Tearing open",e949e665cb0b40ef,-11.71,-21.83,0
+bend,"Winter window",bf364286738001e6,-2.33,-16.66,0
+bend,"Dark velvet",a7af0dcc26cd24b2,-2.49,-17.65,0
+bend,"Fifths in fog",8b3cbbf4fa4be72c,-3.57,-17.62,0
+bend,"Pumping eighths",274f4924fe77f816,0.88,-16.38,0
+bend,"Four-bar sunrise",3d465782e3974f0e,-2.23,-16.77,0
+bend,"Lines trade places",1e5ef42014030a4c,-2.62,-18.95,0
+bend,"Dice filter",f09f3eaaf94580df,0.08,-15.95,0
+bend,"Dotted wobble",d8c1d419026c2fcd,-10.63,-22.13,0
+bend,"Push it open",9763c82ffa521b40,-1.51,-16.84,0
+bend,"Squeeze the comb",5fddc8243c97d343,-10.67,-21.70,0
+bend,"Ring finger",c17e2ff159c16432,-1.25,-15.99,0
+bend,"Bow of straight lines",3b0215a9c003869d,-7.93,-18.51,0
+bend,"Lip and valve",ae4927461a9d154b,-15.52,-22.78,0
+bend,"Press to hush",2805c5957a5c9213,-0.13,-16.55,0
+bend,"Two throats",47b708e3035f485c,-17.20,-23.61,0
+bend,"Fist to open palm",d1011978d4c9557e,-2.74,-17.66,0
+bend,"Second line on a string",7cde4ebc0d60b6d1,-0.97,-17.45,0
+bend,"Dance to wake it",136ad842a5b7ecac,-0.81,-17.25,0
+bend,"Robot argument",5cc263ddb17683bf,0.30,-17.18,0
+bend,"Fire engine in a pipe",6770939a51a4bf4f,-1.45,-16.80,0
+bend,"Fax from the void",849c54c947cc8a51,-0.77,-17.93,0
+bend,"Row of teeth",3355021e5a8d17ea,-5.94,-21.12,0
+berth,"Room for the voice",2c11f021f3838744,-10.35,-23.19,2048
+berth,"Kick over bass",301894d45acb3fc2,-7.24,-23.67,1024
+berth,"Lead over pads",8ad5bc8651faed51,-11.35,-23.90,4096
+berth,"Snare through guitars",ac30714fad4ac37b,-11.57,-24.22,1024
+berth,"Reverb steps aside",df1a4121c7eb8954,-18.75,-34.48,2048
+berth,"Whole-mix pump",86331f7892c189a6,-27.91,-42.59,1024
+berth,"Vocoder shadow",2a868654a200ed25,-29.66,-43.76,2048
+berth,"Sides make way",b4bbd4a3949e3f90,-6.02,-20.96,2048
+berth,"Sub waits for the kick",4b24f29b05f4ca45,-6.32,-21.39,1024
+berth,"Long kick, long bow",eeb93369fccaa115,-10.31,-26.46,2048
+berth,"Two basses, one floor",d425c2d1221f6f7a,-12.80,-28.97,4096
+berth,"Words over strummed chords",7cda9eab9e586d15,-6.01,-20.60,2048
+berth,"Piano leaves the middle",4aec1dff4ecf4951,-10.42,-23.52,2048
+berth,"Rhythm parts under a solo",20c751b8610d5788,-8.99,-21.96,2048
+berth,"Pad under a lead line",157ab8823912cf90,-8.41,-22.51,4096
+berth,"Breathing pad",7079e38a607e0815,-21.73,-36.58,2048
+berth,"Drone bows to the drums",f6bf4db71db48c24,-25.16,-40.01,1024
+berth,"Room on two and four",00fc7c85f0ce1d73,-6.02,-23.95,1024
+berth,"Pump grows over four bars",5847e7838ec206ca,-6.97,-25.51,1024
+berth,"Gap swings side to centre",f97ab8782dd858f3,-8.84,-25.19,2048
+berth,"Hand makes the room",96ed4ad2bd68e61d,-10.91,-25.60,1024
+berth,"Point to who moves",490e607f449eab33,-11.91,-25.44,1024
+berth,"Open hand, wider gap",e7108887388dd869,-6.73,-22.43,1024
+berth,"Speak through the pad",cabc4b47136a8310,-3.60,-18.24,1024
+berth,"Negative of the beat",e2e16434d2f1def2,-27.02,-41.61,1024
+berth,"Slow bruise",4f7443acc34942a2,-26.01,-40.57,2048
+bowl,"Temple bowl",6f056b7a1f6862ae,-1.68,-13.58,0
+bowl,"Rubbed by pressure",86c9462237b40f50,-12.75,-24.25,0
+bowl,"Glass choir",b32463f549208626,-11.67,-22.96,0
+bowl,"Crystal pool",487d9bc2ad701dca,-3.27,-14.91,0
+bowl,"Water bowl",72462927c004d879,-1.93,-14.21,0
+bowl,"Tin toy",bf87562eed96ffff,-3.47,-18.13,0
+bowl,"Evening bell",67fa98ae7d359de4,-1.59,-14.04,0
+bowl,"Rusty rim",780ef85dfa934804,-7.35,-19.29,0
+bowl,"Clock tower",c2f0135107e9dac0,-1.54,-12.51,0
+bowl,"Low gong",fcc5908744c18753,-1.83,-12.99,0
+bowl,"Bicycle bell",f50c95d7816f9d50,-2.96,-18.36,0
+bowl,"Plates in the wind",a874239def1f3d51,-2.92,-17.81,0
+bowl,"Handbells",b17d5c8dd73b2d35,-2.41,-15.89,0
+bowl,"Crystal music box",f48dfa68ba06b5e3,-1.55,-16.11,0
+bowl,"Thumbs on tin",a2ab69017a74fb78,-2.12,-18.09,0
+bowl,"A toast",f2ae79245e84be9d,-2.64,-19.49,0
+bowl,"Wet mallets",43b36d04b01e2a5d,-1.23,-14.81,0
+bowl,"Crystal, no strike",0b9699d0e9d2a98b,-9.09,-18.62,0
+bowl,"Hard-rubbed bronze",62dfe8e41884cfea,-2.64,-16.13,0
+bowl,"Bowls behind the hill",65dab93c2b211c6b,-5.81,-16.67,0
+bowl,"Slow carousel",4d357b8c7c7f7563,-4.05,-16.16,0
+bowl,"Tilting on the bar",485fc194242fed47,-1.56,-13.30,0
+bowl,"Rubbed in eighths",7e0676c82169eb81,-1.89,-17.07,0
+bowl,"Shimmer to still",03cdeace2333cbe8,-2.79,-13.76,0
+bowl,"Round, rough, round, rough",83e635226a9f9345,-3.53,-15.66,0
+bowl,"Bells turned backwards",9b48553962bb74fc,-0.61,-15.34,0
+bowl,"Quick to sing",7aa53473111ee52d,-3.27,-18.63,0
+bowl,"Swell of bells",a2baa46c2412c9b5,-7.49,-18.90,0
+bowl,"Skin to bone",83ccc6dad220b823,-5.88,-17.55,0
+bowl,"Climb out of the water",83a69e6ef5a5da54,-1.33,-13.26,0
+bowl,"Palm on the rim",713bf3d9de55c8d9,-1.72,-13.62,0
+bowl,"Lean into the dome",606cef2b453b2a2d,-2.82,-16.62,0
+bowl,"Hand above the water",5c6a61101b6d5bbd,-1.65,-13.32,0
+bowl,"Open palm, singing rim",57e34ee1050c412e,-1.86,-15.01,0
+bowl,"Stir the air",bf3e0efa3f2d2a54,-4.15,-17.36,0
+bowl,"Angle grinder",3ccf3bcbe3589082,-1.60,-14.23,0
+bowl,"Drowned carillon",a52e5d5977eb226c,-1.78,-14.16,0
+bowl,"Cathedral falls over",b2aa5cd9b2fe1857,-2.05,-12.72,0
+breadth,"Mix bus opener",7ead1e3c0cfe7506,-6.02,-20.88,0
+breadth,"Mono bass only",da97680ff881e122,-6.02,-21.00,0
+breadth,"Wide pad",0b551eed56a6a916,-7.99,-22.72,0
+breadth,"Stereo from mono",7f3b4942348a8469,-6.94,-21.96,0
+breadth,"Drum overheads",1cb57c71518d0c9d,-6.02,-20.98,0
+breadth,"Club and phone safe",2f781777ec4f99d3,-6.02,-20.87,0
+breadth,"Tuck it in",d00b8225d2c30efc,-6.02,-21.24,0
+breadth,"Mono check",d15c7b78610081df,-6.02,-21.34,0
+breadth,"Ready for the lathe",251e63c256d80100,-6.02,-21.13,0
+breadth,"Chorus one size up",42e9691fe5a58d00,-7.02,-21.77,0
+breadth,"Hard-panned record",a51a95ebe8762afc,-6.02,-21.23,0
+breadth,"Room mics, bigger room",a7326eac34eabac5,-7.02,-21.73,0
+breadth,"Mono loop, stereo hats",5bb75fc2cbe1a29d,-5.95,-21.11,0
+breadth,"Percussion ring",f13b3698274171a8,-7.02,-21.79,0
+breadth,"Synth bass, wide top",0294ecee7f284d1c,-5.95,-21.12,0
+breadth,"Strings to the walls",7ce796cc3583d34f,-7.52,-22.38,0
+breadth,"One take, two guitars",fe68e8f1c4c527fa,-7.49,-22.24,0
+breadth,"Four-bar breath",b63bb6e388fd1792,-6.01,-20.50,0
+breadth,"Hits centre, tails wide",2cc027ed81fbcf52,-7.02,-22.07,0
+breadth,"Offbeats fly out",89d77136901fa7af,-7.02,-21.62,0
+breadth,"Pull it apart",8364f1ffe1d5ffbb,-6.02,-21.26,0
+breadth,"Open palm, stereo synth",69a649a9a2e6c8c3,-6.01,-21.03,0
+breadth,"Two hands, two ranges",5c50deefd7e5a7d5,-6.02,-21.12,0
+breadth,"Hole in the middle",460519c2bd91a39e,-2.97,-18.92,0
+breadth,"Only the edges",492d4043278d6db1,-11.75,-24.61,0
+breadth,"Swarm",676e31b3d0caa05d,-3.24,-20.21,0
+ceiling,"Streaming master",a8dda15292843a0d,-1.05,-13.12,486
+ceiling,"Club master",959ecb916651fdb1,-0.55,-9.56,486
+ceiling,"Safety net",7ec41b1ee6fe44ab,-6.02,-20.62,486
+ceiling,"Drum bus smack",e4195f8a273423a1,-2.05,-10.48,486
+ceiling,"Acoustic and wide",79fb2c9907863058,-2.02,-16.62,486
+ceiling,"Podcast and speech",773cb28e0ad065f4,-1.55,-13.57,486
+ceiling,"Broadcast",7ec41b1ee6fe44ab,-6.02,-20.62,486
+ceiling,"Flattened",5900c522cdfb9ab4,-1.05,-5.55,486
+ceiling,"Room for lossy files",5111bc2a593b47b1,-2.05,-11.22,486
+ceiling,"808 stays clean",7755b401f74f9231,-1.05,-12.97,486
+ceiling,"Premaster for vinyl",efec105be9937a15,-3.05,-15.77,486
+ceiling,"Room up between hits",da7da467f4051af7,-6.05,-12.26,486
+ceiling,"Kit held together",e4cdc391c1b2a073,-3.05,-14.17,486
+ceiling,"Crack over the top",d2b38e8f7141822e,-3.05,-10.58,486
+ceiling,"Sung lead, steady",2bd85132e31e3bcc,-5.05,-16.78,486
+ceiling,"Rap up close",bbdf161d1e467b8a,-6.05,-12.20,486
+ceiling,"Choir stack, unlinked",e6eda1716894774d,-3.05,-14.35,486
+ceiling,"Ducks on every beat",2621553e596bd4d9,-5.97,-16.75,486
+ceiling,"Four bars of lift",8bb0107f4eef8df1,-1.05,-14.44,486
+ceiling,"Quiet parts lifted",63c3ba9dadaa0c3f,-1.05,-13.65,486
+ceiling,"Lean on the limiter",79fb2c9907863058,-2.02,-16.62,486
+ceiling,"Pinch to duck",9d310c4b4caa5e38,-1.05,-11.34,486
+ceiling,"Open hand, longer breath",401039c394291dec,-3.05,-10.31,486
+ceiling,"Kick eats the song",fbeee9a719fe4c88,-1.05,-12.17,486
+ceiling,"No quiet left",924b7332693703c9,-6.05,-11.41,486
+ceiling,"Sheared flat",205cf2b027566996,-9.05,-9.87,486
+chorale,"Close trio",840cfc0b65375168,-4.57,-22.05,1280
+chorale,"Backing pair",4906fb60670323e6,-6.03,-21.64,1280
+chorale,"Whole choir",2bab145c7587f0d1,-6.02,-23.65,1280
+chorale,"Double take",9823c8df25c4f3ee,-5.37,-22.06,1280
+chorale,"Deep shadow",5247778386b36da0,-6.87,-22.82,1280
+chorale,"Glass vocoder",51736347db6325d0,-7.74,-24.55,1280
+chorale,"Minor lament",b46085bbb68f08ac,-4.72,-22.36,1280
+chorale,"Horn section",be61e54514704279,-1.49,-22.40,1280
+chorale,"Someone else",31bf00d392ecbccb,-7.44,-21.53,1280
+chorale,"Duet below",d9b7701fe1dba1c4,-5.49,-21.95,1280
+chorale,"Chorus lift",af9bdfda3854f64c,-6.36,-22.32,1280
+chorale,"Ballad sixths",897fcc0b096118ee,-5.73,-21.91,1280
+chorale,"Old monastery",089bcbd6573092d8,-6.59,-23.50,1280
+chorale,"Twin lead",665cda200bbad0a8,-3.63,-20.45,739
+chorale,"Flute choir",d2fe0de1fb8129a9,-4.00,-21.50,739
+chorale,"Bass with a spine",4e976a6c44586028,-4.53,-21.12,2134
+chorale,"Moving inner voice",558b089cf0e1786e,-4.62,-22.25,1280
+chorale,"Answer every other bar",c0609a400d403684,-6.02,-21.60,1280
+chorale,"Arpeggio from one voice",9e99581229575ab0,-6.67,-21.80,1280
+chorale,"Breathing giants",cbd7bfda9c5b677f,-5.90,-23.61,1280
+chorale,"Raise the choir",ef2a6687375a5227,-4.99,-21.11,1280
+chorale,"Conduct the harmony",5bfb3c2d1220ee13,-5.27,-23.07,1280
+chorale,"Pinch to shrink",b0d99f83aea1b22d,-5.00,-22.32,1280
+chorale,"Giant and mouse",eff0432729792293,-8.98,-24.87,1280
+chorale,"Too many neighbours",a6224e9f9639c9af,-5.10,-24.57,1280
+chorale,"Hollow machine",943bbfd900c80c42,-7.49,-27.77,1280
+clearing,"Vocal, close and clear",c54b1d7ba0e0d5e3,-7.02,-21.64,0
+clearing,"Drum room",d06bd7681cefe134,-5.50,-19.95,0
+clearing,"Snare plate",ca4f027d0079c879,-7.41,-21.89,0
+clearing,"Concert hall",a3248262d8eaa5cf,-7.41,-21.39,0
+clearing,"Swell between phrases",104f7ee89924b4f0,-9.03,-23.70,0
+clearing,"One bar and gone",a4f418e287a77cb1,-7.41,-21.73,0
+clearing,"Dark corner",5dd3245bd78cf050,-7.41,-21.80,0
+clearing,"Endless",adde9567ce56be02,-9.03,-23.44,0
+clearing,"Return track",37b3a287cb09829e,-10.46,-22.94,0
+clearing,"Whispered in a booth",f3c13cfc828ae508,-6.65,-21.07,0
+clearing,"Slow ballad plate",36e4e54a90ff3eae,-7.49,-21.92,0
+clearing,"Rap, dry up front",06c456ca7b5180ef,-8.07,-22.70,0
+clearing,"Backing choir loft",e95a0a2e12a7149e,-7.45,-20.39,0
+clearing,"Clap in a stairwell",f06d980827d44383,-7.65,-20.81,0
+clearing,"Gone by the next beat",52c5177bd8068f72,-5.46,-21.43,0
+clearing,"Kit in a brick cellar",f38b392282864c2c,-3.07,-18.07,0
+clearing,"Rumble under the kick",1a3d659334db921f,-10.02,-24.01,0
+clearing,"Hats in fine mist",e1de6f98e56bd763,-8.40,-23.00,0
+clearing,"Electric piano lounge",c8e3f5fd777c20e1,-7.24,-21.18,0
+clearing,"Fingerpicking in a chapel",8ba81e96b420132d,-7.17,-20.38,0
+clearing,"Felt piano, lid closed",8f0659cd4038e8fc,-7.99,-21.89,0
+clearing,"Canyon behind the amp",93319a7519221e04,-8.77,-23.26,0
+clearing,"House stab, two beats",b5d7455122d0b178,-8.40,-22.64,0
+clearing,"Pad without edges",8658a763caa5da02,-10.62,-20.72,0
+clearing,"Only the air",7dbda8bb2ac20c2e,-9.31,-23.85,0
+clearing,"Strings from the back row",ad98e2e60d7e59fd,-7.22,-19.37,0
+clearing,"Four bars of weather",a14651b9d39a8054,-9.31,-22.79,0
+clearing,"Offbeat reverb",7747f3194f026b10,-6.02,-20.38,0
+clearing,"Frozen every other half",48cd7c5f11ddd0e5,-8.88,-21.09,0
+clearing,"Shutters open and close",5fb9280bcad3573b,-9.46,-20.70,0
+clearing,"Louder is brighter",65b4e8708166917a,-9.03,-21.84,0
+clearing,"Hall that breathes",eedbf1e705c29e04,-6.18,-21.21,0
+clearing,"Open hand, open sky",b77384c7b6df8612,-7.02,-21.31,0
+clearing,"Pinch to hold the chord",e43dc60277ec7b58,-7.67,-21.26,0
+clearing,"Lift the roof",7952cd1bb9e15cb7,-6.77,-21.05,0
+clearing,"Inside an iron pipe",688806f2731111ac,-6.81,-20.41,0
+clearing,"Only the gaps",052826fb65fc1592,-14.43,-31.18,0
+clearing,"Under the ice",90a6f016427c4992,-7.33,-19.11,0
+cloudbank,"Soft halo",24a5cdbbeec7ed77,-8.07,-22.21,0
+cloudbank,"Octave dust",622cfa636b4ab2ac,-7.86,-21.94,0
+cloudbank,"Broken tape",5c86f280f1bcc0dc,-9.41,-22.90,0
+cloudbank,"Rising trail",1f1c49ab6c641a24,-7.86,-21.59,0
+cloudbank,"Sixteenth plucks",14565a30aa7278d4,-7.09,-23.78,0
+cloudbank,"Low fog",1d90c589e9fbb0ce,-8.79,-23.13,0
+cloudbank,"Insects",017f0cf80dac4fdf,-8.40,-21.89,0
+cloudbank,"Only the cloud",f1d2938073a4fd74,-13.28,-27.29,0
+cloudbank,"Twelve-string shadow",471c33c6c6d2159b,-6.13,-21.66,0
+cloudbank,"Phrase from a bar ago",7bac6a3897701df5,-5.46,-21.80,0
+cloudbank,"Fifths in the wings",c576c175567ad616,-8.07,-22.01,0
+cloudbank,"Backwards bows",1d9b5843410f15dd,-9.37,-23.51,0
+cloudbank,"Breath around the voice",9f6f36c55996968a,-8.07,-22.63,0
+cloudbank,"Major choir",cac889eab99e02f5,-8.40,-22.35,0
+cloudbank,"Lower twin",8b04b6199fff8dcd,-8.40,-21.87,0
+cloudbank,"Loop shuffler",09e81e29f60d7971,-7.27,-23.47,0
+cloudbank,"Hat spray",8771f843428a6124,-9.77,-24.24,0
+cloudbank,"Deeper twin for the kick",e26d2ce9e83dbd48,-8.85,-22.16,0
+cloudbank,"Dusty triplets",f5ee35c6473bed80,-7.27,-22.91,0
+cloudbank,"Held breath",4d6585b94ea32b74,-10.61,-25.44,0
+cloudbank,"Minor cloud",70cbcc2ab5322784,-11.13,-23.56,0
+cloudbank,"Slow swarm",7a374632d53b165d,-10.81,-23.19,0
+cloudbank,"Light through dust",81f3cc99f9b722a8,-9.77,-23.47,0
+cloudbank,"Arpeggio from one chord",1e8baf57e84679a9,-7.47,-24.59,0
+cloudbank,"Freeze every other half",4f0ffd4acd56b5b0,-10.64,-24.83,0
+cloudbank,"Dust to cloud",a56db181bac67c97,-8.77,-25.47,0
+cloudbank,"Rain that hears you",4a2ee4c84c0a5d65,-8.49,-22.80,0
+cloudbank,"Rewind and catch up",8ff607f1b1b38097,-7.98,-23.78,0
+cloudbank,"Pinch, then reach",88f9b4e87172f377,-10.64,-23.77,0
+cloudbank,"Height is pitch",a9f1106343e64d26,-9.77,-23.45,0
+cloudbank,"Scatter from the palm",c7b344946ce9b1fa,-9.03,-22.60,0
+cloudbank,"Dial-up",8865b63f3bf90eca,-5.60,-23.96,0
+cloudbank,"Crumbling stairs",4e6af2d3e703a7f3,-5.41,-21.87,0
+cloudbank,"Shrapnel",83c1993f5388a4c5,-7.85,-25.42,0
+cloudbank,"Whale under the club",7741ffceb5ae51da,-13.44,-27.43,0
+compass,"Slow weather",0c3edffcb14b28d0,-5.98,-18.82,0
+compass,"Morning keys",43f053d9c6bcc0e8,-3.50,-17.41,0
+compass,"Sixteenth engine",bd3692027a98fe72,-1.26,-15.65,0
+compass,"Pressed choir",c9f32cbe4bb80188,-7.74,-21.36,0
+compass,"Low road",d9b3bcbf3209317a,-13.22,-22.42,0
+compass,"Brass steps",6f4f3beec47188ec,-1.54,-16.32,0
+compass,"Broken radio",884eb804f78055e3,-4.43,-19.05,0
+compass,"Metal rain",1015b850a4aa0a28,-5.11,-20.04,0
+compass,"Fifths over the valley",40f14f47036be5c0,-4.55,-18.13,0
+compass,"Low lamp",11974f076dad7091,-4.36,-17.58,0
+compass,"Cold harbour",53c01701fc98ae2f,-3.18,-16.92,0
+compass,"Film brass at dawn",f9f9c3b7a2b01a7a,-5.15,-17.87,0
+compass,"Loft organ",1e3d31cad507763a,-4.20,-16.79,0
+compass,"Attic celesta",6f26e5f7d7876fa3,-3.46,-17.67,0
+compass,"Snappy corner clav",4b55872894fdd03c,-2.43,-20.12,0
+compass,"Tape-worn electric",25e28ff7734f51a2,-2.09,-16.52,0
+compass,"Engine room",44466a3d798d7d73,-12.33,-20.68,0
+compass,"Rubber corner",9c3d830625694b09,-2.65,-14.95,0
+compass,"Reeds below deck",182ab3b1643fbe74,-9.53,-22.69,0
+compass,"Compass needle",6306afeeda4f8360,-4.60,-18.02,0
+compass,"Hopping between corners",e59854e97fe92e40,-2.90,-17.29,0
+compass,"Gate on the off-beat",41a2399322737aa6,-3.58,-19.01,0
+compass,"Tide in the filter",9970ae731262925e,-3.40,-17.59,0
+compass,"Triplet carousel",cf20e09bcacb6af0,-2.65,-16.73,0
+compass,"Joystick in every pad",0a9fd0391a5477fe,-5.08,-17.74,0
+compass,"Press for daylight",0644a2abffc26e50,-2.92,-16.59,0
+compass,"Hurry the walk",af85d7097325971f,-3.43,-16.70,0
+compass,"Bow arm",cc665972aab14b2a,-5.51,-19.44,0
+compass,"Nervous finger",2ce7a7a60ea68873,-13.11,-22.52,0
+compass,"Press goes south",d6fd2eaba6f7e462,-3.09,-15.97,0
+compass,"One finger, ten players",fb8227878a78dd44,-2.93,-17.63,0
+compass,"Hand on the map",390abda7cb439e14,-3.00,-17.54,0
+compass,"Shutter hand",ed5142738a34a0de,-2.47,-17.25,0
+compass,"Dance the path",c9c7aa50afdead58,-4.07,-17.55,0
+compass,"Map torn in four",20d30a3a2ed6bbed,-3.44,-16.51,0
+compass,"Kettle about to blow",8cbb42c0d325b106,-4.25,-18.04,0
+compass,"Choir of bent forks",8a88bf384ed24000,-3.64,-17.34,0
+contour,"Vocal in a dense mix",d4d9d2669749c70a,-6.66,-23.24,0
+contour,"Mix bus polish",a6691429dc79b6f3,-6.10,-21.43,0
+contour,"Kick and bass room",94df81cf651e99a4,-6.03,-21.43,0
+contour,"Vocal pocket",12e0476837364d81,-6.03,-21.53,0
+contour,"Boomy guitar tamed",643a1b0018efb176,-6.38,-22.69,0
+contour,"Drums, more crack",7cd5633e8a8ce8d2,-6.22,-21.44,0
+contour,"Telephone",564c0fb20aacb1ac,-7.79,-30.03,0
+contour,"Dark tape tilt",1148bd68b52b745e,-4.63,-18.35,0
+contour,"Clear centre",e10b78ca92dfac9a,-6.20,-21.64,0
+contour,"Kick with a click",56086ad83029b6d5,-6.44,-21.59,0
+contour,"Snare up front",1a160b9c2ae6bb64,-4.63,-19.06,0
+contour,"Splashy hats held back",e07997b1670b37a1,-7.46,-24.69,0
+contour,"Dusty break",e420ac1ac96b27cd,-4.43,-19.54,0
+contour,"Growl over a solid sub",e828f7f795a7601c,-6.11,-22.22,0
+contour,"Bass on a small speaker",7580ee6618191eef,-6.17,-22.91,0
+contour,"Even bass notes",2bb3914a48ddfe06,-5.97,-22.90,0
+contour,"Mono floor, open top",4876292676202f2b,-6.19,-21.56,0
+contour,"S sounds held back",5e637a31575f797e,-6.02,-20.63,0
+contour,"Close mic, less chest",5dd45c1ee46ca785,-6.74,-24.25,0
+contour,"Whisper on the lips",6ab4e4b454b3d2cc,-4.50,-23.50,0
+contour,"Backing voices, further off",bbc301b2384447cc,-5.12,-22.90,0
+contour,"Strummed steel strings",8075d4acdc869921,-6.70,-23.71,0
+contour,"Electric piano, soft bark",82aa79b8710e3468,-5.54,-19.66,0
+contour,"Distorted guitar, no fizz",94e2b914480b08fa,-5.62,-20.14,0
+contour,"Pad behind everything",38fd939f64df5454,-4.76,-22.72,0
+contour,"Four-bar daylight",720004b72d5baafb,-6.02,-22.71,0
+contour,"Two notches crossing",c13b2c3d0bb099c5,-6.78,-22.97,0
+contour,"Riser and drop",37c8e3a99bd1169c,-6.21,-20.51,0
+contour,"Glitter in sixteenths",8fd307751c097cf6,-6.02,-20.58,0
+contour,"Loudness finds the peak",0abc02cf464bb672,-5.12,-21.51,0
+contour,"Vowels on the eighths",335e90ff4fd9f905,-3.68,-21.45,0
+contour,"Raise a hand to brighten",69caf3693b7a8e04,-5.02,-19.13,0
+contour,"Pinch the radio",1ae8ad4aeef0b9df,-6.35,-21.21,0
+contour,"Hold the peak in your hand",be3d7e22ee584134,-6.52,-20.82,0
+contour,"Hands part the middle",578a0716dcbf0fa2,-5.97,-20.36,0
+contour,"Tuned to A",1446369277d2f7fb,-4.93,-16.28,0
+contour,"Floor and glass",29dac9535e8bb556,-3.65,-24.28,0
+contour,"Loud bites back",3f83848a4270412f,-7.24,-20.92,0
+contour,"Through the wall",f2d427dfde90470f,-5.27,-18.06,0
+drawbar,"Smoky club",f6655ffb9cd8a21f,-3.18,-16.41,0
+drawbar,"Sunday shout",9ed3d5caac9bf4ab,-2.26,-18.25,0
+drawbar,"Broken valve",e71b7aeeaac8cf8e,-3.78,-17.50,0
+drawbar,"Slow whistle",ab91b610cdf057f7,-3.05,-18.51,0
+drawbar,"Offbeat bubble",9238c782881eed4d,-4.28,-20.66,0
+drawbar,"Finger on the rotor",06822bed71c2cda0,-3.65,-16.67,0
+drawbar,"Chapel pad",82c3feb5f13ad52f,-9.91,-23.14,0
+drawbar,"House stab",f94b41a2367e3038,-10.42,-20.48,0
+drawbar,"Quiet comping",14b79e63c23eb1ff,-3.54,-16.21,0
+drawbar,"Verse on Sunday",1f2afd964163ed32,-4.17,-17.56,0
+drawbar,"Sixties beat group",138bd0817c2d26fd,-11.63,-17.67,0
+drawbar,"Church hall ballad",86ca707c4c16b200,-2.21,-16.58,0
+drawbar,"Carousel",e5b8f178cdf63e57,-0.33,-16.71,0
+drawbar,"Two-step organ bass",f8168e66f90e84e7,-8.79,-17.04,0
+drawbar,"Bass pedals",e15607181ca338b5,-2.65,-16.22,0
+drawbar,"Rave chord",747e0df3639bd63f,-14.48,-19.26,0
+drawbar,"Dub chop",95200de73839e2f5,-4.50,-18.41,0
+drawbar,"Frozen choir",6ba6db1268b046c0,-1.50,-15.89,0
+drawbar,"Under the floorboards",1c3718ccf1c4903b,-5.46,-16.79,0
+drawbar,"Wet glass rims",beb33ae7ea1e400b,0.64,-15.69,0
+drawbar,"Speaker every two bars",4ac0c4ed7ad2300e,-4.46,-17.63,0
+drawbar,"Drawbars on a tide",27d5ed46d897465f,0.07,-17.32,0
+drawbar,"Pipes take turns",795a0b16bf3de377,0.38,-15.35,0
+drawbar,"Gate in the chorus",6284a0e98e019eec,-3.16,-18.59,0
+drawbar,"Pull the top out",ab26272b331e01ee,-3.73,-16.65,0
+drawbar,"Whisper to shout",f5aca9ef9dc1bbc3,-5.92,-20.90,0
+drawbar,"Lean for the valves",afa3fe4403058701,-2.75,-15.96,0
+drawbar,"Hold the rotor back",6d655fed849cb724,-4.38,-18.81,0
+drawbar,"Press to hush",2f2de5c5f6c56d23,-3.32,-16.04,0
+drawbar,"Head in the cabinet",aad393f94b77986c,-4.77,-15.86,0
+drawbar,"Second set solo",24139fcd21e9c279,-5.17,-17.86,0
+drawbar,"Open the drawbars",981bd8ef14bce4cb,-3.87,-17.09,0
+drawbar,"Raise a hand, spin it",d0a08688543e8ad8,-5.21,-17.87,0
+drawbar,"Hands apart, longer air",0054d4f11225d753,-2.78,-16.18,0
+drawbar,"Valves on fire",7b35256be7965b55,-4.53,-20.05,0
+drawbar,"Siren tower",57d2ef766654f328,-0.69,-17.40,0
+drawbar,"Ship engine",9e8e9bb6abbfdb1e,-2.21,-17.84,0
+ember,"Bass that speaks",37f8200e15fecf2e,-6.12,-20.42,82
+ember,"Mix bus glue",2bd0df41d5fc7661,-7.32,-20.56,82
+ember,"Vocal warmth",65adb33e32bb63c1,-9.85,-20.39,82
+ember,"Iron low end",e53e745809b271f7,-7.43,-20.39,82
+ember,"Drums with teeth",af0ecd42e4d93e2e,-8.41,-20.41,82
+ember,"Air exciter",4ed3c73432f70f49,-6.48,-20.64,82
+ember,"Flattened wall",d3fb5dc5c1c3d966,-11.05,-19.93,82
+ember,"Dying battery",3171cca48084f41e,-13.54,-19.95,82
+ember,"Metal bowl",d24f17d3bfd2755a,-7.27,-20.37,82
+ember,"Snare up front",443d6d66ddfd5759,-7.59,-20.81,82
+ember,"Kick harmonics",92187ebe517cc6b5,-6.32,-20.26,82
+ember,"Cymbals left alone",801b351f2ad072bc,-9.62,-20.28,82
+ember,"Ghost notes underneath",e775a4a15a4741c7,-8.76,-21.03,82
+ember,"Fuzz over a clean sub",4b72028a4bdaad48,-5.71,-19.37,82
+ember,"Round finger bass",40813768c8cf54ca,-5.27,-20.45,82
+ember,"Reese with teeth",29d2e8201443a248,-5.56,-20.41,82
+ember,"Close and dense",25816a08f144648e,-8.54,-20.45,82
+ember,"Backing vocal sheen",02efbb44ab1b2678,-6.69,-20.77,82
+ember,"Ad-lib through a bullhorn",ec12e303741a7f6c,-5.84,-20.61,82
+ember,"Slow song, thicker",e41d580e80875edd,-6.39,-20.46,82
+ember,"Loud club print",f4a56d95a2276de5,-7.49,-20.60,82
+ember,"Old desk, pushed",1e8920d5395107f6,-7.27,-20.37,82
+ember,"Heat comes and goes",f5b5e41403e61689,-5.49,-19.24,82
+ember,"Sixteenths on fire",bb52b1e184e306a2,-7.14,-20.72,82
+ember,"Fold turns over four bars",e322911ed2999ad6,-3.79,-19.19,82
+ember,"Loud notes bite",0eb2e5778fa7db7b,-2.06,-20.54,82
+ember,"Open hand, open fire",4e93f43198594393,-6.61,-20.47,82
+ember,"Lift towards the light",397c3b864125d107,-10.64,-20.26,82
+ember,"Pull the wave apart",1f05afeda99974e3,-5.86,-20.54,82
+ember,"Speaker on fire",0cf74be17962761b,-14.09,-20.83,82
+ember,"Bell foundry",ef587a2299990cde,-4.97,-21.22,82
+ember,"Torn between hits",75e795703758af5f,0.91,-19.70,82
+ember,"Rumble generator",6ed1e6530a8109fc,-5.92,-20.72,82
+footing,"Bass foundation",12c4e274f4f18344,-6.52,-21.42,0
+footing,"Boomy kick",ee80a4df187534ce,-6.02,-20.93,0
+footing,"Thin bass",d441124fba1caf49,-7.52,-22.26,0
+footing,"Phone speaker bass",1cd8ec47a0139056,-7.52,-21.95,0
+footing,"Half a wave later",a3a66b5540f3e765,-6.02,-20.62,0
+footing,"Opposite polarity",3c27235f5730d729,-6.07,-20.66,0
+footing,"Bus clean-up",96e7372125f6a7fa,-6.02,-20.96,0
+footing,"Huge and slow",d0277e81bb1f5de7,-9.02,-23.76,0
+footing,"Upright without the boom",fc9cdd58d8e33b56,-6.03,-20.85,0
+footing,"Synth bass, big system",514aaf7ae4ff9fe7,-7.02,-21.94,0
+footing,"Bass guitar on a laptop",a469cad7bc8a5520,-7.53,-21.94,0
+footing,"Line them up by ear",7d19e78d87dad94b,-6.71,-22.34,0
+footing,"Bass five milliseconds late",317d7b0fbc38fe15,-6.02,-20.72,0
+footing,"Quarter turn at 55 Hz",eb5de067f09831b6,-6.40,-20.65,0
+footing,"Kick gains a floor",638b7cb65cf8dbc6,-8.02,-22.77,0
+footing,"Toms that stop",9fe713638e52a671,-6.02,-20.92,0
+footing,"Breakbeat, less room",531a6c1198f8b9e6,-6.53,-21.63,0
+footing,"Kick makes room",038292a289a15064,-5.73,-27.94,0
+footing,"Sub on the off-beats",9a25ed2c15512477,-8.02,-22.81,0
+footing,"Overtones over four bars",8cef70285df4e4e5,-6.44,-21.53,0
+footing,"Open hand, more grit",6888f0066203664e,-7.52,-22.29,0
+footing,"Fist holds, hand lets go",aaeb6e3c7c2a44fb,-6.02,-20.97,0
+footing,"Raise the floor",149e38c18cdd23bb,-6.02,-20.82,0
+footing,"Earthquake",d983d3f9c148b944,-7.52,-21.91,0
+footing,"Seasick lows",318a49bad1cc2e8d,-6.02,-20.72,0
+footing,"Next door",bdeccd68afdb14e5,-2.72,-24.70,0
+graft,"Talking machine",c00c29b9e4ae8f23,-6.05,-20.80,0
+graft,"Minor choir",1205726110832a1b,-7.57,-20.65,0
+graft,"Old telephone exchange",c969ca17193ec370,-3.23,-21.35,0
+graft,"Whisper",bff4e089046f04a2,-5.22,-21.11,0
+graft,"Giant",bafcdaddcb375ef6,-6.19,-20.81,0
+graft,"Drums play the pad",80555259e58bb452,-6.67,-21.46,0
+graft,"Half and half",91987117a66c2483,-7.91,-20.94,0
+graft,"Cloud of words",cc974fe87f27cb17,-4.73,-20.79,0
+graft,"Smaller me",9d5473239499d667,-5.77,-21.15,0
+graft,"Words on open chords",b7b39ed4fc8f6f17,-5.45,-20.77,0
+graft,"Robot underneath",6039035d5f70f397,-6.79,-20.64,0
+graft,"Air on top",9646822a65dcce17,-6.65,-20.69,0
+graft,"Put it on the synth",ee7fd18326990426,-4.99,-21.28,0
+graft,"Chord stabs from a beat",49390e1dff730664,-5.63,-20.74,0
+graft,"Snare dust",4707b0896ef768aa,-7.06,-20.86,0
+graft,"One low note",49b8bc5d93d0f583,-3.89,-21.20,0
+graft,"Slow bellows",50d62083b10cd49d,-7.98,-20.70,0
+graft,"Fifths in fog",7064c42d3f358a84,-5.87,-20.54,0
+graft,"Held shine",7e8ae57bc1a77309,-7.08,-21.05,0
+graft,"Mouth in a circle",6f3cda4735499f19,-4.35,-20.83,0
+graft,"Walk in fifths",767fdcca0cc33103,-5.87,-20.76,0
+graft,"Stuck every second beat",7980f4168990c383,-6.30,-19.34,0
+graft,"Louder opens wider",4ea77a9495c85cc8,-4.73,-20.73,0
+graft,"Jaw in your hand",6cf262954fb0c9a5,-4.97,-20.83,0
+graft,"Pinch to hold",8c73aab39557b6cf,-6.21,-20.89,0
+graft,"Hand between two sounds",3a50efcbf08e4a8f,-6.45,-21.12,0
+graft,"Six-band wreck",4bc6e0ae78ebdf83,-1.52,-21.26,0
+graft,"Insect choir",2d69b05770341e79,-6.52,-20.52,0
+graft,"Weather made of speech",ba8d317a2880e40b,-8.91,-21.24,0
+hearth,"Cellos at dusk",a3ec4e32b7aeaaf2,-2.12,-18.69,0
+hearth,"Silver ceiling",5e5d3a67b4e353b9,-1.49,-17.28,0
+hearth,"Slow orbit",2073876ec9d6a4e5,-2.89,-19.34,0
+hearth,"Brass quilt",f75fadaad3372928,-0.57,-15.67,0
+hearth,"Out of a whisper",ce0deaa2f90cc1dd,-12.65,-28.81,0
+hearth,"Left in the attic",e3130f3ff38d3a2d,-2.01,-19.69,0
+hearth,"Trembling bows",1f727ef9ad176ec7,-1.08,-18.32,0
+hearth,"Clocks only",c5eb6aa5636942ed,-0.62,-17.74,0
+hearth,"Disco answer line",5218c4d1985cb2f6,-0.64,-16.05,0
+hearth,"Wool blanket",b77f8ba907db4f2d,-0.78,-16.84,0
+hearth,"Six bows in a room",d247e43f0b8fac44,-0.94,-16.78,0
+hearth,"Frost on the window",6ae95d3a3ce29673,-0.68,-15.62,0
+hearth,"Night train, window seat",c8d9de302c088f3a,-1.21,-17.22,0
+hearth,"Short bows",dd43fe82ce94c195,-0.71,-17.69,0
+hearth,"Village brass band",746d9027a72fd62d,-0.64,-16.30,0
+hearth,"Cold chapel organ",8d6e9c4718a5374a,-1.07,-16.49,0
+hearth,"Harbour squeezebox",7018c3ed34168453,-0.76,-16.89,0
+hearth,"Ship at anchor",73b50df36e6bd5cc,-3.43,-16.65,0
+hearth,"Power lines at dusk",9938b2f9b3d984b5,-0.97,-14.74,0
+hearth,"Hall of clocks",3b82a9f0b853e702,-4.76,-17.20,0
+hearth,"Nod on the quarter",f19cfca202d1b8ae,-0.56,-19.25,0
+hearth,"Galloping bows",76389e9f599a6465,-0.56,-18.48,0
+hearth,"Registers trade places",2bfbc70dcb3d834b,-0.70,-15.42,0
+hearth,"Light through blinds",c9906f734fd9103c,-0.63,-15.78,0
+hearth,"Bring in the violins",538869385650121f,-0.60,-16.25,0
+hearth,"Lone cello, close",1406a3e97f1fd542,-0.86,-16.49,0
+hearth,"Sforzando at will",82bcc37a2f04ee89,-6.46,-23.02,0
+hearth,"Close the shutters",4ab2e3270164e9a8,-0.62,-16.13,0
+hearth,"Sea state",2428aa20d9a7d009,-0.84,-16.42,0
+hearth,"Conductor",111873d31b9b9c33,-0.60,-16.22,0
+hearth,"Open the furnace door",b424c3249700effb,-0.66,-16.51,0
+hearth,"Room between two hands",0a826d6d984430ad,-0.83,-16.83,0
+hearth,"Sea legs",dcd491e580866a8f,-0.72,-16.14,0
+hearth,"Telegraph office",29c0a7ce9a29b375,-0.58,-18.33,0
+hearth,"Furnace room",29bdd28dc7dceceb,-0.58,-16.25,0
+hollow,"Cave of fifths",f562edc4224f0753,-8.71,-22.73,0
+hollow,"Calm organ",f394010923aaf52e,-11.50,-23.33,0
+hollow,"Wake it by pressure",40c43c3533b7ccc2,-7.52,-21.79,0
+hollow,"Growling bass",57b2ee67782b2f1b,-11.15,-17.25,0
+hollow,"Singing loop",dc6628d8511fcd19,-8.63,-21.78,0
+hollow,"Endless minor",c2afc0300a32e1fa,-7.16,-20.22,0
+hollow,"Swarm",1e10ccb969b22f17,-11.58,-22.12,0
+hollow,"Pipe in the wall",d6230079a9e7f1ef,-7.95,-22.01,0
+hollow,"Engine room",b08bd53966a81c63,-13.08,-22.49,0
+hollow,"Overtone singer",8a13fe9696bed943,-10.17,-22.84,0
+hollow,"Buzzing bridge",dd109b05527bca41,-10.95,-21.59,0
+hollow,"Grey horizon",93e67e9d5f5d6b7e,-3.38,-18.74,0
+hollow,"Two wires",cef55d62ab4bae51,-11.79,-20.52,0
+hollow,"Submerged",f24e8c09d932d3be,-11.35,-19.00,0
+hollow,"Rubber cable",1d1fb9832b505a05,-11.76,-18.65,0
+hollow,"Fifth gear",63d2f6e78be18f67,-15.36,-19.84,0
+hollow,"Bamboo thump",703e6ed0be7c119c,-8.79,-18.54,0
+hollow,"Reeds in a corridor",698f928dc8242f14,-11.97,-23.71,0
+hollow,"Bed for a voice",7735afeb875e6f2e,-10.00,-20.74,0
+hollow,"Tin sunrise",79365b89eddfe3e6,-10.37,-21.92,0
+hollow,"Chord stab, bad mood",62759b13fcfe53e8,-12.36,-19.60,0
+hollow,"Slow lungs",2fcdcb3f129bacdc,-8.32,-19.93,0
+hollow,"Machine at work",a5387ce790b50d75,-12.88,-20.09,0
+hollow,"Drone through a fence",789e52a94d0fccca,-8.10,-22.72,0
+hollow,"Loop wakes and sleeps",ce8d5c5c148ee6f2,-8.00,-20.36,0
+hollow,"In and out of tune",54071cf6a26fabc8,-9.59,-20.84,0
+hollow,"Bow on iron",98673bf2d6d25439,-3.60,-17.20,0
+hollow,"Press for daylight",23a715a442ca6e0c,-8.35,-20.29,0
+hollow,"Shaken wire",b87c0184f281d163,-11.31,-20.96,0
+hollow,"Feed the loop",3ad95dcd409b4f03,-8.05,-20.88,0
+hollow,"Calm the beast",6ea1afece6c577cb,-14.25,-21.14,0
+hollow,"Melting chord",64019190cd266bb1,-11.54,-21.04,0
+hollow,"Raise the roof",629db42ddd0c8673,-8.52,-19.96,0
+hollow,"Fist and claw",9d9a852e6b000bf7,-11.79,-19.60,0
+hollow,"Stretch the web",eaf6ce5f2f8dc6b6,-12.78,-23.76,0
+hollow,"Iron storm",11c5254bca1d8a7f,-10.56,-20.21,0
+hollow,"Howling duct",ce8f3717a811f5b5,-5.58,-18.79,0
+hollow,"Shorted transformer",4d742d3592ca44ec,-9.16,-18.98,0
+hush,"Lead vocal",a0c762f2591cc44c,-6.02,-20.63,144
+hush,"High voice",b24f45c212229d95,-6.02,-20.63,144
+hush,"Low voice and speech",e83572eacd9fcf32,-6.02,-20.63,144
+hush,"Backing vocals tight",157bda60f8fb6f59,-6.02,-20.65,144
+hush,"Hi-hat tamer",d8925c2dd4977f46,-6.02,-20.66,144
+hush,"Harsh guitar",59a5f43a6936ff64,-6.02,-20.63,144
+hush,"Whistle catcher",23ffba6f703a2642,-6.02,-20.63,144
+hush,"Whole voice ducking",6b7fbef759635d4c,-6.02,-20.66,144
+hush,"Rap with hard S",282114c604e2854d,-6.02,-20.64,144
+hush,"Close and breathy",9b20a15116731e04,-6.02,-20.66,144
+hush,"Two singers, two sides",3337240e5f66ea6a,-6.02,-20.64,144
+hush,"On stage, no delay",c0b11869ae055dbc,-6.02,-20.65,0
+hush,"Before the reverb",7d547c289d098080,-6.02,-20.68,144
+hush,"Crash at arm's length",a09f93bd1b4a1d92,-6.02,-20.65,144
+hush,"Shaker tucked in",eadcd7ed74228e75,-6.02,-20.64,144
+hush,"Snare fizz",dc06b77ba2c87be3,-6.02,-20.64,0
+hush,"Fingers on the strings",59a5f43a6936ff64,-6.02,-20.63,144
+hush,"Glare off a lead synth",f459d0b7cef3901d,-6.02,-20.66,144
+hush,"Amp fizz",cc0a949d089735f3,-6.02,-20.67,144
+hush,"Sterner when loud",59a5f43a6936ff64,-6.02,-20.63,144
+hush,"Groove from straight hats",261f64d627a63a32,-6.02,-20.67,144
+hush,"Notch on the move",6d7b4fa338bc321b,-6.02,-20.65,144
+hush,"Blunt tongue",d79f9f7228f6aac1,-6.02,-20.68,144
+hush,"Hats punch holes",ade637dca92da6eb,-6.02,-20.66,144
+hush,"Only the sizzle",07559a1a116c7c33,-21.49,-41.98,144
+keel,"Bass bus",149e38c18cdd23bb,-6.02,-20.82,0
+keel,"Vinyl safe",5a0c06b22a13c21a,-6.02,-21.15,0
+keel,"Wider pads",ac1b83647a397176,-6.02,-20.51,0
+keel,"Mono check",fb7487f9793d8467,-6.02,-21.34,0
+keel,"Headroom",b43f633a0fa76a21,-18.02,-32.63,0
+keel,"Club system centre",815eb64a5f64ccf9,-6.52,-21.30,0
+keel,"Wide master",c55f3d756cb53a51,-7.02,-21.81,0
+keel,"Small bar speaker",3ea8f49d0456d70a,-6.02,-21.21,0
+keel,"Reese with a firm middle",244249c48d6fabe9,-6.52,-21.50,0
+keel,"Only the sub centred",1b7e1309c6a6ab87,-6.02,-20.69,0
+keel,"Bass nearly mono",a2072270748a2643,-6.02,-21.33,0
+keel,"Recorded on one side",8d9c6455133ab597,-6.02,-20.81,0
+keel,"Reversed cable",65e8c12fd0b3752f,-6.02,-20.63,0
+keel,"Overheads lean left",5796bd984040eaa2,-4.74,-20.63,0
+keel,"Side to side in half a bar",1ddb53d7cc62ec4c,-7.02,-22.73,0
+keel,"Sixteenth gate",77326371f6ff07b8,-6.02,-23.60,0
+keel,"Narrow to wide in 4 bars",b8ead3dbdfd4f28f,-7.02,-22.18,0
+keel,"Hands apart, sound apart",d2b115a73f7533e7,-6.02,-20.89,0
+keel,"Hand near turns the room",993e7aced0b3752f,-6.02,-20.63,0
+keel,"Raise to lift",740485cce85ce879,-9.02,-23.91,0
+keel,"Middle taken out",2582d1644be574ff,-7.26,-19.84,0
+keel,"Middle right, sides left",0e555eec272dd910,-3.01,-20.63,0
+keel,"Ping and pong",17a68cd853792ee5,-7.02,-24.46,0
+keepsake,"Dusty loop",b535322f2bebd214,-5.53,-18.56,127
+keepsake,"Just a memory",5ea10b3f8757c40b,-5.98,-20.18,127
+keepsake,"Bedroom cassette",9c759e0a49dfbc5d,-6.75,-19.68,127
+keepsake,"Toy sampler",4f2d12cba4706c51,-6.32,-19.29,127
+keepsake,"Radio under the pillow",7d7f05d678728a54,-4.25,-19.31,127
+keepsake,"Rain on the window",85d21cac0b5e49fb,-4.07,-18.33,127
+keepsake,"Melting postcard",a093ff092400ab59,-6.29,-20.00,127
+keepsake,"Warehouse intercom",b7c8528938b295ab,-6.55,-19.04,127
+keepsake,"Basement break",a92db2a7e0cb29f4,-9.15,-19.56,127
+keepsake,"Mirror-tone hats",39d4d3228c4c3364,-6.11,-21.00,127
+keepsake,"Kit in a tin speaker",1817d3b6b2df9570,-3.54,-18.12,127
+keepsake,"Sunfaded electric piano",95c6ff4bb68627e2,-6.56,-19.76,127
+keepsake,"Upright in the attic",e1d20c187d37955b,-6.17,-20.11,127
+keepsake,"Guitar on the porch",6c9fc7e8f9172ebc,-7.40,-20.94,127
+keepsake,"Early sampler strings",352752b611207bf3,-5.40,-19.49,127
+keepsake,"Answering machine",c792c77b14b2aa40,-6.83,-21.56,127
+keepsake,"Choir on old film",41c5addf847e36b9,-6.88,-21.11,127
+keepsake,"Whispered demo",bbdfa182c4b83ae9,-8.23,-20.12,127
+keepsake,"Worse every four bars",a8ddeb394e4fe51e,-7.55,-20.39,127
+keepsake,"Eighth-note sampler",9d11c05de7666801,-6.31,-19.56,127
+keepsake,"Room answers the backbeat",b616398a565422d7,-6.62,-19.64,127
+keepsake,"Clouds over the speaker",550027a1524fa4fc,-3.98,-20.20,127
+keepsake,"Lift the dust away",41f2fd73bed77089,-4.93,-19.18,127
+keepsake,"Open hand, melting tape",259f5dfe4f1964ab,-5.92,-19.77,127
+keepsake,"Tuning across the dial",79a43dcfcc54373e,-7.08,-18.88,127
+keepsake,"Three bits left",b0f07939d6feac13,-8.67,-20.17,127
+keepsake,"Sunk to the sea floor",f4e93b30c5a69b66,-7.61,-18.88,127
+keepsake,"Station lost in static",e81478cd9a158cff,-7.89,-21.20,127
+keepsake,"Kicked spring tank",822896427fb30d77,-10.74,-21.27,127
+lantern,"Guitar halo",780e6d2851d28088,-7.86,-22.33,0
+lantern,"Just a sheen",a27ca5e0055a1f33,-6.89,-21.45,0
+lantern,"Bowed clouds",ab2ebfcdcbac5e90,-16.22,-28.80,0
+lantern,"Organ stack",7f8e03f32d3c0b8c,-7.67,-22.05,0
+lantern,"Rising fifths",49a05e847d9e703d,-8.20,-22.48,0
+lantern,"Undertow",b558044994a9e1e9,-8.30,-22.88,0
+lantern,"Ice",529c5165c9a8c4b9,-7.41,-21.89,0
+lantern,"Only the glow",a418a0de5dba40ee,-17.34,-28.92,0
+lantern,"Piano by candlelight",380659968928cdbe,-7.49,-22.09,0
+lantern,"Twelve-string air",79edd37a0cd53eda,-7.88,-21.52,0
+lantern,"Open fourths",f57ab3243058931c,-8.07,-22.47,0
+lantern,"Choir in the rafters",6f9d18456cae4898,-8.40,-22.97,0
+lantern,"Lower second voice",3f2178a1a3f38ea7,-8.07,-22.61,0
+lantern,"Last word rises",364a47f01b101520,-9.03,-23.59,0
+lantern,"Warm octave bed",e0c8e987935c973f,-9.64,-24.83,0
+lantern,"Glacier",3b8f00bbd9b8c985,-9.99,-24.64,0
+lantern,"Fifths like still water",7ce7558a45e51ce3,-10.30,-24.91,0
+lantern,"The chord changes floor",7a1aeaad50875c7c,-9.16,-22.69,0
+lantern,"Slow sunrise",1d2b53819096533f,-10.86,-23.24,0
+lantern,"Lamp on a chain",f23e1b3e91068bf2,-6.05,-21.10,0
+lantern,"Lift the light",8f96584726c456e3,-8.40,-22.73,0
+lantern,"Hands around a flame",6850a433d339732e,-8.40,-22.75,0
+lantern,"Pinch to keep it lit",ce51f136563bca7d,-7.71,-22.06,0
+lantern,"Endless staircase",4ef13a3d63b3bc0b,-9.42,-20.79,0
+lantern,"Sour choir",9bf882f139c76b91,-9.22,-24.18,0
+lantern,"Through the floor",e19f3aecd425d1a0,-9.76,-22.00,0
+latch,"Tight drums",285f5b1770a30859,-6.02,-20.67,48
+latch,"Snare without kick",e0c95e4d86014862,-6.02,-20.64,48
+latch,"Kick only",d94c9613d4cd99a0,-6.02,-23.82,192
+latch,"Voice, room down",617da84cbef608b8,-6.32,-20.63,48
+latch,"Amp hum",c04403a231f6e4c1,-6.02,-20.63,48
+latch,"Cut-off room",c8876c8f6b784246,-6.02,-20.65,48
+latch,"Chopped by sidechain",e74f0b0e12538ed3,-6.47,-20.67,48
+latch,"Wider dynamics",77b2900bf468bdfa,-6.02,-20.92,48
+latch,"Toms ring, then stop",bf7c82b6f10d225c,-6.02,-20.66,144
+latch,"Hats cut the loop",3311d1d39e36662d,-7.39,-32.25,96
+latch,"Shorter kick",96abe64f2f5a90a4,-6.02,-20.99,96
+latch,"Clean stream voice",99158157f2b39f32,-6.02,-20.63,240
+latch,"Words without breaths",02a3f59990df2a41,-6.02,-20.63,384
+latch,"Choir bleed eased down",d7a6b1ec32920fb2,-6.32,-20.65,48
+latch,"Riffs that stop dead",e62f50cfe53a42b8,-6.02,-20.66,72
+latch,"Quiet hands on the keys",c5b90157acc63440,-6.32,-20.64,48
+latch,"Plucks cut to dots",8c68a5972dc248b9,-6.02,-21.28,48
+latch,"Sixteenth trance gate",534b27780a8730ab,-6.02,-22.93,48
+latch,"Loop builds itself",54ee89ece8ef5690,-6.02,-21.00,48
+latch,"Tails open up and close",012c942255a03fd5,-6.02,-20.67,48
+latch,"Stop sign",aaecfd8baa0fc7a3,-6.32,-20.65,48
+latch,"Pinch to chop",c8eb02562e00c5f9,-6.02,-20.63,48
+latch,"Hand height sets the ring",2d46ddb57e7c4517,-6.02,-20.93,48
+latch,"Razor edits",ccdd0b432dfc7b1f,-6.02,-21.58,0
+latch,"Only the leftovers",cdd561fc402c9e09,-15.06,-27.51,48
+latch,"Dying battery",ceb4ec43b72fe475,-6.02,-22.52,0
+loom,"First light",3e1d7f5bd9d5e2c0,-3.46,-15.75,4
+loom,"Says something",70ccfeecc4201aa1,-1.24,-14.64,4
+loom,"Glass harbour",a4253e056010ccb9,-6.50,-20.43,4
+loom,"Root growl",3e2e9d33b1a106cf,-6.38,-19.88,4
+loom,"Hard edge",490a2e7f3c58e905,-1.74,-15.56,4
+loom,"Wide tide",63d24d2aedb6c6f3,-2.43,-16.88,4
+loom,"Stair pluck",8e2049fa944c12eb,-11.80,-27.00,4
+loom,"Breath in moss",b4360a7c95e478c7,-8.74,-20.61,4
+loom,"Square root",0c0ae83248b9378b,-1.81,-14.93,4
+loom,"Rubber wire",2b40c5eb7321063b,-4.00,-18.88,4
+loom,"Slow quarrel",6e853fc19d206ba0,-1.56,-15.18,4
+loom,"Yawning bass",d77bac33b6914ab9,-2.20,-16.00,4
+loom,"Glass whistle",a34c0e00def83e87,-1.91,-15.65,4
+loom,"Nasal procession",2786b85032899278,-4.58,-18.75,4
+loom,"Dented tines",7de2fc1d8cd81c76,-2.41,-16.25,4
+loom,"Quarrelsome clav",592413b5123495d8,-3.89,-19.67,4
+loom,"Toy organ",d5dc738ec0ed6982,-2.27,-14.45,4
+loom,"Seven strands",914158680fd9e880,-2.60,-16.19,4
+loom,"Wool blanket",fdbe470d77c7c820,-3.30,-17.09,4
+loom,"Under the ice",9264055c8f7607d1,-2.19,-14.21,4
+loom,"Room full of vowels",d6e01d4a2cf65199,-1.89,-14.67,4
+loom,"Paper sky",9ffd4fcc068bfc41,-3.37,-17.38,4
+loom,"Chopped light",774fd68775533447,-0.29,-14.98,4
+loom,"Speaking in eighths",315939da9d572455,-1.01,-14.14,4
+loom,"Triplet wobble",bd8ce25246d3080a,-3.09,-18.74,4
+loom,"Partials for an arpeggio",fdc0ab6b7c0daa92,-4.05,-16.89,4
+loom,"Sync climbs a bar",7e9f0a9436495537,-0.43,-12.51,4
+loom,"Lean into brass",98fc546707fc118d,-2.83,-15.95,4
+loom,"Bowed by hand",d31212e068620d80,-8.93,-20.34,4
+loom,"Singer's hand",f758cdade0500bc7,-2.02,-14.64,4
+loom,"Thumb on the strings",cbee43b04e7eb80b,-2.55,-15.76,4
+loom,"Ripple under one finger",a4729159149681d0,-1.50,-14.51,4
+loom,"Open hand, open filter",2f3b5c49813a515f,-0.31,-13.06,4
+loom,"Pinch to tear",eda65ea2032c6bed,-1.96,-15.35,4
+loom,"Pull the threads apart",c78ea15d275195d8,-2.54,-14.57,4
+loom,"Hornets in a jar",6dcdb6317ebf2952,-6.04,-18.25,4
+loom,"Broken ladder",36eba210cfca5d5a,-2.59,-16.09,4
+loom,"Kettle about to burst",19f28f228f63bfb7,-1.27,-13.73,4
+mist,"Slow strings",d2b56e0fcd14d705,-10.63,-24.14,0
+mist,"Choir by pressure",09b16796faf278f3,-12.84,-25.87,0
+mist,"Glass keys",76d765dd618617c7,-1.79,-16.10,0
+mist,"Pulse in sixteenths",52600e9233ed9422,-8.11,-25.61,0
+mist,"Frozen bells",6363f95349de5b61,-6.59,-17.45,0
+mist,"Breath and grit",0783e9072de39676,-3.90,-17.55,0
+mist,"Backwards tide",ac2b4e022664bc3e,-12.00,-25.13,0
+mist,"Low fog",f89084e26df70f4c,-15.16,-25.81,0
+mist,"Bows close up",d92289f9dff835b6,-2.59,-16.83,0
+mist,"Monks at dusk",e352dd498703ace2,-6.97,-20.40,0
+mist,"Frost on a window",3b8cfe45a2b0766e,-5.53,-19.01,0
+mist,"Harmonium room",77ad1c7a67758391,-4.12,-17.50,0
+mist,"Fifths in the rafters",aa2ff1942dcef229,-6.43,-17.63,0
+mist,"Felt and dust",5e0c4b39db6de05d,-1.89,-15.53,0
+mist,"Wooden rain",c6928d9cb53832e9,-5.49,-20.38,0
+mist,"Choir on a string",979e3efb1485fad3,-2.73,-17.96,0
+mist,"Short-winded reeds",edec48f0561e04ad,-2.57,-17.47,0
+mist,"Ship's hold",399a4e9ada6e9aa5,-7.41,-17.96,0
+mist,"Wind through wires",c22decc1ccf42167,-6.60,-19.43,0
+mist,"Bell foundry",64a8254c48532ac8,-6.02,-17.88,0
+mist,"Triplet lantern",8d230869953968aa,-3.44,-18.69,0
+mist,"Four vowels to the bar",87ec67ee0da669b7,-3.31,-17.01,0
+mist,"Strings that duck",c1171b211a031676,0.88,-18.99,0
+mist,"From dust to flow",d34006cb38c4ff96,-4.11,-19.82,0
+mist,"Accents in sixteenths",ae9605ec9e50f2b5,-3.86,-20.80,0
+mist,"Bow in your fingertips",479c64a773999561,-10.86,-23.05,0
+mist,"From oo to ee",ceff2f968d1979ce,-1.70,-15.19,0
+mist,"Shivering glass",cc731124a563edcc,-4.65,-19.05,0
+mist,"Press until it falls apart",7c4361de1dbd2064,-6.84,-19.06,0
+mist,"Hold it down",f7432f168b96774f,-5.30,-18.68,0
+mist,"Lean back into the hall",a33d2a921e2790da,-3.23,-17.86,0
+mist,"Hand over the bells",b65924faa0f10b1c,-4.56,-18.46,0
+mist,"Close the fist to hold",c53427fc1f3742a5,-1.48,-16.31,0
+mist,"Arms wide",13faf214eaf1cac9,-5.78,-18.85,0
+mist,"Seasick orchestra",6e2207b93daa8e5b,-5.57,-18.49,0
+mist,"Counting radiation",3e8f862cb76aa3b2,-1.15,-19.42,0
+mist,"Tape eaten alive",1d921bac00005d0c,-2.98,-21.69,0
+mosaic,"Talking pad",0bf1a13f7a30e070,-5.11,-17.31,0
+mosaic,"Clay marimba",56168639b653c9fd,-2.52,-17.75,0
+mosaic,"Folded bass",53dc159a8111d703,-13.28,-21.22,0
+mosaic,"Glass tines",808f6351ed45dfcb,-5.17,-18.53,0
+mosaic,"Wind lead",32bffcd6c8112b4b,-5.31,-20.25,0
+mosaic,"Swarm wall",a756d74e886c4f1d,2.82,-14.35,0
+mosaic,"Rain on tin",a24ca37bd92aae52,1.28,-13.41,0
+mosaic,"Prepared string",015827d79ece003a,-1.78,-16.22,0
+mosaic,"Nylon afternoon",e270e027938672c5,0.95,-15.81,0
+mosaic,"Late phone call keys",c0ac8b73b32461f8,-2.16,-16.41,0
+mosaic,"Bowl at dawn",b6450c497d3b63c4,-2.65,-16.50,0
+mosaic,"Neon pluck",bd66c38b9b8598a1,1.42,-14.97,0
+mosaic,"One-finger dusk chord",2567e46b1870ecee,-1.26,-15.53,0
+mosaic,"Glass harmonica",b6025ea1ab7af107,-1.22,-15.17,0
+mosaic,"Slow bees",003803b9b772888a,-2.56,-17.28,0
+mosaic,"Wind in the masts",1b97fa35907360bf,-3.85,-18.33,0
+mosaic,"Haze of small stars",52217a4b159ec007,1.37,-14.51,0
+mosaic,"Solid operator bass",8521f26b043f58fc,-11.16,-18.75,0
+mosaic,"Eight-bit cellar",41c9372c806832f2,-9.34,-17.58,0
+mosaic,"Octave jump lead",c676e65c00848bad,-11.53,-20.42,0
+mosaic,"Warehouse swarm",6baa83a12bd9fc2a,-8.34,-19.83,0
+mosaic,"Night bus formant",f33175fe1fce8324,-8.99,-18.48,0
+mosaic,"Chord changes its mind",d76da50db7b35ec3,-1.69,-15.78,0
+mosaic,"Vowels in eighths",631d90ec08fb9d3b,0.31,-15.53,0
+mosaic,"Twelve rooms",000296fd4d094f8f,-4.53,-18.47,0
+mosaic,"Tide of partials",1c0fb5ce19699cf3,-1.48,-15.75,0
+mosaic,"Folding in sixteenths",cd95f9bdd767cc0a,-12.34,-19.08,0
+mosaic,"Vowels under the thumb",8b34efb52734b28b,-3.39,-16.87,0
+mosaic,"Growl under the palm",743ef4f5e3668aca,-13.99,-20.22,0
+mosaic,"Rubbed glass",66193822e0d3e220,-8.74,-21.92,0
+mosaic,"Push through the gongs",efe6ee5b39796be4,-3.56,-15.74,0
+mosaic,"Dig the wall out",65b51db3bddb2218,1.00,-16.36,0
+mosaic,"Sculpt the air",fee07221cbc4692d,-2.45,-16.43,0
+mosaic,"Open mouth, open hand",c996a8a37506367a,-3.91,-16.94,0
+mosaic,"Handful of dust",6b72e291eb3f4864,-1.09,-15.43,0
+mosaic,"Modem argument",d81a4b30d2c8f8a7,-1.60,-16.18,0
+mosaic,"Bell works, night shift",bb01752ba0a6013f,-0.90,-15.51,0
+mosaic,"Wasps in the jar",0ab23cced1941fcb,-1.58,-16.42,0
+nettle,"Rubber line",816ceed63a64a679,-11.61,-21.66,2
+nettle,"Hollow square",ff82ae3995af8ffd,-13.98,-19.15,2
+nettle,"Warehouse",6e9ed9f57e40eac9,-10.21,-15.00,2
+nettle,"Round weight",5ef916d6fa2c024b,-12.63,-22.26,2
+nettle,"Dry pluck",b95075dd8e353a0d,-12.24,-25.83,2
+nettle,"Slow yowl",31e2c2c21974fc1b,-12.45,-19.15,2
+nettle,"Breathing pad",d7f2650bc00f58dd,-7.55,-18.25,2
+nettle,"Whistle tip",a84ec6d422f0c629,-13.68,-20.26,2
+nettle,"Sub under everything",d70338767aed6e6b,-11.02,-17.31,2
+nettle,"Fingered and short",4e359ff70b427b31,-4.80,-17.75,2
+nettle,"Dub plate",437d2c5e4b79ead1,-11.42,-19.83,2
+nettle,"Grit in the low end",c5736105548253ad,-14.03,-19.53,2
+nettle,"Electro snap",8878940ae32cbc1b,-8.77,-18.59,2
+nettle,"Tight sixteenths",a58b589ae760364d,-7.17,-17.67,2
+nettle,"Square and sour",22a60a67dce3d8cd,-14.85,-18.84,2
+nettle,"Accents do the climbing",caaa57b37ab65f2d,-8.11,-17.81,2
+nettle,"Late and wide open",356f7fc25b1ba9b1,-13.52,-19.12,2
+nettle,"Thin wire",99be79e9dd19aacb,-15.64,-20.73,2
+nettle,"Water drops",55900042bcb66a93,-11.30,-19.59,2
+nettle,"Sawtooth hook",3979f73dd2874ce9,-11.63,-19.80,2
+nettle,"One note, a whole line",0521a6ead4fd4779,-10.25,-19.49,2
+nettle,"Four-bar opening",58beaaee6c682cb1,-10.19,-18.88,2
+nettle,"Triplet wobble",1b09bb1569f1c2df,-10.82,-19.79,2
+nettle,"Out of the kick's way",0559de69e54f729b,-8.96,-20.97,2
+nettle,"Talking to itself",4607fd07b0881ef7,-13.97,-19.58,2
+nettle,"The finger is the filter",bbdabeb81aafc08f,-7.50,-17.14,2
+nettle,"Lean in to scream",34db515a11d113dd,-12.01,-18.80,2
+nettle,"Bowed low string",f39ae9e92cd7d53d,-12.15,-16.21,2
+nettle,"Press to mute",a1759729221fc1af,-12.44,-20.57,2
+nettle,"Press up an octave",3b5b06e5b90cc939,-13.29,-19.50,2
+nettle,"Press adds the floor",aea6e5a3e588ca71,-15.51,-21.10,2
+nettle,"Singing vibrato",f34088df9fccee39,-16.91,-20.48,2
+nettle,"Open hand, open filter",0e0fb428c0c6a785,-9.16,-18.58,2
+nettle,"Hand in the air",ad16b66cafcee0dd,-14.38,-20.41,2
+nettle,"Pinch it shut",a9dc7a817c44dac5,-12.49,-19.76,2
+nettle,"Chainsaw",2cb29b2b75530325,-15.27,-18.74,2
+nettle,"Kettle on the stove",a35c3e309251f87b,-12.44,-19.75,2
+nettle,"Dial-up argument",a354ebda6e44f1d1,-14.12,-19.89,2
+orbit,"Valley choir",3d7c42a3ffc41b90,-1.73,-15.57,0
+orbit,"Glass marbles",f40229b46de0810e,2.13,-14.28,0
+orbit,"Rope bass",c6fff8b93cdf0462,-8.95,-16.80,0
+orbit,"Breath over dunes",e4c59fb6aabd2e3e,-10.56,-22.32,0
+orbit,"Copper lead",078c7cf1e2a5531f,-10.50,-18.42,0
+orbit,"Wobbling plate",5bbf404ac5deada9,1.86,-11.80,0
+orbit,"Moor storm",70c736d679351579,0.76,-13.34,0
+orbit,"Lamp keys",a958cdbe09854e4e,-2.56,-16.00,0
+orbit,"Toy organ",f121f0289ef2f0be,3.28,-11.59,0
+orbit,"Thumb harp",39702da7fabdf3c8,-2.22,-17.20,0
+orbit,"Bells under snow",2b3858bab593cae1,2.49,-11.86,0
+orbit,"Dry clav",9f1bcf10b565090d,-2.68,-16.89,0
+orbit,"Low cloud",97e9a11b001bcfd2,-0.24,-13.53,0
+orbit,"Reeds at noon",39a7c288d63cd74d,1.46,-12.14,0
+orbit,"Slow glass",384e0fdcd94a2897,-0.20,-13.21,0
+orbit,"Worn harmonium",1d1a7eb6d2ea08db,3.24,-12.07,0
+orbit,"Shadow sub",ed361315c4f32297,-11.94,-16.80,0
+orbit,"Gravel road",0b872314bcdd5c03,-5.61,-17.26,0
+orbit,"Rubber ball",01b1269ee24bd933,-3.93,-16.97,0
+orbit,"Speaking bass",ddf763f92fa01bdd,-8.65,-17.21,0
+orbit,"Walk round the lake",67244a6b9747e76b,1.40,-13.90,0
+orbit,"Stepping stones",eda2a3ab750076e0,2.02,-12.08,0
+orbit,"Cut into sixteenths",5f8dd8c8e38acc6f,-0.07,-19.31,0
+orbit,"Four lands",5c3ec0e3278da6d6,2.54,-11.34,0
+orbit,"Quarter-note wobble",9d610a6a75ce3668,-6.57,-17.72,0
+orbit,"Press to say ah",e359cd059995e261,1.66,-12.52,0
+orbit,"Bow the ridge",30cdc519f5d07c90,-8.76,-20.16,0
+orbit,"Finger vibrato",ec362053869215ea,1.38,-12.67,0
+orbit,"Over the pass",69f17b4e3d0f0435,0.07,-15.35,0
+orbit,"Lean to quiet the reed",403f14b272927eb2,1.87,-11.77,0
+orbit,"Thumb on the engine",16f3f65519af57b0,-7.42,-18.00,0
+orbit,"Press to bloom",dd55d693a495c1d1,-0.15,-14.13,0
+orbit,"Hand over the valley",59ffd248d035c4fe,0.89,-12.27,0
+orbit,"Finger on the map",1f98243d9cd3f09c,1.19,-12.22,0
+orbit,"Pinch to tremble",5f82c6a3079bdd2a,-8.99,-18.17,0
+orbit,"Sheet metal",50b93f7e3bc5a18b,0.34,-13.29,0
+orbit,"Loose satellite",13994fce1525afee,3.05,-10.68,0
+orbit,"Rattling cage",32a5c3c0d912ec7f,1.19,-13.80,0
+orchard,"Dotted lead",a23e72622da2bf4a,-7.41,-21.90,0
+orchard,"Slapback",0bf91d1cbf243598,-7.41,-20.54,0
+orchard,"Dub chamber",75ca77914f5ab2f0,-7.41,-21.74,0
+orchard,"Gallop",7a5274e2d8024b9f,-6.53,-21.10,0
+orchard,"Wash",bef600b194284d89,-7.86,-22.21,0
+orchard,"Backwards swell",3741304bb6f80dfe,-8.46,-22.52,0
+orchard,"Pocket radio",6ee61c165638fbc3,-7.68,-21.61,0
+orchard,"Early sampler",95ecab9efdd3180f,-7.05,-21.14,0
+orchard,"Doubler",a3c00ab9e3d30389,-6.97,-20.95,0
+orchard,"Answer in the gaps",6fa8d089a53c58f0,-9.03,-23.67,0
+orchard,"Two-time vocal echo",143b1a987f505374,-7.08,-21.93,0
+orchard,"Ad-lib through a phone",858e95316de72868,-8.07,-22.24,0
+orchard,"Breath on the glass",d09b4870f69c5e4e,-7.85,-22.24,0
+orchard,"Ghost notes",cb40d994f971a02a,-7.86,-22.25,0
+orchard,"Swung hat triplets",33f32170f567ddff,-9.03,-23.33,0
+orchard,"Rimshot in the dub shed",7deb25b617b7ae35,-8.07,-21.44,0
+orchard,"Sucked into the beat",a664c18b9eaadb82,-8.45,-22.83,0
+orchard,"Clap made of four hands",6fa112adefdebe25,-6.89,-22.30,0
+orchard,"Three warm repeats",3a5adaa6c0bcff90,-6.10,-20.73,0
+orchard,"Electric piano ping-pong",fd61673dcf30affb,-7.86,-22.00,0
+orchard,"Stadium arpeggio",3cbbb3d7d7c40e12,-9.03,-21.72,0
+orchard,"Fog behind the strum",6b3a79d1a45e5c31,-9.01,-23.72,0
+orchard,"Trance staircase",baa263328b499b6f,-6.76,-22.05,0
+orchard,"Big room lead",87226293f80cca83,-9.31,-23.97,0
+orchard,"Bitten acid line",085ac4cd6252110f,-8.07,-22.13,0
+orchard,"Five against four",e3be63359adb08b4,-7.90,-21.99,0
+orchard,"Echoes that change seats",e22b778f7460528d,-7.55,-22.27,0
+orchard,"Filter on the return",c16da58fa96880dc,-8.88,-21.29,0
+orchard,"Octave trapdoor",b8a0babdd3651710,-6.75,-21.95,0
+orchard,"Fills the end of the bar",964ccda613acde19,-6.05,-21.30,0
+orchard,"Louder throws further",baa3918ced432b92,-6.11,-22.47,0
+orchard,"Hand on the feedback",2ea7ca110af967e3,-7.41,-21.81,0
+orchard,"Bend time by hand",d1495aa1777f3266,-8.67,-21.43,0
+orchard,"Pinch to throw",c30eb22e099cbc29,-6.55,-21.20,0
+orchard,"Drone that feeds itself",089771f6430a5a38,-7.38,-19.39,0
+orchard,"Strung with wire",4cb5dd8c05cabe44,-8.27,-19.79,0
+orchard,"Reversed grinder",b7b1c88b509ee507,-10.05,-18.48,0
+orchard,"Chewed cassette",9907345ef875cadd,-6.00,-17.98,0
+palm,"Two hands talking",54614033ee4cfe10,-6.57,-26.10,4
+palm,"Singing skins",06016b27ad7580be,-7.16,-23.74,4
+palm,"Courtyard circle",6e8edf35f5d9efb8,-7.49,-24.52,4
+palm,"Frame and jingles",6dae05c2607f0346,-3.38,-22.60,4
+palm,"Fingertips",9393c06e3be8e780,-8.49,-25.76,4
+palm,"Rubbed skin",81f18b8adada9847,-1.55,-11.48,4
+palm,"Endless roll",fe2a685d701050f5,-6.92,-26.08,4
+palm,"Iron pots",dbf5ffc223b99f6e,-9.79,-23.10,4
+palm,"Beach at midnight",dd1c03aaab574b9c,-8.55,-25.11,4
+palm,"Goat skin goblet",a46c0944d2917883,-5.29,-24.11,4
+palm,"Knuckles on a table",d724ab7f8f12d461,-6.79,-27.91,4
+palm,"Big frame, soft mallet",4264dd8de381abda,-10.26,-23.50,4
+palm,"Two small metal cups",41943f9b8cc34a6f,-1.92,-16.43,4
+palm,"Tambourine gang",bda1c8430fc17c61,-10.94,-25.64,4
+palm,"Tuned log",6eca19005271b4b4,-7.07,-20.34,4
+palm,"One long low sigh",e96ed9f72da09113,-12.49,-25.10,4
+palm,"Fist on a barrel",e5d43813b5b2c8db,-10.81,-24.19,4
+palm,"Thumb piano of hide",6b93c9b9d25395c0,-11.06,-25.13,4
+palm,"Padded mallets",cc9b29fefccba366,-10.27,-21.31,4
+palm,"Gourds full of glass",52abd1450149aa2f,-8.15,-24.34,4
+palm,"One key, a whole bass line",b9d134cf318d2f3d,-8.91,-23.79,4
+palm,"Hand walks to the rim",5f70ecfc755ac553,-8.47,-23.12,4
+palm,"Hall on two and four",0c322bbf181803cf,-8.52,-25.16,4
+palm,"Breathing jingles",6a6f04293598b3e9,-11.56,-23.13,4
+palm,"Hands of a crowd",671b7a42689eee81,-9.53,-28.30,4
+palm,"Hourglass that talks",dd63f82461e304c9,-10.58,-23.59,4
+palm,"Lean on the wet skin",ce391aeaf066497f,-7.66,-23.35,4
+palm,"Friction drum",87d6a4000ade3b2b,-5.89,-16.08,4
+palm,"Sixteenths under a thumb",720b6b0de159f511,-3.85,-21.37,4
+palm,"Buzzing press roll",40fc123bc34a03ee,-9.24,-24.29,4
+palm,"Grip to stop",f9348c5bd91266d3,-6.59,-22.51,4
+palm,"Skin goes slack",0513d2f635364ee9,-11.42,-23.25,4
+palm,"Hand above the drum",c67c2feae7efea87,-4.90,-25.22,4
+palm,"Throw it across the hall",47fed0954c039aeb,-8.08,-26.08,4
+palm,"Shake the picture",136e5ed60335d9b5,-5.58,-24.45,4
+palm,"Dropped into a silo",1bbace10ed564ea0,-12.01,-22.03,4
+palm,"Robot learning to clap",ca1df1901d2e8e03,-10.48,-26.92,4
+palm,"Burst paper bag",9a0864ddbedb3909,-6.71,-24.26,4
+partials,"Morning glass",96a72927f5e3b608,-1.69,-16.35,0
+partials,"Many voices",cb5efa368803806b,-3.59,-18.40,0
+partials,"Hollow wood",5ef74ba4e23f6cff,-9.55,-20.48,0
+partials,"Bent bells",4588285921811921,-1.70,-15.85,0
+partials,"Drawn organ",e58fb001830cd4ec,-1.85,-16.30,0
+partials,"Wind with a note",bed02df8162a1a36,-3.98,-17.17,0
+partials,"Wire bass",96fbbe38b593ac9b,-4.39,-18.55,0
+partials,"Opening flower",cd50da22f17d762a,-5.62,-19.35,0
+partials,"Small upright",288b0137a290bbdf,-2.34,-17.13,0
+partials,"Six stops, no motor",3cc2857df71ebfa2,-2.57,-16.75,0
+partials,"Squeezebox",33592f204fce9640,-3.22,-17.81,0
+partials,"Wet finger on glass",d6acb69911744176,-4.29,-17.98,0
+partials,"Harp in the next room",3533fdb7b5e20916,-3.60,-17.56,0
+partials,"Nylon thumb",9cfc6246c4494f5e,-4.32,-17.79,0
+partials,"Paper marimba",bae42db039921c03,-2.15,-17.92,0
+partials,"Hammered wire",392f97b3f1d09dc2,-3.12,-17.22,0
+partials,"Pipes in a stone hall",c858f3ab8b13d382,-6.01,-19.38,0
+partials,"Warm fog",78ea015b9dbbfa9e,-7.25,-19.88,0
+partials,"Sea of small lights",63976bb2f73c1fb4,-6.48,-21.72,0
+partials,"Talking on the beat",a84faec36aadf3f5,-4.24,-17.96,0
+partials,"Harmonic staircase",0cc9df75f524fc3c,-2.17,-17.40,0
+partials,"Odd, even, odd",59791433a06fc8b4,-1.56,-16.46,0
+partials,"Weather over four bars",bf870517467eb65c,-5.63,-17.92,0
+partials,"Shaped, drawn, shaped",a1195957be9c3bb4,-2.61,-17.04,0
+partials,"Say ah",bb78918c7d51a606,-3.48,-18.00,0
+partials,"Dissolve",2556a78acc216204,-2.15,-16.46,0
+partials,"Bend the bars",245aa52ade1f7ec4,-1.96,-16.34,0
+partials,"Wake the strings",690e6008d5aa8152,-2.08,-16.40,0
+partials,"Crescendo choir",622df333c3e8391e,-4.63,-17.06,0
+partials,"Palm on the strings",1f0789db507422d1,-2.17,-16.17,0
+partials,"Reed for two fingers",a91663c5d30c9a48,-8.45,-20.03,0
+partials,"Mouth made of hands",8e2feaef82782acc,-3.39,-18.03,0
+partials,"Raise the wind",94c254117668bac9,-2.42,-17.38,0
+partials,"Stretch it between hands",8922905d4debe983,-1.56,-16.07,0
+partials,"Every wire at once",ba1f49f3de772583,-7.60,-19.39,0
+partials,"Swarm in a jar",ee546fc884ce1e94,-4.03,-17.83,0
+partials,"Bells falling downstairs",4e3ceaf3f563f527,-1.00,-16.60,0
+pixel,"Hero theme",8ec9673735a5cf4b,1.04,-15.54,16
+pixel,"One-finger chords",666041fb68f38a29,0.87,-14.02,16
+pixel,"Cellar bass",cda8ecb8af547ac5,-15.11,-23.24,16
+pixel,"Glass menu",ef330816afdf5ede,-7.52,-21.50,16
+pixel,"Coin and laser",02327fda139e74a4,-7.81,-27.02,16
+pixel,"Static drums",7d34f699b0a8e538,-8.50,-25.05,16
+pixel,"Broken cartridge",e289c9691b57608d,-2.51,-17.59,16
+pixel,"Breath of the grid",771aad766d35c16d,-10.37,-24.99,16
+pixel,"Cartridge flute",89f62501d04b5164,-13.50,-21.17,16
+pixel,"Needle lead",d31779d3870c10a9,-9.68,-20.66,16
+pixel,"Pocket organ",bb099a4a47644805,-1.04,-13.77,16
+pixel,"Eight-frame marimba",67c6def8dfcf3950,-3.96,-21.91,16
+pixel,"Shimmer choir",614f612a5d31477b,-1.81,-15.92,16
+pixel,"Square root",fb304f0ce2f3a785,-15.06,-18.96,16
+pixel,"Three-bit saw",631acd2065eb26a2,-13.47,-22.99,16
+pixel,"Jumping octave bass",6622a34919ebe0ed,-2.12,-15.89,16
+pixel,"Slap from below",cd81156a91748579,-2.80,-17.23,16
+pixel,"Block kick",f972c94efed94e41,-2.78,-15.54,16
+pixel,"Paper snare",4f5e332cb209b017,-5.80,-23.34,16
+pixel,"Tin hats",e404800be2b028cd,-3.22,-25.37,16
+pixel,"Bouncing tom",7b6e31b899611d33,-2.29,-19.83,16
+pixel,"Level one-one",0479cb81ba857ab5,1.62,-14.24,16
+pixel,"Beat from one key",ca8ddb41c597874b,-7.48,-19.36,16
+pixel,"Chord every beat",2e792dc5e69afee2,-0.21,-14.24,16
+pixel,"Two-bar scan",958b54984d1a1064,-3.37,-16.67,16
+pixel,"Resolution wobble",2210972fb0114183,-12.32,-20.03,16
+pixel,"Trill by pressure",667df700d7fb9d6b,-0.52,-14.98,16
+pixel,"Squeeze the pulse",46e8f9362e9b563a,0.24,-14.49,16
+pixel,"Wave under the thumb",5a76fc0a0dd41881,0.60,-13.93,16
+pixel,"Fade-in ghosts",57728f871cad16b1,-7.01,-23.49,16
+pixel,"Crush on contact",3625eb7a9aa34001,-14.18,-22.40,16
+pixel,"Press for the chord",2fb6ec4c3dc960c7,0.09,-15.07,16
+pixel,"Hand on the d-pad",e5731296430561c1,0.06,-14.24,16
+pixel,"Pull the plug",d7bb17e245c020df,-0.19,-16.58,16
+pixel,"Theremin toy",6b09a031d43b1554,-9.08,-19.94,16
+pixel,"Memory dump",2e586d8298a0c60d,-0.82,-13.68,16
+pixel,"Game over",e19fbbea3e1f015a,-4.47,-15.30,16
+pixel,"Swarm of modems",d209680e1ff1b1f2,-3.06,-14.45,16
+places,"Vocal hall",85d3e422f72c39d1,-6.65,-20.94,0
+places,"Drums in a wooden room",7971f515e87bc907,-5.35,-21.04,0
+places,"Gated plate snare",f8891c14ac542837,-7.67,-20.88,0
+places,"Surf spring",41e90e3685805b37,-6.21,-20.15,0
+places,"Hall of steel",2ee0023214826a48,-7.17,-20.21,0
+places,"Tuned glass",294624278bfdadeb,-5.97,-17.40,0
+places,"Rain in a cathedral",12ef6864116b7234,-8.40,-21.51,0
+places,"Inhale",d23e355d0a8103f7,-8.69,-20.89,0
+places,"Slow bloom pad",ccba14b8edd4d348,-9.82,-20.57,0
+places,"Tiled shower kit",46d082525fb9ee3a,-7.12,-20.75,0
+places,"Gated cathedral toms",a30e9bb5621b30ee,-9.08,-20.41,0
+places,"Hats on foil",7ded319da6dd4d4a,-7.64,-22.14,0
+places,"Room next door",3b864fadacc4e4fd,-4.06,-18.38,0
+places,"Plate with a dark edge",002e1f7a941bed4f,-7.32,-21.44,0
+places,"Cathedral after the word",4027ff501566b978,-8.77,-23.33,0
+places,"Amp with a spring and plate",9cb747b50e003269,-7.17,-19.55,0
+places,"Grand piano on stage",bd21987f319fdfad,-7.24,-20.76,0
+places,"Small stone chapel",bdf7962f6bfdbf1e,-7.49,-20.12,0
+places,"Day and night in the hall",9452c1ee0e1e5ee6,-6.49,-20.67,0
+places,"Foil on the offbeat",fbb9dc00466ba501,-6.02,-20.79,0
+places,"From room to cathedral",f39abb27b5845e36,-6.71,-21.02,0
+places,"Walk into the cathedral",c9ca3291f77ca80b,-6.37,-20.48,0
+places,"Reach out to come closer",479bd46967455cab,-7.28,-19.48,0
+places,"Curtains",bdc4ee0f89b2c17c,-8.40,-20.73,0
+places,"Giant's music box",bd182c2cfbe7ec63,-6.97,-17.15,0
+places,"Backwards through stone",eba52d63c689cdfa,-10.65,-21.82,0
+places,"Hail on a tin roof",2a1bfe58aadf45af,-10.27,-23.98,0
+plumb,"Streaming master",3fca412105424091,-6.02,-20.63,0
+plumb,"Apple Music",3fca412105424091,-6.02,-20.63,0
+plumb,"Broadcast R 128",3fca412105424091,-6.02,-20.63,0
+plumb,"Podcast",3fca412105424091,-6.02,-20.63,0
+plumb,"Club master",3fca412105424091,-6.02,-20.63,0
+plumb,"Mix headroom",3fca412105424091,-6.02,-20.63,0
+plumb,"Phone check",100ae55463a8b25a,-6.85,-31.48,0
+plumb,"Mono check",c13c25eba095d0f9,-6.02,-21.34,0
+plumb,"Bass check",147a774f2c67b47b,-6.71,-26.88,0
+plumb,"US television",3fca412105424091,-6.02,-20.63,0
+plumb,"Audiobook",3fca412105424091,-6.02,-20.63,0
+plumb,"Handheld game",3fca412105424091,-6.02,-20.63,0
+plumb,"Loud single, safe peaks",3fca412105424091,-6.02,-20.63,0
+plumb,"Single hits",3fca412105424091,-6.02,-20.63,0
+plumb,"Whole song, several passes",3fca412105424091,-6.02,-20.63,0
+plumb,"Pink noise and rooms",3fca412105424091,-6.02,-20.63,0
+plumb,"Sides alone",286a9d33bd945117,-6.71,-28.74,0
+plumb,"Quiet phone",841af78233b6cdf2,-18.85,-43.48,0
+plumb,"Whisper level, mono",18e368b1543bcf66,-26.02,-41.34,0
+press,"Synth up front",5b6e1f419476f784,-3.44,-20.83,0
+press,"Mix polish",f3f8cbbe515b0fc3,-5.69,-20.69,0
+press,"Vocal detail",9dc1e46a6c3d03fb,-4.98,-20.80,0
+press,"Drum grit",8d5819bb909d8af6,-6.60,-20.89,0
+press,"Flat wall",55f6e5c05c5ba693,-2.45,-21.02,0
+press,"Plain multiband",07ec26b9c6f9e1a4,-3.98,-20.82,0
+press,"Only upwards",8644c5d24a4b2526,-6.38,-20.63,0
+press,"Parallel sheen",23d7e3905914bff3,-5.18,-20.79,0
+press,"Kick whole, tops dense",413e38110ccbe760,-6.91,-21.74,0
+press,"Room out of the loop",9edf3635eaf5903c,-7.18,-21.69,0
+press,"Break with hard sticks",80a3dbd6b36fd9cf,-5.49,-23.44,0
+press,"Growling bass",9678003152c4059d,-2.94,-20.85,0
+press,"Pad brought closer",d7bb5efbffba40cb,-6.16,-20.65,0
+press,"Pluck tails stretched",c8fc86e40df45012,-1.19,-20.64,0
+press,"Whisper at your ear",38b6d1a5b36e45a8,-4.19,-20.87,0
+press,"Voice through a wall",da5ecc7fd211b7ef,-1.90,-21.32,0
+press,"Lead vocal, no holes",7203553aa5343342,-4.45,-20.77,0
+press,"Swelling into the wall",fde91cb18f721929,-6.03,-21.05,0
+press,"Bands take turns",c1d333734c4fb5f3,-4.48,-21.96,0
+press,"Offbeat sparkle",98d7f9fb707ccefd,-6.53,-22.15,0
+press,"Open hand, open wall",9b6465123fcc1b62,-5.29,-20.72,0
+press,"Two hands on the tone",a2b47affcdad174f,-5.09,-21.98,0
+press,"Pinch to hollow it out",23bbe48836a25527,-4.00,-20.80,0
+press,"Splinters and hiss",05470005c3151f55,-4.12,-24.98,0
+press,"The room inhales",7fbdb58a5f3e4e8b,-1.86,-22.84,0
+press,"Sub and sizzle",c27f029d6fb6c74b,-3.46,-24.87,0
+pump,"House pump",77582cd164dd33a0,-18.87,-30.23,0
+pump,"Room for the kick",8991224bd0170194,-12.96,-24.21,0
+pump,"Bass under kick",ea4f30edc7abca5d,-9.28,-23.83,0
+pump,"Duck on sidechain kick",9dd767c2454b5b8b,-6.02,-26.40,0
+pump,"Slow breath",c347022c6353cd29,-9.56,-23.79,0
+pump,"Offbeat rush",67ee8b0a8d39cb0f,-18.38,-31.52,0
+pump,"Sixteenth chop",b626d020102af077,-10.30,-26.27,0
+pump,"Dotted sway",00cab2a7efb4bc6d,-7.99,-24.34,0
+pump,"Loose wobble",514039fc867fa94d,-8.51,-23.57,0
+pump,"Sub waits for the kick",029e1bf0b22fa671,-21.00,-35.06,0
+pump,"Offbeat rolling bass",4f6c905130f52573,-17.60,-31.30,0
+pump,"Eighth-note bounce",7a9a1ee08be26be4,-13.07,-25.08,0
+pump,"Strings that nod",07d9abe51314716a,-9.90,-23.72,0
+pump,"Half-time tide",9cbb5765d6e70e39,-17.11,-30.18,0
+pump,"Reverb ducks the hit",f1554021aa5d8a18,-6.02,-27.08,0
+pump,"Whole track leans",a21048cdc9a4ce29,-8.18,-22.28,0
+pump,"Lows bow, tops stay",8f7550c936a67218,-9.68,-23.79,0
+pump,"Drums push the music aside",113d7ad125f3c7f2,-6.11,-23.32,0
+pump,"Rolls into the drop",50516bdb77ebd77f,-17.66,-30.17,0
+pump,"Deeper every bar",c3d2e7aa4f2b11c6,-7.23,-22.53,0
+pump,"Push one bar, pull the next",af1517a7d5108031,-15.45,-28.17,0
+pump,"Hand height is depth",3c12b32b81fdcabe,-9.76,-23.63,0
+pump,"Open hand doubles time",cc59c71b353f42ee,-16.55,-28.86,0
+pump,"Hands apart, longer dip",447ba407e1327737,-13.73,-25.55,0
+pump,"One breath per bar",9b87053f402bfe5c,-18.63,-32.55,0
+pump,"Helicopter",f18a7575b1e495c4,-8.40,-25.29,0
+pump,"Bee in a jar",da0f9d622a021752,-11.89,-27.88,0
+reed,"Late sax",ec63cb853b41ab91,-9.28,-20.30,0
+reed,"Horn section",b98a996b6ea8edb0,-1.82,-15.46,0
+reed,"Breath controller",5e69f931161d3ea1,-8.50,-21.39,0
+reed,"Mountain flute",f24f980957a19a36,-6.22,-17.79,0
+reed,"Talking plunger",3430c75cf20ff827,-7.80,-17.08,0
+reed,"Trombone slides",0e443749f0770d2e,-5.01,-16.41,0
+reed,"Wooden organ",7fcb2f51075afa59,-0.76,-14.54,0
+reed,"Baritone snarl",1809920284b8a874,-3.37,-15.57,0
+reed,"Kitchen clarinet",9263e148e77d78d4,-6.35,-16.25,0
+reed,"Alto in the front row",da1447c3dc12f741,-5.60,-17.55,0
+reed,"Flute by the window",23078e742dea14cb,-11.75,-17.74,0
+reed,"Cup mute after midnight",685247e4b4378bea,-3.53,-16.26,0
+reed,"Low wood",cc441c6b2255f0c9,-4.14,-15.15,0
+reed,"Saxes behind the singer",e8d0dfff2ce52697,-0.80,-16.62,0
+reed,"Punch on the one",c4b7b7a393678052,-1.28,-15.84,0
+reed,"Far-off horns",3e2910adb0a789ed,-5.04,-17.60,0
+reed,"Organ grinder",aeb8ff3e2b52bfce,-1.36,-15.05,0
+reed,"Slow clarinets",ae85d0e8e4a8c1f0,-2.10,-16.46,0
+reed,"Flutes at first light",b8dd8d27dc710887,-1.64,-14.91,0
+reed,"Bellows and drones",8a68412370290215,-0.83,-15.21,0
+reed,"Wah on the quarters",456388bb565b3539,-6.65,-17.25,0
+reed,"Flutter tongue",fb89e4ee24f65fdf,-6.83,-17.35,0
+reed,"Two-bar tide of brass",f38e96d288647e4a,-0.56,-13.90,0
+reed,"Riff from one breath",8d0292aca74f4bfb,-2.66,-16.24,0
+reed,"Lean in and it cries",0da7e25cce2b5d28,-7.55,-20.30,0
+reed,"Snarl on demand",143beb1b19b9c7f3,-6.38,-17.85,0
+reed,"Finger is the lung",0d780a23127d729c,-2.76,-16.72,0
+reed,"Section under one hand",7dc4b306f50ff89f,-11.10,-23.69,0
+reed,"Straight, then shaking",74337acc0907027c,-8.47,-17.44,0
+reed,"Press covers the bell",0a75404da3fac607,-11.58,-19.29,0
+reed,"Press to a whisper",9494bbf9a034782c,-6.75,-18.96,0
+reed,"Hand over the bell",92fe10aaedc9c609,-5.59,-16.59,0
+reed,"Raise the crescendo",d5514e63eaec2b09,-1.22,-17.04,0
+reed,"Walk into the hall",557f1c35ede0d376,-10.71,-17.05,0
+reed,"Goose on a wire",c2bb3948113c1b4d,-0.70,-15.13,0
+reed,"Brass furnace",8c9b6385f5a26851,-1.42,-15.08,0
+reed,"Foghorn with a fault",57f4628a009efdbe,-6.94,-18.22,0
+reel,"Drum bus print",d4d996cf0ab959c9,-10.54,-20.45,158
+reel,"Master polish",c295e632b332b9c6,-7.79,-21.34,158
+reel,"Soul seven-and-a-half",9c6fc7d26c4b56d6,-9.87,-20.70,158
+reel,"Portable cassette",6461600b03838f88,-12.53,-20.84,158
+reel,"Lost in the attic",7edda1a43dbb6a7a,-10.59,-21.10,158
+reel,"Crushed to tape",1b551c9f56db0201,-14.34,-21.16,158
+reel,"Tame the esses",99363aa02a841102,-8.82,-21.07,158
+reel,"Two machines",a02055b508dc2845,-7.44,-22.92,158
+reel,"Snappy at thirty",62dee7029237bb60,-8.65,-20.37,158
+reel,"Break from a slow machine",0539416fed444ea8,-12.90,-20.51,158
+reel,"Kick weight",287ab3b00f7efbf7,-10.61,-21.04,158
+reel,"Worn electric piano",08e6203bcb1ca137,-10.94,-20.58,158
+reel,"Guitar on a four-track",f05d2ec3af8debc3,-8.48,-21.03,158
+reel,"Wide by a crooked head",1b5a75727f6c0483,-8.38,-21.42,158
+reel,"Pad on a tired motor",fac5a78345cb48fe,-9.40,-21.10,158
+reel,"Lead vocal to tape",cf30eeb11801979d,-9.40,-21.30,158
+reel,"Doubled by flutter",8e2a70f8d666f6aa,-7.34,-21.67,158
+reel,"Found voice memo",0e798e3a2babe884,-12.08,-20.93,158
+reel,"Quiet mixdown",08aef8148168586e,-7.79,-21.33,158
+reel,"Loud to vintage tape",3db182ad24fd2b5b,-10.71,-21.64,158
+reel,"Lo-fi master, still in tune",670c05f7965e01a8,-9.41,-21.09,158
+reel,"Bias breathes",638a2b7b8ab17d9d,-7.85,-21.28,158
+reel,"Changes gear every half bar",436b08e8734b20ed,-9.79,-20.55,158
+reel,"Worn patch comes round",2fcb9d4cd9a1c0e3,-10.36,-20.69,158
+reel,"Hits overload, rests clean",f58cbdde838861c9,-7.74,-20.72,158
+reel,"Hand on the reel",6dbe5a587abdac84,-9.87,-20.70,158
+reel,"Open hand clears the tape",1abe51667e2b6e80,-7.71,-20.51,158
+reel,"Pinch to wear it out",2230ad41e7ea4504,-9.45,-20.81,158
+reel,"Chewed by the deck",dfdf904eaff217fc,-12.88,-21.04,158
+reel,"Dictaphone under a pillow",d2d10f94df3b2827,-16.64,-23.16,158
+reel,"Thirty shivers a second",434406a780f09e4d,-13.27,-22.43,158
+ride,"Lead vocal",faa98fd088011eb7,-6.02,-21.81,0
+ride,"Podcast voice",18c4454ca53fd779,-5.03,-20.97,1920
+ride,"Word by word",7a65010870e2c4e9,-3.73,-20.94,2880
+ride,"Slow hand",709f86248e5cbf16,-6.02,-21.59,0
+ride,"Lift the quiet words",a6876eeb078196af,-3.87,-19.43,0
+ride,"Tame the shouts",4ed0ce1fad18a66f,-7.03,-26.54,2400
+ride,"Grow with the mix",cb1a6ecb9aeb691e,-6.02,-22.29,0
+ride,"Bass line",089d38be56c36690,-6.02,-24.10,0
+ride,"Soft singer, loud band",11cba04871d7cf41,-2.84,-19.06,0
+ride,"Two singers, one level",b8e3f20c7f9759b4,-6.54,-22.78,2880
+ride,"Choir swells kept",6374ed8bcad1e030,-6.02,-22.48,0
+ride,"Interview, two voices",1d3a8abff2ff3d3f,-6.83,-21.26,3840
+ride,"Audiobook calm",c281ec2f8f8be3e0,-6.02,-22.78,1440
+ride,"Rescue a distant speaker",05f20c645830e9bb,-4.85,-20.27,2400
+ride,"Fingerpicked guitar",9dfd1a6d7adf09a9,-3.40,-19.59,0
+ride,"Solo stays on top",4a78f3f7d3c99500,-3.32,-18.84,0
+ride,"Loud chords held back",c0b813bab818bd3d,-5.85,-23.42,3360
+ride,"Eight-bar rise",22200544641826e8,-17.65,-33.85,0
+ride,"Call and answer",b593a3b7e52a42e1,-6.02,-24.01,0
+ride,"Leans into the backbeat",d210df33475ea665,-7.33,-21.07,0
+ride,"Conductor",0076ff78ceb887fb,-6.02,-24.50,0
+ride,"Pinch to step back",faa98fd088011eb7,-6.02,-21.81,0
+ride,"Open hand, loose reins",6629f2d6cf93b63f,-3.10,-19.99,0
+ride,"Nothing is quiet",36a7170822fee9db,-0.28,-19.22,0
+ride,"Wrong way round",88dd1e4e6ec84673,-8.60,-21.60,0
+ride,"Breath catcher",e1402d2a8e90d6cb,-5.01,-23.63,4800
+rosin,"Chamber pair",0c47250ea1f89bfc,-2.12,-15.75,0
+rosin,"Lonely cello",e9db97e617b6de01,-2.84,-17.94,0
+rosin,"Finger is the bow",48dfa328e6bd8624,-3.37,-18.30,0
+rosin,"Glass",0ae4e3d4b1982af2,-2.94,-18.71,0
+rosin,"Short and hard",d1fb1967ad2eae25,-3.05,-19.01,0
+rosin,"Shiver",b49b454c23012e1d,-2.69,-17.46,0
+rosin,"Muted choir",f9c55b7916a9ce2e,-1.75,-15.93,0
+rosin,"Wire",2774184755a9870f,-3.81,-21.39,0
+rosin,"Violin by candlelight",9aed9cfd87646a12,-5.28,-19.41,0
+rosin,"Fiddle at the dance",5ddddb8b699ff92b,-5.33,-19.45,0
+rosin,"Viola in the next room",ee1a9f45467d3bb1,-5.20,-18.29,0
+rosin,"Two strings by the river",39fc788763485445,-9.24,-20.45,0
+rosin,"The whole section breathes",94a8df4e22978f62,-2.51,-18.32,0
+rosin,"Air over the fingerboard",3c36149a20c04aff,-5.18,-18.68,0
+rosin,"Low ceiling, heavy bows",78e065129adbcb23,-2.76,-17.67,0
+rosin,"Straight as organ pipes",181cb27e0ef52753,-3.60,-18.29,0
+rosin,"Small room, short bows",ec16c0858f12598a,-3.96,-19.66,0
+rosin,"Low strings stabbing",130430dd7da80d05,-6.26,-21.46,0
+rosin,"Bouncing bow",98314fa4449039e6,-4.09,-20.27,0
+rosin,"Disco answers",f25ec3981966c95e,-3.66,-20.21,0
+rosin,"Eighths on a held chord",009e97326b24ea7e,-5.67,-22.66,0
+rosin,"Swell every two bars",c9c3480d56a6cd0c,-1.48,-15.74,0
+rosin,"Wood comes and goes",51b1f23a320c91b3,-2.97,-18.46,0
+rosin,"Shiver, then still",069c14eff6b8e1db,-2.94,-20.31,0
+rosin,"Galloping bows",cfb7f63865d180ca,-2.68,-21.51,0
+rosin,"Lean until it growls",285500d60bb463a5,-4.92,-18.83,0
+rosin,"Press for the tears",8694590d50b65036,-7.55,-20.33,0
+rosin,"Shiver on demand",a3d2301e5f80fd8c,-2.89,-17.48,0
+rosin,"Whisper to scream",13ccc0b6b6671103,-6.93,-22.76,0
+rosin,"Press to hush",8d3460aecb832ce8,-2.60,-17.28,0
+rosin,"Cloud under ten fingers",c96ffe71f47185a0,-10.97,-24.97,0
+rosin,"Bow in the air",557916302f24376e,-5.69,-20.87,0
+rosin,"Conduct the section",f15f64fb7fb94057,-3.16,-18.03,0
+rosin,"Trembling fingers",4e1641c05a24880e,-2.27,-17.58,0
+rosin,"Door that needs oil",88941284e8e85b6f,-5.80,-19.70,0
+rosin,"Insects on the bridge",e462376bc3e37721,-8.24,-22.57,0
+rosin,"Something under the ice",11e8f40d91cf8996,-6.47,-20.92,0
+rosin,"Orchestra of dice",5cbc91a616f99a0b,-4.43,-20.66,0
+rudiment,"Studio skins",08c2ba8872939f90,-6.50,-20.90,4
+rudiment,"Round machine",344c1fe226027ac5,-6.20,-20.38,4
+rudiment,"Tight and dry",e122adf06fa4381f,-3.15,-20.91,4
+rudiment,"Crushed room",7431eea6830cd939,-7.63,-16.46,4
+rudiment,"Dust and tape",9655ea4d99dbd479,-8.82,-18.56,4
+rudiment,"Struck metal",e52785465d741692,-8.18,-21.85,4
+rudiment,"Warehouse four",44154c558d1ee768,-10.48,-21.61,4
+rudiment,"Talking toms",9335d52142c541aa,-5.68,-19.85,4
+rudiment,"Trap with a long sub",5c29dc0f5e6f5fce,-6.50,-19.79,4
+rudiment,"Minimal house ticks",570dd42ad0a5422b,-3.91,-21.45,4
+rudiment,"Tight roller",4e496b4d119a7d53,-5.21,-19.53,4
+rudiment,"Eighties wide screen",7ab06586ddd90bca,-8.88,-18.70,4
+rudiment,"Electro from a box",7db21d9311d56e10,-4.59,-20.48,4
+rudiment,"Dusty chair and a mic",ed5d716008fcb572,-12.10,-20.43,4
+rudiment,"Brushes after midnight",e940660490e62a90,-2.49,-18.08,4
+rudiment,"One drop, heavy sticks",bbb954781cd33d6b,-6.23,-19.12,4
+rudiment,"Garage, door closed",ea8d356866d7481c,-9.87,-19.93,4
+rudiment,"Cardboard boxes",cb9f5ee28a154da0,-5.87,-18.99,4
+rudiment,"Oil drums in a yard",7f7a49d4abd2d5d7,-5.71,-18.21,4
+rudiment,"Jam jars and spoons",2a4d508d3a9e1301,-1.87,-21.45,4
+rudiment,"Wet clay",beb3b0977430bfad,-6.90,-17.38,4
+rudiment,"Hard rubber",5a7cd63107229c6b,-6.00,-19.82,4
+rudiment,"Hats that breathe",73ab878dc08403e1,-6.33,-21.07,4
+rudiment,"Eight bars of tension",e66047f73cdfcde4,-6.56,-20.38,4
+rudiment,"Accents in the machine",30ea3faec9b08e2f,-6.56,-20.92,4
+rudiment,"Toms fall downstairs",d347f1d1b6809176,-6.95,-21.61,4
+rudiment,"Snare roll under a thumb",1b23b8b4e755a7b1,-1.17,-16.54,4
+rudiment,"Triplet hat trills",8f5175ac462384db,-8.53,-21.55,4
+rudiment,"Eighth-note tom pulse",e8070158f77213d6,-4.90,-17.29,4
+rudiment,"Palm on the skin",55f7d8effb8bea31,-5.63,-18.00,4
+rudiment,"Bent downwards",1ca39e572d9c4b87,-7.26,-17.95,4
+rudiment,"Thirty-second swarm",0f8e6684198bff0b,-3.13,-19.49,4
+rudiment,"Stretch the kit by hand",c325782267652c8d,-7.53,-21.84,4
+rudiment,"Skin to steel",b4824608648aa48a,-7.34,-21.23,4
+rudiment,"Fling it down the hall",6d3bf619f62587d4,-6.27,-21.49,4
+rudiment,"Pressed flat",47050da91e52ca29,-14.15,-20.79,4
+rudiment,"Scrapyard at 1/32",c259ccd9df3930df,-6.02,-17.91,4
+rudiment,"Earth mover",83d5fbc6962bd72b,-10.53,-18.28,4
+satchel,"Kit in a bag",b6ca0ed4d4337064,-7.50,-24.37,4
+satchel,"Marble run",a1a64a2c9867696c,-1.15,-16.71,4
+satchel,"Rubber walk",0b17a3228e84dd1d,-0.21,-14.70,4
+satchel,"Paper choir",b8c73a418bd5cdcd,-2.15,-15.26,4
+satchel,"Seven around",17c31883f58f0376,-0.29,-12.23,4
+satchel,"Arcade ladder",0f49557988e8c9aa,-0.85,-16.59,4
+satchel,"Lean in",f754aee44e859a0a,-7.46,-23.85,4
+satchel,"Plain keys",5ec0bb318362c7ad,-1.87,-14.69,4
+satchel,"Acid in the cellar",c3e6ff64a55d1599,-0.30,-16.48,4
+satchel,"Off the beat, on the money",ef3a3775d30af59b,-1.48,-17.69,4
+satchel,"Low road",584834e10cf94ff7,-1.08,-15.89,4
+satchel,"Log drum lane",2fd38dcf9673d86c,-1.84,-17.61,4
+satchel,"Night drive octaves",583aef8285c6cf2d,-0.34,-16.49,4
+satchel,"Chord in the fog",74c795239bbcdde5,-1.04,-19.07,4
+satchel,"Sunday highlife",8d41498fc12225cf,-1.07,-16.81,4
+satchel,"Music box waltz",c5f285aed9164866,-2.29,-17.38,4
+satchel,"Dusty loop, side two",d37e9483c03c765a,-0.46,-16.76,4
+satchel,"Twelve at the table",916a5615ce026ef4,-2.28,-17.25,4
+satchel,"Four on the floor",ba86656cd3750ea3,-4.16,-16.73,4
+satchel,"Boom bap in a coat",0bb77dff8d543d83,-3.75,-20.71,4
+satchel,"Three-three-two",76d3fce99405899b,-3.75,-16.85,4
+satchel,"Two-step shuffle",9b2fc56fd832d834,-3.38,-21.24,4
+satchel,"Break for the runners",2d4fcdd6f1c2f590,-4.69,-20.70,4
+satchel,"The line rewrites itself",1c2af34777bef98a,-1.50,-17.53,4
+satchel,"Two players trade bars",1327a4cb73af8ac4,-0.48,-17.51,4
+satchel,"Four bars to sunrise",d8ce69fa9b03d79c,-1.68,-17.18,4
+satchel,"Street corner percussion",1581ed61ea1e13f3,-4.61,-17.14,4
+satchel,"Lift before the drop",d9e38ac7fdb7fd5b,-1.85,-16.11,4
+satchel,"Drag the tape",3b486434f35bba73,-3.51,-21.50,4
+satchel,"Stutter the singer",8a65684ff1c520af,-2.14,-17.49,4
+satchel,"Rolls under the finger",ee85b56537355e71,-5.60,-20.99,4
+satchel,"Wake the chord",afaf1666fb529e7b,-8.91,-22.83,4
+satchel,"Wave at the bassline",abcc12689a8ec521,-0.47,-16.94,4
+satchel,"Conduct the kit",aff110991b33f633,-3.96,-21.13,4
+satchel,"Strings from the air",173333ef44dba439,-1.92,-16.91,4
+satchel,"Fax at midnight",e9a255b89f9a0152,-2.96,-17.37,4
+satchel,"Choir in the machine",34c752ca948fabfa,-3.72,-17.17,4
+satchel,"Cowbell emergency",e2d55055d6ca9723,-9.33,-21.59,4
+scatter,"End of bar fill",67217f50c23478b4,-3.41,-20.27,16
+scatter,"Backspin",33ecda371f89ce20,-7.32,-20.67,16
+scatter,"Climbing roll",bbe6d813bb609065,-5.01,-21.65,16
+scatter,"Chopped pad",563195bfacbf517d,-3.16,-21.20,16
+scatter,"Dice",20696e6b98611543,-4.56,-20.60,16
+scatter,"Loose hats",b5e02a62d1d330a4,-6.26,-20.66,16
+scatter,"Seven against four",187797dd396d26d8,-3.14,-20.53,16
+scatter,"Broken tape",9293e0fb05468453,-6.31,-19.78,16
+scatter,"Pebbles",0b8a743e62939967,-6.32,-20.64,16
+scatter,"Drop out",b19393ba5fb1ef26,-6.32,-20.51,16
+scatter,"One hat out of place",93a9690ccd196a48,-6.35,-20.63,16
+scatter,"Tail wag",e61d7345cc81ead6,-6.43,-20.33,16
+scatter,"Ghost swaps",1101fd35956a6fd1,-6.42,-20.28,16
+scatter,"Small holes",809c4333680d6683,-6.04,-20.86,16
+scatter,"Locked loop",5081201ac89406c6,-6.19,-18.32,16
+scatter,"Closing the lid",57240aacb23de47d,-6.32,-20.58,16
+scatter,"Hands up gate",8471001aa4b95b6b,-4.41,-22.27,16
+scatter,"Minimal clicks",b543597cf49a70a6,-6.44,-20.91,16
+scatter,"Jungle chop",c0db22c5eff6268a,-4.47,-19.25,16
+scatter,"Hat ladder",4c27c7720fff9067,-5.95,-19.80,16
+scatter,"Hand on the record",6636f74867c85698,-6.32,-20.67,16
+scatter,"Dragging feet",6d9ffb82ffca25c7,-6.02,-20.22,16
+scatter,"Broken words",11940f0ab8b8fca8,-6.02,-20.75,16
+scatter,"Staircase of a vowel",a2bc1a746968244b,-6.32,-20.25,16
+scatter,"Inhale",d2c9abfc2d8658b2,-5.34,-20.59,16
+scatter,"Soft pulse",90824ca4d192e7a6,-4.58,-20.36,16
+scatter,"Fill on every fourth bar",c5bc30f942aa53cd,-6.44,-20.63,16
+scatter,"New dice every bar",0108fd1b769f5188,-4.45,-20.50,16
+scatter,"Up a bar, down a bar",cc844580141c64f1,-6.50,-19.60,16
+scatter,"Faster every beat",ca36d276fc56a3b0,-4.20,-18.59,16
+scatter,"Comes and goes",5d446c624eb1c9c7,-6.02,-20.36,16
+scatter,"Open hand, more chaos",abac9dd8e96b0f82,-4.14,-19.24,16
+scatter,"Pinch for the fill",c85f4dc066f63cd4,-6.43,-20.45,16
+scatter,"Hand bends the roll",0fe3f1ebeb788c02,-3.22,-17.55,16
+scatter,"Bit furnace",6d53b18016892872,-6.02,-20.63,16
+scatter,"Insect swarm",6ecb9562ac117b8e,-6.02,-23.07,16
+scatter,"Tape in the blender",f02051f19d0bb734,-6.02,-20.01,16
+sextet,"Ballad keys",8fb9f4d308c2d1b0,-1.17,-16.47,0
+sextet,"Glass tower",a2b2dc3e630160eb,-0.04,-16.47,0
+sextet,"Rubber line",4e27e47111ab5d59,-15.18,-24.76,0
+sextet,"Lean and growl",11675cf89840cc9d,-13.67,-24.89,0
+sextet,"Brass from nothing",af7f1dadb4a267df,-13.41,-27.84,0
+sextet,"Wooden rain",034e3119309b21bd,-4.58,-21.66,0
+sextet,"Slow horizon",e0ff2f0c66af1499,-9.81,-21.47,0
+sextet,"Scrap metal",edfdf8998b588bed,-3.65,-18.85,0
+sextet,"Felt and tine",3a98fd6a1364fbc3,-0.16,-16.08,0
+sextet,"Bark on the backbeat",6c54458b79d3cb8b,-0.53,-15.80,0
+sextet,"Clipped wire keys",835535a3fbe2c3c6,-3.03,-19.49,0
+sextet,"Chapel reeds",4cebf8da82350097,-2.78,-17.32,0
+sextet,"Marimba at dusk",b9ed823cb74caae0,-1.00,-17.52,0
+sextet,"Kitchen kalimba",b4826c54c1cc6531,-0.87,-18.07,0
+sextet,"Music box lid",33293e6ef984ec22,-1.90,-17.08,0
+sextet,"Bronze bowl",96ededec108ec86d,-0.67,-15.56,0
+sextet,"Under the kick",1b8680d5ec832359,-13.13,-19.88,0
+sextet,"Slap and pop",fc9b4b4caf391b4d,-7.70,-19.17,0
+sextet,"House organ stab bass",2fbe3d216aa2377b,-7.72,-17.75,0
+sextet,"Two octaves of rust",6b0f41e5285ebb61,-8.97,-22.44,0
+sextet,"Vibes, motor on",8c9f270847ccb6a0,0.97,-16.33,0
+sextet,"Strings that breathe",ad6977a6a8f33f95,-4.59,-18.18,0
+sextet,"Sixteenth gear",e8e0b4fe4e612ed3,-11.41,-20.45,0
+sextet,"Rolling vowels",5e12556013343d99,-3.43,-17.61,0
+sextet,"Lucky dip bells",260ce491fdcf392b,-0.73,-16.01,0
+sextet,"Lean on the tines",0bdce5b4b5ed2336,-0.88,-16.59,0
+sextet,"Bowed glass",974184723af0a573,-5.37,-19.30,0
+sextet,"Flute with a wobble",334d1932bab4e559,-17.30,-22.22,0
+sextet,"Choir that cracks",1f9e159c5cf19334,-1.29,-16.95,0
+sextet,"Hand in the bell",c486f0c2f13be432,-1.36,-17.28,0
+sextet,"Strings under tension",238eeb800afedc81,-5.72,-19.19,0
+sextet,"Thumb on the wire",ee76a393f58cc269,-0.62,-16.75,0
+sextet,"Open hand, open horn",947bf3cb4a85a891,0.74,-15.87,0
+sextet,"Metal between the hands",dc1dc1cade79b85e,1.54,-14.90,0
+sextet,"Conducting the pad",610be7438144d61b,-2.66,-18.38,0
+sextet,"Modem in a blender",35d0570728ab2acb,-4.05,-17.00,0
+sextet,"Broken toy factory",27be5f19aa54e329,-0.73,-15.65,0
+sextet,"Train brakes",c39cab46fea8ec0e,-1.85,-15.05,0
+shear,"Drum bus headroom",78fd84332a69b689,-0.99,-10.52,83
+shear,"Before the limiter",00f2c90be7448a5e,-3.52,-18.13,83
+shear,"Peak repair",1cc7fe2e36896dd9,-6.02,-20.65,83
+shear,"Round and warm",7102a4af9202f561,-2.19,-13.93,83
+shear,"808 without buzz",fccbd7c8101411c9,-1.00,-13.75,83
+shear,"Snare to the wall",a1a0c83b5ffc02a1,-2.30,-8.38,83
+shear,"Crushed parallel",c697fb8b62ffacb8,-6.76,-15.33,83
+shear,"Finger drumming",a4ce5220d558c0a6,-1.07,-14.91,5
+shear,"Stick spikes off",3b2e75ab945c903c,-9.00,-20.65,83
+shear,"Loop poured thick",63e4e9cb5e70ff7c,-5.35,-11.89,83
+shear,"Snap kept, body dirty",07b0978c9619d000,-6.49,-13.77,83
+shear,"Bass on small speakers",6f6990f0a43b2db1,-6.49,-11.37,83
+shear,"Sub held level",8306cd3723aeeafa,-3.99,-13.69,83
+shear,"Fingers and frets",9a3abb04431ca3f8,-2.99,-12.96,83
+shear,"Rounded shoulders",64b5b3cd3c02c2e2,-2.43,-15.93,83
+shear,"Detail from underneath",92ac489544d7cc9c,-4.95,-15.60,83
+shear,"Loud rough mix",d94decd8c22184ad,-1.00,-11.95,83
+shear,"Four-bar pressure",cb8c40533f1555d1,-3.32,-13.96,83
+shear,"Backbeat bite",e7d0fe79f2ad569a,-3.40,-15.67,83
+shear,"Quiet notes pushed",dc12c29ef7297afe,-3.98,-14.97,83
+shear,"Fist clean, palm dirty",fe2301167f1d1499,-4.00,-15.39,83
+shear,"Press it down",8f946c5ec08c542c,-2.00,-13.77,83
+shear,"Pinch in the dirt",c980a249151533e3,-5.51,-17.45,83
+shear,"Bricks",2bbe065439a8a4cd,-12.00,-11.04,83
+shear,"Only the shavings",a7ed4f50730a32d1,-0.19,-17.60,83
+shear,"Blurred to paste",facffa220be49803,-12.00,-11.58,83
+sieve,"Only the bones",a6a30bbae1c23b92,-3.30,-17.73,2048
+sieve,"Clean steady hiss",90932820d2dff54f,-5.94,-20.63,2048
+sieve,"Underwater data",dbd75e44e0d6ae19,-3.40,-18.42,1024
+sieve,"Bloom",3d74c3a5079cdc63,-2.81,-18.36,4096
+sieve,"Ghost of the room",e217229af17212d8,-16.68,-39.42,2048
+sieve,"Scattered in time",e8f0a47f9ff2e7ad,-4.90,-21.28,2048
+sieve,"Tidy top",91c7cbe2dae85095,-6.02,-20.59,2048
+sieve,"Wide shimmer",27cd9c77db0e09e9,-3.65,-18.68,8192
+sieve,"Kaleidoscope",b9a76189d966d250,-4.60,-24.93,1024
+sieve,"Quiet room between words",1096d87db834897d,-6.02,-20.60,2048
+sieve,"Breath without the voice",08fe52253fbbac0c,-2.91,-19.32,2048
+sieve,"Voice drawn in ink",87c1b5d1a9d784b3,-4.81,-18.86,4096
+sieve,"Dry kit",74b64dfa74e88906,-6.01,-20.65,1024
+sieve,"Hats off the break",a600f28f1edb4bea,-6.02,-20.62,1024
+sieve,"Drums made of glass",2c9fbfff49d2cd70,-3.04,-22.59,1024
+sieve,"Chord on frozen strings",3181cdcb5679213c,-6.42,-20.69,8192
+sieve,"Glitter over the chord",754670f06464ad86,-5.02,-19.56,4096
+sieve,"Pressed flowers",a343213220bcb9c7,-5.92,-20.28,4096
+sieve,"Melts and sets each bar",6e0bf9144a2fc1f3,-5.05,-19.71,2048
+sieve,"Last beat shatters",f2476979ce39b8bf,-6.32,-21.10,1024
+sieve,"Ice line rises and falls",e2bd8b7293705c94,-6.00,-20.88,2048
+sieve,"Loudness opens the net",942a96da2deaf0d1,-6.29,-20.83,2048
+sieve,"Raise a hand, lose the flesh",2e71a83efa8cc2c0,-6.20,-20.61,1024
+sieve,"Hands apart, picture torn",f735a9b1780220b1,-6.41,-20.63,1024
+sieve,"Pinch out the light",01f0fd0a699ff3e6,-6.45,-20.63,1024
+sieve,"One note survives",6dbcc34d17adb30f,-6.98,-23.08,4096
+sieve,"Jigsaw in the wrong box",4d058a1420127c69,-8.23,-20.54,2048
+sieve,"Bad line, worse satellite",41048534c0277712,-2.26,-20.59,1024
+skew,"Endless rise",5a62c8a89346ca54,-4.35,-19.45,4
+skew,"Slow undertow",9217cf6a3d262097,-6.02,-20.40,4
+skew,"Spiral echo",a0891b76c1882d4c,-8.50,-21.13,4
+skew,"Falling echo",7fad5745ce2c1ca2,-7.63,-21.25,4
+skew,"Metal drums",29db017c8422daa9,-6.50,-22.38,4
+skew,"Robot voice",93372110759f3018,-4.87,-21.10,4
+skew,"Bell maker",0e513fbb6529d902,-5.79,-21.15,4
+skew,"Nervous radio",ec0401d380067293,-6.36,-19.94,4
+skew,"Hit harder, go higher",96cc616109013884,-7.16,-22.24,4
+skew,"Two ways at once",e3f88b1379082839,-6.50,-21.89,4
+skew,"Rust on the break",5586f23c49b26e65,-6.22,-22.86,4
+skew,"Zap on every hit",56a274b21379ef44,-6.83,-21.99,4
+skew,"Hats in the next room",4cdacf1fd6c7ba50,-7.03,-21.20,4
+skew,"Beating tremolo",d182a0aaa0bab1c7,-7.22,-21.96,4
+skew,"Old upright",1ebb8365b12e0e57,-6.42,-21.79,4
+skew,"Dotted staircase",4f124439a3561dbc,-7.52,-21.36,4
+skew,"Wide double",7c80abc5a4805c09,-8.49,-22.02,4
+skew,"Silver whisper",f04c35180b051653,-7.33,-21.45,4
+skew,"Gravel throat",330733ebe686e214,-5.94,-22.76,4
+skew,"Climb into the bar",a2ca1dd98a641662,-7.62,-20.82,4
+skew,"Clang pattern",6324020bb060be15,-5.10,-23.13,4
+skew,"Two-bar tide",3e32a7ab19c4af01,-5.72,-20.31,4
+skew,"Ring in the air",a6a328d7c42d7dc5,-6.53,-21.75,4
+skew,"Open the spiral",443fbaaed1f28c4b,-8.30,-21.53,4
+skew,"Dance in the swirl",9217f0d852d2ed8c,-3.64,-20.63,4
+skew,"Runaway siren",73f83545085c9ab3,-4.21,-18.24,4
+skew,"Down the drain",ae3778b554104f7c,-6.52,-20.91,4
+skew,"Broken satellite",856a8f89aeff3293,-5.10,-17.75,4
+slowtime,"Half-time bar",0611d06057f90e62,-8.60,-23.16,16
+slowtime,"Half-time, bass stays",e118695e5cd90b67,-12.73,-25.18,16
+slowtime,"Reverse every beat",cdd5baa9e0492123,-6.72,-21.03,16
+slowtime,"Phrase end tape stop",3185e6921c0a668e,-4.47,-20.63,16
+slowtime,"Two-thirds sway",0f98ab315662bdb5,-6.31,-19.74,16
+slowtime,"Double-time lift",c386b6cfcbd68ea9,-5.36,-19.02,16
+slowtime,"Backwards and under",3c0a947765c7cb8c,-8.70,-23.03,16
+slowtime,"Eighth stutter drop",ba4102703c07ae6c,-9.52,-23.05,16
+slowtime,"Brake every bar",3cfa6baef5d6728d,-7.25,-22.64,16
+slowtime,"Dotted swagger",c7747343c70b4810,-7.16,-20.86,16
+slowtime,"Triplet tops",7fa14d3ceb39adbb,-5.05,-20.77,16
+slowtime,"Half bars turned round",fba7766b7d17c466,-7.42,-22.67,16
+slowtime,"Slowed and low",09a56cd46eb669d7,-7.67,-21.89,16
+slowtime,"Octave under each word",a0a47d623b007f9b,-4.31,-19.48,16
+slowtime,"Four-bar undertow",5281ba86afa08a3b,-7.56,-22.83,16
+slowtime,"Slipping double",6fe3836297a46cda,-4.53,-20.22,16
+slowtime,"Every other bar in half",384a17865518ee2b,-6.02,-21.02,16
+slowtime,"Sinking bar",a40f5c070d105e80,-6.31,-20.61,16
+slowtime,"Last beat backwards",2fc4e168d252c7a8,-6.02,-20.46,16
+slowtime,"Shrinking stutter",48d93639588a876c,-6.47,-21.62,16
+slowtime,"Worn cassette",511a1839713b28f3,-4.67,-18.77,16
+slowtime,"Raise to real time",615625b721462b0b,-10.77,-24.56,16
+slowtime,"Pinch to brake",4017e16996609ca9,-5.55,-19.37,16
+slowtime,"Palm turns it round",7eea75cf832d3dc3,-4.83,-20.26,16
+slowtime,"Tar pit",56a2c6caf1c00f8f,-5.64,-21.56,16
+slowtime,"Every bar dies",c9d0b202205c1c50,-6.05,-22.51,16
+slowtime,"Shredded eighths",42de38b0b65d44d3,-5.87,-18.43,16
+sluice,"Funk quack",c2e3c7830bd3c3cb,-17.98,-34.58,71
+sluice,"Slow tide",ca41f7f38fe62943,-8.75,-23.23,71
+sluice,"Build and thin",cb92006a1c23166f,-8.66,-23.44,71
+sluice,"Talking bass",04a9f858b420551d,-17.86,-30.90,71
+sluice,"Acid drive",dc0ee69e4d2e64ff,-13.56,-23.55,71
+sluice,"Orbit",8f777e09bdcd37b6,-6.45,-21.65,71
+sluice,"Drum gate colour",2ed58e9b66ef0cbc,-6.33,-19.74,71
+sluice,"Two peaks",b80c23e08badab51,-13.08,-27.89,71
+sluice,"Just warmer",ef52bfdab421597a,-9.99,-21.74,71
+sluice,"Loop next door",afe05c1f991fcbb1,-6.71,-20.44,71
+sluice,"Tight little boxes",119739a956cb98fc,-12.84,-21.80,71
+sluice,"Oil drum kit",e727e6f6d032a859,-8.23,-22.54,71
+sluice,"Hot top, no floor",d453350c9b30af57,-9.65,-23.99,71
+sluice,"Rubber bass",ff3e7151d6200dac,-4.44,-19.06,71
+sluice,"Dub floor",15ec5bb0df87b8bc,-11.43,-22.44,71
+sluice,"Growl above, clean below",bfe96876e935994a,-9.62,-23.10,71
+sluice,"Reese under ice",ed788917a5c619f4,-11.93,-22.61,71
+sluice,"Wah the wrong way",002837690a56aa76,-3.61,-18.35,71
+sluice,"Dub chord stab",122c89ef7e48071d,-5.55,-19.16,71
+sluice,"Bowed into being",1b9e8bcab0b78d2f,-6.51,-20.12,71
+sluice,"Keys in a tin mouth",8a85a596e08866da,-9.30,-24.35,71
+sluice,"Pad follows the drums",d70a84dec592fe58,-6.02,-20.72,71
+sluice,"Fog on the strings",cfb4e7cbcb0901a5,-7.15,-20.53,71
+sluice,"Choir hidden in the pad",db8a7bf278ee4ecd,-4.97,-20.33,71
+sluice,"Eight-bar sunrise",28cecd264c0d7cc6,-12.43,-26.11,71
+sluice,"Every beat inhales",ac338895db96f701,-13.59,-24.94,71
+sluice,"Sixteen steps of squelch",5c4ef7b221025d2b,-3.01,-18.68,71
+sluice,"Three against four",9b42318e4107228b,-6.06,-22.12,71
+sluice,"Comb plays the arpeggio",7d7565819727a49e,-6.87,-18.93,71
+sluice,"Weather with no forecast",eddd5c096bfb9a18,-7.37,-22.59,71
+sluice,"Open hand, open filter",21dae7317c092b7c,-8.64,-21.49,71
+sluice,"Air wah",2a0dcc90b0645bfc,-4.94,-19.88,71
+sluice,"Pull the sound apart",47969fb177d18ee0,-8.67,-22.38,71
+sluice,"Speaking hand",76bf2a6f326bc23c,-14.15,-24.41,71
+sluice,"Dance and it wobbles",cd786966ea0b2c0b,-10.35,-22.85,71
+sluice,"Whistling kettle",dacc94e7b68680de,-15.55,-19.80,71
+sluice,"Speaker with a hole",b2aa90ea2a70acf7,-10.89,-22.38,71
+sluice,"Two rooms, one light",c828370735b95712,-8.19,-23.55,71
+sluice,"Insect in a pipe",942bcbc28a2dcff9,-8.61,-23.03,71
+snap,"Snare up front",63b8c1007ad6068f,-0.97,-19.45,101
+snap,"Drum bus lift",3329f06435af0eca,-2.59,-19.79,101
+snap,"Kick knock",0d8141ee1dee0858,-0.16,-18.73,101
+snap,"Dry the room",bc218157d7ba3d97,-6.02,-22.07,101
+snap,"Big room",5943d34d4683ee45,-6.98,-17.92,101
+snap,"Soften the pick",d1e28b5cfd049425,-7.90,-21.10,101
+snap,"Loud and square",2f14a6f08db3e949,-4.48,-15.12,101
+snap,"Loop to clicks",110f2b041ca8d347,-7.39,-36.26,101
+snap,"Swell",06749164a5d5ce07,-8.37,-19.74,101
+snap,"Tom bloom",e868d4350c46a4ed,-3.66,-19.03,101
+snap,"Hats back in the kit",e8f0c418a431eff6,-7.39,-21.47,101
+snap,"Whole backbeat",0e0de3593e3a1b3c,-2.95,-17.25,101
+snap,"Pads played live",853e53137b8c87a5,-1.79,-19.60,5
+snap,"Strum sparkle",f8b89fa7001387eb,-1.91,-17.58,101
+snap,"Piano from the next room",be6fa2e51055d175,-7.85,-19.81,101
+snap,"Palm on the strings",88d934c46d793481,-0.38,-20.36,101
+snap,"Bass notes that speak",f6b5f27156877d45,-1.98,-19.89,101
+snap,"Dry to roomy, two bars",c423969d97ee65f9,-4.07,-19.80,101
+snap,"Offbeats step forward",86a2eb3d8318a9f2,-8.28,-21.84,101
+snap,"Played by a person",32d8d66b54f8ebdc,-5.17,-20.56,101
+snap,"Room when it is quiet",f83e082e2eec1479,-4.07,-20.53,101
+snap,"Raise a hand for room",bb976fcb4d9aac4c,-2.32,-20.34,101
+snap,"Open hand hits harder",2662ed78148238c8,-4.00,-20.76,101
+snap,"Hit right, body left",6c8ff0c5848cb4fb,-4.06,-20.97,101
+snap,"Sticks and splinters",3a34cd7e56942c14,-5.34,-18.53,101
+snap,"Smashed room mic",79e631adb78d9e6c,-8.52,-16.38,101
+snap,"Chopped with a knife",a34c945a418b550d,-4.86,-19.45,101
+spiral,"Endless ascent",bc5523500e59d5df,-7.22,-19.99,0
+spiral,"Slow four",270c928b4ef822a4,-7.20,-20.82,0
+spiral,"Sinking feeling",287f4b1e271f4945,-8.42,-21.18,0
+spiral,"Four-bar swirl",d8809905fce4b194,-7.19,-21.26,0
+spiral,"Hat shimmer",8c2c5c8198ddddb5,-3.75,-18.67,0
+spiral,"Touch phaser",3cd890f0e49a9607,-10.33,-22.27,0
+spiral,"Singing ridges",b8806f68267a0624,-8.01,-19.36,0
+spiral,"Wobbling keys",267b1c5b5ff20716,-6.65,-20.04,0
+spiral,"Bubbling bass",b822d878fa65544d,-6.01,-20.56,0
+spiral,"Just a breath",0dde6bca8bde4c28,-6.32,-20.65,0
+spiral,"Single slow notch",ec7181c6d4fe9f0f,-6.17,-20.67,0
+spiral,"Chewy funk phaser",37523d451339b90e,-5.15,-20.27,0
+spiral,"Loud notes dive",42aafa42f55ef515,-6.31,-20.42,0
+spiral,"Organ in a stairwell",c5c2580a5ea4fcf6,-7.03,-21.47,0
+spiral,"Curtain coming down",9e691594c530cd20,-6.74,-19.73,0
+spiral,"Vowels over eight bars",027c0f3970c444c9,-6.28,-20.98,0
+spiral,"Air rising above",3231a2318e909340,-5.32,-20.54,0
+spiral,"Loop through a tunnel",e6bb4b16cffa057c,-7.49,-21.21,0
+spiral,"Shaker on a wheel",9d343cce36544f06,-6.65,-20.36,0
+spiral,"Hits open the tunnel",648b91a95bef3639,-9.75,-22.00,0
+spiral,"Phaser on a grid",67267af6c8b7c5ca,-5.27,-20.43,0
+spiral,"Riser that winds itself up",8d0c73f16138424f,-5.94,-19.78,0
+spiral,"A climb that takes breath",20a90dd16a5f97d3,-6.50,-19.97,0
+spiral,"Loud hits ring",891606c5cb38eba7,-5.26,-19.90,0
+spiral,"Phaser on a string",7c9163c4442b3713,-6.62,-21.02,0
+spiral,"Hold out your hands",4b1847f2e5f39366,-7.31,-20.00,0
+spiral,"Tilt towards the light",62c10aae43e2bf6d,-6.38,-19.83,0
+spiral,"Kettle choir",133b546fee1be865,-8.40,-19.88,0
+spiral,"Boiling over",b316405e236b183e,-6.95,-21.67,0
+spiral,"Bottomless",5ee0c9ccd7240f80,-6.26,-21.18,0
+squeeze,"Vocal in a dense mix",8c397c264876bc24,-0.19,-20.92,5
+squeeze,"Mix glue",e086c79e09f9b4ec,-4.22,-20.64,5
+squeeze,"Drum punch",906eb931f7776235,-0.96,-20.81,5
+squeeze,"Room smash",be4d2bf54f56f010,-9.91,-21.18,5
+squeeze,"Even bass",15ce4887f5fcbb7c,2.25,-20.65,5
+squeeze,"Catch the spikes",50efc6d69c8a555d,-10.48,-20.77,101
+squeeze,"Parallel body",fe1892226a4238da,-4.39,-20.97,5
+squeeze,"Duck under vocal",629bcf1ff04dcc32,-6.18,-25.26,5
+squeeze,"Snare up front",43cd4b37120af555,-7.48,-21.59,5
+squeeze,"Loop held flat",26e84e91534257d9,-13.61,-20.76,149
+squeeze,"Overheads that bloom",2c0fb08b813145b2,0.44,-20.77,5
+squeeze,"Whisper up close",e956bece638ca385,-4.94,-21.01,197
+squeeze,"Rap pinned to the front",c71055a49b9be139,-11.15,-20.62,53
+squeeze,"Backing voices as one",d11a8cf90cf54735,-3.12,-20.94,293
+squeeze,"Longer guitar notes",9586cc3a26b4dd77,-9.26,-21.01,245
+squeeze,"Piano kept gentle",ec8d4f624a4f1b71,-3.39,-20.74,5
+squeeze,"Electric piano bark",cae02378c8ca8cee,-5.00,-20.85,5
+squeeze,"Pump without a kick",92f0da7a283d8420,-1.16,-25.90,5
+squeeze,"Backbeat steps forward",7737fbe68879f456,-8.47,-22.60,5
+squeeze,"Louder means dirtier",ad3e78a88f9626dd,-1.72,-22.87,5
+squeeze,"Open hand sets it free",e5e0393910ccac27,-11.90,-21.05,101
+squeeze,"Raise the hand, raise heat",c8a14012489b3925,-1.06,-20.90,5
+squeeze,"Lean in for the crush",318d58d2e98403ab,-7.44,-20.90,101
+squeeze,"Room as loud as the hit",48d98750c4ed7d8b,-14.24,-21.04,197
+squeeze,"Torn speaker",21c720f0f38dc316,-16.49,-21.09,5
+squeeze,"Only what it grabbed",caca4285a145d07c,-7.73,-24.28,53
+stillness,"Notes into pads",5a1578f5aeaa1cfa,-5.92,-19.32,4096
+stillness,"Vocal halo",6b4f97edd97fb69f,-6.02,-20.49,4096
+stillness,"Hold this chord",c17e927aacf4169a,-3.54,-14.68,4096
+stillness,"Slow swell",9ada8c64ff8f2bde,-11.24,-22.71,4096
+stillness,"Drums into weather",1f08d226a8704af1,-4.39,-19.12,4096
+stillness,"Endless haze",aa123217f0bac3f6,-4.91,-14.76,4096
+stillness,"Glass drone",259bb793b5ebde81,-10.78,-23.91,4096
+stillness,"Just soften",e7a9c5c126f610ac,-6.62,-20.72,4096
+stillness,"Whispered double",6e2fb60d310f3f5c,-6.03,-20.51,4096
+stillness,"Piano without a floor",8fd5ea350e2ed72f,-6.10,-19.61,4096
+stillness,"Picks into bows",f0a6016f21b4f263,-7.77,-19.73,4096
+stillness,"Electric piano fog",7a83dabaebf2696b,-5.79,-18.98,4096
+stillness,"Choir behind one voice",2704f680de50bbd1,-6.06,-19.59,4096
+stillness,"Breath trail",50ee8c8ac21e7108,-6.03,-20.33,4096
+stillness,"Words into vowels",3631f777daa0d53a,-10.75,-21.37,4096
+stillness,"Endless cymbal",cc2b98bcbafde117,-6.02,-20.45,4096
+stillness,"Snare ghost",e2d29c9cfc25072c,-5.96,-20.51,4096
+stillness,"Loop through a wall",3e1ac165fac5a46b,-5.48,-18.31,4096
+stillness,"Every fourth beat stops",fc3361c7ddb2ba70,-8.39,-21.00,4096
+stillness,"Hold one, play one",c0af9cae78a79383,-7.42,-20.44,4096
+stillness,"Light through a window",8ec5863652cf537b,-5.39,-18.80,4096
+stillness,"Open the hand to hold",c8114d3806b2eeb2,-6.16,-19.74,4096
+stillness,"Lift into the haze",65daa31661e8fad7,-5.89,-20.27,4096
+stillness,"Hands apart, more light",4203ccd0cf3dbe41,-6.41,-18.90,4096
+stillness,"Wind made of the song",7b58cc23a026a7cf,-4.49,-16.95,4096
+stillness,"Splinters of ice",ec6d0bf1d1f57174,-11.51,-24.79,4096
+stillness,"Glacier",78f05e0f06c8a35f,-6.64,-19.55,4096
+sway,"String machine",a8e2b008fd63aa7b,-4.72,-20.94,0
+sway,"Slow poly chorus",64cb778cd51438d9,-5.87,-20.63,0
+sway,"Clean guitar shine",a2b97bf2c81cce1a,-5.72,-20.84,0
+sway,"Wide but still",b80a00235ae64a9f,-6.07,-20.35,0
+sway,"Through zero",a27c7b696ab79242,-6.67,-19.84,240
+sway,"Jet over four bars",b7c46d8109940be4,-4.08,-18.95,240
+sway,"Vanishing point",8446a4d3ee50a8ff,-4.25,-21.87,240
+sway,"Vibrato",b6a859581ccfe6f7,-6.05,-20.29,0
+sway,"Bass thickener",9b24e2d62de2c037,-6.91,-20.89,0
+sway,"Worn-out box",87dc87ee12c130ae,-7.24,-21.00,0
+sway,"Hollow pipes",fd501edef613a24a,-4.94,-19.91,0
+sway,"Six strings become twelve",7245e15ac6f0f3aa,-6.06,-20.58,0
+sway,"Lounge electric piano",bfa1c48d883d4a73,-5.43,-20.31,0
+sway,"Spinning speaker",03e017c5c93852f7,-4.21,-20.70,0
+sway,"Hollow strum",f9a76214c72f4496,-5.14,-20.17,240
+sway,"Plush section",5489c6c032c71d55,-4.98,-20.69,0
+sway,"Ice shelf",70d2ed5f37dbce90,-6.63,-20.53,240
+sway,"Out of focus",f30aa6beaf50b0d1,-5.38,-20.70,0
+sway,"Halo behind the voice",6ddd5d155f12630a,-6.38,-20.52,0
+sway,"Stacked backing vocals",48bfb4bf6b5363d2,-5.12,-20.74,0
+sway,"Breath of width for a bus",0e9fd6ed3b910276,-5.91,-20.63,0
+sway,"Rotor up, rotor down",ab20380d426c038a,-4.44,-20.78,0
+sway,"Tuned comb melody",d72c61d64972b60b,-6.66,-19.64,240
+sway,"Louder is wider",29169d57b179f2b6,-6.42,-20.74,0
+sway,"Clean verse, wet chorus",97b0be6f9e9f03d4,-6.03,-20.73,0
+sway,"Fly the jet by hand",f8f812fde7ec702a,-5.99,-19.93,240
+sway,"Hands apart, sound apart",7725cd9553030645,-5.93,-20.76,0
+sway,"Lean in for seasickness",e9f68ef96208c525,-5.66,-20.57,0
+sway,"Warped record",82cd597ebc8926ab,-7.12,-20.90,0
+sway,"Drainpipe",021dca1a396e8815,-6.68,-21.16,0
+sway,"Drowned transmitter",9bdac0abf8311575,-7.35,-19.42,0
+sympathy,"Drums in key",075128476d0a407b,-1.03,-16.78,0
+sympathy,"Pedal down",4c08837579a568b0,-3.99,-16.96,0
+sympathy,"Tuned room",107977f5eb7c8e13,-0.84,-17.08,0
+sympathy,"Sitar shadow",b6502793492a404b,-6.02,-20.45,0
+sympathy,"Drone from noise",e1fae9fd053ee51f,-8.38,-17.61,0
+sympathy,"Minor cathedral",6f70997a20816d52,-3.55,-17.14,0
+sympathy,"Felt under a voice",cafe394d11272c0d,-5.84,-19.37,0
+sympathy,"Glass harp",e59ecf45fbace70f,-5.95,-20.46,0
+sympathy,"Kick wakes the low strings",c49d3046a4e3d938,-1.86,-17.90,0
+sympathy,"Snare wires in tune",cff965399b14f2cf,-9.02,-23.23,0
+sympathy,"Temple loop",093a1896163dc906,-2.28,-17.62,0
+sympathy,"Wooden body",08c7e41ed618c01f,-5.07,-18.66,0
+sympathy,"Harp under the chords",5513d0beb2e97ec2,-2.86,-18.81,0
+sympathy,"Octave strings behind",6511ce1a85499f2a,-6.01,-19.05,0
+sympathy,"Open strings on the floor",15d0a273cf03ddb0,-7.76,-18.63,0
+sympathy,"Bowed minor chord",83bf9d05817dc373,-5.75,-17.98,0
+sympathy,"Room tone into organ",75bcb984aee9ea34,-6.98,-16.32,0
+sympathy,"Four roots, four bars",fae4a0fe38314c1e,-5.64,-17.84,0
+sympathy,"Strings on the off-beat",d98c5d0f647a190a,-6.02,-18.38,0
+sympathy,"Climbing register",9c967ceb21e71f3d,-2.03,-19.68,0
+sympathy,"Open hand, open strings",cf47cf6048676399,-3.74,-17.98,0
+sympathy,"Hand near holds longer",6cb84ba11e1fadf8,-3.66,-17.67,0
+sympathy,"Pull the strings apart",298411321f59aef3,-5.00,-18.21,0
+sympathy,"Rusted piano frame",83d068bcf2206920,-10.46,-24.51,0
+sympathy,"Harp down the stairs",f0f4edd3eeec02ef,-4.92,-20.34,0
+sympathy,"Only the ghosts",fdc5faecd24b38ba,-10.06,-20.68,0
+tether,"Slow water",5656eb42797557bb,-4.29,-19.70,0
+tether,"Rubber bass",3afb2abac2ef7a1d,-3.80,-21.11,0
+tether,"Glass loom",553733f133aaccf1,-8.94,-27.74,0
+tether,"Bent reed lead",af0b5877b31ae596,-3.31,-19.18,0
+tether,"Played by pressure",8e3eb7812512c46c,-12.73,-27.98,0
+tether,"Storm wire",05b4b65690eaabd7,-9.36,-22.18,0
+tether,"Breathing organ",f3e949f27c0c7c36,-1.57,-17.20,0
+tether,"Dry twig",503635749b953b04,-9.72,-35.78,0
+tether,"Fog over the estuary",16a580dbd0080af4,-4.21,-17.67,0
+tether,"Strings that never loop",226e765118d40da8,-2.83,-17.29,0
+tether,"Cathedral of wires",17614526209aa5cd,-3.66,-17.59,0
+tether,"Glass choir",d59c1d195895c092,-2.10,-15.33,0
+tether,"Sub that breathes",b5726ef5be3ec7e1,-2.00,-15.30,0
+tether,"Growl on a rubber band",42fe82778e9bfcb9,-2.26,-17.21,0
+tether,"Stopped at three places",ba69258f421f08a7,-2.13,-16.90,0
+tether,"Short round finger bass",555473c49f9849cd,-2.02,-18.03,0
+tether,"Whistle on a wire",852bef32ab5ddb21,-2.46,-17.46,0
+tether,"Thin reed, close by",2ab2a93832c89c21,-1.59,-17.77,0
+tether,"Koto of light",d99808572446918a,-2.29,-21.30,0
+tether,"Paper marimba",0f004f329f1757ef,-2.13,-19.72,0
+tether,"Bee in a matchbox",4b6e4de88a572b2a,-2.56,-21.00,0
+tether,"Filter tide, four bars",5c581e2427595068,-2.06,-18.02,0
+tether,"Folding on the half note",8677b2b160ba410f,-1.32,-15.97,0
+tether,"Gate in sixteenths",85860c3ae29067fb,-0.80,-16.75,0
+tether,"Gusts on the beat",1fcc67785390e771,-2.88,-18.35,0
+tether,"Push it up, let it swing",cc75f381e6fc2ccc,-2.01,-16.68,0
+tether,"Storm under the finger",a7b1eb0a4b3adb32,-5.89,-19.83,0
+tether,"Fretless vibrato",528befbf1c7e022e,-3.42,-19.54,0
+tether,"Wah in the fingertip",fd5533731e05a536,-2.02,-15.59,0
+tether,"Breath before the note",282886a8a36d66ff,-10.55,-24.81,0
+tether,"Lean and it hollows",736a85e31de00eac,-3.58,-17.85,0
+tether,"Fold it with a slide",c74d399d01d7ce30,-1.09,-18.02,0
+tether,"Hand opens the string",ecc31d0c63879370,-2.86,-17.74,0
+tether,"Conduct the speed",4790b583c78ee914,-1.55,-17.75,0
+tether,"Pinch to thin it out",a30b42d0da0ed66a,-1.55,-16.01,0
+tether,"Insects in the loft",d67511869fb78f4e,-4.77,-18.61,0
+tether,"Torn speaker, low",6db015ba2dcd72e4,-1.72,-16.67,0
+tether,"Lost in the wiring",cd01ebf492530c80,-3.64,-17.96,0
+thicket,"Purring keys",f8879679543d15fc,-0.95,-15.23,0
+thicket,"Bramble bass",71db630538ed0695,-10.55,-21.76,0
+thicket,"Storm front",a47953ae7ca80ab5,-0.19,-13.45,0
+thicket,"Breathing hedge",a0b6eaac033e3778,-4.32,-16.11,0
+thicket,"Reed in the wind",aeae3cca410aa4e6,-9.88,-23.21,0
+thicket,"Thorn plucks",34df4897f2ff31a2,-4.29,-21.44,0
+thicket,"Two trees",4987bdfacb30d0b2,0.11,-13.51,0
+thicket,"Off the leash",c283ac42595a65c1,-10.23,-20.38,0
+thicket,"Two-stroke sub",04d08bfc491aa016,-12.43,-20.87,0
+thicket,"Old diesel",2e1a1b9f8aa8c7bc,-11.21,-20.03,0
+thicket,"Snapping twig",7669f6f2aa2169be,-3.66,-16.56,0
+thicket,"Fuzz in fifths",98973f0530574b53,-7.19,-17.31,0
+thicket,"Brass thorn",1940caf5096d868e,-9.23,-19.12,0
+thicket,"Hollow whistle",9d2c4c092ffaf845,-9.83,-18.12,0
+thicket,"Split throat",6f476e5811c8e1b9,-7.80,-19.43,0
+thicket,"Bark clavinet",ec0078eb62a3fd2a,-4.24,-19.11,0
+thicket,"Moss",50d3b35215db95bd,-2.09,-15.11,0
+thicket,"Beehive",cb438edd9beda2bf,-1.51,-15.16,0
+thicket,"Frayed strings",2938a30346ca25a7,-2.68,-14.44,0
+thicket,"Fog over roots",fdd48dbb6c1ef523,-2.26,-13.57,0
+thicket,"Order and unrest",6a44ba5453c040fd,-0.34,-13.09,0
+thicket,"Growl on the off-beat",0730e3267e9678c0,-9.93,-20.76,0
+thicket,"Climb into the storm",eebda07d36cf2ed1,0.17,-14.08,0
+thicket,"Changing company",88ab2449f1d0810e,0.66,-12.13,0
+thicket,"Duck on every beat",a9ef55eae896a9a1,1.98,-15.65,0
+thicket,"On the brink",b93894cf82d17e48,0.87,-12.60,0
+thicket,"Clench",3ffadfab74f2528a,1.44,-11.35,0
+thicket,"Blow the horn",f81711db74f2e9f3,-7.91,-22.33,0
+thicket,"Open the gate",fee1e26f6caa1c91,-4.07,-16.40,0
+thicket,"Tame the beast",e5e8f4e11af0029a,-1.18,-14.86,0
+thicket,"Voice about to break",ab25400420b5bc23,0.20,-13.52,0
+thicket,"Press for thunder",e6e425bcea2e81a0,-3.72,-18.09,0
+thicket,"Hand in the hedge",a8466bf6325382b0,-4.02,-18.15,0
+thicket,"Conduct two trees",e37c2c037603eb40,0.48,-12.57,0
+thicket,"Pinch to let go",553246b0f5b4518e,-8.04,-18.75,0
+thicket,"Chainsaw in the attic",afc4a7be9ee4ea07,-1.25,-16.00,0
+thicket,"Pack without a leader",bf08d5dfcee81cdb,1.43,-13.43,0
+thicket,"Broken sixteenths",0313c4c1f8f20689,-3.28,-16.39,0
+thud,"Club kick",a523e4a3da803f41,-6.80,-14.32,0
+thud,"Deep and round",629bc0ddcdeab615,-7.32,-16.03,0
+thud,"808 bass",78d33626ea34063f,-7.06,-13.93,0
+thud,"Drill slide",cd78caf677b7ce8d,-6.35,-12.41,0
+thud,"Techno tunnel",04ec8b5f42202777,-6.52,-9.08,0
+thud,"Tight and dry",310803df5ccf2c6d,-7.66,-17.96,0
+thud,"Wood beater",d41a2fb948ce95ef,-7.27,-15.85,0
+thud,"Zap tom",03806524524c65cb,-7.45,-12.49,0
+thud,"Garage two-step",102e11a332c96135,-3.64,-11.22,0
+thud,"Dusty tape kick",5bc13f3cd2480c85,-4.37,-10.16,0
+thud,"Heartbeat",e3b20cace20bf2a7,-2.30,-15.50,0
+thud,"Festival snap",fe9d30fc86f5dddd,-4.43,-9.71,0
+thud,"Half-time weight",f2913349079a90fb,-6.66,-11.58,0
+thud,"Plain sub line",67531636757b333d,-9.56,-13.68,0
+thud,"Rubber bass",007e21b580bbcc79,-6.00,-11.01,0
+thud,"808 heard on phones",ceaf0ee96fca8455,-10.54,-11.48,0
+thud,"Slow portamento",23f5c19511b732b7,-8.42,-15.59,0
+thud,"Open conga",eaf188f3afae1b4f,-3.87,-13.32,0
+thud,"Wood block",46404543f1a8a231,-1.79,-15.48,0
+thud,"Paper snare",c60480abd41294ad,-4.52,-11.24,0
+thud,"Deep floor tom",ceb1d5eb1567e9ed,-5.77,-10.94,0
+thud,"Fourth kick lets go",8b0e882465afae6f,-4.33,-12.31,0
+thud,"One pad plays the line",5b72e2a4b74ca07b,-7.73,-12.76,0
+thud,"Wobble on eighths",e292e14a7ef91667,-10.70,-13.51,0
+thud,"Never the same hit",cb1dcae7dff70177,-3.54,-12.01,0
+thud,"Lean for triplets",dcaaf84371f5e121,-5.81,-12.89,0
+thud,"Tom fill that climbs",8f7b0fc5bd230ad9,-4.67,-12.22,0
+thud,"Press up a fifth",d7c4cbe3ca431353,-9.41,-15.18,0
+thud,"Lean in to growl",33adb490a6e8e79b,-6.16,-10.31,0
+thud,"Hand on the skin",9751e4af215b71d7,-5.17,-10.88,0
+thud,"Talking drum",1c80864a19acc439,-5.35,-12.50,0
+thud,"Trapdoor",55b0c6550f886231,-7.95,-11.73,0
+thud,"Open hand, open kick",3183a7914be37887,-3.89,-10.88,0
+thud,"Raise the note",345efdbf049dd111,-8.40,-15.64,0
+thud,"Hands apart, longer boom",4193d8c0f4487733,-3.75,-11.90,0
+thud,"Hardcore brick",f16c7473910a34cf,-9.58,-10.75,0
+thud,"Falling satellite",d0fee038fda6a31b,-10.79,-11.11,0
+thud,"Engine in the floor",12ec2ada0177da79,-8.00,-13.10,0
+tide,"Brown amp",ab38568ac8dc19fb,-3.38,-21.03,0
+tide,"Surf amp",40dc4f7d36ff7a36,-2.72,-20.97,0
+tide,"Suitcase keys",e4670d6106b75868,-4.15,-20.63,0
+tide,"Slow drift",aa835cc2252f4e0f,-4.91,-20.62,0
+tide,"Sixteenth chop",5b60ba8a0111bc94,-3.01,-20.82,0
+tide,"Dotted pulses",0cacb936d4336b2a,-0.00,-21.25,0
+tide,"Bloom as it fades",0ed1a6c499b51b11,-2.82,-20.63,0
+tide,"Heartbeat",9fb840ab7c8812a8,-0.57,-18.69,0
+tide,"Swirling tone",cfd0bc117f62a347,-3.99,-20.74,0
+tide,"Rough buzz",dcf18633eeb97588,-2.91,-20.66,0
+tide,"Triplets in the back room",5ba70a4abb27a5c9,-3.78,-20.20,0
+tide,"Dig in to wobble",4b6ba56fa47f2e1a,-4.13,-20.77,0
+tide,"Tired old amp",b4dd74bde61fc119,-2.98,-20.10,0
+tide,"Lazy half-note sway",1c58f0dcc934bfec,-4.61,-20.74,0
+tide,"Pump without a kick",f138d45f87cd914e,-14.08,-26.35,0
+tide,"Dark and light by turns",512b0a56950ae431,-2.42,-21.04,0
+tide,"Quarter triplets, wide",c96ddcbe81c7aaf0,-3.80,-20.69,0
+tide,"Hovering",7db04a0c506d579e,-5.08,-20.61,0
+tide,"Hats that walk",8667c134b4bd3d36,-3.98,-20.62,0
+tide,"Clipped tails",10d6530c7733e644,-3.00,-19.82,0
+tide,"Drawn groove",a175f941e8316c93,-2.87,-20.67,0
+tide,"Rotor changing speed",11be204c61c27b0d,-4.27,-20.56,0
+tide,"From still to chopped",b712bb61c34f4c5c,-6.02,-20.66,0
+tide,"Changing gears",2d113d5803bf6ab8,-2.89,-20.06,0
+tide,"Louder runs faster",3945e3d6c9aa256f,-3.45,-20.64,0
+tide,"Room that turns",01c8680e974cf4c1,-2.97,-20.76,0
+tide,"Stir with one hand",96ea669d6360285e,-4.82,-20.57,0
+tide,"Pull it apart",e0d25d0cee3aea17,-2.31,-18.66,0
+tide,"Pinch to hold still",f4dbee78fc2c8b17,-1.35,-18.49,0
+tide,"Gravel throat",8aa0879676544c0f,-4.06,-20.76,0
+tide,"Strobe",fcc7cab92eec221a,-0.00,-20.56,0
+tide,"Stalling motor",5d0a65afb017036c,-2.82,-20.71,0
+tine,"Suitcase ballad",262133ad8a8cc924,-5.86,-15.93,4
+tine,"Stage bright",fd06083e901f5bef,-9.25,-17.06,4
+tine,"Reed soul",7808764e4dfbffa7,-9.47,-20.97,4
+tine,"Dirty funk",5bd9a0019ede20cd,-9.68,-19.43,4
+tine,"Played by pressure",d39706004d514df0,-11.14,-22.46,4
+tine,"Music box",93c8368baf871421,-8.65,-19.27,4
+tine,"Chorus and glass",bb854f11e01db0db,-3.45,-15.71,4
+tine,"Broken reed bass",a0216ee4eecc9a16,-8.85,-19.40,4
+tine,"Last table by the stage",add6cc32816f1b6f,-5.90,-16.70,4
+tine,"Velvet chords",2ac9dcfff2943f2d,-7.96,-17.51,4
+tine,"Reeds in a school hall",56d069fc8fe0dd4f,-6.11,-18.06,4
+tine,"Stopped reeds",033527ae41a74935,-4.15,-16.78,4
+tine,"Hollow octave",e5724501551c85d2,-8.12,-17.07,4
+tine,"Attic find",fc197aea9e95ba63,-9.66,-17.96,4
+tine,"Left hand of the band",941b1ba8779d5a41,-8.61,-17.44,4
+tine,"Knock and gone",72c0f550ff895fd2,-3.30,-16.15,4
+tine,"Bark below",543e12e8441745c7,-9.35,-17.15,4
+tine,"Vibraphone in fog",21aef66073241fca,-4.82,-16.38,4
+tine,"Frost on the wire",a296366a36610505,-2.68,-15.40,4
+tine,"Overlapping chords",db9dd64976321b05,-4.92,-17.48,4
+tine,"Pickup goes for a walk",8679bab98f0765ae,-9.60,-17.61,4
+tine,"Triplet pulse",d190aff6bb97d80c,-3.61,-18.94,4
+tine,"Chopped by the sampler",4734dc825cc9e180,-7.40,-16.97,4
+tine,"Tape left in the sun",351822a03460435f,-7.50,-17.24,4
+tine,"Push into the growl",91eaa3f4094a73a7,-7.43,-16.30,4
+tine,"Hold it for ever",278d45546c0daa05,-4.57,-17.61,4
+tine,"Reeds on the breath",4749599efb572ad0,-10.69,-21.68,4
+tine,"Lean for the shakes",fff2e40def4494a1,-8.53,-16.85,4
+tine,"Hand on the strings",f504e7a893e6c204,-9.84,-16.32,4
+tine,"Press to soften",2564dd08afd50c04,-10.31,-17.19,4
+tine,"Steel guitar bend",8db931e116a5ba4a,-6.09,-17.03,4
+tine,"Hand moves the pickup",f889da46de69ce46,-9.19,-16.71,4
+tine,"Open hand, open room",f53037976b54c6f6,-7.08,-16.85,4
+tine,"Shake to shimmer",27ad1ebb19ed318c,-7.72,-18.92,4
+tine,"Amp on its last legs",c46d3b584a20718a,-7.84,-18.03,4
+tine,"Bell foundry",586c9d02f7bba801,-6.12,-16.39,4
+tine,"Typewriter with a soul",9d4ac30fa0138fdb,-1.91,-14.12,4
+tracer,"Hand-drawn phrase",ea9f49eb24007b46,-6.06,-23.30,82
+tracer,"Kick pump",d4aad83543bd9576,-14.62,-26.58,82
+tracer,"Trance gate",d119e20cede34021,-6.02,-23.38,82
+tracer,"Four-bar swell",cc5226dfa1b4c547,-6.31,-20.62,82
+tracer,"Side to side",943fbe16fe8002c3,-3.18,-20.81,82
+tracer,"Wobble bass",4afccbc452eaea08,-7.16,-21.32,82
+tracer,"Dirty offbeats",1b5a88042f070a35,-11.53,-23.71,82
+tracer,"Speed-up fill",f4fc6ad16965ba4a,-6.04,-24.36,82
+tracer,"Broken radio",fc2c9cf11f227722,-19.51,-38.97,82
+tracer,"Triplet chop",c1b47eecc4f67af4,-7.21,-24.45,82
+tracer,"Plucked by hits",049fa6814706624d,-6.78,-21.23,82
+tracer,"Drifting air",7beaaf3824661289,-6.96,-24.85,82
+tracer,"Ducks when the kick lands",a6382ba223739e55,-7.73,-24.49,82
+tracer,"Three against four",c3d5847554fba066,-4.96,-21.53,82
+tracer,"Two-bar intake",31e32aadcaf5b9d1,-4.76,-20.81,82
+tracer,"Eighths across the room",bbbb6587715581e9,-3.03,-20.57,82
+tracer,"Chords from a strummer",6171b7b5334e8f58,-4.65,-21.29,82
+tracer,"Sub stays, top pumps",27e81d340073d8c7,-13.56,-24.03,82
+tracer,"Bite on the eighth",5aea811939c54f7b,-11.10,-21.07,82
+tracer,"Squelch in sixteenths",110bb753c20bc96f,-5.80,-20.07,82
+tracer,"Backwards low end",9aeede6e922ee256,-10.18,-24.12,82
+tracer,"Shorter tails",e19c2f96981a5c92,-5.65,-21.29,82
+tracer,"Shuffled hats",cec11588b242eed6,-6.72,-21.27,82
+tracer,"Crunch on two and four",bccb492c72f914b4,-6.37,-21.09,82
+tracer,"Lows drain away",537c580afade9c69,-4.60,-20.64,82
+tracer,"Ping-pong eighths",8af987ddffe16c78,-4.74,-21.44,82
+tracer,"Volume knob swells",16e841211e7d8f2c,-7.34,-27.69,82
+tracer,"Upside-down wah",1d601a6fc029b635,-10.20,-27.49,82
+tracer,"Tremolo with a limp",2f001dc0733186dc,-4.03,-20.36,82
+tracer,"Four-bar arrangement",46a9864335ee203e,-4.58,-20.17,82
+tracer,"Rolls into the turn",acb50f24d01ad998,-3.04,-19.15,82
+tracer,"Gate under a slow sunrise",78aa310429c8405b,-4.02,-21.15,82
+tracer,"Louder gets dirtier",f246f9c5c9eeb8f4,-8.38,-20.73,82
+tracer,"Never the same place",793fcacc7b01a099,-9.43,-22.14,82
+tracer,"Open the hand, lose the gate",8e37f7f64b6fda45,-4.53,-21.91,82
+tracer,"Hand on the filter",179a9ed6347ae911,-3.54,-18.95,82
+tracer,"Pinch for double time",2d98fd0cb76fa3e6,-3.04,-18.95,82
+tracer,"Shredder",34fea3d0da55c82c,-11.67,-21.35,82
+tracer,"Rotor blades",8b9d34c6c0b13d32,-2.57,-21.69,82
+tracer,"Whistling staircase",291ada3165f99d0e,-2.80,-19.31,82
+tracer,"Scrambled slices",114a5ebbd1cd595e,-9.47,-22.19,82
+twin,"Small choir",7c5df5e0420a7054,-7.48,-21.52,0
+twin,"Wide lead vocal",dfbdbb38fbb92bb1,-7.28,-21.21,0
+twin,"Second take",6a8b42a1e9147fe3,-6.72,-21.12,0
+twin,"Wall of guitars",26c0f71e484147c4,-7.67,-21.53,0
+twin,"Mono-proof synth",dd213e40d572dc36,-6.31,-21.91,0
+twin,"Tape double",341bcf3fe1ac7466,-7.00,-21.29,0
+twin,"Heavy riff",15a97ed96fb64a58,-6.45,-21.49,0
+twin,"Glass shimmer",b515a0f639868798,-8.07,-22.16,0
+twin,"Copies only",6e2ed86149094c3b,-6.05,-20.68,0
+twin,"Tight radio double",b81cafd1dfe12fc7,-7.12,-21.44,0
+twin,"Breath around the voice",f8a6b4953dd1b12e,-7.06,-21.52,0
+twin,"Backing trio",ff03709781c5e651,-7.77,-21.90,0
+twin,"Crowd on the last chorus",8234c789316e52fc,-6.96,-21.79,0
+twin,"Pub piano",d59e76bd526730ba,-6.44,-21.44,0
+twin,"Strummed once, heard twice",bd73bf17c78711f4,-7.83,-21.35,0
+twin,"Nylon and shadow",d8c317d4f81b4abd,-7.24,-21.16,0
+twin,"Eight-saw stack",f69e095b1a42f20c,-7.50,-21.74,0
+twin,"Lead with a heavy shadow",f0a01ec17ba1b9cf,-7.15,-21.68,0
+twin,"Pad to the walls",35a411534506262d,-6.89,-22.40,0
+twin,"Club-safe strings",bc40db09ef645db7,-8.03,-21.75,0
+twin,"In tune, then not",204e5598c18e57a3,-6.72,-21.05,0
+twin,"Steps back when you sing",44dc20b4b8ddf070,-7.74,-21.20,0
+twin,"Players join in",7ad42f7e447925ca,-7.06,-20.97,0
+twin,"Slack tape doubles",a3bce8d9fe5f256d,-6.53,-21.24,0
+twin,"Gather a choir",a9d8705419bf277c,-7.14,-21.12,0
+twin,"Stretch the stereo",5d9a90df4448eff5,-8.32,-21.03,0
+twin,"Raise it out of tune",d5815df2ee8e617b,-4.54,-21.30,0
+twin,"Everyone is lost",f2459ab15e508e65,-6.05,-20.44,0
+twin,"Smeared through a wall",1692572475ee8dcc,-5.71,-19.18,0
+twin,"Broken varispeed",c1baad4930651bca,-6.81,-21.14,0
+vesper,"Evening brass",5d14dc91d9f58d14,-0.74,-14.82,2
+vesper,"Wide open strings",c9f39649fc10b6b0,-2.09,-15.33,2
+vesper,"Solo of twelve",4e2066150dc63df5,-10.68,-20.71,2
+vesper,"Tearing sync lead",36c1f508740bdbe5,-15.46,-19.91,2
+vesper,"Round bottom bass",d8191c9635346773,-16.48,-23.18,2
+vesper,"Rises under the hand",08bac4ed0b36e1f6,-9.43,-24.10,2
+vesper,"Glass and wire",e02fef374cd89fa8,-2.39,-15.87,2
+vesper,"Out of service",fe38a476ac1c8c96,-3.15,-17.29,2
+vesper,"Harbour fog",1fa11a5199ae0abc,-4.64,-17.50,2
+vesper,"Paper lanterns",71f96d8ac8a1860a,0.17,-15.07,2
+vesper,"Long exhale",dc348c13f3e0d8b9,-0.00,-14.83,2
+vesper,"Fifths over water",9b8cd61cf7565650,0.04,-15.80,2
+vesper,"Short horn stab",be4b7d59e1758944,0.74,-13.45,2
+vesper,"Late electric keys",259f3a2696237457,1.19,-15.07,2
+vesper,"Wiry funk pulse",13cf5d4722b67119,-0.05,-15.24,2
+vesper,"Basement organ",3e4a7dd37894886e,-1.42,-15.20,2
+vesper,"Four abreast in the tunnel",a3b28ff4f93002f2,-8.96,-19.38,2
+vesper,"Acid with a grin",4d7cdc7b7497e72b,-11.42,-17.96,2
+vesper,"Sub with a knuckle",4c0f8b3d41b3b113,-11.40,-17.91,2
+vesper,"West side whistle",b5344c3641294285,-13.30,-18.63,2
+vesper,"Clarinet in the stairwell",8a6fd34e66d482f1,-16.29,-19.30,2
+vesper,"Chopped daylight",dfdf733c9272ed7a,-3.41,-17.39,2
+vesper,"Thinking machine",4ccf288d38e392c1,0.01,-14.80,2
+vesper,"Wobble in threes",21ca9578edcc7215,-8.49,-18.59,2
+vesper,"Sync staircase",f5e18736af8f7ffa,0.09,-14.79,2
+vesper,"Four-bar tide",04725a797bf8ba2c,-2.71,-15.92,2
+vesper,"Lean on the brass",c68b4feeaf5c5c7d,-1.10,-15.93,2
+vesper,"Breath in the bow",b3de19edc1307917,-9.84,-20.90,2
+vesper,"Crying solo line",b251cc59870fb6e3,-15.33,-19.02,2
+vesper,"Pull the choir apart",2e09314d6db8a8f3,-6.13,-17.47,2
+vesper,"Hold your breath",89ab8d9c62068b7f,-3.36,-15.90,2
+vesper,"Growl on demand",a0ae67e69d33f6d9,-14.24,-19.81,2
+vesper,"Open hand, open sky",1c551f98ba824277,-2.95,-16.27,2
+vesper,"Lift the scream",7724bb2d77961c6f,-15.10,-19.40,2
+vesper,"Hands apart",9e641cf2d45d50a9,-5.10,-17.55,2
+vesper,"Rust on the rails",15bcbf414693666e,-0.05,-15.01,2
+vesper,"Twelve sirens",742d1c04ac831b32,-8.43,-19.01,2
+vesper,"Kettle on the boil",3ffbaa9bb539602c,-1.22,-14.64,2
+vowel,"Evening choir",5dfec45ca57c011f,-2.52,-17.01,0
+vowel,"Soprano line",f4b294b8ac610864,-0.71,-17.96,0
+vowel,"Hum",d157d99edb4fa777,-8.56,-21.42,0
+vowel,"Finger swell",1efabe111f14efcc,-12.13,-26.06,0
+vowel,"Nonsense syllables",5d1930663858bebe,-1.84,-15.70,0
+vowel,"Robot monk",d03a69fbe8818e1f,-1.52,-14.79,0
+vowel,"Whisper",fc852b2266a17d10,-2.60,-15.46,0
+vowel,"Talking lead",97ee53d30f723ce0,-0.87,-13.55,0
+vowel,"Boys in the gallery",7369a21835c05688,-2.90,-16.31,0
+vowel,"Men at low tide",b1d91d4e6ae5cfb9,-1.41,-15.26,0
+vowel,"Village voices, no polish",700fde9b3b683d3c,-2.27,-14.88,0
+vowel,"Oohs behind the lead",f47264c45bbc0fe3,-0.95,-15.02,0
+vowel,"Choir stabs on da",d1a66e4c2fe6c09b,-1.99,-15.52,0
+vowel,"Tenor on the balcony",409a4de59c439953,-1.25,-18.19,0
+vowel,"Murmur at the microphone",6cc291ad281a5225,-5.62,-17.64,0
+vowel,"Chanson through the nose",fe7fbf0f419b1929,-1.34,-19.04,0
+vowel,"Child at the window",9817ba3104251de5,-2.36,-17.42,0
+vowel,"Ee in the rafters",5a0fb73216ab6204,-2.64,-16.93,0
+vowel,"Breath of sleepers",e18cecdfbbd153ec,-3.17,-14.95,0
+vowel,"Lips closed, night bus",d57562a5fbd43f1d,-6.03,-17.81,0
+vowel,"One vowel to the next",58de81ce70028652,-2.34,-15.86,0
+vowel,"Wow on the quarter",307d0a6c6452da9e,-3.25,-17.37,0
+vowel,"Choir cut in sixteenths",4bedb6aaa8893a6c,-0.77,-16.92,0
+vowel,"Asking and answering",aeaf9420d15cf770,-2.36,-19.12,0
+vowel,"Under the breath to full",5b8d26c11043133e,-2.02,-15.43,0
+vowel,"Straight, then shaking",6113bee05f20aecf,-9.98,-20.60,0
+vowel,"Press into a sigh",1245ae2b9b3d684f,-1.88,-15.67,0
+vowel,"Each finger a fader",840f76b9f88df316,-9.25,-21.41,0
+vowel,"Child into giant",aa24e74280c20217,-1.51,-15.99,0
+vowel,"Hand over the mouth",df22b71709597fc6,-0.87,-14.64,0
+vowel,"Thumb-driven mumble",6c374b5de9673e09,-1.81,-17.67,0
+vowel,"Your hand is the jaw",fb7e6c6d3ec9c93c,-1.18,-15.30,0
+vowel,"Conductor",3304cd5fdd894810,-2.52,-17.26,0
+vowel,"Pinch to hum",9f0db3f24ddf75be,-1.28,-14.97,0
+vowel,"Something in the cellar",a6abb9c49764f71a,-5.63,-18.92,0
+vowel,"Helium quarrel",9cf553700c142546,-2.21,-17.84,0
+vowel,"Wired mouth",29b5eedabc8af01a,-1.65,-19.33,0
+wand,"Moon song",c2b317da213f3dae,-3.09,-16.87,0
+wand,"Old theremin",a12a8815693c0f58,-2.07,-15.52,0
+wand,"Hand in the air",2dbd82bc66dbb255,-2.16,-15.09,0
+wand,"Finger is the volume",e54fbab19c12d25f,-1.63,-13.49,0
+wand,"Three sisters",ea1830368bd9efee,-3.50,-16.26,0
+wand,"Someone whistling",f503a9d0c4e61b50,-0.34,-12.78,0
+wand,"Sliding bass",43678a555c82afd7,-10.01,-18.13,0
+wand,"Between the keys",9e80b2559ee46fb8,-4.36,-16.93,0
+wand,"Paper flute",a39deaa5ff663bd2,-3.00,-15.56,0
+wand,"Saw with a smile",889d08eb13287cf1,-3.54,-15.77,0
+wand,"Pocket torch",4b8d38193402e0da,-11.11,-20.53,0
+wand,"Reed by the campfire",88db86fe7460c064,-5.62,-16.33,0
+wand,"Alone in the stairwell",508ee6cb52a08ef2,-3.81,-16.86,0
+wand,"Grand opera at home",b10b830dff27a86d,-4.20,-17.13,0
+wand,"Choir of one",d94d6562e11dc0e6,-1.25,-16.16,0
+wand,"Humming along",e497c321b51b99ae,-6.53,-17.19,0
+wand,"Rubber sub",f457b947138062e3,-12.32,-18.18,0
+wand,"Talking low end",b807bd9cfef39ea5,-10.29,-20.07,0
+wand,"Engine in octaves",dcf67c8672140ee1,-4.15,-16.97,0
+wand,"Mouth in eighths",f58451e889610a57,-3.39,-16.81,0
+wand,"Four-bar yawn",9298caf5ced90046,-4.08,-15.76,0
+wand,"A friend joins in",ca77d91539d10a50,-1.69,-15.46,0
+wand,"Tap and let it wander",b40710f1d6d7d742,-4.30,-16.32,0
+wand,"Press to open the mouth",d29d92fb6eaa271b,-10.16,-20.69,0
+wand,"Breath control",b5f49a82ca99c793,-4.56,-14.09,0
+wand,"Crying string",ef4cc29ea27a590f,-12.83,-20.50,0
+wand,"Shy singer",96ef30a90dcc71c0,-5.87,-19.78,0
+wand,"Blue notes by hand",b19e5152c0958bd0,-1.57,-15.23,0
+wand,"From whistle to fiddle",f8e7c069fc0e29df,-0.10,-14.94,0
+wand,"Theremin in the air",47e4b3c651807d68,-2.81,-16.17,0
+wand,"One hand sings",f816ab510ac067bb,-5.31,-17.60,0
+wand,"Pinch a chord from the air",9e997109c41e0d1f,-1.87,-16.05,0
+wand,"Your hand is the mouth",44d9b5230d8300e3,-3.94,-17.48,0
+wand,"Accordion of air",904454ea00bcf0d2,-1.62,-15.68,0
+wand,"Ghost that dances along",c869eb7562c2fa7e,-2.90,-15.86,0
+wand,"Left hand is the bar",b335f8f6c4050415,-3.87,-16.46,0
+wand,"Wasp in a jar",9f2b9e1af517acb5,-6.27,-17.28,0
+wand,"Radio between stations",7ba40c7bde9e217c,-6.30,-17.08,0
+wand,"Choir falls downstairs",294a4e8fcce9ef34,-2.70,-16.55,0
+weather,"Rain on a lake",59a8311a2ae7a9b9,-7.60,-18.62,0
+weather,"Whistling wind",19ff776495c72b39,-7.59,-19.56,0
+weather,"Chimes in the garden",f7b046be8be8ed68,-1.37,-13.16,0
+weather,"Storm by pressure",7ddb7c509c554e1e,-8.58,-24.08,0
+weather,"Campfire",8f63965d12370c73,-5.46,-23.18,0
+weather,"Tin roof",f8e38eb274df5887,-5.91,-21.48,0
+weather,"Marimba shower",2bd0fb2a05f36a53,-1.92,-17.81,0
+weather,"Cold front",1878f0d6f07a729c,-7.71,-21.44,0
+weather,"Air through a keyhole",bc654c48044c9632,-4.76,-16.63,0
+weather,"Open window in March",3de3fabfb41fca51,-3.35,-16.54,0
+weather,"Drizzle blanket",d69e95cdacf193ac,-1.22,-12.64,0
+weather,"Cave with a stream",5ba03a80282cbd8d,-3.78,-14.30,0
+weather,"Glass rim keys",50d42a44e33dac31,0.54,-13.52,0
+weather,"Log xylophone",29cfd5563c0f8e24,-5.09,-23.04,0
+weather,"Drop harp",24071e6db862791d,-5.44,-19.06,0
+weather,"Tin music box",adc078aec801adb3,-1.95,-18.11,0
+weather,"Bottle flute",01bed77bd70fd6e4,-7.04,-18.41,0
+weather,"Dry leaves underfoot",efd91c6de5316f3f,0.46,-17.82,0
+weather,"Vinyl by the fire",cbf1d607edde038a,1.52,-25.92,0
+weather,"Mountain pass",0637e36f01fa1458,-4.04,-15.08,0
+weather,"Breath of one bar",096633320ff08a16,-4.68,-18.24,0
+weather,"Showers on the off-beat",7e6bd007418a2a06,-2.09,-17.09,0
+weather,"Four roofs",432c01d09855f3f4,-5.10,-19.43,0
+weather,"Sixteenth gusts",83757015d68b8b6c,0.64,-15.15,0
+weather,"Front moving in",95d39e6d28a96a26,-4.85,-18.56,0
+weather,"Drops down the stairs",e3ba3b706bdacabe,-5.79,-20.12,0
+weather,"Rain on one finger",a09fcdac3c77562a,-1.89,-18.46,0
+weather,"Whistle out of the wind",35572c046c76c9cf,-2.72,-16.28,0
+weather,"Hold back the storm",f7394eed1114c423,-3.15,-16.74,0
+weather,"Breath under each finger",d4b22e150fcf3cee,-4.07,-20.88,0
+weather,"Lean on the anvil",7791ee191856a9d5,-0.68,-16.96,0
+weather,"Press into the cathedral",ef930ae665fa45f0,-5.76,-20.47,0
+weather,"Hands make the weather",9faacf5fd95aa496,-8.09,-21.50,0
+weather,"Whistle in the fist",3647955ba52b3549,-2.74,-14.93,0
+weather,"Dance up a storm",c5425f8c015a6e8a,-2.36,-17.32,0
+weather,"Hail on sheet iron",59ddde6fb3bfefe5,0.93,-12.51,0
+weather,"Eye of the needle",e44572354c7eee95,-2.39,-14.89,0
+weather,"Broken barometer",19c7786764e80ec9,-0.61,-15.25,0
+whirl,"Sunday morning",08de93c2067c39db,-5.98,-20.52,108
+whirl,"Last chorus",7d0b6d1749b2d0e5,-5.33,-20.43,108
+whirl,"Rock organ",3835d1227454cf25,-8.30,-22.32,108
+whirl,"Guitar through the cab",7cdb3f306774b2f7,-6.35,-20.57,108
+whirl,"Soft electric piano",efe1db5d13d0427d,-6.35,-20.87,108
+whirl,"Pad halo",96effb5f4eb03fd7,-7.26,-21.52,108
+whirl,"Drum only bass",e58974879616d7e1,-5.00,-20.23,108
+whirl,"Runaway motor",5df99db46f98138d,-4.73,-19.82,108
+whirl,"Ballad organ, far back",8df8c2f82ffd67ab,-6.85,-20.98,108
+whirl,"Tent revival",93850dd52db18403,-5.29,-21.31,108
+whirl,"Rotors held still",72c1408e83b232df,-9.43,-21.49,108
+whirl,"Between slow and fast",8cdd600bca681b89,-3.08,-20.32,108
+whirl,"Arpeggios in the round",6b908d05a49c72ac,-6.38,-21.04,108
+whirl,"Backing vocals turning",aad0282129a7dd5c,-7.56,-22.05,108
+whirl,"Vibrato that sums to mono",f87329a706f937b2,-7.49,-20.67,108
+whirl,"Synth strings adrift",fee64e814a267aa7,-3.08,-20.06,108
+whirl,"Throb under a drone",768de8144faebf3a,-3.47,-19.51,108
+whirl,"Glint on top",0c512176dc448569,-7.50,-21.63,108
+whirl,"Fast for the last bar",cf11db951c3e1ce6,-6.47,-20.48,108
+whirl,"Brake on beat four",9d25550e9101bb39,-3.03,-19.59,108
+whirl,"Leans from drum to horn",c9cd884de7785d6a,-4.71,-21.32,108
+whirl,"Loud chords spin it up",1cb4fd6004ff071d,-3.89,-20.40,108
+whirl,"Open hand spins it up",0b5be8ac3f2a0a5b,-5.90,-20.47,108
+whirl,"Hands place the mics",adc3c369a231bd59,-5.20,-20.80,108
+whirl,"Tilt between the rotors",a51fcba0b621a936,-4.53,-20.29,108
+whirl,"Helicopter over the stage",43c702636db8dcfe,-8.71,-22.11,108
+whirl,"Seasick half and half",58548725544f069a,-8.11,-21.48,108
+whirl,"Horn at the ceiling",fb3b990434401cfa,-1.89,-26.45,108
+yardstick,"Master check",3fca412105424091,-6.02,-20.63,0
+yardstick,"Hunt resonances",3fca412105424091,-6.02,-20.63,0
+yardstick,"Section by section",3fca412105424091,-6.02,-20.63,0
+yardstick,"Compare low end",efc2e209b3fc66bc,-6.71,-28.31,0
+yardstick,"Compare voices",c181dbff8440ceda,-6.76,-37.32,0
+yardstick,"Compare air",f36bc1d5017f68a6,-6.71,-38.91,0
+yardstick,"Compare width",286a9d33bd945117,-6.71,-28.74,0
+yardstick,"Live sidechain",bc040a1a3f4d4d75,-6.02,-20.63,0
+yardstick,"Learn this track",3fca412105424091,-6.02,-20.63,0
+yardstick,"Learn from the sidechain",3fca412105424091,-6.02,-20.63,0
+yardstick,"Second opinion",3fca412105424091,-6.02,-20.63,0
+yardstick,"Reference on repeat",3fca412105424091,-6.02,-20.63,0
+yardstick,"Mud check",617ddfded324fd5e,-6.71,-23.04,0
+yardstick,"Bite check",07665efa0a954547,-6.72,-42.88,0
+yardstick,"Mono low end",c4bd90020a2e0af3,-6.71,-28.32,0
+yardstick,"Air at the sides",07280405ffca06a7,-7.39,-31.25,0
+yardstick,"Broad strokes",3fca412105424091,-6.02,-20.63,0
+yardstick,"One bar, close up",3fca412105424091,-6.02,-20.63,0
+yardstick,"As loud as it is",3fca412105424091,-6.02,-20.63,0
+zither,"Silk koto",65df5328cc3cfa5e,-5.11,-21.80,0
+zither,"Steel dulcimer",7ed7806b67f32871,-6.98,-22.66,0
+zither,"Morning drone",9282d074d6a63fe3,-4.40,-24.94,0
+zither,"Open harp",f0995d5a749ef61f,-3.64,-16.86,0
+zither,"Dry lute",06c17c99780f3db4,-6.34,-26.42,0
+zither,"Played by pressure",5bb48145a1e93297,-9.42,-26.01,0
+zither,"Mandolin storm",a80c866bc4835e7c,-6.39,-27.19,0
+zither,"Halo only",c70a5b9949e696a0,-6.53,-29.62,0
+zither,"Fingerstyle on nylon",2251155a4659df06,-6.51,-21.74,0
+zither,"Twelve strings in the sun",56dc99e5bcb75229,-5.28,-22.04,0
+zither,"Felt under the fingers",cf21d7896c94b9ca,-8.94,-22.51,0
+zither,"Ticking koto",24be12fa87b3b778,-2.56,-27.51,0
+zither,"Festival cimbalom",3370fca6ffe13d41,-5.22,-23.56,0
+zither,"Toy harp on a shelf",071393530bb84a99,-7.97,-21.78,0
+zither,"Upright and wooden",3045d64ffd574905,-7.80,-20.95,0
+zither,"New strings and a pick",d8daad09fbec7fc5,-8.27,-22.55,0
+zither,"Fretless with a buzz",760b0662fd433d61,-4.24,-20.74,0
+zither,"Temple floor",823fb678fbd2986a,-4.99,-22.67,0
+zither,"Wind over long wires",cb1491d992714328,-11.00,-23.42,0
+zither,"Night in Hirajoshi",f8d6d1fcbca6bc2f,-7.91,-23.51,0
+zither,"Hammer-ons in sixteenths",b7a0cf418281e8eb,-3.12,-21.04,0
+zither,"Buzz opens every bar",edc74ce89ddf79d1,-3.42,-22.95,0
+zither,"Gated dulcimer",6406e7f88de082c5,-2.55,-20.22,0
+zither,"Harp over water",dbf6c237bbb86bf9,-5.05,-22.19,0
+zither,"Never the same finger",f005a8014e2cdbd4,-2.88,-21.03,0
+zither,"Three-fret bend",fd4eb040492fd189,-6.44,-21.01,0
+zither,"Slack string",f7c0abf08be80563,-5.61,-22.13,0
+zither,"One hand, whole harp",2eec6ae86f94553d,-5.80,-21.81,0
+zither,"Trembling harp",87ec78664c39d5ae,-9.87,-24.12,0
+zither,"Bowed wire",e5a42630e9a29bfb,-16.86,-32.30,0
+zither,"Let it ring, then grab it",d75f1befd4eff90c,-4.36,-20.44,0
+zither,"Lean into the sitar",0596c8fe3467630a,-1.93,-21.04,0
+zither,"Open hand, open strings",34bfc399d511ac3a,-4.44,-21.72,0
+zither,"Bend with a raised hand",35fcf730c2bdec95,-2.89,-21.03,0
+zither,"Fingers closer to the bridge",6045aee8d5d4575b,-6.24,-22.54,0
+zither,"Wire fence in a storm",93a8a88af3e43bdf,-3.53,-23.71,0
+zither,"Tape of a broken lute",23782c6de45fa836,-3.51,-21.94,0
+zither,"Halo without a key",83ef3b1f7b43aaf1,-2.54,-23.77,0

@@ -65,6 +65,7 @@ struct Ears {
     n: usize,
     edges: [(f32, f32); BANDS],
     count: usize,
+    start: usize,
     band: [f32; BANDS],
     acc: [f64; 3],
     peak: f32,
@@ -78,6 +79,7 @@ impl Ears {
             n: 8192,
             edges: [(0.0, 0.0); BANDS],
             count: 0,
+            start: 0,
             band: [0.0; BANDS],
             acc: [0.0; 3],
             peak: 0.0,
@@ -105,7 +107,7 @@ impl Ears {
     fn reset(&mut self) {
         self.an.iter_mut().for_each(SpectrumAnalyzer::reset);
         self.k.iter_mut().flatten().for_each(Biquad::reset);
-        self.count = 0;
+        self.count = self.start % self.hop();
         self.clear();
     }
     fn clear(&mut self) {
@@ -494,6 +496,11 @@ impl Processor for Yardstick {
         self.gain.reset(1.0);
         self.turn.reset(1.0);
         self.split.iter_mut().for_each(Crossover::reset);
+    }
+    /// Not the reference's: its first frame would then be a short one, and it starts on a click.
+    fn set_start(&mut self, samples: usize) -> bool {
+        (self.mix_ears.start, self.side_ears.start) = (samples, samples);
+        true
     }
     fn tail(&self) -> f32 {
         0.05

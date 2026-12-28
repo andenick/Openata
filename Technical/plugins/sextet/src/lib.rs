@@ -1,6 +1,5 @@
 //! Sextet: six-operator frequency modulation, played through eight macros.
 
-mod down;
 mod fm;
 mod hands;
 mod picture;

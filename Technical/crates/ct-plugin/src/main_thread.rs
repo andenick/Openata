@@ -110,6 +110,8 @@ impl<'a> Main<'a> {
                 p.request_flush(h.get());
             }
             h.get().request_callback();
+            // A knob or a new movement may be heard without a note.
+            h.get().request_process();
         })));
         #[cfg(feature = "agent")]
         let agent = {
@@ -150,6 +152,11 @@ impl<'a> PluginMainThread<'a, Host<'a>> for Main<'a> {
         self.service_window();
         #[cfg(feature = "agent")]
         self.agent.poll();
+        if self.shared.state.reread.swap(false, Relaxed)
+            && let Some(p) = self.shared.handle.get_extension::<HostParams>()
+        {
+            p.rescan(&self.host, ParamRescanFlags::VALUES);
+        }
         if self.shared.state.unsaved.swap(false, Relaxed)
             && let Some(s) = self.shared.handle.get_extension::<HostState>()
         {

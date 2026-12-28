@@ -182,11 +182,19 @@ fn swell(depth: f32, pressure: f32) -> f32 {
 
 impl Voice {
     pub fn new(seed: u64) -> Self {
+        Self::with(Bowed::new, seed)
+    }
+    /// See [`Bowed::renewed`].
+    pub fn renewed(self, seed: u64) -> Self {
+        let mut old = self.players.map(|p| p.string).into_iter();
+        Self::with(|s| old.next().expect("as many as before").renewed(s), seed)
+    }
+    fn with(mut string: impl FnMut(u64) -> Bowed, seed: u64) -> Self {
         let mut rng = Rng::new(seed * 641 + 3);
         let players = std::array::from_fn(|i| {
             let s = seed * 64 + i as u64 * 11 + 1;
             let own = if i == 0 { 0.2 } else { 1.0 };
-            Player { string: Bowed::new(s), pitch: Wander::new(s + 1), arm: Wander::new(s + 2), vib: rng.uniform(), trem: rng.uniform(), tune: rng.bipolar() * own, rate: rng.bipolar(), late: 0.0, scoop: 0.0 }
+            Player { string: string(s), pitch: Wander::new(s + 1), arm: Wander::new(s + 2), vib: rng.uniform(), trem: rng.uniform(), tune: rng.bipolar() * own, rate: rng.bipolar(), late: 0.0, scoop: 0.0 }
         });
         let wood = Wood { bank: [Bank::new(), Bank::new()], key: -1 };
         Self { players, wood, env: Adsr::new(), finger: Finger::default(), key: 60, pitch: 60.0, vel: 0.8, age: 0.0, gain: 1.0, amp: 0.0, rng, way: 1.0, hz: 220.0, speed: 0.0, place: 0.12, force: 0.4 }

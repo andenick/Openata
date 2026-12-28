@@ -173,6 +173,10 @@ impl Processor for Places {
         self.low.iter_mut().for_each(Svf::reset);
         (self.dry_env, self.wet_env, self.sum, self.duck_db, self.duck, self.level) = (0.0, 0.0, [0.0; 2], 0.0, 1.0, 0.0);
     }
+    fn set_start(&mut self, samples: usize) -> bool {
+        self.conv.start = samples;
+        true
+    }
     fn tail(&self) -> f32 {
         LONGEST_S
     }

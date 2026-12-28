@@ -116,6 +116,7 @@ struct Ceiling {
     was_playing: bool,
     /// Picture: samples in the current point, its peaks and lowest gain.
     count: usize,
+    start: usize,
     tops: [f32; 2],
     dip: f32,
     /// Deepest gain in each of the last four half seconds, and points in the current one.
@@ -142,6 +143,7 @@ impl Ceiling {
             touched: None,
             was_playing: false,
             count: 0,
+            start: 0,
             tops: [0.0; 2],
             dip: 0.0,
             deep: [0.0; 4],
@@ -152,6 +154,10 @@ impl Ceiling {
     fn restart_reading(&mut self) {
         self.loud.reset();
         self.worst = 0.0;
+    }
+    /// Samples for one point of the picture.
+    fn per_point(&self) -> usize {
+        ((SPAN_S * self.sr / ct_core::viz::HIST as f32) as usize).max(1)
     }
 }
 
@@ -188,11 +194,15 @@ impl Processor for Ceiling {
         self.slow.reset();
         self.restart_reading();
         (self.first, self.touched, self.was_playing) = (true, None, false);
-        (self.count, self.tops, self.dip) = (0, [0.0; 2], 0.0);
+        (self.count, self.tops, self.dip) = (self.start % self.per_point(), [0.0; 2], 0.0);
         (self.deep, self.age) = ([0.0; 4], 0);
     }
     fn latency(&self) -> usize {
         self.clip[0].latency() + self.main.latency() + self.last.latency()
+    }
+    fn set_start(&mut self, samples: usize) -> bool {
+        self.start = samples;
+        true
     }
     fn tail(&self) -> f32 {
         0.05
@@ -235,7 +245,7 @@ impl Processor for Ceiling {
         let (smooth, link, delta) = (c.get(SMOOTH), c.get(LINK), c.choice(LISTEN) == 1);
         let (mut drive, mut ceil) = (c.ramp_db(DRIVE), c.ramp_db(CEILING));
         let (d_clip, d_all) = (self.clip[0].latency(), self.latency());
-        let per_point = (SPAN_S * self.sr / ct_core::viz::HIST as f32) as usize;
+        let per_point = self.per_point();
         for (l, r) in l.iter_mut().zip(r) {
             let (d, ce, lift) = (drive.tick(), ceil.tick(), self.lift.tick());
             let x = [*l * d, *r * d];

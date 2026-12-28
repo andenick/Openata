@@ -4,9 +4,11 @@
 //! Pick by need: [`Adaa1`] is cheap, adds half a sample of delay and dulls the top octave slightly;
 //! [`Oversampler`] works with any code; both together are best.
 
+mod down;
 mod hysteresis;
 mod oversample;
 
+pub use down::Down;
 pub use hysteresis::Hysteresis;
 pub(crate) use oversample::halfband_allpass;
 pub use oversample::{OversamplePhase, Oversampler};

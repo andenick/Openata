@@ -6,6 +6,8 @@ mod audio;
 mod entry;
 mod main_thread;
 mod pace;
+#[cfg(test)]
+mod tests;
 mod window;
 
 pub use clack_plugin;

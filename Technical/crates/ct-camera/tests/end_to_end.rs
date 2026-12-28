@@ -45,16 +45,19 @@ fn pictures_reach_the_bus_and_osc() {
     }
     let mut osc = BTreeMap::new();
     let mut buffer = [0; 128];
-    // The socket holds old messages too; the newest of each address counts.
-    let until = Instant::now() + Duration::from_millis(500);
-    while Instant::now() < until {
+    // The socket holds old messages too; the newest of each address counts. Pictures keep coming between
+    // two readings, so OSC and bus are compared after every message until both show the same picture.
+    let (mut v, mut agree) = ([0.0; COUNT], false);
+    let until = Instant::now() + Duration::from_secs(20);
+    while !agree && Instant::now() < until {
         let Ok((n, from)) = listen.recv_from(&mut buffer) else { continue };
         assert!(from.ip().is_loopback());
         let Ok((_, rosc::OscPacket::Message(m))) = rosc::decoder::decode_udp(&buffer[..n]) else { panic!("not OSC") };
         osc.insert(m.addr, m.args[0].clone().float().unwrap());
+        v = std::array::from_fn(|i| bus.value(i));
+        agree = CHANNELS.iter().zip(v).all(|(c, v)| osc.get(&format!("/ct/{}", c.0)).is_some_and(|o| (o - v).abs() < 0.05));
     }
     let live = bus.is_live();
-    let v: [f32; COUNT] = std::array::from_fn(|i| bus.value(i));
     let _ = program.kill();
     let _ = program.wait();
     std::thread::sleep(Duration::from_millis(700));
@@ -73,9 +76,7 @@ fn pictures_reach_the_bus_and_osc() {
         assert_eq!(v[index(id)], 0.0, "no hand, no value");
     }
     assert_eq!(v[index("right_tilt")], 0.5);
-    for (i, c) in CHANNELS.iter().enumerate() {
-        assert!((osc[&format!("/ct/{}", c.0)] - v[i]).abs() < 0.05, "{}: OSC and bus agree", c.0);
-    }
+    assert!(agree, "OSC and bus never showed the same picture: {osc:?} {v:?}");
     std::fs::remove_dir_all(&home).unwrap();
 }
 

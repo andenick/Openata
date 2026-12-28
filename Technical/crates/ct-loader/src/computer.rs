@@ -111,15 +111,16 @@ impl Computer {
     }
     pub fn copies_in(&self, p: Part, folder: &Path) -> Vec<PathBuf> {
         let patterns: Vec<&str> = p.0["files"][self.system].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
-        let fits = |name: &str| {
-            patterns.iter().any(|p| match p.split_once('*') {
+        let place = |name: &str| {
+            patterns.iter().position(|p| match p.split_once('*') {
                 Some((a, b)) => name.len() >= a.len() + b.len() && name.starts_with(a) && name.ends_with(b),
                 None => *p == name || self.system == "windows" && p.eq_ignore_ascii_case(name),
             })
         };
-        let mut v: Vec<PathBuf> = std::fs::read_dir(folder).into_iter().flatten().flatten().filter(|e| e.file_name().to_str().is_some_and(fits)).map(|e| e.path()).filter(|p| ours(p)).collect();
+        let mut v: Vec<(usize, PathBuf)> = std::fs::read_dir(folder).into_iter().flatten().flatten().filter_map(|e| Some((place(e.file_name().to_str()?)?, e.path()))).filter(|(_, p)| ours(p)).collect();
+        // In the order of parts.json: the first file of a program is the one that can be started.
         v.sort();
-        v
+        v.into_iter().map(|(_, p)| p).collect()
     }
 
     // ------------------------------------------------------------------------ Ableton Live
