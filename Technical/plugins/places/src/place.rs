@@ -161,9 +161,11 @@ impl Spec {
         let (mut len, mut energy, mut last, mut was) = (0.02, 0.0f64, 0.0, 0.0f64);
         for k in 1..=120 {
             let t = end * (k as f32 / 120.0).powi(2);
-            let e: f64 = (0..4).map(|b| (WEIGHT[b] * 10f32.powf(0.1 * self.level(None, b, t))) as f64).sum();
+            // Use the same four band levels for the energy and tail-length tests.
+            let db: [f32; 4] = std::array::from_fn(|b| self.level(None, b, t));
+            let e: f64 = (0..4).map(|b| (WEIGHT[b] * 10f32.powf(0.1 * db[b])) as f64).sum();
             energy += 0.5 * (e + was) * (t - last) as f64;
-            if self.peak(None, t) > FLOOR_DB {
+            if db.into_iter().fold(SILENCE, f32::max) > FLOOR_DB {
                 len = end * ((k + 1).min(120) as f32 / 120.0).powi(2);
             }
             (last, was) = (t, e);

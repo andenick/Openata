@@ -30,6 +30,8 @@ struct Stage {
     /// Past input spectra, newest at `at`.
     x: [Vec<C32>; 2],
     at: usize,
+    /// Consecutive spectra written since reset, starting with the newest.
+    valid: usize,
     h: [[Vec<C32>; 2]; 2],
     used: [usize; 2],
     acc: [[Vec<C32>; 2]; 2],
@@ -64,6 +66,7 @@ impl Stage {
             frame: [real(2 * n), real(2 * n)],
             x: [cplx(parts * bins), cplx(parts * bins)],
             at: 0,
+            valid: 0,
             h: std::array::from_fn(|_| [cplx(parts * bins), cplx(parts * bins)]),
             used: [0; 2],
             acc: std::array::from_fn(|_| [cplx(bins), cplx(bins)]),
@@ -79,8 +82,9 @@ impl Stage {
     }
     fn reset(&mut self, start: usize) {
         self.input.iter_mut().for_each(|v| v.fill(0.0));
-        self.frame.iter_mut().for_each(|v| v.fill(0.0));
-        self.x.iter_mut().for_each(|v| v.fill(C32::default()));
+        // The next turn replaces the entire FFT frame. Do not clear eight
+        // seconds of spectra when a mode fades out on the audio thread.
+        self.valid = 0;
         self.out.iter_mut().flatten().flatten().for_each(|v| v.fill(0.0));
         self.pos = start % self.n;
         self.step = usize::MAX;
@@ -114,7 +118,7 @@ impl Stage {
                 if run == 0 {
                     self.acc[set][ch].fill(C32::default());
                 }
-                for p in run * STRIDE..((run + 1) * STRIDE).min(self.used[set]) {
+                for p in run * STRIDE..((run + 1) * STRIDE).min(self.used[set]).min(self.valid) {
                     let q = (self.at + p) % self.parts;
                     let x = &self.x[ch][q * bins..(q + 1) * bins];
                     let h = &self.h[set][ch][p * bins..(p + 1) * bins];
@@ -151,6 +155,8 @@ impl Stage {
             i.copy_within(self.n.., 0);
         }
         self.at = (self.at + self.parts - 1) % self.parts;
+        // Both forward transforms always precede the first product step.
+        self.valid = (self.valid + 1).min(self.parts);
         if self.want && self.fading == 0 {
             self.want = false;
             self.fading = self.fades;

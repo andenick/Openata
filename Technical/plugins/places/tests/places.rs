@@ -76,6 +76,21 @@ fn convolution_is_exact_and_has_no_delay() {
         let loud = rms(&y[0][20_000..40_000]);
         println!("{sr} Hz: largest error {:.0} dB below the output, {:.0} dB after changing the response", -db(before as f32 / loud), -db(after as f32 / loud));
         assert!(before < 1e-4 * loud as f64 && after < 1e-4 * loud as f64);
+
+        // Leave old input in every partition. Reset mid-block and check
+        // through a full wrap that only the new impulse can be heard.
+        load(&mut c, &h);
+        c.switch(true);
+        c.start = 955;
+        c.reset();
+        for i in 0..c.capacity() * 2 {
+            let y = c.tick(if i == 0 { [1., -1.] } else { [0.; 2] });
+            for ch in 0..2 {
+                let sample = h[ch].get(i).copied().unwrap_or(0.);
+                let target = if ch == 0 { sample } else { -sample };
+                assert!((y[ch] - target).abs() < 1e-5, "{sr} Hz, channel {ch}, frame {i}");
+            }
+        }
     }
 }
 

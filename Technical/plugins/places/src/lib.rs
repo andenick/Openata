@@ -67,12 +67,25 @@ fn spec(get: impl Fn(usize) -> f32) -> Spec {
     }
 }
 
+fn factory_spec() -> Spec {
+    spec(|i| {
+        let p = &PARAMS[i];
+        p.to_plain(p.to_norm(p.default))
+    })
+}
+
 struct Places {
     sr: f32,
     conv: Convolver,
     builder: Builder,
     /// The response that is loaded or being rendered.
     spec: Option<Spec>,
+    // An inactive Rooms stage sees no audio during the host's warm-up.
+    // Keep the factory response in the spare convolution bank until first use.
+    prepared: Option<Spec>,
+    #[cfg(test)]
+    initial_builds: usize,
+    outline: [f32; viz::CURVE],
     building: bool,
     pre: [DelayLine; 2],
     pre_now: f32,
@@ -99,6 +112,10 @@ impl Places {
             conv: Convolver::new(),
             builder: Builder::new(),
             spec: None,
+            prepared: None,
+            #[cfg(test)]
+            initial_builds: 0,
+            outline: [0.; viz::CURVE],
             building: false,
             pre: [DelayLine::new(), DelayLine::new()],
             pre_now: 0.0,
@@ -131,20 +148,54 @@ impl Places {
         self.duck_db += (goal - self.duck_db) * k(if goal < self.duck_db { 9.0 } else { 150.0 });
         db_to_lin(self.duck_db)
     }
+    fn initial_response(&mut self, want: Spec) {
+        #[cfg(test)]
+        {
+            self.initial_builds += 1;
+        }
+        self.column = 0;
+        self.peak = 0.;
+        self.builder.start(settle(want, self.sr), &self.conv);
+        while !self.builder.done() {
+            self.build(4096, None);
+        }
+        self.prepared = Some(want);
+    }
+
+    fn select_initial(&mut self, want: Spec, viz: &viz::Viz) {
+        // On loading a different initial preset retain its exact response
+        // from sample zero. Never substitute a nearby factory setting.
+        if self.prepared != Some(want) {
+            self.initial_response(want);
+        }
+        self.conv.switch(true);
+        self.spec = self.prepared.take();
+        for (i, &y) in self.outline.iter().enumerate() {
+            viz.set_curve(0, i, y);
+        }
+    }
+
     /// Renders some of the response and publishes its outline.
-    fn build(&mut self, frames: usize, v: &viz::Viz) {
+    fn build(&mut self, frames: usize, v: Option<&viz::Viz>) {
+        let outline = &mut self.outline;
+        let mut publish = |i: usize, value: f32| {
+            outline[i] = value;
+            if let Some(v) = v {
+                v.set_curve(0, i, value);
+            }
+        };
         let (column, peak) = (&mut self.column, &mut self.peak);
         self.builder.run(frames, &mut self.conv, |t, p| {
             *peak = peak.max(p);
             while *column < viz::CURVE && column_s(*column as f32) <= t {
-                v.set_curve(0, *column, ((lin_to_db(peak.max(1e-6)) + 72.0) / 90.0).clamp(0.0, 1.0));
+                publish(*column, ((lin_to_db(peak.max(1e-6)) + 72.0) / 90.0).clamp(0.0, 1.0));
                 *column += 1;
                 *peak = p;
             }
         });
         if self.builder.done() {
             for k in self.column..viz::CURVE {
-                v.set_curve(0, k, 0.0);
+                publish(k, 0.0);
             }
             self.column = 0;
             self.peak = 0.0;
@@ -157,6 +208,9 @@ impl Processor for Places {
         self.sr = sr;
         self.conv.prepare(sr, LONGEST_S);
         self.builder.prepare(sr);
+        // Match the knob round trip and floating-point flags of the audio path.
+        let _fast = ct_core::engine::FlushDenormals::new();
+        self.initial_response(factory_spec());
         self.spec = None;
         self.building = false;
         self.pre.iter_mut().for_each(|d| d.prepare(sr, 260.0));
@@ -185,18 +239,11 @@ impl Processor for Places {
         let want = spec(|i| c.get(i));
         match self.spec {
             None => {
-                // Only the very first block after loading waits for its response.
-                let s = settle(want, self.sr);
-                self.builder.start(s, &self.conv);
-                while !self.builder.done() {
-                    self.build(4096, c.viz);
-                }
-                self.conv.switch(true);
-                self.spec = Some(want);
+                self.select_initial(want, c.viz);
                 self.pre_now = c.get(PRE) * 0.001 * self.sr;
             }
             Some(_) if self.building => {
-                self.build(20 * c.n, c.viz);
+                self.build(20 * c.n, Some(c.viz));
                 if self.builder.done() {
                     self.conv.switch(false);
                     self.building = false;
@@ -214,7 +261,10 @@ impl Processor for Places {
             (self.pre_next, self.pre_fade) = (pre, 0.0);
         }
         let fade = 1.0 / (0.02 * self.sr);
-        self.low.iter_mut().for_each(|f| f.set(SvfMode::Highpass, c.get(LOWCUT), 0.707, 0.0));
+        if c.changed(LOWCUT) {
+            self.low.iter_mut().for_each(|f| f.set(SvfMode::Highpass, c.get(LOWCUT), 0.707, 0.0));
+        }
+        let fixed_mix = (!c.changed(MIX)).then(|| mix_equal_power(c.get(MIX)));
         let goal = self.duck_goal(c.get(DUCK), c.n);
         let glide = (goal - self.duck) / c.n as f32;
         let (mut mix, mut width, mut tone) = (c.ramp(MIX), c.ramp(WIDTH), c.ramp(TONE));
@@ -254,7 +304,7 @@ impl Processor for Places {
                 self.count = 0;
                 c.viz.push(0, ((0.5 * lin_to_db(self.level.max(1e-9)) + 54.0) / 48.0).clamp(0.0, 1.0));
             }
-            let (dry, wet) = mix_equal_power(mix.tick());
+            let (dry, wet) = fixed_mix.unwrap_or_else(|| mix_equal_power(mix.tick()));
             *l = *l * dry + w[0] * wet * self.duck;
             *r = *r * dry + w[1] * wet * self.duck;
         }
@@ -306,3 +356,52 @@ pub static PLUGIN: Plugin = Plugin {
     hero: picture::hero,
     hero_params: &[],
 };
+
+#[cfg(test)]
+mod warmup_tests {
+    use super::*;
+
+    #[test]
+    fn prepared_response_survives_reset_and_matches_a_cold_render() {
+        let _fast = ct_core::engine::FlushDenormals::new();
+        let (mut ready, mut cold) = (Places::new(), Places::new());
+        let (a, b) = (viz::Viz::new(), viz::Viz::new());
+        for sr in [44_100., 48_000., 96_000.] {
+            ready.prepare(sr);
+            cold.prepare(sr);
+            ready.reset();
+            let want = factory_spec();
+            assert_eq!(ready.prepared, Some(want));
+            assert!(ready.builder.done());
+            cold.prepared = None;
+            let (a_count, b_count) = (ready.initial_builds, cold.initial_builds);
+            ready.select_initial(want, &a);
+            cold.select_initial(want, &b);
+            assert_eq!(ready.initial_builds, a_count);
+            assert_eq!(cold.initial_builds, b_count + 1);
+            assert!(ready.prepared.is_none());
+            for i in 0..viz::CURVE {
+                assert_eq!(a.curve(0, i), b.curve(0, i));
+            }
+            let mut peak = 0f32;
+            for t in 0..32768 {
+                let x = if t == 0 { [1., -0.2] } else { [0.; 2] };
+                let y = ready.conv.tick(x);
+                assert_eq!(y, cold.conv.tick(x));
+                peak = peak.max(y[0].abs());
+            }
+            assert!(peak > 0.);
+        }
+    }
+
+    #[test]
+    fn a_different_first_room_never_uses_the_factory_response() {
+        let mut rooms = Places::new();
+        rooms.prepare(48_000.);
+        let want = Spec { a: 0, ..factory_spec() };
+        assert_ne!(rooms.prepared, Some(want));
+        rooms.select_initial(want, &viz::Viz::new());
+        assert_eq!(rooms.initial_builds, 2);
+        assert_eq!(rooms.spec, Some(want));
+    }
+}
