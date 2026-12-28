@@ -20,6 +20,17 @@ def notes(r, key):
     return "; ".join(r.data["items"][key]["notes"])
 
 
+class StackMapping(unittest.TestCase):
+    def test_wet_and_mix_are_aliases_only_on_the_corresponding_letter(self):
+        name = "FX Stack - Two clocks.adg"
+        for i, c in enumerate("ABCDEF", 1):
+            self.assertEqual(checks._macro_target(name, i, "Wet " + c), "Mix " + c)
+            self.assertEqual(checks._macro_target("Other", i, "Wet " + c), "Wet " + c)
+        self.assertIsNone(checks._macro_target(name, 4, "Wet C"))
+        self.assertEqual(checks._macro_target(name, 7, "Stack mix"), "Stack mix")
+        self.assertEqual(checks._macro_target(name, 8, "Output"), "Output")
+
+
 class Healthy(unittest.TestCase):
     """Nothing is wrong: every check has to say so, and leaves the Set as it was."""
 

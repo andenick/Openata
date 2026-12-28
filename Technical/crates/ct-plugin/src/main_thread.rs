@@ -97,6 +97,7 @@ pub struct Main<'a> {
     host: HostMainThreadHandle<'a>,
     pub shared: &'a Host<'a>,
     pub window: RefCell<Option<Window>>,
+    stack_pages: bool,
     #[cfg(feature = "agent")]
     track: Option<HostTrackInfo>,
     #[cfg(feature = "agent")]
@@ -122,6 +123,8 @@ impl<'a> Main<'a> {
             host,
             shared,
             window: RefCell::new(None),
+            stack_pages: shared.plugin.def.slug == "fx-stack"
+                && std::env::var_os("OPENATA_STACK_REMOTE_PAGES").is_some_and(|v| v == "1"),
             #[cfg(feature = "agent")]
             track: shared.handle.get_extension(),
             #[cfg(feature = "agent")]
@@ -411,9 +414,29 @@ impl PluginLatencyImpl for Main<'_> {
 
 impl PluginRemoteControlsImpl for Main<'_> {
     fn count(&self) -> u32 {
-        self.params().len().div_ceil(8) as u32
+        self.params().len().div_ceil(8) as u32 + if self.stack_pages { 6 } else { 0 }
     }
     fn get(&self, index: u32, w: &mut RemoteControlsPageWriter) {
+        // Append pages after the five legacy ones. Keep page and slot IDs
+        // independent of the current signal order, matching the Max banks.
+        if index >= PluginRemoteControlsImpl::count(self) { return; }
+        let pages = self.params().len().div_ceil(8) as u32;
+        if index >= pages {
+            let i = (index - pages) as usize;
+            let base = 9 + 4 * i;
+            let slots = [base, base + 2, base + 3, i, base + 1];
+            w.set(&RemoteControlsPage {
+                section_name: b"FX Stack",
+                page_id: ClapId::new(0x100 + i as u32),
+                page_name: [b"Pedal A", b"Pedal B", b"Pedal C", b"Pedal D", b"Pedal E", b"Pedal F"][i],
+                param_ids: std::array::from_fn(|k| {
+                    let j = *slots.get(k)?;
+                    self.params().get(j)?.host_id(j).map(ClapId::new)
+                }),
+                is_for_preset: false,
+            });
+            return;
+        }
         let first = index as usize * 8;
         let Some(s) = self.params().get(first) else { return };
         let n = self.params().len();

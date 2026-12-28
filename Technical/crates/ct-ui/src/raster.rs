@@ -24,9 +24,13 @@ pub struct Headless {
 
 impl Headless {
     pub fn new(plugin: &'static Plugin, shared: Arc<Shared>, dark: bool, ppp: f32) -> Self {
+        Self::with_prefs(plugin, shared, Prefs {dark,..Default::default()}, ppp)
+    }
+    pub fn with_prefs(plugin: &'static Plugin, shared: Arc<Shared>, prefs: Prefs, ppp: f32) -> Self {
         let ctx = egui::Context::default();
         theme::install(&ctx);
-        let editor = Editor::new(plugin, shared, Prefs { dark, zoom: 1.0 });
+        let mut editor = Editor::new(plugin, shared, prefs);
+        editor.persistent = false;
         Self { ctx, editor, tex: HashMap::new(), time: 0.0, last: vec![], ppp }
     }
     pub fn frame(&mut self, events: Vec<egui::Event>) {

@@ -215,7 +215,7 @@ const subs=['Soft clip','Resonant','Modulation','Stereo delay','Reverb','Tremolo
 const pairs=[['Drive','Tone'],['Cutoff','Resonance'],['Rate','Depth'],['Time','Feedback'],['Decay','Damping'],['Period','Depth'],['Width','Balance'],['Threshold','Ratio'],['Bits','Hold']];
 const short={Threshold:'Thresh',Resonance:'Res',Feedback:'Feed',Damping:'Damp',Balance:'Bal'};
 const divisions=['1/16','1/8','1/8 dot','1/4','1/4 dot','1/2','Bar'];
-const presets=['Studio path','Blank canvas','Two clocks','Night radio','Breathing room','Soft edges'];
+const presets=['Studio path','Blank canvas','Two clocks','Night radio','Breathing room','Soft edges','Pad play'];
 const effects=[0,7,2,3,4,6], xs=[.28,.45,.32,.4,.45,.6],ys=[.75,.35,.5,.41,.6,.5],wets=[.32,.5,.23,.19,.16,.48];
 function factory(index){
  const s={preset:index,order:[0,1,2,3,4,5],slots:array(6,i=>({type:effects[i],on:true,x:xs[i],y:ys[i],wet:wets[i]})),mix:1,output:36/42,edited:false};
@@ -225,6 +225,7 @@ function factory(index){
  if(index===3){Object.assign(a,{type:8,x:.8,y:.19,wet:.8});Object.assign(b,{type:1,x:.63,wet:1});c.on=d.on=false;e.wet=.1;f.x=.1}
  if(index===4){a.on=b.on=c.on=d.on=false;e.wet=.55;e.x=.8;Object.assign(f,{type:5,x:.5,y:.94,wet:1})}
  if(index===5){s.order=[1,0,2,3,4,5];a.x=.55;c.wet=.45;c.x=.21;d.on=false;f.x=.73}
+ if(index===6) s.slots.forEach(v=>v.wet=.1);
  return s;
 }
 let display=true;
@@ -452,7 +453,7 @@ document.addEventListener('click',e=>{
  else if(key.startsWith('bank')){bank=i;render()}
  else if(key.startsWith('toggle'))edit(()=>state.slots[i].on=!state.slots[i].on);
  else if(key.startsWith('prev')||key.startsWith('next'))move(i,state.order.indexOf(i)+(key.startsWith('prev')?-1:1));
- else if(['back','forward'].includes(key))edit(()=>state=factory((state.preset+(key==='back'?5:1))%6),true);
+ else if(['back','forward'].includes(key))edit(()=>state=factory((state.preset+(key==='back'?presets.length-1:1))%presets.length),true);
  else if(key==='undo'||key==='redo')historyStep(key==='undo');
  else if(key==='help')$('#help').showModal();
  else if(key==='close')target.closest('dialog').close();

@@ -33,7 +33,21 @@ pub fn show(ui: &mut Ui, rect: Rect, sh: &Shared, th: &Theme) {
     } else {
         "Clock  ·  Follow host".into()
     };
-    let resp = button(
+    let resp = if rect.height()>35. {
+        let resp = button(ui,rect,"Clock and host settings","",th,false,true);
+        let p = ui.painter();
+        let a = rect.left_center()+egui::vec2(11.,0.);
+        p.text(a-egui::vec2(0.,8.),egui::Align2::LEFT_CENTER,
+            if follow { "FOLLOW HOST" } else { "LOCAL CLOCK" }, bold(10.5), th.text);
+        let info = format!("{:.2} BPM   ·   {}/{}",value.bpm,value.numerator,value.denominator);
+        p.text(a+egui::vec2(0.,8.),egui::Align2::LEFT_CENTER,&info,crate::theme::mono(12.),if th.dark {th.field} else {th.text});
+        for dx in [-3.5,3.5] {
+            let c = rect.right_center()-egui::vec2(14.,8.);
+            p.line_segment([c+egui::vec2(dx,-1.5),c+egui::vec2(0.,1.5)],(1.3,th.text));
+        }
+        resp.widget_info(||egui::WidgetInfo::labeled(egui::Role::Button,true,&status));
+        resp
+    } else { button(
         ui,
         rect,
         "Clock and host settings",
@@ -41,7 +55,7 @@ pub fn show(ui: &mut Ui, rect: Rect, sh: &Shared, th: &Theme) {
         th,
         !follow,
         true,
-    );
+    )};
     Popup::menu(&resp).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_width(272.);
         ui.label(RichText::new("Device clock").font(bold(14.)));

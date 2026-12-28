@@ -1,0 +1,82 @@
+"""Contract and frozen-device negative tests. Run directly or via build.py --test."""
+from copy import deepcopy
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from builder import load
+from check.validate import parameters, presentation
+
+
+class StackTests(unittest.TestCase):
+    def test_only_stored_order_can_be_unbanked(self):
+        d = load(HERE.name, HERE.parent)
+        p = d.patch().root()['patcher']
+        named = {b['box'].get('varname'): b['box'] for b in p['boxes'] if b['box'].get('parameter_enable')}
+        seen = dict(param=list(named.values()))
+        bad = []
+        parameters(p, seen, bad)
+        self.assertEqual(bad, [])
+        order = named['order']['saved_attribute_attributes']['valueof']
+        for key, damage in [('parameter_invisible', 2), ('parameter_type', 1),
+                            ('parameter_mmax', 718), ('parameter_modmode', 3)]:
+            original, order[key], bad = order[key], damage, []
+            parameters(p, seen, bad)
+            self.assertTrue(any('stored-only' in item for item in bad))
+            order[key] = original
+        # A hidden or stored-only switch cannot exempt an unrelated knob.
+        named['a_x']['saved_attribute_attributes']['valueof']['parameter_invisible'] = 1
+        p['parameters']['parameterbanks']['1']['parameters'][1] = '-'
+        bad = []
+        parameters(p, seen, bad)
+        self.assertIn("parameter 'A Control 1' is in no Push bank", bad)
+
+    def test_overlapping_face_art_is_refused(self):
+        d = load(HERE.name, HERE.parent)
+        p = d.patch().root()['patcher']
+        ui = [b['box'] for b in p['boxes'] if b['box'].get('presentation')]
+        face = next(b for b in ui if b.get('varname') == 'd_face')
+        face['presentation_rect'][3] += 10
+        bad = []
+        presentation(p, dict(ui=ui, js=[]), bad)
+        self.assertTrue(any('overlaps' in item for item in bad))
+
+    def test_reject_bad_bank_before_mutating_settings(self):
+        d = load(HERE.name, HERE.parent)
+        bank = json.loads((HERE.parents[2] / 'stack/catalogue.json').read_text(encoding='utf-8'))
+        extra = dict(name='Small echoes', controls=dict(bank['presets'][0]['controls'], order=719))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'custom.json'
+            path.write_text(json.dumps(dict(format=1, presets=[extra])))
+            d.add_presets(path)
+            previous = deepcopy(d.bank)
+            self.assertEqual(d.bank['Small echoes']['order'], 719)
+            self.assertEqual(d.bank['Small echoes']['stack_mix'], 1)
+            for changed in [dict(a_x=float('nan')), dict(mix=1.1), dict(order=0.5), dict(order=720),
+                            dict(a_on=0.1), dict(b_effect=9), dict(output=-37), dict(manual_bpm=120)]:
+                invalid = dict(extra, controls=extra['controls'] | changed)
+                path.write_text(json.dumps(dict(format=1, presets=[invalid])))
+                with self.assertRaises(ValueError):
+                    d.add_presets(path)
+                self.assertEqual(d.bank, previous)
+            for invalid in ['{"presets": [], "presets": []}', '{"format":2,"presets":[]}',
+                            json.dumps(dict(format=True, presets=[extra])),
+                            json.dumps(dict(format=1, presets=[extra, extra])),
+                            json.dumps(dict(format=1, presets=[dict(name="Missing", controls={})]))]:
+                path.write_text(invalid)
+                with self.assertRaises(ValueError):
+                    d.add_presets(path)
+                self.assertEqual(d.bank, previous)
+            extra['name'] = 'Studio path'
+            path.write_text(json.dumps(dict(format=1, presets=[extra])))
+            d.add_presets(path)
+            self.assertEqual(d.bank['Studio path']['order'], 0)
+            self.assertEqual(d.bank['Studio path (imported)']['order'], 719)
+
+
+if __name__ == '__main__':
+    unittest.main()

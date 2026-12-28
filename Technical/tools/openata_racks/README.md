@@ -46,3 +46,26 @@ The generator reads two committed frames produced by [ct-loader](../../crates/ct
 - The twelve film chains follow [report 31](../../../Inputs/research/31_film_sound_and_layered_effects.md) and the [Multi FX brief](../../docs/briefs/multi_effect.md). The four everyday chains use new starting settings. Drum Bus, Bass Bus and Track Finish leave Space free. All sixteen need listening checks.
 - Mix operates the wet controls of the stages named in the Rack annotation. Parallel dry branches await a Live latency test. In Fuzz Wall, Dirt controls drive intensity, leaving the drive blend for Mix.
 - The five dedicated Drum Racks still need a hand-saved Live Drum Rack as a template, as described in [section 6.1](../../docs/REBUILD.md#61-racks-the-way-in-on-a-push). Drum Kit, Hand Drums, Sample Slicer and FM Bass & Drums currently load as ordinary instruments. A Drum Rack for Drum Kit Lite also needs a Max device reference saved by Live.
+
+## FX Stack
+
+The separate [Stack library](../../../Outputs/Openata%20FX%20Stack/README.md) comes from the compiled insert. Regenerate the catalogue into a scratch file and compare it before rebuilding. The Rack exporter refuses to overwrite a different file. Use `factory --out NEW_DIR` when intentionally changing the factory bank.
+
+```sh
+cargo run --locked -p openata-stack --example stack_catalogue > target/stack-current.json
+cmp target/stack-current.json Technical/stack/catalogue.json
+python3 -B Technical/tools/openata_racks/stack.py factory --check
+python3 -B Technical/tools/openata_racks/verify_host.py "target/Openata FX Stack/Openata FX Stack.vst3" --folder "Outputs/Openata FX Stack/Racks"
+```
+
+For a custom chain, copy a portable preset and change its name. Keep each of A–F once in `order`. Use the exact effect names from the catalogue, boolean `on`, 0–1 for both controls and blends, and −36 to +6 for `output_db`. The converter accepts a portable file or an unmodulated native user preset. It rejects unknown fields, unsupported versions, inconsistent native positions and duplicate keys. The destination must be new.
+
+```sh
+python3 Technical/tools/openata_racks/stack.py convert MyChain.json rack "My Chain.adg"
+python3 Technical/tools/openata_racks/stack.py convert MyChain.json native "My Chain.json"
+python3 Technical/tools/openata_racks/stack.py convert "My Chain.json" portable Copy.json
+python3 Technical/tools/openata_racks/stack.py convert MyChain.json max Bank.json
+python3 Technical/m4l/extras/fx_stack/build.py --presets Bank.json --out "My Max Build"
+```
+
+The first command produces a Live Audio Effect Rack. Put native JSON in the plug-in's user preset folder, `Common Tone/Presets/fx-stack` under the user's application data or configuration folder. With a custom `COMMON_TONE_HOME`, start at that folder and use `Presets/fx-stack`. The last two commands add the new sound to a separate Max build. Live cannot import the JSON by itself. Movement, automation, project clocks, held notes, remote assignments and audio histories stay with the originating project. A state containing Movement must be saved as a separate static copy before conversion.

@@ -51,6 +51,7 @@ impl Default for HeroMem {
 }
 
 pub struct Hero<'a> {
+    pub rack: crate::editor::RackPrefs,
     pub ui: &'a mut Ui,
     /// Drawing area, already inset from the edge of the field.
     pub rect: Rect,

@@ -189,15 +189,17 @@ fn compact_editor_reorders_bypasses_and_edits_the_moved_slot() {
     let shared = Arc::new(Shared::new(PLUGIN.def.params));
     let mut ui = Headless::new(&PLUGIN, shared.clone(), true, 1.);
     ui.frame(vec![]);
-    assert_eq!(ui.editor.size(), ct_ui::vec2(768., 438.));
-    ui.click(pos2(86., 93.));
+    assert_eq!(ui.editor.size(), ct_ui::vec2(768., 700.));
+    ui.click(pos2(725., 23.));
+    assert!(ui.editor.prefs.rack.classic);
+    ui.click(pos2(86., 125.));
     assert_eq!(shared.plain(ORDER), 120.);
     assert_eq!(shared.plain(base(0)), 0.);
-    ui.click(pos2(126., 125.));
+    ui.click(pos2(126., 191.));
     assert_eq!(shared.plain(base(0) + 1), 0.);
     assert_eq!(shared.plain(base(1) + 1), 1.);
     let was = shared.plain(base(0) + 2);
-    ui.drag(pos2(361., 125.), pos2(361., 95.), Default::default());
+    ui.drag(pos2(361., 191.), pos2(361., 161.), Default::default());
     assert!(shared.plain(base(0) + 2) > was);
 }
 
@@ -277,12 +279,282 @@ fn effect_menu_can_repeat_the_next_effect_without_replacing_its_controls() {
     let mut ui = Headless::new(&PLUGIN, shared.clone(), true, 1.);
     ui.frame(vec![]);
     let before = shared.snapshot();
-    ui.click(pos2(212., 93.));
-    ui.click(pos2(212., 284.));
+    ui.click(pos2(126., 94.));
+    ui.click(pos2(166., 365.));
     assert_eq!(shared.plain(base(0)), 7.);
     for (i, v) in before.iter().enumerate() {
         if i != base(0) {
             assert_eq!(shared.norm(i), *v);
         }
     }
+}
+
+fn board() -> (Headless, Arc<Shared>) {
+    let sh = Arc::new(Shared::new(PLUGIN.def.params));
+    let mut ui = Headless::new(&PLUGIN, sh.clone(), true, 1.);
+    ui.frame(vec![]);
+    (ui, sh)
+}
+
+#[test]
+fn pad_play_preserves_the_studio_path_except_for_the_six_blends() {
+    let mut r = Rig::new(&PLUGIN.def, SR);
+    r.preset("Studio path");
+    let before = r.shared.snapshot();
+    r.preset("Pad play");
+    assert_eq!(&r.shared.snapshot()[..6], &[0.1; 6]);
+    assert_eq!(before[6..], r.shared.snapshot()[6..]);
+}
+
+#[test]
+fn rack_edits_every_knob_and_footswitch_by_letter_and_reports_gestures() {
+    use ct_core::Edit;
+    let (mut ui, sh) = board();
+    for row in 0..N {
+        let y = 94. + row as f32 * 96.33;
+        let button = pos2(664., y);
+        ui.click(button);
+        assert_eq!(sh.plain(base(row) + 1), 0.);
+        while sh.edits.pop().is_some() {}
+        // Even an off pedal remains editable.
+        for (x, i) in [(379., base(row) + 2), (477., base(row) + 3), (575., row)] {
+            let before = sh.snapshot();
+            ui.drag(pos2(x, y), pos2(x, y - 20.), Default::default());
+            let after = sh.snapshot();
+            assert!(after[i] > before[i], "slot {row}, parameter {i}");
+            assert_eq!(after.iter().zip(before.iter()).filter(|(a, b)| a != b).count(), 1);
+            let mut edits = vec![];
+            while let Some(e) = sh.edits.pop() {
+                edits.push(e);
+            }
+            assert_eq!(edits.first(), Some(&Edit::Begin(i as u16)));
+            assert_eq!(edits.last(), Some(&Edit::End(i as u16)));
+            assert!(
+                edits[1..edits.len() - 1]
+                    .iter()
+                    .all(|e| matches!(e,Edit::Set(k,_) if *k==i as u16))
+            );
+            assert!(!sh.is_held(i));
+            sh.undo().unwrap();
+            assert_eq!(sh.snapshot(), before);
+        }
+        sh.undo().unwrap();
+        assert_eq!(sh.plain(base(row) + 1), 1.);
+    }
+    for (x, i) in [(295., MIX), (448., OUTPUT)] {
+        let before = sh.norm(i);
+        ui.drag(pos2(x, 650.), pos2(x, 675.), Default::default());
+        assert!(sh.norm(i) < before);
+        sh.undo().unwrap();
+    }
+}
+
+#[test]
+fn grip_drop_is_one_undoable_order_gesture_and_keeps_wet_and_ab_identity() {
+    use ct_core::Edit;
+    let (mut ui, sh) = board();
+    let preset = PLUGIN.def.library().iter().find(|p| p.name == "Two clocks").unwrap();
+    sh.apply_sound("Two clocks", &preset.sound, Some("Two clocks"));
+    sh.toggle_ab();
+    ui.frame(vec![]);
+    let before = sh.snapshot();
+    ui.drag(pos2(22., 383.), pos2(22., 287.), Default::default());
+    assert_eq!(sh.plain(ORDER), 6.);
+    let events: Vec<_> = std::iter::from_fn(|| sh.edits.pop()).collect();
+    assert_eq!(events, vec![Edit::Begin(8), Edit::Set(8, sh.norm(8)), Edit::End(8)]);
+    let after = sh.snapshot();
+    assert_eq!(sh.undo().as_deref(), Some("Move effect"));
+    assert_eq!(sh.snapshot(), before);
+    sh.redo();
+    assert_eq!(sh.snapshot(), after);
+    ui.frame(vec![]);
+    ui.drag(pos2(575., 287.), pos2(575., 252.), Default::default());
+    assert!(sh.norm(3) > after[3]);
+    assert_eq!(sh.norm(2), after[2]);
+    sh.toggle_ab();
+    assert_eq!(sh.snapshot(), before);
+}
+
+fn press(at: ct_ui::Pos2, pressed: bool) -> ct_ui::egui::Event {
+    ct_ui::egui::Event::PointerButton {
+        pos: at,
+        button: ct_ui::egui::PointerButton::Primary,
+        pressed,
+        modifiers: Default::default(),
+    }
+}
+fn key(key: ct_ui::egui::Key) -> ct_ui::egui::Event {
+    ct_ui::egui::Event::Key {
+        key,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: Default::default(),
+    }
+}
+
+#[test]
+fn drag_preview_can_cancel_and_cannot_override_a_host_update() {
+    use ct_ui::egui::{Event, Key};
+    let (mut ui, sh) = board();
+    let a = pos2(20., 94.);
+    let b = pos2(20., 540.);
+    for event in [Some(key(Key::Escape)), Some(Event::WindowFocused(false)), None] {
+        sh.store_plain(ORDER, 0.);
+        ui.frame(vec![Event::PointerMoved(a)]);
+        ui.frame(vec![press(a, true)]);
+        ui.frame(vec![Event::PointerMoved(b)]);
+        assert_eq!(sh.plain(ORDER), 0.);
+        let expected = if let Some(event) = event {
+            ui.frame(vec![event]);
+            0.
+        } else {
+            sh.store_plain(ORDER, 120.);
+            ui.frame(vec![]);
+            120.
+        };
+        ui.frame(vec![press(b, false)]);
+        assert_eq!(sh.plain(ORDER), expected);
+        assert!(sh.edits.is_empty());
+    }
+}
+
+#[test]
+fn arrow_grip_keyboard_and_classic_share_one_order() {
+    let (mut ui, sh) = board();
+    ui.click(pos2(22., 126.));
+    assert_eq!(sh.plain(ORDER), 120.);
+    ui.click(pos2(22., 190.));
+    ui.frame(vec![key(ct_ui::egui::Key::ArrowUp)]);
+    assert_eq!(sh.plain(ORDER), 0.);
+    ui.click(pos2(725., 23.));
+    assert!(ui.editor.prefs.rack.classic);
+    ui.click(pos2(86., 125.));
+    assert_eq!(sh.plain(ORDER), 120.);
+    ui.click(pos2(674., 23.));
+    assert!(!ui.editor.prefs.rack.classic);
+    assert_eq!(sh.plain(ORDER), 120.);
+    sh.undo().unwrap();
+    assert_eq!(sh.plain(ORDER), 0.);
+}
+
+#[test]
+fn view_zoom_and_rejected_resize_never_edit_sound_or_project() {
+    let (mut ui, sh) = board();
+    let old = PLUGIN.def.project_state(&sh);
+    let first = ui.editor.size();
+    ui.editor.request_size(1.25, true);
+    assert_eq!(ui.editor.size(), first);
+    assert_eq!(ui.editor.resize_to, Some(ct_ui::vec2(1325., 1105.)));
+    ui.editor.acknowledge_resize(false);
+    assert_eq!(ui.editor.size(), first);
+    assert_eq!(ui.editor.prefs.zoom, 1.);
+    ui.editor.request_size(1., true);
+    ui.editor.acknowledge_resize(true);
+    assert_eq!(ui.editor.size(), ct_ui::vec2(1060., 884.));
+    ui.frame(vec![]);
+    ui.click(pos2(1012., 29.));
+    assert!(ui.editor.prefs.rack.classic);
+    assert_eq!(ui.editor.size(), ct_ui::vec2(1060., 884.));
+    ui.editor.set_moving(true);
+    ui.frame(vec![]);
+    ui.editor.set_moving(false);
+    assert!(ui.editor.prefs.rack.classic);
+    assert_eq!(PLUGIN.def.project_state(&sh), old);
+    assert!(!sh.can_undo() && sh.edits.is_empty());
+}
+
+#[test]
+fn audio_is_identical_with_either_layout_or_editor_closed() {
+    for rate in [44100., 48000., 96000.] {
+        let (a, b) = ct_test::music(rate, 0.56, 4);
+        let mut r = Rig::new(&PLUGIN.def, rate);
+        r.preset("Two clocks");
+        let mut ui = Headless::new(&PLUGIN, r.shared.clone(), false, 1.);
+        for n in [64, 256, 1024, 127] {
+            let mut render = |display: Option<bool>| {
+                r.engine.reset();
+                r.block = n;
+                r.transport.beat = 0.;
+                let (mut left, mut right) = (vec![], vec![]);
+                for (x, y) in a.chunks(4067).zip(b.chunks(4067)) {
+                    let (l, rr) = r.run(x, y, None, &[]);
+                    left.extend(l);
+                    right.extend(rr);
+                    if let Some(classic) = display {
+                        if ui.editor.prefs.rack.classic != classic {
+                            ui.click(pos2(if classic { 725. } else { 674. }, 23.));
+                        }
+                        ui.frame(vec![]);
+                        assert_eq!(ui.editor.prefs.rack.classic, classic);
+                    }
+                }
+                (left, right)
+            };
+            let reference = render(None);
+            assert!(render(Some(false)) == reference, "rack {rate}/{n}");
+            assert!(render(Some(true)) == reference, "classic {rate}/{n}");
+        }
+    }
+}
+
+#[test]
+fn short_view_scrolls_pedals_with_fixed_master_controls() {
+    use ct_ui::egui::{Event, MouseWheelUnit};
+    let sh = Arc::new(Shared::new(PLUGIN.def.params));
+    let mut prefs = ct_ui::Prefs::default();
+    prefs.rack.short = true;
+    let mut ui = Headless::with_prefs(&PLUGIN, sh.clone(), prefs, 1.);
+    ui.frame(vec![]);
+    assert_eq!(ui.editor.size(), ct_ui::vec2(768., 510.));
+    let scroll = Event::MouseWheel {
+        unit: MouseWheelUnit::Point,
+        source: ct_ui::egui::MouseWheelSource::Unknown,
+        phase: ct_ui::egui::TouchPhase::Move,
+        delta: ct_ui::vec2(0., -380.),
+        modifiers: Default::default(),
+    };
+    ui.frame(vec![Event::PointerMoved(pos2(170., 220.)), scroll]);
+    for _ in 0..40 {
+        ui.frame(vec![]);
+    }
+    ui.click(pos2(652., 386.));
+    assert_eq!(sh.plain(base(5) + 1), 0.);
+    assert_eq!(sh.plain(base(3) + 1), 1.);
+    ui.drag(pos2(302., 456.), pos2(302., 493.), Default::default());
+    assert!(sh.norm(MIX) < 0.99);
+}
+
+#[test]
+fn movement_returns_keyboard_focus_to_the_edited_knob() {
+    let (mut ui, sh) = board();
+    ui.drag(pos2(378., 94.), pos2(378., 84.), Default::default());
+    let start = sh.norm(base(0) + 2);
+    ui.editor.set_moving(true);
+    ui.frame(vec![]);
+    ui.editor.set_moving(false);
+    ui.frame(vec![]);
+    ui.frame(vec![key(ct_ui::egui::Key::ArrowUp)]);
+    assert!(sh.norm(base(0) + 2) > start);
+}
+
+#[test]
+fn staged_automation_does_not_change_which_repeated_effect_is_edited() {
+    let (mut ui, sh) = board();
+    sh.store_plain(base(0), 3.);
+    sh.store_plain(base(1), 3.);
+    sh.store_plain(ORDER, 120.);
+    ui.frame(vec![]);
+    let a = sh.norm(base(0) + 2);
+    let b = sh.norm(base(1) + 2);
+    ui.drag(pos2(378., 94.), pos2(378., 68.), Default::default());
+    assert_eq!(sh.norm(base(0) + 2), a);
+    assert!(sh.norm(base(1) + 2) > b);
+    // Changing slot A externally while B has focus is visible on the next frame.
+    sh.store_plain(base(0), 5.);
+    ui.frame(vec![]);
+    ui.frame(vec![key(ct_ui::egui::Key::ArrowDown)]);
+    assert_eq!(sh.norm(base(0) + 2), a);
+    assert_eq!(sh.plain(base(1)), 3.);
+    assert_eq!(sh.plain(base(0)), 5.);
 }

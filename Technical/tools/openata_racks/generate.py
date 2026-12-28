@@ -76,6 +76,7 @@ class Rack:
     controls: list  # (name, normalised initial position), None for an unused slot
     devices: list
     level_db: float = 0.0
+    instrument: bool = False
 
 
 def mode_index(tool, name):
@@ -128,7 +129,8 @@ def solo(tool, entry, catalogue, folder):
         controls.append((title, 1 - start if reverse else start))
         mappings.append((i, macro, int(reverse), int(not reverse)))
     note = f"{tool['host_name']} · {sound['name']}" if sound["name"] != "Default" else tool["host_name"]
-    return Rack(Path(folder, name + ".adg"), note, controls, [Device(slug, sound["state"], mappings)])
+    return Rack(Path(folder, name + ".adg"), note, controls, [Device(slug, sound["state"], mappings)],
+                instrument=tool["kind"] == "instrument")
 
 
 def chains(doc, tools, resolver):
@@ -243,7 +245,7 @@ def device_xml(proto, item, instrument, catalogue, order):
 
 
 def encode(rack, catalogue):
-    instrument = len(rack.controls) == 16
+    instrument = rack.instrument
     root = frame(instrument)
     group = root.find(GROUP)
     put(group, "Annotation", rack.note)
@@ -277,7 +279,7 @@ def read(node, path):
 def inspect(data, rack, catalogue):
     root = ET.fromstring(gzip.decompress(data))
     group = root.find(GROUP)
-    instrument = len(rack.controls) == 16
+    instrument = rack.instrument
     require(root.tag == "Ableton" and group.tag == ("InstrumentGroupDevice" if instrument
             else "AudioEffectGroupDevice"), rack.path)
     require(read(root, "GroupDevicePreset/BranchPresets/*/Name") == rack.path.stem, rack.path)

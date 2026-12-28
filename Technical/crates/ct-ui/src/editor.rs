@@ -38,7 +38,38 @@ fn in_hero(p: &Plugin, i: usize) -> bool {
     p.hero_params.iter().any(|r| r.contains(&i))
 }
 
+// A plug-in which claims the whole parameter range draws the full rack and
+// master strip. The usual groups and eight macro cells remain unchanged for
+// every other plug-in, and available to a rack in Classic and Movement.
+fn rack(p: &Plugin) -> bool {
+    !p.def.params.is_empty() && p.hero_params == [0..p.def.params.len()]
+}
+
+fn rack_size(prefs: Prefs) -> Vec2 {
+    if prefs.rack.roomy { vec2(1060., 884.) } else if prefs.rack.short { vec2(768., 510.) } else { vec2(768., 700.) }
+}
+
 pub fn layout(p: &Plugin) -> Layout {
+    layout_with_prefs(p, Prefs::default(), false)
+}
+
+fn layout_with_prefs(p: &Plugin, prefs: Prefs, moving: bool) -> Layout {
+    if rack(p) {
+        let size = rack_size(prefs);
+        let header = if prefs.rack.roomy { 58. } else { HEAD };
+        let legacy = prefs.rack.classic || moving;
+        let bottom = size.y - 26.;
+        let hero = Rect::from_min_max(pos2(0.,header), pos2(size.x, if legacy {bottom - MACRO_H - 20.} else {bottom}));
+        let mut macros = vec![];
+        if legacy {
+            let w = (size.x - PAD * 2.) / 8.;
+            for i in 0..8.min(p.def.params.len()) {
+                macros.push((i,Rect::from_min_size(pos2(PAD+i as f32*w,bottom-MACRO_H-10.),vec2(w,MACRO_H))));
+            }
+        }
+        return Layout { size, hero, macros, groups: vec![] };
+    }
+
     let def = &p.def;
     let hero = Rect::from_min_size(pos2(0.0, HEAD), vec2(WIDTH, HERO));
     let visible: Vec<usize> = (0..def.params.len()).filter(|&i| !in_hero(p, i)).collect();
@@ -94,15 +125,30 @@ pub fn preferred_size(p: &Plugin) -> Vec2 {
     layout(p).size
 }
 
+pub fn preferred_size_with_prefs(p: &Plugin, prefs: Prefs) -> Vec2 {
+    if rack(p) { rack_size(prefs) } else { preferred_size(p) }
+}
+
+/// Per-user view choices. They never enter a preset, automation or history.
+#[derive(Clone, Copy, Default, PartialEq, Debug)]
+pub struct RackPrefs {
+    pub roomy: bool,
+    pub short: bool,
+    pub classic: bool,
+    pub flat: bool,
+    pub reduced_motion: bool,
+}
+
 /// Appearance choices, kept per user rather than per session.
 #[derive(Clone, Copy, PartialEq)]
 pub struct Prefs {
     pub dark: bool,
     pub zoom: f32,
+    pub rack: RackPrefs,
 }
 impl Default for Prefs {
     fn default() -> Self {
-        Self { dark: true, zoom: 1.0 }
+        Self { dark: true, zoom: 1.0, rack: RackPrefs::default() }
     }
 }
 impl Prefs {
@@ -115,11 +161,22 @@ impl Prefs {
         else {
             return d;
         };
-        Self { dark: v["dark"].as_bool().unwrap_or(d.dark), zoom: v["zoom"].as_f64().map_or(d.zoom, |z| (z as f32).clamp(0.75, 2.0)) }
+        let rack = RackPrefs {
+            short: v["rack"]["short"].as_bool().unwrap_or(false),
+            roomy: v["rack"]["roomy"].as_bool().unwrap_or(false),
+            classic: v["rack"]["classic"].as_bool().unwrap_or(false),
+            flat: v["rack"]["flat"].as_bool().unwrap_or(false),
+            reduced_motion: v["rack"]["reduced_motion"].as_bool().unwrap_or(false),
+        };
+        Self { rack, dark: v["dark"].as_bool().unwrap_or(d.dark), zoom: v["zoom"].as_f64().map_or(d.zoom, |z| (z as f32).clamp(0.75, 2.0)) }
     }
-    fn save(&self) {
+    fn save(&self, is_rack: bool) {
+        // Other open plug-ins can have an older copy of the rack preferences.
+        let r = if is_rack { self.rack } else { Self::load().rack };
         let _ = std::fs::create_dir_all(paths::home());
-        let _ = std::fs::write(Self::path(), ct_core::serde_json::json!({"dark": self.dark, "zoom": self.zoom}).to_string());
+        let _ = std::fs::write(Self::path(), ct_core::serde_json::json!({"dark": self.dark, "zoom": self.zoom, "rack": {
+            "classic":r.classic, "roomy":r.roomy, "short":r.short, "flat":r.flat,"reduced_motion":r.reduced_motion
+        }}).to_string());
     }
 }
 
@@ -147,12 +204,14 @@ pub struct Editor {
     start: Option<f64>,
     /// Set when the user picks another size; the host window takes it from here.
     pub resize_to: Option<Vec2>,
+    pending_prefs: Option<Prefs>,
+    pub(crate) persistent: bool,
 }
 
 impl Editor {
     pub fn new(plugin: &'static Plugin, shared: Arc<Shared>, prefs: Prefs) -> Self {
         Self {
-            layout: layout(plugin),
+            layout: layout_with_prefs(plugin, prefs, false),
             plugin,
             shared,
             prefs,
@@ -169,6 +228,40 @@ impl Editor {
             styled: None,
             start: None,
             resize_to: None,
+            pending_prefs: None,
+            persistent: true,
+        }
+    }
+    fn save_prefs(&self) {
+        if self.persistent { self.prefs.save(rack(self.plugin)); }
+    }
+    pub fn requested_prefs(&self) -> Prefs { self.pending_prefs.unwrap_or(self.prefs) }
+    /// Request a change in logical host bounds. The current layout and zoom
+    /// remain in force until the embedding host accepts the new size.
+    pub fn request_size(&mut self, zoom: f32, roomy: bool) {
+        self.request_layout(zoom,roomy,false);
+    }
+    fn request_layout(&mut self, zoom: f32, roomy: bool, short: bool) {
+        if self.pending_prefs.is_some() || !zoom.is_finite() { return; }
+        let mut prefs = self.prefs;
+        prefs.zoom = zoom.clamp(0.75, 2.);
+        prefs.rack.roomy = roomy;
+        prefs.rack.short = short;
+        if prefs == self.prefs { return; }
+        self.resize_to = Some(preferred_size_with_prefs(self.plugin, prefs) * prefs.zoom);
+        self.pending_prefs = Some(prefs);
+    }
+    pub fn acknowledge_resize(&mut self, accepted: bool) {
+        let Some(p) = self.pending_prefs.take() else {return};
+        self.resize_to = None;
+        if accepted {
+            self.prefs.zoom = p.zoom;
+            self.prefs.rack.roomy = p.rack.roomy;
+            self.prefs.rack.short = p.rack.short;
+            self.layout = layout_with_prefs(self.plugin, self.prefs, self.moving);
+            self.save_prefs();
+        } else {
+            self.say("The host kept the previous window size.");
         }
     }
     pub fn size(&self) -> Vec2 {
@@ -198,6 +291,7 @@ impl Editor {
         self.header(ui, &th);
 
         let field = self.layout.hero;
+        let board = rack(self.plugin) && !self.prefs.rack.classic && !self.moving;
         ui.painter().rect_filled(field, 0.0, th.field);
         let mut child = ui.new_child(egui::UiBuilder::new().max_rect(field).id_salt("hero"));
         child.set_clip_rect(field);
@@ -206,7 +300,8 @@ impl Editor {
         }
         let mut h = Hero {
             ui: &mut child,
-            rect: field.shrink2(vec2(18.0, 14.0)),
+            rect: if board {field} else {field.shrink2(vec2(18.0, 14.0))},
+            rack: self.prefs.rack,
             sh: &self.shared,
             def: &self.plugin.def,
             th,
@@ -271,6 +366,7 @@ impl Editor {
     }
     pub fn set_moving(&mut self, on: bool) {
         self.moving = on;
+        if rack(self.plugin) { self.layout = layout_with_prefs(self.plugin, self.prefs, on); }
         self.shared.watching.store(on, Relaxed);
         if !on {
             self.ctl.assign = None;
@@ -294,31 +390,65 @@ impl Editor {
     }
 
     fn header(&mut self, ui: &mut Ui, th: &Theme) {
-        let y = HEAD / 2.0;
+        let board = rack(self.plugin);
+        let dense = board && !self.prefs.rack.roomy;
+        let y = self.layout.hero.top() / 2.0;
         let name_x = PAD;
-        let g = ui.painter().layout_no_wrap(self.def().name.to_string(), bold(20.0), th.text);
-        let w = g.size().x;
-        ui.painter().galley(pos2(name_x, y - g.size().y / 2.0), g, th.text);
-        let left = name_x + w + 12.0;
-        let btn = |x: f32, w: f32| Rect::from_center_size(pos2(x + w / 2.0, y), vec2(w, 26.0));
+        let left = if board {
+            let p=ui.painter();
+            let c = pos2(PAD+10.,y);
+            for (i,h) in [3.,8.,11.,7.,4.].into_iter().enumerate() {
+                let k = c + vec2((i as f32-2.)*4.7,0.);
+                p.line_segment([k-vec2(0.,h),k+vec2(0.,h)],(3.2,if th.dark {th.field}else{th.text}));
+            }
+            let r=p.text(c+vec2(17.,0.),Align2::LEFT_CENTER,"Openata",bold(if dense {16.} else {21.}),th.text);
+            p.text(pos2(r.right()+8.,y+1.),Align2::LEFT_CENTER,"FX STACK",bold(if dense {10.}else{12.}),th.muted).right()+12.
+        } else {
+            let g = ui.painter().layout_no_wrap(self.def().name.to_string(), bold(20.0), th.text);
+            let w = g.size().x;
+            ui.painter().galley(pos2(name_x, y - g.size().y / 2.0), g, th.text);
+            name_x + w + 12.0
+        };
+        let btn = |x: f32, w: f32| Rect::from_center_size(pos2(x + w / 2.0, y), vec2(w, if dense {30.} else if board {40.} else {26.}));
 
         // Right-hand cluster, laid out from the right edge.
-        let mut x = WIDTH - PAD;
+        let mut x = self.layout.size.x - PAD;
         let mut place = |w: f32| {
             x -= w;
             let r = btn(x, w);
-            x -= 6.0;
+            x -= if dense {4.}else{6.};
             r
         };
+        if board {
+            for (classic, name, width) in [(true,"Classic",54.),(false,"Rack",42.)] {
+                let r = place(if dense {width} else {width+15.});
+                if button(ui, r, name, name, th, self.prefs.rack.classic==classic, true).clicked() {
+                    self.prefs.rack.classic=classic;
+                    self.set_moving(false);
+                    self.save_prefs();
+                }
+            }
+        }
         let r = place(48.0);
         let size = button(ui, r, "Interface size and theme", &format!("{:.0}%", self.prefs.zoom * 100.0), th, false, true);
         Popup::menu(&size).show(|ui| {
             ui.set_min_width(120.0);
+            if board {
+                for (roomy,short,title) in [(false,true,"Short   768 × 510   ·   scroll"),(false,false,"Dense   768 × 700"),(true,false,"Roomy   1060 × 884   ·   touch")] {
+                    if ui.selectable_label(self.prefs.rack.roomy==roomy && self.prefs.rack.short==short,title).clicked() {
+                        self.request_layout(self.prefs.zoom,roomy,short);
+                        ui.close();
+                    }
+                }
+                ui.separator();
+                let flat_changed = ui.checkbox(&mut self.prefs.rack.flat,"Flat high contrast").changed();
+                let motion_changed = ui.checkbox(&mut self.prefs.rack.reduced_motion,"Reduce motion").changed();
+                if flat_changed || motion_changed { self.save_prefs(); }
+                ui.separator();
+            }
             for z in [0.75, 1.0, 1.25, 1.5, 2.0] {
                 if ui.selectable_label(self.prefs.zoom == z, format!("{:.0} %", z * 100.0)).clicked() {
-                    self.prefs.zoom = z;
-                    self.prefs.save();
-                    self.resize_to = Some(self.layout.size * z);
+                    self.request_layout(z,self.prefs.rack.roomy,self.prefs.rack.short);
                     ui.close();
                 }
             }
@@ -326,21 +456,21 @@ impl Editor {
             for (dark, n) in [(false, "Light"), (true, "Dark")] {
                 if ui.selectable_label(self.prefs.dark == dark, n).clicked() {
                     self.prefs.dark = dark;
-                    self.prefs.save();
+                    self.save_prefs();
                     ui.close();
                 }
             }
         });
-        let r = place(58.0);
+        let r = place(if dense {44.} else {58.});
         self.agent_button(ui, r, th);
-        let (r_redo, r_undo) = (place(46.0), place(46.0));
+        let (r_redo, r_undo) = (place(if dense {40.} else {46.}), place(if dense {40.} else {46.}));
         if button(ui, r_redo, "Redo", "Redo", th, false, self.shared.can_redo()).clicked() {
             self.undo(true);
         }
         if button(ui, r_undo, "Undo", "Undo", th, false, self.shared.can_undo()).clicked() {
             self.undo(false);
         }
-        let r = place(82.0);
+        let r = place(if dense {68.} else {82.});
         // Lit while open; a dot says that something is moving.
         if button(ui, r, "Movement", "Movement", th, self.moving, true).clicked() {
             self.set_moving(!self.moving);
@@ -349,12 +479,12 @@ impl Editor {
             ui.painter().circle_filled(pos2(r.right() - 6.0, r.top() + 6.0), 2.5, th.text);
         }
         let is_b = self.shared.with_history(|h| h.is_b);
-        let r = place(40.0);
+        let r = place(if dense {28.} else {40.});
         if button(ui, r, "Compare sounds A and B", if is_b { "B" } else { "A" }, th, is_b, true).clicked() {
             self.shared.toggle_ab();
             self.say(if is_b { "Now hearing A" } else { "Now hearing B" });
         }
-        self.presets(ui, th, Rect::from_min_max(pos2(left, y - 13.0), pos2(x, y + 13.0)));
+        self.presets(ui, th, Rect::from_min_max(pos2(left, r.top()), pos2(x, r.bottom())));
     }
 
     fn agent_button(&mut self, ui: &mut Ui, r: Rect, th: &Theme) {
@@ -407,7 +537,7 @@ impl Editor {
 
     fn presets(&mut self, ui: &mut Ui, th: &Theme, r: Rect) {
         let r = Rect::from_min_max(r.min, pos2(r.right().min(r.left() + 270.0), r.bottom()));
-        let (w, h) = (24.0, r.height());
+        let (w, h) = (if rack(self.plugin) { r.height() } else { 24.0 }, r.height());
         let prev = Rect::from_min_size(r.min, vec2(w, h));
         let next = Rect::from_min_size(pos2(r.right() - w, r.top()), vec2(w, h));
         let mid = Rect::from_min_max(pos2(prev.right() + 4.0, r.top()), pos2(next.left() - 4.0, r.bottom()));
@@ -533,7 +663,7 @@ impl Editor {
 
     /// One line that explains whatever is under the pointer.
     fn footer(&mut self, ui: &mut Ui, th: &Theme) {
-        let y = self.layout.size.y - FOOT / 2.0;
+        let y = self.layout.size.y - if rack(self.plugin){13.}else{FOOT / 2.0};
         let def = self.def();
         let recent = self.message.as_ref().filter(|(t, _)| now_ms().saturating_sub(*t) < 3500).map(|(_, m)| m.clone());
         let (head, text) = match (self.ctl.hover, recent) {
@@ -550,13 +680,15 @@ impl Editor {
         if !head.is_empty() {
             x = p.text(pos2(x, y), Align2::LEFT_CENTER, head, bold(12.5), th.text).right() + 8.0;
         }
-        let mut job = egui::text::LayoutJob::simple(text, regular(12.5), th.muted, WIDTH - x - PAD - 202.0);
+        let show_clock = !rack(self.plugin) || self.moving || self.prefs.rack.classic;
+        let right = if show_clock {202.} else {0.};
+        let mut job = egui::text::LayoutJob::simple(text, regular(12.5), th.muted, self.layout.size.x - x - PAD - right);
         job.wrap.max_rows = 1;
         job.wrap.overflow_character = Some('…');
         let g = p.layout_job(job);
         p.galley(pos2(x, y - g.size().y / 2.0), g, th.muted);
-        let clock = Rect::from_center_size(pos2(WIDTH - PAD - 96., y), vec2(192., 24.));
-        crate::clock::show(ui, clock, &self.shared, th);
+        let clock = Rect::from_center_size(pos2(self.layout.size.x - PAD - 96., y), vec2(192., 24.));
+        if show_clock {crate::clock::show(ui, clock, &self.shared, th);}
     }
 }
 

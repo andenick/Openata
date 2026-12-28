@@ -1,6 +1,8 @@
 # Openata FX Stack — pedalboard build plan
 
-**Design proposal for the shared edition** · Baseline [d2128ad](https://github.com/andenick/Openata/tree/d2128adb0273582cf3b262a925c71885e2cb5a7b) · [Open the silent study](pedalboard.html)
+**Original design for the shared edition** · Baseline [d2128ad](https://github.com/andenick/Openata/tree/d2128adb0273582cf3b262a925c71885e2cb5a7b) · [Open the silent study](pedalboard.html)
+
+> **Implementation update** · The [native editor](../README.md), [seven Live Racks](../../../Outputs/Openata%20FX%20Stack/README.md), [Max effect](../../m4l/extras/fx_stack/README.md) and [experimental screen](../../../Outputs/Openata%20FX%20Stack/Push%20Display%20Lab/README.md) are built. Pad play extends the original six sounds. The [first Live session](../../../Outputs/Openata%20FX%20Stack/LIVE_SESSION.md) is the next verification step. The design below records the original scope and the proposed hardware checks.
 
 **Start with the existing six-slot FX Stack.** Make every inserted effect a complete, recognizable piece of hardware. Keep all six editable in one window. Follow the signal from top to bottom on desktop, left to right in Live, and by permanent letter under your hands on Push.
 

@@ -15,7 +15,7 @@ export class Patch {
   constructor(device, { sr = 48000, seed = 1, tempo = 120, load = true, live = {}, clock = new Clock(), voice, surface = process.env.CT_THEME, bus = { names: new Map(), ports: {} } } = {}) {
     const d = typeof device === 'string' ? open(device) : device
     this.colours = surface && { live_surface_bg: SURFACES[surface] ?? surface }
-    Object.assign(this, { sr, seed, tempo, clock, voice, on: true, song: { tempo, is_playing: 0, signature_numerator: 4, signature_denominator: 4 }, observers: [], live: live instanceof Live ? live : new Live(live), files: d.files, bus, log: [], midi: [], bytes: [], replies: [], nodes: new Map(), params: {}, outputs: new Map(), active: false })
+    Object.assign(this, { sr, seed, tempo, clock, voice, on: true, song: { tempo, current_song_time: 0, is_playing: 0, signature_numerator: 4, signature_denominator: 4 }, observers: [], live: live instanceof Live ? live : new Live(live), files: d.files, bus, log: [], midi: [], bytes: [], replies: [], nodes: new Map(), params: {}, outputs: new Map(), active: false })
     const p = d.doc.patcher
     for (const b of boxes(p)) this.nodes.set(b.id, this.make(b))
     for (const { patchline: l } of p.lines) { const n = this.nodes.get(l.source[0]); (n.out[l.source[1]] ??= []).push([this.nodes.get(l.destination[0]), l.destination[1]]) }
@@ -39,6 +39,10 @@ export class Patch {
     switch (type) {
       case 'control': { const v = b.saved_attribute_attributes.valueof; this.params[b.varname] = { node: n, spec: v, value: v.parameter_initial[0] }; n.in = a => a[0] === 'set' ? this.params[b.varname].value = a[1] : typeof a[0] === 'string' ? tint(a) : fail(`${b.varname}: a patch may only turn a control with "set"`); break }
       case 'live.comment': case 'panel': n.in = tint; break
+      case 'live.text': // Button mode without Parameter Mode. No event on load/recall.
+        if (b.mode !== 0) fail('only momentary unbound live.text buttons are modelled')
+        n.click = () => out(0, 'bang')
+        n.in = tint; break
       case 'comment': case 'live.banks': case 'plugout~': case 'plugin~': case 'plugphasor~': case 'out~': break
       case 'live.thisdevice': case 'freebang': case 'in': case 'in~': break
       case 'prepend': n.in = a => out(0, ...args, ...a); break

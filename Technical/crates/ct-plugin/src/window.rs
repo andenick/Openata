@@ -4,29 +4,49 @@ use crate::main_thread::{HostRef, Main};
 use crate::pace::Pace;
 use clack_extensions::gui::*;
 use clack_plugin::prelude::*;
-use ct_ui::{Editor, Prefs, egui, preferred_size};
+use ct_ui::{Editor, Prefs, egui, preferred_size_with_prefs};
 use egui_baseview::baseview::{
     self,
     dpi::{LogicalSize, PhysicalSize, Size},
     host::{Host as WindowHost, HostMainThreadCaller},
 };
 use egui_baseview::{App, EguiWindow, EguiWindowSettings, Frame, KeyCapture};
+use std::cell::Cell;
 use std::sync::{
     Arc, Mutex,
-    atomic::{AtomicBool, Ordering::Relaxed},
+    atomic::{AtomicU8, Ordering::Relaxed},
 };
 
 pub struct Window {
     window: baseview::Window,
     link: Arc<Link>,
-    base: egui::Vec2,
+    bounds: Cell<egui::Vec2>,
 }
 
 /// The window may run on its own thread, so resizing goes through here.
 struct Link {
-    resize: Mutex<Option<egui::Vec2>>,
-    pending: AtomicBool,
-    zoom: Mutex<f32>,
+    resize: Mutex<Option<(egui::Vec2, egui::Context)>>,
+    reply: AtomicU8,
+}
+
+const ACCEPT: u8 = 1;
+const REFUSE: u8 = 2;
+
+fn host_pixels(logical: egui::Vec2, scale: f64) -> GuiSize {
+    GuiSize {
+        width: (logical.x as f64 * scale).round() as u32,
+        height: (logical.y as f64 * scale).round() as u32,
+    }
+}
+
+// A host may synchronously query get_size or adjust_size inside request_resize.
+// Advertise the proposed bounds then, but keep the last accepted bounds on refusal.
+fn negotiate(bounds: &Cell<egui::Vec2>, size: egui::Vec2, ask: impl FnOnce() -> bool) -> u8 {
+    let old = bounds.replace(size);
+    if ask() { ACCEPT } else {
+        bounds.set(old);
+        REFUSE
+    }
 }
 
 struct EditorApp {
@@ -48,6 +68,10 @@ impl App for EditorApp {
         Ok(())
     }
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut Frame) {
+        let reply = self.link.reply.swap(0, Relaxed);
+        if reply != 0 {
+            self.editor.acknowledge_resize(reply == ACCEPT);
+        }
         self.editor.show(ui);
         let typing = ui.ctx().egui_wants_keyboard_input();
         frame.set_key_capture(if typing { KeyCapture::CaptureAll } else { KeyCapture::IgnoreAll });
@@ -61,11 +85,9 @@ impl App for EditorApp {
         if self.zoom != self.editor.prefs.zoom {
             self.zoom = self.editor.prefs.zoom;
             ui.ctx().set_zoom_factor(self.zoom);
-            *self.link.zoom.lock().unwrap_or_else(|e| e.into_inner()) = self.zoom;
         }
         if let Some(size) = self.editor.resize_to.take() {
-            *self.link.resize.lock().unwrap_or_else(|e| e.into_inner()) = Some(size);
-            self.link.pending.store(true, Relaxed);
+            *self.link.resize.lock().unwrap_or_else(|e| e.into_inner()) = Some((size, ui.ctx().clone()));
             self.host.get().request_callback();
         }
         if let Some(p) = &mut self.pace {
@@ -84,8 +106,8 @@ impl HostMainThreadCaller for Caller {
 impl Window {
     fn open(main: &Main) -> Result<Self, PluginError> {
         let prefs = Prefs::load();
-        let base = preferred_size(main.shared.plugin);
-        let link = Arc::new(Link { resize: Mutex::new(None), pending: AtomicBool::new(false), zoom: Mutex::new(prefs.zoom) });
+        let base = preferred_size_with_prefs(main.shared.plugin, prefs);
+        let link = Arc::new(Link { resize: Mutex::new(None), reply: AtomicU8::new(0) });
         let host = main.shared.host_ref();
         let app = EditorApp {
             editor: Editor::new(main.shared.plugin, main.shared.state.clone(), prefs),
@@ -105,22 +127,19 @@ impl Window {
             .with_wait_for_parent(true);
         let window = EguiWindow::create_with_host(settings, app, Some(WindowHost::new().with_main_thread(Caller(host))))
             .map_err(|_| PluginError::Message("Could not open the plugin window"))?;
-        Ok(Self { window, link, base })
+        Ok(Self { window, link, bounds: Cell::new(base * prefs.zoom) })
     }
     pub fn on_main_thread(&self) {
         self.window.host_main_thread_callback();
     }
-    fn zoom(&self) -> f64 {
-        *self.link.zoom.lock().unwrap_or_else(|e| e.into_inner()) as f64
-    }
     /// In the host's units: points on macOS, pixels elsewhere.
     fn host_size(&self) -> GuiSize {
-        let k = self.zoom() * if cfg!(target_os = "macos") { 1.0 } else { self.window.size().scale_factor };
-        GuiSize { width: (self.base.x as f64 * k).round() as u32, height: (self.base.y as f64 * k).round() as u32 }
+        let scale = if cfg!(target_os = "macos") { 1.0 } else { self.window.size().scale_factor };
+        host_pixels(self.bounds.get(), scale)
     }
     fn fit(&self) {
-        let z = self.zoom();
-        let _ = self.window.resize(Size::Logical(LogicalSize::new(self.base.x as f64 * z, self.base.y as f64 * z)));
+        let size = self.bounds.get();
+        let _ = self.window.resize(Size::Logical(LogicalSize::new(size.x as f64, size.y as f64)));
     }
 }
 
@@ -134,13 +153,16 @@ impl Main<'_> {
         let w = self.window.borrow();
         let Some(w) = &*w else { return };
         w.on_main_thread();
-        if w.link.pending.swap(false, Relaxed) {
-            w.link.resize.lock().unwrap_or_else(|e| e.into_inner()).take();
+        let request = w.link.resize.lock().unwrap_or_else(|e| e.into_inner()).take();
+        if let Some((size, ctx)) = request {
+            let reply = negotiate(&w.bounds, size, || {
+                let s = w.host_size();
+                self.shared.handle.get_extension::<HostGui>().is_some_and(|gui|
+                    gui.request_resize(&self.shared.handle, s.width, s.height).is_ok())
+            });
             w.fit();
-            let s = w.host_size();
-            if let Some(gui) = self.shared.handle.get_extension::<HostGui>() {
-                let _ = gui.request_resize(&self.shared.handle, s.width, s.height);
-            }
+            w.link.reply.store(reply, Relaxed);
+            ctx.request_repaint();
         }
     }
 }
@@ -210,5 +232,28 @@ impl PluginGuiImpl for Main<'_> {
             let _ = w.window.hide();
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use egui::vec2;
+
+    #[test]
+    fn refusal_restores_last_accepted_layout_and_zoom() {
+        let small = vec2(768., 700.);
+        let large = vec2(1060., 884.) * 1.25;
+        let bounds = Cell::new(small);
+        assert_eq!(negotiate(&bounds, large, || bounds.get() == large), ACCEPT);
+        assert_eq!(negotiate(&bounds, small, || {
+            assert_eq!(bounds.get(), small);
+            false
+        }), REFUSE);
+        assert_eq!(bounds.get(), large);
+        let p = host_pixels(bounds.get(), 2.);
+        assert_eq!((p.width, p.height), (2650, 2210));
+        let p = host_pixels(bounds.get(), 1.);
+        assert_eq!((p.width, p.height), (1325, 1105));
     }
 }

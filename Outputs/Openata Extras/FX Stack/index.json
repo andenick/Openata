@@ -1,0 +1,119 @@
+{
+  "devices": [
+    {
+      "name": "Openata FX Stack",
+      "slug": "fx-stack",
+      "type": "audio_effect",
+      "parameters": [
+        {
+          "name": "Wet A"
+        },
+        {
+          "name": "Wet B"
+        },
+        {
+          "name": "Wet C"
+        },
+        {
+          "name": "Wet D"
+        },
+        {
+          "name": "Wet E"
+        },
+        {
+          "name": "Wet F"
+        },
+        {
+          "name": "Stack mix"
+        },
+        {
+          "name": "Output dB"
+        },
+        {
+          "name": "A Effect"
+        },
+        {
+          "name": "A On"
+        },
+        {
+          "name": "A Control 1"
+        },
+        {
+          "name": "A Control 2"
+        },
+        {
+          "name": "B Effect"
+        },
+        {
+          "name": "B On"
+        },
+        {
+          "name": "B Control 1"
+        },
+        {
+          "name": "B Control 2"
+        },
+        {
+          "name": "C Effect"
+        },
+        {
+          "name": "C On"
+        },
+        {
+          "name": "C Control 1"
+        },
+        {
+          "name": "C Control 2"
+        },
+        {
+          "name": "D Effect"
+        },
+        {
+          "name": "D On"
+        },
+        {
+          "name": "D Control 1"
+        },
+        {
+          "name": "D Control 2"
+        },
+        {
+          "name": "E Effect"
+        },
+        {
+          "name": "E On"
+        },
+        {
+          "name": "E Control 1"
+        },
+        {
+          "name": "E Control 2"
+        },
+        {
+          "name": "F Effect"
+        },
+        {
+          "name": "F On"
+        },
+        {
+          "name": "F Control 1"
+        },
+        {
+          "name": "F Control 2"
+        },
+        {
+          "name": "Follow Live"
+        },
+        {
+          "name": "Local Tempo BPM"
+        },
+        {
+          "name": "Numerator"
+        },
+        {
+          "name": "Denom"
+        }
+      ]
+    }
+  ]
+}

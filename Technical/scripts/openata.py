@@ -125,6 +125,9 @@ def probe_linux(vst, work, stack=False):
     bundle.run("g++", "-std=c++17", "-O2", "-I", external / "clap/include",
                ROOT / "Technical/native/clap_check.cpp", "-ldl", "-o", clap)
     bundle.run(clap, vst.with_suffix(".clap"), *(["--stack"] if stack else []), COMMON_TONE_HOME=str(work / "home"))
+    if stack:
+        bundle.run(clap, vst.with_suffix(".clap"), "--stack", COMMON_TONE_HOME=str(work / "home"),
+                   OPENATA_STACK_REMOTE_PAGES="1")
     sources = sdk / "public.sdk/source"
     hosting = sources / "vst/hosting"
     iids = work / "iids.cpp"

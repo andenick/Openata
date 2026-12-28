@@ -10,6 +10,13 @@ on:
       - 'rust-toolchain.toml'
       - 'Technical/native/**'
       - 'Technical/stack/**'
+      - 'Technical/m4l/extras/fx_stack/**'
+      - 'Technical/m4l/builder/**'
+      - 'Technical/m4l/check/**'
+      - 'Technical/m4l/js_harness/**'
+      - 'Technical/checks/live_robot/**'
+      - 'Outputs/Openata FX Stack/**'
+      - 'Outputs/Openata Extras/FX Stack/**'
       - 'Technical/tools/openata_racks/**'
       - 'Technical/tools/vst3_mpe_host/**'
       - 'Technical/tools/sample_import/**'
@@ -58,7 +65,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libx11-dev libx11-xcb-dev libxcb1-dev libxcursor-dev libgl1-mesa-dev \
-            libasound2-dev libv4l-dev libclang-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev
+            libasound2-dev libv4l-dev libclang-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev xvfb xauth
       - name: Enable Intel and Apple Silicon
         if: runner.os == 'macOS'
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
@@ -89,6 +96,24 @@ jobs:
           python3 Technical/native/compare_buffers.py --before target/room-1.trace --after target/room-2.trace
           python3 Technical/packaging/tests/needs.py target/Openata
           python3 Technical/packaging/tests/needs.py "target/Openata FX Stack"
+      - name: Compare Stack audio, Rack recall and Push display
+        if: runner.os == 'Linux'
+        run: |
+          export CLAP_WRAPPER_CPP_DIR=$(python3 -c 'import sys;sys.path.insert(0,"Technical/scripts");import bundle; print(bundle.mended_wrapper())' | tail -1)
+          cargo run --locked -p openata-stack --profile tools --example stack_catalogue > target/stack.json
+          cmp Technical/stack/catalogue.json target/stack.json
+          cargo run --locked -p openata-stack --profile tools --example stack_stress
+          cargo test --locked -p openata-stack --profile tools --example stack_stress
+          sh Technical/stack/test_window.sh
+          python3 -B Technical/stack/test_bounce_check.py
+          python3 -B -m unittest discover -s Technical/checks/live_robot/tests
+          python3 -B -m unittest discover -s Technical/tools/openata_racks
+          python3 -B Technical/tools/openata_racks/verify_host.py "target/Openata FX Stack/Openata FX Stack.vst3" --folder "Outputs/Openata FX Stack/Racks"
+          export FX_STACK_REFERENCE=$(mktemp -d)
+          cargo run --locked -p openata-stack --profile tools --example stack_reference -- "$FX_STACK_REFERENCE"
+          python3 -B Technical/m4l/extras/fx_stack/build.py --check --test
+          python3 -B Technical/m4l/extras/fx_stack/push_display/build.py --check
+          node Technical/m4l/extras/fx_stack/push_display/test.mjs
       # Preserve executable bits and VST3 bundle structure in the downloaded file.
       - name: Archive plugins and license notices
         run: |

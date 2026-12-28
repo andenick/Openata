@@ -398,7 +398,20 @@ int main(int argc, char **argv) {
         const auto remote=static_cast<const clap_plugin_remote_controls_t *>(p->get_extension(p, CLAP_EXT_REMOTE_CONTROLS));
         assert(params && remote);
         unsigned n=params->count(p);
-        assert(n>=8 && n<=64 && remote->count(p)==(n+7)/8);
+        const auto extra = std::getenv("OPENATA_STACK_REMOTE_PAGES");
+        const bool pedals = stack && extra && !strcmp(extra,"1");
+        assert(n>=8 && n<=64 && remote->count(p)==(n+7)/8+(pedals ? 6 : 0));
+        if (pedals) {
+            for (unsigned j=0; j<6; ++j) {
+                clap_remote_controls_page_t page{};
+                assert(remote->get(p,5+j,&page) && page.page_id==0x100+j);
+                assert(page.page_name==std::string("Pedal ")+char('A'+j));
+                unsigned base=1090+40*j;
+                const clap_id want[8]={base,base+20,base+30,1000+10*j,base+10,
+                                       CLAP_INVALID_ID,CLAP_INVALID_ID,CLAP_INVALID_ID};
+                assert(std::equal(want,want+8,page.param_ids));
+            }
+        }
         if (stack) assert(!strcmp(d->id,"org.openata.fx-stack") && n==33);
         clap_id next=1000;
         for (unsigned j=0; j<n; ++j) {

@@ -178,6 +178,18 @@ const PRESETS: &[Preset] = &[
             ("f_x", 0.73),
         ],
     },
+    Preset {
+        name: "Pad play",
+        desc: "Studio path with each wet blend at ten percent.",
+        values: &[
+            ("a_mix", 0.1),
+            ("b_mix", 0.1),
+            ("c_mix", 0.1),
+            ("d_mix", 0.1),
+            ("e_mix", 0.1),
+            ("f_mix", 0.1),
+        ],
+    },
 ];
 
 pub static PLUGIN: LazyLock<Plugin> = LazyLock::new(|| Plugin {
@@ -187,7 +199,7 @@ pub static PLUGIN: LazyLock<Plugin> = LazyLock::new(|| Plugin {
         kind: Kind::Effect,
         family: Family::Motion,
         tagline: "Six stereo effects in the order you choose",
-        guide: "Sound flows from top to bottom. Click an effect to replace it and drag values up or down. The arrows move a letter with its settings. The first six knobs blend individual effects. Stack mix and Output finish the chain. Echo and Pulse follow the clock. Switching effects clears that slot’s tail.",
+        guide: "Sound flows from top to bottom. Click an effect to replace it and drag values up or down. The arrows move a letter with its settings. Wet blends each effect with its input. Stack mix and Output finish the chain. Echo and Pulse follow the clock. Switching effects clears that slot’s tail.",
         params: parameters(),
         presets: PRESETS,
         bank: "",
@@ -196,7 +208,7 @@ pub static PLUGIN: LazyLock<Plugin> = LazyLock::new(|| Plugin {
         new: dsp::new,
     },
     hero: view::draw,
-    hero_params: &[ORDER..COUNT],
+    hero_params: &[0..COUNT],
 });
 pub fn plugins() -> &'static [&'static Plugin] {
     static ALL: LazyLock<[&'static Plugin; 1]> = LazyLock::new(|| [&*PLUGIN]);

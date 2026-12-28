@@ -3,7 +3,7 @@ import argparse
 import csv
 from itertools import permutations
 from pathlib import Path
-import re
+import json
 import shutil
 
 from playwright.sync_api import sync_playwright
@@ -12,14 +12,10 @@ ROOT = Path(__file__).resolve().parent
 
 
 def source_contract(page):
-    """Compare names, preset values and slot order to the current Rust declarations."""
-    rust = (ROOT.parent / 'src/lib.rs').read_text()
-    effects = re.findall(r'"([^"]+)"', rust.split('const FX:', 1)[1].split('= [', 1)[1].split('];', 1)[0])
-    assert page.evaluate('names') == effects
+    """Compare names, preset values and slot order to the catalogue exported by the plug-in."""
+    catalogue = json.loads((ROOT.parent / 'catalogue.json').read_text())
+    assert page.evaluate('names') == catalogue['effects']
     defaults = page.evaluate('factory(0)')
-    for key, pattern in [('wet', '0.32'), ('type', '0, 7'), ('x', '0.28'), ('y', '0.75')]:
-        values = re.search(r'\[(' + re.escape(pattern) + r'[^\]]*)\]\[i\]', rust)[1]
-        assert [s[key] for s in defaults['slots']] == [float(n) for n in values.split(',')]
     with (ROOT / 'controls.csv').open(encoding='utf-8') as source:
         rows = list(csv.DictReader(source))
     assert len(rows) == 33 and len({r['host_name'] for r in rows}) == 33
@@ -32,22 +28,18 @@ def source_contract(page):
         assert abs(float(row['clap_default']) - value) < 1e-6, row
         assert row['proposed_rack_macro'] == (str(i + 1) if i < 8 else '')
 
-    library = rust.split('const PRESETS:', 1)[1].split('pub static PLUGIN', 1)[0]
     order = list(permutations(range(6)))
-    cases = re.findall(r'name: "([^"]+)",.*?values: &\[(.*?)\]', library, re.S)
-    assert len(cases) == 6 and defaults['mix'] == 1 and round(defaults['output'] * 42) == 36
-    for index, (name, text) in enumerate(cases):
-        assert page.evaluate('presets[' + str(index) + ']') == name
-        expected = page.evaluate('factory(0)')
-        expected['preset'] = index
-        for key, value in re.findall(r'\("([^"]+)", ([0-9.]+)\)', text):
-            if key == 'order':
-                expected['order'] = list(order[int(float(value))])
-            else:
-                letter, control = key.split('_')
-                field = {'effect': 'type', 'mix': 'wet'}.get(control, control)
-                expected['slots'][ord(letter)-ord('a')][field] = float(value)
-        assert page.evaluate('factory(' + str(index) + ')') == expected, name
+    cases = catalogue['presets']
+    assert len(cases) == 7 and page.evaluate('presets') == [c['name'] for c in cases]
+    for index, case in enumerate(cases):
+        board = page.evaluate(f'factory({index})')
+        values = case['controls']
+        assert board['order'] == list(order[int(values['order'])])
+        assert abs(board['mix'] - values['mix']) < 1e-6
+        assert abs(42 * board['output'] - 36 - values['output']) < 1e-5
+        for letter, slot in zip('abcdef', board['slots'], strict=True):
+            for field, key in [('wet', 'mix'), ('type', 'effect'), ('on', 'on'), ('x', 'x'), ('y', 'y')]:
+                assert abs(slot[field] - values[letter + '_' + key]) < 1e-6, (case['name'], letter, key)
 
 
 def check(page, directory):

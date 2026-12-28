@@ -133,7 +133,17 @@ def parameters(p, seen, bad):
                 bad.append(f"bank {k} names '{n}', which is not a parameter")
             banked.add(n)
     for n, b in longs.items():
-        if n not in banked and b["saved_attribute_attributes"]["valueof"].get("parameter_invisible") != 2:
+        v = b["saved_attribute_attributes"]["valueof"]
+        # FX Stack keeps the order of six letters in one non-automatable
+        # float. No encoder should scroll through its 720 permutations.
+        if b.get("varname") == "order" and n == "Signal order":
+            if (v.get("parameter_invisible"), v.get("parameter_type"), v.get("parameter_modmode"),
+                    v.get("parameter_mmin"), v.get("parameter_mmax")) != (1, 0, 0, 0, 719):
+                bad.append("signal order needs a stored-only float from 0 to 719")
+            if n in banked:
+                bad.append("stored signal order must stay off Push")
+            continue
+        if n not in banked and v.get("parameter_invisible") != 2:
             bad.append(f"parameter '{n}' is in no Push bank")
 
 

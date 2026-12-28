@@ -34,6 +34,7 @@ class Param:
     kind: str = "float"       # float, int, choice, toggle
     small: bool = False       # number box instead of a dial
     hidden: bool = False      # not stored, not automatable (page selectors)
+    stored_only: bool = False  # persistent editing state, outside automation and Push
 
     @property
     def long(self):
@@ -139,6 +140,8 @@ class Device:
                 bad.append(f"{p.id}: default {p.default} is outside {p.lo} to {p.hi}")
             if p.kind == "int" and p.hi - p.lo > 255:
                 bad.append(f"{p.id}: Live's integer parameters hold at most 256 steps")
+            if p.stored_only and (p.hidden or p.kind != "float"):
+                bad.append(f"{p.id}: stored-only state requires a saved float")
         placed = [i for g in self.groups for i in g.params]
         if sorted(placed) != sorted(self.by_id):
             bad.append(f"groups must place every parameter once; difference: {sorted(set(placed) ^ set(self.by_id)) or 'repeats'}")
@@ -728,6 +731,8 @@ class Patch:
                 v["parameter_exponent"] = float(p.curve)
         if p.hidden:
             v["parameter_invisible"] = 2
+        if p.stored_only:
+            v.update(parameter_invisible=1, parameter_modmode=0)
         if p.kind == "tab":
             cls, outs, types = "live.tab", 3, ["", "", "float"]
             look |= {"activebgcolor": paper, "activebgoncolor": theme.rgba(field["field"]), "textoncolor": ink, "num_lines_patching": 1, "num_lines_presentation": 1}

@@ -4,6 +4,8 @@ Nothing of ours has run in Live before this day. A program does the loading, tur
 
 The commands below run in `Technical/checks/live_robot`. `R` stands for `python run.py --work C:\...\work --empty-tracks-ok`, with a work folder inside the shared folder. `--empty-tracks-ok` is the owner's permission: a new Set has four empty tracks that the program did not make. Every check goes on where it stopped: just start it again.
 
+For the optional insert use the [FX Stack session checklist](../../Outputs/Openata%20FX%20Stack/LIVE_SESSION.md) and a [separate robot work folder](../checks/live_robot/README.md#fx-stack-session). Begin with the standard Max device and the desktop VST3 Racks. Keep the experimental Push display for a separate pass.
+
 ## Audio settings for this session
 
 Keep the existing audio device, sample rate and buffer in Live. Write down the rate in Hz and the buffer in samples. Use them for the offline reference and any load comparisons. The installer does not set either value.

@@ -306,6 +306,16 @@ def _rack_kind(folder, path):
     return None
 
 
+def _macro_target(rack, index, label):
+    """Only Stack renames the six native Mix controls to Wet on its Rack."""
+    if not rack.startswith("FX Stack - "):
+        return clean_text(label)
+    macro = ["Wet " + c for c in "ABCDEF"] + ["Stack mix", "Output"]
+    if clean_text(label) != macro[index - 1]:
+        return None
+    return "Mix " + "ABCDEF"[index - 1] if index <= 6 else macro[index - 1]
+
+
 def racks(s):
     """Our Racks open, and each macro turns the control whose name it bears."""
     s.client.wait(60, s.say)
@@ -314,7 +324,8 @@ def racks(s):
 
     def one(key):
         i, notes = items[key], []
-        kind = _rack_kind(s.extra.get("user_library"), i["path"]) or "midi"
+        stack = i["name"].startswith("FX Stack - ")
+        kind = _rack_kind(s.extra.get("user_library"), i["path"]) or ("audio" if stack else "midi")
         t = s.do("new_track", kind=kind, name="rack")["track"]
         r = s.do("load", root="user_library", path=i["path"], track=t)
         t = r["track"]
@@ -332,7 +343,9 @@ def racks(s):
         base, right, mapped = read(), 0, d.get("macros_mapped") or []
         for m in range(1, 9):
             macro = d["parameters"][m]
-            if mapped and not mapped[m - 1]:
+            if mapped and (m > len(mapped) or not mapped[m - 1]):
+                if stack:
+                    notes.append("No mapping for " + macro["name"])
                 continue
             moved = {}
             for x in (0.25, 0.75):
@@ -344,10 +357,11 @@ def racks(s):
                         moved[k] = v
                 base = now
             hit = [v["name"] for v in moved.values()]
-            if clean_text(macro["name"]) in map(clean_text, hit):
+            expected = _macro_target(i["name"], m, macro["name"])
+            if expected in map(clean_text, hit):
                 right += 1
                 if len(hit) > 1:
-                    notes.append("%s also moves %s" % (macro["name"], ", ".join(h for h in hit if h != macro["name"])))
+                    notes.append("%s also moves %s" % (macro["name"], ", ".join(h for h in hit if clean_text(h) != expected)))
             else:
                 notes.append("%s moves %s" % (macro["name"], ", ".join(hit) or "nothing"))
         s.drop(t)
@@ -376,7 +390,8 @@ def max_devices(s):
                 if d["name"] == stem:
                     places.setdefault(k, i)
     # What a device for notes plays: any instrument of ours that is not a drum.
-    low = next(p for p in s.plugins(all_of_them=True) if p["kind"] == "instrument" and "drum" not in p["features"])
+    # An effects-only CLAP catalogue is sufficient for audio Max devices.
+    low = next((p for p in s.plugins(all_of_them=True) if p["kind"] == "instrument" and "drum" not in p["features"]), None)
 
     def one(slug):
         d, notes = index[slug], []
@@ -403,6 +418,9 @@ def max_devices(s):
         else:
             s.do("clip", track=t, notes=[[60 + k if kind == "midi_effect" else 36 + 5 * k, k, 0.9, 100] for k in range(8)], beats=12)
         if kind == "midi_effect":
+            if not low:
+                s.drop(t)
+                return "look", notes + ["Prepare an instrument catalogue before testing MIDI effects."], {}
             place = s.places().get(low["slug"])
             s.do("load", root="plugins", path=place, track=t)
         time.sleep(0.5)  # a Max device may still be starting

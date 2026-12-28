@@ -1,0 +1,383 @@
+// Openata FX Stack. Stereo in/out, beat ramp at in3, post-Wet peaks A..F at out3..8.
+// Algorithms and slot identities follow Technical/stack/src/{lib,dsp}.rs.
+// One loop processes six serial stages. The sequence holds letter indices. All
+// other storage belongs to the letters, even when two effects are identical.
+
+letter(k, va, vb, vc, vd, ve, vf) {
+	return k < 1 ? va : k < 2 ? vb : k < 3 ? vc : k < 4 ? vd : k < 5 ? ve : vf;
+}
+division_beats(x, bar) {
+	n = floor(x * 6 + 0.5);
+	return n < 1 ? 0.25 : n < 2 ? 0.5 : n < 3 ? 0.75 : n < 4 ? 1 : n < 5 ? 1.5 : n < 6 ? 2 : bar;
+}
+// The native controls have a 12 ms time constant. Snap close to the target
+// so exact zero, unity and division boundaries are still reachable.
+glide_to(old, target, coef) {
+	v = mix(old, target, coef);
+	return abs(v - target) < 0.00002 ? target : v;
+}
+// Linear interpolation between two earlier samples. Each tap has its own
+// validity test so the first fractional read after clearing cannot leak.
+tap_pair(head, lag, valid, size) {
+	n = max(1, floor(lag));
+	f = lag - n;
+	i = head - n;
+	i = i < 0 ? i + size : i;
+	j = i < 1 ? size - 1 : i - 1;
+	return i, j, (valid >= n) * (1 - f), (valid > n) * f;
+}
+room_tap(head, n, size) {
+	at = head - n;
+	return at < 0 ? at + size : at;
+}
+finish(dry, wet, amount, gain) {
+	v = mix(dry, wet, amount) * gain;
+	knee = max(1, abs(dry * gain));
+	if (abs(v) > knee) {
+		v = sign(v) * (knee + 0.2 * tanh((abs(v) - knee) * 5));
+	}
+	return v;
+}
+
+// @params
+Param live_num(4, min=1, max=99);
+Param live_den(4, min=1, max=64);
+Param live_beat(0, min=-1000000000, max=1000000000);
+Param live_playing(0, min=0, max=1);
+
+History position(0);
+History old_beat(0);
+History old_ramp(0);
+History synced(0);
+History block_at(0);
+History active_code(-1);
+History changing(0);
+History route_wet(1);
+History last_mix(1);
+History mix_slope(0);
+History last_trim(0);
+History last_gain(1);
+History trim_slope(0);
+
+Data sequence(6);
+Data remaining(6);
+Data selected(6);
+Data controls(6, 4); // x, y, wet target, wet slope
+Data factors(6, 3);  // effect-specific coefficients
+Data memory(6, 4);   // filter poles, phase, echo transition, envelope or held samples
+Data levels(6);
+Data heads(6);
+Data counts(6);
+// Two channels per letter. A Room uses two short regions of that same
+// stereo line. No allocation or buffer-filling loop on a switch.
+// 12 * (4 * sr + 2) * 8 bytes, about 17.6 MiB at 48 kHz, 70.3 at 192 kHz.
+Data tape(samplerate * 4 + 2, 12);
+
+sr = samplerate;
+// Discard invalid or dangerously large samples before any feedback path.
+dryL = abs(in1) <= 64 ? fixnan(in1) : 0;
+dryR = abs(in2) <= 64 ? fixnan(in2) : 0;
+bpm = clamp(follow_live ? tempo : manual_bpm, 20, 999);
+bar_beats = max(0.125, follow_live ? 4 * live_num / max(1, live_den) : 4 * manual_num / max(1, manual_den));
+
+// The song-time observer supplies the whole-beat anchor on start, seek
+// and loop. Ignore small scheduling errors between observer notifications.
+// If plugphasor~ moves by one sample per sample, use its fractional beat.
+// Free-run at the selected tempo if stopped, in local mode, or between
+// notifications when no beat ramp is available. Do not cut any tails.
+advance = bpm / (60 * sr);
+now = position;
+locked = follow_live && live_playing;
+ramp = clamp(fixnan(in3), 0, 1);
+motion = wrap(ramp - old_ramp, 0, 1);
+if (locked) {
+	// An actual backwards move is a loop or seek even if it is shorter
+	// than the tolerance for the observer's ordinary update jitter.
+	if (!synced || live_beat < old_beat || (old_beat != live_beat && abs(live_beat - now) > max(0.125, bpm / 1200))) {
+		now = live_beat;
+	}
+	if (synced && abs(motion - advance) < 0.2 * advance) {
+		now = floor(now - ramp + 0.5) + ramp;
+	}
+}
+old_ramp = ramp;
+old_beat = live_beat;
+synced = locked;
+position = now + advance;
+
+// Coefficients are updated every 32 samples, independently of vector size.
+// Bypass, type and order change together only while fully dry. A second
+// edit during the fade supersedes the first, just like a native route edit.
+first = active_code < 0;
+code = active_code;
+pending = changing;
+next_mix = last_mix;
+next_trim = last_trim;
+next_gain = last_gain;
+mix_delta = mix_slope;
+gain_delta = trim_slope;
+if (block_at == 0) {
+	commit = first || route_wet <= 0;
+	request = clamp(floor(order + 0.5), 0, 719);
+	if (commit && code != request) {
+		// Lehmer digits select a letter from those not yet taken.
+		left = request;
+		for (i = 0; i < 6; i += 1) {
+			poke(remaining, i, i);
+		}
+		for (i = 0; i < 6; i += 1) {
+			weight = letter(i, 120, 24, 6, 2, 1, 1);
+			pick = floor(left / weight);
+			left = left - pick * weight;
+			poke(sequence, peek(remaining, pick), i);
+			for (j = pick; j < 5 - i; j += 1) {
+				poke(remaining, peek(remaining, j + 1), j);
+			}
+		}
+		code = request;
+	}
+	pending = code != request;
+	coef = first ? 1 : 1 - exp(-32 / (0.012 * sr));
+	next_mix = glide_to(last_mix, stack_mix, coef);
+	next_trim = first ? output : 42 * glide_to((last_trim + 36) / 42, (output + 36) / 42, coef) - 36;
+	next_gain = dbtoa(next_trim);
+	mix_delta = first ? 0 : (next_mix - last_mix) / 32;
+	gain_delta = first ? 0 : (next_gain - last_gain) / 32;
+	for (k = 0; k < 6; k += 1) {
+		enabled = letter(k, a_on, b_on, c_on, d_on, e_on, f_on);
+		fx = letter(k, a_effect, b_effect, c_effect, d_effect, e_effect, f_effect);
+		want = enabled >= 0.5 ? clamp(floor(fx + 0.5), 0, 8) : -1;
+		current = peek(selected, k);
+		if (commit && (first || want != current)) {
+			// Forget this letter in constant time. No tap can see older data.
+			current = want;
+			poke(selected, want, k);
+			poke(heads, 0, k);
+			poke(counts, 0, k);
+			poke(levels, 0, k);
+			for (j = 0; j < 4; j += 1) {
+				poke(memory, 0, k, j);
+			}
+		}
+		pending = pending || want != current;
+		x = glide_to(peek(controls, k, 0), letter(k, a_x, b_x, c_x, d_x, e_x, f_x), coef);
+		y = glide_to(peek(controls, k, 1), letter(k, a_y, b_y, c_y, d_y, e_y, f_y), coef);
+		old_wet = peek(controls, k, 2);
+		new_wet = glide_to(old_wet, letter(k, a_mix, b_mix, c_mix, d_mix, e_mix, f_mix), coef);
+		poke(controls, x, k, 0);
+		poke(controls, y, k, 1);
+		poke(controls, new_wet, k, 2);
+		poke(controls, first ? 0 : (new_wet - old_wet) / 32, k, 3);
+		// Calculate the costly powers and filter coefficients once per chunk.
+		u = 0;
+		v = 0;
+		w = 0;
+		if (current == 0) {
+			u = exp2(4 * x);
+			v = 1 / sqrt(u);
+			w = 1 - exp(-twopi * 600 * pow(30, y) / sr);
+		} else if (current == 1) {
+			u = tan(pi * min(70 * pow(225, x) / sr, 0.44));
+			v = 1 / (1 + u * (u + 2 - 1.65 * y));
+		} else if (current == 2) {
+			u = 0.06 * pow(64, x) / sr;
+			v = 0.009 * y * sr;
+		} else if (current == 3) {
+			u = min(dim(tape) - 2, min(4, division_beats(x, bar_beats) * 60 / bpm) * sr);
+			v = 0.7 * y;
+			old_lag = peek(memory, k, 0);
+			if (old_lag == 0) {
+				poke(memory, u, k, 0);
+			} else if (peek(memory, k, 2) <= 0 && abs(u - old_lag) > 0.1) {
+				poke(memory, u, k, 1);
+				poke(memory, 1, k, 2);
+			}
+		} else if (current == 4) {
+			u = 0.32 + 0.6 * x;
+			v = 1 - 0.92 * y;
+		} else if (current == 5) {
+			u = 1 / division_beats(x, bar_beats);
+			v = 0.5 * y;
+		} else if (current == 6) {
+			u = x;
+			v = min(1, 2 - 2 * y);
+			w = min(1, 2 * y);
+		} else if (current == 7) {
+			u = dbtoa(-6 - 36 * x);
+			v = 1 - 1 / (1 + 11 * y);
+		} else if (current == 8) {
+			u = exp2(16 - floor(13 * x + 0.5));
+			v = 1 + floor(31 * y + 0.5);
+		}
+		poke(factors, u, k, 0);
+		poke(factors, v, k, 1);
+		poke(factors, w, k, 2);
+	}
+}
+active_code = code;
+changing = pending;
+last_mix = next_mix;
+last_trim = next_trim;
+last_gain = next_gain;
+mix_slope = mix_delta;
+trim_slope = gain_delta;
+
+remain = 31 - block_at;
+room_size = floor(sr * 0.05) + 2;
+size = dim(tape);
+sigL = dryL;
+sigR = dryR;
+for (row = 0; row < 6; row += 1) {
+	slot = peek(sequence, row);
+	kind = peek(selected, slot);
+	if (kind >= 0) {
+		p = peek(factors, slot, 0);
+		q = peek(factors, slot, 1);
+		r = peek(factors, slot, 2);
+		wetL = sigL;
+		wetR = sigR;
+		if (kind == 0) {
+			// Drive. Saturate before the tone filter.
+			wetL = mix(peek(memory, slot, 0), tanh(sigL * p) * q, r);
+			wetR = mix(peek(memory, slot, 1), tanh(sigR * p) * q, r);
+			poke(memory, fixdenorm(wetL), slot, 0);
+			poke(memory, fixdenorm(wetR), slot, 1);
+		} else if (kind == 1) {
+			// Low pass. Topology-preserving state-variable filter.
+			lowL = peek(memory, slot, 0);
+			lowR = peek(memory, slot, 1);
+			bandL = peek(memory, slot, 2);
+			bandR = peek(memory, slot, 3);
+			bL = q * (bandL + p * (sigL - lowL));
+			bR = q * (bandR + p * (sigR - lowR));
+			wetL = lowL + p * bL;
+			wetR = lowR + p * bR;
+			poke(memory, fixdenorm(2 * wetL - lowL), slot, 0);
+			poke(memory, fixdenorm(2 * wetR - lowR), slot, 1);
+			poke(memory, fixdenorm(2 * bL - bandL), slot, 2);
+			poke(memory, fixdenorm(2 * bR - bandR), slot, 3);
+		} else if (kind == 2 || kind == 3) {
+			head = peek(heads, slot);
+			valid = peek(counts, slot);
+			ch = 2 * slot;
+			lead = peek(memory, slot, 0);
+			if (kind == 2) {
+				// Chorus. One quarter cycle of separation.
+				lagL = 0.014 * sr + q * sin(twopi * lead);
+				lagR = 0.014 * sr + q * cos(twopi * lead);
+				iL, jL, aL, b0L = tap_pair(head, lagL, valid, size);
+				iR, jR, aR, b0R = tap_pair(head, lagR, valid, size);
+				wetL = peek(tape, iL, ch) * aL + peek(tape, jL, ch) * b0L;
+				wetR = peek(tape, iR, ch + 1) * aR + peek(tape, jR, ch + 1) * b0R;
+				poke(tape, sigL, head, ch);
+				poke(tape, sigR, head, ch + 1);
+				poke(memory, wrap(lead + p, 0, 1), slot, 0);
+			} else {
+				// Echo. Crossfade stationary taps over 15 ms. Feedback
+				// crosses the stereo field only inside this letter.
+				i0, j0, a0, b0 = tap_pair(head, lead, valid, size);
+				wetL = peek(tape, i0, ch) * a0 + peek(tape, j0, ch) * b0;
+				wetR = peek(tape, i0, ch + 1) * a0 + peek(tape, j0, ch + 1) * b0;
+				fade = peek(memory, slot, 2);
+				if (fade > 0) {
+					next_lag = peek(memory, slot, 1);
+					i1, j1, a1, b1 = tap_pair(head, next_lag, valid, size);
+					tapL = peek(tape, i1, ch) * a1 + peek(tape, j1, ch) * b1;
+					tapR = peek(tape, i1, ch + 1) * a1 + peek(tape, j1, ch + 1) * b1;
+					wetL = mix(wetL, tapL, 1 - fade);
+					wetR = mix(wetR, tapR, 1 - fade);
+					fade = max(0, fade - 1 / (0.015 * sr));
+					poke(memory, fade, slot, 2);
+					if (fade <= 0) {
+						poke(memory, next_lag, slot, 0);
+					}
+				}
+				poke(tape, fixdenorm(sigL + q * wetR), head, ch);
+				poke(tape, fixdenorm(sigR + q * wetL), head, ch + 1);
+			}
+			poke(heads, head + 1 >= size ? 0 : head + 1, slot);
+			poke(counts, min(valid + 1, size), slot);
+		} else if (kind == 4) {
+			// Room. Four damped delays coupled by an orthogonal reflection.
+			h = peek(heads, slot);
+			n = peek(counts, slot);
+			channel = 2 * slot;
+			t0 = floor(0.0297 * sr + 0.5);
+			t1 = floor(0.0371 * sr + 0.5);
+			t2 = floor(0.0411 * sr + 0.5);
+			t3 = floor(0.0473 * sr + 0.5);
+			d0 = (n >= t0) * peek(tape, room_tap(h, t0, room_size), channel);
+			d1 = (n >= t1) * peek(tape, room_tap(h, t1, room_size), channel + 1);
+			d2 = (n >= t2) * peek(tape, room_size + room_tap(h, t2, room_size), channel);
+			d3 = (n >= t3) * peek(tape, room_size + room_tap(h, t3, room_size), channel + 1);
+			z0 = fixdenorm(mix(peek(memory, slot, 0), d0, q));
+			z1 = fixdenorm(mix(peek(memory, slot, 1), d1, q));
+			z2 = fixdenorm(mix(peek(memory, slot, 2), d2, q));
+			z3 = fixdenorm(mix(peek(memory, slot, 3), d3, q));
+			poke(memory, z0, slot, 0);
+			poke(memory, z1, slot, 1);
+			poke(memory, z2, slot, 2);
+			poke(memory, z3, slot, 3);
+			half_sum = 0.5 * (z0 + z1 + z2 + z3);
+			poke(tape, 0.4 * sigL + (z0 - half_sum) * p, h, channel);
+			poke(tape, 0.4 * sigR + (z1 - half_sum) * p, h, channel + 1);
+			poke(tape, 0.4 * sigL + (z2 - half_sum) * p, room_size + h, channel);
+			poke(tape, 0.4 * sigR + (z3 - half_sum) * p, room_size + h, channel + 1);
+			poke(heads, h + 1 >= room_size ? 0 : h + 1, slot);
+			poke(counts, min(n + 1, room_size), slot);
+			wetL = z0 + z2;
+			wetR = z1 + z3;
+		} else if (kind == 5) {
+			// Pulse. Ease sudden seeks and division changes over 1.25 ms.
+			dip = q * (1 - cos(twopi * wrap(now * p, 0, 1)));
+			env = mix(peek(memory, slot, 0), dip, min(1, 800 / sr));
+			poke(memory, fixdenorm(env), slot, 0);
+			wetL = sigL * (1 - env);
+			wetR = sigR * (1 - env);
+		} else if (kind == 6) {
+			// Width and balance.
+			mid = 0.5 * (sigL + sigR);
+			side = (sigL - sigR) * p;
+			wetL = (mid + side) * q;
+			wetR = (mid - side) * r;
+		} else if (kind == 7) {
+			// Linked stereo compressor.
+			detector = max(abs(sigL), abs(sigR));
+			env0 = peek(memory, slot, 0);
+			envelope = fixdenorm(mix(env0, detector, (detector > env0 ? 250 : 10) / sr));
+			poke(memory, envelope, slot, 0);
+			reduce = envelope > p ? pow(p / max(p, envelope), q) : 1;
+			wetL = sigL * reduce;
+			wetR = sigR * reduce;
+		} else {
+			// Crush. Symmetric half-away-from-zero rounding.
+			remain_hold = peek(memory, slot, 2);
+			if (remain_hold < 1) {
+				poke(memory, sign(sigL) * floor(abs(sigL) * p + 0.5) / p, slot, 0);
+				poke(memory, sign(sigR) * floor(abs(sigR) * p + 0.5) / p, slot, 1);
+				remain_hold = q;
+			}
+			poke(memory, remain_hold - 1, slot, 2);
+			wetL = peek(memory, slot, 0);
+			wetR = peek(memory, slot, 1);
+		}
+		amount = peek(controls, slot, 2) - remain * peek(controls, slot, 3);
+		sigL = mix(sigL, wetL, amount);
+		sigR = mix(sigR, wetR, amount);
+		meter = max(peek(levels, slot) * (1 - 12 / sr), max(abs(sigL), abs(sigR)));
+		poke(levels, fixdenorm(meter), slot);
+	}
+}
+
+route_wet = clamp(route_wet + (changing ? -1 : 1) / (0.005 * sr), 0, 1);
+total = (last_mix - remain * mix_slope) * route_wet;
+level = last_gain - remain * trim_slope;
+out1 = finish(dryL, sigL, total, level);
+out2 = finish(dryR, sigR, total, level);
+out3 = peek(levels, 0);
+out4 = peek(levels, 1);
+out5 = peek(levels, 2);
+out6 = peek(levels, 3);
+out7 = peek(levels, 4);
+out8 = peek(levels, 5);
+block_at = block_at >= 31 ? 0 : block_at + 1;
