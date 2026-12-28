@@ -39,19 +39,28 @@ Before rendering, the command checks all 54 tools against [ids.lock](../native/i
 
 ## Recorded run
 
-The optimized Linux development build passed all 162 cases after the mode repair. It rendered 32 minutes 24 seconds of audio across 362,747 processing calls and 4,005 selector changes. The allocation counter, fault counter and missed key-release count stayed at zero. All instrument final peaks measured zero to seven decimal places. The host contract matched. Sampler used its built-in material. Separate recording tests cover audio embedded in the project.
+The optimized Linux development build passed [all 162 cases](evidence/native-stress.csv) after the repairs. It rendered 32 minutes 24 seconds of audio across 362,747 processing calls and 4,005 selector changes. The allocation counter, fault counter and missed key-release count stayed at zero. The host contract matched. Sampler used its built-in material. Separate recording tests cover audio embedded in the project.
 
-| Rate | Cases passed | Processing calls | Rows over 100% at p99 |
-| --- | ---: | ---: | ---: |
-| 44.1 kHz | 54 of 54 | 85,143 | 7 |
-| 48 kHz | 54 of 54 | 92,683 | 12 |
-| 96 kHz | 54 of 54 | 184,921 | 15 |
+Each rate ran in its own process, alongside the other rates and the level measurements. Use this run for functional checks. Use the separate fixed-buffer run below to investigate timing.
+
+| Rate | Cases passed | Processing calls |
+| --- | ---: | ---: |
+| 44.1 kHz | 54 of 54 | 85,143 |
+| 48 kHz | 54 of 54 | 92,683 |
+| 96 kHz | 54 of 54 | 184,921 |
 
 ## Dense chords and timing
 
 Six instruments initially exceeded full scale. The largest sample peaks were Vector Synth +4.66, Chip Synth +3.58, FM Synth +3.44, Synth +3.20, Drone Synth +3.11 and Organ +2.25 dBFS. These six now ramp their gain over 30 ms as the number of held and sustained notes changes above four. A stereo-linked soft knee above 0.90 bounds sample peaks without adding delay. The highest sample in the repeat run was 0.98982 in Chip Synth. Intersample peaks, different patches and summed tracks still need monitoring.
 
-Reverb at 96 kHz averaged 101.9% of its buffer interval during a concurrent build and 20.3% on its own. Its isolated 99th percentile still reached 156.7%. In the full repeat, Layer Synth at 96 kHz averaged 92.8%. Profile both with a fixed driver buffer before relying on them at that rate. Timing is advisory.
+When the machine was compiling other tools, Reverb at 96 kHz took an average of 101.9% of the available time. An isolated repeat averaged 20.3%. For a more useful comparison, the [fixed-buffer tests](evidence/native-buffers.csv) ran one at a time after the builds and parallel stress tests ended. Here are their 99th percentiles as a percentage of each buffer interval. Values above 100% warrant another test on the intended workstation.
+
+| Tool | Rate | 64 frames | 256 frames | 1,024 frames |
+| --- | ---: | ---: | ---: | ---: |
+| Layer Synth | 48 kHz | 145.1% | 62.9% | 43.7% |
+| Layer Synth | 96 kHz | 255.9% | 136.4% | 87.2% |
+| Reverb | 48 kHz | 96.2% | 59.6% | 33.8% |
+| Reverb | 96 kHz | 203.2% | 110.6% | 63.5% |
 
 ## Reset during a chord
 
