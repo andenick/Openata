@@ -1,0 +1,1260 @@
+{
+  "fm-bass-drums": [
+    {
+      "name": "Deep keel",
+      "group": "Bass",
+      "desc": "Hold a clean low note and press to roughen its edge.",
+      "tags": [
+        "fm",
+        "dynamic",
+        "bass"
+      ],
+      "values": {
+        "type": 0,
+        "ratio": 0.5,
+        "bite": 0.13,
+        "body": 0.9,
+        "noise": 0,
+        "length": 8000,
+        "sweep": 0,
+        "play": 0,
+        "press_to": 0,
+        "vowel": 0,
+        "wobble_depth": 0
+      }
+    },
+    {
+      "name": "Frayed wire",
+      "group": "Bass",
+      "desc": "Short bright bass with a noisy leading edge.",
+      "tags": [
+        "fm",
+        "dynamic",
+        "bass"
+      ],
+      "values": {
+        "type": 0,
+        "ratio": 3.0,
+        "bite": 0.54,
+        "body": 0.58,
+        "noise": 0.02,
+        "length": 940,
+        "sweep": 0,
+        "play": 0,
+        "press_to": 0,
+        "vowel": 0,
+        "wobble_depth": 0
+      }
+    },
+    {
+      "name": "Recess",
+      "group": "Bass",
+      "desc": "An eighth-note filter pulse under held bass.",
+      "tags": [
+        "fm",
+        "dynamic",
+        "bass"
+      ],
+      "values": {
+        "type": 0,
+        "ratio": 1.0,
+        "bite": 0.68,
+        "body": 0.32,
+        "noise": 0,
+        "length": 1400,
+        "sweep": 0,
+        "play": 0,
+        "press_to": 0,
+        "vowel": 0,
+        "wobble_depth": 0.72
+      }
+    },
+    {
+      "name": "Hollow vowel",
+      "group": "Bass",
+      "desc": "Slide into an open vowel over a steady centre.",
+      "tags": [
+        "fm",
+        "dynamic",
+        "bass"
+      ],
+      "values": {
+        "type": 0,
+        "ratio": 2.0,
+        "bite": 0.32,
+        "body": 0.6,
+        "noise": 0,
+        "length": 8000,
+        "sweep": 0,
+        "play": 0,
+        "press_to": 0,
+        "vowel": 0.75,
+        "wobble_depth": 0
+      }
+    },
+    {
+      "name": "Rubber mallet",
+      "group": "Kicks",
+      "desc": "Rounded kick with a fast downward pitch sweep.",
+      "tags": [
+        "fm",
+        "percussion",
+        "strike"
+      ],
+      "values": {
+        "type": 1,
+        "ratio": 1.0,
+        "bite": 0.18,
+        "body": 0.82,
+        "noise": 0.02,
+        "length": 450,
+        "sweep": 24,
+        "play": 1,
+        "press_to": 0,
+        "vowel": 0,
+        "wobble_depth": 0
+      }
+    },
+    {
+      "name": "Knock and ring",
+      "group": "Kicks",
+      "desc": "Bell attack and a longer pitched kick tail.",
+      "tags": [
+        "fm",
+        "percussion",
+        "strike"
+      ],
+      "values": {
+        "type": 1,
+        "ratio": 2.5,
+        "bite": 0.42,
+        "body": 0.68,
+        "noise": 0.05,
+        "length": 850,
+        "sweep": 12,
+        "play": 1,
+        "press_to": 0,
+        "vowel": 0,
+        "wobble_depth": 0
+      }
+    },
+    {
+      "name": "Loose wire",
+      "group": "Snares",
+      "desc": "Low snare with loose wires and a falling shell.",
+      "tags": [
+        "fm",
+        "percussion",
+        "strike"
+      ],
+      "values": {
+        "type": 2,
+        "ratio": 2.1,
+        "bite": 0.25,
+        "body": 0.24,
+        "noise": 0.65,
+        "length": 350,
+        "sweep": 4,
+        "play": 1,
+        "press_to": 0,
+        "vowel": 0,
+        "wobble_depth": 0
+      }
+    },
+    {
+      "name": "Dry rim",
+      "group": "Snares",
+      "desc": "Very short, narrow rim accent.",
+      "tags": [
+        "fm",
+        "percussion",
+        "strike"
+      ],
+      "values": {
+        "type": 2,
+        "ratio": 5.1,
+        "bite": 0.38,
+        "body": 0.08,
+        "noise": 0.14,
+        "length": 92,
+        "sweep": 0,
+        "play": 1,
+        "press_to": 0,
+        "vowel": 0,
+        "wobble_depth": 0
+      }
+    },
+    {
+      "name": "Folded foil",
+      "group": "Hats",
+      "desc": "Short hat for fast repeated strokes. Press to roll.",
+      "tags": [
+        "fm",
+        "percussion",
+        "strike"
+      ],
+      "values": {
+        "type": 3,
+        "ratio": 7.12,
+        "bite": 0.68,
+        "body": 0,
+        "noise": 0.65,
+        "length": 124,
+        "sweep": 0,
+        "play": 1,
+        "press_to": 5,
+        "vowel": 0,
+        "wobble_depth": 0
+      }
+    },
+    {
+      "name": "Open bronze",
+      "group": "Hats",
+      "desc": "Long metallic wash with playable repeats.",
+      "tags": [
+        "fm",
+        "percussion",
+        "strike"
+      ],
+      "values": {
+        "type": 3,
+        "ratio": 5.26,
+        "bite": 0.4,
+        "body": 0,
+        "noise": 0.38,
+        "length": 720,
+        "sweep": 0,
+        "play": 1,
+        "press_to": 5,
+        "vowel": 0,
+        "wobble_depth": 0
+      }
+    },
+    {
+      "name": "Iron tongue",
+      "group": "Metal",
+      "desc": "Sustained inharmonic overtones above the fundamental.",
+      "tags": [
+        "fm",
+        "percussion",
+        "strike"
+      ],
+      "values": {
+        "type": 4,
+        "ratio": 1.42,
+        "bite": 0.24,
+        "body": 0.3,
+        "noise": 0.09,
+        "length": 2100,
+        "sweep": 0,
+        "play": 1,
+        "press_to": 0,
+        "vowel": 0,
+        "wobble_depth": 0
+      }
+    },
+    {
+      "name": "Loose spring",
+      "group": "Percussion",
+      "desc": "Wide pitch fall into a brittle tail.",
+      "tags": [
+        "fm",
+        "percussion",
+        "strike"
+      ],
+      "values": {
+        "type": 5,
+        "ratio": 3.03,
+        "bite": 0.63,
+        "body": 0.17,
+        "noise": 0.12,
+        "length": 620,
+        "sweep": 37,
+        "play": 1,
+        "press_to": 0,
+        "vowel": 0,
+        "wobble_depth": 0
+      }
+    }
+  ],
+  "sampler": [
+    {
+      "name": "Quiet upright",
+      "group": "Keys",
+      "desc": "Low-pass piano with a clear attack.",
+      "tags": [
+        "keys",
+        "pressure",
+        "playable"
+      ],
+      "values": {
+        "recording": 1,
+        "attack": 3,
+        "release": 480,
+        "cutoff": 5000,
+        "filter_env": 0,
+        "space": 0.08,
+        "velocity": 0.75
+      }
+    },
+    {
+      "name": "Covered strings",
+      "group": "Keys",
+      "desc": "A soft felt attack that leaves room for a singer.",
+      "tags": [
+        "keys",
+        "pressure",
+        "playable"
+      ],
+      "values": {
+        "recording": 2,
+        "attack": 26,
+        "release": 820,
+        "cutoff": 2600,
+        "filter_env": 0,
+        "space": 0.08,
+        "velocity": 0.75
+      }
+    },
+    {
+      "name": "Small stage",
+      "group": "Keys",
+      "desc": "Dry reed keys with a short release.",
+      "tags": [
+        "keys",
+        "pressure",
+        "playable"
+      ],
+      "values": {
+        "recording": 3,
+        "attack": 4,
+        "release": 170,
+        "cutoff": 6300,
+        "filter_env": 0,
+        "space": 0.08,
+        "velocity": 0.75
+      }
+    },
+    {
+      "name": "Glass orchard",
+      "group": "Keys",
+      "desc": "High glass tones with a long tail.",
+      "tags": [
+        "keys",
+        "pressure",
+        "playable"
+      ],
+      "values": {
+        "recording": 4,
+        "attack": 8,
+        "release": 1800,
+        "cutoff": 12500,
+        "filter_env": 0,
+        "space": 0.32,
+        "velocity": 0.75
+      }
+    },
+    {
+      "name": "Breathing pipes",
+      "group": "Keys",
+      "desc": "Drawbar tone that swells under pressure.",
+      "tags": [
+        "keys",
+        "pressure",
+        "playable"
+      ],
+      "values": {
+        "recording": 5,
+        "attack": 130,
+        "release": 620,
+        "cutoff": 6300,
+        "filter_env": 0,
+        "space": 0.08,
+        "velocity": 0.75
+      }
+    },
+    {
+      "name": "Cut metal",
+      "group": "Keys",
+      "desc": "A short bright pitched strike.",
+      "tags": [
+        "keys",
+        "pressure",
+        "playable"
+      ],
+      "values": {
+        "recording": 6,
+        "attack": 1,
+        "release": 120,
+        "cutoff": 11900,
+        "filter_env": 0,
+        "space": 0.08,
+        "velocity": 0.75
+      }
+    },
+    {
+      "name": "Soft pick",
+      "group": "Keys",
+      "desc": "Muted pluck that responds strongly to velocity.",
+      "tags": [
+        "keys",
+        "pressure",
+        "playable"
+      ],
+      "values": {
+        "recording": 7,
+        "attack": 5,
+        "release": 125,
+        "cutoff": 4400,
+        "filter_env": 0,
+        "space": 0.08,
+        "velocity": 0.91
+      }
+    },
+    {
+      "name": "Empty stairwell",
+      "group": "Keys",
+      "desc": "An airy hollow key with a slow fade.",
+      "tags": [
+        "keys",
+        "pressure",
+        "playable"
+      ],
+      "values": {
+        "recording": 8,
+        "attack": 330,
+        "release": 1750,
+        "cutoff": 3200,
+        "filter_env": 0,
+        "space": 0.32,
+        "velocity": 0.75
+      }
+    },
+    {
+      "name": "Loose string",
+      "group": "Keys",
+      "desc": "A bright wire attack with a resonant filter.",
+      "tags": [
+        "keys",
+        "pressure",
+        "playable"
+      ],
+      "values": {
+        "recording": 9,
+        "attack": 2,
+        "release": 340,
+        "cutoff": 7900,
+        "filter_env": 0,
+        "space": 0.08,
+        "velocity": 0.75
+      }
+    },
+    {
+      "name": "Fingertips",
+      "group": "Keys",
+      "desc": "Low skin with a short pitch-like filter sweep.",
+      "tags": [
+        "keys",
+        "pressure",
+        "playable"
+      ],
+      "values": {
+        "recording": 10,
+        "attack": 1,
+        "release": 130,
+        "cutoff": 3500,
+        "filter_env": 24,
+        "space": 0.08,
+        "velocity": 0.75
+      }
+    },
+    {
+      "name": "Eight cuts",
+      "group": "Slices",
+      "desc": "Eight equal slices of your recording.",
+      "tags": [
+        "slice",
+        "chop",
+        "pad"
+      ],
+      "values": {
+        "mode": 1,
+        "recording": 0,
+        "parts": 8,
+        "cut_by": 1,
+        "choke": 2,
+        "stretch": 1,
+        "press_to": 4
+      }
+    },
+    {
+      "name": "Hit finder",
+      "group": "Slices",
+      "desc": "Start slices on detected attacks in your recording.",
+      "tags": [
+        "slice",
+        "chop",
+        "pad"
+      ],
+      "values": {
+        "mode": 1,
+        "recording": 0,
+        "parts": 16,
+        "cut_by": 0,
+        "choke": 2,
+        "stretch": 1,
+        "press_to": 4
+      }
+    },
+    {
+      "name": "Tin fragments",
+      "group": "Slices",
+      "desc": "Four short metallic fragments with mutual choke.",
+      "tags": [
+        "slice",
+        "chop",
+        "pad"
+      ],
+      "values": {
+        "mode": 1,
+        "recording": 6,
+        "parts": 4,
+        "cut_by": 1,
+        "choke": 2,
+        "stretch": 1,
+        "press_to": 4
+      }
+    },
+    {
+      "name": "Marked phrases",
+      "group": "Slices",
+      "desc": "Start each pad at a WAV cue, falling back to equal cuts.",
+      "tags": [
+        "slice",
+        "chop",
+        "pad"
+      ],
+      "values": {
+        "mode": 1,
+        "recording": 0,
+        "parts": 16,
+        "cut_by": 3,
+        "choke": 2,
+        "stretch": 1,
+        "press_to": 4
+      }
+    },
+    {
+      "name": "Half-speed pluck",
+      "group": "Slices",
+      "desc": "Slow down six plucked fragments.",
+      "tags": [
+        "slice",
+        "chop",
+        "pad"
+      ],
+      "values": {
+        "mode": 1,
+        "recording": 7,
+        "parts": 6,
+        "cut_by": 1,
+        "choke": 2,
+        "stretch": 2,
+        "press_to": 4
+      }
+    },
+    {
+      "name": "Skin repeats",
+      "group": "Slices",
+      "desc": "Press to repeat grid slices of the low skin.",
+      "tags": [
+        "slice",
+        "chop",
+        "pad"
+      ],
+      "values": {
+        "mode": 1,
+        "recording": 10,
+        "parts": 8,
+        "cut_by": 2,
+        "choke": 2,
+        "stretch": 1,
+        "press_to": 4
+      }
+    }
+  ],
+  "layer-synth": [
+    {
+      "name": "Hushed choir",
+      "group": "Layers",
+      "desc": "Quiet layers that bloom from the middle.",
+      "tags": [
+        "pad",
+        "texture",
+        "layers"
+      ],
+      "values": {
+        "ground_level": 0.15,
+        "body_level": 0.55,
+        "air_level": 0.28,
+        "pulse_level": 0.06,
+        "tone": -0.31,
+        "space": 0.5,
+        "motion": 0.32,
+        "rhythm": 0.18,
+        "attack": 0.22,
+        "body_place": -0.2,
+        "air_place": 0.2
+      }
+    },
+    {
+      "name": "Cellar organ",
+      "group": "Layers",
+      "desc": "Strong octave below a steady middle.",
+      "tags": [
+        "pad",
+        "texture",
+        "layers"
+      ],
+      "values": {
+        "ground_level": 0.72,
+        "body_level": 0.27,
+        "air_level": 0.08,
+        "pulse_level": 0,
+        "tone": -0.3,
+        "space": 0.06,
+        "motion": 0.02,
+        "rhythm": 0.18,
+        "attack": 0,
+        "body_place": -0.2,
+        "air_place": 0.2
+      }
+    },
+    {
+      "name": "Rising dust",
+      "group": "Layers",
+      "desc": "A bright upper layer moves above held notes.",
+      "tags": [
+        "pad",
+        "texture",
+        "layers"
+      ],
+      "values": {
+        "ground_level": 0.1,
+        "body_level": 0.3,
+        "air_level": 0.48,
+        "pulse_level": 0.09,
+        "tone": 0.24,
+        "space": 0.34,
+        "motion": 0.47,
+        "rhythm": 0.18,
+        "attack": 0,
+        "body_place": -0.2,
+        "air_place": 0.2
+      }
+    },
+    {
+      "name": "Wide felt",
+      "group": "Layers",
+      "desc": "Muted highs and a wide moving string layer.",
+      "tags": [
+        "pad",
+        "texture",
+        "layers"
+      ],
+      "values": {
+        "ground_level": 0.28,
+        "body_level": 0.4,
+        "air_level": 0.12,
+        "pulse_level": 0.09,
+        "tone": -0.4,
+        "space": 0.14,
+        "motion": 0.15,
+        "rhythm": 0.18,
+        "attack": 0,
+        "body_place": -0.2,
+        "air_place": 0.2
+      }
+    },
+    {
+      "name": "Clockwork",
+      "group": "Layers",
+      "desc": "An eighth-note pulse beside a short body.",
+      "tags": [
+        "pad",
+        "texture",
+        "layers"
+      ],
+      "values": {
+        "ground_level": 0.22,
+        "body_level": 0.25,
+        "air_level": 0.12,
+        "pulse_level": 0.45,
+        "tone": 0.12,
+        "space": 0.09,
+        "motion": 0.23,
+        "rhythm": 0.84,
+        "attack": 0,
+        "body_place": -0.2,
+        "air_place": 0.2
+      }
+    },
+    {
+      "name": "Signal flare",
+      "group": "Layers",
+      "desc": "Bright high layer with animated harmonics.",
+      "tags": [
+        "pad",
+        "texture",
+        "layers"
+      ],
+      "values": {
+        "ground_level": 0.12,
+        "body_level": 0.2,
+        "air_level": 0.45,
+        "pulse_level": 0.21,
+        "tone": 0.4,
+        "space": 0.31,
+        "motion": 0.56,
+        "rhythm": 0.84,
+        "attack": 0,
+        "body_place": -0.2,
+        "air_place": 0.2
+      }
+    },
+    {
+      "name": "Night train",
+      "group": "Layers",
+      "desc": "Dark rolling pulse under moving strings.",
+      "tags": [
+        "pad",
+        "texture",
+        "layers"
+      ],
+      "values": {
+        "ground_level": 0.37,
+        "body_level": 0.22,
+        "air_level": 0.05,
+        "pulse_level": 0.32,
+        "tone": -0.19,
+        "space": 0.22,
+        "motion": 0.45,
+        "rhythm": 0.84,
+        "attack": 0,
+        "body_place": -0.2,
+        "air_place": 0.2
+      }
+    },
+    {
+      "name": "String and stone",
+      "group": "Layers",
+      "desc": "A still, strong centre with a low shadow.",
+      "tags": [
+        "pad",
+        "texture",
+        "layers"
+      ],
+      "values": {
+        "ground_level": 0.15,
+        "body_level": 0.61,
+        "air_level": 0.09,
+        "pulse_level": 0.15,
+        "tone": -0.12,
+        "space": 0.23,
+        "motion": 0.06,
+        "rhythm": 0.18,
+        "attack": 0,
+        "body_place": -0.2,
+        "air_place": 0.2
+      }
+    },
+    {
+      "name": "Glass canopy",
+      "group": "Layers",
+      "desc": "Light upper notes over a distant resonant body.",
+      "tags": [
+        "pad",
+        "texture",
+        "layers"
+      ],
+      "values": {
+        "ground_level": 0.09,
+        "body_level": 0.32,
+        "air_level": 0.4,
+        "pulse_level": 0.08,
+        "tone": 0.31,
+        "space": 0.65,
+        "motion": 0.21,
+        "rhythm": 0.18,
+        "attack": 0.22,
+        "body_place": -0.2,
+        "air_place": 0.2
+      }
+    },
+    {
+      "name": "Thin ice",
+      "group": "Layers",
+      "desc": "A high suspended texture without the bass octave.",
+      "tags": [
+        "pad",
+        "texture",
+        "layers"
+      ],
+      "values": {
+        "ground_level": 0,
+        "body_level": 0.23,
+        "air_level": 0.56,
+        "pulse_level": 0.09,
+        "tone": 0.13,
+        "space": 0.38,
+        "motion": 0.1,
+        "rhythm": 0.18,
+        "attack": 0,
+        "body_place": -0.2,
+        "air_place": 0.2
+      }
+    },
+    {
+      "name": "Ink wash",
+      "group": "Layers",
+      "desc": "Long dark sustain with a soft onset.",
+      "tags": [
+        "pad",
+        "texture",
+        "layers"
+      ],
+      "values": {
+        "ground_level": 0.24,
+        "body_level": 0.46,
+        "air_level": 0.12,
+        "pulse_level": 0,
+        "tone": -0.52,
+        "space": 0.66,
+        "motion": 0.38,
+        "rhythm": 0.18,
+        "attack": 0.22,
+        "body_place": -0.2,
+        "air_place": 0.2
+      }
+    },
+    {
+      "name": "Bright steps",
+      "group": "Layers",
+      "desc": "Pulsed bright notes with a crisp attack.",
+      "tags": [
+        "pad",
+        "texture",
+        "layers"
+      ],
+      "values": {
+        "ground_level": 0.12,
+        "body_level": 0.3,
+        "air_level": 0.25,
+        "pulse_level": 0.27,
+        "tone": 0.24,
+        "space": 0.13,
+        "motion": 0.16,
+        "rhythm": 0.84,
+        "attack": 0,
+        "body_place": -0.2,
+        "air_place": 0.2
+      }
+    }
+  ],
+  "multi-fx": [
+    {
+      "name": "Double quartet",
+      "group": "Performance",
+      "desc": "A wide moving double.",
+      "tags": [
+        "motion",
+        "effect"
+      ],
+      "values": {
+        "mode": 0,
+        "push": 0.4,
+        "space": 0.1,
+        "dirt": 0.04,
+        "push_over": 0,
+        "width": 1.2,
+        "mix": 0.65
+      }
+    },
+    {
+      "name": "High ceiling",
+      "group": "Performance",
+      "desc": "High echoes hanging over held notes.",
+      "tags": [
+        "motion",
+        "effect"
+      ],
+      "values": {
+        "mode": 1,
+        "push": 0.66,
+        "space": 0.63,
+        "dirt": 0.04,
+        "push_over": 0,
+        "width": 1.2,
+        "mix": 0.65
+      }
+    },
+    {
+      "name": "Resonant frame",
+      "group": "Performance",
+      "desc": "A short resonant body that remembers a chord.",
+      "tags": [
+        "motion",
+        "effect"
+      ],
+      "values": {
+        "mode": 2,
+        "push": 0.53,
+        "space": 0.55,
+        "dirt": 0.14,
+        "push_over": 0,
+        "width": 1.2,
+        "mix": 0.65
+      }
+    },
+    {
+      "name": "Frosted cloud",
+      "group": "Performance",
+      "desc": "A soft moving cloud of overlapping grains.",
+      "tags": [
+        "motion",
+        "effect"
+      ],
+      "values": {
+        "mode": 3,
+        "push": 0.35,
+        "space": 0.47,
+        "dirt": 0.02,
+        "push_over": 0,
+        "width": 1.2,
+        "mix": 0.65
+      }
+    },
+    {
+      "name": "Brass swell",
+      "group": "Performance",
+      "desc": "Thicken a sustained line with a delayed double.",
+      "tags": [
+        "motion",
+        "effect"
+      ],
+      "values": {
+        "mode": 4,
+        "push": 0.74,
+        "space": 0.23,
+        "dirt": 0.23,
+        "push_over": 0,
+        "width": 1.2,
+        "mix": 0.65
+      }
+    },
+    {
+      "name": "Hard front",
+      "group": "Performance",
+      "desc": "Accentuate the start of each beat.",
+      "tags": [
+        "motion",
+        "effect"
+      ],
+      "values": {
+        "mode": 5,
+        "push": 0.51,
+        "space": 0.24,
+        "dirt": 0.37,
+        "push_over": 0,
+        "width": 1.2,
+        "mix": 0.65
+      }
+    },
+    {
+      "name": "Lift",
+      "group": "Performance",
+      "desc": "Increasing upward motion over two seconds.",
+      "tags": [
+        "motion",
+        "effect"
+      ],
+      "values": {
+        "mode": 6,
+        "push": 0.63,
+        "space": 0.43,
+        "dirt": 0.12,
+        "push_over": 2,
+        "width": 1.2,
+        "mix": 0.65
+      }
+    },
+    {
+      "name": "Descent",
+      "group": "Performance",
+      "desc": "A slow downward pitch trail.",
+      "tags": [
+        "motion",
+        "effect"
+      ],
+      "values": {
+        "mode": 7,
+        "push": 0.65,
+        "space": 0.4,
+        "dirt": 0.09,
+        "push_over": 2,
+        "width": 1.2,
+        "mix": 0.65
+      }
+    },
+    {
+      "name": "Four shadows",
+      "group": "Performance",
+      "desc": "Alternating long and short pulses.",
+      "tags": [
+        "motion",
+        "effect"
+      ],
+      "values": {
+        "mode": 8,
+        "push": 0.87,
+        "space": 0.07,
+        "dirt": 0.06,
+        "push_over": 0,
+        "width": 1.2,
+        "mix": 0.65
+      }
+    },
+    {
+      "name": "Cold wire",
+      "group": "Performance",
+      "desc": "A ringing metal edge on a pitched line.",
+      "tags": [
+        "motion",
+        "effect"
+      ],
+      "values": {
+        "mode": 9,
+        "push": 0.63,
+        "space": 0.18,
+        "dirt": 0.19,
+        "push_over": 0,
+        "width": 1.2,
+        "mix": 0.65
+      }
+    },
+    {
+      "name": "Full stack",
+      "group": "Performance",
+      "desc": "Dense clipping for a sustained midrange.",
+      "tags": [
+        "motion",
+        "effect"
+      ],
+      "values": {
+        "mode": 10,
+        "push": 0.76,
+        "space": 0.13,
+        "dirt": 0.8,
+        "push_over": 0,
+        "width": 1.2,
+        "mix": 0.65
+      }
+    },
+    {
+      "name": "Small radio",
+      "group": "Performance",
+      "desc": "Narrow, grainy speaker colour.",
+      "tags": [
+        "motion",
+        "effect"
+      ],
+      "values": {
+        "mode": 11,
+        "push": 0.82,
+        "space": 0.04,
+        "dirt": 0.33,
+        "push_over": 0,
+        "width": 0.65,
+        "mix": 0.65
+      }
+    }
+  ],
+  "electric-piano": [
+    {
+      "name": "Felt to Foil",
+      "group": "Keys",
+      "desc": "Soft reed with pressure growl and slide-controlled pickup offset.",
+      "tags": [
+        "reed",
+        "expressive",
+        "pressure"
+      ],
+      "values": {
+        "type": 1,
+        "hardness": 0.22,
+        "distance": 1.75,
+        "bell": 0.33,
+        "drive": 5,
+        "tremolo": 0.13,
+        "press_to": 0,
+        "press": 0.75,
+        "slide_to": 0,
+        "slide": 0.58
+      }
+    }
+  ],
+  "synth": [
+    {
+      "name": "Glass Bellows",
+      "group": "Pads",
+      "desc": "Triangle with a quiet upper pulse. Press for brightness and slide for pulse width.",
+      "tags": [
+        "airy",
+        "glassy",
+        "pressure",
+        "pad"
+      ],
+      "values": {
+        "wave": 1.0,
+        "wave_2": 0.3333333333333333,
+        "pitch_2": 0.6,
+        "osc_balance": 0.22,
+        "attack": 160,
+        "release": 930,
+        "cutoff": 1250,
+        "press_to": 0,
+        "press": 0.64,
+        "slide_to": 0.3333333333333333,
+        "slide": 0.51
+      }
+    }
+  ],
+  "guitar-fx": [
+    {
+      "name": "Clean shimmer",
+      "group": "Guitar",
+      "desc": "Amp with gentle chorus.",
+      "tags": [
+        "guitar",
+        "amp"
+      ],
+      "values": {
+        "pedal_drive": 0,
+        "modulation": 0.35,
+        "delay": 0.05,
+        "reverb": 0.23,
+        "delay_free": 420,
+        "repeats": 0.39,
+        "comp_on": false,
+        "mod_beat": 0,
+        "mod_rate": 0.35,
+        "pedal_tone": 0.61
+      }
+    },
+    {
+      "name": "Short slap",
+      "group": "Guitar",
+      "desc": "Amp with a short single echo.",
+      "tags": [
+        "guitar",
+        "amp"
+      ],
+      "values": {
+        "pedal_drive": 0.13,
+        "modulation": 0,
+        "delay": 0.36,
+        "reverb": 0.07,
+        "delay_free": 94,
+        "repeats": 0.12,
+        "comp_on": false,
+        "mod_beat": 0,
+        "mod_rate": 0.35,
+        "pedal_tone": 0.61
+      }
+    },
+    {
+      "name": "Worn cabinet",
+      "group": "Guitar",
+      "desc": "Amp with a dark pedal and short room.",
+      "tags": [
+        "guitar",
+        "amp"
+      ],
+      "values": {
+        "pedal_drive": 0.54,
+        "modulation": 0,
+        "delay": 0.1,
+        "reverb": 0.09,
+        "delay_free": 420,
+        "repeats": 0.39,
+        "comp_on": false,
+        "mod_beat": 0,
+        "mod_rate": 0.35,
+        "pedal_tone": 0.24
+      }
+    },
+    {
+      "name": "Slow glass",
+      "group": "Guitar",
+      "desc": "Amp with slow modulation and delay.",
+      "tags": [
+        "guitar",
+        "amp"
+      ],
+      "values": {
+        "pedal_drive": 0,
+        "modulation": 0.43,
+        "delay": 0.35,
+        "reverb": 0.42,
+        "delay_free": 420,
+        "repeats": 0.39,
+        "comp_on": false,
+        "mod_beat": 0,
+        "mod_rate": 0.35,
+        "pedal_tone": 0.61
+      }
+    },
+    {
+      "name": "Dry punch",
+      "group": "Guitar",
+      "desc": "Amp with compressed pick attack.",
+      "tags": [
+        "guitar",
+        "amp"
+      ],
+      "values": {
+        "pedal_drive": 0.18,
+        "modulation": 0,
+        "delay": 0,
+        "reverb": 0,
+        "delay_free": 420,
+        "repeats": 0.39,
+        "comp_on": true,
+        "mod_beat": 0,
+        "mod_rate": 0.35,
+        "pedal_tone": 0.61
+      }
+    },
+    {
+      "name": "Big room",
+      "group": "Guitar",
+      "desc": "Amp with wide late reflections.",
+      "tags": [
+        "guitar",
+        "amp"
+      ],
+      "values": {
+        "pedal_drive": 0.06,
+        "modulation": 0.1,
+        "delay": 0.15,
+        "reverb": 0.56,
+        "delay_free": 420,
+        "repeats": 0.39,
+        "comp_on": false,
+        "mod_beat": 0,
+        "mod_rate": 0.35,
+        "pedal_tone": 0.61
+      }
+    }
+  ]
+}

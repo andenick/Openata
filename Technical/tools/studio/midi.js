@@ -1,6 +1,7 @@
-// Edit only attack velocities where they occur in the original byte stream.
-// Track order, running status, expressive controllers, tempo and note-offs stay exact.
+// Standard MIDI 0/1. Velocity edits patch the input; only timing edits rebuild affected tracks.
 const Midi = (() => {
+  const lane = n => n.track + '/' + n.pitch
+  const mod = (x,n) => ((x%n)+n)%n
   function read(data) {
     const bytes = new Uint8Array(data), view = new DataView(bytes.buffer)
     if (bytes.length > 32 * 1024 * 1024) throw Error('Choose a MIDI file under 32 MB.')
@@ -25,64 +26,220 @@ const Midi = (() => {
     if (format > 1 || !tracks || (format === 0 && tracks !== 1) || ppq === 0 || ppq > 32767)
       throw Error('Use a beat-based MIDI file of type 0 or 1.')
     i = 8 + header
-    const notes = []
+    const notes = [], chunks = [], controls = new Map(), uncertain = new Set()
+    let count = 0
     for (let track = 1; track <= tracks; track++) {
       if (tag() !== 'MTrk') throw Error('Expected a MIDI track.')
-      const size = num(4)
+      const size = num(4), events = [], held = new Map()
       need(size)
       end = i + size
+      const chunk = {start:i, end, events}
+      chunks.push(chunk)
       let time = 0, running = 0
       while (i < end) {
+        // Bound memory even for controller-only files made of tiny events.
+        if (++count > 500000) throw Error('Select an excerpt of up to 500,000 events.')
         time += variable()
         need(1)
-        const status = bytes[i] >= 128 ? get() : running
+        const start = i, status = bytes[i] >= 128 ? get() : running
         if (!status) throw Error('Missing channel status.')
+        const event = {tick:time, start, status}
+        events.push(event)
         if (status >= 240) {
           running = 0
-          if (status === 255) get()
-          else if (status !== 240 && status !== 247) throw Error('Unsupported system status.')
+          if (status === 255) {
+            if (get() === 47) chunk.stop = time
+          } else if (status !== 240 && status !== 247) throw Error('Unsupported system status.')
           const n = variable()
           need(n); i += n
-          continue
+          if (chunk.stop !== undefined && (n || i !== end)) throw Error('Invalid end-of-track event.')
+        } else {
+          running = status
+          const cmd = status >> 4, pitch = get(), v = cmd === 12 || cmd === 13 ? 0 : get()
+          if (pitch > 127 || v > 127) throw Error('Invalid MIDI data byte.')
+          const channel = 1 + (status & 15), key = channel * 128 + pitch
+          if (cmd === 9 && v > 0) {
+            if (notes.length >= 100000) throw Error('Select an excerpt of up to 100,000 notes.')
+            const note = {beat:time / ppq, pitch, velocity:v, channel, track, offset:i-1, tick:time, on:event, key}
+            notes.push(note)
+            if (held.has(key)) uncertain.add(key)
+            held.set(key, note)
+          } else if (cmd === 8 || cmd === 9) {
+            if (held.has(key)) held.get(key).off = event
+            else uncertain.add(key)
+            held.delete(key)
+          } else {
+            if (!controls.has(channel)) controls.set(channel, [])
+            controls.get(channel).push(time)
+          }
         }
-        running = status
-        const cmd = status >> 4, pitch = get(), v = cmd === 12 || cmd === 13 ? 0 : get()
-        if (pitch > 127 || v > 127) throw Error('Invalid MIDI data byte.')
-        if (cmd === 9 && v > 0) {
-          if (notes.length >= 100000) throw Error('Select an excerpt of up to 100,000 notes.')
-          notes.push({beat: time / ppq, pitch, velocity:v, channel:1 + (status & 15), track, offset:i-1})
-        }
+        event.end = i
       }
+      for (const key of held.keys()) uncertain.add(key)
+      chunk.stop ??= time
       end = bytes.length
     }
     if (!notes.length) throw Error('No sounding note attacks found.')
-    return {notes:notes.sort((a,b)=>a.beat-b.beat), bytes, ppq, tracks}
+    for (const times of controls.values()) times.sort((a,b)=>a-b)
+    notes.sort((a,b)=>a.tick-b.tick)
+    // An SMF player can merge tracks. Do not guess how it pairs overlapping copies of the same key.
+    const last = new Map()
+    for (const n of notes) {
+      if (last.get(n.key)?.off?.tick > n.tick) uncertain.add(n.key)
+      last.set(n.key,n)
+    }
+    return {notes, bytes, ppq, tracks, chunks, controls, uncertain}
   }
-  function write(file, values) {
-    if (!file.bytes || values.length !== file.notes.length) throw Error('This preview has no matching file.')
-    const result = file.bytes.slice()
-    values.forEach((v,i) => {
-      if (!Number.isInteger(v) || v < 1 || v > 127) throw Error('Invalid velocity.')
-      result[file.notes[i].offset] = v
+
+  // Keep attacks and releases on the same side of channel expression, program and pedal changes.
+  function crosses(times, tick, shift) {
+    if (!times) return false
+    const left = Math.min(tick,tick+shift), right = Math.max(tick,tick+shift)
+    let lo=0, hi=times.length
+    while (lo<hi) {
+      const mid = (hi+lo)>>1
+      if (times[mid]<left) lo=mid+1
+      else hi=mid
+    }
+    return times[lo]<=right
+  }
+
+  // Drift is a deterministic function of the original position within the cycle.
+  // Repeated notes at the same phase move by identical whole ticks, even after 128 loops.
+  function groove(file, options) {
+    const {notes,ppq} = file, shifts = new Int32Array(notes.length)
+    const {lanes=[], amount, unit, cycle, origin=0} = options
+    const edits = new Map(lanes.map(d=>[lane(d),d]))
+    const reasons = {}, summary = new Map()
+    for (const id of edits.keys()) summary.set(id,{hits:0,moved:0,low:Infinity,high:-Infinity,blocked:0})
+    const result = {shifts,reasons,summary,moved:0,blocked:0}
+    if (!lanes.length) return result
+    if (!file.chunks || !ppq) throw Error('Open a MIDI file for drum timing.')
+    const held = new Set()
+    function block(i, reason) {
+      if (held.has(i)) return
+      shifts[i]=0
+      held.add(i)
+      reasons[reason]=(reasons[reason]||0)+1
+      result.blocked++
+    }
+    for (let i=0;i<notes.length;i++) {
+      const n=notes[i], d=edits.get(lane(n))
+      if (!d || d.pin || !amount || !(d.offset || d.drift)) continue
+      const phase = Math.round(mod(n.beat-origin,cycle)/cycle*1e6)%1e6
+      const wave = Math.sin(phase*12.9898 + n.pitch*78.233 + n.track*39.425)*43758.5453
+      const delta = (d.offset+d.drift*(2*(wave-Math.floor(wave))-1))*amount*ppq*4/(unit*10000)
+      const shift = Math.sign(delta)*Math.round(Math.abs(delta))
+      if (!Number.isFinite(shift) || Math.abs(shift)>4*ppq) throw Error('Invalid timing offset.')
+      if (!shift) continue
+      if (file.uncertain.has(n.key) || !n.off) block(i,'ambiguous or missing releases')
+      else if (n.tick+shift<0 || n.off.tick+shift>file.chunks[n.track-1].stop) block(i,'track boundaries')
+      else if (crosses(file.controls.get(n.channel),n.tick,shift) || crosses(file.controls.get(n.channel),n.off.tick,shift))
+        block(i,'controller changes')
+      else shifts[i]=shift
+    }
+    // Reject collisions in both directions. Restoring one pair can invalidate its other neighbour.
+    // Each note can revert at most once, so this work is bounded even on long chains of repeats.
+    const last = new Map(), prev = [], next = [], pending = []
+    notes.forEach((n,i)=>{
+      if (last.has(n.key)) {
+        prev[i]=last.get(n.key)
+        next[prev[i]]=i
+        pending.push(i)
+      }
+      last.set(n.key,i)
+    })
+    while (pending.length) {
+      const b=pending.pop(), a=prev[b]
+      if (!shifts[a] && !shifts[b]) continue
+      const left=notes[a], right=notes[b]
+      const gap=right.tick+shifts[b]-left.off.tick-shifts[a]
+      if (gap>0 || (gap===0 && left.track===right.track)) continue
+      if (shifts[a]) { block(a,'repeated notes'); if (prev[a]!==undefined) pending.push(a) }
+      if (shifts[b]) { block(b,'repeated notes'); if (next[b]!==undefined) pending.push(next[b]) }
+    }
+    notes.forEach((n,i)=>{
+      const r=summary.get(lane(n))
+      if (!r) return
+      r.hits++
+      if (held.has(i)) r.blocked++
+      if (shifts[i]) {r.moved++; result.moved++}
+      r.low=Math.min(r.low,shifts[i])
+      r.high=Math.max(r.high,shifts[i])
     })
     return result
   }
+
+  function deltaLength(n) {
+    if (!Number.isInteger(n) || n<0 || n>0x0fffffff) throw Error('Timing produces a MIDI gap larger than four bytes.')
+    return n<128 ? 1 : n<16384 ? 2 : n<2097152 ? 3 : 4
+  }
+  function retime(chunk, changes, source) {
+    const events=chunk.events.map(e=>({event:e,tick:e.tick+(changes.get(e)??0)}))
+    events.sort((a,b)=>a.tick-b.tick || a.event.start-b.event.start)
+    let size=0, last=0
+    for (const {event:e,tick} of events) {
+      size+=deltaLength(tick-last)+(e.end-e.start)+(source[e.start]<128?1:0)
+      last=tick
+    }
+    const out=new Uint8Array(8+size)
+    out.set([77,84,114,107])
+    new DataView(out.buffer).setUint32(4,size)
+    let pos=8
+    last=0
+    for (const {event:e,tick} of events) {
+      const delta=tick-last
+      for (let k=(deltaLength(delta)-1)*7;k>0;k-=7) out[pos++]=128|((delta>>>k)&127)
+      out[pos++]=delta&127
+      // Make implicit running status explicit. Events may have crossed another channel or meta event.
+      if (source[e.start]<128) out[pos++]=e.status
+      out.set(source.subarray(e.start,e.end),pos)
+      pos+=e.end-e.start
+      last=tick
+    }
+    return out
+  }
+
+  function write(file, values, options={}) {
+    if (!file.bytes || values.length !== file.notes.length) throw Error('This preview has no matching file.')
+    const result = file.bytes.slice(), changes = new Map(), tracks = new Set()
+    const {shifts}=groove(file,options)
+    for (let i=0;i<file.notes.length;i++) {
+      const n=file.notes[i], v=values[i]
+      if (!Number.isInteger(v) || v < 1 || v > 127) throw Error('Invalid velocity.')
+      result[n.offset] = v
+      if (shifts[i]) {
+        changes.set(n.on,shifts[i]); changes.set(n.off,shifts[i]); tracks.add(n.track)
+      }
+    }
+    if (!changes.size) return result
+    const parts=[result.subarray(0,file.chunks[0].start-8)]
+    file.chunks.forEach((chunk,i)=>{
+      parts.push(tracks.has(i+1)?retime(chunk,changes,result):result.subarray(chunk.start-8,chunk.end))
+    })
+    parts.push(result.subarray(file.chunks.at(-1).end))
+    const out=new Uint8Array(parts.reduce((sum,p)=>sum+p.length,0))
+    let at=0
+    for (const p of parts) {out.set(p,at);at+=p.length}
+    return out
+  }
   function shape(notes, options) {
-    const {groups,cycle,accent,arc,ramp,amount,track,pitch} = options
+    const {groups,cycle,accent,arc,ramp,amount,track,pitch,origin=0,lanes=[]} = options
+    const pinned = new Set(lanes.filter(d=>d.pin).map(lane))
     const total = groups.reduce((x,y)=>x+y,0), edges = new Set()
     let n = 0
     for (const g of groups) { edges.add(n); n+=g }
     return notes.map(note => {
-      if ((track && track !== note.track) || (pitch !== '' && Number(pitch) !== note.pitch)) return note.velocity
-      const phase = note.beat / cycle % 1, step = phase * total
+      if ((track && track !== note.track) || (pitch !== '' && Number(pitch) !== note.pitch) || pinned.has(lane(note))) return note.velocity
+      const phase = mod(note.beat-origin,cycle)/cycle, step = phase * total
       const near = Math.round(step)
       const strong = Math.abs(step-near) < 0.1 && edges.has(near%total)
       const offset = (strong ? accent : -accent * 0.3) + arc * Math.sin(2*Math.PI*phase-Math.PI/2) + ramp * (phase * 2 - 1)
       return Math.max(1,Math.min(127,Math.round(note.velocity+offset*amount/100)))
     })
   }
-  // Estimate a straight, unshifted step layout. Never quantize or write the source.
-  function layout(notes, cycle, division) {
+  // Estimate a straight step layout. Never quantize or write the source.
+  function layout(notes, cycle, division, origin=0) {
     if (!Number.isFinite(cycle) || cycle<=0 || ![4,8,12,16,24,32,48,64].includes(division))
       throw Error('Unsupported step rate.')
     const steps=cycle*division/4
@@ -92,7 +249,7 @@ const Midi = (() => {
     for (const {track,pitch,beat} of notes) {
       const key=track+' / '+pitch
       if (!rows.has(key))rows.set(key,{key,used:new Set(),hits:0,offsets:0,collisions:0})
-      const r=rows.get(key), raw=beat*division/4, i=Math.round(raw)
+      const r=rows.get(key), raw=(beat-origin)*division/4, i=Math.round(raw)
       r.hits++
       if (Math.abs(raw-i)>1e-6) r.offsets++
       if (r.used.has(i)) r.collisions++
@@ -100,6 +257,6 @@ const Midi = (() => {
     }
     return {size,steps,rows:[...rows.values()]}
   }
-  return {read,write,shape,layout}
+  return {read,write,shape,layout,groove,lane}
 })()
 if (typeof module !== 'undefined') module.exports = Midi

@@ -1,5 +1,7 @@
-"""Make a portable offline reference and velocity editor directly from Openata's banks."""
+"""Make a portable offline reference and MIDI editor directly from Openata's banks."""
+import hashlib
 import json
+from collections import Counter
 import re
 import sys
 from pathlib import Path
@@ -32,6 +34,20 @@ def catalogue():
                 desc = re.search(r'desc:\s*"([^"]+)"', s)
                 values = {k: float(v) for k,v in re.findall(r'\("([^"]+)",\s*(-?\d+(?:\.\d+)?)\)',s)}
                 add(m[1], desc[1] if desc else '', 'Essentials', [], values)
+    for slug, bank in read(T/'native/presets.json').items():
+        target = next(t['name'] for t in tools if t['tool'] == slug)
+        for p in bank:
+            presets.append(dict(plugin='openata.'+slug, target=target, name=p['name'],
+                                desc=p['desc'], group=p['group'], tags=p['tags'],
+                                values=p['values'], movement=p.get('movement')))
+    # A renamed preset can still be found by its controls. Never guess between duplicate states.
+    def fingerprint(p):
+        state = [p['plugin'], p['values'], p['movement']]
+        return hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()[:24]
+    counts = Counter(map(fingerprint, presets))
+    for p in presets:
+        key = fingerprint(p)
+        p['alias'] = key if p['values'] and counts[key] == 1 else None
     rhythms = []
     for file in sorted((T/'data/rhythms').glob('*.json')):
         for r in read(file):
@@ -44,13 +60,13 @@ def catalogue():
             rhythms.append(item)
     if len({r['id'] for r in rhythms}) != len(rhythms):
         raise ValueError('Duplicate rhythm id')
-    return dict(presets=presets, rhythms=rhythms)
+    return dict(presets=presets, rhythms=rhythms, words={t['name']: t.get('search', []) for t in tools})
 
 
 def page(data):
     js = json.dumps(data, ensure_ascii=False, separators=(',',':')).replace('<', r'\u003c')
     text = (HERE/'index.html').read_text(encoding='utf8')
-    for key, value in [('STYLE', 'studio.css'), ('MIDI', 'midi.js'), ('APP', 'studio.js')]:
+    for key, value in [('STYLE', 'studio.css'), ('MIDI', 'midi.js'), ('STUDY', 'study.js'), ('APP', 'studio.js'), ('LIBRARY', 'library.js')]:
         text = text.replace(f'<!--{key}-->', (HERE/value).read_text(encoding='utf8'))
     return text.replace('<!--CATALOGUE-->', js)
 

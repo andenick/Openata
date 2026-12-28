@@ -9,7 +9,7 @@ def main():
     html=ROOT/'Outputs/Openata Studio.html'
     if page(data)!=html.read_text(encoding='utf8'):
         raise SystemExit('Regenerate Studio with python3 Technical/tools/studio/build.py')
-    banks=Counter(p['plugin'] for p in data['presets'])
+    banks=Counter(p['plugin'] for p in data['presets'] if not p['plugin'].startswith('openata.'))
     files={f.parent.name for f in (T/'plugins').glob('*/Cargo.toml')}
     planned={m['from']:t['name'] for t in read(T/'docs/tools.json')['tools']
              for m in t['modes']+t.get('absorbed',[]) if m.get('from')}

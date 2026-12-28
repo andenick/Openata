@@ -44,3 +44,40 @@ details p{margin:.9em 0}
 #lanes{font-variant-numeric:tabular-nums;color:var(--blue);max-height:180px;overflow:auto}
 #lanes div{padding:6px 0;border-bottom:1px solid var(--line)}
 #extensions p{margin:12px 0}
+.actions{flex-wrap:wrap}
+.fields .actions{align-self:end;gap:6px}
+.fields .actions button{padding:10px}
+#notice:not(:empty){position:sticky;bottom:15px;max-width:fit-content;background:#40291f;padding:10px 16px;border-radius:8px}
+#limits:empty{display:none}
+#limits,#comparisonError{color:#ffc58a}
+#grooveStatus{font-weight:400;margin-left:4px}
+.drum{display:grid;grid-template-columns:1.25fr .55fr 1fr 1fr 1.6fr auto;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.drum input:not([type=checkbox]){width:100%;display:block;margin-top:5px;padding:7px 10px;color:white}
+.drum input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;vertical-align:middle}
+.drum label,.roles{font-size:13px}
+.drum input:disabled{opacity:.5}
+.drum small,.roles{color:var(--blue)}
+#readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:14px 0}
+#readings>div{background:var(--panel);padding:16px;border-radius:10px}
+#readings h3{margin:0}
+#readings .fields{grid-template-columns:2fr 1fr 1fr;gap:10px}
+#readings input,#readings select{padding:8px}
+#readings p{margin-bottom:6px;color:white;font-size:14px}
+.pulses{display:flex;flex-wrap:wrap;gap:3px}
+.pulses span{background:linear-gradient(to top,#35502d var(--power),#283034 var(--power));min-width:26px;padding:12px 3px;text-align:center;border-radius:3px;flex:1;font-variant-numeric:tabular-nums}
+.pulses .edge{box-shadow:inset 0 -3px var(--accent)}
+.roles{margin-top:10px;max-height:155px;overflow:auto}
+.roles div{overflow-wrap:anywhere;padding:3px 0}
+#exportReport{margin-top:12px}
+#results .star:before{content:'★ ';color:var(--accent)}
+#destination,#filter{max-width:100%}
+@media(max-width:760px){
+  #readings{grid-template-columns:minmax(0,1fr)}
+  .drum{grid-template-columns:1fr 1fr;gap:10px}
+  #readings>div{padding:12px}
+  #readings .fields{grid-template-columns:1.35fr 1fr 1fr}
+  #readings .fields input,#readings .fields select{padding:7px 4px}
+  #groove .fields .actions button{flex:1}
+  header small{font-size:11px}
+  #library .row>*{min-width:0;flex:1 0 42%}
+}

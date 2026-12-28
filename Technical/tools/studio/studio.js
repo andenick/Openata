@@ -13,39 +13,87 @@ for (const [id,name,min,max,value] of sliders) {
   add(label,'output',value).htmlFor=id
   Object.assign(add(label,'input',''),{type:'range',min,max,value,id})
 }
-let file,values,section='dynamics'
+$('#choose').onclick=()=>$('#file').click()
+function showGrid() {
+  if(!$('#step').open)return
+  const lanes=$('#lanes'), info=$('#layout')
+  lanes.replaceChildren()
+  if(!values){info.textContent='Check cycle and grouping.';return}
+  const {track,pitch,cycle,origin}=settings()
+  const selected=previewNotes().filter(n=>(!track||n.track===track)&&(pitch===''||n.pitch===Number(pitch)))
+  const report=Midi.layout(selected,cycle,Number($('#division').value),origin)
+  if(!report){info.textContent='Choose a whole number of steps per cycle, up to 128.';return}
+  info.textContent=report.rows.length?'Use size '+report.size+' and set each active row to '+report.steps+' steps per cycle.':'No notes in this selection.'
+  for(const r of report.rows.slice(0,128))add(lanes,'div','Track / pitch '+r.key+'  ·  '+r.hits+' attacks  ·  '+r.offsets+' off grid  ·  '+r.collisions+' collisions')
+  if(report.rows.length>128)add(lanes,'small','Showing 128 lanes. Choose a track for a smaller list.')
+}
+$('#division').onchange=showGrid
+$('#step').ontoggle=showGrid
+document.addEventListener('updated',showGrid)
+let file,values,timing,section='dynamics'
+const config=Study.defaults()
+const emptyPattern=$('#pattern').textContent
+const drums = new Map(), lanes = new Map()
+function numeric(id) {
+  const input=$('#'+id)
+  if (!input.value || !input.validity.valid) throw Error('Check '+input.closest('label').textContent.trim()+'.')
+  return Number(input.value)
+}
+function download(name,body,type) {
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([body],{type}))
+  a.download=name
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+const saveJSON=(name,obj)=>download(name+'.json',JSON.stringify(obj,null,2),'application/json')
+const basename=()=>file.name.replace(/\.midi?$/i,'')
+const choices=(sel,current)=>{
+  for (const unit of [2,4,8,16,32]) sel.add(new Option('1/'+unit,unit))
+  sel.value=current
+}
+choices($('#unit'),4)
+function laneName(n) { return 'Track '+n.track+' · '+n.pitch }
+function previewNotes() {
+  return file.notes.map((n,i)=>({...n,beat:n.beat+(timing.shifts[i]?timing.shifts[i]/file.ppq:0)}))
+}
 function openClip(clip) {
   file=clip
+  drums.clear()
+  lanes.clear()
+  for (const n of file.notes) lanes.set(Midi.lane(n),n)
+  $('#origin').value=0
+  drawDrums()
   for (const id of ['track','pitch']) {
     const sel=$('#'+id)
     sel.length=1
     for (const value of [...new Set(file.notes.map(n=>n[id]))].sort((a,b)=>a-b))
       sel.add(new Option((id==='track'?'Track ':'Pitch ')+value,value))
   }
-  $('#source').textContent=file.name+' · '+file.notes.length.toLocaleString()+' attacks'
+  $('#source').textContent=file.name+' · '+file.notes.length.toLocaleString()+' attacks'+(file.ppq?' · '+file.ppq+' PPQ':'')
   update()
 }
 function settings() {
-  const raw=$('#groups').value.trim(), cycle=Number($('#cycle').value)
-  const groups=raw.split('+').map(Number)
-  if (!/^[1-9]\d?(\+[1-9]\d?)*$/.test(raw) || groups.reduce((a,b)=>a+b,0)>128)
-    throw Error('Enter positive groups adding up to 128 or less, such as 2+3+2.')
-  if (!(cycle>=.25 && cycle<=1024)) throw Error('Choose a cycle of 0.25 to 1,024 quarter notes.')
-  return {groups,cycle,pitch:$('#pitch').value,track:Number($('#track').value),
+  return {groups:Study.grouping($('#groups').value),cycle:numeric('cycle'),origin:numeric('origin'),
+    unit:numeric('unit'),pitch:$('#pitch').value,track:Number($('#track').value),division:numeric('division'),
+    lanes:[...drums.values()].map(d=>({...d,offset:numeric('offset-'+d.track+'-'+d.pitch),drift:numeric('drift-'+d.track+'-'+d.pitch)})),
     ...Object.fromEntries(sliders.map(([id])=>[id,Number($('#'+id).value)]))}
 }
 function draw() {
-  if(!values||section!=='dynamics') return
+  if(section!=='dynamics')return
   const canvas=$('canvas'),w=canvas.clientWidth,h=canvas.clientHeight,ratio=window.devicePixelRatio||1
   canvas.width=w*ratio;canvas.height=h*ratio
+  if(!w||!values)return
   const ctx=canvas.getContext('2d');ctx.scale(ratio,ratio)
-  const axis=h-23,start=Math.floor(file.notes[0].beat),length=Math.max(1,Math.ceil(file.notes.at(-1).beat+.125)-start)
+  const axis=h-23, shifted=(n,i)=>n.beat+(timing.shifts[i]?timing.shifts[i]/file.ppq:0)
+  let first=Infinity,last=-Infinity
+  file.notes.forEach((n,i)=>{first=Math.min(first,n.beat,shifted(n,i));last=Math.max(last,n.beat,shifted(n,i))})
+  const start=Math.floor(first),length=Math.max(1,Math.ceil(last+.125)-start)
   const step=Math.max(1,Math.ceil(length/(w/55))), xpos=t=>8+(t-start)*(w-22)/length
   ctx.font='12px system-ui';ctx.fillStyle='#9faeb4';ctx.strokeStyle='#394348'
   ctx.beginPath()
   for(let i=start;i<start+length;i+=step){
     const x=xpos(i)
-    ctx.moveTo(x,0);ctx.lineTo(x,axis);ctx.fillText(String(i+1),x-3,h-4)
+    ctx.moveTo(x,0);ctx.lineTo(x,axis);ctx.fillText(String(i),x-3,h-4)
   }
   for(const level of [0,32,64,96,127]){
     const y=axis*(1-level/128)
@@ -54,30 +102,41 @@ function draw() {
   ctx.stroke()
   const width=Math.max(1,Math.min(18,w*.55/file.notes.length)), bars=new Map()
   file.notes.forEach((note,i)=>{
-    const x=Math.floor(xpos(note.beat)),[a,b]=bars.get(x)||[0,0]
-    bars.set(x,[Math.max(a,note.velocity),Math.max(b,values[i])])
+    const x=Math.floor(xpos(note.beat)),y=Math.floor(xpos(shifted(note,i)))
+    if (!bars.has(x)) bars.set(x,[0,0])
+    if (!bars.has(y)) bars.set(y,[0,0])
+    bars.get(x)[0]=Math.max(bars.get(x)[0],note.velocity)
+    bars.get(y)[1]=Math.max(bars.get(y)[1],values[i])
   })
   ctx.strokeStyle='#bec9cf';ctx.fillStyle='#bdfa75'
   for(const [x,[a,b]] of bars) {
     ctx.fillRect(x-width/2,axis,width,-axis*b/128)
-    ctx.strokeRect(x-width/2-1,axis,width+2,-axis*a/128)
+    if(a)ctx.strokeRect(x-width/2-1,axis,width+2,-axis*a/128)
   }
 }
 function preview(next) {
   if(next.length!==file.notes.length||next.some(n=>!Number.isInteger(n)||n<1||n>127)) throw Error('Invalid velocity preview.')
   values=next
   const n=values.filter((v,i)=>v!==file.notes[i].velocity).length
-  $('#stats').textContent=n.toLocaleString()+' changed · peak '+values.reduce((a,b)=>Math.max(a,b),0)
-  $('#save').disabled=!file.bytes
-  draw()
+  $('#stats').textContent=n.toLocaleString()+' velocities · '+timing.moved.toLocaleString()+' moved · peak '+values.reduce((a,b)=>Math.max(a,b),0)
+  $('#save').disabled=!file.bytes||!!file.sample
+  drumStats();draw()
   document.dispatchEvent(new Event('updated'))
 }
 function update(){
   warn('')
   try{
     for(const [id] of sliders) $('output[for='+id+']').value=$('#'+id).value
-    preview(Midi.shape(file.notes,settings()))
-  }catch(e){values=null;$('#save').disabled=true;warn(e.message);document.dispatchEvent(new Event('updated'))}
+    const opts=settings()
+    timing=Midi.groove(file,opts)
+    preview(Midi.shape(file.notes,opts))
+  }catch(e){
+    values=timing=null
+    $('#save').disabled=true
+    $('#stats').textContent='Check controls'
+    drumStats();draw();warn(e.message)
+    document.dispatchEvent(new Event('updated'))
+  }
 }
 $('#file').onchange=async e=>{
   const input=e.target.files[0]
@@ -89,99 +148,167 @@ $('#file').onchange=async e=>{
   e.target.value=''
 }
 $('#save').onclick=()=>{
-  const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([Midi.write(file,values)],{type:'audio/midi'}))
-  a.download=file.name.replace(/\.midi?$/i,'')+' - Dynamics.mid'
-  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  try {
+    if(!values||file.sample)return
+    download(basename()+' - Dynamics.mid',Midi.write(file,values,settings()),'audio/midi')
+  }catch(e){warn(e.message)}
 }
-$('#reset').onclick=()=>{
-  for(const [id,,, ,v] of sliders) $('#'+id).value=id==='amount'?0:v
-  $('#pitch').value='';$('#track').value=0;$('#groups').value='3+3+2';$('#cycle').value=4
-  $('#pattern').textContent='Group starts receive accents. The curve repeats once per cycle.'
+function applyRecipe(s) {
+  for(const id of ['track','pitch','cycle','unit','origin','division',...sliders.map(([id])=>id)]) $('#'+id).value=s[id]
+  $('#groups').value=s.groups.join('+')
+  $('#pattern').textContent=emptyPattern
+  drums.clear()
+  for (const d of s.lanes) drums.set(Midi.lane(d),d)
+  drawDrums()
+  s.meters.forEach((m,i)=>{
+    $('#meterGroups'+i).value=m.groups.join('+')
+    $('#meterPhase'+i).value=m.phase
+    $('#meterUnit'+i).value=m.unit
+  })
   update()
 }
-for(const el of document.querySelectorAll('.fields input,.fields select')) el.oninput=update
+$('#reset').onclick=()=>applyRecipe({...config,amount:0})
+$('#loadRecipe').onclick=()=>$('#sideFile').click()
+$('#sideFile').onchange=async e=>{
+  const input=e.target.files[0]
+  if(!input)return
+  try {
+    if(input.size>128*1024)throw Error('Choose a recipe under 128 KB.')
+    const s=Study.recipe(await input.text(),file.notes,!!file.bytes)
+    applyRecipe(s)
+    $('#groove').open=!!s.lanes.length
+    $('#pattern').textContent='Loaded '+input.name+'. Review the preview before saving.'
+  } catch(e){warn(e.message)}
+  finally { e.target.value='' }
+}
+$('#exportRecipe').onclick=()=>{
+  try {
+    const recipe=Study.serialize({...settings(),meters:meters()})
+    Study.recipe(JSON.stringify(recipe),file.notes,!!file.bytes)
+    saveJSON(basename()+' - Dynamics',recipe)
+  }catch(e){warn(e.message)}
+}
+for(const el of document.querySelectorAll('.fields input,.fields select:not(#drum)')) el.oninput=update
+$('#groups').addEventListener('input',()=>{$('#pattern').textContent=emptyPattern})
 window.addEventListener('resize',draw)
-function tab(name){
-  section=name;warn('')
-  for(const b of document.querySelectorAll('nav button')) b.classList.toggle('on',b.dataset.tab===name)
-  $('#library').hidden=name==='dynamics';$('#dynamics').hidden=name!=='dynamics'
-  if(name==='dynamics'){draw();return}
-  const r=name==='rhythms'
-  $('#title').textContent=r?'Explore rhythms':'Find a sound'
-  const s=$('#search'),f=$('#filter')
-  s.value='';s.placeholder=r?'Place, name, instrument, feel or grouping…':'Preset, instrument, texture or tag…'
-  f.length=0;f.add(new Option(r?'All families':'All plugins',''))
-  for(const k of [...new Set(data[name].map(i=>r?i.family:i.plugin))].sort()) f.add(new Option(k,k))
-  s.oninput=f.onchange=search
-  search()
-}
-function search(){
-  const r=section==='rhythms',terms=$('#search').value.trim().toLowerCase().split(/\s+/),filter=$('#filter').value
-  const items=data[section].filter(x=>{
-    if(filter&&filter!==(r?x.family:x.plugin))return false
-    const text=[x.name,...(r?[x.people_or_place,x.countries,x.family,x.feel,x.other_names,x.roles,x.grouping.join('+')]:[x.plugin,x.target,x.group,x.tags,x.desc])].join(' ').toLowerCase()
-    return terms.every(k=>text.includes(k))
-  })
-  $('#count').textContent=items.length.toLocaleString()+' matches'
-  const results=$('#results');results.replaceChildren();results.scrollTop=0
-  const article=$('article');article.replaceChildren()
-  if(!items.length){add(article,'p','Try a different word or clear the filter.');return}
-  for(const item of items){
-    const b=add(results,'button',item.name)
-    add(b,'small',r?item.grouping.join('+')+' · '+item.family:item.plugin+' · '+item.group)
-    b.onclick=()=>{
-      $('#results .on')?.classList.remove('on');b.classList.add('on')
-      article.replaceChildren();article.scrollTop=0
-      const row=(tag,text)=>add(article,tag,text)
-      row('h2',item.name)
-      if(!r){
-        row('em',item.plugin+' / '+item.group+' · Rebuild destination · '+item.target)
-        row('p',item.desc);row('small',item.tags.join(' · '))
-        row('h3','Current controls')
-        row('pre',Object.entries(item.values).map(([k,v])=>k+'   '+v).join('\n')||'See the plugin source for the settings.')
-        if(item.movement){row('h3','Movement');row('pre',JSON.stringify(item.movement,null,2))}
-        row('small','Native Openata settings. Other instruments may use different units or ranges.')
-        return
-      }
-      row('em',item.people_or_place);row('p',item.what_it_is);row('p',item.feel)
-      row('small',item.roles.join(' · '));row('p',item.care)
-      row('h3','Grouping · '+item.grouping.join('+')+'   /   '+item.grid+' steps')
-      row('small','Reported tempo range '+item.tempo.join(' · ')+' · '+item.certainty)
-      if(item.usable){
-        row('button','Use grouping in Dynamics →').onclick=()=>{
-          $('#groups').value=item.grouping.join('+');$('#amount').value=80
-          $('#pattern').textContent='Grouping from '+item.name+'. Set the cycle length to fit your performance. Only group accents are transferred.'
-          tab('dynamics');update()
-        }
-      }else row('small',item.sacred?'Sacred context · reference only.':'Reference only · grouping or evidence needs review.')
-      row('h3','Research sources')
-      for(const s of item.sources){
-        const p=row('p','')
-        if(/^https?:\/\//i.test(s.url))Object.assign(add(p,'a',s.title),{href:s.url,target:'_blank',rel:'noopener noreferrer'})
-        else add(p,'span',s.title)
-        add(p,'small',s.how+' · '+s.gives)
-      }
+
+function drawDrums(){
+  const list=$('#drumRows'), choose=$('#drum')
+  list.replaceChildren()
+  choose.length=0
+  for (const [id,n] of lanes) if (!drums.has(id)) choose.add(new Option(laneName(n),id))
+  choose.disabled=$('#addDrum').disabled=!file.bytes||!choose.length||drums.size>=128
+  for (const [id,d] of drums) {
+    const row=add(list,'div','')
+    row.className='drum'
+    const suffix='-'+d.track+'-'+d.pitch
+    const name=add(add(row,'label',laneName(d)),'input','')
+    Object.assign(name,{value:d.name,maxLength:40,placeholder:'Role name'})
+    name.oninput=()=>{d.name=name.value; compare()}
+    const check=add(add(row,'label','Pin '),'input','')
+    Object.assign(check,{type:'checkbox',checked:d.pin})
+    check.onchange=()=>{d.pin=check.checked;drawDrums();update()}
+    for (const [key,text,min,max] of [['offset','Offset %',-50,50],['drift','Drift ± %',0,25]]){
+      const input=add(add(row,'label',text),'input','')
+      Object.assign(input,{type:'number',step:'any',min,max,value:d[key],disabled:d.pin,id:key+suffix})
+      input.oninput=()=>{if(input.validity.valid&&input.value)d[key]=+input.value;update()}
     }
+    add(row,'small','').id='stats'+suffix
+    const remove=add(row,'button','Remove')
+    remove.setAttribute('aria-label','Remove '+laneName(d))
+    remove.onclick=()=>{drums.delete(id);drawDrums();update()}
   }
-  results.firstChild.click()
 }
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab))
-openClip({name:'Test grid · open MIDI to save',notes:Array.from({length:32},(_,i)=>({beat:i/4,pitch:60,velocity:68+Math.round(23*Math.sin(i*.61)),track:1}))})
-$('#choose').onclick=()=>$('#file').click()
-function showGrid() {
-  if(!$('#step').open)return
-  const lanes=$('#lanes'), info=$('#layout')
-  lanes.replaceChildren()
-  if(!values){info.textContent='Check cycle and grouping.';return}
-  const {track,pitch,cycle}=settings()
-  const selected=file.notes.filter(n=>(!track||n.track===track)&&(pitch===''||n.pitch===Number(pitch)))
-  const report=Midi.layout(selected,cycle,Number($('#division').value))
-  if(!report){info.textContent='Choose a whole number of steps per cycle, up to 128.';return}
-  info.textContent=report.rows.length?'Use size '+report.size+' and set each active row to '+report.steps+' steps per cycle.':'No notes in this selection.'
-  for(const r of report.rows.slice(0,128))add(lanes,'div','Track / pitch '+r.key+'  ·  '+r.hits+' attacks  ·  '+r.offsets+' off grid  ·  '+r.collisions+' collisions')
-  if(report.rows.length>128)add(lanes,'small','Showing 128 lanes. Choose a track for a smaller list.')
+function drumStats(){
+  $('#grooveStatus').textContent=drums.size?' · '+drums.size+' rows'+(timing?.blocked?' · '+timing.blocked+' held':''):''
+  const signed=n=>(n>0?'+':'')+n
+  for(const [id,d] of drums) {
+    const s=timing?.summary.get(id)
+    $('#stats-'+d.track+'-'+d.pitch).textContent=!s?'Check controls':d.pin?'Pinned':s.moved+' / '+s.hits+' moved · '+
+      signed(s.low)+(s.low===s.high?'':' to '+signed(s.high))+' ticks'+(s.blocked?' · '+s.blocked+' held':'')
+  }
+  $('#limits').textContent=!file.bytes?'Open a MIDI file for drum timing.':!timing?.blocked?'':'Kept at original time · '+
+    Object.entries(timing.reasons).map(([k,v])=>v+' for '+k).join(' · ')
 }
-$('#division').onchange=showGrid
-$('#step').ontoggle=showGrid
-document.addEventListener('updated',showGrid)
+$('#addDrum').onclick=()=>{
+  const id=$('#drum').value, {track,pitch}=lanes.get(id)
+  drums.set(id,{track,pitch,name:'',pin:false,offset:0,drift:0})
+  drawDrums();update()
+}
+$('#timingOnly').onclick=()=>{
+  for(const id of ['accent','arc','ramp'])$('#'+id).value=0
+  $('#amount').value=100
+  update()
+}
+
+config.meters.forEach((meter,i)=>{
+  const card=add($('#readings'),'div','')
+  add(card,'h3','Meter '+(i?'B':'A'))
+  const fields=add(card,'div','')
+  fields.className='fields'
+  const groups=add(add(fields,'label','Grouping'),'input','')
+  Object.assign(groups,{id:'meterGroups'+i,value:meter.groups.join('+'),maxLength:255})
+  const unit=add(add(fields,'label','Cell'),'select','')
+  unit.id='meterUnit'+i
+  choices(unit,meter.unit)
+  const phase=add(add(fields,'label','Phase'),'input','')
+  Object.assign(phase,{type:'number',min:0,max:127,id:'meterPhase'+i,value:meter.phase})
+  fields.oninput=compare
+  add(card,'div','').id='result'+i
+})
+function meters(){
+  return [0,1].map(i=>({groups:Study.grouping($('#meterGroups'+i).value),unit:numeric('meterUnit'+i),phase:numeric('meterPhase'+i)}))
+}
+function compare(){
+  if (!$('#compare').open)return
+  $('#comparisonError').textContent=''
+  $('#exportReport').disabled=true
+  for (const i of [0,1]) $('#result'+i).replaceChildren()
+  if(!values)return
+  try {
+    const notes=previewNotes(), origin=numeric('origin')
+    const readings=meters().map(m=>Study.reading(notes,m,origin))
+    readings.forEach((r,i)=>{
+      const out=$('#result'+i)
+      const chart=add(out,'div','')
+      chart.className='pulses'
+      const max=Math.max(...r.bins,1)
+      let slot=0
+      for(const group of r.meter.groups)for(let j=0;j<group;j++){
+        const hits=r.bins[slot++],cell=add(chart,'span',hits||'·')
+        if(!j)cell.className='edge'
+        cell.title='Cell '+slot+' · '+hits+' attacks'
+        cell.style.setProperty('--power',100*hits/max+'%')
+      }
+      add(out,'p',r.downbeats+' downbeat hits · '+r.accents+' group hits · '+r.offGrid+' off grid')
+      add(out,'small',r.cycles+' cycles · '+(r.density*100).toFixed(1)+'% occupied · '+r.rests+' rests · '+r.together+' shared cells · '+r.handoffs+' handoffs')
+      const roleTable=add(out,'div','')
+      roleTable.className='roles'
+      for(const row of r.roles.slice(0,128)) {
+        const name=drums.get(row.id)?.name||'Track / pitch '+row.id
+        add(roleTable,'div',name+' · '+row.hits+' hits · '+row.coincidences+' shared · '+row.handoffs+' handoffs')
+      }
+      if(r.roles.length>128)add(roleTable,'small','First 128 rows shown. Save the report for all rows.')
+    })
+    $('#exportReport').disabled=false
+    $('#exportReport').onclick=()=>saveJSON(basename()+' - Meters',{
+      format:'openata-meter-comparison',version:1,origin,readings,
+      labels:Object.fromEntries([...drums].map(([id,d])=>[id,d.name])),
+      method:'Quarter-note origin, phase in grid cells. Counts use nearest cells, handoffs require a different row in the next cell.'
+    })
+  }catch(e){$('#comparisonError').textContent=e.message}
+}
+$('#compare').ontoggle=compare
+document.addEventListener('updated',compare)
+
+// Diagnostic grid with three distinct lanes. Run it through the same pair and timing checks as a file.
+function sampleGrid(){
+  const body=[]
+  for (let i=0;i<32;i++){
+    const p=[36,42,38,42][i%4]
+    body.push(i?60:0,144,p,68+Math.round(23*Math.sin(i*.61)),60,128,p,0)
+  }
+  body.push(60,255,47,0)
+  return Midi.read([77,84,104,100,0,0,0,6,0,0,0,1,1,224,77,84,114,107,0,0,body.length>>8,body.length&255,...body])
+}
+openClip({...sampleGrid(),name:'Test grid · open MIDI to save',sample:true})

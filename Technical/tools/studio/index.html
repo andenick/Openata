@@ -10,27 +10,51 @@
 <section id="dynamics">
 <div class="row"><div><h1>Shape a performance</h1><p id="source">Preview on a test grid or open your own MIDI file.</p></div>
 <div class="actions"><button id="choose">Open MIDI</button><input id="file" type="file" accept=".mid,.midi" hidden><button class="primary" id="save" disabled>Save MIDI copy ↓</button></div></div>
-<div id="plot"><div class="row"><small>NOTE VELOCITY</small><span id="stats"></span></div><canvas aria-label="Velocity by beat, original outline and new filled bars"></canvas><div class="row"><small>Beat position</small><small>□ Original &nbsp; <em>■ Preview</em></small></div></div>
-<div class="row"><h2>Accent pattern</h2><button id="reset">Reset</button></div>
-<div class="fields"><label>Grouping<input id="groups" value="3+3+2" maxlength="54"></label><label>Cycle in quarter notes<input id="cycle" type="number" value="4" min=".25" max="1024" step=".25"></label><label>MIDI track<select id="track"><option value="0">All tracks</option></select></label><label>Pitch<select id="pitch"><option value="">All pitches</option></select></label></div>
+<div id="plot"><div class="row"><small>NOTE VELOCITY</small><span id="stats"></span></div><canvas aria-label="Velocity by quarter note, original outline and preview filled bars"></canvas><div class="row"><small>Quarter notes from start</small><small>□ Original &nbsp; <em>■ Preview</em></small></div></div>
+<div class="row"><h2>Accent pattern</h2><div class="actions"><button id="loadRecipe">Open recipe</button><input id="sideFile" type="file" accept=".json" hidden><button id="exportRecipe">Save recipe ↓</button><button id="reset">Reset</button></div></div>
+<div class="fields"><label>Grouping<input id="groups" value="3+3+2" maxlength="255"></label><label>Cycle in quarter notes<input id="cycle" type="number" value="4" min=".25" max="1024" step="any"></label><label>MIDI track<select id="track"><option value="0">All tracks</option></select></label><label>Pitch<select id="pitch"><option value="">All pitches</option></select></label></div>
 <div class="fields" id="sliders"></div>
 <p id="pattern">Group starts receive accents. The curve repeats once per cycle.</p>
+<small>Track and pitch select velocities. Mix scales both velocity and timing. At zero, a manual edit saves an identical copy.</small>
+<details id="groove">
+<summary>Groove by drum <small id="grooveStatus"></small></summary>
+<p>Choose a track and pitch for each drum. Pin a row to keep its original timing and velocity. For timing alone, clear the velocity curve.</p>
+<div class="fields">
+<label>Cycle origin in quarters<input id="origin" type="number" min="-1000000" max="1000000" value="0" step="any"></label>
+<label>Beat unit<select id="unit"></select></label>
+<label>Drum lane<select id="drum"></select></label>
+<div class="actions"><button id="addDrum">Add row</button><button id="timingOnly">Timing only</button></div>
+</div>
+<div id="drumRows"></div>
+<p id="limits" role="status"></p>
+<small>Offset moves a drum earlier (−) or later (+) by a percentage of one beat. Drift varies the shift by up to the chosen percentage, repeating at the same position each cycle. The origin is measured from zero and also shifts the velocity curve. All channels of a row move together.</small>
+</details>
+<details id="compare">
+<summary>Compare two meters</summary>
+<p>Read all preview attacks against two grids. Phase moves the downbeat later by that many cells from the cycle origin. Changing a reading leaves the notes alone.</p>
+<div id="readings"></div>
+<p id="comparisonError" role="status"></p>
+<small>Each attack counts in its nearest cell. Occupancy includes whole cycles from the first to the last hit. A shared cell holds two or more rows. A handoff counts when a row falls silent and another row plays in the next cell. These counts describe timing, without inferring style or intent.</small>
+<div class="row"><button id="exportReport">Save comparison ↓</button></div>
+</details>
 <div id="extensions"></div>
 <details id="step"><summary>Check a step layout for Live 13</summary>
-<p>Compare your attacks with a straight grid. This estimate keeps all the notes in place.</p>
+<p>Compare the selected preview attacks with a straight grid from the cycle origin. This estimate keeps all notes in place.</p>
 <label>Step rate <select id="division"><option value="4">1/4</option><option value="8">1/8</option><option value="12">1/8 triplet</option><option value="16" selected>1/16</option><option value="24">1/16 triplet</option><option value="32">1/32</option><option value="48">1/32 triplet</option><option value="64">1/64</option></select></label>
 <p id="layout"></p><div id="lanes"></div>
 <p>Rows combine channels on a track. Two attacks in the same cell need review. Off-grid attacks need offsets. Check repeats, lengths, probability and expression in Live. Duplicate before using Create → Convert to Step Sequencer.</p>
 </details>
-<p class="note">Saving a copy changes only note-on velocities. Pitch, timing, note lengths, tempo maps and controller messages stay intact.</p>
+<p class="note">Timing edits move attacks and releases by the same whole ticks. Controllers, tempo events and track ends stay in place. Check expression and sustain after importing the copy. Recipes store the manual controls and comparisons without any MIDI notes or generated variations.</p>
 </section>
 <section id="library" hidden>
-<h1 id="title"></h1><div class="row"><input type="search" id="search" placeholder="Search" aria-label="Search library"><select id="filter" aria-label="Filter library"></select><small id="count"></small></div>
+<h1 id="title"></h1><div class="row"><input type="search" id="search" placeholder="Search" aria-label="Search library"><select id="filter" aria-label="Filter library"></select><select id="destination" aria-label="Rebuild destination"></select><button id="favourites" aria-pressed="false">★ Favourites</button><small id="count"></small></div>
 <div class="split"><div id="results"></div><article></article></div>
 </section>
 <p role="alert" id="notice"></p>
 </main>
 <script><!--MIDI--></script>
+<script><!--STUDY--></script>
 <script>const data = <!--CATALOGUE--></script>
 <script><!--APP--></script>
+<script><!--LIBRARY--></script>
 </html>
