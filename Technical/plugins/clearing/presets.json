@@ -90,8 +90,8 @@
    "values": {"decay": 9, "size": 0, "motion": 0, "damping": 0, "damp_from": 14000, "early": 1.0, "pre_delay": 0, "duck": 0, "low_cut": 170, "mix": 0.6}},
   {"name": "Only the gaps", "group": "Extreme", "desc": "No dry sound: the tail is slammed down by each hit and roars up after it",
    "tags": ["pump", "ducking", "wet", "techno"],
-   "values": {"mix": 1.0, "decay": 12, "size": 0.6, "duck": 9, "duck_focus": 0, "duck_return": 50, "pre_delay": 0, "damping": 0.2, "early": 0.5, "low_cut": 60}},
+   "values": {"mix": 1.0, "decay": 14, "size": 0.6, "duck": 12, "duck_focus": 0, "duck_return": 40, "pre_delay": 0, "damping": 0.15, "early": 0, "low_cut": 60}},
   {"name": "Under the ice", "group": "Extreme", "desc": "Everything sinks into a dark, seasick wash with no attack left",
    "tags": ["dark", "underwater", "drone", "wet"],
-   "values": {"mix": 1.0, "decay": 18, "size": 1.0, "motion": 1.0, "damping": 0.7, "damp_from": 1000, "high_cut": 1000, "low_cut": 110, "early": 0, "duck": 0, "width": 1.5}}
+   "values": {"mix": 1.0, "decay": 18, "size": 1.0, "motion": 1.0, "damping": 0.7, "damp_from": 1000, "high_cut": 1000, "low_cut": 190, "early": 0, "duck": 0, "width": 1.5}}
 ]}

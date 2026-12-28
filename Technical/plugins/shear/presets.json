@@ -36,7 +36,7 @@
    "tags": ["mix", "loud", "demo"],
    "values": {"drive": 11, "ceiling": -1, "knee": 2.5, "low_guard": 0.8, "strict": true}},
   {"name": "Four-bar pressure", "group": "Moving",
-   "desc": "Clipping builds over four bars, then drops back clean; the level moves far less",
+   "desc": "Clipping builds over four bars, then drops back clean; at nearly even loudness",
    "tags": ["build", "drums", "tension"],
    "values": {"drive": 11, "ceiling": -8, "knee": 2, "low_guard": 0.4, "output": 0},
    "movement": {"lfo1": {"shape": "Saw up", "length": "4 bars"}, "routes": [{"from": "lfo1", "to": "drive", "depth": 0.36}, {"from": "lfo1", "to": "output", "depth": -0.13}]}},

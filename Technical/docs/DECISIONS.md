@@ -42,6 +42,7 @@ Every choice that a reasonable person might have made differently, with the reas
 | One local program (`common-tone mcp`) speaking the Model Context Protocol, plus the same functions as commands | Works with any agent, needs no cloud and opens no network port | Agents that cannot start a program cannot connect |
 | Agents try settings offline on recorded audio, level-matched, before changing the live sound | An agent cannot hear; numbers for each candidate replace guessing, and louder is not mistaken for better | The recording is up to the last few seconds only |
 | Every agent change is one undo step and is shown on the knobs for four seconds | The musician stays in charge | |
+| Bridge, a Max for Live device that lets an agent work on the Live Set, although our own research (`Inputs/research/06`, section 12) advised against another Live control server and against Node in our devices | It was asked for, and the best server we found, Producer Pal, has no access control by design. That is the point of Bridge: Access opens Off every time, nothing in the Set can switch it on, it has levels (Read, Control, one switch for each kind of change), protects your notes, and opens no network port | A second server beside Producer Pal and others, with fewer functions. More to maintain. It depends on `node.script`, is untested in Live and on Windows, and does not run on Push standalone. Whoever already uses another server loses nothing by leaving Bridge out: the rest of the suite does not need it |
 
 ## Movement, touch and camera
 

@@ -188,6 +188,7 @@ fn an_agent_works_on_running_plugins() {
         ("gain", json!(-99), "out_of_range", "-36"),
         ("listen", json!("Middle"), "bad_value", "Mid"),
         ("gain", json!("30 dB"), "level_jump", "limit"),
+        ("width", json!(0.3), "ambiguous", "30 %"),
     ] {
         let e = m.call("ct_set", json!({ "instance": id, "reason": "test", "changes": [{ "id": "width", "value": "50 %" }, { "id": id_, "value": value }] })).unwrap_err();
         assert_eq!(e["code"], code, "{e}");
@@ -223,6 +224,16 @@ fn an_agent_works_on_running_plugins() {
     let v = n.call("ct_measure", json!({ "instance": id, "seconds": 2, "since_transaction": v["transaction"] })).unwrap();
     assert!(v["effect"]["loudness_lu"].as_f64().unwrap().abs() < 0.1, "{v}");
 
+    // Movement is a change like any other.
+    let slow = json!({ "lfo1": { "length": "1 bar" }, "routes": [{ "from": "lfo1", "to": "gain", "depth": -0.05 }] });
+    let v = n.call("ct_set", json!({ "instance": id, "reason": "breathe", "movement": slow })).unwrap();
+    assert_eq!(v["status"], "landed", "{v}");
+    assert!(!bass.shared.movement().is_idle() && voice.shared.movement().is_idle());
+    let got = n.call("ct_get", json!({ "instance": id })).unwrap();
+    assert_eq!(got["movement"]["routes"], slow["routes"], "{got}");
+    let v = n.call("ct_undo", json!({ "instance": id, "transaction": v["transaction"] })).unwrap();
+    assert!(v["status"] == "landed" && bass.shared.movement().is_idle(), "{v}");
+
     // The user takes control back.
     bass.shared.agent.access.store(access::READ, Relaxed);
     let e = n.call("ct_set", json!({ "instance": id, "reason": "test", "changes": [{ "id": "gain", "value": -1 }] })).unwrap_err();
@@ -252,6 +263,16 @@ fn everything_offline_works_without_a_daw() {
     let mut m = Mcp::start(&home, true);
     let v = m.call("ct_find", json!({ "scope": "catalogue", "query": "stereo width" })).unwrap();
     assert!(v["plugins"].as_array().unwrap().iter().any(|p| p["plugin"] == "keel"), "{v}");
+
+    // Every preset a search or a kit names can be read under that name.
+    let v = m.call("ct_find", json!({ "scope": "presets", "query": "vocals" })).unwrap();
+    let hit = &v["presets"][0];
+    let r = m.call("ct_preset", json!({ "action": "read", "plugin": hit["plugin"], "name": hit["preset"] })).unwrap();
+    assert!(r["settings"].is_object() || r["settings"].is_string(), "{r}");
+    let v = m.call("ct_find", json!({ "scope": "kits" })).unwrap();
+    let k = m.call("ct_describe", json!({ "kit": v["kits"][0]["kit"] })).unwrap();
+    assert!(k["tracks"][0]["chain"][0]["plugin"].is_string(), "{k}");
+    assert_eq!(m.call("ct_describe", json!({})).unwrap_err()["code"], "bad_request");
 
     let r = m.request("tools/call", json!({ "name": "ct_render", "arguments": { "plugin": "keel", "source": "pink", "seconds": 2, "changes": [{ "id": "gain", "value": "-6 dB" }] } })).unwrap();
     let v = &r["structuredContent"];
@@ -338,6 +359,14 @@ fn the_command_line_does_the_same() {
     let (code, out, _) = run(&["render", "--plugin", "keel", "--set", "gian=1", "--json"]);
     assert_eq!(code, 1);
     assert_eq!(serde_json::from_str::<Value>(&out).unwrap()["error"]["code"], "unknown_param");
+    let (code, out, _) = run(&["render", "--plugin", "keel", "--set", "width=80", "--json"]);
+    assert_eq!((code, &serde_json::from_str::<Value>(&out).unwrap()["error"]["code"]), (1, &json!("ambiguous")));
+    let v = json(&["render", "--plugin", "keel", "--seconds", "1", "--set", "width=80%", "--out", &file("moving.wav"), "--movement",
+        r#"{"routes": [{"from": "lfo1", "to": "gain", "depth": -0.1}]}"#]);
+    assert_eq!((&v["settings"]["width"], &v["movement"]["routes"][0]["to"]), (&json!("80 %"), &json!("gain")), "{v}");
+    let name = json(&["kits", "house"])["kits"][0]["kit"].as_str().unwrap().to_string();
+    assert!(json(&["kit", &name])["tracks"].is_array());
+    assert!(json(&["presets", "drums"])["total"].as_u64().unwrap() > 0);
     let (code, out, _) = run(&["describe", "keel"]);
     assert!(code == 0 && out.contains("mono_below"), "{out}");
     let (code, out, err) = run(&["mcp"]);

@@ -104,7 +104,7 @@ impl Pose {
             }),
             metric: h.metric,
             confidence: h.confidence,
-            right: h.right,
+            looks_right: 1.0 - h.right,
         }
     }
 }
@@ -114,7 +114,7 @@ pub fn demo(t: f32) -> [Pose; 2] {
     let s = |period: f32, phase: f32| 0.5 + 0.5 * (std::f32::consts::TAU * (t / period + phase)).sin();
     let base = Pose::default();
     [
-        Pose { x: 0.68 + 0.1 * s(7.0, 0.0), y: 0.42 + 0.22 * s(5.0, 0.2), size: 0.17 + 0.05 * s(9.0, 0.1), lean: 50.0 * (s(6.0, 0.4) - 0.5), pinch: s(4.0, 0.0).powi(3), fan: 1.0, ..base },
+        Pose { x: 0.6 + 0.2 * s(7.0, 0.0), y: 0.42 + 0.22 * s(5.0, 0.2), size: 0.17 + 0.05 * s(9.0, 0.1), lean: 50.0 * (s(6.0, 0.4) - 0.5), pinch: s(4.0, 0.0).powi(3), curl: 0.6 * s(6.0, 0.55).powi(2), fan: 1.0, ..base },
         Pose { right: false, x: 0.2 + 0.12 * s(8.0, 0.5), y: 0.42 + 0.2 * s(6.5, 0.7), size: 0.17, lean: 40.0 * (s(5.5, 0.1) - 0.5), curl: s(4.5, 0.3), fan: 1.0, ..base },
     ]
 }

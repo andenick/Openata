@@ -22,9 +22,9 @@ eframe = { version = "0.37.0", default-features = false, features = ["glow", "x1
 nokhwa = { version = "0.10", default-features = false, features = ["input-native"] }
 zune-jpeg = "0.5"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+# Runs the hand networks; written in Rust, nothing to install.
 tract-tflite = "0.23"
 midir = "0.11"
-sha2 = "0.10"
 
 [dev-dependencies]
 # An independent reader for the OSC messages we write by hand.

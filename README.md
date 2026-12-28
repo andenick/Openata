@@ -10,9 +10,9 @@ A free, open-source suite of effects, instruments and MIDI tools for Ableton Liv
 | Movement: LFOs, steps, recorded moves, touch and camera, built into every plugin | Works in tests and pictures |
 | Shared DSP library | Done, measured, 109 tests |
 | Effects | All 41 built and passing their tests, including slowest-block and movement checks. A performance review is under way |
-| Instruments | 21 of 29 written and in the suite, being tested; 8 still being written |
+| Instruments | All 29 written, in the suite and through the full tests with their built-in presets. Two draft presets (Vowel, Reed) are still too loud. Nobody has listened to them yet |
 | Presets | Essentials in every finished plugin; larger grouped collections are drafts being measured |
-| Kits: presets of several plugins that belong together | 28 written, see [KITS.md](Technical/docs/KITS.md). 10 balanced; 18 wait for instruments |
+| Kits: presets of several plugins that belong together | 28 written, see [KITS.md](Technical/docs/KITS.md). 24 balanced; 4 wait for one instrument |
 | Common Tone Camera: hands as controllers | Being built. Never tried with a real camera |
 | Max for Live | 45 devices built and tested in our own simulator, never opened in Max. Shared faults are being fixed |
 | Agent access | Server, `common-tone` program and guide work in tests; not connected to the plugins yet |

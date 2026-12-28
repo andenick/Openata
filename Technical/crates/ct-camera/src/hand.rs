@@ -19,7 +19,7 @@ pub struct Hand {
     /// The same hand in metres, which does not shrink with distance.
     pub metric: Points,
     pub confidence: f32,
-    /// 1 when the network is sure of a right hand, 0 for a left one.
+    /// 1 for certainly the player's right hand, 0 for the left one.
     pub right: f32,
 }
 
@@ -29,10 +29,16 @@ pub struct Raw {
     pub points: Points,
     pub metric: Points,
     pub confidence: f32,
-    pub right: f32,
+    /// 1 for what looks like a right hand. In a mirror that is the left one.
+    pub looks_right: f32,
 }
 
 impl Raw {
+    /// `c` is a crop of a mirrored picture.
+    ///
+    /// Google's documentation can be read as if the network expected mirrored pictures. It does
+    /// not: on Google's photographs of right hands, not mirrored, it answers "right" with 0.95,
+    /// and mirrored with 0.04. `tests/pictures.rs` checks this.
     pub fn place(&self, c: &Crop) -> Hand {
         let n = INPUT as f32;
         let k = c.size / n;
@@ -43,11 +49,11 @@ impl Raw {
             }),
             metric: self.metric,
             confidence: self.confidence,
-            right: self.right,
+            right: 1.0 - self.looks_right,
         }
     }
     pub fn is_finite(&self) -> bool {
-        self.points.iter().chain(&self.metric).flatten().all(|v| v.is_finite()) && self.confidence.is_finite() && self.right.is_finite()
+        self.points.iter().chain(&self.metric).flatten().all(|v| v.is_finite()) && self.confidence.is_finite() && self.looks_right.is_finite()
     }
 }
 

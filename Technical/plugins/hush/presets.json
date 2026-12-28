@@ -65,7 +65,7 @@
   {"name": "Hats punch holes", "group": "Extreme",
    "desc": "Every hat or ess turns the whole track down hard and lets it swell back",
    "tags": ["pumping", "rhythm", "glitch"],
-   "values": {"amount": 20, "threshold": -7, "frequency": 8500, "width": 3.5, "release": 90, "mode": "All"}},
+   "values": {"amount": 20, "threshold": -10, "frequency": 8500, "width": 3.5, "release": 90, "mode": "All"}},
   {"name": "Only the sizzle", "group": "Extreme",
    "desc": "Plays just the esses and hats that were removed, to pan or echo on their own",
    "tags": ["layer", "bright", "send"],

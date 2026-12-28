@@ -78,7 +78,7 @@ fn silent_strings_answer_their_scale() {
     let weakest = [0usize, 2, 4, 5, 7, 9, 11].iter().map(|k| level[*k]).fold(0.0, f32::min);
     // The overtones of the silent strings answer too: the third of B is an F sharp. So the gap has a limit.
     println!(" load halo a second later: notes in the scale {inside:.1} dB (weakest {weakest:.1}), outside {outside:.1} dB, each {level:.1?}");
-    assert!(inside - outside > 8.0 && inside > -40.0);
+    assert!(inside - outside > 10.0 && inside > -40.0);
 }
 
 #[test]

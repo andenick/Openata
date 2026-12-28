@@ -151,7 +151,7 @@ fn a_loaded_plugin_answers_the_program() {
     assert_eq!(v["movement_changed"][0], "lfo1 to gain", "{v}");
     assert!(flags.callback.load(Relaxed), "the host was not woken");
     plugin.call_on_main_thread_callback();
-    let v = ask(&home, &["undo", &id]);
+    let v = ask(&home, &["undo", &id, v["transaction"].as_str().unwrap()]);
     assert_eq!(v["status"], "landed", "{v}");
     assert_eq!(ask(&home, &["get", &id, "gain"])["values"]["gain"], "0.0 dB");
 

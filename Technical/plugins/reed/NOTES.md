@@ -28,8 +28,8 @@ Against the brief: Noise is called Air and Embouchure is called Lip. Room replac
 | Full pressure on one of two notes | only that one | +7 dB, its upper harmonics +12 dB, the other note 0.00 dB |
 | Sharpest corner while pressing, against the note held hard | 1.15 | 1.00 |
 | Per-note bend of 3.5 semitones | 1 cent | below 0.5 cent |
-| Swell, no pressure to full | 24 dB | 36 dB |
-| Voice stealing, corner against the chord | 1.5 | 0.52 |
+| Swell, no pressure to full | 24 dB | 37 dB |
+| Voice stealing, corner against the chord | 1.5 | 0.58 |
 | Load, default patch, test build | 15 % | 1.8 % (one pipe; Solo is the default) |
 | Load, eight notes of three brass players with mute | 100 % | 19 % |
 

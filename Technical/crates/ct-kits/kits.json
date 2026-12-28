@@ -1,10 +1,10 @@
 {"kits": [
  {"name":"Four on the floor","group":"Start a track","bpm":124.0,"desc":"Warm house: firm kick, woody bass and brass chords that duck with the beat","tags":["house","warm","club"],"tracks":[
-  {"track":"Kick","part":"kick","chain":["thud: Club kick","shear: Drum bus headroom"],"play":"Every beat","level":0.0},
-  {"track":"Bass","part":"bass","chain":["nettle: Hollow square","pump: Bass under kick"],"play":"Off the beat, one or two notes a bar","level":0.0},
-  {"track":"Chords","part":"chords","chain":["vesper: Evening brass","pump: House pump"],"play":"Short stabs; press to push them","level":0.0},
+  {"track":"Kick","part":"kick","chain":["thud: Club kick","shear: Drum bus headroom"],"play":"Every beat","level":-12.0},
+  {"track":"Bass","part":"bass","chain":["nettle: Hollow square","pump: Bass under kick"],"play":"Off the beat, one or two notes a bar","level":-2.0},
+  {"track":"Chords","part":"chords","chain":["vesper: Evening brass","pump: House pump"],"play":"Short stabs; press to push them","level":-6.0},
   {"track":"Keys","part":"lead","chain":["compass: Morning keys","orchard: Dotted lead"],"play":"A few high notes, the echo does the rest","level":0.0},
-  {"track":"Room","part":"return","chain":["clearing: Return track"],"play":"Send chords and keys here","level":0.0},
+  {"track":"Room","part":"return","chain":["clearing: Return track"],"play":"Send chords and keys here","level":-9.0},
   {"track":"Master","part":"master","chain":["ember: Mix bus glue","ceiling: Safety net"],"play":"","level":0.0}
  ]},
  {"name":"Warehouse at five","group":"Start a track","bpm":138.0,"desc":"Hard techno: distorted kick, screaming line and metal in a huge room","tags":["techno","dark","hard"],"tracks":[
@@ -15,18 +15,18 @@
   {"track":"Master","part":"master","chain":["shear: Before the limiter","ceiling: Safety net"],"play":"","level":0.0}
  ]},
  {"name":"Half-time weight","group":"Start a track","bpm":140.0,"desc":"Sliding 808, a lazy yowling line and glass above it","tags":["drill","bass","dark"],"tracks":[
-  {"track":"808","part":"bass","chain":["thud: Drill slide","shear: 808 without buzz"],"play":"Overlap notes to slide","level":0.0},
+  {"track":"808","part":"bass","chain":["thud: Drill slide","shear: 808 without buzz"],"play":"Overlap notes to slide","level":-6.0},
   {"track":"Yowl","part":"lead","chain":["nettle: Slow yowl","sluice: Talking bass"],"play":"Long notes, half time","level":0.0},
-  {"track":"Glass","part":"chords","chain":["sextet: Glass tower","clearing: Concert hall"],"play":"Sparse, high up","level":0.0},
-  {"track":"Breath","part":"hits","chain":["vowel: Whisper","orchard: Backwards swell"],"play":"Single words before a drop","level":0.0},
+  {"track":"Glass","part":"chords","chain":["sextet: Glass tower","clearing: Concert hall"],"play":"Sparse, high up","level":-3.0},
+  {"track":"Breath","part":"hits","chain":["vowel: Whisper","orchard: Backwards swell"],"play":"Single words before a drop","level":-2.0},
   {"track":"Master","part":"master","chain":["ember: Drums with teeth","ceiling: Safety net"],"play":"","level":0.0}
  ]},
  {"name":"Echo yard","group":"Start a track","bpm":72.0,"desc":"Dub: round kick, deep bass and stabs that disappear into dark echoes","tags":["dub","deep","slow"],"tracks":[
-  {"track":"Kick","part":"kick","chain":["thud: Deep and round"],"play":"On the third beat","level":0.0},
+  {"track":"Kick","part":"kick","chain":["thud: Deep and round"],"play":"On the third beat","level":-4.0},
   {"track":"Bass","part":"bass","chain":["nettle: Round weight","footing: Huge and slow"],"play":"Leave gaps","level":0.0},
-  {"track":"Stab","part":"chords","chain":["compass: Brass steps","orchard: Dub chamber"],"play":"On two and four; ride the echo's Feedback by hand","level":0.0},
-  {"track":"Keys","part":"lead","chain":["sextet: Ballad keys","spiral: Slow four"],"play":"Answers to the stab","level":0.0},
-  {"track":"Spring","part":"return","chain":["places: Surf spring"],"play":"Send single hits, not whole parts","level":0.0},
+  {"track":"Stab","part":"chords","chain":["compass: Brass steps","orchard: Dub chamber"],"play":"On two and four; ride the echo's Feedback by hand","level":-9.0},
+  {"track":"Keys","part":"lead","chain":["sextet: Ballad keys","spiral: Slow four"],"play":"Answers to the stab","level":-2.0},
+  {"track":"Spring","part":"return","chain":["places: Surf spring"],"play":"Send single hits, not whole parts","level":-15.0},
   {"track":"Master","part":"master","chain":["reel: Soul seven-and-a-half","ceiling: Safety net"],"play":"","level":0.0}
  ]},
  {"name":"Dusty afternoon","group":"Start a track","bpm":82.0,"desc":"Lo-fi: wooden kick, soft keys on an old tape and rain on the window","tags":["lofi","soft","chill"],"tracks":[
@@ -45,25 +45,25 @@
  ]},
  {"name":"Night drive","group":"Start a track","bpm":104.0,"desc":"Synthwave: dry kick, snapping bass, wide strings and a giant lead","tags":["synthwave","retro","wide"],"tracks":[
   {"track":"Kick","part":"kick","chain":["thud: Tight and dry","places: Gated plate snare"],"play":"One and three","level":0.0},
-  {"track":"Bass","part":"bass","chain":["vesper: Round bottom bass"],"play":"Steady eighths","level":0.0},
-  {"track":"Strings","part":"pad","chain":["vesper: Wide open strings","sway: Slow poly chorus"],"play":"A chord every bar","level":0.0},
-  {"track":"Lead","part":"lead","chain":["vesper: Solo of twelve","orchard: Dotted lead"],"play":"A simple tune, pressure for vibrato","level":0.0},
+  {"track":"Bass","part":"bass","chain":["vesper: Round bottom bass"],"play":"Steady eighths","level":-2.0},
+  {"track":"Strings","part":"pad","chain":["vesper: Wide open strings","sway: Slow poly chorus"],"play":"A chord every bar","level":-23.0},
+  {"track":"Lead","part":"lead","chain":["vesper: Solo of twelve","orchard: Dotted lead"],"play":"A simple tune, pressure for vibrato","level":-7.0},
   {"track":"Master","part":"master","chain":["squeeze: Mix glue","ceiling: Safety net"],"play":"","level":0.0}
  ]},
  {"name":"Lifting off","group":"Start a track","bpm":136.0,"desc":"Trance: gated strings, short plucks and a path that turns chords into a pulse","tags":["trance","bright","fast"],"tracks":[
-  {"track":"Kick","part":"kick","chain":["thud: Club kick"],"play":"Every beat","level":0.0},
-  {"track":"Strings","part":"pad","chain":["vesper: Wide open strings","tracer: Trance gate","pump: House pump"],"play":"Hold chords, the gate plays the rhythm","level":0.0},
+  {"track":"Kick","part":"kick","chain":["thud: Club kick"],"play":"Every beat","level":-7.0},
+  {"track":"Strings","part":"pad","chain":["vesper: Wide open strings","tracer: Trance gate","pump: House pump"],"play":"Hold chords, the gate plays the rhythm","level":-16.0},
   {"track":"Pluck","part":"lead","chain":["nettle: Dry pluck","orchard: Dotted lead"],"play":"Sixteenths from the chord","level":0.0},
-  {"track":"Engine","part":"chords","chain":["compass: Sixteenth engine","breadth: Wide pad"],"play":"Hold the same chords an octave up","level":0.0},
-  {"track":"Hall","part":"return","chain":["clearing: Concert hall"],"play":"Send plucks and strings","level":0.0},
+  {"track":"Engine","part":"chords","chain":["compass: Sixteenth engine","breadth: Wide pad"],"play":"Hold the same chords an octave up","level":-9.0},
+  {"track":"Hall","part":"return","chain":["clearing: Concert hall"],"play":"Send plucks and strings","level":-14.0},
   {"track":"Master","part":"master","chain":["press: Mix polish","ceiling: Safety net"],"play":"","level":0.0}
  ]},
  {"name":"Wood and skin","group":"Start a track","bpm":96.0,"desc":"Mallets, frame drum and a kick with a beater: nothing sounds like a machine","tags":["organic","percussion","acoustic"],"tracks":[
-  {"track":"Kick","part":"kick","chain":["thud: Wood beater"],"play":"Sparse","level":0.0},
-  {"track":"Marimba","part":"chords","chain":["anvil: Rosewood","snap: Soften the pick"],"play":"A two-bar pattern; press to make it sing","level":0.0},
+  {"track":"Kick","part":"kick","chain":["thud: Wood beater"],"play":"Sparse","level":-7.0},
+  {"track":"Marimba","part":"chords","chain":["anvil: Rosewood","snap: Soften the pick"],"play":"A two-bar pattern; press to make it sing","level":-13.0},
   {"track":"Frame drum","part":"hits","chain":["anvil: Frame drum","snap: Big room"],"play":"Around the kick; pressure bends the pitch","level":0.0},
-  {"track":"Mallets","part":"lead","chain":["sextet: Wooden rain","orchard: Slapback"],"play":"Fast patterns up high","level":0.0},
-  {"track":"Room","part":"return","chain":["places: Drums in a wooden room"],"play":"Everything, a little","level":0.0},
+  {"track":"Mallets","part":"lead","chain":["sextet: Wooden rain","orchard: Slapback"],"play":"Fast patterns up high","level":-4.0},
+  {"track":"Room","part":"return","chain":["places: Drums in a wooden room"],"play":"Everything, a little","level":-12.0},
   {"track":"Master","part":"master","chain":["ember: Mix bus glue","ceiling: Acoustic and wide"],"play":"","level":0.0}
  ]},
  {"name":"Opening titles","group":"Start a track","bpm":60.0,"desc":"Film: a dark floor, a choir in a hall and one bell","tags":["film","slow","big"],"tracks":[
@@ -74,37 +74,37 @@
   {"track":"Master","part":"master","chain":["contour: Mix bus polish","ceiling: Acoustic and wide"],"play":"","level":0.0}
  ]},
  {"name":"Everything under the thumb","group":"Play it live","bpm":90.0,"desc":"Four sounds that are silent until you press the pads: pressure is the volume","tags":["push","pressure","expressive"],"tracks":[
-  {"track":"Choir","part":"pad","chain":["compass: Pressed choir"],"play":"Hold a chord and lean in","level":0.0},
+  {"track":"Choir","part":"pad","chain":["compass: Pressed choir"],"play":"Hold a chord and lean in","level":-9.0},
   {"track":"Swell","part":"lead","chain":["vesper: Rises under the hand"],"play":"One finger, slow pressure","level":0.0},
-  {"track":"Voice","part":"lead","chain":["vowel: Finger swell"],"play":"Like a singer taking breath","level":0.0},
-  {"track":"Bow","part":"drone","chain":["anvil: Played by pressure"],"play":"Pressure is the bow","level":0.0},
-  {"track":"Hall","part":"return","chain":["clearing: Swell between phrases"],"play":"Send all four; the tail rises when you let go","level":0.0}
+  {"track":"Voice","part":"lead","chain":["vowel: Finger swell"],"play":"Like a singer taking breath","level":-2.0},
+  {"track":"Bow","part":"drone","chain":["anvil: Played by pressure"],"play":"Pressure is the bow","level":-8.0},
+  {"track":"Hall","part":"return","chain":["clearing: Swell between phrases"],"play":"Send all four; the tail rises when you let go","level":-9.0}
  ]},
  {"name":"Left hand, right hand","group":"Play it live","bpm":100.0,"desc":"Split the pads: sliding bass on the left, brass that breathes on the right","tags":["push","pressure","bass"],"tracks":[
   {"track":"Bass","part":"bass","chain":["nettle: Rubber line","squeeze: Even bass"],"play":"Left hand; overlap to slide","level":0.0},
-  {"track":"Brass","part":"chords","chain":["sextet: Brass from nothing","sway: Clean guitar shine"],"play":"Right hand; pressure is the player's breath","level":0.0},
-  {"track":"Kick","part":"kick","chain":["thud: 808 bass"],"play":"One pad, tuned to the root","level":0.0},
-  {"track":"Echo","part":"return","chain":["orchard: Slapback"],"play":"A little of the brass","level":0.0}
+  {"track":"Brass","part":"chords","chain":["sextet: Brass from nothing","sway: Clean guitar shine"],"play":"Right hand; pressure is the player's breath","level":-2.0},
+  {"track":"Kick","part":"kick","chain":["thud: 808 bass"],"play":"One pad, tuned to the root","level":-5.0},
+  {"track":"Echo","part":"return","chain":["orchard: Slapback"],"play":"A little of the brass","level":-14.0}
  ]},
  {"name":"Acid hour","group":"Play it live","bpm":130.0,"desc":"One kick, one line and three filters to ride all night","tags":["acid","techno","performance"],"tracks":[
-  {"track":"Kick","part":"kick","chain":["thud: Club kick"],"play":"Hold the pad and press for a roll","level":0.0},
+  {"track":"Kick","part":"kick","chain":["thud: Club kick"],"play":"Hold the pad and press for a roll","level":-4.0},
   {"track":"Line","part":"lead","chain":["nettle: Rubber line","sluice: Two peaks","orchard: Gallop"],"play":"Loop two bars, then only turn knobs","level":0.0},
-  {"track":"Bleep","part":"hits","chain":["nettle: Whistle tip","scatter: Loose hats"],"play":"A few notes a bar","level":0.0},
-  {"track":"Drop","part":"return","chain":["places: Inhale"],"play":"Throw single notes in before a change","level":0.0}
+  {"track":"Bleep","part":"hits","chain":["nettle: Whistle tip","scatter: Loose hats"],"play":"A few notes a bar","level":-4.0},
+  {"track":"Drop","part":"return","chain":["places: Inhale"],"play":"Throw single notes in before a change","level":-12.0}
  ]},
  {"name":"Finger drums","group":"Play it live","bpm":120.0,"desc":"Four pads that answer to pressure: roll the kick, bend the skin, sweep the tom","tags":["push","drums","pressure"],"tracks":[
-  {"track":"Kick","part":"kick","chain":["thud: Tight and dry","shear: Finger drumming"],"play":"Press while holding: a roll in time","level":0.0},
-  {"track":"Tom","part":"hits","chain":["thud: Zap tom"],"play":"Pressure and velocity change the fall","level":0.0},
+  {"track":"Kick","part":"kick","chain":["thud: Tight and dry","shear: Finger drumming"],"play":"Press while holding: a roll in time","level":-11.0},
+  {"track":"Tom","part":"hits","chain":["thud: Zap tom"],"play":"Pressure and velocity change the fall","level":-19.0},
   {"track":"Skin","part":"hits","chain":["anvil: Frame drum"],"play":"Press to bend the pitch","level":0.0},
-  {"track":"Sheet","part":"hits","chain":["anvil: Struck sheet"],"play":"Accents","level":0.0},
-  {"track":"Room","part":"return","chain":["clearing: Drum room"],"play":"All pads, a little","level":0.0}
+  {"track":"Sheet","part":"hits","chain":["anvil: Struck sheet"],"play":"Accents","level":-8.0},
+  {"track":"Room","part":"return","chain":["clearing: Drum room"],"play":"All pads, a little","level":-14.0}
  ]},
  {"name":"Solo over keys","group":"Play it live","bpm":88.0,"desc":"A talking lead over soft electric keys, light enough to play through","tags":["lead","keys","expressive"],"tracks":[
-  {"track":"Lead","part":"lead","chain":["vowel: Talking lead","orchard: Slapback"],"play":"Slide a finger to change the vowel","level":0.0},
-  {"track":"Second lead","part":"lead","chain":["vesper: Tearing sync lead","ember: Vocal warmth"],"play":"For the loud part","level":0.0},
-  {"track":"Keys","part":"chords","chain":["sextet: Ballad keys","sway: String machine"],"play":"Left hand","level":0.0},
+  {"track":"Lead","part":"lead","chain":["vowel: Talking lead","orchard: Slapback"],"play":"Slide a finger to change the vowel","level":-10.0},
+  {"track":"Second lead","part":"lead","chain":["vesper: Tearing sync lead","ember: Vocal warmth"],"play":"For the loud part","level":-6.0},
+  {"track":"Keys","part":"chords","chain":["sextet: Ballad keys","sway: String machine"],"play":"Left hand","level":-5.0},
   {"track":"Bass","part":"bass","chain":["nettle: Round weight"],"play":"Or a loop","level":0.0},
-  {"track":"Hall","part":"return","chain":["clearing: Vocal, close and clear"],"play":"Both leads","level":0.0}
+  {"track":"Hall","part":"return","chain":["clearing: Vocal, close and clear"],"play":"Both leads","level":-13.0}
  ]},
  {"name":"Guitar rig","group":"Play it live","bpm":100.0,"desc":"Gate, amp, chorus, echo and spring for a guitar plugged into the interface","tags":["guitar","amp","live"],"tracks":[
   {"track":"Guitar","part":"audio","chain":["latch: Amp hum","backline: Edge of breakup","sway: Clean guitar shine","orchard: Slapback","places: Surf spring"],"play":"Play softer to clean up","level":0.0}
@@ -152,18 +152,18 @@
  ]},
  {"name":"Talking machines","group":"Make it strange","bpm":110.0,"desc":"A voice becomes a robot, a chord and a crowd","tags":["vocal","robot","choir"],"tracks":[
   {"track":"Robot","part":"audio","chain":["graft: Talking machine","orchard: Early sampler"],"play":"Speak clearly, close to the microphone","level":0.0},
-  {"track":"Chord","part":"audio","chain":["graft: Minor choir","sway: String machine"],"play":"The same recording","level":0.0},
-  {"track":"Monk","part":"drone","chain":["vowel: Robot monk","skew: Robot voice"],"play":"Answers underneath","level":0.0}
+  {"track":"Chord","part":"audio","chain":["graft: Minor choir","sway: String machine"],"play":"The same recording","level":-1.0},
+  {"track":"Monk","part":"drone","chain":["vowel: Robot monk","skew: Robot voice"],"play":"Answers underneath","level":-14.0}
  ]},
  {"name":"Everything climbs","group":"Make it strange","bpm":128.0,"desc":"A build that never arrives: four illusions of rising at once","tags":["riser","build","tension"],"tracks":[
-  {"track":"Horizon","part":"pad","chain":["sextet: Slow horizon","skew: Endless rise","spiral: Endless ascent"],"play":"One chord, eight bars","level":0.0},
-  {"track":"Fifths","part":"return","chain":["lantern: Rising fifths"],"play":"Turn the send up slowly","level":0.0},
+  {"track":"Horizon","part":"pad","chain":["sextet: Slow horizon","skew: Endless rise","spiral: Endless ascent"],"play":"One chord, eight bars","level":-5.0},
+  {"track":"Fifths","part":"return","chain":["lantern: Rising fifths"],"play":"Turn the send up slowly","level":-5.0},
   {"track":"Roll","part":"kick","chain":["thud: Club kick","scatter: Climbing roll"],"play":"Every beat","level":0.0},
   {"track":"Cut","part":"master","chain":["sluice: Build and thin","ceiling: Safety net"],"play":"Turn Morph through the build, back on the downbeat","level":0.0}
  ]},
  {"name":"Torn into pieces","group":"Make it strange","bpm":120.0,"desc":"One broken synthesiser and two effects that shuffle time and spectrum","tags":["glitch","texture","experimental"],"tracks":[
-  {"track":"Machine","part":"chords","chain":["vesper: Out of service","scatter: Dice","sieve: Kaleidoscope"],"play":"Two chords; press record and wait","level":0.0},
+  {"track":"Machine","part":"chords","chain":["vesper: Out of service","scatter: Dice","sieve: Kaleidoscope"],"play":"Two chords; press record and wait","level":-12.0},
   {"track":"Pebbles","part":"hits","chain":["compass: Broken radio","scatter: Pebbles"],"play":"Anything","level":0.0},
-  {"track":"Cloud","part":"return","chain":["cloudbank: Broken tape"],"play":"Both, a lot","level":0.0}
+  {"track":"Cloud","part":"return","chain":["cloudbank: Broken tape"],"play":"Both, a lot","level":-6.0}
  ]}
 ]}

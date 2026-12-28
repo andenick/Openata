@@ -27,7 +27,7 @@ None of these has been done yet. Please report results as an issue with system, 
 | 14 | Turn encoders slowly and quickly | Fine and coarse steps both useful, stepped values do not skip |
 | 15 | Next bank | Same order as the groups in the window |
 
-Push 3 standalone and Max for Live have their own list: `LIVE_TEST_CHECKLIST.md` in this folder.
+Push 3 standalone and Max for Live have their own list: `../m4l/LIVE_TEST_CHECKLIST.md`, riskiest checks first.
 
 ## Agent access
 

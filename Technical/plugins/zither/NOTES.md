@@ -19,7 +19,7 @@ Plucked strings with fourteen more strings behind them that nobody touches, tune
 | Tuning, C1 to C6, at 44.1 and 96 kHz | 3 cents | under 0.01 cents |
 | Decay 500 ms, 3 s, 12 s | 8 % | 508 ms, 3.02 s, 12.04 s |
 | Release 800 ms | 8 % | 811 ms |
-| Halo one second after a short note, mean of notes in and outside C major | 10 dB apart | HALO |
+| Halo one second after a short note, mean of notes in and outside C major | 10 dB apart | 10.8 dB (-18.8 and -29.6 dB) |
 | Full press at 50 %: from a whole tone; the other note | 3 cents, 1 cent | under 0.01 cents both |
 | 15 % pressure | 20 cents | 11.6 cents |
 | Harmonics 1 to 15 after a second of wide vibrato, against none | -4 dB | within 0.2 dB |
@@ -27,12 +27,12 @@ Plucked strings with fourteen more strings behind them that nobody touches, tune
 | Buzz: share of harmonics 10 to 30 after 2 s | +6 dB | +12.2 dB |
 | Alias floor with full Buzz at C5 | -50 dB | -62 dB |
 | Swell, C1, C3, C5: pitch, time to speak | 5 cents, 900 ms | 2.3 cents, 700, 400 and 225 ms |
-| Loudest extreme setting, before the limiter | +18 dBFS | +9.8 dBFS |
+| Loudest extreme setting, before the limiter | +18 dBFS | +10.0 dBFS |
 | Load, 8 courses and 14 strings | 15 % | 3.6 %, worst 64-sample block 3 % |
 
 ## Limits
 
-- The gap between notes inside and outside the scale is limited by physics: F sharp is the third harmonic of B and makes the B string ring.
+- The gap between notes inside and outside the scale is limited: overtones answer too. F sharp is the third harmonic of B and makes the B string ring.
 - Low bowed notes speak slowly. Swell suits lines and chords above C2.
 - The bend moves the pitch only. On a real koto the tension also changes the tone slightly.
 - The sympathetic strings do not drive the played ones back.

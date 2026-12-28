@@ -7,6 +7,7 @@ pub use ct_backline as backline;
 pub use ct_balm as balm;
 pub use ct_bend as bend;
 pub use ct_berth as berth;
+pub use ct_bowl as bowl;
 pub use ct_breadth as breadth;
 pub use ct_ceiling as ceiling;
 pub use ct_chorale as chorale;
@@ -19,15 +20,19 @@ pub use ct_ember as ember;
 pub use ct_footing as footing;
 pub use ct_graft as graft;
 pub use ct_hearth as hearth;
+pub use ct_hollow as hollow;
 pub use ct_hush as hush;
 pub use ct_keel as keel;
 pub use ct_keepsake as keepsake;
 pub use ct_lantern as lantern;
 pub use ct_latch as latch;
+pub use ct_loom as loom;
+pub use ct_mist as mist;
 pub use ct_mosaic as mosaic;
 pub use ct_nettle as nettle;
 pub use ct_orbit as orbit;
 pub use ct_orchard as orchard;
+pub use ct_palm as palm;
 pub use ct_partials as partials;
 pub use ct_pixel as pixel;
 pub use ct_places as places;
@@ -37,6 +42,7 @@ pub use ct_pump as pump;
 pub use ct_reed as reed;
 pub use ct_reel as reel;
 pub use ct_ride as ride;
+pub use ct_rosin as rosin;
 pub use ct_rudiment as rudiment;
 pub use ct_satchel as satchel;
 pub use ct_scatter as scatter;
@@ -61,9 +67,11 @@ pub use ct_tracer as tracer;
 pub use ct_twin as twin;
 pub use ct_vesper as vesper;
 pub use ct_vowel as vowel;
+pub use ct_wand as wand;
 pub use ct_weather as weather;
 pub use ct_whirl as whirl;
 pub use ct_yardstick as yardstick;
+pub use ct_zither as zither;
 
 static ALL: &[&Plugin] = &[
     &ct_anvil::PLUGIN,
@@ -71,6 +79,7 @@ static ALL: &[&Plugin] = &[
     &ct_balm::PLUGIN,
     &ct_bend::PLUGIN,
     &ct_berth::PLUGIN,
+    &ct_bowl::PLUGIN,
     &ct_breadth::PLUGIN,
     &ct_ceiling::PLUGIN,
     &ct_chorale::PLUGIN,
@@ -83,15 +92,19 @@ static ALL: &[&Plugin] = &[
     &ct_footing::PLUGIN,
     &ct_graft::PLUGIN,
     &ct_hearth::PLUGIN,
+    &ct_hollow::PLUGIN,
     &ct_hush::PLUGIN,
     &ct_keel::PLUGIN,
     &ct_keepsake::PLUGIN,
     &ct_lantern::PLUGIN,
     &ct_latch::PLUGIN,
+    &ct_loom::PLUGIN,
+    &ct_mist::PLUGIN,
     &ct_mosaic::PLUGIN,
     &ct_nettle::PLUGIN,
     &ct_orbit::PLUGIN,
     &ct_orchard::PLUGIN,
+    &ct_palm::PLUGIN,
     &ct_partials::PLUGIN,
     &ct_pixel::PLUGIN,
     &ct_places::PLUGIN,
@@ -101,6 +114,7 @@ static ALL: &[&Plugin] = &[
     &ct_reed::PLUGIN,
     &ct_reel::PLUGIN,
     &ct_ride::PLUGIN,
+    &ct_rosin::PLUGIN,
     &ct_rudiment::PLUGIN,
     &ct_satchel::PLUGIN,
     &ct_scatter::PLUGIN,
@@ -125,9 +139,11 @@ static ALL: &[&Plugin] = &[
     &ct_twin::PLUGIN,
     &ct_vesper::PLUGIN,
     &ct_vowel::PLUGIN,
+    &ct_wand::PLUGIN,
     &ct_weather::PLUGIN,
     &ct_whirl::PLUGIN,
     &ct_yardstick::PLUGIN,
+    &ct_zither::PLUGIN,
 ];
 
 pub fn all() -> &'static [&'static Plugin] {

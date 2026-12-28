@@ -10,16 +10,16 @@ Faders and loudness come from playing simple test parts through each kit, not fr
 
 ### Four on the floor
 
-Warm house: firm kick, woody bass and brass chords that duck with the beat. 124 bpm. Not measured yet.
+Warm house: firm kick, woody bass and brass chords that duck with the beat. 124 bpm. Together -15.8 LUFS, peak -5.9 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
-| Kick | **Thud** Club kick → **Shear** Drum bus headroom |  |  | Every beat |
-| Bass | **Nettle** Hollow square → **Pump** Bass under kick |  |  | Off the beat, one or two notes a bar |
-| Chords | **Vesper** Evening brass → **Pump** House pump |  |  | Short stabs; press to push them |
-| Keys | **Compass** Morning keys → **Orchard** Dotted lead |  |  | A few high notes, the echo does the rest |
-| Room | **Clearing** Return track |  |  | Send chords and keys here |
-| Master | **Ember** Mix bus glue → **Ceiling** Safety net |  |  |  |
+| Kick | **Thud** Club kick → **Shear** Drum bus headroom | -12 dB | 1.7 ms | Every beat |
+| Bass | **Nettle** Hollow square → **Pump** Bass under kick | -2 dB | 0.1 ms | Off the beat, one or two notes a bar |
+| Chords | **Vesper** Evening brass → **Pump** House pump | -6 dB | 0.1 ms | Short stabs; press to push them |
+| Keys | **Compass** Morning keys → **Orchard** Dotted lead | +0 dB | 0.0 ms | A few high notes, the echo does the rest |
+| Room | **Clearing** Return track | -9 dB | 0.0 ms | Send chords and keys here |
+| Master | **Ember** Mix bus glue → **Ceiling** Safety net | +0 dB | 11.8 ms |  |
 
 ### Warehouse at five
 
@@ -35,28 +35,28 @@ Hard techno: distorted kick, screaming line and metal in a huge room. 138 bpm. N
 
 ### Half-time weight
 
-Sliding 808, a lazy yowling line and glass above it. 140 bpm. Not measured yet.
+Sliding 808, a lazy yowling line and glass above it. 140 bpm. Together -14.3 LUFS, peak -4.6 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
-| 808 | **Thud** Drill slide → **Shear** 808 without buzz |  |  | Overlap notes to slide |
-| Yowl | **Nettle** Slow yowl → **Sluice** Talking bass |  |  | Long notes, half time |
-| Glass | **Sextet** Glass tower → **Clearing** Concert hall |  |  | Sparse, high up |
-| Breath | **Vowel** Whisper → **Orchard** Backwards swell |  |  | Single words before a drop |
-| Master | **Ember** Drums with teeth → **Ceiling** Safety net |  |  |  |
+| 808 | **Thud** Drill slide → **Shear** 808 without buzz | -6 dB | 1.7 ms | Overlap notes to slide |
+| Yowl | **Nettle** Slow yowl → **Sluice** Talking bass | +0 dB | 1.6 ms | Long notes, half time |
+| Glass | **Sextet** Glass tower → **Clearing** Concert hall | -3 dB | 0.0 ms | Sparse, high up |
+| Breath | **Vowel** Whisper → **Orchard** Backwards swell | -2 dB | 0.0 ms | Single words before a drop |
+| Master | **Ember** Drums with teeth → **Ceiling** Safety net | +0 dB | 11.8 ms |  |
 
 ### Echo yard
 
-Dub: round kick, deep bass and stabs that disappear into dark echoes. 72 bpm. Not measured yet.
+Dub: round kick, deep bass and stabs that disappear into dark echoes. 72 bpm. Together -17.1 LUFS, peak -4.2 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
-| Kick | **Thud** Deep and round |  |  | On the third beat |
-| Bass | **Nettle** Round weight → **Footing** Huge and slow |  |  | Leave gaps |
-| Stab | **Compass** Brass steps → **Orchard** Dub chamber |  |  | On two and four; ride the echo's Feedback by hand |
-| Keys | **Sextet** Ballad keys → **Spiral** Slow four |  |  | Answers to the stab |
-| Spring | **Places** Surf spring |  |  | Send single hits, not whole parts |
-| Master | **Reel** Soul seven-and-a-half → **Ceiling** Safety net |  |  |  |
+| Kick | **Thud** Deep and round | -4 dB | 0.0 ms | On the third beat |
+| Bass | **Nettle** Round weight → **Footing** Huge and slow | +0 dB | 0.1 ms | Leave gaps |
+| Stab | **Compass** Brass steps → **Orchard** Dub chamber | -9 dB | 0.0 ms | On two and four; ride the echo's Feedback by hand |
+| Keys | **Sextet** Ballad keys → **Spiral** Slow four | -2 dB | 0.0 ms | Answers to the stab |
+| Spring | **Places** Surf spring | -15 dB | 0.0 ms | Send single hits, not whole parts |
+| Master | **Reel** Soul seven-and-a-half → **Ceiling** Safety net | +0 dB | 13.4 ms |  |
 
 ### Dusty afternoon
 
@@ -84,41 +84,41 @@ Ambient: strings, glass and a hum that melt into one another. 70 bpm. Not measur
 
 ### Night drive
 
-Synthwave: dry kick, snapping bass, wide strings and a giant lead. 104 bpm. Not measured yet.
+Synthwave: dry kick, snapping bass, wide strings and a giant lead. 104 bpm. Together -19.9 LUFS, peak -5.8 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
-| Kick | **Thud** Tight and dry → **Places** Gated plate snare |  |  | One and three |
-| Bass | **Vesper** Round bottom bass |  |  | Steady eighths |
-| Strings | **Vesper** Wide open strings → **Sway** Slow poly chorus |  |  | A chord every bar |
-| Lead | **Vesper** Solo of twelve → **Orchard** Dotted lead |  |  | A simple tune, pressure for vibrato |
-| Master | **Squeeze** Mix glue → **Ceiling** Safety net |  |  |  |
+| Kick | **Thud** Tight and dry → **Places** Gated plate snare | +0 dB | 0.0 ms | One and three |
+| Bass | **Vesper** Round bottom bass | -2 dB | 0.1 ms | Steady eighths |
+| Strings | **Vesper** Wide open strings → **Sway** Slow poly chorus | -23 dB | 0.1 ms | A chord every bar |
+| Lead | **Vesper** Solo of twelve → **Orchard** Dotted lead | -7 dB | 0.1 ms | A simple tune, pressure for vibrato |
+| Master | **Squeeze** Mix glue → **Ceiling** Safety net | +0 dB | 10.2 ms |  |
 
 ### Lifting off
 
-Trance: gated strings, short plucks and a path that turns chords into a pulse. 136 bpm. Not measured yet.
+Trance: gated strings, short plucks and a path that turns chords into a pulse. 136 bpm. Together -18.7 LUFS, peak -6.9 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
-| Kick | **Thud** Club kick |  |  | Every beat |
-| Strings | **Vesper** Wide open strings → **Tracer** Trance gate → **Pump** House pump |  |  | Hold chords, the gate plays the rhythm |
-| Pluck | **Nettle** Dry pluck → **Orchard** Dotted lead |  |  | Sixteenths from the chord |
-| Engine | **Compass** Sixteenth engine → **Breadth** Wide pad |  |  | Hold the same chords an octave up |
-| Hall | **Clearing** Concert hall |  |  | Send plucks and strings |
-| Master | **Press** Mix polish → **Ceiling** Safety net |  |  |  |
+| Kick | **Thud** Club kick | -7 dB | 0.0 ms | Every beat |
+| Strings | **Vesper** Wide open strings → **Tracer** Trance gate → **Pump** House pump | -16 dB | 1.8 ms | Hold chords, the gate plays the rhythm |
+| Pluck | **Nettle** Dry pluck → **Orchard** Dotted lead | +0 dB | 0.1 ms | Sixteenths from the chord |
+| Engine | **Compass** Sixteenth engine → **Breadth** Wide pad | -9 dB | 0.0 ms | Hold the same chords an octave up |
+| Hall | **Clearing** Concert hall | -14 dB | 0.0 ms | Send plucks and strings |
+| Master | **Press** Mix polish → **Ceiling** Safety net | +0 dB | 10.1 ms |  |
 
 ### Wood and skin
 
-Mallets, frame drum and a kick with a beater: nothing sounds like a machine. 96 bpm. Not measured yet.
+Mallets, frame drum and a kick with a beater: nothing sounds like a machine. 96 bpm. Together -17.8 LUFS, peak -3.5 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
-| Kick | **Thud** Wood beater |  |  | Sparse |
-| Marimba | **Anvil** Rosewood → **Snap** Soften the pick |  |  | A two-bar pattern; press to make it sing |
-| Frame drum | **Anvil** Frame drum → **Snap** Big room |  |  | Around the kick; pressure bends the pitch |
-| Mallets | **Sextet** Wooden rain → **Orchard** Slapback |  |  | Fast patterns up high |
-| Room | **Places** Drums in a wooden room |  |  | Everything, a little |
-| Master | **Ember** Mix bus glue → **Ceiling** Acoustic and wide |  |  |  |
+| Kick | **Thud** Wood beater | -7 dB | 0.0 ms | Sparse |
+| Marimba | **Anvil** Rosewood → **Snap** Soften the pick | -13 dB | 2.1 ms | A two-bar pattern; press to make it sing |
+| Frame drum | **Anvil** Frame drum → **Snap** Big room | +0 dB | 2.1 ms | Around the kick; pressure bends the pitch |
+| Mallets | **Sextet** Wooden rain → **Orchard** Slapback | -4 dB | 0.0 ms | Fast patterns up high |
+| Room | **Places** Drums in a wooden room | -12 dB | 0.0 ms | Everything, a little |
+| Master | **Ember** Mix bus glue → **Ceiling** Acoustic and wide | +0 dB | 11.8 ms |  |
 
 ### Opening titles
 
@@ -136,61 +136,61 @@ Film: a dark floor, a choir in a hall and one bell. 60 bpm. Not measured yet.
 
 ### Everything under the thumb
 
-Four sounds that are silent until you press the pads: pressure is the volume. 90 bpm. Not measured yet.
+Four sounds that are silent until you press the pads: pressure is the volume. 90 bpm. Together -17.9 LUFS, peak -4.9 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
-| Choir | **Compass** Pressed choir |  |  | Hold a chord and lean in |
-| Swell | **Vesper** Rises under the hand |  |  | One finger, slow pressure |
-| Voice | **Vowel** Finger swell |  |  | Like a singer taking breath |
-| Bow | **Anvil** Played by pressure |  |  | Pressure is the bow |
-| Hall | **Clearing** Swell between phrases |  |  | Send all four; the tail rises when you let go |
+| Choir | **Compass** Pressed choir | -9 dB | 0.0 ms | Hold a chord and lean in |
+| Swell | **Vesper** Rises under the hand | +0 dB | 0.1 ms | One finger, slow pressure |
+| Voice | **Vowel** Finger swell | -2 dB | 0.0 ms | Like a singer taking breath |
+| Bow | **Anvil** Played by pressure | -8 dB | 0.0 ms | Pressure is the bow |
+| Hall | **Clearing** Swell between phrases | -9 dB | 0.0 ms | Send all four; the tail rises when you let go |
 
 ### Left hand, right hand
 
-Split the pads: sliding bass on the left, brass that breathes on the right. 100 bpm. Not measured yet.
+Split the pads: sliding bass on the left, brass that breathes on the right. 100 bpm. Together -16.5 LUFS, peak -3.8 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
-| Bass | **Nettle** Rubber line → **Squeeze** Even bass |  |  | Left hand; overlap to slide |
-| Brass | **Sextet** Brass from nothing → **Sway** Clean guitar shine |  |  | Right hand; pressure is the player's breath |
-| Kick | **Thud** 808 bass |  |  | One pad, tuned to the root |
-| Echo | **Orchard** Slapback |  |  | A little of the brass |
+| Bass | **Nettle** Rubber line → **Squeeze** Even bass | +0 dB | 0.2 ms | Left hand; overlap to slide |
+| Brass | **Sextet** Brass from nothing → **Sway** Clean guitar shine | -2 dB | 0.0 ms | Right hand; pressure is the player's breath |
+| Kick | **Thud** 808 bass | -5 dB | 0.0 ms | One pad, tuned to the root |
+| Echo | **Orchard** Slapback | -14 dB | 0.0 ms | A little of the brass |
 
 ### Acid hour
 
-One kick, one line and three filters to ride all night. 130 bpm. Not measured yet.
+One kick, one line and three filters to ride all night. 130 bpm. Together -16.4 LUFS, peak -1.7 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
-| Kick | **Thud** Club kick |  |  | Hold the pad and press for a roll |
-| Line | **Nettle** Rubber line → **Sluice** Two peaks → **Orchard** Gallop |  |  | Loop two bars, then only turn knobs |
-| Bleep | **Nettle** Whistle tip → **Scatter** Loose hats |  |  | A few notes a bar |
-| Drop | **Places** Inhale |  |  | Throw single notes in before a change |
+| Kick | **Thud** Club kick | -4 dB | 0.0 ms | Hold the pad and press for a roll |
+| Line | **Nettle** Rubber line → **Sluice** Two peaks → **Orchard** Gallop | +0 dB | 1.6 ms | Loop two bars, then only turn knobs |
+| Bleep | **Nettle** Whistle tip → **Scatter** Loose hats | -4 dB | 0.4 ms | A few notes a bar |
+| Drop | **Places** Inhale | -12 dB | 0.0 ms | Throw single notes in before a change |
 
 ### Finger drums
 
-Four pads that answer to pressure: roll the kick, bend the skin, sweep the tom. 120 bpm. Not measured yet.
+Four pads that answer to pressure: roll the kick, bend the skin, sweep the tom. 120 bpm. Together -23.3 LUFS, peak -4.0 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
-| Kick | **Thud** Tight and dry → **Shear** Finger drumming |  |  | Press while holding: a roll in time |
-| Tom | **Thud** Zap tom |  |  | Pressure and velocity change the fall |
-| Skin | **Anvil** Frame drum |  |  | Press to bend the pitch |
-| Sheet | **Anvil** Struck sheet |  |  | Accents |
-| Room | **Clearing** Drum room |  |  | All pads, a little |
+| Kick | **Thud** Tight and dry → **Shear** Finger drumming | -11 dB | 0.1 ms | Press while holding: a roll in time |
+| Tom | **Thud** Zap tom | -19 dB | 0.0 ms | Pressure and velocity change the fall |
+| Skin | **Anvil** Frame drum | +0 dB | 0.0 ms | Press to bend the pitch |
+| Sheet | **Anvil** Struck sheet | -8 dB | 0.0 ms | Accents |
+| Room | **Clearing** Drum room | -14 dB | 0.0 ms | All pads, a little |
 
 ### Solo over keys
 
-A talking lead over soft electric keys, light enough to play through. 88 bpm. Not measured yet.
+A talking lead over soft electric keys, light enough to play through. 88 bpm. Together -16.3 LUFS, peak -3.0 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
-| Lead | **Vowel** Talking lead → **Orchard** Slapback |  |  | Slide a finger to change the vowel |
-| Second lead | **Vesper** Tearing sync lead → **Ember** Vocal warmth |  |  | For the loud part |
-| Keys | **Sextet** Ballad keys → **Sway** String machine |  |  | Left hand |
-| Bass | **Nettle** Round weight |  |  | Or a loop |
-| Hall | **Clearing** Vocal, close and clear |  |  | Both leads |
+| Lead | **Vowel** Talking lead → **Orchard** Slapback | -10 dB | 0.0 ms | Slide a finger to change the vowel |
+| Second lead | **Vesper** Tearing sync lead → **Ember** Vocal warmth | -6 dB | 1.8 ms | For the loud part |
+| Keys | **Sextet** Ballad keys → **Sway** String machine | -5 dB | 0.0 ms | Left hand |
+| Bass | **Nettle** Round weight | +0 dB | 0.1 ms | Or a loop |
+| Hall | **Clearing** Vocal, close and clear | -13 dB | 0.0 ms | Both leads |
 
 ### Guitar rig
 
@@ -292,31 +292,31 @@ Any loop at half speed, on a bad tape, with the floor sinking under it. 80 bpm. 
 
 ### Talking machines
 
-A voice becomes a robot, a chord and a crowd. 110 bpm. Not measured yet.
+A voice becomes a robot, a chord and a crowd. 110 bpm. Together -18.5 LUFS, peak -4.7 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
-| Robot | **Graft** Talking machine → **Orchard** Early sampler |  |  | Speak clearly, close to the microphone |
-| Chord | **Graft** Minor choir → **Sway** String machine |  |  | The same recording |
-| Monk | **Vowel** Robot monk → **Skew** Robot voice |  |  | Answers underneath |
+| Robot | **Graft** Talking machine → **Orchard** Early sampler | +0 dB | 0.0 ms | Speak clearly, close to the microphone |
+| Chord | **Graft** Minor choir → **Sway** String machine | -1 dB | 0.0 ms | The same recording |
+| Monk | **Vowel** Robot monk → **Skew** Robot voice | -14 dB | 0.1 ms | Answers underneath |
 
 ### Everything climbs
 
-A build that never arrives: four illusions of rising at once. 128 bpm. Not measured yet.
+A build that never arrives: four illusions of rising at once. 128 bpm. Together -17.9 LUFS, peak -6.5 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
-| Horizon | **Sextet** Slow horizon → **Skew** Endless rise → **Spiral** Endless ascent |  |  | One chord, eight bars |
-| Fifths | **Lantern** Rising fifths |  |  | Turn the send up slowly |
-| Roll | **Thud** Club kick → **Scatter** Climbing roll |  |  | Every beat |
-| Cut | **Sluice** Build and thin → **Ceiling** Safety net |  |  | Turn Morph through the build, back on the downbeat |
+| Horizon | **Sextet** Slow horizon → **Skew** Endless rise → **Spiral** Endless ascent | -5 dB | 0.1 ms | One chord, eight bars |
+| Fifths | **Lantern** Rising fifths | -5 dB | 0.0 ms | Turn the send up slowly |
+| Roll | **Thud** Club kick → **Scatter** Climbing roll | +0 dB | 0.3 ms | Every beat |
+| Cut | **Sluice** Build and thin → **Ceiling** Safety net | +0 dB | 11.6 ms | Turn Morph through the build, back on the downbeat |
 
 ### Torn into pieces
 
-One broken synthesiser and two effects that shuffle time and spectrum. 120 bpm. Not measured yet.
+One broken synthesiser and two effects that shuffle time and spectrum. 120 bpm. Together -27.7 LUFS, peak -10.8 dBFS with test parts.
 
 | Track | Plugins and presets | Fader | Delay | How to use it |
 |---|---|---|---|---|
-| Machine | **Vesper** Out of service → **Scatter** Dice → **Sieve** Kaleidoscope |  |  | Two chords; press record and wait |
-| Pebbles | **Compass** Broken radio → **Scatter** Pebbles |  |  | Anything |
-| Cloud | **Cloudbank** Broken tape |  |  | Both, a lot |
+| Machine | **Vesper** Out of service → **Scatter** Dice → **Sieve** Kaleidoscope | -12 dB | 21.8 ms | Two chords; press record and wait |
+| Pebbles | **Compass** Broken radio → **Scatter** Pebbles | +0 dB | 0.3 ms | Anything |
+| Cloud | **Cloudbank** Broken tape | -6 dB | 0.0 ms | Both, a lot |

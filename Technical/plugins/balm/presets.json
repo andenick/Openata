@@ -18,7 +18,7 @@
   {"name": "Wash off the sides", "group": "Drums",
    "desc": "Overheads: cymbal glare on the sides softens while the centre stays sharp",
    "tags": ["overheads", "cymbals", "wide", "soft"],
-   "values": {"focus": 6000, "focus_width": 3, "depth": 12, "sharpness": 0.4, "selectivity": 1.0, "recovery": 150, "place": "Side"}},
+   "values": {"focus": 6000, "focus_width": 3, "depth": 14, "sharpness": 0.4, "selectivity": 0, "recovery": 150, "place": "Side"}},
   {"name": "Clap without the sting", "group": "Drums",
    "desc": "Fast and shallow around 2.5 kHz, for claps, rims and stacked snares",
    "tags": ["clap", "snare", "electronic", "short"],
@@ -38,7 +38,7 @@
   {"name": "Overtones light up in turn", "group": "Moving",
    "desc": "Plays only the tones that stand out in a window that climbs and falls over two bars",
    "tags": ["ghost", "pad", "chords", "texture"],
-   "values": {"delta": true, "focus": 1000, "focus_width": 1.6, "depth": 24, "sharpness": 0.9, "selectivity": 0, "recovery": 60, "output": 8},
+   "values": {"delta": true, "focus": 1000, "focus_width": 1.6, "depth": 24, "sharpness": 0.9, "selectivity": 0, "recovery": 60, "output": 12},
    "movement": {"lfo1": {"shape": "Sine", "length": "2 bars"},
      "routes": [
       {"from": "lfo1", "to": "focus", "depth": 0.27}]}},
@@ -81,13 +81,13 @@
   {"name": "Only the ringing", "group": "Extreme",
    "desc": "Plays just the tones that stand out and drops the rest: a thin, bell-like ghost",
    "tags": ["delta", "bells", "ghost", "texture"],
-   "values": {"delta": true, "focus": 1500, "focus_width": 10, "depth": 24, "sharpness": 1, "selectivity": 2, "recovery": 60, "output": 3}},
+   "values": {"delta": true, "focus": 1500, "focus_width": 10, "depth": 24, "sharpness": 1, "selectivity": 2, "recovery": 60, "output": 10}},
   {"name": "Wax museum", "group": "Extreme",
    "desc": "Every note is held down for over a second, so the sound turns flat, grey and still",
    "tags": ["flat", "dull", "drone", "sound-design"],
    "values": {"focus": 900, "focus_width": 10, "depth": 24, "sharpness": 0.0, "selectivity": 0, "recovery": 1500, "match": true, "output": 1}},
-  {"name": "Every peak a crater", "group": "Extreme",
-   "desc": "Tones that stood out are dug below their surroundings, at once and very deep",
-   "tags": ["deep", "dull", "experimental", "fast"],
-   "values": {"focus": 1100, "focus_width": 10, "depth": 24, "sharpness": 0.75, "selectivity": 0, "recovery": 20, "resolution": "Fine", "output": 1}}
+  {"name": "Hollow centre, raw sides", "group": "Extreme",
+   "desc": "The middle is pressed flat while the sides keep every edge, so the sound turns inside out",
+   "tags": ["wide", "strange", "stereo", "sound-design"],
+   "values": {"place": "Mid", "focus": 1500, "focus_width": 10, "depth": 24, "sharpness": 0.3, "selectivity": 0, "recovery": 40}}
 ]}

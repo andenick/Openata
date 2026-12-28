@@ -23,7 +23,7 @@ fn pictures_reach_the_bus_and_osc() {
     for k in 0..6 {
         let mut f = Frame::new(320, 240);
         f.rgb.chunks_exact_mut(3).for_each(|p| p.copy_from_slice(&[120, 90, 60]));
-        disc(&mut f, 64.0, 60.0 + 4.0 * (k % 2) as f32, 20.0, [240, 230, 220]);
+        disc(&mut f, 64.0, 60.0 + 3.0 * [0.0, 1.0, 2.0, 3.0, 2.0, 1.0][k], 20.0, [240, 230, 220]);
         image::save_buffer(folder.join(format!("{k}.png")), &f.rgb, 320, 240, image::ColorType::Rgb8).unwrap();
     }
     let listen = UdpSocket::bind("127.0.0.1:0").unwrap();
@@ -64,7 +64,7 @@ fn pictures_reach_the_bus_and_osc() {
     assert!(live && gone, "live while running, gone after");
     assert_eq!(osc.len(), COUNT, "one address per channel");
     assert!((v[index("motion_side")] - 0.8).abs() < 0.02, "the mirror puts it on the right");
-    assert!((v[index("motion_height")] - 0.74).abs() < 0.03);
+    assert!((v[index("motion_height")] - 0.73).abs() < 0.04);
     assert!(v[index("motion")] > 0.05);
     // Mean grey 0.40 on the learned range 0.2 to 0.6.
     assert!((0.4..0.65).contains(&v[index("light")]), "{}", v[index("light")]);

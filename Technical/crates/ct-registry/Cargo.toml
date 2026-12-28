@@ -14,6 +14,7 @@ ct-backline = { path = "../../plugins/backline" }
 ct-balm = { path = "../../plugins/balm" }
 ct-bend = { path = "../../plugins/bend" }
 ct-berth = { path = "../../plugins/berth" }
+ct-bowl = { path = "../../plugins/bowl" }
 ct-breadth = { path = "../../plugins/breadth" }
 ct-ceiling = { path = "../../plugins/ceiling" }
 ct-chorale = { path = "../../plugins/chorale" }
@@ -26,15 +27,19 @@ ct-ember = { path = "../../plugins/ember" }
 ct-footing = { path = "../../plugins/footing" }
 ct-graft = { path = "../../plugins/graft" }
 ct-hearth = { path = "../../plugins/hearth" }
+ct-hollow = { path = "../../plugins/hollow" }
 ct-hush = { path = "../../plugins/hush" }
 ct-keel = { path = "../../plugins/keel" }
 ct-keepsake = { path = "../../plugins/keepsake" }
 ct-lantern = { path = "../../plugins/lantern" }
 ct-latch = { path = "../../plugins/latch" }
+ct-loom = { path = "../../plugins/loom" }
+ct-mist = { path = "../../plugins/mist" }
 ct-mosaic = { path = "../../plugins/mosaic" }
 ct-nettle = { path = "../../plugins/nettle" }
 ct-orbit = { path = "../../plugins/orbit" }
 ct-orchard = { path = "../../plugins/orchard" }
+ct-palm = { path = "../../plugins/palm" }
 ct-partials = { path = "../../plugins/partials" }
 ct-pixel = { path = "../../plugins/pixel" }
 ct-places = { path = "../../plugins/places" }
@@ -44,6 +49,7 @@ ct-pump = { path = "../../plugins/pump" }
 ct-reed = { path = "../../plugins/reed" }
 ct-reel = { path = "../../plugins/reel" }
 ct-ride = { path = "../../plugins/ride" }
+ct-rosin = { path = "../../plugins/rosin" }
 ct-rudiment = { path = "../../plugins/rudiment" }
 ct-satchel = { path = "../../plugins/satchel" }
 ct-scatter = { path = "../../plugins/scatter" }
@@ -68,6 +74,8 @@ ct-tracer = { path = "../../plugins/tracer" }
 ct-twin = { path = "../../plugins/twin" }
 ct-vesper = { path = "../../plugins/vesper" }
 ct-vowel = { path = "../../plugins/vowel" }
+ct-wand = { path = "../../plugins/wand" }
 ct-weather = { path = "../../plugins/weather" }
 ct-whirl = { path = "../../plugins/whirl" }
 ct-yardstick = { path = "../../plugins/yardstick" }
+ct-zither = { path = "../../plugins/zither" }

@@ -8,7 +8,7 @@ use crate::frame::Frame;
 use crate::geometry::{Crop, Letterbox};
 use crate::hand::{self, Hand};
 use crate::nets::Nets;
-use crate::palm;
+use crate::palm::{self, Palm};
 use std::time::Instant;
 
 /// Below this the landmark network says that there is no hand in the crop.
@@ -26,7 +26,7 @@ struct Track {
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Cost {
-    /// Milliseconds for the last run of each network. Zero if it did not run.
+    /// Milliseconds for the last palm search and for following the hands. Zero if not done.
     pub palm: f32,
     pub hand: f32,
 }
@@ -63,67 +63,85 @@ impl Tracker {
         let inside = c[0] > 0.0 && c[1] > 0.0 && c[0] < f.w as f32 && c[1] < f.h as f32;
         Ok(inside.then_some(h))
     }
-    fn look_at_all(nets: &dyn Nets, f: &Frame, crops: &[Crop]) -> Result<Vec<Option<Hand>>, String> {
-        match crops {
-            // The second hand gets its own core.
-            [a, b] => std::thread::scope(|s| {
-                let t = s.spawn(|| Self::look(nets, f, *b));
-                let a = Self::look(nets, f, *a)?;
-                Ok(vec![a, t.join().map_err(|_| "hand tracking stopped unexpectedly")??])
-            }),
-            _ => crops.iter().map(|c| Self::look(nets, f, *c)).collect(),
-        }
+    /// Follows the known hands and, if asked, searches the whole picture meanwhile. Each job gets
+    /// its own core, so that searching for a second hand does not hold up the first.
+    fn look_around(&self, nets: &dyn Nets, f: &Frame, search: bool) -> Result<(Vec<Option<Hand>>, Vec<Palm>, Cost), String> {
+        let ms = |t: Instant| t.elapsed().as_secs_f32() * 1000.0;
+        std::thread::scope(|s| {
+            let find = || {
+                let t = Instant::now();
+                let l = Letterbox::new(f.w, f.h, palm::INPUT);
+                let (fields, scores) = nets.palms(l.fit(f, palm::INPUT))?;
+                Ok::<_, String>((palm::read(&fields, &scores, &l), ms(t)))
+            };
+            let t = Instant::now();
+            // The last job runs here, the others in threads of their own.
+            let mut crops: Vec<Crop> = self.tracks.iter().map(|t| t.hand.crop()).collect();
+            let here = crops.pop();
+            let others: Vec<_> = crops.into_iter().map(|c| s.spawn(move || Self::look(nets, f, c))).collect();
+            let aside = (search && here.is_some()).then(|| s.spawn(find));
+            let last = here.map(|c| Self::look(nets, f, c));
+            let died = |_| "hand tracking stopped unexpectedly".to_string();
+            let mut hands = vec![];
+            for o in others {
+                hands.push(o.join().map_err(died)??);
+            }
+            if let Some(h) = last {
+                hands.push(h?);
+            }
+            let hand = if hands.is_empty() { 0.0 } else { ms(t) };
+            let (palms, palm) = match aside {
+                Some(p) => p.join().map_err(died)??,
+                None if search => find()?,
+                None => (vec![], 0.0),
+            };
+            Ok((hands, palms, Cost { palm, hand }))
+        })
     }
 
-    /// `f` is mirrored, as the player sees it: that is how the networks were trained to tell
-    /// right from left.
+    /// `f` is mirrored, as the player sees it.
     pub fn step(&mut self, nets: &dyn Nets, f: &Frame) -> Result<(), String> {
-        self.cost = Cost::default();
-        let ms = |t: Instant| t.elapsed().as_secs_f32() * 1000.0;
-        let t = Instant::now();
-        if !self.tracks.is_empty() {
-            let crops: Vec<Crop> = self.tracks.iter().map(|t| t.hand.crop()).collect();
-            let mut found = Self::look_at_all(nets, f, &crops)?.into_iter();
-            self.tracks.retain_mut(|t| match found.next().flatten() {
-                Some(h) => {
-                    t.right += (h.right - t.right) * 0.2;
-                    t.hand = h;
-                    true
-                }
-                None => false,
-            });
-            self.cost.hand = ms(t);
-        }
+        self.wait = self.wait.saturating_sub(1);
+        let search = self.tracks.len() < 2 && self.wait == 0;
+        let (found, palms, cost) = self.look_around(nets, f, search)?;
+        self.cost = cost;
+        let mut found = found.into_iter();
+        self.tracks.retain_mut(|t| match found.next().flatten() {
+            Some(h) => {
+                t.right += (h.right - t.right) * 0.2;
+                t.hand = h;
+                true
+            }
+            None => false,
+        });
         if self.tracks.len() == 2 && same(&self.tracks[0].hand, &self.tracks[1].hand) {
             // Two tracks slid onto one hand.
             let weaker = usize::from(self.tracks[0].hand.confidence >= self.tracks[1].hand.confidence);
             self.tracks.remove(weaker);
         }
-        self.wait = self.wait.saturating_sub(1);
-        if self.tracks.len() < 2 && self.wait == 0 {
-            self.search(nets, f)?;
+        if search {
+            self.meet(nets, f, &palms)?;
             self.wait = if self.tracks.is_empty() { SEARCH_EMPTY } else { SEARCH_ONE };
+        } else if self.tracks.is_empty() {
+            // The last hand was just lost: look for it again in the next picture.
+            self.wait = 0;
         }
         self.name_sides();
         Ok(())
     }
 
-    fn search(&mut self, nets: &dyn Nets, f: &Frame) -> Result<(), String> {
-        let t = Instant::now();
-        let l = Letterbox::new(f.w, f.h, palm::INPUT);
-        let (fields, scores) = nets.palms(l.fit(f, palm::INPUT))?;
-        self.cost.palm = t.elapsed().as_secs_f32() * 1000.0;
-        for p in palm::read(&fields, &scores, &l).into_iter().take(4) {
+    /// Starts to follow palms that are not known yet.
+    fn meet(&mut self, nets: &dyn Nets, f: &Frame, palms: &[Palm]) -> Result<(), String> {
+        for p in palms.iter().take(4) {
             if self.tracks.len() == 2 {
                 break;
             }
-            let c = p.crop();
             let known = |t: &Track| far(t.hand.centre(), p.centre()) < 0.25 * t.hand.crop().size;
             if self.tracks.iter().any(known) {
                 continue;
             }
             // Look twice: the second crop comes from the landmarks and fits better.
-            let Some(first) = Self::look(nets, f, c)? else { continue };
+            let Some(first) = Self::look(nets, f, p.crop())? else { continue };
             let Some(h) = Self::look(nets, f, first.crop())? else { continue };
             if !self.tracks.iter().any(|t| same(&t.hand, &h)) {
                 self.tracks.push(Track { right: h.right, is_right: h.right >= 0.5, hand: h });
@@ -163,7 +181,6 @@ impl Tracker {
 mod tests {
     use super::*;
     use crate::hand::Raw;
-    use crate::palm::Palm;
     use crate::synth::Pose;
     use std::sync::Mutex;
     use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
@@ -199,15 +216,17 @@ mod tests {
             let n = hand::INPUT;
             let at = |i: usize, j: usize| [input[(j * n + i) * 3] * 255.0 * 4.0 + 2.0, input[(j * n + i) * 3 + 1] * 255.0 * 4.0 + 2.0];
             let m = n / 2;
-            let (c, r) = (at(m, m), at(m + 40, m));
-            let step = far(c, r) / 40.0;
-            let crop = Crop { x: c[0], y: c[1], size: step * n as f32, angle: (r[1] - c[1]).atan2(r[0] - c[0]) };
+            let (l, r) = (at(m - 80, m), at(m + 80, m));
+            // Pixel m has its middle half a pixel past the middle of the crop.
+            let step = [(r[0] - l[0]) / 160.0, (r[1] - l[1]) / 160.0];
+            let c = [(l[0] + r[0] - step[0] + step[1]) / 2.0, (l[1] + r[1] - step[1] - step[0]) / 2.0];
+            let crop = Crop { x: c[0], y: c[1], size: step[0].hypot(step[1]) * n as f32, angle: step[1].atan2(step[0]) };
             self.crops.lock().unwrap().push(crop);
             let poses = self.poses.lock().unwrap();
             let near = poses.iter().min_by(|a, b| far(a.hand().centre(), c).total_cmp(&far(b.hand().centre(), c)));
             Ok(match near {
                 Some(p) if far(p.hand().centre(), c) < crop.size * 0.4 => p.raw(&crop),
-                _ => Raw { points: [[0.0; 3]; 21], metric: [[0.0; 3]; 21], confidence: 0.01, right: 0.5 },
+                _ => Raw { points: [[0.0; 3]; 21], metric: [[0.0; 3]; 21], confidence: 0.01, looks_right: 0.5 },
             })
         }
     }

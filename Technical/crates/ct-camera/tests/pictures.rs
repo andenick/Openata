@@ -46,9 +46,12 @@ fn landmarks_agree_with_google() {
     let n = MediaPipe::load().unwrap();
     // Our crop differs slightly from Google's, so equality is not expected.
     for name in ["fist", "pointing_up", "pointing_up_rotated", "thumb_up", "victory"] {
-        let f = Frame::open(&dir.join(format!("{name}.jpg"))).unwrap();
-        let (want, label) = reference(&std::fs::read_to_string(dir.join(format!("{name}_landmarks.pbtxt"))).unwrap());
+        // As in the program: the picture is a mirror, the side is the player's own.
+        let mut f = Frame::open(&dir.join(format!("{name}.jpg"))).unwrap();
+        f.mirror();
+        let (mut want, label) = reference(&std::fs::read_to_string(dir.join(format!("{name}_landmarks.pbtxt"))).unwrap());
         assert_eq!(want.len(), 21);
+        want.iter_mut().for_each(|p| p[0] = 1.0 - p[0]);
         let mut t = Tracker::default();
         t.step(&n, &f).unwrap();
         let (side, h) = match (t.right(), t.left()) {
@@ -79,20 +82,37 @@ fn landmarks_agree_with_google() {
     }
 }
 
+/// Which hand is it really? Judged by looking at the photographs, not by a result file: they show
+/// the backs of two right hands and of two left hands.
 #[test]
-fn photographs_with_several_hands() {
+fn right_is_the_players_right() {
     let Some(dir) = folder() else { return };
     let n = MediaPipe::load().unwrap();
-    for name in ["left_hands", "right_hands", "male_full_height_hands"] {
+    for (name, right) in [("right_hands", true), ("left_hands", false)] {
         let mut f = Frame::open(&dir.join(format!("{name}.jpg"))).unwrap();
-        for mirrored in [false, true] {
-            let mut t = Tracker::default();
-            t.step(&n, &f).unwrap();
-            let show = |h: Option<&ct_camera::hand::Hand>| h.map_or("none".into(), |h| format!("at {:.0},{:.0} sure {:.2}", h.centre()[0], h.centre()[1], h.right));
-            println!("{name} mirrored {mirrored}: right {}, left {}", show(t.right()), show(t.left()));
-            f.mirror();
-        }
+        f.mirror();
+        let mut t = Tracker::default();
+        t.step(&n, &f).unwrap();
+        // Two hands never share a name, but the opinion about each is kept.
+        let sure = [t.right().expect("two hands").right, t.left().expect("two hands").right];
+        println!("{name}: how much each looks like the player's right hand: {sure:.2?}");
+        assert!(sure.iter().all(|&s| if right { s > 0.8 } else { s < 0.2 }));
     }
+    let mut f = Frame::open(&dir.join("male_full_height_hands.jpg")).unwrap();
+    f.mirror();
+    let mut t = Tracker::default();
+    t.step(&n, &f).unwrap();
+    // A whole person who faces the camera: in the mirror, the right hand is on the right.
+    let (r, l) = (t.right().expect("right").centre(), t.left().expect("left").centre());
+    println!("whole person: right hand at {r:.0?}, left hand at {l:.0?} in a picture {} wide", f.w);
+    assert!(r[0] > l[0]);
+}
+
+/// Milliseconds that this thread really had a processor, where the system tells (Linux). On a
+/// busy machine the clock on the wall says more about the others than about us.
+fn worked() -> Option<f32> {
+    let t = std::fs::read_to_string("/proc/thread-self/schedstat").ok()?;
+    Some(t.split_whitespace().next()?.parse::<f64>().ok()? as f32 / 1e6)
 }
 
 #[test]
@@ -100,10 +120,26 @@ fn speed() {
     let n = MediaPipe::load().unwrap();
     let middle = |mut v: Vec<f32>| {
         v.sort_by(f32::total_cmp);
-        v[v.len() / 2]
+        (v[0], v[v.len() / 2])
     };
-    let time = |f: &dyn Fn()| middle((0..15).map(|_| { let t = Instant::now(); f(); t.elapsed().as_secs_f32() * 1000.0 }).collect());
-    let p = time(&|| _ = n.palms(vec![0.4; 192 * 192 * 3]).unwrap());
-    let h = time(&|| _ = n.hand(vec![0.4; 224 * 224 * 3]).unwrap());
-    println!("palm detector {p:.1} ms, landmarks {h:.1} ms (median of 15, one core)");
+    let time = |name: &str, f: &dyn Fn()| {
+        let (mut wall, mut cpu) = (vec![], vec![]);
+        for _ in 0..25 {
+            let (t, w) = (Instant::now(), worked());
+            f();
+            wall.push(t.elapsed().as_secs_f32() * 1000.0);
+            cpu.push(worked().zip(w).map_or(f32::NAN, |(a, b)| a - b));
+        }
+        let (w, c) = (middle(wall), middle(cpu));
+        println!("{name:<10} clock: best {:.1} median {:.1} ms   processor: best {:.1} median {:.1} ms", w.0, w.1, c.0, c.1);
+    };
+    time("palm", &|| _ = n.palms(vec![0.4; 192 * 192 * 3]).unwrap());
+    time("landmarks", &|| _ = n.hand(vec![0.4; 224 * 224 * 3]).unwrap());
+    let f = ct_camera::synth::draw(&ct_camera::synth::demo(1.0), 1.0);
+    let l = ct_camera::geometry::Letterbox::new(640, 480, 192);
+    time("letterbox", &|| _ = l.fit(&f, 192));
+    let c = ct_camera::synth::demo(1.0)[0].hand().crop();
+    time("crop", &|| _ = c.cut(&f, 224));
+    let s = std::cell::RefCell::new(ct_camera::scene::Scene::new());
+    time("scene", &|| _ = s.borrow_mut().read(&f));
 }
