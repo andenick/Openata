@@ -16,6 +16,8 @@ const MACRO_H: f32 = 108.0;
 const HEAD: f32 = 46.0;
 const HERO: f32 = 236.0;
 const FOOT: f32 = 30.0;
+// Leave room for host chrome. The full grid stays in content coordinates.
+const MAX_GRID_EDITOR_HEIGHT: f32 = 884.0;
 const GROUP_GAP: f32 = 12.0;
 const GROUP_HEAD: f32 = 20.0;
 /// Eight macro cells plus padding.
@@ -118,7 +120,12 @@ fn layout_with_prefs(p: &Plugin, prefs: Prefs, moving: bool) -> Layout {
         row_h = row_h.max(h);
         bottom = gy + row_h;
     }
-    Layout { size: vec2(WIDTH, (bottom + 8.0 + FOOT).ceil()), hero, macros, groups }
+    let mut height = (bottom + 8.0 + FOOT).ceil();
+    // Openata uses explicit host mappings. Keep earlier Common Tone layouts unchanged.
+    if def.params.first().is_some_and(|p| p.host.is_some()) {
+        height = height.min(MAX_GRID_EDITOR_HEIGHT);
+    }
+    Layout { size: vec2(WIDTH, height), hero, macros, groups }
 }
 
 pub fn preferred_size(p: &Plugin) -> Vec2 {
@@ -317,15 +324,62 @@ impl Editor {
         for (i, r) in &self.layout.macros {
             control(ui, *r, &self.shared, *i, &th, &mut self.ctl, true);
         }
-        for g in &self.layout.groups {
-            ui.painter().hline(g.rect.x_range(), g.rect.top(), Stroke::new(1.0, th.line));
-            ui.painter().text(g.rect.left_top() + vec2(2.0, 5.0), Align2::LEFT_TOP, g.name, bold(11.5), th.muted);
-            for (i, r) in &g.cells {
-                control(ui, *r, &self.shared, *i, &th, &mut self.ctl, false);
-            }
-        }
+        self.details(ui, &th);
         self.footer(ui, &th);
         self.after(&ctx);
+    }
+
+    fn details(&mut self, ui: &mut Ui, th: &Theme) {
+        let Some(first) = self.layout.groups.first() else { return };
+        let top = first.rect.top();
+        let bottom = self.layout.groups.iter().map(|g| g.rect.bottom()).fold(top, f32::max);
+        let viewport = Rect::from_min_max(pos2(0., top), pos2(WIDTH, self.layout.size.y - FOOT - 8.));
+        if bottom <= viewport.bottom() {
+            self.draw_groups(ui, th, Vec2::ZERO, false);
+            return;
+        }
+
+        // Only the detail rows scroll. Keep the macros, display and clock in reach.
+        let mut child = ui.new_child(egui::UiBuilder::new().max_rect(viewport).id_salt("details"));
+        child.set_clip_rect(viewport.intersect(ui.clip_rect()));
+        child.spacing_mut().scroll = egui::style::ScrollStyle {
+            bar_width: 10.,
+            ..egui::style::ScrollStyle::solid()
+        };
+        egui::ScrollArea::vertical()
+            .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
+            .scroll_source(egui::scroll_area::ScrollSource {
+                mouse_wheel: true,
+                ..egui::scroll_area::ScrollSource::SCROLL_BAR
+            })
+            .auto_shrink([false, false])
+            .show(&mut child, |ui| {
+                let shift = ui.cursor().min - viewport.min;
+                ui.set_min_height(bottom - top);
+                // Reserve the wheel for the viewport, even at its travel limits.
+                // A popup with its own scrolling list still needs the input.
+                let wheel = (!Popup::is_any_open(ui.ctx()))
+                    .then(|| ui.input_mut(|i| std::mem::take(&mut i.smooth_scroll_delta)));
+                self.draw_groups(ui, th, shift, true);
+                if let Some(delta) = wheel {
+                    ui.input_mut(|i| i.smooth_scroll_delta = delta);
+                }
+            });
+    }
+
+    fn draw_groups(&mut self, ui: &mut Ui, th: &Theme, shift: Vec2, scrolling: bool) {
+        for g in &self.layout.groups {
+            let group = g.rect.translate(shift);
+            ui.painter().hline(group.x_range(), group.top(), Stroke::new(1.0, th.line));
+            ui.painter().text(group.left_top() + vec2(2.0, 5.0), Align2::LEFT_TOP, g.name, bold(11.5), th.muted);
+            for &(i, r) in &g.cells {
+                let cell = r.translate(shift);
+                control(ui, cell, &self.shared, i, th, &mut self.ctl, false);
+                if scrolling && ui.ctx().read_response(Id::unique(("ctl", i))).is_some_and(|r| r.gained_focus() && !r.dragged()) {
+                    ui.scroll_to_rect(cell, None);
+                }
+            }
+        }
     }
 
     /// Requests from control menus, finished recordings, and when to draw next.
