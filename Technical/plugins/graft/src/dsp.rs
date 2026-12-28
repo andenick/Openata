@@ -1,4 +1,5 @@
 use crate::*;
+use ct_dsp::dynamics::{Detector, EnvelopeFollower};
 use ct_dsp::osc::{Osc, Wave};
 use ct_dsp::pitch::Yin;
 use ct_dsp::util::{OnePoleSmoother, Rng, fast_db_to_lin, fast_power_db, mix_equal_power, semitones_to_ratio, smoothstep, time_coef};
@@ -22,7 +23,8 @@ pub fn centre(band: f32, bands: usize) -> f32 {
 type Row = [f32; MOST];
 const LANES: usize = 8;
 
-/// The filters of all bands for three signals. A band is two band-passes in a row, so 12 dB per
+/// The filters of all bands for the voice mid, carrier left and right and optional voice side.
+/// A band is two band-passes in a row, so 12 dB per
 /// octave on either side far away and much steeper near by. Neighbours are added with opposite
 /// signs, which makes the sum flat. State-variable filters as in `ct_dsp::filter::Svf`.
 struct Bank {
@@ -30,12 +32,12 @@ struct Bank {
     a1: Row,
     a2: Row,
     a3: Row,
-    state: [[Row; 4]; 3],
+    state: [[Row; 4]; 4],
 }
 impl Bank {
     fn new() -> Self {
         const Z: Row = [0.0; MOST];
-        Self { k: Z, a1: Z, a2: Z, a3: Z, state: [[Z; 4]; 3] }
+        Self { k: Z, a1: Z, a2: Z, a3: Z, state: [[Z; 4]; 4] }
     }
     fn set(&mut self, bands: usize, sr: f32) {
         let half = (HI / LO).powf(0.5 / (bands - 1) as f32);
@@ -52,7 +54,7 @@ impl Bank {
         }
     }
     fn reset(&mut self) {
-        self.state = [[[0.0; MOST]; 4]; 3];
+        self.state = [[[0.0; MOST]; 4]; 4];
     }
     /// Every band of signal `which`, and its momentary squared amplitude: from the band and its copy
     /// a quarter period later. That has far less ripple than a rectifier, so fast settings do not
@@ -144,6 +146,10 @@ pub struct Graft {
     count: usize,
     held: [f32; MOST],
     frozen: bool,
+    /// Samples with a usable spectrum. Freeze can be armed before the first sound arrives.
+    warm: usize,
+    stereo: bool,
+    peak: EnvelopeFollower,
     /// The sidechain has carried sound at some point.
     fed: bool,
     /// Slow mean powers of voice, tune and raw result, and the gain that follows from them.
@@ -189,6 +195,9 @@ impl Graft {
             count: 0,
             held: [FLOOR; MOST],
             frozen: false,
+            warm: 0,
+            stereo: false,
+            peak: EnvelopeFollower::new(Detector::Peak),
             fed: false,
             energy: [1e-9; 3],
             truth: [0.0; MOST],
@@ -216,6 +225,8 @@ impl Graft {
 impl Processor for Graft {
     fn prepare(&mut self, sr: f32) {
         self.sr = sr;
+        self.peak.prepare(sr);
+        self.peak.set_times(0.0, 80.0);
         self.synth.osc.iter_mut().flatten().for_each(|o| o.prepare(sr));
         self.synth.on.iter_mut().for_each(|s| s.prepare(sr, 20.0));
         self.synth.yin.prepare(sr, 70.0, 900.0);
@@ -224,6 +235,9 @@ impl Processor for Graft {
         self.reset();
     }
     fn reset(&mut self) {
+        self.peak.reset();
+        self.warm = 0;
+        self.stereo = false;
         (self.voice, self.tune) = (Follower::new(), Follower::new());
         self.bank.reset();
         (self.energy, self.awake, self.trim, self.level) = ([1e-9; 3], 0.0, 0.6, 0.6);
@@ -280,6 +294,14 @@ impl Processor for Graft {
         }
         let easing = time_coef(15.0, sr / STEP as f32) as f32;
         let freeze = c.on(FREEZE);
+        if !freeze {
+            self.frozen = false;
+        }
+        let settle = (c.get(ATTACK).max(20.0) * 0.001 * sr) as usize;
+        if self.stereo != (source == 4) {
+            self.stereo = source == 4;
+            self.bank.state[3] = [[0.0; MOST]; 4];
+        }
         let mut mix = c.ramp(MIX);
         let slow = 1.0 / (0.8 * sr);
         let lanes = n.next_multiple_of(LANES);
@@ -287,9 +309,9 @@ impl Processor for Graft {
         for i in 0..c.n {
             let input = [l[i], r[i]];
             let (sl, sr_) = side.map_or((0.0, 0.0), |s| (s.0[i], s.1[i]));
-            let mono = 0.5 * (input[0] + input[1]);
             // With nothing plugged in, a swapped plugin listens to itself instead of going silent.
-            let voice = if swap && side.is_some() { 0.5 * (sl + sr_) } else { mono };
+            let pair = if swap && side.is_some() { [sl, sr_] } else { input };
+            let voice = 0.5 * (pair[0] + pair[1]);
 
             // The tune: sidechain (or the input when swapped), synth, noise, or the voice itself.
             let mut tune = [0.0f32; 2];
@@ -326,7 +348,7 @@ impl Processor for Graft {
                         y
                     }
                     2 => [0.2 * self.rng.bipolar(), 0.2 * self.rng.bipolar()],
-                    _ => [voice, voice],
+                    _ => pair,
                 };
                 tune[0] += g * x[0];
                 tune[1] += g * x[1];
@@ -350,7 +372,18 @@ impl Processor for Graft {
                 }
             }
 
-            let (_, heard) = self.bank.tick(0, lanes, voice);
+            let (_, mut heard) = self.bank.tick(0, lanes, voice);
+            let mut voice_power = voice * voice;
+            if self.stereo {
+                // A wide source can cancel in the mid. Follow the sum of mid and side powers,
+                // while leaving the separate carrier channels in their original positions.
+                let side = 0.5 * (pair[0] - pair[1]);
+                let (_, side_power) = self.bank.tick(3, lanes, side);
+                for k in 0..lanes {
+                    heard[k] += side_power[k];
+                }
+                voice_power += side * side;
+            }
             let ((mut left, a), (mut right, b)) = (self.bank.tick(1, lanes, tune[0]), self.bank.tick(2, lanes, tune[1]));
             for k in 0..MOST {
                 self.gain[k] += self.slope[k];
@@ -363,9 +396,9 @@ impl Processor for Graft {
             let sum = |y: &Row| y[..lanes].as_chunks::<2>().0.iter().map(|[a, b]| a - b).sum::<f32>();
             let wet = [sum(&left), sum(&right)];
             // Keep the result as loud as what it is made of. Pauses do not count, so tails can ring.
-            if !freeze && voice.abs() > 0.0 {
+            if !self.frozen && voice_power > 0.0 {
                 let e = &mut self.energy;
-                let now = [voice * voice, 0.5 * (tune[0] * tune[0] + tune[1] * tune[1]), 0.5 * (wet[0] * wet[0] + wet[1] * wet[1])];
+                let now = [voice_power, 0.5 * (tune[0] * tune[0] + tune[1] * tune[1]), 0.5 * (wet[0] * wet[0] + wet[1] * wet[1])];
                 self.awake += ((now[0] > 1e-7) as u8 as f32 - self.awake) * 0.0005;
                 for (e, x) in e.iter_mut().zip(now) {
                     *e += slow * self.awake * (x - *e);
@@ -375,6 +408,13 @@ impl Processor for Graft {
             let (gd, gw) = mix_equal_power(mix.tick());
             l[i] = gd * input[0] + gw * self.level * wet[0];
             r[i] = gd * input[1] + gw * self.level * wet[1];
+            // Protect the sum as well as the wet path. One gain preserves the stereo image.
+            let top = self.peak.tick(l[i].abs().max(r[i].abs()));
+            if top > 0.98 && gw > 0.0 {
+                let gain = 0.98 / top;
+                l[i] *= gain;
+                r[i] *= gain;
+            }
 
             self.count += 1;
             if self.count < STEP {
@@ -387,7 +427,7 @@ impl Processor for Graft {
             let [shift, morph, contrast] = self.ease;
             let voice_now: [f32; MOST] = std::array::from_fn(|k| self.voice.now[k] / STEP as f32);
             self.voice.settle(n, &self.times.attack, &self.times.release);
-            if !freeze {
+            if !self.frozen {
                 let c = STEP as f32 * slow * self.awake;
                 for k in 0..n {
                     self.truth[k] += c * (voice_now[k] - self.truth[k]);
@@ -419,14 +459,17 @@ impl Processor for Graft {
                 shape[k] = db((1.0 - t) * a + t * b);
             }
             let sharp = if all > 1e-9 { smoothstep((high / all - 0.2) / 0.4) } else { 0.0 };
-            self.sharp += (sharp - self.sharp) * 0.06;
-            if freeze {
-                if !self.frozen {
+            if !self.frozen {
+                self.sharp += (sharp - self.sharp) * 0.06;
+                self.warm = if shape[..n].iter().any(|v| *v > -90.0) { (self.warm + STEP).min(settle) } else { 0 };
+                if freeze && self.warm >= settle {
                     self.held = shape;
+                    self.frozen = true;
                 }
+            }
+            if self.frozen {
                 shape = self.held;
             }
-            self.frozen = freeze;
             if contrast > 1e-4 {
                 // Push every band away from the average of its surroundings, about an octave each way.
                 let reach = ((n as f32 / 7.0) as usize).max(1);
@@ -444,7 +487,7 @@ impl Processor for Graft {
                 let lift = (morph * (want - own)).min(LIFT);
                 let to = if own <= FLOOR + 1.0 && morph > 1e-4 { 0.0 } else { fast_db_to_lin(lift) };
                 self.slope[k] = (to - self.gain[k]) / STEP as f32;
-                c.viz.set_curve(0, k, if freeze { self.held[k] } else { db(self.voice.level[k] * self.fix[k]) });
+                c.viz.set_curve(0, k, if self.frozen { self.held[k] } else { db(self.voice.level[k] * self.fix[k]) });
                 c.viz.set_curve(1, k, own);
                 c.viz.set_curve(2, k, own + lift);
             }

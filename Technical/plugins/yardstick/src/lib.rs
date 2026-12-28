@@ -8,7 +8,7 @@ use ct_ui::Plugin;
 
 params! {
     LISTEN = P::choice("listen", "Listen", &["Mix", "Captured", "Sidechain"], 0).desc("What you hear: your mix, a loop of the captured reference, or whatever arrives at the sidechain. Set back to Mix before you export. Without a reference you keep hearing the mix.");
-    CAPTURE = P::toggle("capture", "Capture", false).desc("While on, Yardstick learns the sound that plays: its tonal range, loudness, punch and width, and the last 20 seconds as a loop. Switching it on starts over in the chosen slot. A captured reference is lost when the project is closed.");
+    CAPTURE = P::toggle("capture", "Capture", false).transient().desc("While on, Yardstick learns the sound that plays: its tonal range, loudness, punch and width, and the last 20 seconds as a loop. Switching it on starts over in the chosen slot. A captured reference is lost when the project is closed.");
     SLOT = P::choice("slot", "Reference", &["A", "B", "C"], 0).desc("Which of three references to capture into and compare with. An empty slot shows a typical finished mix instead.");
     MATCH = P::toggle("match", "Level match", true).desc("Plays the reference as loud as your mix, so that you judge tone and not level. Your mix is never touched.");
     BAND = P::choice("band", "Band", &["Full", "Low", "Low mid", "Mid", "High mid", "High"], 0).desc("Solo one range of mix and reference alike: below 120 Hz, to 500, to 2000, to 6000, and above. The quickest way to hear why a low end differs.");

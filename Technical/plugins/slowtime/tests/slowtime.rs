@@ -67,6 +67,40 @@ fn untouched_at_full_speed_and_at_mix_zero() {
     }
 }
 
+#[test]
+fn speed_automation_returns_to_the_present() {
+    let (l, r) = music(SR, 12.0, 11);
+    for block in [37, 256] {
+        let mut tape = rig(&[]);
+        tape.preset("Every other bar in half").block = block;
+        let (a, b) = tape.run(&l, &r, None, &[]);
+        for bar in 0..6 {
+            let from = bar * BAR + 2400;
+            let to = (bar + 1) * BAR - 2400;
+            let err = |x: &[f32], y: &[f32]| worst(&x[from..to], &y[from + LAT..to + LAT]);
+            let e = db(err(&l, &a).max(err(&r, &b)));
+            assert!(if bar % 2 == 0 { e < -120.0 } else { e > -30.0 }, "block {block}, bar {bar}: {e} dBFS");
+        }
+    }
+}
+
+#[test]
+fn missing_history_plays_live_until_a_whole_window_is_available() {
+    let (x, _) = music(SR, 2.0, 15);
+    for (speed, reverse) in [(2.0, 0.0), (1.0, 1.0), (1.5, 1.0)] {
+        let mut tape = rig(&[("speed", speed), ("reverse", reverse), ("window", 1.0)]);
+        for beat in [0.0, 0.5] {
+            tape.engine.reset();
+            tape.transport.beat = beat;
+            let y = tape.mono(&x);
+            let first = if beat == 0.0 { 24_000 } else { 36_000 };
+            assert!(db(worst(&x[..first - 1600], &y[LAT..])) < -120.0, "{speed}, {reverse}, beat {beat}");
+            assert!(peak(&y[first + 1600..first + 8000]) > 0.01);
+            assert!(worst(&x[first + 1600..first + 8000], &y[first + 1600 + LAT..]) > 0.01);
+        }
+    }
+}
+
 /// Half speed must be an exact octave, with nothing audible where interpolation leaves images.
 #[test]
 fn half_speed_is_a_clean_octave() {
@@ -169,7 +203,7 @@ fn nothing_clicks() {
     };
     for v in [&[("window", 1.0)][..], &[("window", 1.0), ("speed", 2.0)], &[("reverse", 1.0), ("window", 2.0)], &[("reverse", 1.0), ("window", 1.0), ("speed", 1.5)], &[("auto_stop", 1.0)]] {
         let y = rig(v).mono(&x);
-        let y = &y[50_000..]; // the first window plays silence, then the start of the tone
+        let y = &y[50_000..]; // measure the established repeats after the first live window
         println!("{v:?}: {:.0} dB above 6 kHz", hiss(y));
         assert!(hiss(y) < -50.0);
     }

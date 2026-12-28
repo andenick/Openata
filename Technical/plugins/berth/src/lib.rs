@@ -19,7 +19,7 @@ params! {
     PLACE = P::bipolar("mid_side", "Mid/Side", 0.0).desc("Left ducks only the middle and leaves the sides wide, right ducks only the sides.");
     MIX = P::pct("mix", "Mix", 1.0).desc("Ducked against untouched sound. The two stay in time.");
     THRESH = P::db("threshold", "Threshold", -60.0, 0.0, -32.0).group("Sidechain").desc("Sidechain level at which a frequency starts to step back; 12 dB above it Depth is reached.");
-    FOLLOW = P::choice("threshold_mode", "Counts from", &["Loudest", "Fixed"], 0).group("Sidechain").desc("Loudest follows the sidechain, so its level does not matter. Fixed counts in dBFS, so louder ducks more.");
+    FOLLOW = P::choice("threshold_mode", "Counts from", &["Loudest", "Fixed"], 0).group("Sidechain").desc("Loudest follows the strongest sidechain band between Low limit and High limit. Fixed counts in dBFS, so louder ducks more.");
     LISTEN = P::choice("listen", "Listen", &["Result", "Taken", "Sidechain"], 0).group("Sidechain").desc("Taken plays only what is being removed, Sidechain what makes it move. Set back to Result before you export.");
     RES = P::choice("resolution", "Resolution", &["Fast", "Normal", "Fine"], 1).group("Output").desc("Fast suits drums, Fine separates low notes. 21, 43 or 85 ms of delay, which the DAW makes up.");
     OUTPUT = P::db("output", "Output", -12.0, 12.0, 0.0).group("Output").desc("Level after everything else.");

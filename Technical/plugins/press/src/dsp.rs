@@ -53,6 +53,8 @@ impl Window {
 /// Compares K-weighted energy before and after, and returns the gain that evens them out. Listens
 /// over a short window after a change, then over an ever longer one, so it settles and stays.
 struct Match {
+    base: [f32; MATCH],
+    settling: usize,
     k: [[Biquad; 2]; 4],
     e: [f64; 2],
     short: f64,
@@ -64,6 +66,8 @@ struct Match {
 impl Match {
     fn new() -> Self {
         Self {
+            base: [0.0; MATCH],
+            settling: 0,
             k: std::array::from_fn(|_| [Biquad::new(), Biquad::new()]),
             e: [1e-3; 2],
             short: 0.0,
@@ -87,6 +91,26 @@ impl Match {
         self.k.iter_mut().flatten().for_each(|f| f.reset());
         (self.e, self.short, self.all, self.wait, self.age) = ([1e-3; 2], 0.0, 0.0, 0.1, 0.0);
         self.gain.reset(0.0);
+    }
+    /// Only shorten the integration window once the knobs have stopped moving for 150 ms.
+    /// The input and output meters still hear every change made by a movement or camera route.
+    fn controls(&mut self, c: &Ctx, first: bool) {
+        let mut moved = false;
+        for (i, last) in self.base.iter_mut().enumerate() {
+            let base = c.base_norm(i);
+            moved |= i != OUTPUT && i != MIX && *last != base;
+            *last = base;
+        }
+        if first {
+            self.settling = 0;
+        } else if moved {
+            self.settling = (0.15 * c.sr) as usize;
+        } else if self.settling > 0 {
+            self.settling = self.settling.saturating_sub(c.n);
+            if self.settling == 0 {
+                self.age = self.age.min(0.3);
+            }
+        }
     }
     #[inline]
     fn listen(&mut self, x: [f32; 4], dt: f64) {
@@ -192,14 +216,13 @@ impl Processor for Press {
         let tame_c = [time_coef(3.0, sr), time_coef(60.0, sr)];
         let listen = c.choice(LISTEN);
         let mixed = c.get(MIX) > 1e-4;
+        self.level.controls(c, self.first);
         if self.first {
             for (b, s) in self.solo.iter_mut().enumerate() {
                 s.reset((listen == 0 || listen == b + 1) as u8 as f32);
             }
             self.raw.reset(!mixed as u8 as f32);
             self.first = false;
-        } else if (0..LISTEN).any(|i| i != OUTPUT && i != MIX && c.changed(i)) {
-            self.level.age = self.level.age.min(0.3);
         }
         if !self.shown {
             for h in 0..3 {

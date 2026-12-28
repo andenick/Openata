@@ -95,6 +95,8 @@ struct Snap {
     parts: [Parts; 3],
     ch: [Channel; 2],
     os: [Oversampler; 2],
+    crest: f32,
+    crest_hold: usize,
     ahead: f32,
     watch: Watch,
 }
@@ -122,6 +124,8 @@ impl Snap {
             parts: Default::default(),
             ch: std::array::from_fn(|_| Channel::new()),
             os: std::array::from_fn(|_| Oversampler::new()),
+            crest: 1.0,
+            crest_hold: 0,
             ahead: 0.0,
             watch: Watch { t: SPAN_MS, drawn: 0, armed: true, env: [0.0; 2], hits: 0, gain: [0.0; 2] },
         }
@@ -150,6 +154,7 @@ impl Processor for Snap {
         self.reset();
     }
     fn reset(&mut self) {
+        (self.crest, self.crest_hold) = (1.0, 0);
         self.xo.iter_mut().for_each(Crossover::reset);
         self.os.iter_mut().for_each(Oversampler::reset);
         for c in &mut self.ch {
@@ -205,6 +210,8 @@ impl Processor for Snap {
         let dt = 1000.0 / self.sr;
         let env_fall = (-dt / 20.0).exp();
         let mut shown = self.watch.gain;
+        let hold_samples = (0.005 * self.sr) as usize;
+        let release = (-1.0 / (0.04 * self.sr)).exp();
         for (l, r) in l.iter_mut().zip(r) {
             let bands = [self.xo[0].tick(*l), self.xo[1].tick(*r)];
             let all = self.det[3].tick(l.abs().max(r.abs()), hold[3], &self.times);
@@ -223,7 +230,7 @@ impl Processor for Snap {
             let g = db.map(|d| if d == 0.0 { 1.0 } else { db_to_lin(d) });
             self.ahead += (target - self.ahead).clamp(-ahead_step, ahead_step);
             let (cl, m, o) = (ceil.tick(), mix.tick(), out.tick());
-            let mut seen = [0.0f32; 2];
+            let (mut dry, mut wet) = ([0.0; 2], [0.0; 2]);
             for (k, s) in [&mut *l, &mut *r].into_iter().enumerate() {
                 let ch = &mut self.ch[k];
                 ch.line.push(*s);
@@ -251,10 +258,26 @@ impl Processor for Snap {
                 let ch = &mut self.ch[k];
                 ch.dry.push(x);
                 ch.wet.push(y);
-                let (dry, wet) = (ch.dry.read(lat), ch.wet.read(lat) + excess);
-                *s = (dry + (wet - dry) * m) * o;
-                seen = [seen[0].max(dry.abs()), seen[1].max(s.abs())];
+                dry[k] = ch.dry.read(lat);
+                wet[k] = ch.wet.read(lat) + excess;
             }
+            // The decimation filter can put sharp peaks back above the clip. Catch them with
+            // stereo gain, holding across nearby crests so a steady tone does not gain new harmonics.
+            let ratio = wet[0].abs().max(wet[1].abs()) / cl;
+            if ratio > 1.0 && ratio >= 0.99 * self.crest {
+                self.crest = ratio.max(self.crest);
+                self.crest_hold = hold_samples;
+            } else if self.crest_hold > 0 {
+                self.crest_hold -= 1;
+            } else {
+                self.crest = (self.crest * release).max(1.0);
+            }
+            // Round into 3.5 % of headroom (0.30 dB), with unit slope at the ceiling.
+            let over = self.crest - 1.0;
+            let trim = (1.0 + 0.035 * over / (0.035 + over)) / self.crest;
+            *l = (dry[0] + (wet[0] * trim - dry[0]) * m) * o;
+            *r = (dry[1] + (wet[1] * trim - dry[1]) * m) * o;
+            let seen = [dry[0].abs().max(dry[1].abs()), l.abs().max(r.abs())];
             // The picture.
             let w = &mut self.watch;
             for (e, s) in w.env.iter_mut().zip(seen) {

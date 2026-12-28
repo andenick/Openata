@@ -26,7 +26,7 @@ params! {
     LEVEL3 = P::db("level_3", "Level 3", -24.0, 6.0, 0.0).group("Voices").desc("Loudness of voice 3.");
     FOLLOW = P::pct("formant_follow", "Size by pitch", 0.15).group("Voices").desc("Lets low voices sound bigger and high voices smaller. At 100 % they turn into giants and chipmunks.");
     BREATH = P::pct("breath", "Breath", 0.5).group("Voices").desc("How much of the consonants and breaths the added voices repeat. Less keeps words tight.");
-    RANGE = P::choice("range", "Lead range", &["Low", "Normal", "High"], 1).group("Input").desc("Lowest note expected: 45 Hz, 75 Hz or 130 Hz. High has the shortest delay (15 ms), Low the longest (44 ms).");
+    RANGE = P::choice("range", "Lead range", &["Low", "Normal", "High"], 1).group("Input").desc("Low follows bass down to 40 Hz with 50 ms delay. Normal starts at 75 Hz with 27 ms delay. High starts at 130 Hz with 15 ms delay.");
 }
 
 pub static PLUGIN: Plugin = Plugin {

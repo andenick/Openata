@@ -15,7 +15,7 @@ params! {
     RELEASE = P::ms("release", "Release", 5.0, 4000.0, 180.0).desc("How fast it closes. Short is brittle and sparkling, long is smooth.");
     LOW = P::hz("low", "Low", 20.0, 20_000.0, 20.0).desc("Sound below this passes untouched.");
     HIGH = P::hz("high", "High", 20.0, 20_000.0, 20_000.0).desc("Sound above this passes untouched.");
-    SCRAMBLE = P::pct("scramble", "Scramble", 0.0).desc("Share of the spectrum that trades places. A melody falls apart into its overtones.");
+    SCRAMBLE = P::pct("scramble", "Scramble", 0.0).desc("Share of the spectrum that trades places. The bass stays put below 100 Hz and the effect fades in up to 200 Hz.");
     MIX = P::pct("mix", "Mix", 1.0).desc("Sieved against untouched sound. The two stay in time.");
     KEEP = P::choice("keep", "Keep", &["Loud", "Quiet"], 0).group("Gate").desc("Quiet plays exactly what Loud throws away: breath, room and tails without the notes.");
     FOLLOW = P::choice("threshold_mode", "Counts from", &["Loudest", "Fixed"], 0).group("Gate").desc("Loudest follows the music, so quiet passages keep their shape. Fixed is for noise that stays the same.");

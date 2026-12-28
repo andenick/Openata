@@ -63,6 +63,34 @@ fn untouched_at_mix_zero_and_at_chance_zero() {
     }
 }
 
+#[test]
+fn moving_fade_and_amount_preserves_the_slice_and_the_blend() {
+    let (x, _) = music(SR, 1.0, 11);
+    let steps = [(2, "Repeat", 0.5), (3, "Repeat", 0.5)];
+    let base = rig(&steps, &[]).mono(&x);
+    for id in ["amount_2", "amount_3", "fade"] {
+        let mut r = rig(&steps, &[]);
+        let index = r.shared.index_of(id).unwrap();
+        let mut y = vec![];
+        for part in x.chunks(16) {
+            let f = (y.len() as f32 / (3 * STEP) as f32).min(1.0);
+            // Both Amount values stay in the same Repeat division.
+            r.shared.store_plain(index, if id == "fade" { -0.5 * f } else { 0.46 + 0.08 * f });
+            y.extend(r.mono(part));
+        }
+        if id == "fade" {
+            for pass in 0..4 {
+                let a = STEP + LAT + pass * STEP / 2 + 1000;
+                let gain = db(rms(&y[a..a + 128]) / rms(&base[a..a + 128]));
+                let want = -15.0 * (a + 64) as f32 / (3 * STEP) as f32 * pass as f32 / 4.0;
+                assert!((gain - want).abs() < 0.2, "repeat {pass}: {gain} dB, expected {want}");
+            }
+        } else {
+            assert!(db(worst(&base, &y)) < -100.0, "{id} restarted a head");
+        }
+    }
+}
+
 /// Every repeat must be the same samples as the first pass, on the grid to the sample.
 #[test]
 fn repeats_are_sample_exact() {

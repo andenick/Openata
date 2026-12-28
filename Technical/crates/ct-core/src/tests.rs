@@ -573,3 +573,23 @@ fn rings_wrap_and_keep_the_newest() {
         assert_eq!((p, a.total()), (q, b.total()), "after {n} values");
     }
 }
+
+#[test]
+fn expression_flood_preserves_releases_without_growing_the_buffer() {
+    use crate::engine::{admit, MAX_NOTES_PER_BLOCK as LIMIT};
+    for n in [LIMIT - 1, LIMIT, LIMIT + 1] {
+        for end in [Note::Off { key: 60, vel: 0.0, ch: 1 }, Note::Cc { cc: 64, v: 0., ch: 1 }, Note::AllOff, Note::SoundOff] {
+            let mut notes = Vec::with_capacity(LIMIT);
+            let on = Note::On { key: 60, vel: 1., ch: 1 };
+            notes.push(on);
+            for _ in 1..n {
+                if let Some(note) = admit(&mut notes, Note::Pressure { v: 1., ch: 1, key: Some(60) }, |n| *n) { notes.push(note); }
+            }
+            let note = admit(&mut notes, end, |n| *n).unwrap();
+            notes.push(note);
+            assert_eq!(notes[0], on);
+            assert_eq!(notes.last(), Some(&end));
+            assert_eq!(notes.capacity(), LIMIT);
+        }
+    }
+}

@@ -12,7 +12,7 @@ Adds up to three harmony voices to one sung or played line. It knows the key, so
 
 **Harmony.** The lead is matched to a scale step, holding on to the last one so that vibrato does not flip it. Intervals count scale steps. Voices keep the lead's own bend and vibrato, or are pulled onto the exact note by Tune.
 
-**Delay.** Two periods of the lowest note, chosen by Lead range: 44, 27 or 15 ms. The dry sound is delayed to match.
+**Delay.** Two periods of the lowest note give 50 ms with Low, 27 ms with Normal and 15 ms with High. The dry sound is delayed to match.
 
 **Macros.** The brief had Key and Scale in one control; here Key is a macro and Scale sits under it.
 

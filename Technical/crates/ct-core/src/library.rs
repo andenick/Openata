@@ -22,12 +22,12 @@ impl PluginDef {
     pub fn library(&self) -> &'static [Entry] {
         static ALL: OnceLock<Mutex<HashMap<String, &'static [Entry]>>> = OnceLock::new();
         let mut all = ALL.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
-        if let Some(v) = all.get(self.slug) {
+        if let Some(v) = all.get(&self.clap_id()) {
             return v;
         }
         // A damaged bank must not cost the plugin; the standard battery reports it.
         let v: &'static [Entry] = Vec::leak(self.read_library().0);
-        all.insert(self.slug.into(), v);
+        all.insert(self.clap_id(), v);
         v
     }
     /// The library and everything that is wrong with it.
@@ -102,6 +102,13 @@ impl PluginDef {
                 (Err(e), _, _) => return Err(e.text().to_string()),
             };
             knobs[i] = s.to_norm(plain);
+        }
+        // Migrations carry exact knob positions to avoid rounding through engineering units.
+        if let Some(v) = p["positions"].as_array() {
+            if v.len() != knobs.len() { return Err("wrong position count".into()); }
+            for (k, x) in knobs.iter_mut().zip(v) {
+                *k = x.as_f64().filter(|x| (0.0..=1.0).contains(x)).ok_or("bad position")? as f32;
+            }
         }
         let movement = Movement::load(&p["movement"], self.params)?;
         if let Some(r) = p["movement"]["routes"].as_array().into_iter().flatten().find(|r| !self.params.iter().any(|s| r["to"] == s.id)) {

@@ -11,7 +11,7 @@ Short-time Fourier transform, 8x overlap, root-Hann windows, real gains per bin.
 3. Under the line the gain falls by 0.5 to 60 dB for each dB, set by Contrast, and never by more than Range.
 4. Attack and Release move the gain; the labelled time is when nine tenths of the way are done.
 5. Keep Quiet uses one minus the gain, so the two halves add up to the input.
-6. Scramble moves whole pieces, a fifth of an octave wide, by whole bins. A shift of d bins gets an extra phase turn of d/8 circle per frame, without which a moved tone would flutter. The order is a hash of the position in the song, so a loop repeats.
+6. Scramble moves whole pieces, a fifth of an octave wide, by whole bins. A shift of d bins gets an extra phase turn of d/8 circle per frame, without which a moved tone would flutter. The order is a hash of the position in the song, so a loop repeats. Below 100 Hz the gated bass stays in place, with the shuffle fading in between 100 and 200 Hz.
 
 Musical noise, the twitter of single bins opening by chance, is kept down in the cleaning preset by averaging before the decision (Smooth), by a modest Range and by a soft Contrast. Hard settings make plenty of it on purpose.
 

@@ -11,7 +11,9 @@ A convolution reverb without samples. Ten impulse responses are calculated insid
 - Rooms, hall, cathedral: random reflections whose rate grows with the square of time, as geometry demands, turning into noise. Tiled room adds a flutter between two walls.
 - Plate and foil: dense from the first sample, with different balances of low and high decay.
 - Spring tank: two loops through 64 stretched allpasses, so every echo is a longer chirp (after Välimäki, Parker and Abel, JAES 2010).
-- Glass bells: 40 inharmonic partials. Rain: 55 echoes per second. Bloom: a 1.1 s swell.
+- Glass bells uses 40 inharmonic partials with a small spread of frequencies around each one. That keeps sustained notes from setting off a single loud resonance. Rain produces 55 echoes per second and Bloom has a 1.1 s swell.
+
+All instances share the same 48 kHz spring and bell textures. Fractional reads account for the host sample rate and the Size setting.
 
 **Morph** blends decay times by ratio, levels and arrival in a straight line, and mixes the textures at equal power. Halfway between a 0.5 s room and a 6 s cathedral is one 1.7 s space. A plain crossfade would give the room with a cathedral behind it.
 
@@ -34,7 +36,8 @@ At 48 kHz unless noted.
 | Added latency | 0 | 0 samples |
 | RT60 against the time shown, all ten places | 20 % | within 9 % |
 | RT60 from Wooden room to Cathedral at 0, 25, 50, 75, 100 % | rising evenly | 0.48, 0.96, 1.70, 3.14, 6.01 s |
-| Loudness of all places on a steady chord, Decay 30 to 300 % | 12 dB window | -0.6 to +1.8 dB |
+| Loudness of all places on a steady chord, Decay 30 to 300 % | 12 dB window | -0.6 to +2.1 dB |
+| Loudness difference across all places on three five-note chords | 6 LU | 3.2 to 5.6 LU |
 | Echo density: Wooden room at 40 ms, hall at 180 ms, plate at 12 ms | 0.85 | 0.98, 1.15, 1.34 |
 | Clicks above 4 kHz when any control jumps, 220 Hz sine | -45 dB | -70 dB |
 | Cathedral after a 300 ms cut-off | -70 dB | -97 dB |

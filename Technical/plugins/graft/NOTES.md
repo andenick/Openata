@@ -14,6 +14,8 @@ A vocoder: one sound (the voice) lends its changing spectrum to another (the car
 
 **Level match.** A slow gain makes the result as loud as the voice (or, with Morph down, as loud as the mix of both). It pauses while the voice does, so long releases can ring.
 
+**Freeze.** When a set opens with Freeze on, Graft waits for an audible voice to settle before holding its spectrum. With Itself as the carrier, both the middle and the sides contribute to the analysis. The carrier keeps its stereo image. A linked gain stage protects the mixed output at 0.98 peak and leaves Mix at zero untouched.
+
 **Built-in synth.** Two alias-free saws per note, up to four notes. Follow uses YIN and holds the last note, rounded to semitones.
 
 **Routing.** If the sidechain has never carried sound, Follow takes over. Input is turns the roles around for use on the synth track.

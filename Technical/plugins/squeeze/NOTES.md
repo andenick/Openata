@@ -16,6 +16,8 @@ Colour runs 4 times oversampled, and only the harmonics it adds pass through the
 
 Level match compares K-weighted energy of the input and the compressed signal. After a change it listens over a short window that grows to 10 s, ignores passages 10 dB below the mean and the first 100 ms of a phrase, and cannot exceed what the curve could remove at 0 dBFS.
 
+The window shortens once the controls have settled for 150 ms. Movement and camera routes leave it running, so the match follows average loudness over the cycle.
+
 Changes from the brief: Makeup became Output, since Level match does the make-up.
 
 ## Measured

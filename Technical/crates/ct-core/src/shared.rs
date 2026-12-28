@@ -87,6 +87,8 @@ impl Capture {
 pub struct Shared {
     pub specs: &'static [ParamSpec],
     values: Vec<AtomicF32>,
+    selector: Option<usize>,
+    banks: Vec<AtomicF32>,
     pub edits: ArrayQueue<Edit>,
     /// Bumps on every change from any source; lets the GUI repaint only when needed.
     pub revision: AtomicU64,
@@ -144,8 +146,13 @@ type Waker = Box<dyn Fn() + Send + Sync>;
 
 impl Shared {
     pub fn new(specs: &'static [ParamSpec]) -> Self {
+        let selector = specs.iter().position(|s| s.is_selector());
+        let modes = selector.map_or(0, |i| specs[i].host.unwrap().modes);
+        let banks = (0..modes).flat_map(|m| specs.iter().map(move |s| {
+            AtomicF32::new(s.host.and_then(|h| h.defaults.get(m)).copied().unwrap_or_else(|| s.to_norm(s.default)))
+        })).collect();
         Self {
-            specs,
+            specs, selector, banks,
             values: specs.iter().map(|s| AtomicF32::new(s.to_norm(s.default))).collect(),
             edits: ArrayQueue::new(4096),
             revision: AtomicU64::new(1),
@@ -274,7 +281,24 @@ impl Shared {
         self.specs.iter().position(|s| s.id == id)
     }
     pub fn norm(&self, i: usize) -> f32 {
-        self.values[i].get()
+        self.norm_in(i, self.mode())
+    }
+    pub fn mode(&self) -> usize {
+        self.selector.map_or(0, |i| self.specs[i].to_plain(self.values[i].get()) as usize)
+    }
+    fn position(&self, i: usize, mode: usize) -> &AtomicF32 {
+        if self.specs[i].host.is_some_and(|h| !h.defaults.is_empty()) {
+            &self.banks[mode * self.specs.len() + i]
+        } else {
+            &self.values[i]
+        }
+    }
+    pub(crate) fn norm_in(&self, i: usize, mode: usize) -> f32 {
+        if self.selector == Some(i) {
+            self.specs[i].to_norm(mode as f32)
+        } else {
+            self.position(i, mode).get()
+        }
     }
     pub fn plain(&self, i: usize) -> f32 {
         self.specs[i].to_plain(self.norm(i))
@@ -282,7 +306,15 @@ impl Shared {
     /// Store a value without telling the host. For changes that came *from* the host.
     pub fn store_norm(&self, i: usize, n: f32) {
         if n.is_finite() {
-            self.values[i].set(n.clamp(0.0, 1.0));
+            let mut n = n.clamp(0.0, 1.0);
+            if self.selector == Some(i) {
+                let s = &self.specs[i];
+                let mode = s.to_plain(n) as usize;
+                if mode >= s.host.unwrap().modes { return; }
+                n = s.to_norm(mode as f32);
+                if self.mode() != mode { self.reread.store(true, Relaxed); }
+            }
+            self.position(i, self.mode()).set(n);
             self.revision.fetch_add(1, Relaxed);
         }
     }
@@ -318,13 +350,20 @@ impl Shared {
         self.end(i);
     }
     pub fn snapshot(&self) -> Vec<f32> {
-        (0..self.specs.len()).map(|i| self.norm(i)).collect()
+        let mode = self.mode();
+        let mut out: Vec<_> = (0..self.specs.len()).map(|i| self.norm_in(i, mode)).collect();
+        out.extend(self.banks.iter().map(AtomicF32::get));
+        out
     }
     /// Restore a snapshot, and have the host read all values again if any changed.
     pub fn restore(&self, snap: &[f32]) {
         let before = self.snapshot();
+        if let Some(i) = self.selector && let Some(&v) = snap.get(i) { self.store_norm(i, v); }
+        for (a, v) in self.banks.iter().zip(snap.iter().skip(self.specs.len())) {
+            if v.is_finite() { a.set(v.clamp(0.0, 1.0)); }
+        }
         for (i, &v) in snap.iter().enumerate().take(self.specs.len()) {
-            self.store_norm(i, v);
+            if self.selector != Some(i) { self.store_norm(i, v); }
         }
         if self.snapshot() != before {
             self.unsaved.store(true, Relaxed);

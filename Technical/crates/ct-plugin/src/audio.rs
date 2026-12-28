@@ -1,6 +1,6 @@
 //! The host's audio thread, translated for `ct_core::Engine`.
 
-use crate::main_thread::{Host, Main, apply_param, send_edits};
+use crate::main_thread::{Host, Main, apply_param, flush_params, select_mode, send_edits};
 use clack_extensions::{params::PluginAudioProcessorParams, tail::*};
 use clack_plugin::{
     events::{Pckn, event_types::*, spaces::CoreEventSpace},
@@ -120,6 +120,7 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
                 from = n as u32;
             }
         }
+        let mut stamp=None;
         while from < n as u32 {
             // Everything due at `from`, then up to the next parameter change.
             self.notes.clear();
@@ -128,15 +129,28 @@ impl<'a> PluginAudioProcessor<'a, Host<'a>, Main<'a>> for Audio<'a> {
                 let Some(e) = events.input.get(idx) else { break };
                 let at = e.header().time().min(n as u32 - 1);
                 let is_param = matches!(e.as_core_event(), Some(CoreEventSpace::ParamValue(_)));
-                if is_param && at >= from + MIN_SEGMENT {
+                if (is_param && at >= from + MIN_SEGMENT)
+                    || (self.notes.len() == MAX_NOTES_PER_BLOCK && at > from + self.notes.last().unwrap().at)
+                {
                     to = at;
                     break;
                 }
+                if stamp!=Some(e.header().time()){
+                    select_mode(&self.shared.state,events.input,idx);
+                    stamp=Some(e.header().time());
+                }
                 if !apply_param(&self.shared.state, e)
-                    && self.is_current(e)
                     && let Some(note) = read_note(e)
-                    && self.notes.len() < self.notes.capacity()
+                    && let Some(note) = ct_core::engine::admit(&mut self.notes, note, |n| n.note)
+                    && self.is_current(e)
                 {
+                    if matches!(note, Note::AllOff | Note::SoundOff) {
+                        for p in self.held.drain(..) {
+                            if self.ended.len() < HELD {
+                                self.ended.push(p);
+                            }
+                        }
+                    }
                     self.notes.push(Timed { at: at.saturating_sub(from), note });
                 }
                 idx += 1;
@@ -191,6 +205,12 @@ impl Audio<'_> {
                     }
                 }
             }
+            Some(CoreEventSpace::NoteChoke(n)) => {
+                if let Some(i) = self.held.iter().position(|h| same(h, &n.pckn())) {
+                    let p = self.held.remove(i);
+                    if self.ended.len() < HELD { self.ended.push(p); }
+                }
+            }
             Some(CoreEventSpace::NoteExpression(x)) if x.pckn().raw_note_id() >= 0 => {
                 return self.held.iter().any(|h| same(h, &x.pckn()) && h.matches(&x.pckn()));
             }
@@ -217,9 +237,7 @@ impl Audio<'_> {
 
 impl PluginAudioProcessorParams for Audio<'_> {
     fn flush(&mut self, input: &InputEvents, output: &mut OutputEvents) {
-        for e in input {
-            apply_param(&self.shared.state, e);
-        }
+        flush_params(&self.shared.state,input);
         send_edits(&self.shared.state, output);
     }
 }

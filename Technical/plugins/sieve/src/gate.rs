@@ -254,7 +254,9 @@ impl Gate {
             let (sin, cos) = (turn * std::f32::consts::TAU).sin_cos();
             let spin = Complex::new(cos, sin);
             for k in to..end {
-                let w = self.inside[k];
+                // Leave the gated bass in place. A high partial landing in one of the first
+                // few bins can otherwise move most of its energy into a single rumbling note.
+                let w = self.inside[k] * ((k as f32 * self.bin_hz - 100.0) / 100.0).clamp(0.0, 1.0);
                 let i = src + (k - to);
                 // What lies outside the limits stays there and is not carried in.
                 let moved = if i < src_end { self.copy[i] * spin * self.inside[i] } else { Complex::new(0.0, 0.0) };

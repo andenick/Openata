@@ -7,7 +7,7 @@ Berth goes on the track that should make room and listens to the track that need
 Short-time Fourier transform of sound and sidechain with the same frames, 8x overlap, root-Hann windows, real gains per bin.
 
 1. The sidechain's power is read by 240 bands, 24 per octave, each as wide as Precision says (an octave down to a sixteenth), after a fixed 4.5 dB per octave tilt.
-2. Each band is a compressor keyed by that one level: nothing under the threshold, all of Depth 12 dB above it, a parabola between. The threshold counts from the sidechain's own loudest band (three seconds of memory), or from 0 dBFS.
+2. Each band compresses according to its own level, with no reduction under the threshold, all of Depth 12 dB above it and a parabola between. The threshold counts from the loudest sidechain band between Low and High (three seconds of memory), or from 0 dBFS.
 3. Attack and Release move the reduction in dB; the labelled time is when nine tenths of the way are done.
 4. The gains are applied to middle and sides, scaled by Mid/Side.
 

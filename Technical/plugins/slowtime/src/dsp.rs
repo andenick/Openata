@@ -147,6 +147,7 @@ impl Processor for Slowtime {
     fn reset(&mut self) {
         self.tape.reset();
         self.heads = [Head::default(); HEADS];
+        self.old_line = 0;
         (self.main, self.incoming, self.motor, self.first) = (0, None, 1.0, true);
         (self.bin, self.peaks) = (usize::MAX, [0.0; 2]);
         self.tilt.iter_mut().for_each(|t| t.reset());
@@ -213,8 +214,12 @@ impl Processor for Slowtime {
             if (goal - self.octaves).abs() < 1e-5 {
                 self.octaves = goal;
             }
-            let g = Grid { w, speed: self.octaves.exp2(), rev };
             let origin = t - u;
+            // The preceding window has to be on tape before it can be read backwards or at double speed.
+            // This also covers starting playback partway through a window. Allow for beat rounding.
+            let speed = self.octaves.exp2();
+            let waiting = (rev || speed > 1.0) && origin < w - 1e-5;
+            let g = if waiting { Grid { w, speed: 1.0, rev: false } } else { Grid { w, speed, rev } };
             // Blends must fit inside a window, twice over when it is replayed at speed.
             let fade = (c.get(FADE) as f64 * 1e-3 * c.sr as f64).min(0.3 * w / g.speed.max(1.0)).max(1.0);
             let quick = fade.min(0.012 * c.sr as f64);
@@ -244,7 +249,8 @@ impl Processor for Slowtime {
                     let to = origin + g.home(u);
                     self.main = match self.incoming.take() {
                         Some(k) if jumped && u < 2.0 && !mode_changed => k,
-                        None if (self.heads[self.main].pos - to).abs() < 3.0 && !mode_changed => self.main,
+                        None if (self.heads[self.main].pos - to).abs() <= 2.0
+                            && (self.heads[self.main].rate - g.rate()).abs() <= 1e-6 && !mode_changed => self.main,
                         _ => self.jump(to, g.rate(), quick),
                     };
                     self.heads[self.main].pos = to;
@@ -254,7 +260,9 @@ impl Processor for Slowtime {
                 if let Some(k) = self.incoming.take() {
                     self.main = k;
                     self.heads[k].pos = origin + g.home(u);
-                } else if (self.heads[self.main].pos + self.heads[self.main].rate - origin - g.home(u)).abs() > 2.0 {
+                } else if (self.heads[self.main].pos - origin - g.home(u)).abs() > 2.0
+                    || (self.heads[self.main].rate - g.rate()).abs() > 1e-6 {
+                    // The first reverse window starts exactly at the live position but changes direction.
                     self.main = self.jump(origin + g.home(u), g.rate(), quick);
                 }
             }
@@ -268,6 +276,15 @@ impl Processor for Slowtime {
                 self.motor = (self.motor + spin).min(1.0);
             }
 
+            // At unity even a fraction of a sample behind makes a permanent comb filter with the dry
+            // signal. Crossfade the remaining offset once, then follow the exact latency-compensated clock.
+            if g.rate() == 1.0 && self.motor >= 1.0 && !stopping && self.incoming.is_none() {
+                if (self.heads[self.main].pos - t).abs() > 1e-6 {
+                    self.main = self.jump(t, 1.0, quick);
+                }
+                self.heads[self.main].pos = t;
+            }
+
             // Get the next head going before it is needed.
             let main = self.heads[self.main];
             let rem = if auto { left } else { w - u };
@@ -276,8 +293,8 @@ impl Processor for Slowtime {
             let ready = if auto { !c.on(STOP) } else { self.motor >= 1.0 && !stopping };
             if ready && rem <= fade && rem > 1.0 {
                 let at_window = (rem - (w - u)).abs() < 2.0;
-                let from_live = at_window && (rev || g.speed <= 1.0);
-                let ahead = if at_window { w + if from_live || rev { 0.0 } else { -w } } else { g.home(u + rem) };
+                let from_live = at_window && (g.rev || g.speed <= 1.0);
+                let ahead = if at_window { if from_live { w } else { 0.0 } } else { g.home(u + rem) };
                 let pos = if from_live { t } else { origin + ahead - g.rate() * rem };
                 let needed = auto || (main.pos + main.rate * rem - origin - ahead).abs() > 2.0;
                 if needed {

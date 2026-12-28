@@ -20,7 +20,8 @@ fi
 
 if [ $# -eq 0 ]; then
   export CARGO_PROFILE_RELEASE_LTO=${CARGO_PROFILE_RELEASE_LTO:-off} CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$out/cargo}"
-  (cd "$root" && cargo build --release -p ct-suite)
+  export CLAP_WRAPPER_CPP_DIR=$(cd "$root/Technical/scripts" && python3 -c 'import bundle; print(bundle.mended_wrapper())' | tail -1)
+  (cd "$root" && cargo build --locked --release -p ct-suite)
   inner="$out/CommonTone.vst3/Contents/$(uname -m)-linux"; mkdir -p "$inner"
   # A copy under the old name would be loaded without a word if the build had failed; `set -e` stops before that.
   cp "$CARGO_TARGET_DIR/release/libcommon_tone.so" "$inner/CommonTone.so"

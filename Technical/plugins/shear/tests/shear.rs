@@ -82,6 +82,23 @@ fn ceiling_holds_closely_or_strictly() {
     }
 }
 
+#[test]
+fn bright_snare_keeps_the_soft_ceiling_at_every_quality() {
+    let mut rng = Rng(91);
+    let x: Vec<_> = (0..24_000).map(|i| 0.7 * rng.bipolar() * (-(i % 6000) as f32 / 950.0).exp()).collect();
+    for quality in [0.0, 1.0, 2.0] {
+        let settings = [("drive", 6.0), ("ceiling", -18.0), ("quality", quality)];
+        let mut r = rig(&settings);
+        let out = r.mono(&x);
+        let over = db(peak(&out)) + 18.0;
+        assert!((-1.0..1.0).contains(&over), "quality {quality}, peak {over:+.2} dB over");
+        let removed = rig(&settings).set(&[("listen", 1.0)]).mono(&x);
+        let lat = r.engine.latency();
+        let err = out[lat..].iter().zip(&removed[lat..]).zip(&x).fold(0.0f32, |m, ((y, z), a)| m.max((y + z - a * 10f32.powf(0.3)).abs()));
+        assert!(err < 1e-5);
+    }
+}
+
 /// A 50 Hz note 8 dB into the ceiling with a quiet high tone on it.
 #[test]
 fn low_guard_keeps_bass_clean() {

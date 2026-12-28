@@ -39,7 +39,7 @@ impl<const KEEPS: bool> Processor for Hum<KEEPS> {
         l.iter_mut().zip(r).for_each(|(l, r)| (*l, *r) = (*l + c.get(LEVEL), *r + c.get(LEVEL)));
     }
 }
-/// A sine that a key starts and only a reset ends.
+/// A sine gated by a note or reset.
 #[derive(Default)]
 struct Horn {
     phase: f32,
@@ -51,7 +51,13 @@ impl Processor for Horn {
         *self = Self::default();
     }
     fn process(&mut self, c: &mut Ctx, l: &mut [f32], r: &mut [f32]) {
-        self.on |= c.notes.iter().any(|n| matches!(n, Note::On { .. }));
+        for note in c.notes {
+            match note {
+                Note::On { .. } => self.on = true,
+                Note::Off { .. } => self.on = false,
+                _ => {}
+            }
+        }
         for (l, r) in l.iter_mut().zip(r).filter(|_| self.on) {
             self.phase += std::f32::consts::TAU * 300.0 / c.sr;
             (*l, *r) = (self.phase.sin(), self.phase.sin());
@@ -335,5 +341,28 @@ fn a_channel_without_an_address_is_silent_or_skipped() {
             }
         }
         p.deactivate(a.stop_processing());
+    }
+}
+
+#[test]
+fn pressured_notes_end_at_the_correct_sample_even_when_the_event_buffer_fills() {
+    use clack_host::events::event_types::NoteOffEvent;
+    for total in [1023,1024,1025] {
+        for at in [0,120] {
+            let (mut p,_,_)=open(c"horn");
+            let mut a=activate(&mut p).start_processing().unwrap();
+            let key=Pckn::new(0u16,1u16,60u16,43u32);
+            let mut b=EventBuffer::new();
+            b.push(&NoteOnEvent::new(0,key,0.8));
+            block(&mut a,128,&b);
+            let mut b=EventBuffer::new();
+            for _ in 1..total {b.push(&MidiEvent::new(0,0,[0xd1,94,0]));}
+            b.push(&NoteOffEvent::new(at,key,0.));
+            let (y,_,ends)=block(&mut a,256,&b);
+            assert_eq!(ends,1);
+            assert!(at==0 || y[..at as usize].iter().any(|s|s.abs()>0.8));
+            assert!(y[at as usize..].iter().all(|&s|s==0.));
+            p.deactivate(a.stop_processing());
+        }
     }
 }

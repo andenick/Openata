@@ -36,7 +36,21 @@ pub enum Unit {
 }
 
 #[derive(Clone, Copy, Debug)]
+pub struct HostParam {
+    /// Window-only controls come after the last host slot.
+    pub number: Option<u32>,
+    pub automatable: bool,
+    /// Number of assigned entries in a mode menu. Zero on all other knobs.
+    pub modes: usize,
+    /// Per-mode defaults in normalised units. Empty means shared.
+    pub defaults: &'static [f32],
+    pub targets: &'static [Option<(&'static ParamSpec, bool)>],
+}
+
+#[derive(Clone, Copy, Debug)]
 pub struct ParamSpec {
+    pub host: Option<&'static HostParam>,
+    pub transient: bool,
     /// Stable identifier. Never rename one after release: sessions and agents depend on it.
     pub id: &'static str,
     pub name: &'static str,
@@ -131,8 +145,18 @@ fn read_choice(options: &[&str], text: &str) -> Option<usize> {
 }
 
 impl ParamSpec {
+    pub fn is_selector(&self) -> bool {
+        self.host.is_some_and(|h| h.modes > 0)
+    }
+    pub fn host_id(&self, index: usize) -> Option<u32> {
+        self.host.map_or(Some(index as u32), |h| h.number)
+    }
+    pub const fn transient(mut self) -> Self {
+        self.transient = true;
+        self
+    }
     const fn base(id: &'static str, name: &'static str, range: Range, default: f32) -> Self {
-        Self { id, name, range, unit: Unit::None, default, desc: "", group: "", smooth_ms: 12.0 }
+        Self { host: None, transient: false, id, name, range, unit: Unit::None, default, desc: "", group: "", smooth_ms: 12.0 }
     }
     pub const fn lin(id: &'static str, name: &'static str, min: f32, max: f32, default: f32) -> Self {
         Self::base(id, name, Range::Lin { min, max }, default)

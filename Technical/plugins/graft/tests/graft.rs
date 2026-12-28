@@ -248,6 +248,53 @@ fn works_without_a_sidechain_and_keeps_its_level() {
     assert!(worst(&a, &b) == 0.0, "an empty sidechain must fall back to Follow");
 }
 
+#[test]
+fn freeze_on_open_waits_for_sound_then_holds_it() {
+    let mut voice = sine(440.0, 0.25, SR, 1.0);
+    voice[..9600].fill(0.0);
+    voice[24_000..].fill(0.0);
+    let carrier = sine(440.0, 0.25, SR, 1.0);
+    let mut r = rig(&[("freeze", 1.0), ("morph", 1.0), ("noise", 0.0)]);
+    for block in [37, 256] {
+        r.engine.reset();
+        r.block = block;
+        let y = r.run(&voice, &voice, Some((&carrier, &carrier)), &[]).0;
+        assert!(peak(&y[..9600]) < 1e-5);
+        assert!(rms(&y[16_000..24_000]) > 0.02);
+        assert!(rms(&y[40_000..]) > 0.02, "empty freeze after reset, block {block}");
+        r.shared.store_plain(r.shared.index_of("freeze").unwrap(), 0.0);
+        let z = vec![0.0; voice.len()];
+        let y = r.run(&z, &z, Some((&carrier, &carrier)), &[]).0;
+        assert!(peak(&y[40_000..]) < 1e-5);
+        r.set(&[("freeze", 1.0)]);
+    }
+}
+
+#[test]
+fn itself_keeps_stereo_including_opposite_polarity() {
+    let x = sine(330.0, 0.2, SR, 0.6);
+    let inv: Vec<_> = x.iter().map(|v| -v).collect();
+    let z = vec![0.0; x.len()];
+    for (other, swap) in [(&inv, false), (&z, false), (&z, true)] {
+        let mut r = rig(&[("carrier", 4.0), ("morph", 1.0), ("noise", 0.0), ("input_is", swap as u8 as f32)]);
+        let (a, b) = if swap { r.run(&z, &z, Some((&x, other)), &[]) } else { r.run(&x, other, None, &[]) };
+        assert!(rms(&a[12_000..]) > 0.04);
+        let err = if other == &inv { a.iter().zip(b).fold(0.0f32, |m, (l, r)| m.max((l + r).abs())) } else { peak(&b) };
+        assert!(err < 1e-5, "carrier leaked across channels: {err}");
+    }
+}
+
+#[test]
+fn peaks_are_bounded_even_with_parallel_carriers() {
+    let x = sine(440.0, 0.98, SR, 0.6);
+    let y: Vec<_> = x.iter().map(|v| 0.5 * v).collect();
+    let mut r = rig(&[("carrier", 4.0), ("mix", 0.5), ("noise", 0.0), ("contrast", 1.0)]);
+    let (a, b) = r.run(&x, &y, None, &[]);
+    let top = peak(&a);
+    assert!((0.7..=0.99).contains(&top), "peak {top}");
+    assert!(a.iter().zip(b).all(|(l, r)| (l * 0.5 - r).abs() < 1e-5));
+}
+
 /// Follow must play the notes sung, on the semitone.
 #[test]
 fn follow_plays_the_melody() {

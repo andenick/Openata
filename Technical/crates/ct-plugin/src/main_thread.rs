@@ -140,11 +140,11 @@ impl<'a> Main<'a> {
         }
     }
     fn params(&self) -> &'static [ct_core::ParamSpec] {
-        self.shared.plugin.def.params
+        let p = self.shared.plugin.def.params;
+        &p[..p.partition_point(|s| s.host.is_none_or(|h| h.number.is_some()))]
     }
     fn index(&self, id: ClapId) -> Option<usize> {
-        let i = id.get() as usize;
-        (i < self.params().len()).then_some(i)
+        index(self.params(), id)
     }
 }
 impl<'a> PluginMainThread<'a, Host<'a>> for Main<'a> {
@@ -155,7 +155,9 @@ impl<'a> PluginMainThread<'a, Host<'a>> for Main<'a> {
         if self.shared.state.reread.swap(false, Relaxed)
             && let Some(p) = self.shared.handle.get_extension::<HostParams>()
         {
-            p.rescan(&self.host, ParamRescanFlags::VALUES);
+            let mut flags = ParamRescanFlags::VALUES;
+            if self.params().iter().any(|s| s.is_selector()) { flags |= ParamRescanFlags::TEXT; }
+            p.rescan(&self.host, flags);
         }
         if self.shared.state.unsaved.swap(false, Relaxed)
             && let Some(s) = self.shared.handle.get_extension::<HostState>()
@@ -168,8 +170,12 @@ impl<'a> PluginMainThread<'a, Host<'a>> for Main<'a> {
 // ---- Parameters -------------------------------------------------------------------------------
 //
 // Continuous parameters are exposed as 0..1 so every host shows our curve and our text. Stepped
-// ones are exposed as whole numbers. The id is the position in the plugin's list, so new
-// parameters are only ever added at the end.
+// ones are exposed as whole numbers. Preserve positional ids on the original suite.
+fn index(params: &[ct_core::ParamSpec], id: ClapId) -> Option<usize> {
+    let k = id.get() as usize;
+    if params.first()?.host.is_none() { return (k < params.len()).then_some(k); }
+    params.iter().enumerate().position(|(i,s)| s.host_id(i) == Some(id.get()))
+}
 
 /// What the host sees for a normalised value.
 fn to_host(s: &ct_core::ParamSpec, norm: f32) -> f64 {
@@ -185,14 +191,46 @@ fn from_host(s: &ct_core::ParamSpec, v: f64) -> f32 {
     }
 }
 
+/// Apply the last mode selection before any other control at this timestamp.
+/// CLAP permits the host to order simultaneous parameter events arbitrarily.
+pub fn select_mode(state: &Shared, input: &InputEvents, first: u32) {
+    if !state.specs.get(8).is_some_and(|p|p.is_selector()) { return; }
+    let Some(start) = input.get(first) else {return;};
+    let at = start.header().time();
+    let mut selected = None;
+    for j in first..input.len() {
+        let Some(event) = input.get(j) else {break;};
+        if event.header().time()!=at {break;}
+        if let Some(CoreEventSpace::ParamValue(p)) = event.as_core_event()
+            && p.param_id().is_some_and(|id|id.get()==990)
+            && p.value().is_finite() {
+            selected=Some(p.value());
+        }
+    }
+    if let Some(v) = selected {state.store_plain(8,v as f32);}
+}
+
+pub fn flush_params(state: &Shared,input:&InputEvents) {
+    let mut stamp=None;
+    for j in 0..input.len(){
+        if let Some(e)=input.get(j){
+            if stamp!=Some(e.header().time()){
+                select_mode(state,input,j);
+                stamp=Some(e.header().time());
+            }
+            apply_param(state,e);
+        }
+    }
+}
 /// Returns the parameter if the event changes one.
 pub fn apply_param(state: &Shared, e: &UnknownEvent) -> bool {
     let Some(CoreEventSpace::ParamValue(p)) = e.as_core_event() else { return false };
-    if let Some(i) = p.param_id().map(|i| i.get() as usize)
-        && i < state.specs.len()
+    if let Some(i) = p.param_id().and_then(|id| index(state.specs, id))
         && p.value().is_finite()
     {
-        state.store_norm(i, from_host(&state.specs[i], p.value()));
+        if !state.specs[i].is_selector() {
+            state.store_norm(i, from_host(&state.specs[i], p.value()));
+        }
         return true;
     }
     false
@@ -201,7 +239,12 @@ pub fn apply_param(state: &Shared, e: &UnknownEvent) -> bool {
 /// Tell the host what the GUI or an agent changed.
 pub fn send_edits(state: &Shared, out: &mut OutputEvents) {
     while let Some(e) = state.edits.pop() {
-        let id = |i: u16| ClapId::new(i as u32);
+        let k = match &e { Edit::Begin(i) | Edit::End(i) | Edit::Set(i, _) => *i as usize };
+        let Some(number) = state.specs[k].host_id(k) else {
+            state.unsaved.store(true, Relaxed);
+            continue;
+        };
+        let id = |_: u16| ClapId::new(number);
         let _ = match e {
             Edit::Begin(i) => out.try_push(ParamGestureBeginEvent::new(0, id(i))),
             Edit::End(i) => out.try_push(ParamGestureEndEvent::new(0, id(i))),
@@ -219,7 +262,7 @@ impl PluginMainThreadParams for Main<'_> {
     }
     fn get_info(&self, index: u32, w: &mut ParamInfoWriter) {
         let Some(s) = self.params().get(index as usize) else { return };
-        let mut flags = ParamInfoFlags::IS_AUTOMATABLE;
+        let mut flags = if s.host.is_none_or(|h| h.automatable) { ParamInfoFlags::IS_AUTOMATABLE } else { ParamInfoFlags::empty() };
         if s.steps().is_some() {
             flags |= ParamInfoFlags::IS_STEPPED;
         }
@@ -227,7 +270,7 @@ impl PluginMainThreadParams for Main<'_> {
             flags |= ParamInfoFlags::IS_ENUM;
         }
         w.set(&ParamInfo {
-            id: ClapId::new(index),
+            id: ClapId::new(s.host_id(index as usize).unwrap()),
             flags,
             cookie: Cookie::empty(),
             name: s.name.as_bytes(),
@@ -242,16 +285,26 @@ impl PluginMainThreadParams for Main<'_> {
     }
     fn value_to_text(&self, id: ClapId, v: f64, w: &mut ParamDisplayWriter) -> std::fmt::Result {
         let s = &self.params()[self.index(id).ok_or(std::fmt::Error)?];
-        w.write_str(&s.format(s.to_plain(from_host(s, v))))
+        let n = from_host(s, v);
+        if let Some(t) = s.host.and_then(|h| h.targets.get(self.shared.state.mode())) {
+            if let Some((p, rev)) = t {
+                return w.write_str(&format!("{} {}", p.format(p.to_plain(if *rev { 1.0-n } else { n })), p.name));
+            }
+            return w.write_str("Inactive");
+        }
+        w.write_str(&s.format(s.to_plain(n)))
     }
     fn text_to_value(&self, id: ClapId, text: &CStr) -> Option<f64> {
         let s = &self.params()[self.index(id)?];
+        if let Some(Some((p, rev))) = s.host.and_then(|h| h.targets.get(self.shared.state.mode())) {
+            let text = text.to_str().ok()?;
+            let n = p.to_norm(p.parse(text.strip_suffix(p.name).unwrap_or(text).trim())?);
+            return Some(to_host(s, if *rev { 1.0-n } else { n }));
+        }
         s.parse(text.to_str().ok()?).map(|p| to_host(s, s.to_norm(p)))
     }
     fn flush(&self, input: &InputEvents, output: &mut OutputEvents) {
-        for e in input {
-            apply_param(&self.shared.state, e);
-        }
+        flush_params(&self.shared.state, input);
         send_edits(&self.shared.state, output);
     }
 }
@@ -270,15 +323,16 @@ impl PluginStateImpl for Main<'_> {
         let v: serde_json::Value = serde_json::from_str(&text).map_err(|_| PluginError::Message("Saved state is not readable"))?;
         let snap = self.shared.plugin.def.load_sound(&v).map_err(|_| PluginError::Message("Saved state belongs to another plugin"))?;
         let st = &self.shared.state;
-        for (i, n) in snap.knobs.into_iter().enumerate() {
-            st.store_norm(i, n);
-        }
+        st.restore(&snap.knobs);
+        st.reread.store(false, Relaxed);
         st.set_movement(snap.movement);
         // What was just loaded is what the session already holds.
         st.unsaved.store(false, Relaxed);
         st.snap.store(true, Relaxed);
         if let Some(p) = self.shared.handle.get_extension::<HostParams>() {
-            p.rescan(&self.host, ParamRescanFlags::VALUES);
+            let mut flags = ParamRescanFlags::VALUES;
+            if self.params().iter().any(|s| s.is_selector()) { flags |= ParamRescanFlags::TEXT; }
+            p.rescan(&self.host, flags);
         }
         Ok(())
     }
@@ -367,7 +421,7 @@ impl PluginRemoteControlsImpl for Main<'_> {
             section_name: b"Common Tone",
             page_id: ClapId::new(index),
             page_name: if index == 0 { b"Macros" } else { s.group.as_bytes() },
-            param_ids: std::array::from_fn(|k| (first + k < n).then(|| ClapId::new((first + k) as u32))),
+            param_ids: std::array::from_fn(|k| (first + k < n).then(|| ClapId::new(self.params()[first + k].host_id(first+k).unwrap()))),
             is_for_preset: false,
         });
     }

@@ -537,7 +537,11 @@ impl Editor {
         let def = self.def();
         let recent = self.message.as_ref().filter(|(t, _)| now_ms().saturating_sub(*t) < 3500).map(|(_, m)| m.clone());
         let (head, text) = match (self.ctl.hover, recent) {
-            (Some(i), _) => (def.params[i].name.to_string(), def.params[i].desc.to_string()),
+            (Some(i), _) => {
+                let p=&def.params[i];
+                let s=p.host.and_then(|h| h.targets.get(self.shared.mode())).copied().flatten().map_or(p,|(t,_)|t);
+                (s.name.to_string(),s.desc.to_string())
+            },
             (None, Some(m)) => (String::new(), m),
             _ => (String::new(), def.tagline.to_string()),
         };
@@ -551,7 +555,7 @@ impl Editor {
         job.wrap.overflow_character = Some('…');
         let g = p.layout_job(job);
         p.galley(pos2(x, y - g.size().y / 2.0), g, th.muted);
-        p.text(pos2(WIDTH - PAD, y), Align2::RIGHT_CENTER, "Common Tone", regular(11.5), th.muted);
+        p.text(pos2(WIDTH - PAD, y), Align2::RIGHT_CENTER, if def.params[0].host.is_some() { "Openata · Draft" } else { "Common Tone" }, regular(11.5), th.muted);
     }
 }
 

@@ -139,6 +139,28 @@ fn outside_the_limits_nothing_changes() {
     assert!(below.abs() < 0.2 && above.abs() < 0.2 && inside < -30.0);
 }
 
+#[test]
+fn scramble_does_not_drop_upper_notes_into_the_sub_bass() {
+    let mut x = sine(55.0, 0.001, SR, 5.0);
+    for f in [190.0, 300.0, 470.0, 730.0] {
+        for (s, v) in x.iter_mut().zip(sine(f, 0.15, SR, 5.0)) {
+            *s += v;
+        }
+    }
+    let level = |amount| {
+        let mut y = rig(&[("threshold", -75.0), ("scramble", amount), ("scramble_reach", 4.0)]).mono(&x);
+        // The first analysis frames start from silence. Ease in so the measurement
+        // doesn't count the artificial edge of a much louder 190 Hz note as bass.
+        for (i, v) in y[24_000..].iter_mut().take(4096).enumerate() {
+            *v *= i as f32 / 4096.0;
+        }
+        let spectrum = bins(&y[24_000..]).0;
+        band(&spectrum, 20.0, 100.0)
+    };
+    let change = level(1.0) - level(0.0);
+    assert!(change.abs() < 2.0, "low bass moved by {change} dB");
+}
+
 /// A tone moved by Scramble is still a steady tone, and the order repeats with the song.
 #[test]
 fn scrambled_tones_stay_tones() {

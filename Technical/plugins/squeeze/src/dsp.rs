@@ -95,6 +95,8 @@ impl Ballistics {
 /// Compares K-weighted energy before and after the gain and returns the make-up that evens them out.
 /// Listens quickly after a control moves, then averages over ever longer, so it settles and stays.
 struct Match {
+    base: [f32; MATCH],
+    settling: usize,
     k: [[Biquad; 2]; 4],
     e_in: f64,
     e_out: f64,
@@ -109,7 +111,18 @@ struct Match {
 
 impl Match {
     fn new() -> Self {
-        Self { k: std::array::from_fn(|_| [Biquad::new(), Biquad::new()]), e_in: 1e-3, e_out: 1e-3, short: 0.0, all: 0.0, wait: 0.1, age: 0.0, gain: OnePoleSmoother::new(0.0) }
+        Self {
+            base: [0.0; MATCH],
+            settling: 0,
+            k: std::array::from_fn(|_| [Biquad::new(), Biquad::new()]),
+            e_in: 1e-3,
+            e_out: 1e-3,
+            short: 0.0,
+            all: 0.0,
+            wait: 0.1,
+            age: 0.0,
+            gain: OnePoleSmoother::new(0.0),
+        }
     }
     fn prepare(&mut self, sr: f32) {
         for ch in &mut self.k {
@@ -127,6 +140,26 @@ impl Match {
         self.wait = 0.1;
         self.e_out = 1e-3 * 10f64.powf(-guess_db as f64 / 10.0);
         self.gain.reset(guess_db);
+    }
+    /// Only shorten the integration window once the knobs have stopped moving for 150 ms.
+    /// The input and output meters still hear every change made by a movement or camera route.
+    fn controls(&mut self, c: &Ctx, first: bool) {
+        let mut moved = false;
+        for (i, last) in self.base.iter_mut().enumerate() {
+            let base = c.base_norm(i);
+            moved |= i != OUTPUT && i != MIX && *last != base;
+            *last = base;
+        }
+        if first {
+            self.settling = 0;
+        } else if moved {
+            self.settling = (0.15 * c.sr) as usize;
+        } else if self.settling > 0 {
+            self.settling = self.settling.saturating_sub(c.n);
+            if self.settling == 0 {
+                self.age = self.age.min(0.3);
+            }
+        }
     }
     #[inline]
     fn listen(&mut self, x: [f32; 4], dt: f64) {
@@ -320,6 +353,7 @@ impl Processor for Squeeze {
         // Make-up can never exceed what the curve could have taken away.
         let most = -static_gain(&curve, &w, range, 0.0);
         let matching = c.on(MATCH);
+        self.level.controls(c, self.first);
         if self.first {
             self.look = Glide { from: look, to: look, t: 1.0 };
             for (i, s) in self.listen.iter_mut().enumerate() {
@@ -329,8 +363,6 @@ impl Processor for Squeeze {
             let guess = -static_gain(&curve, &w, range, -10.0) * 0.6;
             self.level.start(if matching { guess } else { 0.0 });
             self.first = false;
-        } else if c.any_changed(&[THRESHOLD, RATIO, ATTACK, RELEASE, CHARACTER, LOW_CUT, KNEE, RANGE, AUTO, KEY, DETECT, LINK, COLOUR]) {
-            self.level.age = self.level.age.min(0.3);
         }
         self.look.aim(look);
         if !self.shown {

@@ -12,7 +12,7 @@ High tame compares the pressed high band with the pressed mid band. When the hig
 
 Noise guard fades the lift out over the 12 dB below its level.
 
-Level match works as in Squeeze: K-weighted energy before and after, over a window that starts short and grows.
+Level match compares K-weighted energy before and after, over a window that starts short and grows. The window shortens once the controls have settled for 150 ms. Movement and camera routes leave it running, so the match follows average loudness over the cycle.
 
 The split bends phase, so the dry part of Mix is the split signal put back together. At exactly 0 % the plugin crossfades to the untouched input in 20 ms.
 

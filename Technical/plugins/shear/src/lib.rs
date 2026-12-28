@@ -67,6 +67,8 @@ struct Shear {
     hold: [f32; 2],
     held: u32,
     guard: f32,
+    crest: f32,
+    crest_hold: usize,
     lift: Ramp,
     loud: [LoudnessMeter; 2],
     shaved: f32,
@@ -158,6 +160,8 @@ impl Shear {
             hold: [0.0; 2],
             held: 0,
             guard: 0.0,
+            crest: 1.0,
+            crest_hold: 0,
             lift: Ramp::new(1.0),
             loud: std::array::from_fn(|_| LoudnessMeter::new()),
             shaved: 0.0,
@@ -191,6 +195,7 @@ impl Processor for Shear {
         self.reset();
     }
     fn reset(&mut self) {
+        (self.crest, self.crest_hold) = (1.0, 0);
         for c in &mut self.ch {
             c.clip.iter_mut().for_each(Clipper::reset);
             c.low.iter_mut().for_each(OnePole::reset);
@@ -238,6 +243,8 @@ impl Processor for Shear {
         let (att, rel) = (time_coef(2.0, self.sr) as f32, time_coef(90.0, self.sr) as f32);
         let step = ((SPAN_MS * 0.001 * self.sr / POINTS as f32).round() as usize).max(1);
         let (mut top, mut peak) = (1.0f32, 0.0f32);
+        let hold_samples = (0.005 * self.sr) as usize;
+        let release = (-1.0 / (0.04 * self.sr)).exp();
         for (l, r) in l.iter_mut().zip(r) {
             let (d, ce, o, m, lift) = (drive.tick(), ceil.tick(), out.tick(), mix.tick(), self.lift.tick());
             self.loud[0].tick(*l, *r);
@@ -260,7 +267,7 @@ impl Processor for Shear {
             let duck = if self.guard > 1e-4 { 1.0 - db_to_lin(-self.guard) } else { 0.0 };
             self.fade = (self.fade + fade_step).min(1.0);
             let t = self.fade.max(0.0);
-            let mut seen = [[0.0f32; 2]; 2];
+            let mut channels = [[0.0f32; 3]; 2];
             for (k, s) in [&mut *l, &mut *r].into_iter().enumerate() {
                 let ch = &mut self.ch[k];
                 let y = x[k] - low[k] * duck;
@@ -279,14 +286,30 @@ impl Processor for Shear {
                     let w = run(old);
                     v = std::array::from_fn(|i| lerp(w[i], v[i], t));
                 }
-                let [mut wet, full, dry] = v;
-                if strict {
-                    wet = wet.clamp(-ce, ce);
-                }
+                channels[k] = v;
+            }
+            // The decimation filter can put sharp peaks back above the clip. Catch them with
+            // stereo gain, holding across nearby crests so a steady tone does not gain new harmonics.
+            let ratio = channels[0][0].abs().max(channels[1][0].abs()) / ce;
+            if ratio > 1.0 && ratio >= 0.99 * self.crest {
+                self.crest = ratio.max(self.crest);
+                self.crest_hold = hold_samples;
+            } else if self.crest_hold > 0 {
+                self.crest_hold -= 1;
+            } else {
+                self.crest = (self.crest * release).max(1.0);
+            }
+            // Round into 3.5 % of headroom (0.30 dB), with unit slope at the ceiling.
+            let over = self.crest - 1.0;
+            let trim = (1.0 + 0.035 * over / (0.035 + over)) / self.crest;
+            let mut seen = [[0.0f32; 2]; 2];
+            for (k, s) in [&mut *l, &mut *r].into_iter().enumerate() {
+                let [wet, full, dry] = channels[k];
+                let wet = if strict { wet.clamp(-ce, ce) } else { wet * trim };
                 seen[k] = [full / ce, wet / ce];
                 top = top.max(full.abs() / wet.abs().max(0.5 * ce));
                 *s = if delta { (full - wet) * lift } else { dry + (wet * lift - dry) * m } * o;
-                peak = peak.max(ch.tp.tick(*s));
+                peak = peak.max(self.ch[k].tp.tick(*s));
             }
             self.loud[1].tick(*l, *r);
             self.watch.tick(seen, step, c.viz);

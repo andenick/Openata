@@ -131,15 +131,20 @@ impl Bands {
     pub fn listen(&mut self, l: &[Complex<f32>], r: &[Complex<f32>], s: &Settings) {
         self.add_up(l, r);
         let ear = (0.5 * s.ear_oct()).exp2();
-        let mut loudest = 0.0f32;
+        let (mut loudest, mut in_range) = (0.0f32, 0.0f32);
         for b in 0..BANDS {
             let p = self.power(b, ear);
             loudest = loudest.max(p);
+            // A cymbal above High limit must not raise the threshold for the kick. The meter
+            // still sees the entire key, including signals outside the working range.
+            if (s.low..=s.high).contains(&self.hz[b]) {
+                in_range = in_range.max(p);
+            }
             self.key_db[b] = fast_power_db(p + 1e-12).max(-120.0);
         }
         // Up in 5 ms, down over three seconds: a pause does not make a whisper count as loud.
-        let t = if loudest > self.peak { 0.005 } else { 3.0 };
-        self.peak += (loudest - self.peak) * (1.0 - (-self.hop_s / t).exp());
+        let t = if in_range > self.peak { 0.005 } else { 3.0 };
+        self.peak += (in_range - self.peak) * (1.0 - (-self.hop_s / t).exp());
         self.key_peak_db = 10.0 * (loudest + 1e-12).log10();
         self.reference = if s.follow { (10.0 * (self.peak + 1e-12).log10()).max(-50.0) } else { 0.0 };
         let line = self.reference + s.thresh;

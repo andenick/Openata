@@ -82,12 +82,12 @@ fn convolution_is_exact_and_has_no_delay() {
 #[test]
 fn every_place_rings_as_long_as_it_says() {
     for (k, p) in PLACES.iter().enumerate() {
-        // Rain has too few echoes for a band-limited reading at its end, bells are single tones.
+        // The late swell of Bloom extends the measured decay.
         let y = rig(SR, &[("place_a", k as f32)]).mono(&hit(SR, (4.0 * p.name.len() as f32).clamp(5.0, 8.0)));
         let want = ct_places::rt60(&Spec { a: k, b: k, size: 1.0, decay: 1.0, cut: 16.0, bass: 1.0, treble: 1.0, ..Spec::default() });
         let got = [500.0, 800.0].map(|f| measure::rt60_band(&y, SR, f)).iter().sum::<f32>() / 2.0;
         println!("{}: {got:.2} s, says {want:.2} s", p.name);
-        if p.name != "Glass bells" && p.name != "Bloom" {
+        if p.name != "Bloom" {
             assert!((got / want - 1.0).abs() < 0.2, "{} {got} {want}", p.name);
         }
     }
@@ -141,6 +141,34 @@ fn halls_are_dense_and_smooth() {
         println!("{name}: echo density {d:.2} at {ms} ms");
         assert!(d > 0.85);
     }
+}
+
+#[test]
+fn sustained_chords_keep_similar_loudness_across_places() {
+    // A few exposed pitches reveal resonances that broadband noise and impulses hide.
+    let mut worst = 0.0f32;
+    for root in [110.0, 146.83, 196.0] {
+        let mut x = vec![0.0; (SR * 3.0) as usize];
+        for step in [0.0, 7.0, 12.0, 15.0, 19.0] {
+            for (a, b) in x.iter_mut().zip(sine(root * 2f32.powf(step / 12.0), 0.05, SR, 3.0)) {
+                *a += b;
+            }
+        }
+        let mut values = vec![];
+        for k in 0..PLACES.len() {
+            let (l, r) = rig(SR, &[("place_a", k as f32)]).run(&x, &x, None, &[]);
+            let mut meter = ct_dsp::meter::LoudnessMeter::new();
+            meter.prepare(SR);
+            for (&a, &b) in l.iter().zip(&r).skip(72_000) {
+                meter.tick(a, b);
+            }
+            values.push(meter.integrated().unwrap());
+        }
+        let (lo, hi) = values.iter().fold((f32::MAX, f32::MIN), |(a, b), v| (a.min(*v), b.max(*v)));
+        println!("{root} Hz: {values:.1?} LUFS, spread {:.1}", hi - lo);
+        worst = worst.max(hi - lo);
+    }
+    assert!(worst < 6.0, "largest difference {worst} LU");
 }
 
 /// A low sine through a changing response: anything above 4 kHz is a click.

@@ -15,6 +15,18 @@ fn rig(v: &[(&str, f32)]) -> Rig {
     r.set(v);
     r
 }
+#[test]
+fn bright_snare_stays_close_to_clip_before_output_trim() {
+    let mut rng = Rng(91);
+    let x: Vec<_> = (0..24_000).map(|i| 0.7 * rng.bipolar() * (-(i % 6000) as f32 / 950.0).exp()).collect();
+    for (clip, output) in [(-18.0, 0.0), (-12.0, 3.0), (-6.0, -3.0)] {
+        let mut r = rig(&[("clip", clip), ("output", output), ("attack", 12.0)]);
+        let y = r.mono(&x);
+        let over = db(peak(&y)) - clip - output;
+        assert!((-1.0..0.6).contains(&over), "{clip} dB clip, peak {over:+.2} dB over");
+    }
+}
+
 /// A drum: `hz` tone falling 60 dB in `ms`, every half second.
 fn drum(hz: f32, ms: f32, amp: f32, secs: f32) -> Vec<f32> {
     (0..(secs * SR) as usize)

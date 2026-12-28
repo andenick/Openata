@@ -38,6 +38,35 @@ pub enum Note {
     SoundOff,
 }
 
+impl Note {
+    pub fn releases(self) -> bool {
+        matches!(self, Self::Off { .. } | Self::SoundOff | Self::AllOff)
+            || matches!(self, Self::Cc { cc: 64 | 66 | 69, v, .. } if v < 0.5)
+    }
+    pub fn expendable(self) -> bool {
+        !self.releases() && !matches!(self, Self::On { .. })
+    }
+}
+
+/// Make room at one sample boundary. Split different timestamps before calling this.
+/// Exhausting the buffer with key events alone must still leave a way to silence them.
+pub fn admit<T>(queue: &mut Vec<T>, note: Note, get: impl Fn(&T) -> Note) -> Option<Note> {
+    if queue.len() == MAX_NOTES_PER_BLOCK {
+        if note.expendable() {
+            return None;
+        }
+        if let Some(i) = queue.iter().rposition(|e| get(e).expendable()) {
+            queue.remove(i);
+        } else if note.releases() {
+            queue.clear();
+            return Some(Note::SoundOff);
+        } else {
+            return None;
+        }
+    }
+    Some(note)
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct Timed {
     /// Sample offset: within the host block for input, within the chunk for `Ctx::midi_out`.
@@ -105,6 +134,15 @@ pub struct Ctx<'a> {
     params: &'a [Smooth],
 }
 impl Ctx<'_> {
+    /// Smoothed base value before movement.
+    pub fn base_norm(&self, i: usize) -> f32 { self.params[i].norm }
+    pub fn offset(&self, i: usize) -> f32 { self.params[i].push }
+    /// Position after smoothing and movement, without a round trip through display units.
+    #[inline]
+    pub fn norm(&self, i: usize) -> f32 {
+        let p = &self.params[i];
+        (p.norm + p.push).clamp(0.0, 1.0)
+    }
     /// Smoothed value in real units at the end of this chunk.
     #[inline]
     pub fn get(&self, i: usize) -> f32 {
@@ -165,6 +203,11 @@ pub trait Processor: Send {
     /// Effects read and overwrite `l`/`r` in place. Instruments receive silence and write into it.
     /// Both slices have length `ctx.n`.
     fn process(&mut self, ctx: &mut Ctx, l: &mut [f32], r: &mut [f32]);
+    /// Whether a level follower should listen to the connected sidechain.
+    /// In a multimode device only the active sources affect this choice.
+    fn follows_sidechain(&self, _params: &dyn Fn(usize) -> f32) -> bool {
+        true
+    }
     /// In samples. Read after `prepare`; if it depends on a parameter, take it from `shared`
     /// through [`Processor::latency_for`] instead.
     fn latency(&self) -> usize {
@@ -278,6 +321,69 @@ fn is_smoothed(s: &ParamSpec) -> bool {
     s.smooth_ms > 0.0 && s.steps().is_none()
 }
 
+impl Smooth {
+    fn update(&mut self, s: &ParamSpec, target: f32, push: f32, first: bool, snap: bool, seconds: f32) {
+        let p = self;
+            p.prev = p.now;
+            if p.norm == target && p.push == push && !first {
+                p.changed = false;
+                return;
+            }
+            if snap || !is_smoothed(s) {
+                p.norm = target;
+            } else if p.norm != target {
+                let k = 1.0 - (-(seconds) / (s.smooth_ms * 1e-3)).exp();
+                p.norm += (target - p.norm) * k;
+                if (p.norm - target).abs() < 2e-5 {
+                    p.norm = target;
+                }
+            }
+            p.push = push;
+            p.tried = (p.tried.0.min(push), p.tried.1.max(push));
+            let at = (p.norm + push).clamp(0.0, 1.0);
+
+            let v = s.to_plain(at);
+            p.changed = first || v != p.now;
+            p.now = v;
+            if first || !is_smoothed(s) {
+                p.prev = v;
+            }
+    }
+}
+
+/// Reuse the host chunk, transport, movement and meters while giving each child
+/// processor its original parameter units, smoothing and allocation-free state.
+pub struct Stage {
+    pub def: &'static PluginDef,
+    pub processor: Box<dyn Processor>,
+    params: Vec<Smooth>,
+    first: bool,
+}
+impl Stage {
+    pub fn new(def: &'static PluginDef) -> Self {
+        let params = def.params.iter().map(|_| Smooth { norm: 0., push: 0., tried: (0., 0.), prev: 0., now: 0., changed: true }).collect();
+        Self { def, processor: (def.new)(), params, first: true }
+    }
+    pub fn reset(&mut self) {
+        self.processor.reset();
+        self.first = true;
+    }
+    pub fn render(&mut self, ctx: &Ctx, notes: &[Note], l: &mut [f32], r: &mut [f32], out: &mut Vec<Timed>, knob: impl Fn(usize) -> (f32,f32)) {
+        for (i,(p,s)) in self.params.iter_mut().zip(self.def.params).enumerate() {
+            let (base, offset) = knob(i);
+            p.update(s, base, offset, self.first, self.first, ctx.n as f32 / ctx.sr);
+        }
+        self.first = false;
+        out.clear();
+        let mut child = Ctx {
+            sr: ctx.sr, n: ctx.n, notes, transport: ctx.transport, viz: ctx.viz,
+            sidechain: if self.def.sidechain { ctx.sidechain } else { None },
+            midi_out: out, params: &self.params,
+        };
+        self.processor.process(&mut child, l, r);
+    }
+}
+
 impl Engine {
     pub fn new(def: &'static PluginDef, shared: Arc<Shared>) -> Self {
         // A host makes a new engine whenever it restarts the plugin, and movement has to go on then.
@@ -367,6 +473,7 @@ impl Engine {
         self.movers.reset();
         self.first = true;
         self.silent = 0;
+        self.shared.viz.monitor(Note::AllOff);
         for k in &self.shared.viz.keys {
             k.store(0, Relaxed);
         }
@@ -380,33 +487,12 @@ impl Engine {
 
     fn update_params(&mut self, n: usize) {
         let snap = self.shared.snap.swap(false, Relaxed) || self.first;
+        let mode = self.shared.mode();
         for (i, (p, s)) in self.params.iter_mut().zip(self.def.params).enumerate() {
-            let target = self.shared.norm(i);
-            let push = if self.moving { self.movers.offsets[i] } else { 0.0 };
-            p.prev = p.now;
-            if p.norm == target && p.push == push && !self.first {
-                p.changed = false;
-                continue;
-            }
-            if snap || !is_smoothed(s) {
-                p.norm = target;
-            } else if p.norm != target {
-                let k = 1.0 - (-(n as f32) / (s.smooth_ms * 1e-3 * self.sr)).exp();
-                p.norm += (target - p.norm) * k;
-                if (p.norm - target).abs() < 2e-5 {
-                    p.norm = target;
-                }
-            }
-            p.push = push;
-            p.tried = (p.tried.0.min(push), p.tried.1.max(push));
-            let at = (p.norm + push).clamp(0.0, 1.0);
-            self.shared.set_live(i, at);
-            let v = s.to_plain(at);
-            p.changed = self.first || v != p.now;
-            p.now = v;
-            if self.first || !is_smoothed(s) {
-                p.prev = v;
-            }
+            let target = self.shared.norm_in(i, mode);
+            let push = if self.moving && !s.is_selector() { self.movers.offsets[i] } else { 0.0 };
+            p.update(s, target, push, self.first, snap, n as f32 / self.sr);
+            self.shared.set_live(i, (p.norm + p.push).clamp(0.,1.));
         }
         self.first = false;
     }
@@ -519,6 +605,11 @@ impl Engine {
         }
         self.record(0, l, r, total);
 
+        let detector = if run_movers && sidechain.is_some() && self.proc.follows_sidechain(&|i| self.shared.plain(i)) {
+            sidechain
+        } else {
+            None
+        };
         let beats_per_sample = transport.bpm / 60.0 / self.sr as f64;
         let start_beat = transport.beat;
         let (mut pos, mut ev) = (0usize, 0usize);
@@ -526,29 +617,29 @@ impl Engine {
             self.notes.clear();
             transport.beat = start_beat + pos as f64 * beats_per_sample;
             while ev < events.len() && events[ev].at as usize <= pos {
-                let mut note = events[ev].note;
-                if note == Note::SoundOff {
-                    note = Note::AllOff;
-                    if self.def.kind == Kind::Instrument {
-                        self.stop_at(transport);
+                if let Some(mut note) = admit(&mut self.notes, events[ev].note, |n| *n) {
+                    if note == Note::SoundOff {
+                        if self.def.kind == Kind::Instrument { self.stop_at(transport); }
+                        note = Note::AllOff;
                     }
-                }
-                if self.notes.len() < MAX_NOTES_PER_BLOCK {
                     self.notes.push(note);
-                    self.movers.note(&note, transport.beat);
-                    match note {
-                        Note::On { key, .. } => viz.key(key, true),
-                        Note::Off { key, .. } => viz.key(key, false),
-                        Note::AllOff => viz.keys.iter().for_each(|k| k.store(0, Relaxed)),
-                        _ => {}
-                    }
                 }
                 ev += 1;
+            }
+            for note in &self.notes {
+                viz.monitor(*note);
+                self.movers.note(note, transport.beat);
+                match *note {
+                    Note::On { key, .. } => viz.key(key, true),
+                    Note::Off { key, .. } => viz.key(key, false),
+                    Note::AllOff => viz.keys.iter().for_each(|k| k.store(0, Relaxed)),
+                    _ => {}
+                }
             }
             let next = events.get(ev).map_or(total, |e| (e.at as usize).min(total));
             let n = (next - pos).min(CHUNK);
             if run_movers {
-                let heard: (&[f32], &[f32]) = sidechain.unwrap_or((&*l, &*r));
+                let heard: (&[f32], &[f32]) = detector.unwrap_or((&*l, &*r));
                 let level = peak(&heard.0[pos..pos + n]).max(peak(&heard.1[pos..pos + n]));
                 self.movers.tick(n, self.sr, &transport, level);
             }

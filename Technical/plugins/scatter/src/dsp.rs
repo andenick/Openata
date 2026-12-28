@@ -146,6 +146,7 @@ impl Processor for Scatter {
     fn reset(&mut self) {
         self.tape.reset();
         self.heads = [Head::default(); HEADS];
+        self.old_line = 0;
         (self.main, self.incoming, self.first) = (0, None, true);
         (self.bin, self.peak, self.crushing) = (usize::MAX, 0.0, f64::NAN);
         self.crush.iter_mut().for_each(|x| x.reset());
@@ -167,6 +168,7 @@ impl Processor for Scatter {
         let bps = c.transport.bpm / 60.0 / sr;
         let mut edited = !self.first && (c.any_changed(&SHAPING) || (FX1..FX1 + 16).chain(AMT1..AMT1 + 16).any(|i| c.changed(i)));
         let smooth = c.get(SMOOTH) as f64 * 1e-3 * sr;
+        let follow = (1.0 - (-1.0 / (0.0005 * sr)).exp()) as f32;
         let corner = CORNER * sr;
         let length = c.get(LENGTH) as f64;
         if c.changed(LOW) {
@@ -203,6 +205,17 @@ impl Processor for Scatter {
             // Which segment are we in, and is its head already playing?
             let u = |s: &Segment| (beat - s.start) / bps;
             let place = |s: &Segment, depth: f64| t - depth + (u(s) * (s.rate - 1.0)).min(depth);
+            // An automation update on the beat must still let the prepared head take over.
+            if !self.first && !jumped && beat >= self.now.end - 1e-9 {
+                self.now = self.next;
+                self.next = locate(&|i| c.get(i), self.now.end + 1e-9, per_bar);
+                let depth = self.depth(self.now.behind / bps);
+                if let Some(k) = self.incoming.take() {
+                    self.main = k;
+                    self.heads[k].pos = place(&self.now, depth);
+                    self.heads[k].rate = self.now.rate;
+                }
+            }
             if self.first {
                 self.now = locate(&|i| c.get(i), beat, per_bar);
                 self.next = locate(&|i| c.get(i), self.now.end, per_bar);
@@ -211,7 +224,14 @@ impl Processor for Scatter {
             } else if jumped || edited {
                 let s = locate(&|i| c.get(i), beat, per_bar);
                 let n = locate(&|i| c.get(i), s.end + 1e-9, per_bar);
-                let same = |a: &Segment, b: &Segment| (a.start - b.start).abs() < 1e-6 && (a.end - b.end).abs() < 1e-6 && (a.fx, a.behind, a.rate, a.gain, a.amt, a.span) == (b.fx, b.behind, b.rate, b.gain, b.amt, b.span);
+                // Fade changes level only. Repeat and Gate Amounts select a discrete period,
+                // already reflected in the segment times. Neither needs a new tape head.
+                let same = |a: &Segment, b: &Segment| {
+                    (a.start - b.start).abs() < 1e-6
+                        && (a.end - b.end).abs() < 1e-6
+                        && (a.fx, a.behind, a.rate, a.span) == (b.fx, b.behind, b.rate, b.span)
+                        && (matches!(a.fx, REPEAT | GATE) || a.amt == b.amt)
+                };
                 let through = |s: &Segment| s.live && !matches!(s.fx, REPEAT | GATE | MUTE);
                 let ready = self.incoming;
                 if jumped || !same(&s, &self.now) || !same(&n, &self.next) {
@@ -230,15 +250,6 @@ impl Processor for Scatter {
                     }
                 }
                 (self.now, self.next) = (s, n);
-            } else if beat >= self.now.end - 1e-9 {
-                self.now = self.next;
-                self.next = locate(&|i| c.get(i), self.now.end + 1e-9, per_bar);
-                let depth = self.depth(self.now.behind / bps);
-                if let Some(k) = self.incoming.take() {
-                    self.main = k;
-                    self.heads[k].pos = place(&self.now, depth);
-                    self.heads[k].rate = self.now.rate;
-                }
             }
             edited = false;
             if self.now.fx == CRUSH && self.crushing != self.now.block {
@@ -283,9 +294,11 @@ impl Processor for Scatter {
                 self.incoming = Some(k);
                 self.heads[k].pos = pos;
                 self.heads[k].rate = if from_live { 1.0 } else { n.rate };
+                self.heads[k].gain += (n.gain - self.heads[k].gain) * follow;
             }
 
             let m = &mut self.heads[self.main];
+            m.gain += (s.gain - m.gain) * follow;
             if s.fx == HALT {
                 // A linear brake that reaches standstill after a part of the block set by Amount.
                 let t = u / (s.span / bps * (1.0 - 0.75 * s.amt as f64)).max(1.0);

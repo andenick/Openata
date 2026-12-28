@@ -8,7 +8,7 @@ Three followers run on a held peak: a fast one, a slow one with two poles (its r
 
 This is done for the whole signal and for three Linkwitz-Riley bands; Band split blends between the two. A band more than 38 dB under the whole is ignored, since that is what the filters leak. The gain itself (Attack x hit + Sustain x tail, in dB) is applied through first-order bands that add up to the input exactly, written as input plus change, so neutral settings pass every bit unchanged.
 
-The clip adds only what it removes: a quadratic-knee clipper's difference signal, antialiased with first-order antiderivatives (Parker et al., DAFx-16) at 4 times the rate.
+The clip adds the difference signal from a quadratic-knee clipper, antialiased with first-order antiderivatives (Parker et al., DAFx-16) at 4 times the rate. A stereo gain stage catches residual peaks after downsampling, with a 5 ms hold and 40 ms release.
 
 The hit/body split is made from levels in three bands, in time, not from a spectrogram. That was a choice: a spectral split separates overlapping notes better but smears hits over its window (20 ms or more) and adds that much latency.
 
@@ -28,7 +28,7 @@ Macros differ from the brief in one place: Speed is called Hit length and carrie
 | 0.5 ms click kept in Hit | -3 dB | -2.2 dB |
 | Lifting a kick by 12 dB moves a 9 kHz ride | 2 dB | +9.3 dB at Band split 0 %, +1.5 dB at 100 % |
 | Clip 11 dB into a 5 kHz sine: strongest alias | -60 dB | -80 dB |
-| Clip: sample peak above the setting | drums 0.6 dB | drums +0.3 dB, 5 kHz sine +1.8 dB |
+| Clip sample peak above the setting | drums 0.6 dB | drums +0.16 dB, 5 kHz sine +0.23 dB |
 | Largest step while controls jump, against the steady tone | 3 times | 1.1 times |
 | Load at 48 kHz (test build, shared machine) | 5 % | 2 to 7 %, varies with what else runs |
 | Latency at 48 kHz | | 101 samples; 5 with Look ahead off |
@@ -38,7 +38,7 @@ Macros differ from the brief in one place: Speed is called Hit length and carrie
 - In dense material the hit is only partly above what was already sounding, so Attack +6 dB raises such a hit by less (3.5 dB on the battery's mix). The large number in the picture shows the real change.
 - A kick has real energy above 180 Hz in its first milliseconds, which is why the ride still moves by 1.5 dB at full Band split.
 - With Look ahead off, the first 1 to 2 ms of low notes pass before the low band has seen them.
-- Clip is not a guaranteed ceiling: band-limiting after it can overshoot. Use Ceiling for that.
+- Clip allows up to 0.30 dB of sample overshoot on the wet signal before Mix and Output. Use Ceiling for true peaks.
 - Sustain raises the noise floor between hits along with the ring.
 - No sidechain input.
 

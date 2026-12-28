@@ -9,7 +9,8 @@ use crate::conv::Convolver;
 use ct_dsp::delay::hermite;
 use ct_dsp::filter::{Svf, SvfMode};
 use ct_dsp::util::{Rng, db_to_lin};
-use std::sync::{Arc, Mutex};
+use realfft::{RealFftPlanner, num_complex::Complex};
+use std::sync::{Arc, OnceLock};
 
 pub const LONGEST_S: f32 = 8.0;
 /// Below this a response is over.
@@ -59,9 +60,9 @@ pub static PLACES: [Place; 10] = [
     place("Concert hall", Texture::Room { rate: 9.0e5, flutter_ms: 0.0 }, 16.0, 35.0, 0.0, [2.6, 2.2, 1.7, 0.9], [0.0, 0.0, -2.0, -6.0], -1.0),
     place("Cathedral", Texture::Room { rate: 2.5e5, flutter_ms: 0.0 }, 28.0, 160.0, 0.0, [6.5, 6.0, 4.0, 1.7], [0.0, 0.0, -2.0, -8.0], 0.0),
     place("Steel plate", Texture::Dense, 0.0, 3.0, 0.0, [3.4, 2.6, 2.0, 1.3], [-4.0, 0.0, 0.0, -1.0], 0.0),
-    place("Thin foil", Texture::Dense, 0.0, 1.0, 0.0, [0.7, 1.3, 2.3, 2.1], [-14.0, -6.0, 0.0, 2.0], -3.0),
+    place("Thin foil", Texture::Dense, 0.0, 1.0, 0.0, [0.7, 1.3, 2.3, 2.1], [-7.5, -3.0, 0.0, 2.0], -1.35),
     place("Spring tank", Texture::Stored(0), 0.0, 0.0, 0.0, [2.6, 2.6, 2.1, 0.8], [-6.0, 0.0, 0.0, -10.0], -6.0),
-    place("Glass bells", Texture::Stored(1), 0.0, 4.0, 0.0, [2.5, 4.0, 3.6, 2.0], [0.0, 0.0, 0.0, 0.0], -5.0),
+    place("Glass bells", Texture::Stored(1), 0.0, 4.0, 0.0, [2.5, 4.0, 3.6, 2.0], [0.0, 0.0, 0.0, 0.0], -7.0),
     place("Rain", Texture::Drops(55.0), 12.0, 0.0, 0.0, [1.2, 2.2, 2.6, 2.2], [-6.0, 0.0, 0.0, -2.0], -0.5),
     place("Bloom", Texture::Dense, 0.0, 0.0, 1.1, [0.7, 0.6, 0.5, 0.4], [-2.0, 0.0, -1.0, -5.0], -0.5),
 ];
@@ -190,17 +191,13 @@ pub fn settle(mut s: Spec, sr: f32) -> Spec {
 }
 
 type Stored = [Vec<[f32; 2]>; 2];
-static CACHE: Mutex<Vec<(u32, Arc<Stored>)>> = Mutex::new(Vec::new());
+const TEXTURE_SR: f32 = 48_000.0;
 
-/// The rendered textures, shared by every instance at the same sample rate.
-fn stored(sr: f32) -> Arc<Stored> {
-    let mut cache = CACHE.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some((_, s)) = cache.iter().find(|(r, _)| *r == sr as u32) {
-        return s.clone();
-    }
-    let s = Arc::new([springs(sr), bells(sr)]);
-    cache.push((sr as u32, s.clone()));
-    s
+/// Springs and bells have a fixed spectrum. Share one render at all host rates, and
+/// resample on the same fractional read used to change the size of the space.
+fn stored() -> Arc<Stored> {
+    static TEXTURES: OnceLock<Arc<Stored>> = OnceLock::new();
+    TEXTURES.get_or_init(|| Arc::new([springs(TEXTURE_SR), bells(TEXTURE_SR)])).clone()
 }
 
 fn even(mut v: Vec<[f32; 2]>) -> Vec<[f32; 2]> {
@@ -244,24 +241,34 @@ fn springs(sr: f32) -> Vec<[f32; 2]> {
     even(out)
 }
 
-/// Inharmonic partials that repeat exactly after four seconds.
+/// Inharmonic partials that repeat exactly after four seconds. Give each one
+/// a little width so a sustained note cannot excite a single giant peak.
 fn bells(sr: f32) -> Vec<[f32; 2]> {
     let n = (4.0 * sr) as usize;
     let mut out = vec![[0.0f32; 2]; n];
     let mut rng = Rng::new(77);
+    let mut power = vec![0.0f32; n / 2 + 1];
     for k in 0..40 {
         let hz = 180.0 * 2f32.powf(k as f32 * 0.137 + 0.09 * rng.bipolar());
-        let turns = (hz * 4.0).round() as f64 / n as f64;
-        let gain = (hz / 180.0).powf(-0.25);
-        for c in 0..2 {
-            let w = std::f64::consts::TAU * turns;
-            let at = std::f64::consts::TAU * rng.uniform() as f64;
-            let (cs, sn) = (w.cos(), w.sin());
-            let (mut re, mut im) = (at.cos(), at.sin());
-            for v in &mut out {
-                v[c] += re as f32 * gain;
-                (re, im) = (re * cs - im * sn, re * sn + im * cs);
-            }
+        let width = (hz * 0.035).max(10.0);
+        let start = ((hz - 4.0 * width) * 4.0) as usize;
+        let end = ((hz + 4.0 * width) * 4.0) as usize;
+        for i in start..end {
+            let offset = (i as f32 * 0.25 - hz) / width;
+            power[i] += (-0.5 * offset * offset).exp();
+        }
+    }
+    let inverse = RealFftPlanner::<f32>::new().plan_fft_inverse(n);
+    let mut spectrum = inverse.make_input_vec();
+    let mut wave = inverse.make_output_vec();
+    for c in 0..2 {
+        for (bin, p) in spectrum.iter_mut().zip(&power) {
+            let (sin, cos) = (std::f32::consts::TAU * rng.uniform()).sin_cos();
+            *bin = Complex::new(cos, sin) * p.sqrt();
+        }
+        inverse.process(&mut spectrum, &mut wave).unwrap();
+        for (v, x) in out.iter_mut().zip(&wave) {
+            v[c] = *x;
         }
     }
     even(out)
@@ -314,7 +321,7 @@ impl Voice {
                 let v = &store[which];
                 // Bells go round for ever; the springs repeat their last half, where the chirps blur.
                 let from = if which == 0 { v.len() / 2 } else { 0 };
-                let at = t as f64 / size as f64;
+                let at = t as f64 * TEXTURE_SR as f64 / (size as f64 * sr as f64);
                 let wrap = |i: usize| if i < v.len() { i } else { from + (i - v.len()) % (v.len() - from) };
                 let (i, f) = (at as usize, at.fract() as f32);
                 let (a, b, c, d) = (v[wrap(i.max(1) - 1)], v[wrap(i)], v[wrap(i + 1)], v[wrap(i + 2)]);
@@ -392,7 +399,7 @@ impl Builder {
     }
     pub fn prepare(&mut self, sr: f32) {
         self.sr = sr;
-        self.store = stored(sr);
+        self.store = stored();
         self.split = SPLITS.map(|f| 1.0 - (-std::f32::consts::TAU * f / sr).exp());
         (self.t, self.len) = (0, 0);
     }
@@ -408,6 +415,13 @@ impl Builder {
         self.bands = Split::default();
         if spec.a == spec.b {
             self.share = [1.0, 0.0];
+        }
+        // The energy model assumes uncorrelated samples. Resampled textures instead
+        // add coherently in the convolution, so scale their weights with the rate.
+        for (weight, p) in self.share.iter_mut().zip(spec.pair()) {
+            if matches!(p.texture, Texture::Stored(_)) {
+                *weight *= (TEXTURE_SR / self.sr).sqrt();
+            }
         }
         self.start = if spec.reverse { 0 } else { (spec.start() * self.sr) as usize };
         (self.t, self.fill, self.due) = (0, 0, 0);
@@ -484,5 +498,30 @@ impl Builder {
     fn next_part(&mut self, conv: &Convolver) {
         self.fill = 0;
         self.part = conv.partition(self.t);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn host_rate_changes_reuse_the_textures_and_keep_their_timing() {
+        let mut builder = Builder::new();
+        builder.prepare(48_000.0);
+        let store = builder.store.clone();
+        for sr in [44_100.0, 96_000.0, 192_000.0, 768_000.0] {
+            builder.prepare(sr);
+            assert!(Arc::ptr_eq(&store, &builder.store));
+            for p in &PLACES[6..=7] {
+                let mut voice = Voice::new(1);
+                for tenth in [1, 23, 34, 47] {
+                    let at = |voice: &mut Voice, rate: f32| {
+                        voice.tick(p, &store, tenth * rate as usize / 10, 1.0, rate)
+                    };
+                    assert_eq!(at(&mut voice, sr), at(&mut voice, 48_000.0));
+                }
+            }
+        }
     }
 }

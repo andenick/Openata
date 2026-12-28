@@ -15,7 +15,7 @@ pub mod viz;
 
 pub use def::{Family, Kind, MeterSpec, PluginDef, Preset};
 pub use engine::{CHUNK, Ctx, Engine, Note, Processor, Ramp, Timed, Transport};
-pub use param::{ParamSpec, ParamSpec as P, Range, Refusal, Unit};
+pub use param::{HostParam, ParamSpec, ParamSpec as P, Range, Refusal, Unit};
 pub use history::{History, Sound};
 pub use library::Entry;
 pub use movement::{Movement, Route, Source};

@@ -124,7 +124,8 @@ pub struct Listener {
     pub pitch: Option<f32>,
     pub clarity: f32,
 }
-pub const LOWEST: [f32; 3] = [45.0, 75.0, 130.0];
+// Leave headroom below a bass guitar's open E (41.2 Hz) for tuning and vibrato.
+pub const LOWEST: [f32; 3] = [40.0, 75.0, 130.0];
 
 impl Listener {
     pub fn new() -> Self {

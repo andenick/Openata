@@ -68,6 +68,10 @@ pub struct Viz {
     curves: Vec<[AtomicF32; CURVE]>,
     /// Keys currently held, one bit each.
     pub keys: [AtomicU64; 2],
+    /// Most recent physical pressure, slide and bend per incoming MIDI channel.
+    pub expression: [[AtomicF32; 3]; 16],
+    /// A channel can hold several keys, including on an ordinary keyboard.
+    pub channels: [[AtomicU64; 2]; 16],
     /// Times the engine had to silence non-finite output. Non-zero is a bug.
     pub faults: AtomicU32,
     /// Fraction of real time spent in `process`, smoothed.
@@ -92,6 +96,8 @@ impl Viz {
             slots: std::array::from_fn(f),
             hist: std::array::from_fn(|_| Ring::default()),
             curves: (0..CURVES).map(|_| std::array::from_fn(f)).collect(),
+            expression: std::array::from_fn(|_| std::array::from_fn(f)),
+            channels: std::array::from_fn(|_| std::array::from_fn(|_| AtomicU64::new(0))),
             keys: [AtomicU64::new(0), AtomicU64::new(0)],
             faults: AtomicU32::new(0),
             load: AtomicF32::new(0.0),
@@ -117,6 +123,25 @@ impl Viz {
     }
     pub fn curve(&self, curve: usize, i: usize) -> f32 {
         self.curves[curve][i.min(CURVE - 1)].get()
+    }
+    pub fn monitor(&self, n: crate::Note) {
+        use crate::Note::*;
+        let channel = |ch: u8| &self.expression[(ch & 15) as usize];
+        match n {
+            On {key, ch, ..} | Off { key, ch, .. } => {
+                let keys=&self.channels[(ch & 15) as usize][(key as usize >> 6) & 1];
+                let bit=1_u64 << (key & 63);
+                if matches!(n, On {..}) { keys.fetch_or(bit,Relaxed); } else { keys.fetch_and(!bit,Relaxed); }
+            }
+            Pressure {ch,v,..} => channel(ch)[0].set(v),
+            Timbre {ch,v,..} => channel(ch)[1].set(v),
+            Bend {ch,semis,..} => channel(ch)[2].set(semis),
+            AllOff | SoundOff => {
+                for c in self.channels.iter().flatten() { c.store(0,Relaxed); }
+                for x in self.expression.iter().flatten() { x.set(0.); }
+            }
+            _ => {}
+        }
     }
     pub fn key(&self, key: u8, on: bool) {
         let (w, b) = ((key >> 6) as usize & 1, 1u64 << (key & 63));

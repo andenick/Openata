@@ -86,6 +86,30 @@ fn only_the_frequencies_in_the_way() {
     assert!(c[0] < -4.0 && c[1].abs() < 0.2);
 }
 
+#[test]
+fn the_kick_still_ducks_the_bass_when_the_key_contains_cymbals() {
+    let x = sine(55.0, 0.25, SR, 2.0);
+    let kick: Vec<_> = sine(55.0, 0.5, SR, 2.0).iter().enumerate().map(|(i, s)| s * (-((i % 24_000) as f32) / 6000.0).exp()).collect();
+    let mut rng = Rng(47);
+    let mut last = 0.0;
+    let bus: Vec<_> = kick.iter().enumerate().map(|(i, k)| {
+        let next = rng.bipolar();
+        let hat = 0.25 * (next - last) * (-((i % 6000) as f32) / 1400.0).exp();
+        last = next;
+        k + hat
+    }).collect();
+    let cut = |side: &[f32]| {
+        let mut r = rig(&[]);
+        r.preset("Kick over bass");
+        let y = r.run(&x, &x, Some((side, side)), &[]).0;
+        let i = 72_000 + 1200;
+        let j = i + r.engine.latency();
+        db(rms(&x[i..i + 1800]) / rms(&y[j..j + 1800]))
+    };
+    let (alone, together) = (cut(&kick), cut(&bus));
+    assert!(alone > 10.5 && (together - alone).abs() < 0.6, "kick {alone} dB, bus {together} dB");
+}
+
 /// Width of the slot at half its depth, in octaves.
 #[test]
 fn precision_sets_the_width() {

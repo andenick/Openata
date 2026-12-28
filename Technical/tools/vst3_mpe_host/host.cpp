@@ -453,7 +453,7 @@ static void full(Plugin& p) {
 }
 
 /// For every plugin: the list, and for instruments whether each gesture is heard on its own channel only.
-static void quick(Plugin& p) {
+static void quick(Plugin& p, const string& name) {
     if (p.event_inputs == 0) {
         int helpers = (int)std::count_if(p.params.begin(), p.params.end(), [](auto& x) { return !x.own; });
         check(!p.mapping && helpers == 0, "effect: no note input, %s MIDI mapping, %d helper parameters", p.mapping ? "but a" : "no", helpers);
@@ -462,7 +462,8 @@ static void quick(Plugin& p) {
     if (!mapping(p)) return;
     int key = 0;
     Take plain;
-    for (int k : {60, 48, 36}) {
+    // Place opens the closed hat. MIDI 60 is outside the kit's mapped drum pads.
+    for (int k : {name == "Openata Drum Kit" ? 42 : 60, 48, 36}) {
         plain = p.play({on(0.05, 1, key = k, 1)}, 1);
         if (loudness(plain.l) > 1e-4) break;
     }
@@ -485,7 +486,9 @@ static void quick(Plugin& p) {
                 heard += s;
             } else apart &= d <= std::max(noise + 1, -120.);
         }
-    check(still && apart, "key %d, heard:%s; on another channel: %s; knobs %s%s", key, sounds ? heard.c_str() : " (makes no sound itself)", apart ? "nothing" : "SOMETHING",
+    const bool expected = name.rfind("Openata ", 0) == 0;
+    const bool responds = sounds && heard.find(" no") == string::npos && !heard.empty();
+    check(still && apart && (!expected || responds), "key %d, heard:%s; on another channel: %s; knobs %s%s", key, sounds ? heard.c_str() : " (makes no sound itself)", apart ? "nothing" : "SOMETHING",
           still ? "still" : "MOVED", noise > -999 && sounds ? " (not the same twice)" : "");
 }
 
@@ -569,7 +572,7 @@ int main(int argc, char** argv) {
             found++;
             fprintf(report, "%s\n", c.name().c_str());
             parameters(p);
-            all || p.event_inputs == 0 ? quick(p) : full(p);
+            all || p.event_inputs == 0 ? quick(p, c.name()) : full(p);
             holes(p);
         }
     } catch (std::exception& e) {

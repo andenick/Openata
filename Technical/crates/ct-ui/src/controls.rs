@@ -59,6 +59,26 @@ fn halo(ui: &Ui, sh: &Shared, i: usize, th: &Theme, c: Pos2, r: f32) {
     }
 }
 
+fn destination(sh:&Shared, i:usize) -> Option<(&'static ct_core::P,bool)> {
+    sh.specs[i].host?.targets.get(sh.mode()).copied().flatten()
+}
+fn display_value(sh:&Shared,i:usize)->String{
+    if let Some((s,rev))=destination(sh,i) {
+        s.format(s.to_plain(if rev {1.-sh.norm(i)}else{sh.norm(i)}))
+    } else {sh.specs[i].format(sh.plain(i))}
+}
+fn read_value(sh:&Shared,i:usize,text:&str)->Option<f32>{
+    if let Some((s,rev))=destination(sh,i) {
+        let n=s.to_norm(s.parse(text)?);
+        Some(sh.specs[i].to_plain(if rev {1.-n}else{n}))
+    }else{sh.specs[i].parse(text)}
+}
+fn reset_control(sh:&Shared,i:usize) {
+    let spec=&sh.specs[i];
+    let n=spec.host.and_then(|h| h.defaults.get(sh.mode())).copied().unwrap_or_else(|| spec.to_norm(spec.default));
+    sh.begin(i);sh.set_norm(i,n);sh.end(i);
+}
+
 /// Everything that turns pointer and keyboard input into parameter edits. Public so that custom
 /// hero controls can behave exactly like knobs.
 pub fn drive(ui: &Ui, resp: &Response, sh: &Shared, i: usize, mem: &mut ControlMem) {
@@ -66,8 +86,8 @@ pub fn drive(ui: &Ui, resp: &Response, sh: &Shared, i: usize, mem: &mut ControlM
     if resp.hovered() || resp.dragged() || resp.has_focus() {
         mem.hover = Some(i);
     }
-    context_menu(resp, sh, i, mem);
-    if let Some(s) = mem.assign {
+    if !spec.is_selector() { context_menu(resp, sh, i, mem); }
+    if let Some(s) = mem.assign && !spec.is_selector() {
         if resp.drag_started() {
             sh.checkpoint("Movement");
             mem.drag_acc = sh.movement().depth(s, i);
@@ -105,7 +125,7 @@ pub fn drive(ui: &Ui, resp: &Response, sh: &Shared, i: usize, mem: &mut ControlM
     }
     if resp.double_clicked() {
         sh.checkpoint(spec.name);
-        sh.edit_plain(i, spec.default);
+        reset_control(sh,i);
     }
     let mut nudge = 0.0;
     if resp.hovered() {
@@ -139,7 +159,7 @@ pub fn drive(ui: &Ui, resp: &Response, sh: &Shared, i: usize, mem: &mut ControlM
         });
         if ui.input(|x| x.key_pressed(Key::Delete) || x.key_pressed(Key::Backspace)) {
             sh.checkpoint(spec.name);
-            sh.edit_plain(i, spec.default);
+            reset_control(sh,i);
         }
     }
     if nudge != 0.0 {
@@ -151,7 +171,7 @@ pub fn drive(ui: &Ui, resp: &Response, sh: &Shared, i: usize, mem: &mut ControlM
     }
     resp.widget_info(|| {
         let mut w = egui::WidgetInfo::slider(true, sh.plain(i) as f64, spec.name);
-        w.current_text_value = Some(spec.format(sh.plain(i)));
+        w.current_text_value = Some(display_value(sh,i));
         w
     });
 }
@@ -178,7 +198,7 @@ fn value_text(ui: &mut Ui, rect: Rect, sh: &Shared, i: usize, th: &Theme, mem: &
         }
         if te.lost_focus() {
             if ui.input(|x| !x.key_pressed(Key::Escape))
-                && let Some(v) = spec.parse(text)
+                && let Some(v) = read_value(sh,i,text)
             {
                 sh.checkpoint(spec.name);
                 sh.edit_plain(i, v);
@@ -192,13 +212,13 @@ fn value_text(ui: &mut Ui, rect: Rect, sh: &Shared, i: usize, th: &Theme, mem: &
         mem.hover = Some(i);
     }
     if r.clicked() {
-        mem.typing = Some((i, spec.format(sh.plain(i)), true));
+        mem.typing = Some((i, display_value(sh,i), true));
     }
     let col = if active || r.hovered() { th.text } else { th.muted };
     let text = match mem.assign.map(|s| sh.movement().depth(s, i)) {
         Some(d) if d != 0.0 => format!("{:+.0} %", d * 100.0),
         Some(_) => "–".into(),
-        None => spec.format(sh.plain(i)),
+        None => display_value(sh,i),
     };
     fit_text(ui, rect.center(), &text, mono(size), col, rect.width());
 }
@@ -228,8 +248,16 @@ pub fn control(ui: &mut Ui, cell: Rect, sh: &Shared, i: usize, th: &Theme, mem: 
     let val = Rect::from_center_size(pos2(cell.center().x, cell.bottom() - if big { 12.0 } else { 9.0 }), vec2(cell.width() - 6.0, if big { 16.0 } else { 14.0 }));
     let body = Rect::from_min_max(cell.min, pos2(cell.right(), name_c.y - if big { 10.0 } else { 8.0 }));
     let id = Id::unique(("ctl", i));
-    match spec.range {
-        Range::Toggle => {
+    if spec.host.is_some_and(|h| h.targets.get(sh.mode()).is_some_and(|t|t.is_none())) {
+        fit_text(ui,body.center(),"–",regular(16.),th.muted,cell.width());
+        label(ui,name_c,spec.name,name_sz,th,cell.width());
+        fit_text(ui,val.center(),"Inactive",regular(11.),th.muted,cell.width());
+        return;
+    }
+    let local = destination(sh,i);
+    let range=local.map_or(spec.range,|(s,_)|s.range);
+    match range {
+        Range::Toggle if spec.range==Range::Toggle => {
             let w = if big { 44.0 } else { 36.0 };
             let r = Rect::from_center_size(body.center(), vec2(w, w * 0.54));
             let resp = ui.interact(r.expand(5.0), id, Sense::click()).on_hover_cursor(CursorIcon::PointingHand);
@@ -254,9 +282,9 @@ pub fn control(ui: &mut Ui, cell: Rect, sh: &Shared, i: usize, th: &Theme, mem: 
             let p = ui.painter();
             p.rect(r, 4.0, if resp.hovered() { th.raised_hover } else { th.raised }, Stroke::new(1.0, th.line), StrokeKind::Inside);
             // Position ticks show how many options exist and where this one sits.
-            let n = opts.len();
+            let n = if spec.is_selector(){spec.host.unwrap().modes}else{opts.len()};
             if n <= 12 {
-                let cur = sh.plain(i) as usize;
+                let cur = ((opts.len()-1) as f32 * sh.norm(i)).round() as usize;
                 let w = (r.width() - 12.0) / n as f32;
                 for k in 0..n {
                     let x = r.left() + 6.0 + w * k as f32;
@@ -265,16 +293,18 @@ pub fn control(ui: &mut Ui, cell: Rect, sh: &Shared, i: usize, th: &Theme, mem: 
                 }
             }
             let c = r.center() - vec2(0.0, 2.0);
-            fit_text(ui, c, &spec.format(sh.plain(i)), bold(if big { 13.0 } else { 11.5 }), th.text, r.width() - 10.0);
+            fit_text(ui, c, &display_value(sh,i), bold(if big { 13.0 } else { 11.5 }), th.text, r.width() - 10.0);
             focus_ring(ui, &resp, r, 4.0, th);
             halo(ui, sh, i, th, r.center(), r.width() * 0.5);
             egui::Popup::menu(&resp).show(|ui| {
                 ui.set_min_width(130.0);
                 egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
-                    for (k, o) in opts.iter().enumerate() {
-                        if ui.selectable_label(sh.plain(i) as usize == k, egui::RichText::new(*o).font(regular(13.0))).clicked() {
+                    for (k, o) in opts.iter().take(n).enumerate() {
+                        if ui.selectable_label(((opts.len()-1) as f32*sh.norm(i)).round() as usize == k, egui::RichText::new(*o).font(regular(13.0))).clicked() {
                             sh.checkpoint(spec.name);
-                            sh.edit_plain(i, k as f32);
+                            sh.begin(i);
+                            sh.set_norm(i, k as f32 / (opts.len()-1) as f32);
+                            sh.end(i);
                             ui.close();
                         }
                     }

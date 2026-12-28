@@ -98,6 +98,25 @@ fn standard() {
     ct_test::standard(&PLUGIN);
 }
 
+#[test]
+fn low_range_tracks_the_bottom_of_a_four_string_bass() {
+    for key in [28.0, 29.0, 30.0] {
+        let mut r = solo(15.0, &[("range", 0.0), ("scale", 7.0)]);
+        // PSOLA keeps the source spectrum. Give the bass a second partial to carry the octave.
+        let mut x = sine(hz(key) as f32, 0.25, SR, 1.5);
+        for (s, v) in x.iter_mut().zip(sine(hz(key + 12.0) as f32, 0.1, SR, 1.5)) {
+            *s += v;
+        }
+        let y = r.mono(&x);
+        let lead = r.shared.viz.get(0);
+        assert!((lead - key).abs() < 0.05, "key {key}, detected {lead}");
+        let octave = hz(key + 12.0);
+        let heard = tone(&y[24_000..], octave);
+        assert!(heard > 0.02 && heard > 5.0 * tone(&y[24_000..], hz(key + 13.0)), "key {key}, octave level {heard}");
+        assert_eq!(r.engine.latency(), 2400);
+    }
+}
+
 const VOWEL: [f32; 3] = [600.0, 1100.0, 2500.0];
 
 /// The states a user will see besides the two standard ones, written when CT_SHOTS is set.

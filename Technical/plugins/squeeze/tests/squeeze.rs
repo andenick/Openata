@@ -11,6 +11,34 @@ fn standard() {
     ct_test::standard(&PLUGIN);
 }
 
+#[test]
+fn movement_does_not_keep_restarting_level_match() {
+    let mut r = Rig::new(&PLUGIN.def, SR);
+    r.set(&[("threshold", -35.0), ("ratio", 8.0), ("release", 30.0)]);
+    let param = r.shared.index_of("threshold").unwrap();
+    let mut motion = ct_core::Movement::default();
+    motion.lfo[0].sync = false;
+    motion.lfo[0].hz = 1.0;
+    assert!(motion.connect(ct_core::Source::Lfo(0), param, 0.17));
+    r.shared.set_movement(motion);
+    let x = sine(700.0, 0.08, SR, 10.0);
+    let mut trim = vec![];
+    for (k, part) in x.chunks(2400).enumerate() {
+        r.mono(part);
+        if k >= 160 {
+            trim.push(r.shared.viz.get(3));
+        }
+    }
+    let (lo, hi) = trim.iter().fold((f32::MAX, f32::MIN), |(a,b), v| (a.min(*v), b.max(*v)));
+    assert!(hi - lo < 1.0, "automatic gain chased a 1 Hz route: {lo} to {hi} dB");
+    // A deliberate change still has to settle within a few seconds.
+    r.shared.set_movement(ct_core::Movement::default());
+    r.set(&[("threshold", -18.0)]);
+    r.mono(&x[..96_000]);
+    let changed = r.shared.viz.get(3);
+    assert!((changed - hi).abs() > 5.0, "real edit left the gain at {changed} dB");
+}
+
 /// Exact mode: no filter on the detector, no level match, clean.
 fn exact(v: &[(&str, f32)]) -> Rig {
     let mut rig = Rig::new(&PLUGIN.def, SR);

@@ -33,10 +33,12 @@ struct Factory<S> {
 
 impl<S: Source> Entry for Suite<S> {
     fn new(_bundle: Option<&CStr>) -> Result<Self, EntryLoadError> {
+        let openata = S::plugins().first().is_some_and(|p| p.def.clap_id().starts_with("org.openata."));
+        let vendor = if openata { c"Openata" } else { c"Common Tone" };
         Ok(Self {
             clap: PluginFactoryWrapper::new(Factory::new()),
-            vst3: PluginFactoryAsVST3Wrapper::new(Some(c"Common Tone"), None, None, Factory::new()),
-            au: PluginFactoryAsAUv2Wrapper::new(c"CmTn", c"Common Tone", Factory::new()),
+            vst3: PluginFactoryAsVST3Wrapper::new(Some(vendor), None, None, Factory::new()),
+            au: PluginFactoryAsAUv2Wrapper::new(if openata { c"OpNa" } else { c"CmTn" }, vendor, Factory::new()),
         })
     }
     fn declare_factories<'a>(&'a self, b: &mut EntryFactories<'a>) {
@@ -64,7 +66,7 @@ fn descriptor(def: &PluginDef) -> PluginDescriptor {
         Family::Midi => &[],
     };
     PluginDescriptor::new(&def.clap_id(), def.name)
-        .with_vendor(crate::VENDOR)
+        .with_vendor(if def.clap_id().starts_with("org.openata.") { "Openata" } else { crate::VENDOR })
         .with_version(env!("CARGO_PKG_VERSION"))
         .with_description(def.tagline)
         .with_features(std::iter::once(kind).chain(family.iter().copied()).chain([STEREO]))

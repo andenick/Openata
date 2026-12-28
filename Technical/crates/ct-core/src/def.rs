@@ -94,7 +94,11 @@ pub struct PluginDef {
 
 impl PluginDef {
     pub fn clap_id(&self) -> String {
-        format!("org.common-tone.{}", self.slug)
+        if self.params.first().is_some_and(|p| p.host.is_some()) {
+            format!("org.openata.{}", self.slug)
+        } else {
+            format!("org.common-tone.{}", self.slug)
+        }
     }
     /// Full normalised snapshot for a preset.
     pub fn preset_snapshot(&self, p: &Preset) -> Vec<f32> {
@@ -108,10 +112,15 @@ impl PluginDef {
     }
     pub fn save(&self, shared: &Shared) -> serde_json::Value {
         let params: serde_json::Map<_, _> =
-            self.params.iter().enumerate().map(|(i, s)| (s.id.to_string(), shared.plain(i).into())).collect();
+            self.params.iter().enumerate().map(|(i, s)| (s.id.to_string(), (if s.transient { s.default } else { shared.plain(i) }).into())).collect();
         // `params` is for people and agents. Going back from a unit to a position rounds, so the exact
         // positions go along.
-        let mut v = serde_json::json!({ "format": 1, "plugin": self.slug, "params": params, "positions": shared.snapshot() });
+        let mut positions = shared.snapshot();
+        for (i, value) in positions.iter_mut().enumerate() {
+            let s = self.params[i % self.params.len()];
+            if s.transient { *value = s.to_norm(s.default); }
+        }
+        let mut v = serde_json::json!({ "format": 1, "plugin": self.slug, "params": params, "positions": positions });
         let movement = shared.movement().save(self.params);
         if movement.as_object().is_some_and(|o| !o.is_empty()) {
             v["movement"] = movement;
@@ -127,13 +136,28 @@ impl PluginDef {
         let p = v["params"].as_object().ok_or("preset has no params object")?;
         let number = |x: &serde_json::Value| x.as_f64().map(|x| x as f32);
         let read = |(i, s): (usize, &ParamSpec)| {
+            if s.transient { return s.to_norm(s.default); }
             let Some(plain) = p.get(s.id).and_then(number) else { return s.to_norm(s.default) };
             // A position counts only if it still means the value: people edit files, and ranges change.
             // Two systems may work out the value a hair apart.
             let same = |n: &f32| (0.0..=1.0).contains(n) && (s.to_plain(*n) - plain).abs() <= 1e-6 * plain.abs().max(s.min().abs());
             v["positions"].get(i).and_then(number).filter(same).unwrap_or_else(|| s.to_norm(plain))
         };
-        Ok(self.params.iter().enumerate().map(read).collect())
+        let mut positions: Vec<_> = self.params.iter().enumerate().map(read).collect();
+        if let Some(s) = self.params.iter().find(|s| s.is_selector()) {
+            let len = self.params.len();
+            let count = len * s.host.unwrap().modes;
+            if let Some(v) = v["positions"].as_array().filter(|v| v.len() == len + count) {
+                for (i, x) in v[len..].iter().enumerate() {
+                    let p = &self.params[i % len];
+                    let default = p.to_norm(p.default);
+                    positions.push(if p.transient { default } else {
+                        number(x).filter(|n| (0.0..=1.0).contains(n)).unwrap_or(default)
+                    });
+                }
+            }
+        }
+        Ok(positions)
     }
     /// Knobs and movement of what [`Self::save`] wrote.
     pub fn load_sound(&self, v: &serde_json::Value) -> Result<crate::Sound, String> {
