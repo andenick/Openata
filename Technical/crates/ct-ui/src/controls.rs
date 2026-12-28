@@ -240,6 +240,34 @@ pub fn fit_text(ui: &Ui, c: Pos2, text: &str, font: egui::FontId, col: Color32, 
     p.galley(c - g.size() / 2.0, g, col);
 }
 
+/// The heading already identifies the source. Keep the full parameter name
+/// for host automation, Push, accessibility, undo and the hover text.
+fn detail_label(spec: &ct_core::P) -> &'static str {
+    if spec.host.is_none() {
+        return spec.name;
+    }
+    let name = spec.name.strip_prefix(spec.group)
+        .and_then(|rest| rest.strip_prefix(" · "))
+        .filter(|rest| !rest.is_empty())
+        .unwrap_or(spec.name);
+    match (spec.group, name) {
+        ("Touch", "Press to") => "Press target",
+        ("Touch", "Press") => "Press depth",
+        ("Touch", "Slide to") => "Y Slide target",
+        ("Touch", "Slide") => "Y Slide depth",
+        ("Touch", "Side to") => "X Side target",
+        ("Touch", "Side") => "X Side depth",
+        ("Sound", "Ground enters at") => "Ground entry",
+        ("Sound", "Body enters at") => "Body entry",
+        ("Sound", "Air enters at") => "Air entry",
+        ("Sound", "Pulse enters at") => "Pulse entry",
+        ("Takes", "One take per key") => "1 take per key",
+        ("Cabinet", "Cabinet low cut") => "Low cut",
+        ("Cabinet", "Cabinet high cut") => "High cut",
+        _ => name,
+    }
+}
+
 /// Draws whichever control suits the parameter into `cell`.
 pub fn control(ui: &mut Ui, cell: Rect, sh: &Shared, i: usize, th: &Theme, mem: &mut ControlMem, big: bool) {
     let spec = &sh.specs[i];
@@ -248,9 +276,17 @@ pub fn control(ui: &mut Ui, cell: Rect, sh: &Shared, i: usize, th: &Theme, mem: 
     let val = Rect::from_center_size(pos2(cell.center().x, cell.bottom() - if big { 12.0 } else { 9.0 }), vec2(cell.width() - 6.0, if big { 16.0 } else { 14.0 }));
     let body = Rect::from_min_max(cell.min, pos2(cell.right(), name_c.y - if big { 10.0 } else { 8.0 }));
     let id = Id::unique(("ctl", i));
+    let caption = |ui: &mut Ui, center: Pos2| {
+        let text = if big { spec.name } else { detail_label(spec) };
+        fit_text(ui, center, text, bold(name_sz), th.text, cell.width() - 4.);
+        if !big && spec.host.is_some() {
+            let label = Rect::from_center_size(center, vec2(cell.width() - 4., 13.));
+            ui.interact(label, id.with("caption"), Sense::hover()).on_hover_text(spec.name);
+        }
+    };
     if spec.host.is_some_and(|h| h.targets.get(sh.mode()).is_some_and(|t|t.is_none())) {
         fit_text(ui,body.center(),"–",regular(16.),th.muted,cell.width());
-        label(ui,name_c,spec.name,name_sz,th,cell.width());
+        caption(ui, name_c);
         fit_text(ui,val.center(),"Inactive",regular(11.),th.muted,cell.width());
         return;
     }
@@ -272,7 +308,7 @@ pub fn control(ui: &mut Ui, cell: Rect, sh: &Shared, i: usize, th: &Theme, mem: 
             p.circle_filled(pos2(x, r.center().y), rad - 4.0, if on { th.ink } else { th.muted });
             focus_ring(ui, &resp, r, rad, th);
             halo(ui, sh, i, th, r.center(), w * 0.55);
-            label(ui, name_c, spec.name, name_sz, th, cell.width());
+            caption(ui, name_c);
             fit_text(ui, val.center(), if on { "On" } else { "Off" }, mono(val_sz), th.muted, val.width());
         }
         Range::Choice(opts) => {
@@ -310,7 +346,7 @@ pub fn control(ui: &mut Ui, cell: Rect, sh: &Shared, i: usize, th: &Theme, mem: 
                     }
                 });
             });
-            label(ui, pos2(name_c.x, name_c.y + 6.0), spec.name, name_sz, th, cell.width());
+            caption(ui, pos2(name_c.x, name_c.y + 6.0));
         }
         _ => {
             let rad = (body.height().min(body.width()) / 2.0 - 4.0).min(if big { 27.0 } else { 19.0 });
@@ -339,14 +375,10 @@ pub fn control(ui: &mut Ui, cell: Rect, sh: &Shared, i: usize, th: &Theme, mem: 
                 ui.painter().circle_stroke(c, rad + 4.5, Stroke::new(1.5, th.text));
             }
             halo(ui, sh, i, th, c, rad + 4.0);
-            label(ui, name_c, spec.name, name_sz, th, cell.width());
+            caption(ui, name_c);
             value_text(ui, val, sh, i, th, mem, val_sz, active);
         }
     }
-}
-
-fn label(ui: &Ui, c: Pos2, text: &str, size: f32, th: &Theme, w: f32) {
-    fit_text(ui, c, text, bold(size), th.text, w - 4.0);
 }
 
 fn focus_ring(ui: &Ui, resp: &Response, r: Rect, rad: f32, th: &Theme) {
