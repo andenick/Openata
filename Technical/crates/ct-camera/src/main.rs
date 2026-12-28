@@ -103,8 +103,15 @@ fn headless(a: Args) -> Result<(), String> {
 fn window(source: Option<Source>) -> Result<(), String> {
     let viewport = egui::ViewportBuilder::default().with_title("Common Tone Camera").with_app_id("common-tone-camera").with_inner_size(ui::SIZE).with_min_inner_size(ui::SIZE);
     let options = eframe::NativeOptions { viewport, renderer: eframe::Renderer::Glow, ..Default::default() };
-    eframe::run_native("common-tone-camera", options, Box::new(move |cc| Ok(Box::new(ui::App::new(&cc.egui_ctx, Settings::path(), source)))))
-        .map_err(|e| format!("the window does not open: {e}"))
+    let open = move || eframe::run_native("common-tone-camera", options, Box::new(move |cc| Ok(Box::new(ui::App::new(&cc.egui_ctx, Settings::path(), source)))))
+        .map_err(|e| format!("the window does not open: {e}"));
+    // The window library panics when a system library is missing, which happens on small Linux
+    // installations. Its message goes out first; this says what to do.
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(open)).unwrap_or(Err(if cfg!(target_os = "linux") {
+        "the window stopped. If a library is named above, install it (often libxkbcommon-x11-0). --headless works without a window".into()
+    } else {
+        "the window stopped unexpectedly".into()
+    }))
 }
 
 fn main() {

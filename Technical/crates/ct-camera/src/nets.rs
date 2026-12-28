@@ -3,9 +3,7 @@
 
 use crate::hand::{self, POINTS, Raw};
 use crate::palm;
-use std::sync::Arc;
 use tract_tflite::internal::*;
-use tract_tflite::prelude::*;
 use tract_tflite::internal::tract_core::ops::logic::Iff;
 
 /// What the tracker needs from the networks. Tests put known hands behind it.

@@ -47,6 +47,27 @@ pub struct App {
     titled: Option<bool>,
 }
 
+/// The plugins' style. Here selected words sit on the bright field, so they need dark ink, and
+/// empty tick boxes need an edge.
+fn dress(ctx: &egui::Context, th: &Theme) {
+    // Without this, egui follows the system's theme and shows a style that nobody has dressed.
+    ctx.set_theme(if th.dark { egui::Theme::Dark } else { egui::Theme::Light });
+    theme::apply_style(ctx, th);
+    ctx.all_styles_mut(|s| {
+        let v = &mut s.visuals;
+        v.override_text_color = None;
+        let w = &mut v.widgets;
+        for k in [&mut w.noninteractive, &mut w.inactive, &mut w.hovered, &mut w.active, &mut w.open] {
+            k.fg_stroke.color = th.text;
+        }
+        for k in [&mut w.inactive, &mut w.hovered, &mut w.active, &mut w.open] {
+            k.bg_fill = th.raised;
+            k.weak_bg_fill = th.raised;
+            k.bg_stroke = Stroke::new(1.0, th.muted);
+        }
+    });
+}
+
 impl App {
     /// `source` comes from the command line. A camera named there becomes the chosen one.
     pub fn new(ctx: &egui::Context, path: PathBuf, source: Option<Source>) -> Self {
@@ -60,7 +81,7 @@ impl App {
             other => other,
         };
         let theme = Theme::new(Family::Motion, settings.dark);
-        theme::apply_style(ctx, &theme);
+        dress(ctx, &theme);
         ctx.all_styles_mut(|s| {
             use egui::TextStyle::*;
             s.text_styles = [(Small, regular(12.0)), (Body, regular(13.0)), (Button, regular(13.0)), (Heading, bold(18.0)), (Monospace, mono(12.0))].into();
@@ -177,7 +198,7 @@ impl App {
         if button(ui, look, "Light or dark window", if th.dark { "Light" } else { "Dark" }, &th, false, true).clicked() {
             self.settings.dark = !self.settings.dark;
             self.theme = Theme::new(Family::Motion, self.settings.dark);
-            theme::apply_style(ui.ctx(), &self.theme);
+            dress(ui.ctx(), &self.theme);
         }
     }
 
@@ -215,7 +236,7 @@ impl App {
         };
         // An open hand, drawn from the same landmarks the tracker uses.
         if v.error.is_none() {
-            let h = crate::synth::Pose { x: 0.5, y: 0.36, size: 0.27, fan: 1.0, ..Default::default() }.hand();
+            let h = crate::synth::Pose { x: 0.5, y: 0.45, size: 0.2, fan: 1.0, ..Default::default() }.hand();
             let k = r.width() / 640.0;
             for (a, b) in BONES {
                 let q = |i: usize| r.min + vec2(h.points[i][0], h.points[i][1]) * k;
@@ -241,6 +262,10 @@ impl App {
     fn side(&self, k: usize) -> Color32 {
         [self.theme.field, theme::family_colour(Family::Drum)][k]
     }
+    /// The same for a bar. On the light ground the bright colours need more weight.
+    fn bar(&self, k: usize) -> Color32 {
+        if self.theme.dark { self.side(k) } else { theme::mix(self.side(k), theme::INK, 0.45) }
+    }
 
     fn options(&mut self, ui: &mut Ui, r: Rect, v: &View) {
         let th = self.theme;
@@ -248,6 +273,7 @@ impl App {
         let line = Rect::from_min_size(r.min, vec2(r.width(), 18.0));
         let (text, col) = match (&v.hands, v.frame.is_some()) {
             (HandState::Unavailable(e), _) => (format!("Hand tracking is unavailable; movement, light and warmth work. {e}"), th.text),
+            (_, true) if v.source.starts_with("Demo") => (v.source.clone(), th.muted),
             (_, true) => {
                 let who = match (&v.right, &v.left) {
                     (Some(_), Some(_)) => "both hands",
@@ -329,14 +355,14 @@ impl App {
                 ui.label(RichText::new(t).color(th.text).font(bold(12.5)));
             }
         };
-        ui.label("Common Tone plugins: always, as movement sources");
+        ui.label("Common Tone plugins: always");
         trouble(ui, &v.troubles.bus);
         ui.horizontal(|ui| {
             ui.checkbox(&mut self.settings.osc, "Send to Live (Lens)")
                 .on_hover_text("Lens is our Max for Live device. It receives the 18 numbers as OSC messages, /ct/right_open 0.42 and so on. They stay on this computer, and pictures are never among them.");
             let (word, col) = match (self.settings.osc, v.osc_sending) {
                 (true, true) => ("sending", th.text),
-                (true, false) => ("waits for the camera", th.muted),
+                (true, false) => ("waiting", th.muted),
                 _ => ("off", th.muted),
             };
             let c = ui.allocate_exact_size(vec2(9.0, 16.0), Sense::hover()).0.center();
@@ -357,7 +383,7 @@ impl App {
             });
         }
         trouble(ui, &v.troubles.osc);
-        ui.checkbox(&mut self.settings.midi, "MIDI controllers, for hosts without our plugins");
+        ui.checkbox(&mut self.settings.midi, "MIDI, for hosts without our plugins");
         if self.settings.midi {
             ui.horizontal(|ui| {
                 let shown = if self.settings.midi_port.is_empty() { "Choose a port".to_string() } else { self.settings.midi_port.clone() };
@@ -415,7 +441,7 @@ impl App {
             }
             y += 24.0;
             for i in range {
-                let col = if g < 2 { self.side(g) } else { th.muted };
+                let col = if g < 2 { self.bar(g) } else { th.muted };
                 self.row(ui, Rect::from_min_size(pos2(r.left(), y), vec2(r.width(), h)), i, v, col);
                 y += h;
             }
@@ -466,9 +492,12 @@ impl App {
             }
         }
         let ranged = self.settings.ranges.contains_key(id);
-        let q = place(46.0);
-        if ranged && button(ui, q, &format!("Reset {name}"), "Reset", &th, false, true).on_hover_text("Forget the learned range").clicked() {
-            self.settings.ranges.remove(id);
+        // The column only exists once something has been learned.
+        if !self.settings.ranges.is_empty() {
+            let q = place(46.0);
+            if ranged && button(ui, q, &format!("Reset {name}"), "Reset", &th, false, true).on_hover_text("Forget the learned range").clicked() {
+                self.settings.ranges.remove(id);
+            }
         }
         let learning = self.learning.contains_key(&i);
         let q = place(48.0);
@@ -507,18 +536,22 @@ impl App {
 
 fn skeleton(p: &egui::Painter, h: &Hand, name: &str, col: Color32, at: impl Fn([f32; 2]) -> Pos2, clip: Rect) {
     let dark = theme::INK;
-    for (w, c) in [(5.0, dark.gamma_multiply(0.7)), (2.5, col)] {
+    let (wrist, middle) = (at(h.xy(0)), at(h.xy(9)));
+    // Thin lines for far hands, so that the hand itself stays visible.
+    let k = ((middle - wrist).length() / 90.0).clamp(0.3, 1.2);
+    for (w, c) in [(5.0 * k + 0.5, dark.gamma_multiply(0.7)), (2.5 * k.max(0.55), col)] {
         for (a, b) in BONES {
             p.line_segment([at(h.xy(a)), at(h.xy(b))], Stroke::new(w, c));
         }
     }
     for i in 0..crate::hand::POINTS {
         let tip = i > 0 && i % 4 == 0;
-        p.circle(at(h.xy(i)), if tip { 5.0 } else { 3.0 }, col, Stroke::new(1.5, dark));
+        p.circle(at(h.xy(i)), if tip { 5.0 } else { 3.0 } * k, col, Stroke::new(1.5 * k, dark));
     }
+    // The label stands behind the wrist, away from the fingers.
     let g = p.layout_no_wrap(name.into(), bold(13.0), dark);
-    let w = at(h.xy(0));
-    let c = pos2(w.x, w.y + 18.0).clamp(clip.min + vec2(30.0, 14.0), clip.max - vec2(30.0, 14.0));
+    let c = wrist + (wrist - middle).normalized() * vec2(36.0, 20.0);
+    let c = c.clamp(clip.min + vec2(30.0, 14.0), clip.max - vec2(30.0, 14.0));
     let r = Rect::from_center_size(c, g.size() + vec2(12.0, 4.0));
     p.rect_filled(r, 4.0, col);
     p.galley(r.center() - g.size() / 2.0, g, dark);

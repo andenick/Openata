@@ -27,6 +27,7 @@ Found while 850 instrument presets were being written. All measured unless marke
 |---|---|
 | Partials | Finger brightness was added after levelling: a pressed four-note chord reached +30 dBFS with default settings and full Press depth. Levelling per voice is in; test and presets still have to follow |
 | Vowel | No output protection. One pressed note reached +14 dBFS in drafts; built-in "Soprano line" +5.4, "Talking lead" +3.8 |
+| Weather | Nine presets pass +6 dBFS when four pads are struck and pressed hard: "Vinyl by the fire" +14.4, "Dry leaves underfoot" +10.5, the others +6.6 to +9.7 |
 | Orbit | Jumps of place or size on flat ground raise the gain up to 250 times for one chunk: +33 dBFS in chords, +18 for one note |
 | Reed | Low Breath with Press to Blow jumps in chords (+7.6 dBFS). Air at 100 % adds only 0.4 to 2.7 % noise, less than its text says. Mute makes it 4 to 8 dB louder |
 | Rosin | No output protection: four heavy players and four notes +12.5 dBFS. Position hardly changes the tone (872 to 825 Hz). Rosin knob does nothing to 60 %, then jumps |

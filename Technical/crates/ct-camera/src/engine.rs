@@ -197,6 +197,8 @@ fn work(shared: &Arc<Shared>, source: &Source, stop: &Arc<AtomicBool>) -> Result
     let (mut scene, mut hands, mut shaper, mut tracker) = (Scene::new(), Hands::default(), Shaper::default(), Tracker::default());
     let mut last: Option<Instant> = None;
     let smooth = |a: &mut f32, v: f32| *a = if *a == 0.0 { v } else { *a + (v - *a) * 0.1 };
+    // Averaged as time per picture: averaging rates would favour the short gaps.
+    let mut gap = 0.0;
     let ended = loop {
         let shot = {
             let mut s = lock(&slot.shot);
@@ -249,7 +251,8 @@ fn work(shared: &Arc<Shared>, source: &Source, stop: &Arc<AtomicBool>) -> Result
             v.troubles = out.troubles.clone();
             v.osc_sending = out.osc_sending;
             v.count += 1;
-            smooth(&mut v.per_second, 1.0 / dt.max(1e-3));
+            smooth(&mut gap, dt);
+            v.per_second = 1.0 / gap.max(1e-3);
             smooth(&mut v.total_ms, begin.elapsed().as_secs_f32() * 1000.0);
             let c = tracker.cost;
             for (a, ms) in [(&mut v.palm_ms, c.palm), (&mut v.hand_ms, c.hand)] {

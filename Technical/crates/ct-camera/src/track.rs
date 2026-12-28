@@ -64,7 +64,7 @@ impl Tracker {
         Ok(inside.then_some(h))
     }
     /// Follows the known hands and, if asked, searches the whole picture meanwhile. Each job gets
-    /// its own core, so that searching for a second hand does not hold up the first.
+    /// a thread of its own, so a picture takes as long as its slowest job, not as long as all.
     fn look_around(&self, nets: &dyn Nets, f: &Frame, search: bool) -> Result<(Vec<Option<Hand>>, Vec<Palm>, Cost), String> {
         let ms = |t: Instant| t.elapsed().as_secs_f32() * 1000.0;
         std::thread::scope(|s| {

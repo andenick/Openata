@@ -8,6 +8,8 @@
 use ct_camera::channels::{self, Hands};
 use ct_camera::frame::Frame;
 use ct_camera::nets::{MediaPipe, Nets};
+use ct_camera::settings::Settings;
+use ct_camera::shape::Shaper;
 use ct_camera::track::Tracker;
 use std::path::PathBuf;
 use std::time::Instant;
@@ -106,6 +108,70 @@ fn right_is_the_players_right() {
     let (r, l) = (t.right().expect("right").centre(), t.left().expect("left").centre());
     println!("whole person: right hand at {r:.0?}, left hand at {l:.0?} in a picture {} wide", f.w);
     assert!(r[0] > l[0]);
+}
+
+/// The limits in `channels.rs` against real hands, whose pose is known from looking at them.
+#[test]
+fn poses_of_real_hands() {
+    let Some(dir) = folder() else { return };
+    let n = MediaPipe::load().unwrap();
+    for (name, open) in [
+        ("fist", 0.0..0.1),
+        ("thumb_up", 0.0..0.15),
+        ("pointing_up", 0.05..0.4),
+        ("victory", 0.2..0.65),
+        ("right_hands", 0.9..1.01),
+        ("left_hands", 0.9..1.01),
+        ("male_full_height_hands", 0.8..1.01),
+    ] {
+        let mut f = Frame::open(&dir.join(format!("{name}.jpg"))).unwrap();
+        f.mirror();
+        let mut t = Tracker::default();
+        t.step(&n, &f).unwrap();
+        for h in [t.right(), t.left()].into_iter().flatten() {
+            let m = &h.metric;
+            let (o, p) = (channels::openness(m), channels::pinch(m));
+            println!(
+                "{name:<23} stretch {:.2} fan {:.2} gap {:.2} index {:.2} -> open {o:.2} pinch {p:.2}",
+                channels::stretch(m), channels::fan(m), channels::gap(m), channels::reach(m, 8)
+            );
+            assert!(open.contains(&o), "{name}: open {o}");
+            assert!(p < 0.1, "{name}: nobody pinches here, but {p}");
+        }
+    }
+}
+
+/// A hand that does not move, seen by a noisy camera: how much do the finished values tremble?
+#[test]
+fn a_still_hand_is_still() {
+    let Some(dir) = folder() else { return };
+    let n = MediaPipe::load().unwrap();
+    let mut clean = Frame::open(&dir.join("victory.jpg")).unwrap();
+    clean.mirror();
+    let (mut t, mut hands, mut shaper, s) = (Tracker::default(), Hands::default(), Shaper::default(), Settings::default());
+    let mut seen: Vec<[[f32; 6]; 2]> = vec![];
+    let mut seed = 1u32;
+    for _ in 0..60 {
+        let mut f = clean.clone();
+        for v in &mut f.rgb {
+            // Even noise of up to 12 steps of 255 either way, more than a webcam in a lit room.
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            *v = (*v as i32 + (seed >> 24) as i32 * 25 / 256 - 12).clamp(0, 255) as u8;
+        }
+        t.step(&n, &f).unwrap();
+        let raw = hands.read(t.right(), t.left(), f.w, f.h);
+        let out = shaper.step(&raw, &s, 1.0 / 30.0);
+        seen.push([std::array::from_fn(|i| raw[i].expect("the hand is there")), std::array::from_fn(|i| out[i])]);
+    }
+    let shake = |k: usize, i: usize| {
+        let v: Vec<f32> = seen[15..].iter().map(|x| x[k][i]).collect();
+        let m = v.iter().sum::<f32>() / v.len() as f32;
+        (v.iter().map(|x| (x - m).powi(2)).sum::<f32>() / v.len() as f32).sqrt()
+    };
+    for (i, name) in ["height", "side", "open", "pinch", "tilt", "near"].iter().enumerate() {
+        println!("still hand, noisy camera: {name:<7} trembles by {:.4}, after smoothing {:.4}", shake(0, i), shake(1, i));
+        assert!(shake(1, i) < 0.008, "{name}");
+    }
 }
 
 /// Milliseconds that this thread really had a processor, where the system tells (Linux). On a

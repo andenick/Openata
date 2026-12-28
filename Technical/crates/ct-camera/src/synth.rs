@@ -48,7 +48,8 @@ impl Pose {
             let k = 5 + 4 * f;
             let mut q = [base[0], base[1], 0.0];
             p[k] = q;
-            let side = (fan * self.fan * (1.0 - self.curl)).to_radians();
+            // Closed fingers lean towards each other.
+            let side = ([5.0, 1.0, -4.0, -10.0][f] + (fan - [5.0, 1.0, -4.0, -10.0][f]) * self.fan).to_radians() * (1.0 - self.curl);
             // An index finger that pinches is bent about half way.
             let curl = if f == 0 { self.curl.max(0.45 * self.pinch) } else { self.curl };
             let mut bend: f32 = 0.0;
@@ -115,7 +116,7 @@ pub fn demo(t: f32) -> [Pose; 2] {
     let base = Pose::default();
     [
         Pose { x: 0.6 + 0.2 * s(7.0, 0.0), y: 0.42 + 0.22 * s(5.0, 0.2), size: 0.17 + 0.05 * s(9.0, 0.1), lean: 50.0 * (s(6.0, 0.4) - 0.5), pinch: s(4.0, 0.0).powi(3), curl: 0.6 * s(6.0, 0.55).powi(2), fan: 1.0, ..base },
-        Pose { right: false, x: 0.2 + 0.12 * s(8.0, 0.5), y: 0.42 + 0.2 * s(6.5, 0.7), size: 0.17, lean: 40.0 * (s(5.5, 0.1) - 0.5), curl: s(4.5, 0.3), fan: 1.0, ..base },
+        Pose { right: false, x: 0.2 + 0.12 * s(8.0, 0.5), y: 0.42 + 0.2 * s(6.5, 0.7), size: 0.15 + 0.05 * s(7.5, 0.6), lean: 40.0 * (s(5.5, 0.1) - 0.5), curl: s(4.5, 0.3), fan: 1.0, ..base },
     ]
 }
 

@@ -2,7 +2,9 @@
 //!
 //! Openness and pinch are measured on the metric landmarks, so they do not change when the hand
 //! turns away from the camera or comes closer. Lengths are divided by the palm, wrist to base of
-//! the middle finger. Every player can teach their own range in the window.
+//! the middle finger. The limits were set on photographs: fists stretch to 0.77 palms, spread
+//! hands to 1.66 with 0.78 between thumb and index finger (`tests/pictures.rs`). Those are few
+//! hands, so every player can teach their own range in the window.
 
 use crate::hand::{Hand, Points};
 use crate::{COUNT, PER_HAND, SPREAD};
@@ -28,7 +30,7 @@ fn ramp(v: f32, a: f32, b: f32) -> f32 {
 fn palm(p: &Points) -> f32 {
     dist(p[0], p[9]).max(1e-6)
 }
-/// How far a finger tip is from the wrist, in palms: about 0.8 folded, 1.9 straight.
+/// How far a finger tip is from the wrist, in palms: about 0.8 folded, 1.7 straight.
 pub fn reach(p: &Points, tip: usize) -> f32 {
     dist(p[tip], p[0]) / palm(p)
 }
@@ -36,15 +38,22 @@ pub fn reach(p: &Points, tip: usize) -> f32 {
 pub fn gap(p: &Points) -> f32 {
     dist(p[4], p[8]) / palm(p)
 }
+/// Mean reach of the four fingers.
+pub fn stretch(p: &Points) -> f32 {
+    [8, 12, 16, 20].iter().map(|&t| reach(p, t)).sum::<f32>() / 4.0
+}
+/// Index tip to little finger tip, in palms.
+pub fn fan(p: &Points) -> f32 {
+    dist(p[8], p[20]) / palm(p)
+}
 pub fn openness(p: &Points) -> f32 {
-    let r = [8, 12, 16, 20].iter().map(|&t| reach(p, t)).sum::<f32>() / 4.0;
-    let fan = dist(p[8], p[20]) / palm(p);
+    let (r, fan) = (stretch(p), fan(p));
     // Straight fingers held together reach 0.85; spreading them gives the rest.
-    0.85 * ramp(r, 0.95, 1.75) + 0.15 * ramp(fan, 0.65, 1.15) * ramp(r, 1.3, 1.7)
+    0.85 * ramp(r, 0.95, 1.6) + 0.15 * ramp(fan, 0.55, 0.82) * ramp(r, 1.3, 1.6)
 }
 pub fn pinch(p: &Points) -> f32 {
     // In a fist the thumb also lies near the index finger, but that finger is folded.
-    ramp(gap(p), 0.75, 0.18) * ramp(reach(p, 8), 0.95, 1.15)
+    ramp(gap(p), 0.6, 0.15) * ramp(reach(p, 8), 0.95, 1.15)
 }
 /// Degrees from upright, positive to the player's right.
 pub fn lean(h: &Hand) -> f32 {
@@ -127,7 +136,8 @@ mod tests {
             ("flat, fingers together", Pose { fan: 0.0, ..base }, 0.75..0.92, 0.0..0.3),
             ("open and spread", Pose { fan: 1.0, ..base }, 0.93..1.01, 0.0..0.05),
             ("pinch, others straight", Pose { pinch: 1.0, ..base }, 0.55..1.01, 0.95..1.01),
-            ("half a pinch", Pose { pinch: 0.5, ..base }, 0.55..1.01, 0.2..0.8),
+            // Starts late on purpose: relaxed open hands measure a gap of 0.77 (`tests/pictures.rs`).
+            ("half a pinch", Pose { pinch: 0.5, ..base }, 0.55..1.01, 0.1..0.6),
         ];
         for (name, p, open, pin) in table {
             // The same at every distance, lean and turn, for both hands.

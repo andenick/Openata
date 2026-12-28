@@ -59,7 +59,7 @@ impl Scene {
             let mut sorted = d.clone();
             let (_, m, _) = sorted.select_nth_unstable_by(W * H / 2, f32::total_cmp);
             let m = *m;
-            d.iter_mut().for_each(|v| *v = ((*v - m).abs() - NOISE).max(0.0).min(40.0));
+            d.iter_mut().for_each(|v| *v = ((*v - m).abs() - NOISE).clamp(0.0, 40.0));
             let total: f32 = d.iter().sum();
             if total > 60.0 {
                 let mut at = [0.0; 2];

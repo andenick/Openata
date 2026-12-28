@@ -130,6 +130,8 @@ pub fn apply_style(ctx: &egui::Context, th: &Theme) {
     v.selection.stroke = egui::Stroke::new(1.0, th.ink);
     v.extreme_bg_color = if th.dark { th.ground } else { Color32::WHITE };
     v.popup_shadow = egui::Shadow { offset: [0, 4], blur: 14, spread: 0, color: Color32::from_black_alpha(60) };
+    // First name the theme: egui dresses only the one in use, and follows the system's unless told otherwise.
+    ctx.set_theme(if th.dark { egui::Theme::Dark } else { egui::Theme::Light });
     ctx.set_visuals(v);
 }
 
