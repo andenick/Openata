@@ -1,6 +1,6 @@
 # Max for Live roster
 
-45 devices: 8 transformations and 7 generators for Live's clip view, 11 MIDI effects, 11 audio effects, 7 instruments and Bridge.
+47 devices: 8 transformations and 7 generators for Live's clip view, 11 MIDI effects, 11 audio effects, 9 instruments and Bridge.
 
 **All of them build, pass the validator and pass their tests in our own simulator. None has been opened in Max, in Live or on a Push.** What a person must check is in `../m4l/LIVE_TEST_CHECKLIST.md`, riskiest first.
 
@@ -69,6 +69,7 @@ Lens needs a computer: the camera program does not run on Push standalone. Wheth
 | hearth_m | Hearth M | instrument | I1 | String machine with a three-phase ensemble |
 | nettle_m | Nettle M | instrument | I2 | Acid bass |
 | tine_m | Electric Piano Lite | instrument | I19 | Electric piano: struck tine or reed with a movable pickup, pressure and slide per note |
+| rudiment_m | Drum Kit Lite | instrument | new | Drum kit of eleven drums, or one drum for a pad of a Drum Rack |
 | thud_m | Thud M | instrument | new | Kick and 808 |
 | anvil_m | Anvil M | instrument | I4 | Struck strings and bars |
 | hollow_m | Hollow M | instrument | I6 | Drone |

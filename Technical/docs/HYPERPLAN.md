@@ -330,7 +330,7 @@ Corners and dice (18 §4.1), Reach (20 §5.1) and the growl extension of Loom (1
 | Ask Ableton to list our instruments as touch-ready (MPE) | planned, owner | Until then players switch it on by hand or load a Rack |
 | Preset names in the host's own menu | reserve | One report says Live shows only "Default" (14 §3.4) |
 
-**Push 3 without a computer** runs our Max devices only. That set has no drum kit, no electric piano and no analogue-style polysynth. If the owner plays that way, three devices move into wave 3 and 4: a drum kit, an electric piano, and Burnish M (section 14, question 1).
+**Push 3 without a computer** runs our Max devices only. The owner plays both ways, so a drum kit and an electric piano were built first (Drum Kit Lite, Electric Piano Lite). An analogue-style polysynth is still missing there: Synth Lite, after the rebuild.
 
 **Wording.** Say "for Live 12; the Live 13 beta is untested". Live 13 is expected in early 2027 [snippet, 15].
 

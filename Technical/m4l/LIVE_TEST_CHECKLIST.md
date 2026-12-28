@@ -1,6 +1,6 @@
 # Checking the devices in Live
 
-45 devices, none of which has been opened in Max, in Live or on a Push. Everything we know comes from a simulator that follows Max's documentation. This list finds out what is true. It starts with what could break many devices at once, so **if you only have 20 minutes, do part 1 and send what you wrote down**.
+47 devices, none of which has been opened in Max, in Live or on a Push. Everything we know comes from a simulator that follows Max's documentation. This list finds out what is true. It starts with what could break many devices at once, so **if you only have 20 minutes, do part 1 and send what you wrote down**.
 
 You need Live 12.2 or later with Max for Live. Push is optional until part 3. Write for each line: works, fails, or not tried. For a failure, copy the red text from the Max console. Your Live, Max and system versions belong at the top. Use a new Set, not one you care about.
 
@@ -18,10 +18,10 @@ You need Live 12.2 or later with Max for Live. Push is optional until part 3. Wr
 | 1 | Put `MIDI Effects/One Key.amxd` in front of a synth and play a key | Play a chord. Letting go ends it | All 11 MIDI effects start silent if `live.thisdevice` says "off" where we expect "on" (its middle outlet, 1 when the device is on). Say whether switching the device off and on brings the sound |
 | 2 | Hold a key and switch One Key off with its power button. Again, and delete it instead | End the chord at once, both times | Notes hang. The device sends the ends itself, but Live may not take MIDI from a device that is off or being deleted. All 11 MIDI effects |
 | 3 | One Key off, press a key, switch it on, let the key go | End the plain note | Same |
-| 4 | Put `Audio Effects/Ebb.amxd` on a track and play a loop | Sound, no red text. The display looks like `previews/ebb.svg`; fonts may differ | gen~ does not compile our code: open the device, double-click `gen~`, copy the error. All 18 sound devices |
-| 5 | Put `Instruments/Bend M.amxd` on a track. Play a chord, wait 5 seconds, play again. Turn dials while it is silent, then play | Sound every time, with the dials where you left them | A silent voice is switched off (`mute 1` to `thispoly~`) and must wake up again for a note or a dial. All 7 instruments |
-| 6 | Bend M with 8 notes held, then none. Watch Live's processor meter | Fall clearly a second after the last note has faded | Muting does not work. No harm to the sound, but Push has less room. All 7 instruments |
-| 7 | Bend M: turn a dial while four notes sound | Change all four | Dials reach one voice only. All 7 instruments |
+| 4 | Put `Audio Effects/Ebb.amxd` on a track and play a loop | Sound, no red text. The display looks like `previews/ebb.svg`; fonts may differ | gen~ does not compile our code: open the device, double-click `gen~`, copy the error. All 20 sound devices |
+| 5 | Put `Instruments/Bend M.amxd` on a track. Play a chord, wait 5 seconds, play again. Turn dials while it is silent, then play | Sound every time, with the dials where you left them | A silent voice is switched off (`mute 1` to `thispoly~`) and must wake up again for a note or a dial. All 9 instruments |
+| 6 | Bend M with 8 notes held, then none. Watch Live's processor meter | Fall clearly a second after the last note has faded | Muting does not work. No harm to the sound, but Push has less room. All 9 instruments |
+| 7 | Bend M: turn a dial while four notes sound | Change all four | Dials reach one voice only. All 9 instruments |
 | 8 | Make an empty 1-bar MIDI clip on a Drum Rack, open the Generate tab | List Spokes. Applying it writes notes, C1 on every beat | Live does not accept our Generator files. All 7 generators |
 | 9 | Fill a bar with 1/16 hi-hats, open the Transform tab, choose Pocket, turn Swing | Move every second note late. Nothing in the console about "asynchronously" or "in time" | The script answers too late. All 15 MIDI Tools. `engine="js"` in `device.py` is the way out |
 | 10 | Click the tabs in Spokes | Change the rows below | Tabs do not hide controls. All MIDI Tools with tabs |
@@ -93,6 +93,7 @@ Equal notes sound equal. Steal voices with more notes than it has. No click at a
 |---|---|
 | Hearth M | After ten silent seconds, a new note joins an ensemble that kept moving. Two keys an octave apart stay locked. Its common part runs outside `poly~` and enters through a second inlet, which no other device does |
 | Electric Piano Lite | With MPE pads, press one note of a chord: only that note growls. Choose a preset: all dials move. Save, change nothing, reopen: same sound. Fast repeated notes keep time. Does the picture show on Push? |
+| Drum Kit Lite | From a clip, play kick, snare and hat at exactly the same time: all three must sound. Press a pad: the drum answers. Choose a kit: all dials move; does one Undo take it back? Five more points are in `devices/rudiment_m/NOTES.md` under "Check first in Live" |
 | Nettle M, Thud M | Slides: overlapping notes slide, separate ones do not. Notes that touch exactly cannot be told apart |
 | Hollow M | Hold off after a long drone: fades, and the load falls |
 | Weather M, Anvil M, Bend M | Hold eight notes for a minute |

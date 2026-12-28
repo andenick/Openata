@@ -14,7 +14,7 @@ A free, open-source suite of effects, instruments and MIDI tools for Ableton Liv
 | Presets | Grouped collections for all 70 plugins, about 1,700 presets, chosen by measurement. Known weak spots are in [KNOWN_FAULTS.md](Technical/docs/KNOWN_FAULTS.md) |
 | Kits: presets of several plugins that belong together | 28 written, see [KITS.md](Technical/docs/KITS.md). All balanced, none clips |
 | Common Tone Camera: hands as controllers | Built. Follows two hands in photographs and drawn test pictures; 40 tests. Never tried with a real camera, on Windows or on macOS |
-| Max for Live | 46 devices built and tested in our own simulator (1,008 tests), among them an electric piano for Push on its own, never opened in Max or Live |
+| Max for Live | 47 devices built and tested in our own simulator (more than 1,000 tests), among them a drum kit and an electric piano for Push on its own, never opened in Max or Live |
 | Agent access | Server, `common-tone` program and guide work in tests; not connected to the plugins yet |
 | macOS, Windows, Audio Units | Build workflow written, never run |
 

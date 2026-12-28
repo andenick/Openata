@@ -8007,6 +8007,740 @@
    ]
   },
   {
+   "slug": "rudiment_m",
+   "name": "Drum Kit Lite",
+   "type": "instrument",
+   "family": "Drum",
+   "summary": "A synthesized drum kit on the usual drum keys from C1, or one drum of it for a pad of a Drum Rack. Pressure and slide shape each drum while it rings.",
+   "file": "Instruments/Drum Kit Lite.amxd",
+   "minimum_live": "12.2",
+   "opened_in_live": false,
+   "parameters": [
+    {
+     "id": "tune",
+     "name": "Tune st",
+     "short": "Tune",
+     "hint": "Tunes the whole kit. Range -12 to 12 st, default 0 st.",
+     "kind": "float",
+     "min": -12,
+     "max": 12,
+     "default": 0,
+     "unit": "st"
+    },
+    {
+     "id": "kit",
+     "name": "Kit",
+     "short": "Kit",
+     "hint": "Chooses a finished kit and turns all sound controls to it. What you changed by hand before is replaced. Choices: All Rounder (Songs), Studio Skins (Songs), Midnight Brushes (Songs), Loud Stage (Songs), Tight Funk (Songs), One Drop (Songs), Cardboard Boxes (Songs), Round Machine (Electronic), Steady House (Electronic), Minimal Ticks (Electronic), Warehouse (Electronic), Fast Breaks (Electronic), Tight Roller (Electronic), Robot Metal (Electronic), Dusty Tape (Hip-Hop), Long Sub (Hip-Hop), Boom and Crack (Hip-Hop), Low Bounce (Hip-Hop), Slow Smoke (Hip-Hop), Kitchen Table (Hip-Hop), Soft Mist (Ambient), Glass Rain (Ambient), Slow Heart (Ambient), Paper Birds (Ambient), Far Thunder (Film), Oil Drums (Film), Old Clocks (Film), Ritual Drums (Film). Default All Rounder (Songs).",
+     "kind": "choice",
+     "min": 0,
+     "max": 27,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "All Rounder (Songs)",
+      "Studio Skins (Songs)",
+      "Midnight Brushes (Songs)",
+      "Loud Stage (Songs)",
+      "Tight Funk (Songs)",
+      "One Drop (Songs)",
+      "Cardboard Boxes (Songs)",
+      "Round Machine (Electronic)",
+      "Steady House (Electronic)",
+      "Minimal Ticks (Electronic)",
+      "Warehouse (Electronic)",
+      "Fast Breaks (Electronic)",
+      "Tight Roller (Electronic)",
+      "Robot Metal (Electronic)",
+      "Dusty Tape (Hip-Hop)",
+      "Long Sub (Hip-Hop)",
+      "Boom and Crack (Hip-Hop)",
+      "Low Bounce (Hip-Hop)",
+      "Slow Smoke (Hip-Hop)",
+      "Kitchen Table (Hip-Hop)",
+      "Soft Mist (Ambient)",
+      "Glass Rain (Ambient)",
+      "Slow Heart (Ambient)",
+      "Paper Birds (Ambient)",
+      "Far Thunder (Film)",
+      "Oil Drums (Film)",
+      "Old Clocks (Film)",
+      "Ritual Drums (Film)"
+     ]
+    },
+    {
+     "id": "ring",
+     "name": "Length %",
+     "short": "Length",
+     "hint": "How long all drums ring. Short is tight and dry, long is loose and heavy. Range 25 to 400 %, default 100 %.",
+     "kind": "float",
+     "min": 25,
+     "max": 400,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "snap",
+     "name": "Snap %",
+     "short": "Snap",
+     "hint": "How much of the stick is heard at the start of each hit. Range 0 to 100 %, default 50 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 50,
+     "unit": "%"
+    },
+    {
+     "id": "material",
+     "name": "Material %",
+     "short": "Material",
+     "hint": "What the drums are made of. 0 is a pure electronic tone, 50 a real skin with overtones, 100 bends into metal. Range 0 to 100 %, default 30 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 30,
+     "unit": "%"
+    },
+    {
+     "id": "tone",
+     "name": "Tone %",
+     "short": "Tone",
+     "hint": "Tilts the whole kit. Below 0 is darker and warmer, above 0 brighter. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "drive",
+     "name": "Drive dB",
+     "short": "Drive",
+     "hint": "Pushes the kit into soft clipping. It gets denser and dirtier, and the peaks get lower. Range 0 to 30 dB, default 6 dB.",
+     "kind": "float",
+     "min": 0,
+     "max": 30,
+     "default": 6,
+     "unit": "dB"
+    },
+    {
+     "id": "room",
+     "name": "Room %",
+     "short": "Room",
+     "hint": "A small room around the kit. At 0 it costs nothing. Range 0 to 100 %, default 16 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 16,
+     "unit": "%"
+    },
+    {
+     "id": "drum",
+     "name": "Drum",
+     "short": "Drum",
+     "hint": "Whole Kit puts every drum on its own key. The others play one drum on all keys, for a pad of a Drum Rack. Choices: Whole Kit, Kick, Snare, Rim, Clap, Low Tom, High Tom, Closed Hat, Open Hat, Crash, Ride, Percussion, Shaker. Default Whole Kit.",
+     "kind": "choice",
+     "min": 0,
+     "max": 12,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Whole Kit",
+      "Kick",
+      "Snare",
+      "Rim",
+      "Clap",
+      "Low Tom",
+      "High Tom",
+      "Closed Hat",
+      "Open Hat",
+      "Crash",
+      "Ride",
+      "Percussion",
+      "Shaker"
+     ]
+    },
+    {
+     "id": "level",
+     "name": "Output dB",
+     "short": "Output",
+     "hint": "Output level, after everything else. The kit can never pass full scale. Range -30 to 0 dB, default -5 dB.",
+     "kind": "float",
+     "min": -30,
+     "max": 0,
+     "default": -5,
+     "unit": "dB"
+    },
+    {
+     "id": "touch",
+     "name": "Velocity %",
+     "short": "Velocity",
+     "hint": "How much a soft hit is quieter. A soft hit is always duller too. At 0 all hits are equally loud. Range 0 to 100 %, default 75 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 75,
+     "unit": "%"
+    },
+    {
+     "id": "human",
+     "name": "Human %",
+     "short": "Human",
+     "hint": "Small differences from hit to hit in pitch, length, colour and level, as a drummer makes them. Range 0 to 100 %, default 30 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 30,
+     "unit": "%"
+    },
+    {
+     "id": "press",
+     "name": "Pressure %",
+     "short": "Press",
+     "hint": "How much a finger that leans on a pad changes the drum while it rings. Below 0, pitch goes down instead of up. Range -100 to 100 %, default 50 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 50,
+     "unit": "%"
+    },
+    {
+     "id": "press_to",
+     "name": "Press To",
+     "short": "Press To",
+     "hint": "What pressure does. Auto: the kick rings on, the snare rolls, toms, rim and percussion rise, hats open, cymbals swell, clap and shaker go on. Swell keeps any drum sounding, Damp stops it. Choices: Auto, Pitch, Damp, Swell, Ring. Default Auto.",
+     "kind": "choice",
+     "min": 0,
+     "max": 4,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Auto",
+      "Pitch",
+      "Damp",
+      "Swell",
+      "Ring"
+     ]
+    },
+    {
+     "id": "move",
+     "name": "Slide %",
+     "short": "Slide",
+     "hint": "How much sliding along a pad changes the drum. Below 0 it works the other way round. Range -100 to 100 %, default 40 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 40,
+     "unit": "%"
+    },
+    {
+     "id": "move_to",
+     "name": "Slide To",
+     "short": "Slide To",
+     "hint": "What sliding does. Place goes from the middle of a drum to its edge. Length and Pitch count from where the finger landed. Choices: Place, Length, Pitch. Default Place.",
+     "kind": "choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Place",
+      "Length",
+      "Pitch"
+     ]
+    },
+    {
+     "id": "punch",
+     "name": "Kick Punch %",
+     "short": "KickPunch",
+     "hint": "How far the kick falls in pitch at the start. High values knock, 0 is a pure low tone. Range 0 to 100 %, default 50 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 50,
+     "unit": "%"
+    },
+    {
+     "id": "wires",
+     "name": "Snare Wires %",
+     "short": "Snr Wires",
+     "hint": "How much the wires rattle, and for how long. At 0 the snare is a small tom. Range 0 to 100 %, default 55 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 55,
+     "unit": "%"
+    },
+    {
+     "id": "wood",
+     "name": "Rim Wood %",
+     "short": "Rim Wood",
+     "hint": "From a thin click to a round, hollow knock of wood. Range 0 to 100 %, default 30 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 30,
+     "unit": "%"
+    },
+    {
+     "id": "hands",
+     "name": "Clap Hands %",
+     "short": "ClapHands",
+     "hint": "How far the hands of a clap lie apart. 0 is one tight slap, 100 a loose group. Range 0 to 100 %, default 40 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 40,
+     "unit": "%"
+    },
+    {
+     "id": "drop",
+     "name": "Tom Drop %",
+     "short": "Tom Drop",
+     "hint": "How far the toms fall in pitch after the hit. Range 0 to 100 %, default 40 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 40,
+     "unit": "%"
+    },
+    {
+     "id": "metal",
+     "name": "Hat Metal %",
+     "short": "Hat Metal",
+     "hint": "From soft noise to ringing metal, for hats and cymbals. Range 0 to 100 %, default 60 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 60,
+     "unit": "%"
+    },
+    {
+     "id": "ping",
+     "name": "Cymbal Ping %",
+     "short": "Cym Ping",
+     "hint": "How clearly the stick is heard on the cymbals, over their wash. Range 0 to 100 %, default 40 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 40,
+     "unit": "%"
+    },
+    {
+     "id": "body",
+     "name": "Percussion Body %",
+     "short": "Perc Body",
+     "hint": "Below 0 percussion turns to wood, above 0 to bells, and the shaker gets jingles. Range -100 to 100 %, default 0 %.",
+     "kind": "float",
+     "min": -100,
+     "max": 100,
+     "default": 0,
+     "unit": "%"
+    },
+    {
+     "id": "kick_tune",
+     "name": "Kick Tune st",
+     "short": "Kick Tune",
+     "hint": "Tunes the kick, on top of Tune. Range -12 to 12 st, default 0 st.",
+     "kind": "float",
+     "min": -12,
+     "max": 12,
+     "default": 0,
+     "unit": "st"
+    },
+    {
+     "id": "snare_tune",
+     "name": "Snare Tune st",
+     "short": "Snr Tune",
+     "hint": "Tunes the snare, on top of Tune. Range -12 to 12 st, default 0 st.",
+     "kind": "float",
+     "min": -12,
+     "max": 12,
+     "default": 0,
+     "unit": "st"
+    },
+    {
+     "id": "rim_tune",
+     "name": "Rim Tune st",
+     "short": "Rim Tune",
+     "hint": "Tunes the rim, on top of Tune. Range -12 to 12 st, default 0 st.",
+     "kind": "float",
+     "min": -12,
+     "max": 12,
+     "default": 0,
+     "unit": "st"
+    },
+    {
+     "id": "clap_tune",
+     "name": "Clap Tune st",
+     "short": "Clap Tune",
+     "hint": "Tunes the clap, on top of Tune. Range -12 to 12 st, default 0 st.",
+     "kind": "float",
+     "min": -12,
+     "max": 12,
+     "default": 0,
+     "unit": "st"
+    },
+    {
+     "id": "tom_tune",
+     "name": "Toms Tune st",
+     "short": "Tom Tune",
+     "hint": "Tunes the toms, on top of Tune. Range -12 to 12 st, default 0 st.",
+     "kind": "float",
+     "min": -12,
+     "max": 12,
+     "default": 0,
+     "unit": "st"
+    },
+    {
+     "id": "hat_tune",
+     "name": "Hats Tune st",
+     "short": "Hat Tune",
+     "hint": "Tunes the hats, on top of Tune. Range -12 to 12 st, default 0 st.",
+     "kind": "float",
+     "min": -12,
+     "max": 12,
+     "default": 0,
+     "unit": "st"
+    },
+    {
+     "id": "cym_tune",
+     "name": "Cymbals Tune st",
+     "short": "Cym Tune",
+     "hint": "Tunes the cymbals, on top of Tune. Range -12 to 12 st, default 0 st.",
+     "kind": "float",
+     "min": -12,
+     "max": 12,
+     "default": 0,
+     "unit": "st"
+    },
+    {
+     "id": "perc_tune",
+     "name": "Percussion Tune st",
+     "short": "Perc Tune",
+     "hint": "Tunes the percussion, on top of Tune. Range -12 to 12 st, default 0 st.",
+     "kind": "float",
+     "min": -12,
+     "max": 12,
+     "default": 0,
+     "unit": "st"
+    },
+    {
+     "id": "kick_ring",
+     "name": "Kick Length %",
+     "short": "Kick Len",
+     "hint": "How long the kick ring, on top of Length. Range 20 to 400 %, default 100 %.",
+     "kind": "float",
+     "min": 20,
+     "max": 400,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "snare_ring",
+     "name": "Snare Length %",
+     "short": "Snr Len",
+     "hint": "How long the snare ring, on top of Length. Range 20 to 400 %, default 100 %.",
+     "kind": "float",
+     "min": 20,
+     "max": 400,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "rim_ring",
+     "name": "Rim Length %",
+     "short": "Rim Len",
+     "hint": "How long the rim ring, on top of Length. Range 20 to 400 %, default 100 %.",
+     "kind": "float",
+     "min": 20,
+     "max": 400,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "clap_ring",
+     "name": "Clap Length %",
+     "short": "Clap Len",
+     "hint": "How long the clap ring, on top of Length. Range 20 to 400 %, default 100 %.",
+     "kind": "float",
+     "min": 20,
+     "max": 400,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "tom_ring",
+     "name": "Toms Length %",
+     "short": "Tom Len",
+     "hint": "How long the toms ring, on top of Length. Range 20 to 400 %, default 100 %.",
+     "kind": "float",
+     "min": 20,
+     "max": 400,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "hat_ring",
+     "name": "Hats Length %",
+     "short": "Hat Len",
+     "hint": "How long the hats ring, on top of Length. Range 20 to 400 %, default 100 %.",
+     "kind": "float",
+     "min": 20,
+     "max": 400,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "cym_ring",
+     "name": "Cymbals Length %",
+     "short": "Cym Len",
+     "hint": "How long the cymbals ring, on top of Length. Range 20 to 400 %, default 100 %.",
+     "kind": "float",
+     "min": 20,
+     "max": 400,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "perc_ring",
+     "name": "Percussion Length %",
+     "short": "Perc Len",
+     "hint": "How long the percussion ring, on top of Length. Range 20 to 400 %, default 100 %.",
+     "kind": "float",
+     "min": 20,
+     "max": 400,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "kick_level",
+     "name": "Kick Level dB",
+     "short": "Kick Vol",
+     "hint": "How loud the kick are beside the other drums. Range -30 to 12 dB, default 0 dB.",
+     "kind": "float",
+     "min": -30,
+     "max": 12,
+     "default": 0,
+     "unit": "dB"
+    },
+    {
+     "id": "snare_level",
+     "name": "Snare Level dB",
+     "short": "Snr Vol",
+     "hint": "How loud the snare are beside the other drums. Range -30 to 12 dB, default 0 dB.",
+     "kind": "float",
+     "min": -30,
+     "max": 12,
+     "default": 0,
+     "unit": "dB"
+    },
+    {
+     "id": "rim_level",
+     "name": "Rim Level dB",
+     "short": "Rim Vol",
+     "hint": "How loud the rim are beside the other drums. Range -30 to 12 dB, default 0 dB.",
+     "kind": "float",
+     "min": -30,
+     "max": 12,
+     "default": 0,
+     "unit": "dB"
+    },
+    {
+     "id": "clap_level",
+     "name": "Clap Level dB",
+     "short": "Clap Vol",
+     "hint": "How loud the clap are beside the other drums. Range -30 to 12 dB, default 0 dB.",
+     "kind": "float",
+     "min": -30,
+     "max": 12,
+     "default": 0,
+     "unit": "dB"
+    },
+    {
+     "id": "tom_level",
+     "name": "Toms Level dB",
+     "short": "Tom Vol",
+     "hint": "How loud the toms are beside the other drums. Range -30 to 12 dB, default 0 dB.",
+     "kind": "float",
+     "min": -30,
+     "max": 12,
+     "default": 0,
+     "unit": "dB"
+    },
+    {
+     "id": "hat_level",
+     "name": "Hats Level dB",
+     "short": "Hat Vol",
+     "hint": "How loud the hats are beside the other drums. Range -30 to 12 dB, default 0 dB.",
+     "kind": "float",
+     "min": -30,
+     "max": 12,
+     "default": 0,
+     "unit": "dB"
+    },
+    {
+     "id": "cym_level",
+     "name": "Cymbals Level dB",
+     "short": "Cym Vol",
+     "hint": "How loud the cymbals are beside the other drums. Range -30 to 12 dB, default 0 dB.",
+     "kind": "float",
+     "min": -30,
+     "max": 12,
+     "default": 0,
+     "unit": "dB"
+    },
+    {
+     "id": "perc_level",
+     "name": "Percussion Level dB",
+     "short": "Perc Vol",
+     "hint": "How loud the percussion are beside the other drums. Range -30 to 12 dB, default 0 dB.",
+     "kind": "float",
+     "min": -30,
+     "max": 12,
+     "default": 0,
+     "unit": "dB"
+    },
+    {
+     "id": "size",
+     "name": "Room Size %",
+     "short": "Size",
+     "hint": "From a cupboard to a hall. Range 0 to 100 %, default 35 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 35,
+     "unit": "%"
+    },
+    {
+     "id": "width",
+     "name": "Width %",
+     "short": "Width",
+     "hint": "How far the drums of the whole kit stand apart, from left to right. Range 0 to 100 %, default 60 %.",
+     "kind": "float",
+     "min": 0,
+     "max": 100,
+     "default": 60,
+     "unit": "%"
+    },
+    {
+     "id": "open_ring",
+     "name": "Open Hat Length %",
+     "short": "Open Len",
+     "hint": "How long the open hat rings, on top of Length and Hats Length. Range 25 to 400 %, default 100 %.",
+     "kind": "float",
+     "min": 25,
+     "max": 400,
+     "default": 100,
+     "unit": "%"
+    },
+    {
+     "id": "keys",
+     "name": "Keys",
+     "short": "Keys",
+     "hint": "With a single drum: Tuned plays it as a melody around C3, Fixed gives the same pitch on every key. Choices: Tuned, Fixed. Default Tuned.",
+     "kind": "choice",
+     "min": 0,
+     "max": 1,
+     "default": 0,
+     "unit": "",
+     "items": [
+      "Tuned",
+      "Fixed"
+     ]
+    }
+   ],
+   "push_banks": [
+    {
+     "name": "Main",
+     "parameters": [
+      "Kit",
+      "Tune st",
+      "Length %",
+      "Snap %",
+      "Material %",
+      "Tone %",
+      "Drive dB",
+      "Room %"
+     ]
+    },
+    {
+     "name": "Play",
+     "parameters": [
+      "Drum",
+      "Output dB",
+      "Velocity %",
+      "Human %",
+      "Pressure %",
+      "Press To",
+      "Slide %",
+      "Slide To"
+     ]
+    },
+    {
+     "name": "Shape",
+     "parameters": [
+      "Kick Punch %",
+      "Snare Wires %",
+      "Rim Wood %",
+      "Clap Hands %",
+      "Tom Drop %",
+      "Hat Metal %",
+      "Cymbal Ping %",
+      "Percussion Body %"
+     ]
+    },
+    {
+     "name": "Tune",
+     "parameters": [
+      "Kick Tune st",
+      "Snare Tune st",
+      "Rim Tune st",
+      "Clap Tune st",
+      "Toms Tune st",
+      "Hats Tune st",
+      "Cymbals Tune st",
+      "Percussion Tune st"
+     ]
+    },
+    {
+     "name": "Length",
+     "parameters": [
+      "Kick Length %",
+      "Snare Length %",
+      "Rim Length %",
+      "Clap Length %",
+      "Toms Length %",
+      "Hats Length %",
+      "Cymbals Length %",
+      "Percussion Length %"
+     ]
+    },
+    {
+     "name": "Level",
+     "parameters": [
+      "Kick Level dB",
+      "Snare Level dB",
+      "Rim Level dB",
+      "Clap Level dB",
+      "Toms Level dB",
+      "Hats Level dB",
+      "Cymbals Level dB",
+      "Percussion Level dB"
+     ]
+    },
+    {
+     "name": "Space",
+     "parameters": [
+      "Room Size %",
+      "Width %",
+      "Open Hat Length %",
+      "Keys"
+     ]
+    }
+   ]
+  },
+  {
    "slug": "skew_m",
    "name": "Skew M",
    "type": "audio_effect",

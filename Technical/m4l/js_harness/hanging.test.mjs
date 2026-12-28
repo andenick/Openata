@@ -73,11 +73,15 @@ for (const slug of devices) {
     }
   })
 }
+const MENUS = { tine_m: ['electronic', 'hiphop', 'ambient', 'songs', 'bands'] }
 for (const slug of of('instrument')) test(`${slug}: silent voices rest, notes and controls wake them, and switching it off lets go of every key`, () => {
   const p = new Patch(slug), all = p.poly.voices, resting = () => all.filter(v => v.muted).length, S = 48000
+  // Preset menus do nothing when set to where they stand, so the first control is the first one that is no such menu.
+  const id = Object.keys(p.params).find(k => !MENUS[slug]?.includes(k)), key = (k, v) => p.find('midiparse').length ? p.note(k, v) : p.send(v ? 0x90 : 0x80, k, v)
   p.process([], S * 0.7); assert.equal(resting(), all.length, 'after loading'); p.ran = 0; p.process([], S * 0.1); assert.equal(p.ran, 0)
-  const id = Object.keys(p.params)[0]; p.set(id, p.params[id].value); assert.equal(resting(), 0, 'a control'); p.process([], S * 0.7); assert.equal(resting(), all.length, 'after a control')
-  p.note(48, 100); assert.equal(resting(), all.length - 1, 'a note'); assert.ok(p.process([], S * 0.2)[0].some(v => Math.abs(v) > 1e-3))
-  const last = all.map(() => null); all.forEach((v, i) => { const set = v.dsp.set; v.dsp.set = (n, x) => { if (n === 'velocity') last[i] = x; set(n, x) } })
-  p.power(0); assert.deepEqual(last, all.map(() => 0)); p.power(1); assert.deepEqual(last, all.map(() => 0))
+  p.set(id, p.params[id].value); assert.equal(resting(), 0, 'a control'); p.process([], S * 0.7); assert.equal(resting(), all.length, 'after a control')
+  // What each voice was last told to play, from the first note on.
+  const last = all.map(() => 0), held = () => last.filter(Boolean).length; all.forEach((v, i) => { const set = v.dsp.set; v.dsp.set = (n, x) => { if (n === 'velocity') last[i] = x; set(n, x) } })
+  key(48, 100); assert.equal(resting(), all.length - 1, 'a note'); assert.equal(held(), 1, 'one voice holds it'); assert.ok(p.process([], S * 0.2)[0].some(v => Math.abs(v) > 1e-3))
+  p.power(0); assert.equal(held(), 0, 'switched off'); p.power(1); assert.equal(held(), 0, 'on again')
 })

@@ -93,7 +93,8 @@ export class Patch {
             if (vel > 0) { v = n.voices.find(x => !x.active) ?? n.voices[turn++ % n.voices.length]; v.held = pitch } else { v = n.voices.find(x => x.held === pitch); if (!v) return; v.held = null }
             say(v, 1, [pitch, vel])
           } else if (target === 0) for (const v of n.voices) say(v, 1, a)
-          else fail('poly~ got a parameter without "target 0", so only one voice would hear it')
+          else if (n.voices[target - 1]) say(n.voices[target - 1], 1, a)      // one voice, for devices that hand out the voices themselves
+          else fail(`poly~ got "${a}" ${target === null ? 'without a target, so only one voice would hear it' : `for voice ${target}, which it does not have`}`)
         }
         this.poly = n; break
       }
