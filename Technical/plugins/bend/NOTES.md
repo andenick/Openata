@@ -19,6 +19,7 @@ Phase distortion: a cosine that is read at an uneven speed. It is the simplest w
 | Tuning of all shapes at three keys | 1 cent | 0.00 cents |
 | Peak of one note, velocity 0.8, all shapes | -18 to -9 dBFS | -17.2 to -11.6 dBFS |
 | Harmonics with Distortion at 0 | -90 dB | -141 dB |
+| Harmonics above the eighth with Distortion at 100 %, each non-comb shape | -30 dB | -32 to 0 dB; Double misses at -32 dB, the others are -21 dB or higher |
 | Loudest alias below 16 kHz, all shapes, C#5 to D#7, default settings, full velocity | -80 dB | -85 dB |
 | The same with Distortion and Resonance at 100 % | -60 dB | -76 dB |
 | Velocity 0.2 to 1.0, C2 | louder and brighter | +10 dB, spectral centre from harmonic 1.7 to 3.2 |

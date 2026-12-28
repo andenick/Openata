@@ -351,14 +351,17 @@ impl Editor {
     fn agent_button(&mut self, ui: &mut Ui, r: Rect, th: &Theme) {
         let a = &self.shared.agent;
         let level = a.access.load(Relaxed);
+        let (available, listening) = (a.available.load(Relaxed), a.listening.load(Relaxed));
         let last = a.last.lock().map(|l| l.clone()).unwrap_or(None);
         let recent = last.as_ref().is_some_and(|(t, _)| now_ms().saturating_sub(*t) < 4000);
         let resp = button(ui, r, "Agent access", "Agent", th, level != access::OFF && recent, true);
         // A dot shows the level at a glance: hollow for read only, solid for control.
         let c = pos2(r.right() - 7.0, r.top() + 7.0);
+        // Pale while nobody can connect, whatever was chosen.
+        let ink = if listening { th.text } else { th.muted };
         match level {
-            access::READ => drop(ui.painter().circle_stroke(c, 2.5, Stroke::new(1.5, th.text))),
-            access::CONTROL => drop(ui.painter().circle_filled(c, 3.0, th.text)),
+            access::READ => drop(ui.painter().circle_stroke(c, 2.5, Stroke::new(1.5, ink))),
+            access::CONTROL => drop(ui.painter().circle_filled(c, 3.0, ink)),
             _ => {}
         }
         Popup::menu(&resp).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
@@ -369,14 +372,25 @@ impl Editor {
                 (access::READ, "Read", "Agents can see settings and measure the sound."),
                 (access::CONTROL, "Control", "Agents can also change settings. Every change can be undone."),
             ] {
-                if ui.radio(level == k, RichText::new(name).font(bold(12.5))).clicked() {
+                if ui.add_enabled(available, egui::RadioButton::new(level == k, RichText::new(name).font(bold(12.5)))).clicked() {
                     self.shared.agent.access.store(k, Relaxed);
                     self.shared.agent.note(format!("access set to {name}"));
                 }
                 ui.label(RichText::new(what).font(regular(11.5)).color(th.muted));
             }
-            if let Some((_, what)) = &last {
+            let state = match (available, level, listening) {
+                (false, ..) => "This version was built without agent access.",
+                (_, access::OFF, _) => "",
+                (_, _, true) => "Open to agents now.",
+                _ => "Not open yet.",
+            };
+            if !state.is_empty() || last.is_some() {
                 ui.separator();
+            }
+            if !state.is_empty() {
+                ui.label(RichText::new(state).font(regular(12.0)));
+            }
+            if let Some((_, what)) = &last {
                 ui.label(RichText::new(format!("Latest: {what}")).font(regular(12.0)));
             }
         });

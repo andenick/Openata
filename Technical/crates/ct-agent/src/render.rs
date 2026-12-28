@@ -2,8 +2,8 @@
 
 use crate::{find, wav};
 use ct_bridge::offline::{self, Audio};
-use ct_bridge::{Error, change, clean, view};
-use ct_core::{Kind, PluginDef, Timed};
+use ct_bridge::{CAMERA_RESTS, Error, change, clean, movement, view};
+use ct_core::{Kind, PluginDef, Sound, Timed};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 
@@ -11,7 +11,7 @@ pub const MAX_SECONDS: f32 = 60.0;
 
 pub struct Job {
     pub def: &'static PluginDef,
-    pub norms: Vec<f32>,
+    pub sound: Sound,
     pub input: Audio,
     pub notes: Vec<Timed>,
     pub bpm: f32,
@@ -22,21 +22,23 @@ pub struct Job {
 }
 
 /// A preset, or the defaults, with changes on top.
-pub fn settings(def: &PluginDef, preset: Option<&str>, changes: &Value) -> Result<Vec<f32>, Error> {
-    let mut norms = match preset {
+pub fn sound(def: &PluginDef, preset: Option<&str>, changes: &Value, moving: &Value) -> Result<Sound, Error> {
+    let base = match preset {
         Some(p) => change::load_preset(def, p)?.1,
         None => offline::defaults(def),
     };
-    if changes.as_array().is_some_and(|c| !c.is_empty()) {
-        change::resolve(def, changes)?.iter().for_each(|c| norms[c.index] = c.norm);
+    let none = changes.as_array().is_none_or(|c| c.is_empty());
+    if none && moving.is_null() {
+        return Ok(base);
     }
-    Ok(norms)
+    Ok(change::apply(def, &base, if none { &Value::Null } else { changes }, moving)?.1)
 }
 
 pub struct Ask<'a> {
     pub plugin: &'a str,
     pub preset: Option<&'a str>,
     pub changes: &'a Value,
+    pub movement: &'a Value,
     /// Recorded sound; otherwise `source` names a built-in one.
     pub audio: Option<(String, Audio)>,
     pub source: Option<&'a str>,
@@ -48,7 +50,7 @@ pub struct Ask<'a> {
 
 pub fn prepare(a: Ask) -> Result<Job, Error> {
     let def = &find::plugin(a.plugin)?.def;
-    let norms = settings(def, a.preset, a.changes)?;
+    let sound = sound(def, a.preset, a.changes, a.movement)?;
     if !(20.0..=999.0).contains(&a.bpm) {
         return Err(Error::new("out_of_range", "bpm must be 20 to 999."));
     }
@@ -90,16 +92,16 @@ pub fn prepare(a: Ask) -> Result<Job, Error> {
             })?
         }
     };
-    Ok(Job { def, norms, input, notes, bpm: a.bpm, from: from.join(" and "), cut })
+    Ok(Job { def, sound, input, notes, bpm: a.bpm, from: from.join(" and "), cut })
 }
 
 impl Job {
     /// The rendered sound, or `None` for a plugin that sends notes, and everything measured.
     pub fn run(&self, detailed: bool) -> (Option<Audio>, Value) {
-        let mut done = offline::render(self.def, &self.norms, &self.input, &self.notes, self.bpm, &|| true).expect("nothing asks to stop");
+        let mut done = offline::render(self.def, &self.sound, &self.input, &self.notes, self.bpm, &|| true).expect("nothing asks to stop");
         done.audio.fade(false, self.cut);
-        let mut v = json!({ "plugin": self.def.slug, "heard_on": self.from, "seconds": view::tidy(done.audio.len() as f32 / done.audio.sr),
-            "settings": self.changed() });
+        let mut v = json!({ "plugin": self.def.slug, "heard_on": self.from, "seconds": view::tidy(done.audio.len() as f32 / done.audio.sr) });
+        v.as_object_mut().expect("just made").extend(view::sound(self.def, &self.sound).as_object().cloned().unwrap_or_default());
         if let Some(m) = view::rendered_meters(self.def, &done.meters) {
             v["meters"] = m;
         }
@@ -114,17 +116,17 @@ impl Job {
             v["input"] = view::report(&i, detailed);
             v["effect"] = view::difference(&ct_analysis::compare(&i, &out), detailed);
         }
+        let mut warnings = vec![];
         if self.def.sidechain {
-            v["warnings"] = json!(["Rendered without a sidechain signal."]);
+            warnings.push("Rendered without a sidechain signal.");
+        }
+        if movement::uses_camera(&self.sound.movement) {
+            warnings.push(CAMERA_RESTS);
+        }
+        if !warnings.is_empty() {
+            v["warnings"] = json!(warnings);
         }
         (Some(done.audio), v)
-    }
-
-    /// Only what differs from the defaults, because the rest is in the description.
-    fn changed(&self) -> Value {
-        let d = offline::defaults(self.def);
-        let moved: Vec<usize> = (0..d.len()).filter(|&i| (d[i] - self.norms[i]).abs() > 1e-6).collect();
-        if moved.is_empty() { "all at default".into() } else { view::settings(self.def, &self.norms, Some(&moved)) }
     }
 }
 
@@ -181,8 +183,11 @@ mod tests {
     #[test]
     fn a_preset_carries_changes_on_top() {
         let def = &ct_registry::find("keel").unwrap().def;
-        let n = settings(def, Some(def.presets[0].name), &json!([{ "id": "gain", "value": "-6 dB" }])).unwrap();
-        assert!((def.params[0].to_plain(n[0]) + 6.0).abs() < 1e-3);
-        assert_eq!(settings(def, Some("nope"), &Value::Null).unwrap_err().code, "unknown_preset");
+        let moving = def.library().iter().find(|e| !e.sound.movement.is_idle()).expect("a preset that moves");
+        let s = sound(def, Some(&moving.name), &json!([{ "id": "gain", "value": "-6 dB" }]), &Value::Null).unwrap();
+        assert!((def.params[0].to_plain(s.knobs[0]) + 6.0).abs() < 1e-3 && s.movement == moving.sound.movement);
+        let s = sound(def, Some(&moving.name), &Value::Null, &json!({ "routes": null })).unwrap();
+        assert!(s.movement.is_idle() && s.knobs == moving.sound.knobs);
+        assert_eq!(sound(def, Some("nope"), &Value::Null, &Value::Null).unwrap_err().code, "unknown_preset");
     }
 }

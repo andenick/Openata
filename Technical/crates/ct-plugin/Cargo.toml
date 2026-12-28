@@ -5,7 +5,14 @@ edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[features]
+default = ["agent"]
+# Lets agents on this computer reach the plugins, once the user allows it in a plugin window.
+# Without this feature the library contains no code for that at all.
+agent = ["dep:ct-bridge"]
+
 [dependencies]
+ct-bridge = { workspace = true, optional = true }
 ct-core.workspace = true
 ct-ui.workspace = true
 clack-plugin = "0.2.0"

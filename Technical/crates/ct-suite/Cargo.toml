@@ -10,6 +10,10 @@ description = "The CLAP, VST3 and Audio Unit library"
 name = "common_tone"
 crate-type = ["cdylib"]
 
+[features]
+default = ["agent"]
+agent = ["ct-plugin/agent"]
+
 [dependencies]
 ct-plugin.workspace = true
 ct-registry.workspace = true

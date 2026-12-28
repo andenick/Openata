@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Copy built plugins, Max for Live devices and the agent program to where they are looked for.
 
-usage: install.py [--dry-run] [--live-library DIR]
+usage: install.py [--dry-run] [--live-library DIR] [--programs DIR]
 
 Plugins go to your personal plugin folders, so no administrator rights are needed (Windows VST3 is
 the exception: Live only scans the common folder there). Existing Common Tone files are replaced,
@@ -26,6 +26,10 @@ elif OS == "Windows":
 else:
     CLAP, VST3, AU = HOME / ".clap", HOME / ".vst3", None
     LIBRARY = None
+if OS == "Windows":
+    PROGRAMS, PROGRAM = Path(os.environ["LOCALAPPDATA"]) / "Programs/Common Tone", "common-tone.exe"
+else:
+    PROGRAMS, PROGRAM = HOME / ".local/bin", "common-tone"
 
 # Live's own folder names for each kind of Max device.
 M4L = {
@@ -41,6 +45,7 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--dry-run", action="store_true")
     a.add_argument("--live-library", type=Path, default=LIBRARY)
+    a.add_argument("--programs", type=Path, default=PROGRAMS)
     o = a.parse_args()
     jobs = []
     for f in sorted((ROOT / "Outputs/plugins").glob("CommonTone*")):
@@ -51,6 +56,9 @@ def main():
         for kind, folder in M4L.items():
             for f in sorted((ROOT / "Outputs/max_for_live" / kind).glob("*.amxd")):
                 jobs.append((f, o.live_library / folder / "Common Tone" / f.name))
+    agent = (o.programs / PROGRAM).absolute()
+    if (ROOT / "Outputs/plugins" / PROGRAM).is_file():
+        jobs.append((ROOT / "Outputs/plugins" / PROGRAM, agent))
     if not jobs:
         raise SystemExit("Nothing to install. Run Technical/scripts/bundle.py first.")
     for src, dst in jobs:
@@ -60,8 +68,17 @@ def main():
         dst.parent.mkdir(parents=True, exist_ok=True)
         if dst.is_dir():
             shutil.rmtree(dst)
+        elif dst.exists():
+            # A program that is running cannot be written to. Unix lets go of the old file; Windows
+            # does not until it has ended.
+            try:
+                dst.unlink()
+            except PermissionError:
+                raise SystemExit(f"{dst} is in use. Close the program that uses it (your DAW or your agent) and try again.")
         (shutil.copytree if src.is_dir() else shutil.copy2)(src, dst)
     print(f"{len(jobs)} {'would be ' if o.dry_run else ''}installed. Rescan plugins in your DAW.")
+    if jobs[-1][1] == agent:
+        print(f"To connect an agent, give it this command: {agent} mcp\nSee Technical/docs/AGENTS_GUIDE.md.")
 
 
 main()

@@ -80,7 +80,7 @@ pub fn hero(h: &mut Hero) {
     // The path itself: live for the newest note, computed while nothing sounds.
     let box_ = Rect::from_min_max(pos2(h.rect.right() - side, h.rect.top() + 26.0), h.rect.max);
     let sounding = h.slot(SOUNDING) > 0.0;
-    let mut path = vec![[0.0f32; 2]; 400];
+    let mut path = vec![[0.0f32; 2]; if sounding { 400 } else { 800 }];
     if sounding {
         let (mut x, mut y) = (vec![0.0; 400], vec![0.0; 400]);
         h.sh.viz.history(TRACE_X).latest(&mut x);
@@ -93,7 +93,7 @@ pub fn hero(h: &mut Hero) {
     let mid = box_.center() + vec2(-0.12 * scale, -0.1 * scale);
     let pts: Vec<Pos2> = path.iter().map(|p| mid + vec2(p[0], -p[1]) * scale).collect();
     // Older turns fade, so the newest one can be followed.
-    for (k, part) in pts.windows(2).collect::<Vec<_>>().chunks(50).enumerate() {
+    for (k, part) in pts.windows(2).collect::<Vec<_>>().chunks(pts.len() / 8).enumerate() {
         let age = (k + 1) as f32 / 8.0;
         let line: Vec<Pos2> = part.iter().map(|w| w[0]).chain(part.last().map(|w| w[1])).collect();
         h.line_a(line, 1.0 + 1.5 * age * age, 0.25 + 0.65 * age * age);

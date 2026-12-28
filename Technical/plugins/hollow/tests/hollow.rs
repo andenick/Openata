@@ -51,18 +51,6 @@ fn levels() {
     assert!(pressed < 0.0);
 }
 
-#[test]
-fn partials() {
-    for p in ["", "Cave of fifths", "Calm organ", "Growling bass", "Singing loop", "Swarm", "Pipe in the wall"] {
-        let mut r = rig(&[]);
-        if !p.is_empty() { r.preset(p); }
-        let y = play(&mut r, 4.0, &[on(0, 36, 0.8)]);
-        let x = &y.0[48_000..];
-        let v: Vec<f32> = [32.0, 64.0, 128.0, 256.0, 512.0, 1024.0, 2048.0, 4096.0, 8192.0].iter().map(|f| db(band(x, *f, *f * 2.0) / band(x, 20.0, 20_000.0))).collect();
-        println!("{p:>18} peak {:.1} rms {:.1} loop {:.2} octaves from 32 Hz {v:.0?}", db(both(&y)), db(rms(x)), r.shared.viz.get(0));
-    }
-}
-
 /// One key, one oscillator, nothing bending it: the pitch is the note. A pair bends without moving it.
 #[test]
 fn the_note_stays_the_note() {

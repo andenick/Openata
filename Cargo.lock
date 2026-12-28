@@ -797,9 +797,22 @@ checksum = "733d43b7ebd76a65931e8de2aa077200add4902514f4bda941c99326c14937dd"
 dependencies = [
  "bitflags 2.13.2",
  "clack-common",
+ "clack-host",
  "clack-plugin",
  "clap-sys",
  "raw-window-handle",
+]
+
+[[package]]
+name = "clack-host"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "103a00f784a6477d82dc4580ea125e875074729c2703ccb29e5e9fb40bea5308"
+dependencies = [
+ "clack-common",
+ "clap-sys",
+ "libloading",
+ "objc2-foundation 0.3.2",
 ]
 
 [[package]]
@@ -1149,10 +1162,13 @@ dependencies = [
 name = "ct-agent"
 version = "0.1.0"
 dependencies = [
+ "clack-extensions",
+ "clack-host",
  "clap",
  "ct-analysis",
  "ct-bridge",
  "ct-core",
+ "ct-kits",
  "ct-registry",
  "ct-ui",
  "hound",
@@ -1480,6 +1496,7 @@ dependencies = [
  "ct-dsp",
  "ct-test",
  "ct-ui",
+ "realfft",
 ]
 
 [[package]]
@@ -1581,6 +1598,7 @@ dependencies = [
  "clack-extensions",
  "clack-plugin",
  "clap-wrapper",
+ "ct-bridge",
  "ct-core",
  "ct-ui",
  "egui-baseview",
@@ -1640,31 +1658,45 @@ dependencies = [
 name = "ct-registry"
 version = "0.1.0"
 dependencies = [
+ "ct-anvil",
  "ct-backline",
  "ct-balm",
+ "ct-bend",
  "ct-berth",
  "ct-breadth",
  "ct-ceiling",
  "ct-chorale",
  "ct-clearing",
  "ct-cloudbank",
+ "ct-compass",
  "ct-contour",
+ "ct-drawbar",
  "ct-ember",
  "ct-footing",
  "ct-graft",
+ "ct-hearth",
  "ct-hush",
  "ct-keel",
  "ct-keepsake",
  "ct-lantern",
  "ct-latch",
+ "ct-mosaic",
+ "ct-nettle",
+ "ct-orbit",
  "ct-orchard",
+ "ct-partials",
+ "ct-pixel",
  "ct-places",
  "ct-plumb",
  "ct-press",
  "ct-pump",
+ "ct-reed",
  "ct-reel",
  "ct-ride",
+ "ct-rudiment",
+ "ct-satchel",
  "ct-scatter",
+ "ct-sextet",
  "ct-shear",
  "ct-sieve",
  "ct-skew",
@@ -1676,11 +1708,17 @@ dependencies = [
  "ct-stillness",
  "ct-sway",
  "ct-sympathy",
+ "ct-tether",
+ "ct-thicket",
  "ct-thud",
  "ct-tide",
+ "ct-tine",
  "ct-tracer",
  "ct-twin",
  "ct-ui",
+ "ct-vesper",
+ "ct-vowel",
+ "ct-weather",
  "ct-whirl",
  "ct-yardstick",
 ]
@@ -1884,6 +1922,7 @@ dependencies = [
  "ct-dsp",
  "ct-test",
  "ct-ui",
+ "realfft",
 ]
 
 [[package]]
@@ -3828,6 +3867,7 @@ checksum = "e3e0adef53c21f888deb4fa59fc59f7eb17404926ee8a6f59f5df0fd7f9f3272"
 dependencies = [
  "bitflags 2.13.2",
  "block2 0.6.2",
+ "libc",
  "objc2 0.6.5",
  "objc2-core-foundation",
 ]

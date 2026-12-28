@@ -33,6 +33,8 @@ struct EditorApp {
     link: Arc<Link>,
     host: HostRef,
     zoom: f32,
+    /// Agent access when last looked at.
+    access: u32,
 }
 
 impl App for EditorApp {
@@ -47,6 +49,12 @@ impl App for EditorApp {
         let typing = ui.ctx().egui_wants_keyboard_input();
         frame.set_key_capture(if typing { KeyCapture::CaptureAll } else { KeyCapture::IgnoreAll });
         self.editor.shared.wake();
+        // Opening to agents starts a thread, which is work for the main thread.
+        let access = self.editor.shared.agent.access.load(Relaxed);
+        if self.access != access {
+            self.access = access;
+            self.host.get().request_callback();
+        }
         if self.zoom != self.editor.prefs.zoom {
             self.zoom = self.editor.prefs.zoom;
             ui.ctx().set_zoom_factor(self.zoom);
@@ -78,6 +86,7 @@ impl Window {
             link: link.clone(),
             host,
             zoom: prefs.zoom,
+            access: main.shared.state.agent.access.load(Relaxed),
         };
         let settings = EguiWindowSettings::new()
             .with_title(main.shared.plugin.def.name)

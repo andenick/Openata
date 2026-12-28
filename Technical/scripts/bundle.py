@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Build the suite and package it as CLAP, VST3 and (on macOS) Audio Units.
 
-usage: bundle.py [--out DIR] [--target TRIPLE ...] [--only slug] [--au]
+usage: bundle.py [--out DIR] [--target TRIPLE ...] [--only slug] [--au] [--no-agent]
 
-One library holds every plugin: `CommonTone.clap` and `CommonTone.vst3`. Audio Units allow four
+One library holds every plugin: `CommonTone.clap` and `CommonTone.vst3`. Next to them goes
+`common-tone`, the program that connects AI agents. `--no-agent` leaves out the program and
+everything about agents in the plugins. Audio Units allow four
 plugins per library, so `--au` builds one component per plugin instead. Two `--target`s on macOS
 are joined into a universal binary.
 """
@@ -21,22 +23,23 @@ NAME = "Common Tone"
 FILE = "CommonTone"
 OS = platform.system()
 LIB = {"Linux": "libcommon_tone.so", "Darwin": "libcommon_tone.dylib", "Windows": "common_tone.dll"}[OS]
+PROGRAM = "common-tone.exe" if OS == "Windows" else "common-tone"
 
 
 def run(*cmd, **env):
     subprocess.run([str(c) for c in cmd], cwd=ROOT, check=True, env={**os.environ, **env})
 
 
-def build(targets, only=""):
-    """Compile and return the path of one finished library."""
+def build(targets, only="", package="ct-suite", file=LIB, flags=()):
+    """Compile and return the path of one finished library or program."""
     built = []
     for t in targets or [None]:
-        run("cargo", "build", "--release", "-p", "ct-suite", *(["--target", t] if t else []), CT_ONLY=only)
+        run("cargo", "build", "--release", "-p", package, *flags, *(["--target", t] if t else []), CT_ONLY=only)
         base = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
-        built.append(base / (t or "") / "release" / LIB)
+        built.append(base / (t or "") / "release" / file)
     if len(built) == 1:
         return built[0]
-    joined = built[0].parent / f"universal_{LIB}"
+    joined = built[0].parent / f"universal_{file}"
     run("lipo", "-create", "-output", joined, *built)
     return joined
 
@@ -97,12 +100,12 @@ def suite(lib, out):
     shutil.copy2(lib, inner / f"{FILE}.{ext}")
 
 
-def audio_units(targets, out, only):
+def audio_units(targets, out, only, flags):
     listing = json.loads(subprocess.check_output(["cargo", "run", "-q", "--release", "-p", "ct-suite", "--example", "list"], cwd=ROOT))
     for p in listing:
         if only and p["slug"] != only:
             continue
-        lib = build(targets, p["slug"])
+        lib = build(targets, p["slug"], flags=flags)
         major, minor, patch = (int(x) for x in version().split("."))
         component = {
             "type": p["au_type"],
@@ -124,13 +127,19 @@ def main():
     a.add_argument("--target", action="append", default=[])
     a.add_argument("--only", default="")
     a.add_argument("--au", action="store_true")
+    a.add_argument("--no-agent", action="store_true")
     o = a.parse_args()
     o.out.mkdir(parents=True, exist_ok=True)
+    flags = ["--no-default-features"] if o.no_agent else []
     if o.au:
         assert OS == "Darwin", "Audio Units can only be built on macOS"
-        audio_units(o.target, o.out, o.only)
+        audio_units(o.target, o.out, o.only, flags)
     else:
-        suite(build(o.target, o.only), o.out)
+        suite(build(o.target, o.only, flags=flags), o.out)
+        if not o.no_agent and not o.only:
+            shutil.copy2(build(o.target, package="ct-agent", file=PROGRAM), fresh(o.out / PROGRAM))
+            if OS == "Darwin":
+                run("codesign", "--force", "--sign", os.environ.get("CODESIGN_IDENTITY", "-"), o.out / PROGRAM)
     print("\n".join(sorted(str(p) for p in o.out.iterdir())))
 
 

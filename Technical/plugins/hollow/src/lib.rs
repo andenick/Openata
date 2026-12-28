@@ -113,7 +113,9 @@ impl Camera {
         let k = ((w.phase * POINTS as f32) as usize).min(POINTS - 1);
         if k < self.last {
             if self.rolling {
-                self.cycle[self.caught.clamp(1, POINTS)..].fill(self.cycle[self.caught.clamp(1, POINTS) - 1]);
+                let end = self.caught.clamp(1, POINTS);
+                let last = self.cycle[end - 1];
+                self.cycle[end..].fill(last);
                 for (i, v) in self.cycle.iter().enumerate() {
                     c.viz.set_curve(0, self.whose * POINTS + i, *v);
                 }

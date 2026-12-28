@@ -23,18 +23,19 @@ The macros differ from the brief: Singers and Room replaced Nasal and Consonant,
 | First two resonances at six vowels | 5 % | within 1.9 % |
 | Drawn curve against the sound, 40 harmonics to 4.4 kHz | 1.5 dB | 0.21 dB |
 | Level spread over 6 keys and 4 vowels | 13 dB | 8.8 dB |
-| Full pressure on one of two notes | only that one | +5 dB, its upper harmonics +11 dB, the other note 0.00 dB |
+| Full pressure on one of two notes | only that one | +4 dB, its upper harmonics +10 dB, the other note 0.00 dB |
 | Sharpest corner while pressing, against the note held hard | 1.15 | 0.98 |
 | Per-note bend of 3.5 semitones | 1 cent | below 0.5 cent |
 | Swell, no pressure to full | 24 dB | 30 dB |
 | Voice stealing, corner against the chord | 1.5 | 0.81 |
-| Load, four-note chords of two singers, test build | 15 % | 7.7 % |
+| Load, default patch in four-note chords, test build | 15 % | 7.9 % |
+| Load, eight notes of four singers with the room | 100 % | 27 % |
 | Worst block of 64 samples | 100 % | 8 % |
 
 ## Limits
 
 - Nobody has listened to it yet: all judgements come from spectra and levels.
-- Eight notes of four singers take roughly eight times the voices of the default test chord's one singer; expect 20 to 25 % of a core in the test build.
+- Eight notes of four singers is a heavy patch, see the table; two singers sound nearly as wide in a dense chord.
 - The tube is one-dimensional. Above 5 kHz a real mouth has cross resonances that are missing.
 - Consonants are gestures, not speech: D, B and S are recognisable rather than crisp, and there are no words.
 - Phrases of four hard-pressed notes can pass 0 dBFS; Level is there for that.

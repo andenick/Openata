@@ -3,7 +3,8 @@
 //! * [`Instance`] and [`shutdown`] are for the plugin wrapper. One background thread per loaded
 //!   binary serves every instance in it, and exists only while at least one of them has access on.
 //! * [`client`] is the other end, used by the `common-tone` program.
-//! * [`offline`], [`view`] and [`change`] work without a running plugin and are shared by both ends.
+//! * [`offline`], [`view`], [`change`], [`movement`] and [`search`] work without a running plugin and
+//!   are shared by both ends.
 //!
 //! The transport is a Unix socket or a Windows named pipe that only the current user can open, plus
 //! a random token in a file that only the current user can read. There is no network port.
@@ -13,16 +14,18 @@ pub mod client;
 mod error;
 mod instance;
 mod journal;
+pub mod movement;
 pub mod offline;
 pub mod place;
 mod record;
+pub mod search;
 mod server;
 pub mod settings;
 pub mod view;
 mod wire;
 
 pub use error::Error;
-pub use instance::{Instance, list_presets};
+pub use instance::{CAMERA_RESTS, Instance, read_preset};
 pub use server::shutdown;
 
 /// Oldest and newest bridge protocol this build speaks.

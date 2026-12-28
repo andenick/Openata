@@ -70,13 +70,15 @@ pub struct Outputs {
     osc: Option<UdpSocket>,
     midi: Option<Midi>,
     pub troubles: Troubles,
+    /// The last picture's numbers went out by OSC. Whether anyone listens cannot be known.
+    pub osc_sending: bool,
 }
 
 impl Outputs {
     pub fn new(bus: std::io::Result<Bus>) -> Self {
         let mut troubles = Troubles::default();
         let bus = bus.map_err(|e| troubles.bus = Some(format!("the plugins cannot be reached: {e}"))).ok();
-        Self { bus, osc: None, midi: None, troubles }
+        Self { bus, osc: None, midi: None, troubles, osc_sending: false }
     }
     /// True if another copy of this program is feeding the plugins. Takes a moment.
     pub fn taken(&self) -> bool {
@@ -94,6 +96,7 @@ impl Outputs {
         self.send_midi(v, s, only);
     }
     fn send_osc(&mut self, v: &[f32; COUNT], s: &Settings) {
+        self.osc_sending = false;
         if !s.osc {
             (self.osc, self.troubles.osc) = (None, None);
             return;
@@ -106,10 +109,10 @@ impl Outputs {
             }
         }
         if let Some(u) = &self.osc {
-            for (c, v) in CHANNELS.iter().zip(v) {
-                // Nobody listening is not an error worth reporting.
-                let _ = u.send_to(&osc_message(c.0, *v), (Ipv4Addr::LOCALHOST, s.osc_port));
-            }
+            let to = (Ipv4Addr::LOCALHOST, s.osc_port);
+            let sent = CHANNELS.iter().zip(v).map(|(c, v)| u.send_to(&osc_message(c.0, *v), to)).filter(Result::is_ok).count();
+            // Windows reports a port without a listener now and then; that alone is no fault.
+            self.osc_sending = sent > 0;
         }
     }
     fn send_midi(&mut self, v: &[f32; COUNT], s: &Settings, only: Option<usize>) {

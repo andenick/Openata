@@ -204,14 +204,3 @@ fn held_notes_do_not_warble() {
         assert!(spread < 3.0);
     }
 }
-#[test]
-fn zz_partials() {
-    for name in ["", "Slow strings", "Glass keys", "Frozen bells", "Choir by pressure"] {
-        let mut r = Rig::new(&PLUGIN.def, SR);
-        if !name.is_empty() { r.preset(name); }
-        let y = play(&mut r, 2.0, &[on(0, 60, 0.8), press(100, 60, 0.6)]).0;
-        let x = &y[24_000..];
-        let v: Vec<f32> = (1..=16).map(|k| db(band(x, 261.6 * (k as f32 - 0.4), 261.6 * (k as f32 + 0.4)))).collect();
-        println!("{name}: {:.0?}", v.iter().map(|a| a - v[0]).collect::<Vec<_>>());
-    }
-}

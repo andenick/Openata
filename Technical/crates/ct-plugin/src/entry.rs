@@ -18,6 +18,14 @@ pub struct Suite<S: Source> {
     au: PluginFactoryAsAUv2Wrapper<Factory<S>>,
 }
 
+#[cfg(feature = "agent")]
+impl<S: Source> Drop for Suite<S> {
+    /// The host is done with the library and may unload it next, so no thread of ours may be left.
+    fn drop(&mut self) {
+        ct_bridge::shutdown();
+    }
+}
+
 struct Factory<S> {
     descriptors: Vec<PluginDescriptor>,
     source: PhantomData<S>,

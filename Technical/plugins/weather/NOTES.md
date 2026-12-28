@@ -27,9 +27,13 @@ The eight macros differ from the brief (row I8): Pitch focus, Density, Colour an
 | Drops counted against drops asked (3, 12, 60 per second) | 20 % | 10, 1, 3 % |
 | Swell: pressing one of two notes | only that one | +30.7 dB, the other 0.00 dB |
 | Largest step during a pressure sweep, against the note held | 1.2 | 0.92 |
+| Share of the wind above its third harmonic, velocity 0.3 to 1 | brighter | -22.0 to -15.5 dB |
+| The same, pressing | brighter | -18.0 to -12.0 dB at +4.3 dB level |
+| Largest step when a voice is taken, against the chord | 1.5 | 0.85 |
+| Loudest preset | +4 dBFS | -3.8 dBFS |
 | Bend of 5 semitones | 5 cents | 1.6 cents |
 | One note at velocity 0.8, five keys | -18 to -9 dBFS | -17.0 to -13.7 dBFS |
-| Load at 48 kHz, eight voices (test build) | 15 % | 4.3 % |
+| Load at 48 kHz, eight voices (test build) | 15 % | 4.9 % |
 | Worst block of 64 samples | 100 % | 4 % |
 
 ## Limits

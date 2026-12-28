@@ -176,13 +176,10 @@ impl Tube {
             self.line[(self.at + LONG - i) & (LONG - 1)] = amount * sin_turns(turns * i as f32 / n as f32);
         }
     }
-    /// One trip through the tube as it is now, 0..1, for the picture.
-    pub fn trip(&self, t: f32) -> f32 {
-        self.read((t * self.len).max(1.0))
-    }
-    /// Cents the ear is correcting by, for the tests.
-    pub fn correction(&self) -> f32 {
-        self.ear.fix * 1200.0
+    /// The wave that left the mouth `t` periods ago, 0..1, for the picture.
+    pub fn period(&self, t: f32) -> f32 {
+        let trips = if self.kind == Kind::Cane { 2.0 } else { 1.0 };
+        self.read((t * trips * self.len).clamp(1.0, LONG as f32 - 8.0))
     }
     #[inline]
     fn read(&self, back: f32) -> f32 {
@@ -211,7 +208,7 @@ impl Tube {
             (self.len, self.lip, self.fresh) = (want, b.lip, false);
             self.tongue(match self.kind {
                 Kind::Cane => 0.12,
-                Kind::Cone => 0.12,
+                Kind::Cone => 0.3,
                 Kind::Jet => 0.45,
                 Kind::Lips => 0.10,
             });
@@ -317,7 +314,7 @@ impl Tube {
         self.lp = end + a * (self.lp - end);
         let back = -0.965 * self.lp;
         // The note speaks at a third of the closing pressure and gets reedy past a half.
-        let m = 0.30 + 0.62 * blow;
+        let m = 0.31 + 0.05 * self.lip + 0.60 * blow;
         let m = m * (blow * 12.0).min(1.0) * (1.0 + 0.35 * air * self.noise);
         let gap = self.reed(m - self.jet, w) * (0.62 - 0.36 * self.lip);
         let flow = Self::slit(m, 2.0 * back, gap, 1.0);
@@ -334,9 +331,9 @@ impl Tube {
         self.lp = end + a * (self.lp - end);
         self.lp2 += self.low * (self.lp - self.lp2);
         let back = 0.94 * (self.lp - self.lp2);
-        let m = 0.55 + 0.42 * blow;
+        let m = 0.60 + 0.37 * blow;
         let m = m * (blow * 12.0).min(1.0) * (1.0 + 0.4 * air * self.noise);
-        let gap = self.reed(m - self.jet, w) * (0.78 - 0.33 * self.lip);
+        let gap = self.reed(m - self.jet, w) * (0.62 - 0.24 * self.lip);
         let flow = Self::slit(m, 2.0 * back, gap, 1.0);
         let p = 2.0 * back + flow;
         self.jet = p;
@@ -352,11 +349,11 @@ impl Tube {
         self.lp2 += self.low * (self.lp - self.lp2);
         let back = 0.82 * (self.lp - self.lp2);
         // Harder blowing makes a faster jet; a tight lip a shorter one.
-        let late = len * (0.52 - 0.08 * self.lip - 0.06 * blow);
+        let late = len * (0.52 - 0.05 * self.lip - 0.04 * blow);
         let swing = self.read(late);
         let gust = air * (0.35 + 0.65 * blow) * self.noise * 1.2;
-        let drive = 1.6 + 2.2 * blow;
-        let lean = 0.10 + 0.8 * self.lip;
+        let drive = 1.8 + 2.0 * blow;
+        let lean = 0.10 + 0.55 * self.lip;
         let jet = fast_tanh(-swing * drive + lean + gust * 0.8);
         let level = (blow * 9.0).min(1.0) * 0.2;
         self.line[self.at] = back + level * jet;

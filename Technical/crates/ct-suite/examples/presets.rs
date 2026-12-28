@@ -76,6 +76,11 @@ fn main() {
             bad.push(format!("{}: silent", e.name));
             continue;
         }
+        // The standard battery listens for one second, so a slow start fails there.
+        let first = SR as usize;
+        if d.kind != Kind::Midi && rms(&l[..first]).max(rms(&r[..first])) < 1e-4 {
+            bad.push(format!("{}: silent for the first second", e.name));
+        }
         if pk > 1.58 {
             bad.push(format!("{}: peaks at {:+.1} dBFS, the limit is +4", e.name, db(pk)));
         }

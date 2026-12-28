@@ -5,7 +5,7 @@ use crate::capture::{Source, cameras};
 use crate::engine::{Engine, HandState, View};
 use crate::hand::{BONES, Hand};
 use crate::output::{CC, midi_ports};
-use crate::settings::{Leave, Settings};
+use crate::settings::{LENS_PORT, Leave, Settings};
 use crate::shape::Learn;
 use crate::{COUNT, PER_HAND, SCENE};
 use ct_core::Family;
@@ -332,9 +332,30 @@ impl App {
         ui.label("Common Tone plugins: always, as movement sources");
         trouble(ui, &v.troubles.bus);
         ui.horizontal(|ui| {
-            ui.checkbox(&mut self.settings.osc, "OSC, this computer only, port").on_hover_text("For the Max for Live device: one message per value, /ct/right_open 0.42 and so on.");
-            ui.add(egui::DragValue::new(&mut self.settings.osc_port).range(1024..=65535).speed(1.0));
+            ui.checkbox(&mut self.settings.osc, "Send to Live (Lens)")
+                .on_hover_text("Lens is our Max for Live device. It receives the 18 numbers as OSC messages, /ct/right_open 0.42 and so on. They stay on this computer, and pictures are never among them.");
+            let (word, col) = match (self.settings.osc, v.osc_sending) {
+                (true, true) => ("sending", th.text),
+                (true, false) => ("waits for the camera", th.muted),
+                _ => ("off", th.muted),
+            };
+            let c = ui.allocate_exact_size(vec2(9.0, 16.0), Sense::hover()).0.center();
+            if v.osc_sending && self.settings.osc {
+                ui.painter().circle_filled(c, 4.0, th.text);
+            } else {
+                ui.painter().circle_stroke(c, 3.5, Stroke::new(1.2, th.muted));
+            }
+            ui.label(RichText::new(word).color(col));
         });
+        if self.settings.osc {
+            ui.horizontal(|ui| {
+                ui.label(RichText::new("This computer only, port").color(th.muted));
+                ui.add(egui::DragValue::new(&mut self.settings.osc_port).range(1024..=65535).speed(1.0)).on_hover_text("Lens listens on 9010. Change it only for other programs.");
+                if self.settings.osc_port != LENS_PORT && ui.button("Back to 9010").clicked() {
+                    self.settings.osc_port = LENS_PORT;
+                }
+            });
+        }
         trouble(ui, &v.troubles.osc);
         ui.checkbox(&mut self.settings.midi, "MIDI controllers, for hosts without our plugins");
         if self.settings.midi {

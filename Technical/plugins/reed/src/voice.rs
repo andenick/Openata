@@ -1,0 +1,240 @@
+//! The player: what lungs, tongue, lips and ears do with one note.
+
+use crate::bore::{Blow, Kind, Tube};
+use crate::*;
+use ct_dsp::filter::{Svf, SvfMode};
+use ct_dsp::synth::Adsr;
+use ct_dsp::util::{Rng, sin_turns};
+
+pub const PLAYERS: usize = 3;
+/// Points of one period shown in the picture.
+pub const SHOWN: usize = 128;
+
+/// Wanders slowly around zero with a spread of about one, without steps.
+#[derive(Clone)]
+struct Wander {
+    rng: Rng,
+    goal: f32,
+    mid: f32,
+    now: f32,
+    left: f32,
+}
+impl Wander {
+    fn new(seed: u64) -> Self {
+        let mut rng = Rng::new(seed);
+        let v = rng.bipolar();
+        Self { rng, goal: v, mid: v, now: v, left: 0.0 }
+    }
+    fn tick(&mut self, dt: f32) -> f32 {
+        self.left -= dt;
+        if self.left <= 0.0 {
+            self.left = self.rng.range(0.08, 0.4);
+            self.goal = self.rng.gaussian().clamp(-2.0, 2.0);
+        }
+        let k = (dt * 9.0).min(1.0);
+        self.mid += (self.goal - self.mid) * k;
+        self.now += (self.mid - self.now) * k;
+        self.now
+    }
+}
+
+#[derive(Clone)]
+struct Player {
+    tube: Tube,
+    mute: Svf,
+    pitch: Wander,
+    lungs: Wander,
+    vib: f32,
+    /// Fixed differences between people, -1..=1.
+    tune: f32,
+    rate: f32,
+    /// Seconds until this player comes in.
+    late: f32,
+    scoop: f32,
+    cover: [f32; 2],
+    dc: f32,
+}
+
+#[derive(Clone)]
+pub struct Voice {
+    players: [Player; PLAYERS],
+    env: Adsr,
+    finger: Finger,
+    pub key: u8,
+    vel: f32,
+    age: f32,
+    gain: f32,
+    kind: Kind,
+    rng: Rng,
+    /// Loudness, treble limit and mute at the end of the last chunk.
+    loud: f32,
+    dull: f32,
+    muted: f32,
+    pub hz: f32,
+    pub breath: f32,
+}
+
+/// Settings shared by all voices in one chunk.
+pub struct Common {
+    pub dt: f32,
+    pub sr: f32,
+    pub players: usize,
+    pub wheel: f32,
+}
+
+impl Voice {
+    pub fn new(seed: u64) -> Self {
+        let mut rng = Rng::new(seed * 733 + 5);
+        let players = std::array::from_fn(|i| {
+            let s = seed * 64 + i as u64 * 11 + 1;
+            let own = if i == 0 { 0.2 } else { 1.0 };
+            Player { tube: Tube::new(s), mute: Svf::new(), pitch: Wander::new(s + 1), lungs: Wander::new(s + 2), vib: rng.uniform(), tune: rng.bipolar() * own, rate: rng.bipolar(), late: 0.0, scoop: 0.0, cover: [0.0; 2], dc: 0.0 }
+        });
+        Self { players, env: Adsr::new(), finger: Finger::default(), key: 60, vel: 0.8, age: 0.0, gain: 1.0, kind: Kind::Cane, rng, loud: 0.0, dull: 0.1, muted: 0.0, hz: 220.0, breath: 0.0 }
+    }
+    pub fn prepare(&mut self, sr: f32) {
+        self.env.prepare(sr);
+        self.env.reset();
+        for p in &mut self.players {
+            p.mute.prepare(sr);
+            p.mute.set(SvfMode::Lowpass, 5000.0, 2.2, 0.0);
+        }
+    }
+    pub fn set_times(&mut self, attack: f32, release: f32) {
+        self.env.set(attack, 200.0, 1.0, release);
+    }
+    pub fn active(&self) -> bool {
+        self.env.is_active()
+    }
+    pub fn start(&mut self, key: u8, vel: f32, c: &Ctx, touch: &Touch) {
+        (self.key, self.vel, self.age, self.gain) = (key, vel, 0.0, 1.0);
+        self.kind = Kind::ALL[c.choice(KIND).min(3)];
+        self.finger.start(touch, key);
+        let loose = c.get(LOOSE);
+        for (i, p) in self.players.iter_mut().enumerate() {
+            p.tube.reset(self.kind);
+            p.mute.reset();
+            (p.cover, p.dc) = ([0.0; 2], 0.0);
+            p.vib = self.rng.uniform();
+            p.late = if i == 0 { 0.0 } else { loose * self.rng.range(0.003, 0.03) };
+            // Reeds and lips reach the note from below; a flute starts a little flat too.
+            p.scoop = -loose * self.rng.range(15.0, 70.0) * (1.3 - 0.7 * vel);
+        }
+        (self.loud, self.breath, self.muted) = (0.0, 0.0, -1.0);
+        self.env.reset();
+        self.env.trigger();
+    }
+    /// A slur: new fingering on the same breath.
+    pub fn slur(&mut self, key: u8, vel: f32, touch: &Touch) {
+        self.key = key;
+        self.vel += 0.5 * (vel - self.vel);
+        self.finger.bend = touch.bend(key);
+    }
+    pub fn release(&mut self) {
+        self.env.release();
+    }
+
+    /// Adds this voice to `l` and `r`. `gain` is where the stealing fade ends.
+    pub fn render(&mut self, c: &Ctx, k: &Common, touch: &Touch, held: bool, pitch: f32, gain: f32, l: &mut [f32], r: &mut [f32]) {
+        self.finger.follow(touch, self.key, held, c.n, k.sr);
+        let (press, slide) = (self.finger.pressure * c.get(PRESS), self.finger.slide * c.get(SLIDE));
+        let to = |i: usize, n: usize, v: f32| if c.choice(i) == n { v } else { 0.0 };
+        self.age += k.dt;
+        let mut env = 0.0;
+        for _ in 0..c.n {
+            env = self.env.tick();
+        }
+
+        // --- Lungs and lips. ---
+        let blow = to(PRESS_TO, 0, press);
+        let growl = c.get(GROWL) + to(PRESS_TO, 1, press.abs());
+        let base = if c.choice(PRESS_TO) == 3 {
+            let p = press.abs().min(1.0);
+            0.02 + 0.95 * p
+        } else {
+            (c.get(BREATH) + c.get(DYNAMICS) * 0.8 * (self.vel - 0.75) + 0.85 * blow + 0.2 * growl).max(0.05)
+        };
+        let effort = base.clamp(0.0, 1.0);
+        let tongue = c.get(TONGUE);
+        let hit = (-self.age / 0.022).exp();
+        let breath = (0.10 + 0.90 * effort + 0.25 * tongue * hit) * env.sqrt();
+        let lip = (c.get(LIP) + to(SLIDE_TO, 0, slide) + 0.15 * blow).clamp(0.0, 1.0);
+        let note = pitch + self.finger.bend;
+        let hz = 440.0 * 2f32.powf((note - 69.0) / 12.0);
+        let air = c.get(AIR) + to(SLIDE_TO, 2, slide.abs());
+        let air = (air * air * 1.4 + 0.02 + tongue * hit * if self.kind == Kind::Jet { 1.6 } else { 0.5 }).min(2.0);
+
+        // The four pipes are not equally loud, and only two of them get louder by themselves.
+        let own = match self.kind {
+            Kind::Cane => 0.62 * (0.45 + 0.55 * effort),
+            Kind::Cone => 0.42 * (0.16 + 0.84 * effort),
+            Kind::Jet => 0.36 * (0.20 + 0.80 * effort),
+            Kind::Lips => 0.45 * (0.50 + 0.50 * effort) * (220.0 / hz).powf(0.3).clamp(0.5, 1.5),
+        };
+        let swell = if c.choice(PRESS_TO) == 3 { let p = press.abs().min(1.0); 0.12 + 0.88 * p * (2.0 - p) } else { 1.0 };
+        let loud = own * env * swell / (k.players as f32).sqrt();
+        // Soft playing covers the treble.
+        let open = c.get(BELL) - 0.5 * to(SLIDE_TO, 1, slide.abs());
+        let limit = hz * 1.5 + (700.0 + 18_000.0 * effort.powf(2.2)) * 4f32.powf(open - 0.5);
+        let dull = 1.0 - (-std::f32::consts::TAU * limit / k.sr).exp();
+        let mute = (c.get(MUTE) + to(SLIDE_TO, 1, slide)).clamp(0.0, 1.0);
+
+        // --- One pass per player. ---
+        let grow = ((self.age - c.get(VIB_DELAY) * 1e-3) / 0.4).clamp(0.0, 1.0);
+        let depth = c.get(VIBRATO) * grow * grow * (3.0 - 2.0 * grow) * (0.6 + 0.6 * effort) + 70.0 * (to(PRESS_TO, 2, press.abs()) + to(SLIDE_TO, 3, slide.abs()) + k.wheel);
+        let (loose, spread) = (c.get(LOOSE), c.get(SPREAD));
+        let scoop = (-self.age / 0.035).exp();
+        // Flutes and brass swell with the vibrato, reeds mostly bend.
+        let pulse = if self.kind == Kind::Jet { 0.0045 } else { 0.002 };
+        let mut lane = [0.0f32; 32];
+        let n = c.n as f32;
+        for (i, p) in self.players.iter_mut().enumerate().take(k.players) {
+            p.late -= k.dt;
+            p.vib = (p.vib + k.dt * c.get(VIB_RATE) * (1.0 + 0.1 * loose * p.rate)).fract();
+            let wave = sin_turns(p.vib);
+            let (drift, sway) = (p.pitch.tick(k.dt), p.lungs.tick(k.dt));
+            let cents = depth * wave + loose * (5.0 * drift + 9.0 * p.tune) + p.scoop * scoop;
+            let on = if p.late > 0.0 { 0.0 } else { 1.0 };
+            let lane = &mut lane[..c.n];
+            lane.fill(0.0);
+            let blow = Blow { hz: hz * 2f32.powf(cents / 1200.0), breath: on * breath * (1.0 + loose * 0.05 * sway + pulse * depth * wave), lip, bell: c.get(BELL), air, growl: growl.min(1.5), blare: c.get(BLARE) * effort * effort };
+            p.tube.run(&blow, k.sr, lane);
+            if mute > 0.003 || self.muted > 0.003 {
+                p.mute.set_freq(5200.0 * 13f32.powf(-mute) * (1.0 + 0.1 * sway * loose));
+            }
+            let place = if k.players == 1 { 0.0 } else { spread * (i as f32 - 0.5 * (k.players - 1) as f32) * 2.0 / (k.players - 1) as f32 };
+            let place = (place * 0.9 + if k.players == 1 { spread * 0.3 * ((self.key % 5) as f32 - 2.0) / 2.0 } else { 0.0 }).clamp(-1.0, 1.0);
+            let (gl, gr) = ((1.0 - place).sqrt(), (1.0 + place).sqrt());
+            let was = if self.muted < 0.0 { mute } else { self.muted };
+            let (mut g, mut a, mut m) = (self.gain * self.loud, self.dull, was);
+            let (dg, da, dm) = ((gain * loud - g) / n, (dull - a) / n, (mute - m) / n);
+            let sway = 1.0 + (0.04 * sway * loose + pulse * depth * wave).clamp(-0.6, 0.6);
+            for (j, x) in lane.iter().enumerate() {
+                g += dg;
+                a += da;
+                m += dm;
+                p.dc += 0.0016 * (x - p.dc);
+                p.cover[0] += a * (x - p.dc - p.cover[0]);
+                p.cover[1] += a * (p.cover[0] - p.cover[1]);
+                let mut y = p.cover[1];
+                if mute > 0.0 || was > 0.0 {
+                    let w = p.mute.tick(y);
+                    y += (1.6 * w - y) * (m * 4.0).min(1.0);
+                }
+                l[j] += y * g * gl * sway;
+                r[j] += y * g * gr * sway;
+            }
+        }
+        (self.gain, self.loud, self.dull, self.muted) = (gain, loud, dull, mute);
+        (self.hz, self.breath) = (hz, breath.min(1.0));
+    }
+    /// One period of the pressure at the mouth, for the picture.
+    pub fn show(&self, viz: &Viz) {
+        for i in 0..SHOWN {
+            viz.set_curve(0, i, self.players[0].tube.period(i as f32 / SHOWN as f32));
+        }
+    }
+    pub fn kind(&self) -> usize {
+        self.kind as usize
+    }
+}

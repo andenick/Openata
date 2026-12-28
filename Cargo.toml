@@ -12,7 +12,7 @@ publish = false
 ct-core = { path = "Technical/crates/ct-core" }
 ct-dsp = { path = "Technical/crates/ct-dsp" }
 ct-ui = { path = "Technical/crates/ct-ui" }
-ct-plugin = { path = "Technical/crates/ct-plugin" }
+ct-plugin = { path = "Technical/crates/ct-plugin", default-features = false }
 ct-registry = { path = "Technical/crates/ct-registry" }
 ct-test = { path = "Technical/crates/ct-test" }
 ct-analysis = { path = "Technical/crates/ct-analysis" }

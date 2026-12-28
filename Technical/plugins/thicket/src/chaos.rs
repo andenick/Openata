@@ -57,13 +57,13 @@ impl Chaos {
         ((h / (0.95 / c).min(REACH)).ceil() as usize).clamp(1, 16)
     }
     /// One sample. `master` = (cos, sin) of the note's own phase, `hold` how firmly the system is
-    /// kept to it, `h` the model time of a sample split into `sub` steps, `push` a force on x.
+    /// kept to it, `loose` how much a turn's size hurries or slows it, `h` the model time of a sample split into `sub` steps, `push` a force on x.
     #[inline]
-    pub fn tick(&mut self, master: [f32; 2], hold: f32, h: f32, sub: usize, c: f32, push: f32) {
+    pub fn tick(&mut self, master: [f32; 2], hold: f32, loose: f32, h: f32, sub: usize, c: f32, push: f32) {
         // Sine of the angle between the note and the system.
         let r = (self.x * self.x + self.y * self.y).sqrt() + 1e-3;
         let late = (master[1] * self.x - master[0] * self.y) / r;
-        let h = h * (1.0 + hold * late) / sub as f32;
+        let h = h * (1.0 + hold * late + loose * (self.peak / c - 1.6)) / sub as f32;
         let mut s = [self.x, self.y, self.z];
         for _ in 0..sub {
             let go = |k: [f32; 3], t: f32| [s[0] + t * k[0], s[1] + t * k[1], s[2] + t * k[2]];
@@ -86,9 +86,11 @@ impl Chaos {
         self.top = self.top.max(self.x);
     }
 }
-/// Model time per sample at `hz`.
-pub fn stride(hz: f32, sr: f32) -> f32 {
-    TAU * hz / (sr * PACE)
+/// Model time per sample at `hz`. The free system turns up to 5 % faster at small `c`; the curve is
+/// fitted to measured turns and leaves at most 10 cents for the pull to correct.
+pub fn stride(hz: f32, sr: f32, c: f32) -> f32 {
+    let cents = 105.0 / c - 1.6 * c;
+    TAU * hz / (sr * PACE) * (1.0 - cents * 5.78e-4)
 }
 
 pub const COLUMNS: usize = 230;
@@ -104,7 +106,7 @@ pub fn diagram() -> &'static [[f32; TURNS]] {
             let mut seen = 0;
             // 40 steps per turn; the first 60 turns are left out while the system settles.
             for _ in 0..(TURNS + 62) * 42 {
-                s.tick([0.0, 0.0], 0.0, TAU / 40.0 / PACE, 2, c, 0.0);
+                s.tick([0.0, 0.0], 0.0, 0.0, TAU / 40.0 / PACE, 2, c, 0.0);
                 if s.turns != seen {
                     seen = s.turns;
                     if let Some(t) = (seen as usize).checked_sub(60).and_then(|k| col.get_mut(k)) {
@@ -116,14 +118,14 @@ pub fn diagram() -> &'static [[f32; TURNS]] {
         all
     })
 }
-/// Twelve turns of the free system at `edge`, as (x, y) in shares of `c`.
+/// Turns of the free system at `edge`, as (x, y) in shares of `c`.
 pub fn portrait(edge: f32, out: &mut [[f32; 2]]) {
     let c = edge_to_c(edge);
     let mut s = Chaos::start(c, 0.3);
-    for k in 0..1600 + out.len() {
-        s.tick([0.0, 0.0], 0.0, TAU / 40.0 / PACE, 2, c, 0.0);
-        if k >= 1600 {
-            out[k - 1600] = [s.x / c, s.y / c];
+    for k in 0..3200 + out.len() {
+        s.tick([0.0, 0.0], 0.0, 0.0, TAU / 80.0 / PACE, 1, c, 0.0);
+        if k >= 3200 {
+            out[k - 3200] = [s.x / c, s.y / c];
         }
     }
 }

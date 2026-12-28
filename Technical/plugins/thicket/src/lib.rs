@@ -23,7 +23,7 @@ params! {
     WIND = P::pct("wind", "Wind", 0.25).desc("Slow gusts that push Edge up and down, differently for every note.");
     CUTOFF = P::log("cutoff", "Cutoff", 80.0, 18_000.0, 3200.0).unit(Unit::Hz).desc("Low-pass filter over the whole note. It follows the keys half way.");
     FLARE = P::bipolar("flare", "Flare", 0.3).desc("Pushes Edge over at the start of a note and lets it calm down. Negative values start calm and grow wild.");
-    LEASH = P::pct("leash", "Leash", 0.85).desc("How firmly the chaos is held to the key. Below about 40 % its timing wavers; near zero a wild note strays from its pitch.");
+    LEASH = P::pct("leash", "Leash", 0.85).desc("How firmly the chaos is held to the key. Down to about 20 % the pitch is safe. Below that a wild note begins to crack and stray like a voice.");
     RELEASE = P::skew("release", "Release", 10.0, 8000.0, 700.0, 700.0).unit(Unit::Ms).desc("How long a note takes to die away after you let go.");
     INTERVAL = P::choice("interval", "Interval", &["Octave down", "Fourth", "Fifth", "Octave", "Twelfth", "Two octaves"], 3).group("Growth").desc("What Branch plays against the key.");
     GRAFT = P::pct("graft", "Graft", 0.12).group("Growth").desc("Lets Branch shake the main system. The two turn at different speeds, so the note gets a rhythm inside each cycle.");
@@ -180,7 +180,9 @@ impl Processor for Thicket {
         // A new interval is reached by a quick slide.
         self.ratio += (RATIOS[c.choice(INTERVAL).min(5)] - self.ratio) * ease(12.0);
         let (ratio, graft, herd) = (self.ratio, c.get(GRAFT), c.get(HERD));
-        let hold = 0.05 + 1.25 * c.get(LEASH).powi(2);
+        let hold = 1.25 * c.get(LEASH).powi(2);
+        // Off the leash, big turns hurry and small ones drag, like a voice that cracks.
+        let loose = 0.16 * (1.0 - c.get(LEASH)).powi(2);
         let (root, reso) = (c.get(ROOT), 0.6 + 5.0 * c.get(RESONANCE).powi(2));
         let step = 1.0 / n as f32;
         let mut sounding = 0;
@@ -248,9 +250,9 @@ impl Processor for Thicket {
 
             let (fade0, fade1) = self.pool.fade[i];
             let inc = [hz as f64 / sr as f64, (hz * ratio).min(0.22 * sr) as f64 / sr as f64];
-            let h = [stride(hz, sr), stride((hz * ratio).min(0.22 * sr), sr)];
-            // The branch stays short of its own wildest range, so that the interval can be heard.
+                        // The branch stays short of its own wildest range, so that the interval can be heard.
             let calm = |c: f32| 1.4 + (c - 1.4) * 0.6;
+            let h = [stride(hz, sr, v.now.c), stride((hz * ratio).min(0.22 * sr), sr, calm(v.now.c))];
             // Graft can lift c by a third.
             let hot = v.now.c.max(from.c) * (1.0 + 0.35 * graft);
             let sub = [Chaos::substeps(hz, sr, hot), Chaos::substeps((hz * ratio).min(0.22 * sr), sr, calm(hot))];
@@ -262,7 +264,7 @@ impl Processor for Thicket {
             let (b0, b1) = (even(calm(from.c)), even(calm(v.now.c)));
             let pull = 0.45 * herd * herd;
             // Folds that would reach past the top of the band are held back.
-            let fold_top = ((0.4 * sr / hz - 3.0) / 2.2).max(0.5);
+            let fold_top = ((0.33 * sr / hz - 3.0) / 2.6).max(0.5);
             let drawing = i == self.newest;
             for j in 0..n {
                 let t = (j + 1) as f32 * step;
@@ -272,10 +274,10 @@ impl Processor for Thicket {
                 let bough = d.x * mix(b0, b1);
                 let shaken = (cc * (1.0 + 0.35 * graft * bough)).clamp(1.2, C_TOP + 0.4);
                 let apart = pull * (b.x - a.x);
-                a.tick(arm[0], hold, h[0], sub[0], shaken, apart);
-                b.tick(arm[0], hold, h[0], sub[0], shaken, -apart);
+                a.tick(arm[0], hold, loose, h[0], sub[0], shaken, apart);
+                b.tick(arm[0], hold, loose, h[0], sub[0], shaken, -apart);
                 if branch > 1e-4 || graft > 1e-4 {
-                    d.tick(arm[1], hold, h[1], sub[1], calm(cc), 0.0);
+                    d.tick(arm[1], hold, loose, h[1], sub[1], calm(cc), 0.0);
                 }
                 for (a, d) in arm.iter_mut().zip(&spin) {
                     *a = [a[0] * d[0] - a[1] * d[1], a[0] * d[1] + a[1] * d[0]];
@@ -342,7 +344,7 @@ pub static PLUGIN: Plugin = Plugin {
         kind: Kind::Instrument,
         family: Family::Synth,
         tagline: "Playable chaos that stays in tune",
-        guide: "Use Thicket for sounds that feel alive: purring keys, growling basses, torn leads, uneasy pads. Every note is a small chaotic system kept in step with the key, so it can rage without losing its pitch. Set Edge just below 37 % and let pressure push single notes over it: that is the instrument. Bite adds sharpness, Branch a second system at an interval, Wind slow life. Lower Leash only when you want the pitch to stray. For bass use Mono, Root up and Cutoff low; put it before distortion, not after.",
+        guide: "Use Thicket for sounds that feel alive: purring keys, growling basses, torn leads, uneasy pads. Every note is a small chaotic system kept in step with the key, so it can rage without losing its pitch. Set Edge just below 37 % and let pressure push single notes over it: that is the instrument. Bite adds sharpness, Branch a second system at an interval, Wind slow life. Take Leash below 20 % only when you want the pitch to stray. For bass use Mono, Root up and Cutoff low; put it before distortion, not after.",
         params: PARAMS,
         presets: &[
             Preset { name: "Purring keys", desc: "Calm, round keys that growl when you lean on them", values: &[("edge", 0.22), ("bite", 0.25), ("branch", 0.12), ("interval", 3.0), ("wind", 0.12), ("cutoff", 2400.0), ("flare", 0.35), ("sustain", 0.45), ("decay", 1800.0), ("release", 500.0), ("velocity", 0.8), ("space", 0.2)] },
@@ -352,7 +354,7 @@ pub static PLUGIN: Plugin = Plugin {
             Preset { name: "Reed in the wind", desc: "Played by pressure alone: lean in to blow", values: &[("edge", 0.3), ("bite", 0.7), ("branch", 0.0), ("graft", 0.15), ("interval", 4.0), ("wind", 0.4), ("wind_rate", 1.2), ("cutoff", 2600.0), ("flare", 0.0), ("attack", 25.0), ("sustain", 1.0), ("release", 250.0), ("press_to", 4.0), ("press", 1.0), ("slide_to", 3.0), ("slide", 0.6), ("space", 0.35)] },
             Preset { name: "Thorn plucks", desc: "Short notes that start wild and end pure", values: &[("edge", 0.12), ("bite", 0.55), ("branch", 0.2), ("interval", 5.0), ("flare", 0.9), ("flare_time", 300.0), ("cutoff", 2200.0), ("attack", 1.0), ("decay", 700.0), ("sustain", 0.0), ("release", 500.0), ("velocity", 0.9), ("space", 0.3)] },
             Preset { name: "Two trees", desc: "Main system and fifth shake each other into a rhythm", values: &[("edge", 0.42), ("bite", 0.35), ("branch", 0.7), ("graft", 0.85), ("interval", 2.0), ("wind", 0.3), ("cutoff", 3000.0), ("flare", 0.1), ("sustain", 0.9), ("release", 900.0), ("space", 0.3)] },
-            Preset { name: "Off the leash", desc: "Lead whose pitch strays when pressed, for effects and solos", values: &[("edge", 0.5), ("bite", 0.6), ("leash", 0.3), ("branch", 0.1), ("wind", 0.3), ("cutoff", 5200.0), ("sustain", 0.95), ("voices", 1.0), ("glide", 70.0), ("press", 1.0), ("release", 300.0), ("root", 0.0), ("space", 0.35)] },
+            Preset { name: "Off the leash", desc: "Lead whose pitch strays when pressed, for effects and solos", values: &[("edge", 0.5), ("bite", 0.6), ("leash", 0.12), ("branch", 0.1), ("wind", 0.3), ("cutoff", 5200.0), ("sustain", 0.95), ("voices", 1.0), ("glide", 70.0), ("press", 1.0), ("release", 300.0), ("root", 0.0), ("space", 0.35)] },
         ],
         bank: include_str!("../presets.json"),
         meters: &[

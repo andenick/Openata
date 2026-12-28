@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Regenerate ct-registry, the list of every plugin in Technical/plugins.
+"""Regenerate ct-registry, the list of every finished plugin in Technical/plugins.
+
+A plugin counts as finished when it has a NOTES.md, which its author writes last.
 
 usage: sync_registry.py [--check]   (--check only reports whether the crate is up to date)
 """
@@ -14,7 +16,7 @@ CRATE = TECHNICAL / "crates" / "ct-registry"
 def plugins():
     for d in sorted((TECHNICAL / "plugins").iterdir()):
         lib = d / "src" / "lib.rs"
-        if (d / "Cargo.toml").exists() and lib.exists() and re.search(r"pub static PLUGIN\b", lib.read_text()):
+        if (d / "Cargo.toml").exists() and (d / "NOTES.md").exists() and lib.exists() and re.search(r"pub static PLUGIN\b", lib.read_text()):
             yield d.name
 
 

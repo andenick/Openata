@@ -79,7 +79,7 @@ pub fn hero(h: &mut Hero) {
         (lo, hi) = (lo.min(p), hi.max(p));
     }
     let per_row = ((hi - lo) / 14.0).max(1.0);
-    let low = if hi - lo < 14.0 { 0.5 * (hi + lo) - 7.0 } else { lo };
+    let low = if hi - lo < 14.0 { (0.5 * (hi + lo) - 7.0).floor() } else { lo };
     let row = |p: f32| ((p - low) / per_row).clamp(0.0, ROWS as f32 - 1.0);
     for i in 0..COLUMNS {
         for r in 0..ROWS {

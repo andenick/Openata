@@ -9,12 +9,12 @@ A free, open-source suite of effects, instruments and MIDI tools for Ableton Liv
 | Core, interface, CLAP and VST3 wrapper | Works on Linux; `clap-validator` and `pluginval` passed with the first plugin loaded, not yet repeated with all of them |
 | Movement: LFOs, steps, recorded moves, touch and camera, built into every plugin | Works in tests and pictures |
 | Shared DSP library | Done, measured, 109 tests |
-| Effects | All 40 built, with their own tests. A performance review is under way |
-| Instruments | Thud finished. 28 being built, some may not compile |
+| Effects | All 41 built and passing their tests, including slowest-block and movement checks. A performance review is under way |
+| Instruments | 21 of 29 written and in the suite, being tested; 8 still being written |
 | Presets | Essentials in every finished plugin; larger grouped collections are drafts being measured |
 | Kits: presets of several plugins that belong together | 28 written, see [KITS.md](Technical/docs/KITS.md). 10 balanced; 18 wait for instruments |
 | Common Tone Camera: hands as controllers | Being built. Never tried with a real camera |
-| Max for Live | 41 devices built and tested in our own simulator, never opened in Max. 4 more being built |
+| Max for Live | 45 devices built and tested in our own simulator, never opened in Max. Shared faults are being fixed |
 | Agent access | Server, `common-tone` program and guide work in tests; not connected to the plugins yet |
 | macOS, Windows, Audio Units | Build workflow written, never run |
 

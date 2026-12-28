@@ -167,3 +167,22 @@ fn stealing_is_silent() {
     println!("sharpest corner at the theft is {ratio:.2} times the chord's own");
     assert!(ratio < 1.5);
 }
+
+/// Processor time of this thread in seconds, which other programs do not disturb much.
+fn cpu() -> f64 {
+    let s = std::fs::read_to_string("/proc/thread-self/schedstat").unwrap_or_default();
+    s.split(' ').next().and_then(|v| v.parse::<f64>().ok()).map_or(0.0, |ns| ns * 1e-9)
+}
+/// Eight notes of four singers: the most it can be asked to do.
+#[test]
+fn full_choir_fits() {
+    let mut rig = plain(SR);
+    rig.set(&[("singers", 4.0), ("room", 0.4)]);
+    let z = vec![0.0; 48_000];
+    let ev: Vec<Timed> = (0..8).map(|k| on(0, 45 + 4 * k, 0.8)).collect();
+    let t = cpu();
+    rig.run(&z, &z, None, &ev);
+    let load = (cpu() - t) * 100.0;
+    println!("32 singers load one core {load:.0} %");
+    assert!(load < 100.0);
+}

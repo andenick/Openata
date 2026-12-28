@@ -1,12 +1,14 @@
 # Common Tone and AI agents
 
-An agent such as Claude can look at the Common Tone plugins in your project, measure what they do to the sound, try settings without you hearing them, and change them. It can also render any plugin without a DAW. The same functions are available as commands for you and your scripts.
+An agent such as Claude can look at the Common Tone plugins in your project, measure what they do to the sound, try settings without you hearing them, and change them. It can also search all presets and kits, set up movement (LFOs, steps and so on), and render any plugin without a DAW. The same functions are available as commands for you and your scripts.
 
 Everything goes through one program, `common-tone`. It runs on your computer and opens no network port.
 
 ## Setting up
 
-**1. Install the program.** You need [Rust](https://rustup.rs).
+**1. Install the program.** `Technical/scripts/bundle.py` builds it together with the plugins, and `Technical/scripts/install.py` copies everything to its place and prints the full path of the program: `~/.local/bin/common-tone` on macOS and Linux, `%LOCALAPPDATA%\Programs\Common Tone\common-tone.exe` on Windows. In a downloaded package it lies next to the plugins; put it wherever you like.
+
+To build only the program you need [Rust](https://rustup.rs) (and on Linux nothing else):
 
 ```sh
 cargo install --path Technical/crates/ct-agent
@@ -55,9 +57,10 @@ Any client that can start a local MCP server works. Clients that only connect to
 - **Access is never saved in a project.** Opening someone else's project cannot let an agent in.
 - **Only you can grant access**, in the plugin window or with `common-tone agent enable`. An agent that can run commands on your computer could run that command too. If that worries you, start your DAW with the environment variable `COMMON_TONE_AGENT=off`, which overrides everything.
 - **Only your user account can connect.** Plugins listen on a local socket (macOS, Linux) or a named pipe (Windows) and ask for a random password, which is new each time and stored in a file only you can read. This does not protect you from other programs running under your own account: they can read whatever you can.
-- **You see what happens.** The plugin window shows who changed what and why. Each change is one undo step. Agents cannot write to a knob while you hold it, and undoing an agent's work leaves your own edits alone.
-- **Volume is guarded.** A change is refused if it would make the sound more than 6 LU louder, or push the true peak above full scale and more than 3 dB above where it was. If the output still turns out much too loud in the first 8 seconds, the change is taken back. Presets are only covered by this second check. This is a safety net, not a limiter: keep your monitors at a sane level.
+- **You see what happens.** The plugin window shows who changed what and why, and whether anybody can connect at the moment. Each change is one undo step. Agents cannot write to a knob while you hold it, and undoing an agent's work leaves your own edits alone.
+- **Volume is guarded.** A change is refused if it would make the sound more than 6 LU louder, or push the true peak above full scale and more than 3 dB above where it was. Movement counts at its loudest point, even if it takes a minute to get there. If the output still turns out much too loud in the first 8 seconds, or during the first full cycle of a slower movement, the change is taken back. Presets are only covered by this second check. This is a safety net, not a limiter: keep your monitors at a sane level.
 - **Files.** An agent can write WAV files to one folder (`Renders` in the Common Tone folder, or what you pass as `common-tone mcp --out-dir`) and save presets under new names. It replaces a render only when it asks to, never replaces a preset, and cannot delete anything.
+- **Leaving it out.** `Technical/scripts/bundle.py --no-agent` builds plugins that contain no code for agents. The Agent button then says so.
 - **What leaves your computer.** Audio stays here. Measurements, settings, plugin names and track names go to the agent, and so to whichever company runs its model.
 
 The Common Tone folder is `~/Library/Application Support/Common Tone` on macOS, `%APPDATA%\Common Tone` on Windows and `~/.config/Common Tone` on Linux.
@@ -68,7 +71,7 @@ The Common Tone folder is `~/Library/Application Support/Common Tone` on macOS, 
 - It sees Common Tone plugins only. It does not see other plugins, clips, faders, automation or the arrangement.
 - It cannot press play, add or remove plugins, or record notes. To measure an effect, the music has to play.
 - It cannot tell your edits from the host's automation: both are reported as "user or host". A change to an automated parameter lasts until the automation moves it again.
-- `ct_try` uses recorded input for effects. For instruments it plays a built-in phrase, because the notes of your project are not recorded. Sidechain signals are not recorded either.
+- `ct_try` uses recorded input for effects. For instruments it plays a built-in phrase, because the notes of your project are not recorded. Sidechain signals are not recorded either, and the camera counts as switched off. Movement starts at the first beat of the song.
 - `ct_measure` compares two moments of live playback. If the music differs, the answer says so. `ct_try` is exact, because it uses the same input for everything.
 
 ## Tools
@@ -77,17 +80,26 @@ All take `format`: `concise` (default) or `detailed`.
 
 | Tool | What it does | Main inputs |
 |---|---|---|
-| `ct_find` | Running instances, or the catalogue searched by purpose | `scope`: `running` or `catalogue`, `query` |
-| `ct_describe` | Guide, parameters with units and ranges, presets, meters | `plugin`, `params` |
-| `ct_get` | Current values, meters, recent agent changes | `instance`, `params` |
+| `ct_find` | Running instances; or all plugins, all factory presets or all kits, searched by purpose, mood, genre or tag | `scope`: `running`, `catalogue`, `presets` or `kits`, `query` |
+| `ct_describe` | Guide, parameters with units and ranges, presets by group, meters, what can move; or the tracks of a kit | `plugin` and `params`, or `kit` |
+| `ct_get` | Current values, movement, meters, recent agent changes | `instance`, `params` |
 | `ct_measure` | Measures input, output and the difference while music plays | `instance`, `seconds` (0.4 to 30), `since_transaction`, `compare_to` |
-| `ct_try` | Compares up to four alternatives over the same recorded input, silently | `instance`, `candidates`, `seconds` (1 to 20) |
-| `ct_set` | Changes parameters as one step, all or nothing | `instance`, `changes`, `reason`, `if_revision`, `op_id` |
+| `ct_try` | Compares up to four alternatives over the same recorded input, silently | `instance`, `candidates` (each with `changes`, `movement` or both), `seconds` (1 to 20) |
+| `ct_set` | Changes parameters, movement or both as one step, all or nothing | `instance`, `changes`, `movement`, `reason`, `if_revision`, `op_id` |
 | `ct_undo` | Takes back one agent change, or all | `instance`, `transaction` (`tx-3` or `all`), `force` |
-| `ct_preset` | Lists, loads or saves presets | `action`, `instance` or `plugin`, `name` |
-| `ct_render` | Runs a plugin with no DAW, measures it and saves a WAV | `plugin`, `preset`, `changes`, `source` or `notes`, `seconds` (up to 60), `file`, `overwrite` |
+| `ct_preset` | Lists, reads, loads or saves presets, with their movement | `action`, `instance` or `plugin`, `query`, `name` |
+| `ct_render` | Runs a plugin with no DAW, measures it and saves a WAV | `plugin`, `preset`, `changes`, `movement`, `source` or `notes`, `seconds` (up to 60), `file`, `overwrite` |
 
-**Values** are absolute: a number in the parameter's unit, or text with a unit (`"-6 dB"`, `"2 kHz"`, `"120 ms"`). Choices go by name, switches by true or false.
+**Values** are absolute and best written as text with a unit: `"-6 dB"`, `"2 kHz"`, `"120 ms"`, `"30 %"`, `"20 L"`. Choices go by name, switches by true or false. A bare number counts in the parameter's unit, so `-6` for a gain is -6 dB. Percent and pan are the exception: a bare number is refused with the code `ambiguous`, because 0.3 means 30 % in `presets.json` but 0.3 % when typed into a knob. The answer spells out both. What a tool shows can be written back as it is.
+
+**Movement** is written as in `presets.json`, described in [PRESET_GUIDE.md](PRESET_GUIDE.md):
+
+```json
+{"lfo1": {"shape": "Triangle", "length": "2 bars"},
+ "routes": [{"from": "lfo1", "to": "cutoff", "depth": 0.2}]}
+```
+
+`depth` runs from -1 to 1 as a share of the knob's travel, so 0.2 is 20 %. In `ct_set`, what is left out stays as it is. A route replaces the one with the same `from` and `to`, depth 0 removes it, `null` puts a section back to its default, and `"routes": null` stops all movement. `ct_describe` lists everything that can move a knob. `ct_get` shows a recorded loop as 16 of its 128 points; `detailed` shows all.
 
 **Notes** are `KEY@START:LENGTH` in beats, with an optional velocity from 1 to 127: `"C3@0:1 E3@1:0.5:90"`. C3 is middle C, as in Live.
 
@@ -98,9 +110,10 @@ All take `format`: `concise` (default) or `detailed`.
 | Code | Meaning |
 |---|---|
 | `no_instances`, `unknown_instance` | Nothing is open to agents, or the handle is out of date: use `ct_find` |
-| `unknown_param`, `out_of_range`, `wrong_unit`, `bad_value` | The answer names the closest parameter or the valid range |
+| `unknown_param`, `out_of_range`, `wrong_unit`, `bad_value`, `bad_movement` | The answer names the closest parameter, the valid range or the right form |
+| `ambiguous` | A bare number for percent or pan: add the unit |
 | `read_only`, `access_removed` | You allow reading only, or switched access off |
-| `user_holding`, `conflict` | You are moving that control, or changed it since `if_revision` |
+| `user_holding`, `conflict` | You are moving that control or recording a movement, or changed it since `if_revision` |
 | `level_jump` | It would be too much louder |
 | `rate_limited`, `busy` | Wait `retry_ms` and repeat |
 | `exists`, `bad_name` | Names must be new, and must not be paths |
@@ -172,14 +185,17 @@ So the drums became more dynamic, not less: the attack of 20 ms lets each hit th
 
 ```text
 common-tone list [QUERY] [--all]        running instances, or the whole suite
+common-tone presets QUERY               factory presets of all plugins, by use, mood, genre or tag
+common-tone kits [QUERY]                presets of several plugins that belong together
+common-tone kit NAME                    its tracks, plugins, presets and fader positions
 common-tone describe PLUGIN
 common-tone get INSTANCE [ID ...]
-common-tone set INSTANCE ID=VALUE ... [--reason TEXT]
+common-tone set INSTANCE ID=VALUE ... [--movement JSON] [--reason TEXT]
 common-tone measure INSTANCE [--seconds 8] [--since TX] [--compare-to MEASUREMENT]
 common-tone try INSTANCE --with "ID=VALUE, ID=VALUE" [--with ...]
 common-tone undo INSTANCE [TX]          everything if no transaction is given
-common-tone preset list PLUGIN | load INSTANCE NAME | save INSTANCE NAME
-common-tone render --plugin X [--preset P] [--set ID=VALUE] [--in A.wav | --source S | --notes N] [--out B.wav]
+common-tone preset list PLUGIN [QUERY] | read PLUGIN NAME | load INSTANCE NAME | save INSTANCE NAME
+common-tone render --plugin X [--preset P] [--set ID=VALUE] [--movement JSON] [--in A.wav | --source S | --notes N] [--out B.wav]
 common-tone analyse A.wav
 common-tone compare A.wav B.wav
 common-tone screenshot --plugin X --out X.png [--light]
@@ -196,4 +212,4 @@ common-tone agent enable [--read-only] | disable | status
 | The client does not list the tools | Use the full path to `common-tone` in its settings and restart it. `common-tone mcp` should start and wait silently; end it with Ctrl+C |
 | "Nothing came in" | Press play. The track needs sound at that plugin |
 | `pending` instead of `landed` | The DAW is not processing audio. The values are set and count from the next playback |
-| A plugin is open but stays hidden | Click Agent in its window: the last line says why it could not start, for example a folder it may not write to |
+| A plugin is open but stays hidden | Click Agent in its window: the last line says why it could not start, for example a folder it may not write to. "Built without agent access" means the plugins were bundled with `--no-agent` |

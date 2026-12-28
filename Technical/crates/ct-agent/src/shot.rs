@@ -10,7 +10,8 @@ use std::sync::Arc;
 pub fn save(job: &Job, plugin: &'static ct_ui::Plugin, preset: Option<&str>, dark: bool, scale: f32, path: &Path) -> Result<(), Error> {
     const BLOCK: usize = 512;
     let shared = Arc::new(Shared::new(job.def.params));
-    job.norms.iter().enumerate().for_each(|(i, n)| shared.store_norm(i, *n));
+    job.sound.knobs.iter().enumerate().for_each(|(i, n)| shared.store_norm(i, *n));
+    shared.set_movement(job.sound.movement);
     shared.with_history(|h| h.preset = preset.map(str::to_string));
     let mut engine = Engine::new(job.def, shared.clone());
     engine.prepare(job.input.sr);

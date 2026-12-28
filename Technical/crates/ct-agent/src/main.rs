@@ -55,15 +55,24 @@ enum Command {
         #[arg(long)]
         all: bool,
     },
+    /// Factory presets of all plugins that fit a use, mood or genre
+    Presets { query: String },
+    /// Kits, presets of several plugins that belong together
+    Kits { query: Option<String> },
+    /// One kit: its tracks with plugins, presets and fader positions
+    Kit { name: String },
     /// Guide, parameters and presets of a plugin
     Describe { plugin: String },
     /// Current settings of an instance
     Get { instance: String, params: Vec<String> },
-    /// Change settings: common-tone set keel-3fa2c1 "gain=-3 dB" width=80
+    /// Change settings: common-tone set keel-3fa2c1 "gain=-3 dB" width=80%
     Set {
         instance: String,
-        #[arg(required = true, value_name = "ID=VALUE")]
+        #[arg(required_unless_present = "movement", value_name = "ID=VALUE")]
         changes: Vec<String>,
+        /// As in presets.json, e.g. '{"routes": [{"from": "lfo1", "to": "width", "depth": 0.2}]}'
+        #[arg(long, value_name = "JSON")]
+        movement: Option<String>,
         /// Shown in the plugin window
         #[arg(long, default_value = "")]
         reason: String,
@@ -83,7 +92,7 @@ enum Command {
     /// Compare settings on recorded input without changing anything
     Try {
         instance: String,
-        /// One alternative, as "gain=-3 dB, width=80". Repeat for more, up to four
+        /// One alternative, as "gain=-3 dB, width=80%". Repeat for more, up to four
         #[arg(long = "with", required = true, value_name = "ID=VALUE, ..")]
         with: Vec<String>,
         #[arg(long, default_value_t = 6.0)]
@@ -149,6 +158,9 @@ struct Settings {
     /// Repeat for each parameter
     #[arg(long = "set", value_name = "ID=VALUE")]
     set: Vec<String>,
+    /// As in presets.json, on top of the preset
+    #[arg(long, value_name = "JSON")]
+    movement: Option<String>,
     /// Built-in test sound: drum_loop, bass_loop, chord, pink, sweep, sine_1k or impulse
     #[arg(long)]
     source: Option<String>,
@@ -178,7 +190,9 @@ enum AgentAction {
 #[derive(Subcommand)]
 enum PresetAction {
     /// Presets of a plugin, by name or running instance
-    List { plugin: String },
+    List { plugin: String, query: Option<String> },
+    /// What a preset sets
+    Read { plugin: String, name: String },
     Load { instance: String, name: String },
     Save { instance: String, name: String },
 }
@@ -189,6 +203,10 @@ fn change(text: &str) -> Result<Value, Error> {
 }
 fn changes<'a>(all: impl IntoIterator<Item = &'a str>) -> Result<Value, Error> {
     all.into_iter().map(change).collect()
+}
+
+fn movement(text: Option<&str>) -> Result<Value, Error> {
+    text.map_or(Ok(Value::Null), |t| serde_json::from_str(t).map_err(|e| Error::new("bad_movement", format!("The movement is not valid JSON: {e}."))))
 }
 
 impl Settings {
@@ -203,6 +221,7 @@ impl Settings {
             plugin: &self.plugin,
             preset: self.preset.as_deref(),
             changes: &changes(self.set.iter().map(String::as_str))?,
+            movement: &movement(self.movement.as_deref())?,
             audio,
             source: self.source.as_deref(),
             notes: self.notes.as_deref(),
@@ -253,10 +272,14 @@ fn run(cli: Cli) -> Result<Value, Error> {
         Command::Mcp { .. } => unreachable!("handled in main"),
         Command::Agent { action } => agent(action),
         Command::List { query, all } => tool("ct_find", json!({ "scope": if all { "catalogue" } else { "running" }, "query": query })),
+        Command::Presets { query } => tool("ct_find", json!({ "scope": "presets", "query": query })),
+        Command::Kits { query } => tool("ct_find", json!({ "scope": "kits", "query": query })),
+        Command::Kit { name } => tool("ct_describe", json!({ "kit": name })),
         Command::Describe { plugin } => tool("ct_describe", json!({ "plugin": plugin })),
         Command::Get { instance, params } => tool("ct_get", json!({ "instance": instance, "params": params })),
-        Command::Set { instance, changes: c, reason } => {
-            tool("ct_set", json!({ "instance": instance, "changes": changes(c.iter().map(String::as_str))?, "reason": reason }))
+        Command::Set { instance, changes: c, movement: m, reason } => {
+            let c = if c.is_empty() { Value::Null } else { changes(c.iter().map(String::as_str))? };
+            tool("ct_set", json!({ "instance": instance, "changes": c, "movement": movement(m.as_deref())?, "reason": reason }))
         }
         Command::Measure { instance, seconds, since, compare_to } => {
             tool("ct_measure", json!({ "instance": instance, "seconds": seconds, "since_transaction": since, "compare_to": compare_to }))
@@ -267,7 +290,8 @@ fn run(cli: Cli) -> Result<Value, Error> {
         }
         Command::Undo { instance, transaction, force } => tool("ct_undo", json!({ "instance": instance, "transaction": transaction, "force": force })),
         Command::Preset { action } => match action {
-            PresetAction::List { plugin } => tool("ct_preset", json!({ "action": "list", "plugin": plugin })),
+            PresetAction::List { plugin, query } => tool("ct_preset", json!({ "action": "list", "plugin": plugin, "query": query })),
+            PresetAction::Read { plugin, name } => tool("ct_preset", json!({ "action": "read", "plugin": plugin, "name": name })),
             PresetAction::Load { instance, name } => tool("ct_preset", json!({ "action": "load", "instance": instance, "name": name })),
             PresetAction::Save { instance, name } => tool("ct_preset", json!({ "action": "save", "instance": instance, "name": name })),
         },

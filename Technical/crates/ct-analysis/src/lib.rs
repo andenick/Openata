@@ -67,7 +67,23 @@ pub struct Report {
     pub onsets: u64,
 }
 
+/// The two numbers that say whether something is too loud.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Level {
+    pub integrated_lufs: Option<f64>,
+    pub true_peak_dbtp: Option<f64>,
+}
+impl Level {
+    pub fn louder(self, other: Self) -> Self {
+        let max = |a: Option<f64>, b: Option<f64>| a.into_iter().chain(b).reduce(f64::max);
+        Self { integrated_lufs: max(self.integrated_lufs, other.integrated_lufs), true_peak_dbtp: max(self.true_peak_dbtp, other.true_peak_dbtp) }
+    }
+}
+
 impl Report {
+    pub fn level(&self) -> Level {
+        Level { integrated_lufs: self.integrated_lufs, true_peak_dbtp: self.true_peak_dbtp }
+    }
     pub fn is_silent(&self) -> bool {
         self.rms_dbfs.is_none()
     }
@@ -110,6 +126,13 @@ pub(crate) fn power_db(p: f64) -> Option<f64> {
 /// Measure a stereo recording. Pass the same slice twice for mono.
 pub fn analyse(l: &[f32], r: &[f32], sr: f32) -> Report {
     analyse_while(l, r, sr, &|| true).expect("nothing asked to stop")
+}
+
+/// Only the level, several times faster than [`analyse_while`].
+pub fn level_while(l: &[f32], r: &[f32], sr: f32, go: &dyn Fn() -> bool) -> Option<Level> {
+    let tp = levels::true_peak(l, go)?.max(levels::true_peak(r, go)?);
+    let lufs = levels::loudness(l, r, sr).integrated;
+    Some(Level { integrated_lufs: lufs.map(round), true_peak_dbtp: power_db(tp * tp).map(round) })
 }
 
 /// Like [`analyse`], but gives up soon after `go` returns false.

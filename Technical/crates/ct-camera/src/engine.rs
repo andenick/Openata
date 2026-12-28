@@ -43,6 +43,7 @@ pub struct View {
     pub source: String,
     pub error: Option<String>,
     pub troubles: Troubles,
+    pub osc_sending: bool,
     pub hands: HandState,
     pub count: u64,
     pub per_second: f32,
@@ -121,7 +122,7 @@ impl Engine {
             }
             {
                 let mut v = lock(&shared.view);
-                (v.frame, v.right, v.left, v.per_second) = (None, None, None, 0.0);
+                (v.frame, v.right, v.left, v.per_second, v.osc_sending) = (None, None, None, 0.0, false);
                 (v.seen, v.values) = ([None; COUNT], std::array::from_fn(crate::rest));
             }
             shared.lit.store(false, Release);
@@ -246,6 +247,7 @@ fn work(shared: &Arc<Shared>, source: &Source, stop: &Arc<AtomicBool>) -> Result
             (v.values, v.seen, v.right, v.left) = (values, shaper.seen(), right, left);
             v.frame = Some(Arc::new(frame));
             v.troubles = out.troubles.clone();
+            v.osc_sending = out.osc_sending;
             v.count += 1;
             smooth(&mut v.per_second, 1.0 / dt.max(1e-3));
             smooth(&mut v.total_ms, begin.elapsed().as_secs_f32() * 1000.0);

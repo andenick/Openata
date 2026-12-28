@@ -1,7 +1,8 @@
 //! The JSON that agents see. Every number is in the unit people read, next to its unit.
 
 use ct_analysis::{Difference, Report};
-use ct_core::{Kind, Note, ParamSpec, PluginDef, Range, Shared, Timed, Unit};
+use crate::{movement, search};
+use ct_core::{Entry, Kind, Note, ParamSpec, PluginDef, Range, Shared, Sound, Timed, Unit};
 use serde_json::{Map, Value, json};
 
 /// Four significant digits, so an f32 does not arrive as 0.30000001192.
@@ -28,16 +29,22 @@ pub fn unit(s: &ParamSpec) -> &'static str {
         (_, Unit::Cents) => "cents",
         (_, Unit::Ratio) => ":1",
         (_, Unit::Degrees) => "degrees",
-        (_, Unit::Pan) => "pan, -50 left to 50 right",
+        (_, Unit::Pan) => "pan: 50 L, C, 50 R",
         (_, Unit::Bpm) => "bpm",
     }
 }
-/// A plain value as an agent would write it: a number in the read unit, a choice name or a boolean.
+/// A plain value as an agent has to write it: a number in the read unit, a choice name, a boolean,
+/// or text with the unit where a bare number could be misread.
 pub fn value(s: &ParamSpec, plain: f32) -> Value {
     match s.range {
         Range::Choice(_) => s.format(plain).into(),
         Range::Toggle => (plain >= 0.5).into(),
-        _ => tidy(plain * s.read_scale()),
+        _ => match (s.unit, tidy(plain.abs() * s.read_scale())) {
+            (Unit::Percent, _) => format!("{} %", tidy(plain * s.read_scale())).into(),
+            (Unit::Pan, v) if v == 0 => "C".into(),
+            (Unit::Pan, v) => format!("{v} {}", if plain < 0.0 { "L" } else { "R" }).into(),
+            _ => tidy(plain),
+        },
     }
 }
 
@@ -79,18 +86,12 @@ pub fn kind(k: Kind) -> &'static str {
 /// Everything needed to use a plugin. `only` restricts the parameters.
 pub fn describe(def: &PluginDef, only: Option<&[usize]>, detailed: bool) -> Value {
     let all: Vec<usize> = (0..def.params.len()).collect();
-    let presets: Vec<Value> = def
-        .presets
-        .iter()
-        .map(|p| {
-            let mut v = json!({ "name": p.name, "for": p.desc });
-            if detailed {
-                let get = |id: &str| def.params.iter().find(|s| s.id == id);
-                v["values"] = p.values.iter().filter_map(|(id, x)| Some((id.to_string(), value(get(id)?, *x)))).collect::<Map<_, _>>().into();
-            }
-            v
-        })
-        .collect();
+    // Grouped, so that a group's name is said once.
+    let mut presets = Map::new();
+    for p in def.library() {
+        let what = if detailed { json!({ "for": p.desc, "tags": p.tags }) } else { p.desc.as_str().into() };
+        presets.entry(p.group.clone()).or_insert_with(|| json!({}))[&p.name] = what;
+    }
     let mut v = json!({
         "plugin": def.slug, "name": def.name, "kind": kind(def.kind), "family": def.family.name(),
         "tagline": def.tagline, "guide": def.guide,
@@ -102,6 +103,32 @@ pub fn describe(def: &PluginDef, only: Option<&[usize]>, detailed: bool) -> Valu
     }
     if def.sidechain {
         v["sidechain"] = true.into();
+    }
+    if only.is_none() {
+        v["movement"] = movement::manual(def);
+    }
+    v
+}
+
+/// Factory presets that fit `query`, best first, and the user's own.
+pub fn presets(def: &PluginDef, query: &str) -> Value {
+    let words = search::words(query);
+    let user = ct_core::paths::user_presets(def.slug).into_iter().map(|(n, _)| crate::clean(&n, 128));
+    let user = user.filter(|n| words.is_empty() || words.iter().any(|w| search::says(n, w)));
+    let factory = search::ranked(def.library().iter().collect(), &words, |e, w| search::preset_fit(e, w));
+    json!({ "factory": factory.into_iter().map(preset).collect::<Vec<_>>(), "user": user.take(200).collect::<Vec<_>>() })
+}
+pub fn preset(e: &Entry) -> Value {
+    json!({ "name": e.name, "group": e.group, "for": e.desc, "tags": e.tags })
+}
+
+/// What a sound sets, leaving out what is at its default.
+pub fn sound(def: &PluginDef, s: &Sound) -> Value {
+    let d = crate::offline::defaults(def).knobs;
+    let moved: Vec<usize> = (0..d.len()).filter(|&i| (d[i] - s.knobs[i]).abs() > 1e-6).collect();
+    let mut v = json!({ "settings": if moved.is_empty() { "all at default".into() } else { settings(def, &s.knobs, Some(&moved)) } });
+    if !s.movement.is_idle() {
+        v["movement"] = movement::show(def, &s.movement, false);
     }
     v
 }

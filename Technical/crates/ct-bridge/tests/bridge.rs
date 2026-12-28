@@ -46,6 +46,8 @@ static DEF: PluginDef = PluginDef {
     guide: "",
     params: PARAMS,
     presets: &[Preset { name: "Dull", desc: "Less treble", values: &[("cutoff", 500.0)] }],
+    bank: r#"{"presets": [{"name": "Breathing", "group": "Moving", "desc": "Opens and closes over a bar", "tags": ["slow"],
+        "values": {"cutoff": 2000, "mix": 0.5}, "movement": {"lfo1": {"shape": "Triangle"}, "routes": [{"from": "lfo1", "to": "cutoff", "depth": 0.2}]}}]}"#,
     meters: &[],
     sidechain: false,
     new: || Box::<Tone>::default(),
@@ -230,7 +232,7 @@ fn set_lands_is_heard_and_can_be_undone() {
 
     let got = h.ask("get", json!({ "params": ["gain", "mix"], "format": "detailed" })).unwrap();
     assert_eq!((&got["values"][0]["changed_by"], &got["values"][1]["changed_by"]), (&json!("tx-1"), &Value::Null));
-    assert_eq!(got["values"][1]["value"], 100);
+    assert_eq!(got["values"][1]["value"], "100 %");
 
     // The user moves one of the two; undo leaves that one alone.
     h.shared.edit_plain(CUTOFF, 5000.0);
@@ -400,6 +402,161 @@ fn presets_load_as_one_step_and_names_are_not_paths() {
     assert!((h.shared.plain(CUTOFF) - 500.0).abs() < 0.1);
     let e = h.ask("preset", json!({ "action": "load", "name": "../Mine" })).unwrap_err();
     assert_eq!(e.code, "unknown_preset");
+}
+
+#[test]
+fn library_presets_bring_their_movement() {
+    let _w = World::new(Some(access::CONTROL));
+    let h = Host::new();
+    let list = |q: &str| h.ask("preset", json!({ "action": "list", "query": q })).unwrap()["factory"].clone();
+    assert_eq!(list("").as_array().unwrap().len(), 2);
+    assert_eq!(list("something slow"), json!([{ "name": "Breathing", "group": "Moving", "for": "Opens and closes over a bar", "tags": ["slow"] }]));
+    let read = h.ask("preset", json!({ "action": "read", "name": "breathing" })).unwrap();
+    assert_eq!((&read["settings"]["mix"], &read["movement"]["routes"][0]["depth"]), (&json!("50 %"), &json!(0.2)));
+
+    let r = h.ask("preset", json!({ "action": "load", "name": "Breathing" })).unwrap();
+    assert_eq!((&r["status"], &r["movement_changed"]), (&json!("landed"), &json!(["lfo1", "lfo1 to cutoff"])));
+    assert_eq!(h.shared.movement().routes().count(), 1);
+    let got = h.ask("get", json!({})).unwrap();
+    assert_eq!(got["movement"], read["movement"]);
+    assert!(got["moved_to"]["cutoff"].is_string() && got["preset"] == "Breathing", "{got}");
+    // What an agent saves is what it gets back.
+    h.ask("preset", json!({ "action": "save", "name": "Mine" })).unwrap();
+    h.ask("undo", json!({ "transaction": "all" })).unwrap();
+    assert!(h.shared.movement() == Movement::default());
+    h.ask("preset", json!({ "action": "load", "name": "Mine" })).unwrap();
+    assert_eq!(h.ask("get", json!({})).unwrap()["movement"], read["movement"]);
+}
+
+#[test]
+fn movement_is_changed_in_parts_and_taken_back() {
+    let _w = World::new(Some(access::CONTROL));
+    let h = Host::new();
+    let set = |m: Value| h.ask("set", json!({ "movement": m, "reason": "test" }));
+    let r = set(json!({ "lfo1": { "length": "2 bars" }, "routes": [{ "from": "lfo1", "to": "cutoff", "depth": -0.3 }] })).unwrap();
+    assert_eq!((&r["transaction"], &r["changes"]), (&json!("tx-1"), &json!([])));
+    assert!(h.shared.agent.touched[CUTOFF].load(Relaxed) > 0);
+    let note = h.shared.agent.last.lock().unwrap().clone().unwrap().1;
+    assert_eq!(note, "Test, test: movement lfo1, lfo1 to cutoff");
+    // The user adds a route of their own; what the agent does next leaves it alone.
+    h.shared.edit_movement("mine", |m| assert!(m.connect(Source::Follow, HOLD, 0.5)));
+    set(json!({ "lfo1": { "hz": 0.5 }, "routes": [{ "from": "steps", "to": "mix", "depth": 0.1 }] })).unwrap();
+    let m = h.shared.movement();
+    assert_eq!((m.routes().count(), m.lfo[0].sync, m.lfo[0].length), (3, false, 2));
+    set(json!({ "routes": [{ "from": "steps", "to": "mix", "depth": 0 }] })).unwrap();
+    assert_eq!(h.shared.movement().routes().count(), 2);
+
+    let t = h.ask("get", json!({})).unwrap()["transactions"].clone();
+    assert_eq!(t[0]["movement"], json!(["steps to mix"]));
+    let r = h.ask("undo", json!({ "transaction": "all" })).unwrap();
+    let m = h.shared.movement();
+    assert_eq!((m.routes().count(), m.depth(Source::Follow, HOLD), m.lfo[0]), (1, 0.5, Movement::default().lfo[0]), "{r}");
+    // One step in the plugin's own history too.
+    assert!(h.shared.undo().is_some());
+    assert_eq!(h.shared.movement().routes().count(), 2);
+
+    assert_eq!(set(json!({ "routes": null })).unwrap()["status"], "landed");
+    assert!(h.shared.movement().is_idle());
+    h.shared.record_move(HOLD, 4.0);
+    assert_eq!(code(set(json!({ "camera_hold": true }))), "user_holding");
+    h.shared.recorder.state.store(recording::IDLE, Relaxed);
+    h.access(access::READ);
+    assert_eq!(code(set(json!({ "camera_hold": true }))), "read_only");
+}
+
+#[test]
+fn a_movement_slip_changes_nothing_and_is_explained() {
+    let _w = World::new(Some(access::CONTROL));
+    let h = Host::new();
+    for (m, code, says) in [
+        (json!([]), "bad_movement", "must be an object"),
+        (json!({ "lfo4": {} }), "bad_movement", "lfo1, lfo2, lfo3"),
+        (json!({ "lfo1": { "rate": 2 } }), "bad_movement", "shape, sync, length, hz"),
+        (json!({ "lfo1": { "shape": "Wobble" } }), "bad_movement", "Triangle"),
+        (json!({ "lfo1": { "length": "3 bars" } }), "bad_movement", "4 bars"),
+        (json!({ "lfo1": { "hz": 99 } }), "out_of_range", "limit, 30"),
+        (json!({ "lfo1": { "sync": "yes" } }), "bad_movement", "true or false"),
+        (json!({ "steps": { "values": [30, -30] } }), "bad_movement", "from -1 to 1"),
+        (json!({ "routes": [{ "from": "lfo1", "to": "cutof", "depth": 0.2 }] }), "unknown_param", "Close matches: cutoff"),
+        (json!({ "routes": [{ "from": "lfo9", "to": "cutoff", "depth": 0.2 }] }), "bad_movement", "lfo1, lfo2"),
+        (json!({ "routes": [{ "from": "lfo1", "to": "cutoff", "depth": 30 }] }), "out_of_range", "0.3 is 30 %"),
+        (json!({ "routes": [{ "from": "lfo1", "to": "cutoff" }] }), "bad_movement", "needs a depth"),
+    ] {
+        let e = h.ask("set", json!({ "movement": m, "changes": [{ "id": "gain", "value": -3 }] })).unwrap_err();
+        assert!(e.code == code && e.message.contains(says) && e.message.contains("Nothing was changed"), "{m}: {e}");
+    }
+    assert!(h.shared.movement() == Movement::default() && h.shared.plain(GAIN) == 0.0);
+}
+
+/// The gain itself stays; only its slow movement reaches far up.
+#[test]
+fn movement_that_would_get_too_loud_is_refused() {
+    let _w = World::new(Some(access::CONTROL));
+    let h = Host::new();
+    let set = |depth: f32| h.ask("set", json!({ "movement": { "lfo1": { "length": "8 bars" }, "routes": [{ "from": "lfo1", "to": "gain", "depth": depth }] } }));
+    let e = set(0.25).unwrap_err();
+    assert!(e.code == "level_jump" && e.message.contains("where its movement is loudest"), "{e}");
+    assert!(h.shared.movement().is_idle());
+    set(0.03).unwrap();
+}
+
+#[test]
+fn percent_needs_its_unit() {
+    let _w = World::new(Some(access::CONTROL));
+    let h = Host::new();
+    for (v, says) in [(json!(0.3), "write \"30 %\" or \"0.3 %\""), (json!("0.3"), "\"30 %\" or"), (json!(80), "write \"80 %\"."), (json!(1), "\"100 %\" or \"1 %\"")] {
+        let e = h.set("mix", v).unwrap_err();
+        assert!(e.code == "ambiguous" && e.message.contains(says), "{e}");
+    }
+    assert_eq!(h.shared.plain(MIX), 1.0);
+    h.set("mix", json!("30 %")).unwrap();
+    assert!((h.shared.plain(MIX) - 0.3).abs() < 1e-6);
+    // Nothing is nothing in either reading, and what is read can be written back.
+    h.set("mix", json!(0)).unwrap();
+    let was = h.set("mix", json!("12.5%")).unwrap()["changes"][0]["to"].clone();
+    assert_eq!(was, "12.5 %");
+    h.set("mix", json!("1 %")).unwrap();
+    h.set("mix", was).unwrap();
+    assert!((h.shared.plain(MIX) - 0.125).abs() < 1e-6);
+}
+
+#[test]
+fn candidates_may_move() {
+    let _w = World::new(Some(access::CONTROL));
+    let h = Host::new();
+    let r = h
+        .ask("try", json!({ "seconds": 3, "candidates": [{ "movement": { "lfo1": { "shape": "Square", "length": "1/4" }, "routes": [{ "from": "lfo1", "to": "gain", "depth": -0.2 }] } }] }))
+        .unwrap();
+    let c = &r["candidates"][0];
+    assert_eq!(c["movement"]["routes"][0]["to"], "gain");
+    assert!(c["against_current"]["loudness_lu"].as_f64().unwrap().abs() > 3.0, "{r}");
+    assert!(h.shared.movement().is_idle(), "try is silent");
+}
+
+/// Run alone with `--ignored`: how long an agent waits for each kind of call.
+#[test]
+#[ignore]
+fn call_times() {
+    let _w = World::new(Some(access::CONTROL));
+    let h = Host::new();
+    let time = |what: &str, f: &dyn Fn(usize)| {
+        let mut all: Vec<f64> = (0..15).map(|k| {
+            // Agents think between calls, long enough for the bridge to go back to sleep.
+            thread::sleep(Duration::from_millis(2300));
+            let t = Instant::now();
+            f(k);
+            t.elapsed().as_secs_f64() * 1e3
+        }).collect();
+        let first = all[0];
+        all.sort_by(f64::total_cmp);
+        println!("{what}: first {first:.0} ms, middle {:.0} ms, worst {:.0} ms", all[all.len() / 2], all[all.len() - 1]);
+    };
+    time("connect and list", &|_| drop(client::list("Test")));
+    time("get", &|_| drop(h.ask("get", json!({})).unwrap()));
+    time("set one knob", &|k| drop(h.set("gain", json!(-1.0 - k as f32 * 0.1)).unwrap()));
+    time("set with movement", &|k| {
+        drop(h.ask("set", json!({ "movement": { "routes": [{ "from": "lfo1", "to": "cutoff", "depth": -0.1 - k as f32 * 0.01 }] } })).unwrap())
+    });
 }
 
 #[test]

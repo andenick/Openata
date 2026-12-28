@@ -1,7 +1,8 @@
 //! Turns what an agent asked for into parameter values, or into an error that helps it ask better.
 
 use crate::Error;
-use ct_core::{ParamSpec, PluginDef, Refusal};
+use crate::{movement, view};
+use ct_core::{ParamSpec, PluginDef, Refusal, Sound, Unit};
 use serde_json::Value;
 
 /// A validated change, in the engine's 0..=1 domain.
@@ -76,8 +77,29 @@ pub fn find_param(def: &PluginDef, id: &str) -> Result<usize, Error> {
     Err(Error::new("unknown_param", format!("No parameter \"{}\" on {}. {hint}", crate::clean(id, 64), def.slug)))
 }
 
+/// A bare 0.3 is 30 % in `presets.json` and 0.3 % when typed into a knob, and nobody notices which
+/// of the two happened. So percent and pan are only taken with their unit.
+fn ambiguous(s: &ParamSpec, text: &str) -> Option<Error> {
+    let x = text.trim().parse::<f32>().ok().filter(|x| *x != 0.0)?;
+    if !matches!(s.unit, Unit::Percent | Unit::Pan) || s.steps().is_some() {
+        return None;
+    }
+    let slack = 1e-4;
+    let mut meant: Vec<String> = [x, x / s.read_scale()]
+        .into_iter()
+        .filter(|p| (s.min() - slack..=s.max() + slack).contains(p))
+        .map(|p| view::value(s, p).to_string())
+        .collect();
+    meant.dedup();
+    if meant.is_empty() {
+        return None;
+    }
+    let unit = if s.unit == Unit::Pan { "a side" } else { "%" };
+    Some(Error::new("ambiguous", format!("{} = {} needs {unit}: write {}.", s.id, crate::clean(text, 24), meant.join(" or "))))
+}
+
 /// A number in the unit people read, a string with a unit, or a boolean for switches.
-pub fn value_text(v: &Value) -> Option<String> {
+fn value_text(v: &Value) -> Option<String> {
     match v {
         Value::String(s) => Some(s.clone()),
         // `f64` prints without an exponent, which is what the parser expects.
@@ -103,6 +125,9 @@ pub fn resolve(def: &PluginDef, changes: &Value) -> Result<Vec<Change>, Error> {
                 .ok_or_else(|| Error::new("bad_request", format!("{id} needs a \"value\": a number, text or true/false.")))?;
             let index = find_param(def, id)?;
             let spec = &def.params[index];
+            if let Some(e) = ambiguous(spec, &text) {
+                return Err(e);
+            }
             let plain = spec.parse_strict(&text).map_err(|r| {
                 let code = match r {
                     Refusal::OutOfRange(_) => "out_of_range",
@@ -130,9 +155,15 @@ pub fn resolve(def: &PluginDef, changes: &Value) -> Result<Vec<Change>, Error> {
     }
 }
 
-/// Finds a factory preset by exact name, ignoring case.
-pub fn factory_preset(def: &PluginDef, name: &str) -> Option<Vec<f32>> {
-    def.presets.iter().find(|p| p.name.eq_ignore_ascii_case(name.trim())).map(|p| def.preset_snapshot(p))
+/// `base` with `changes` and `movement` on top. Either may be null, not both.
+pub fn apply(def: &PluginDef, base: &Sound, changes: &Value, moving: &Value) -> Result<(Vec<Change>, Sound), Error> {
+    let mut to = base.clone();
+    let list = if changes.is_null() && !moving.is_null() { vec![] } else { resolve(def, changes)? };
+    list.iter().for_each(|c| to.knobs[c.index] = c.norm);
+    if !moving.is_null() {
+        to.movement = movement::patch(def, &base.movement, moving)?;
+    }
+    Ok((list, to))
 }
 
 /// A preset name as an agent may use it. Unlike the plugin window, which quietly drops odd
@@ -148,26 +179,26 @@ pub fn preset_name(name: &str) -> Result<String, Error> {
     }
 }
 
-/// Factory or user preset as a full set of 0..=1 values, with its proper name.
-pub fn load_preset(def: &PluginDef, name: &str) -> Result<(String, Vec<f32>), Error> {
-    if let Some(p) = def.presets.iter().find(|p| p.name.eq_ignore_ascii_case(name.trim())) {
-        return Ok((p.name.into(), def.preset_snapshot(p)));
+/// Factory or user preset with its proper name.
+pub fn load_preset(def: &PluginDef, name: &str) -> Result<(String, Sound), Error> {
+    if let Some(p) = def.library().iter().find(|p| p.name.eq_ignore_ascii_case(name.trim())) {
+        return Ok((p.name.clone(), p.sound.clone()));
     }
     let user = ct_core::paths::user_presets(def.slug);
     if let Some((n, path)) = user.iter().find(|(n, _)| n.eq_ignore_ascii_case(name.trim())) {
-        let read = || -> Result<Vec<f32>, String> {
+        let read = || -> Result<Sound, String> {
             if std::fs::metadata(path).map_err(|e| e.to_string())?.len() > 1 << 20 {
                 return Err("the file is too large".into());
             }
             let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
-            def.load(&serde_json::from_str(&text).map_err(|e| e.to_string())?)
+            def.load_sound(&serde_json::from_str(&text).map_err(|e| e.to_string())?)
         };
         return match read() {
             Ok(v) => Ok((n.clone(), v)),
             Err(e) => Err(Error::new("bad_preset", format!("The preset \"{}\" cannot be loaded: {}.", crate::clean(n, 64), crate::clean(&e, 200)))),
         };
     }
-    let names = || def.presets.iter().map(|p| p.name).chain(user.iter().map(|(n, _)| n.as_str()));
+    let names = || def.library().iter().map(|p| p.name.as_str()).chain(user.iter().map(|(n, _)| n.as_str()));
     let near = nearest(name, names().map(|n| (n, vec![n])), 3);
     let shown: Vec<String> = if near.is_empty() { names().take(12).map(|n| crate::clean(n, 64)).collect() } else { near.iter().map(|n| crate::clean(n, 64)).collect() };
     Err(Error::new("unknown_preset", format!("No preset \"{}\" for {}. Try: {}.", crate::clean(name, 64), def.slug, shown.join(", "))))

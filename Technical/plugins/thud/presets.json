@@ -101,7 +101,7 @@
    "movement": {"routes": [{"from": "pressure", "to": "tone", "depth": 0.15}]}},
   {"name": "Trapdoor", "group": "Touch",
    "desc": "A held tone that falls an octave under your finger and gets louder on the way down",
-   "tags": ["drop", "riser", "transition", "dark"],
+   "tags": ["drop", "falling", "transition", "dark"],
    "values": {"key_follow": 0, "tune": 88, "punch": 6, "sweep": 40, "decay": 4000, "hold": 400, "click": 0.2, "drive": 8, "tone": 2500, "gate": true, "press_to": "Pitch", "press": -1.0, "level": -9},
    "movement": {"routes": [{"from": "pressure", "to": "drive", "depth": 0.45}]}},
   {"name": "Open hand, open kick", "group": "Camera",

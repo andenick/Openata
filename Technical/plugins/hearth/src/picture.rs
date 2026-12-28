@@ -61,7 +61,7 @@ pub fn hero(h: &mut Hero) {
             ((0.09 + 3.4 * (depth - 0.35).max(0.0)).sqrt() - 0.3) / 1.7
         };
         let text = format!("one swing: {:.1} s", 1.0 / slow);
-        h.note(pos2(at.x + 13.0, at.y - 9.0), Align2::LEFT_CENTER, text);
+        h.note(pos2(at.x + 13.0, (at.y - 9.0).min(y(CENTRE + 2.0) - 10.0)), Align2::LEFT_CENTER, text);
         h.handle(at, 7.0, Some((SLOW_RATE, &to_rate)), Some((ENSEMBLE, &to_ensemble)));
     } else {
         h.note(pos2(loom.left(), y(CENTRE + 2.0) - 12.0), Align2::LEFT_CENTER, "Ensemble is off: every key goes straight through.");

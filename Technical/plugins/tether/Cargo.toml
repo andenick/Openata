@@ -9,6 +9,7 @@ publish.workspace = true
 ct-core.workspace = true
 ct-dsp.workspace = true
 ct-ui.workspace = true
+realfft.workspace = true
 
 [dev-dependencies]
 ct-test.workspace = true

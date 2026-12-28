@@ -53,22 +53,26 @@ fn changes() -> Value {
     json!({ "type": "array", "minItems": 1, "maxItems": 64, "items": {
         "type": "object", "additionalProperties": false, "required": ["id", "value"], "properties": {
             "id": { "type": "string", "description": "Exact id from ct_describe" },
-            "value": { "type": ["number", "string", "boolean"], "description": "Absolute value. A number in the parameter's unit, or text with a unit: \"-6 dB\", \"2 kHz\". Choices by name. Switches true or false." } } } })
+            "value": { "type": ["number", "string", "boolean"], "description": "Absolute value as text with its unit: \"-6 dB\", \"2 kHz\", \"30 %\", \"20 L\". Choices by name, switches true or false. A bare number counts in the parameter's unit, but is refused for percent and pan, where 0.3 could mean 0.3 % or 30 %" } } } })
+}
+fn movement(text: &str) -> Value {
+    json!({ "type": "object", "description": text })
 }
 
 pub static ALL: &[Tool] = &[
     Tool {
         name: "ct_find",
         title: "Find plugins",
-        desc: "Start here. Lists Common Tone plugins running in the user's DAW (scope running), with the instance handle the other tools need, or searches \
-               everything in the suite by name or purpose (scope catalogue, no DAW needed). A handle is valid until the plugin is removed. An empty list says why and what to ask the user.",
+        desc: "Start here. Lists Common Tone plugins running in the user's DAW (scope running), with the instance handle the other tools need. Without a DAW it searches all \
+               plugins by name or purpose (catalogue), all factory presets by use, mood, genre or tag (presets), or kits: presets of several plugins that make up a track (kits). \
+               A handle is valid until the plugin is removed. An empty list says why and what to ask the user.",
         read_only: true,
         destructive: false,
         idempotent: true,
         schema: || {
             json!({ "properties": {
-                "scope": { "type": "string", "enum": ["running", "catalogue"], "default": "running" },
-                "query": { "type": "string", "maxLength": 100, "description": "Name, purpose or track, e.g. \"tighten bass\" or \"vocals\"" },
+                "scope": { "type": "string", "enum": ["running", "catalogue", "presets", "kits"], "default": "running" },
+                "query": { "type": "string", "maxLength": 100, "description": "Name, purpose or track, e.g. \"tighten bass\" or \"warm pad\"" },
                 "cursor": { "type": "string", "maxLength": 12, "description": "next_cursor from the previous page" } } })
         },
         run: |s, a| {
@@ -79,6 +83,8 @@ pub static ALL: &[Tool] = &[
             let q = a["query"].as_str().unwrap_or("");
             Ok(match a["scope"].as_str() {
                 Some("catalogue") => find::catalogue(q, detailed(a), from),
+                Some("presets") => find::presets(q, from),
+                Some("kits") => find::kits(q, from),
                 _ => find::running(&s.client, q, detailed(a), from),
             })
         },
@@ -86,17 +92,24 @@ pub static ALL: &[Tool] = &[
     Tool {
         name: "ct_describe",
         title: "Read a plugin's manual",
-        desc: "How to use one plugin: a guide, every parameter with id, unit, range, default and what it does to the sound, factory presets with their purpose, and meters. \
-               Read it before changing anything, because ids and units differ between plugins. Works without a DAW.",
+        desc: "How to use one plugin: a guide, every parameter with id, unit, range, default and what it does to the sound, factory presets by group with their purpose, \
+               meters, and what movement (LFOs, steps and so on) can do. Read it before changing anything, because ids and units differ between plugins. \
+               With kit instead of plugin: the tracks, plugins and presets of a kit. Works without a DAW.",
         read_only: true,
         destructive: false,
         idempotent: true,
         schema: || {
-            json!({ "required": ["plugin"], "properties": {
+            json!({ "properties": {
                 "plugin": { "type": "string", "maxLength": 64, "description": "Short name from ct_find, e.g. keel" },
+                "kit": { "type": "string", "maxLength": 64, "description": "Name from ct_find with scope kits" },
                 "params": { "type": "array", "items": { "type": "string" }, "maxItems": 64, "description": "Only these ids; leave out for all" } } })
         },
         run: |_, a| {
+            match (a["plugin"].as_str(), a["kit"].as_str()) {
+                (None, Some(k)) => return find::kit(k),
+                (Some(_), None) => {}
+                _ => return Err(Error::new("bad_request", "Give either plugin or kit.")),
+            }
             let def = &find::plugin(text(a, "plugin"))?.def;
             let ids = a["params"].as_array().filter(|p| !p.is_empty());
             let only = ids.map(|p| p.iter().map(|id| ct_bridge::change::find_param(def, id.as_str().unwrap_or(""))).collect::<Result<Vec<_>, _>>()).transpose()?;
@@ -106,7 +119,7 @@ pub static ALL: &[Tool] = &[
     Tool {
         name: "ct_get",
         title: "Read current settings",
-        desc: "What a running instance is set to right now: values, live meters, the loaded preset, recent agent transactions and the revision number. \
+        desc: "What a running instance is set to right now: values, movement, live meters, the loaded preset, recent agent transactions and the revision number. \
                detailed also says who last changed each value, the user or a transaction.",
         read_only: true,
         destructive: false,
@@ -148,23 +161,24 @@ pub static ALL: &[Tool] = &[
             json!({ "required": ["instance", "candidates"], "properties": {
                 "instance": instance(),
                 "candidates": { "type": "array", "minItems": 1, "maxItems": 4, "items": {
-                    "type": "object", "additionalProperties": false, "required": ["changes"], "properties": { "changes": changes() } } },
+                    "type": "object", "additionalProperties": false, "properties": { "changes": changes(), "movement": movement("As in ct_set") } } },
                 "seconds": { "type": "number", "minimum": 1, "maximum": 20, "default": 6 } } })
         },
         run: |s, a| ask(s, "try", a),
     },
     Tool {
         name: "ct_set",
-        title: "Change parameters",
-        desc: "Changes parameters of a running instance as one step the user can see and undo. All changes are checked first: if one is wrong, none is applied and the error says how to fix it. \
+        title: "Change parameters and movement",
+        desc: "Changes parameters, movement or both of a running instance as one step the user can see and undo. All changes are checked first: if one is wrong, none is applied and the error says how to fix it. \
                Refused when the user allows reading only, is moving that control, or the result would be much louder. status landed means it is audible; pending means the DAW is not processing audio.",
         read_only: false,
         destructive: false,
         idempotent: true,
         schema: || {
-            json!({ "required": ["instance", "changes", "reason"], "properties": {
+            json!({ "required": ["instance", "reason"], "properties": {
                 "instance": instance(),
                 "changes": changes(),
+                "movement": movement("Form as in ct_describe: {\"lfo1\": {\"length\": \"1 bar\"}, \"routes\": [{\"from\": \"lfo1\", \"to\": \"id\", \"depth\": 0.2}]}. What you leave out stays. depth -1 to 1 is a share of the knob's travel, 0 removes the route. null resets a section; \"routes\": null stops everything"),
                 "reason": { "type": "string", "maxLength": 120, "description": "Shown to the user in the plugin window, e.g. \"less boom around 200 Hz\"" },
                 "if_revision": { "type": "integer", "minimum": 0, "description": "Refuse if the user changed these parameters after this revision" },
                 "op_id": { "type": "string", "maxLength": 64, "description": "Any unique text. Repeating a call with the same op_id cannot apply it twice" } } })
@@ -195,25 +209,30 @@ pub static ALL: &[Tool] = &[
     Tool {
         name: "ct_preset",
         title: "Presets",
-        desc: "Lists, loads or saves presets. Loading replaces all settings of the instance in one transaction that ct_undo can take back. \
-               Saving stores the current settings under a new name and never overwrites. list needs instance or plugin; load and save need instance and name.",
+        desc: "Lists, reads, loads or saves presets. read shows what one preset sets, without loading it. Loading replaces all settings and the movement of the instance in one transaction that ct_undo can take back. \
+               Saving stores the current sound under a new name and never overwrites. list and read need instance or plugin; load and save need instance and name.",
         read_only: false,
         destructive: true,
         idempotent: false,
         schema: || {
             json!({ "required": ["action"], "properties": {
-                "action": { "type": "string", "enum": ["list", "load", "save"] },
+                "action": { "type": "string", "enum": ["list", "read", "load", "save"] },
                 "instance": instance(),
-                "plugin": { "type": "string", "maxLength": 64, "description": "For list without a DAW, e.g. keel" },
+                "plugin": { "type": "string", "maxLength": 64, "description": "For list and read without a DAW, e.g. keel" },
+                "query": { "type": "string", "maxLength": 100, "description": "For list: only what fits, e.g. \"snare\"" },
                 "name": { "type": "string", "maxLength": 128 } } })
         },
         run: |s, a| {
-            if a["action"] == "list" && a["instance"].is_null() {
-                let Some(p) = a["plugin"].as_str() else { return Err(Error::new("bad_request", "list needs instance or plugin.")) };
-                return Ok(ct_bridge::list_presets(&find::plugin(p)?.def));
+            if a["action"] != "list" && a["name"].is_null() {
+                return Err(Error::new("bad_request", "read, load and save need name."));
             }
-            if a["instance"].is_null() || a["action"] != "list" && a["name"].is_null() {
-                return Err(Error::new("bad_request", "load and save need instance and name. To hear a preset without a DAW use ct_render."));
+            if matches!(text(a, "action"), "list" | "read") && a["instance"].is_null() {
+                let Some(p) = a["plugin"].as_str() else { return Err(Error::new("bad_request", "list and read need instance or plugin.")) };
+                let def = &find::plugin(p)?.def;
+                return if a["action"] == "read" { ct_bridge::read_preset(def, text(a, "name")) } else { Ok(view::presets(def, text(a, "query"))) };
+            }
+            if a["instance"].is_null() {
+                return Err(Error::new("bad_request", "load and save need instance. To hear a preset without a DAW use ct_render."));
             }
             ask(s, "preset", a)
         },
@@ -231,6 +250,7 @@ pub static ALL: &[Tool] = &[
                 "plugin": { "type": "string", "maxLength": 64 },
                 "preset": { "type": "string", "maxLength": 128, "description": "Start from this instead of the defaults" },
                 "changes": changes(),
+                "movement": movement("As in ct_set, on top of the preset"),
                 "source": { "type": "string", "maxLength": 80, "description": format!(
                     "For effects. Built in: {}. Or the name of a WAV file in the render folder or in \"Agent Audio\" next to it", offline::SOURCES.iter().map(|s| s.0).collect::<Vec<_>>().join(", ")) },
                 "notes": { "type": "string", "maxLength": 16000, "description": "KEY@START:LENGTH[:VELOCITY 1-127] in beats, separated by spaces: \"C3@0:1 E3@1:0.5:90\". C3 is middle C" },
@@ -281,6 +301,7 @@ fn render(s: &Session, a: &Value) -> Result<Value, Error> {
         plugin: text(a, "plugin"),
         preset: a["preset"].as_str(),
         changes: &a["changes"],
+        movement: &a["movement"],
         audio,
         source,
         notes: a["notes"].as_str(),
@@ -343,7 +364,8 @@ fn check(schema: &Value, v: &Value, at: &str) -> Result<(), Error> {
         }
     }
     if let Some(o) = v.as_object() {
-        let fields = schema["properties"].as_object().expect("every object schema has properties");
+        // Movement is checked where its form is known.
+        let Some(fields) = schema["properties"].as_object() else { return Ok(()) };
         let known = || fields.keys().map(String::as_str).collect::<Vec<_>>().join(", ");
         let path = |k: &str| if at.is_empty() { k.to_string() } else { format!("{at}.{k}") };
         if let Some(k) = o.keys().find(|k| !fields.contains_key(*k)) {
@@ -371,8 +393,8 @@ mod tests {
 
     #[test]
     fn wrong_arguments_say_what_is_right() {
-        assert_eq!(why("ct_find", json!({ "scope": "all" })), "scope must be one of: running, catalogue.");
-        assert_eq!(why("ct_describe", json!({})), "The arguments need \"plugin\". Fields: plugin, params, format.");
+        assert_eq!(why("ct_find", json!({ "scope": "all" })), "scope must be one of: running, catalogue, presets, kits.");
+        assert_eq!(why("ct_get", json!({})), "The arguments need \"instance\". Fields: instance, params, format.");
         assert!(why("ct_describe", json!({ "slug": "keel" })).contains("no field \"slug\""));
         assert!(why("ct_measure", json!({ "instance": "x", "seconds": 99 })).contains("is 99, outside 0.4 to 30"));
         assert!(why("ct_set", json!({ "instance": "x", "reason": "", "changes": [] })).contains("1 to 64 items"));

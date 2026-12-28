@@ -37,6 +37,8 @@ pub mod access {
 }
 /// Agent activity, shown in the GUI so nothing an agent does is invisible.
 pub struct AgentStatus {
+    /// Whether this build contains the bridge at all.
+    pub available: AtomicBool,
     /// The user's switch for this instance: one of [`access`].
     pub access: AtomicU32,
     /// Whether the bridge is running for this instance.
@@ -149,6 +151,7 @@ impl Shared {
             reset_request: AtomicBool::new(false),
             history: Mutex::default(),
             agent: AgentStatus {
+                available: AtomicBool::new(false),
                 access: AtomicU32::new(access::OFF),
                 listening: AtomicBool::new(false),
                 touched: specs.iter().map(|_| AtomicU64::new(0)).collect(),

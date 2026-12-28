@@ -69,6 +69,20 @@ fn chaos_stays_in_tune() {
     assert!(worst < 5.0);
 }
 
+/// Leash is a choice: at its default the pitch of every quarter second is right even in a storm,
+/// near zero the same storm strays.
+#[test]
+fn leash_lets_go() {
+    let spread = |leash: f32| {
+        let y = still(&[("edge", 0.95), ("leash", leash)]).note(57, 0.8, 4.0, 4.0).0;
+        let far: Vec<f32> = y[24_000..].chunks_exact(12_000).map(|w| cents(partial_hz(w, hz(57), 6.0, SR), hz(57))).collect();
+        far.iter().fold(0.0f32, |a, c| a.max(c.abs()))
+    };
+    let (held, middle, free) = (spread(0.85), spread(0.4), spread(0.0));
+    println!(" load farthest quarter second of a storm: {held:.1} cents at Leash 85 %, {middle:.1} at 40 %, {free:.1} at 0 %");
+    assert!(held < 15.0 && free > 25.0);
+}
+
 /// Purr repeats every cycle, growl every second one, storm never.
 #[test]
 fn edge_goes_from_purr_to_storm() {
@@ -181,6 +195,20 @@ fn level_and_dynamics() {
     println!(" load one note peaks at {one:.1} dBFS, four hard pressed ones at {four:.1}; centre of the spectrum: soft {soft:.0} Hz, hard {hard:.0} Hz, soft but pressed {pressed:.0} Hz");
     assert!((-18.0..-9.0).contains(&one) && four < 0.0);
     assert!(hard > soft * 1.2 && pressed > soft * 1.2);
+}
+
+/// High keys and a full storm need more steps per sample: the dearest case.
+#[test]
+fn high_storms_are_affordable() {
+    let mut rig = still(&[("edge", 1.0), ("branch", 0.6), ("graft", 0.5), ("interval", 5.0), ("space", 0.3)]);
+    let z = vec![0.0; 96_000];
+    let ev: Vec<Timed> = [72, 76, 79, 84, 88, 91, 96, 100].iter().map(|k| on(0, *k, 0.8)).collect();
+    rig.run(&z[..4_800], &z[..4_800], None, &ev);
+    let start = cpu_seconds();
+    rig.run(&z, &z, None, &[]);
+    let load = (cpu_seconds() - start) / 2.0 * 100.0;
+    println!(" load eight notes from C5 to E7 in a full storm, Branch two octaves up: {load:.1} %");
+    assert!(load < 40.0);
 }
 
 /// Not a test: more views, into the folder named by CT_SCREENSHOTS.

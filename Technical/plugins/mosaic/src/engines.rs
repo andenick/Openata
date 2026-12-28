@@ -2,10 +2,9 @@
 //! what the sound is made of, Brightness how much of it is heard, Texture how restless it is.
 
 use ct_dsp::filter::{FormantBank, Svf, SvfMode};
-use ct_dsp::osc::{Osc, Wave, Wavetable, WavetableOsc};
+use ct_dsp::osc::{Osc, Wave};
 use ct_dsp::physical::{KarplusString, ModalBank, ModalShape};
 use ct_dsp::util::{DcBlock, Rng, sin_turns, smoothstep};
-use std::sync::OnceLock;
 
 pub const NAMES: &[&str] = &["Pair", "Swarm", "Fold", "Ratio", "Mouth", "Chord", "Partials", "Pluck", "Bars", "Air", "Dust", "Digital"];
 /// What Structure, Brightness and Texture turn in each engine.
@@ -15,7 +14,7 @@ pub const MEANING: [[&str; 3]; 12] = [
     ["symmetry", "folds", "growl"],
     ["ratio", "modulation", "feedback"],
     ["vowel", "head size", "breath"],
-    ["chord", "waveform", "ensemble"],
+    ["chord", "filter", "ensemble"],
     ["spacing", "tilt", "shimmer"],
     ["pick place", "pick", "scrape"],
     ["material", "mallet", "roll"],
@@ -61,7 +60,6 @@ pub struct Engine {
     phase: [f64; PARTIALS],
     slow: [f32; PARTIALS],
     osc: [Osc; 7],
-    table: [[WavetableOsc; 4]; 2],
     svf: [[Svf; 3]; 2],
     mouth: FormantBank,
     string: KarplusString,
@@ -100,10 +98,6 @@ const CHORDS: [[f32; 4]; 9] = [
 ];
 pub const RATIOS: [f32; 11] = [1.0, 2.0, 3.0, 0.5, 4.0, 5.0, 1.5, 7.0, 1.414, 2.76, 3.54];
 
-fn classic() -> &'static Wavetable {
-    static T: OnceLock<Wavetable> = OnceLock::new();
-    T.get_or_init(Wavetable::classic)
-}
 #[inline]
 fn exp2(x: f32) -> f32 {
     x.exp2()
@@ -111,7 +105,6 @@ fn exp2(x: f32) -> f32 {
 
 impl Engine {
     pub fn new(seed: u64) -> Self {
-        let _ = classic();
         let mut rng = Rng::new(0x6D6F_7361 + seed);
         Self {
             kind: 0,
@@ -119,7 +112,6 @@ impl Engine {
             phase: [0.0; PARTIALS],
             slow: std::array::from_fn(|_| rng.uniform()),
             osc: std::array::from_fn(|_| Osc::new(Wave::Saw)),
-            table: std::array::from_fn(|_| std::array::from_fn(|_| WavetableOsc::new())),
             svf: std::array::from_fn(|_| std::array::from_fn(|_| Svf::new())),
             mouth: FormantBank::new(),
             string: KarplusString::new(seed + 1),
@@ -138,7 +130,6 @@ impl Engine {
     pub fn prepare(&mut self, sr: f32) {
         self.sr = sr;
         self.osc.iter_mut().for_each(|o| o.prepare(sr));
-        self.table.iter_mut().flatten().for_each(|o| o.prepare(sr));
         self.svf.iter_mut().flatten().for_each(|f| f.prepare(sr));
         self.mouth.prepare(sr);
         self.dc.iter_mut().for_each(|d| d.prepare(sr));
@@ -157,16 +148,15 @@ impl Engine {
         self.svf.iter_mut().flatten().for_each(|f| f.reset());
         self.dc.iter_mut().for_each(|d| d.reset());
         match self.kind {
-            0 | 1 | 4 => {
+            0 | 1 | 4 | 5 => {
                 for (k, o) in self.osc.iter_mut().enumerate() {
-                    o.set_wave(if self.kind == 0 && k == 1 { Wave::Square } else { Wave::Saw });
+                    o.set_wave(if self.kind == 5 || (self.kind == 0 && k == 1) { Wave::Square } else { Wave::Saw });
                     o.reset();
                     // A swarm that starts together would bark.
                     o.set_phase(if self.kind == 1 { (k as f32 * 0.618).fract() } else { 0.5 });
                 }
                 self.mouth.reset();
             }
-            5 => self.table.iter_mut().flatten().for_each(|o| o.reset()),
             7 => self.string.reset(),
             8 => {
                 self.modes.reset();
@@ -281,22 +271,25 @@ impl Engine {
                     put(j, y, y);
                 }
             }
+            // Pulse waves: the root in the middle, the other three notes once for each ear.
             5 => {
                 let c = s * (CHORDS.len() - 1) as f32;
                 let i = (c as usize).min(CHORDS.len() - 2);
                 let m = smoothstep(((c - i as f32 - 0.35) / 0.3).clamp(0.0, 1.0));
-                for (side, set) in self.table.iter_mut().enumerate() {
-                    for (k, o) in set.iter_mut().enumerate() {
-                        let st = CHORDS[i][k] + (CHORDS[i + 1][k] - CHORDS[i][k]) * m;
-                        let lean = [1.0, -0.8, 0.9, -1.1][k] * if side == 0 { 1.0 } else { -1.0 };
-                        o.set_freq(hz * exp2((st + lean * 0.24 * x * x.max(0.06)) / 12.0));
-                        o.set_position(0.15 + 0.517 * b);
-                    }
+                for (k, o) in self.osc.iter_mut().enumerate() {
+                    let note = if k > 3 { k - 3 } else { k };
+                    let st = CHORDS[i][note] + (CHORDS[i + 1][note] - CHORDS[i][note]) * m;
+                    self.slow[k] = (self.slow[k] + (0.35 + 0.13 * k as f32) * n as f32 / sr).fract();
+                    let lean = [0.0, -0.8, 0.9, -1.1, 0.8, -0.9, 1.1][k];
+                    o.set_freq(hz * exp2((st + lean * 0.2 * x * x) / 12.0));
+                    o.set_pulse_width(0.42 - 0.3 * x * (0.5 + 0.5 * sin_turns(self.slow[k])));
                 }
-                let table = classic();
+                let cut = (hz.max(60.0).sqrt() * 13.0 * exp2(6.6 * b - 0.5)).min(0.45 * sr);
+                self.svf.iter_mut().for_each(|f| f[0].set(SvfMode::Lowpass, cut, 0.8, 0.0));
                 for j in 0..n {
-                    let y = self.table.each_mut().map(|set| set.iter_mut().zip([0.36, 0.3, 0.27, 0.24]).map(|(o, g)| o.tick(table) * g).sum::<f32>());
-                    put(j, y[0], y[1]);
+                    let y = self.osc.each_mut().map(|o| o.tick());
+                    let side = |a: usize| 0.22 * y[0] + 0.18 * y[a] + 0.16 * y[a + 1] + 0.14 * y[a + 2];
+                    put(j, self.svf[0][0].tick(side(1)), self.svf[1][0].tick(side(4)));
                 }
             }
             // Sixteen partials as turning pointers.
@@ -459,7 +452,7 @@ impl Engine {
                     let depth = (0.05 + 7.0 * at(t.bright, j).powf(1.5)) / std::f32::consts::TAU;
                     let (mut a, mut c) = (0.0, 0.0);
                     for g in &mut self.grains {
-                        if g.level > 1e-4 {
+                        if g.level > 4e-4 {
                             g.phase = (g.phase + g.inc).fract();
                             // Grains lose their edge as they fade, like struck glass.
                             let deep = depth * g.level.min(1.0) * (0.25 / g.inc).min(1.0);
@@ -475,7 +468,7 @@ impl Engine {
             }
             // A sine that restarts with every cycle inside a window that ends at zero.
             _ => {
-                let most = (room * 0.8).clamp(1.0, 24.0);
+                let most = (room * 0.5).clamp(1.0, 24.0);
                 for j in 0..n {
                     let (s, b, x) = (at(t.structure, j), at(t.bright, j), at(t.texture, j));
                     let mut p = self.phase[0] as f32;

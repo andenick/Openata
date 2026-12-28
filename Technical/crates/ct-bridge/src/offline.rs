@@ -2,7 +2,7 @@
 //! audio, a file, notes or a built-in test sound.
 
 use crate::Error;
-use ct_core::{Engine, Family, Kind, Note, PluginDef, Shared, Timed, Transport};
+use ct_core::{Engine, Family, Kind, Movement, Note, PluginDef, Route, Shared, Sound, Source, Timed, Transport};
 use std::f32::consts::TAU;
 use std::sync::Arc;
 
@@ -67,24 +67,34 @@ pub struct Rendered {
 }
 
 /// Settings nobody touched yet.
-pub fn defaults(def: &PluginDef) -> Vec<f32> {
-    def.params.iter().map(|s| s.to_norm(s.default)).collect()
+pub fn defaults(def: &PluginDef) -> Sound {
+    Sound { knobs: def.params.iter().map(|s| s.to_norm(s.default)).collect(), movement: Movement::default() }
 }
 
-pub fn latency(def: &PluginDef, norms: &[f32], sr: f32) -> usize {
+pub fn latency(def: &PluginDef, knobs: &[f32], sr: f32) -> usize {
     let mut p = (def.new)();
     p.prepare(sr);
-    p.latency_for(&|i| def.params[i].to_plain(norms[i]))
+    p.latency_for(&|i| def.params[i].to_plain(knobs[i]))
+}
+
+/// Sets up a private instance. The camera rests, or a render would depend on who is in the room.
+fn load(shared: &Shared, sound: &Sound) {
+    for (i, &n) in sound.knobs.iter().enumerate() {
+        shared.store_norm(i, n);
+    }
+    let mut m = sound.movement;
+    for r in m.routes.iter_mut().filter(|r| matches!(r.source, Source::Camera(_))) {
+        *r = Route { source: Source::None, param: 0, depth: 0.0 };
+    }
+    shared.set_movement(m);
 }
 
 /// Render `input` (silence for instruments) and `notes`, sorted by position. Starts from a freshly
-/// reset plugin, so equal arguments give equal results. `None` if `go` said to stop.
-pub fn render(def: &'static PluginDef, norms: &[f32], input: &Audio, notes: &[Timed], bpm: f32, go: &dyn Fn() -> bool) -> Option<Rendered> {
+/// reset plugin at the first beat of the song, so equal arguments give equal results. `None` if `go` said to stop.
+pub fn render(def: &'static PluginDef, sound: &Sound, input: &Audio, notes: &[Timed], bpm: f32, go: &dyn Fn() -> bool) -> Option<Rendered> {
     const BLOCK: usize = 512;
     let shared = Arc::new(Shared::new(def.params));
-    for (i, &n) in norms.iter().enumerate() {
-        shared.store_norm(i, n);
-    }
+    load(&shared, sound);
     let mut engine = Engine::new(def, shared.clone());
     engine.prepare(input.sr);
     let lat = engine.latency();

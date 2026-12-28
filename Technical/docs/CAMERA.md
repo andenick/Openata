@@ -59,7 +59,8 @@ While your hands are on a Push, aim the camera at them from the front, or use mo
 
 ## Other programs
 
-- **Max for Live device or anything that speaks OSC.** Switch OSC on. One message per value and picture, `/ct/<id> <number>`, for example `/ct/right_open 0.42`, to port 9010 on this computer. It cannot reach other computers.
+- **Lens, our Max for Live device.** Nothing to set up: put Lens on a track and start the camera. The switch **Send to Live (Lens)** is on from the beginning, and the word beside it says whether numbers are going out ("sending"). It cannot tell whether Lens is listening; Lens shows that itself.
+- **Anything else that speaks OSC** can use the same numbers: one message per value and picture, `/ct/<id> <number>`, for example `/ct/right_open 0.42`, to port 9010 of this computer. They never go to another computer, and pictures are never sent. Another port is yours to choose, but Lens only hears 9010. Turn the switch off if you use neither.
 - **Hosts without our plugins.** Switch MIDI on. The values become controllers 20 to 31 and 102 to 107, on channel 16 unless you choose another. To assign one, start your host's MIDI learn, press **Map** in that value's row and move; Map sends that value alone. Press it again to send all.
   - *Windows* has no MIDI connection between programs. Install a loopback driver such as loopMIDI, make a port in it, and choose that port here and in the host.
   - *macOS and Linux*: the program offers a port of its own, "Common Tone Camera".
@@ -85,6 +86,7 @@ While your hands are on a Push, aim the camera at them from the front, or use mo
 | Values lag | Move Smooth to the left. Check the pictures per second under the preview: many cameras halve their speed in the dark. |
 | Light and warmth drift by themselves | The camera corrects its own exposure and white balance. Switch that off in the camera maker's program. |
 | "Another Common Tone Camera is already running" | Close the other one. Only one may feed the plugins. |
+| Lens shows no camera | "Send to Live (Lens)" must be on and say "sending", with port 9010. If it says "waits for the camera", press Start. |
 | A plugin does not react | Is a camera source connected in the plugin, and is the camera started? The plugin must run on the same computer under the same user. |
 
 ## Without a window

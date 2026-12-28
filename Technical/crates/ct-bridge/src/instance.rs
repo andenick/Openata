@@ -4,9 +4,10 @@ use crate::change::{self, Change};
 use crate::journal::{Journal, same};
 use crate::offline::{self, Audio};
 use crate::record::{Recorded, Recorder};
+use crate::movement::{self, Part};
 use crate::{Error, clean, server, settings, view};
-use ct_analysis::{Report, compare};
-use ct_core::{Capture, Kind, PluginDef, Shared, Timed, access, now_ms};
+use ct_analysis::{Level, Report, compare};
+use ct_core::{Capture, Kind, Movement, PluginDef, Shared, Sound, Timed, access, now_ms, recording};
 use serde_json::{Value, json};
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering::Relaxed};
@@ -24,6 +25,7 @@ impl Instance {
     /// Applies the user's default access. Starts a thread only if that is not "off".
     pub fn register(def: &'static PluginDef, shared: Arc<Shared>, host_name: String) -> Self {
         shared.agent.access.store(settings::default_access(), Relaxed);
+        shared.agent.available.store(true, Relaxed);
         let entry = server::add(|id| Entry {
             id,
             def,
@@ -93,8 +95,8 @@ struct State {
     journal: Journal,
     /// Settings when agent access began.
     baseline: Vec<f32>,
-    /// Recently reported revisions with the settings they stood for.
-    views: VecDeque<(u64, Vec<f32>)>,
+    /// Recently reported revisions with the sound they stood for.
+    views: VecDeque<(u64, Sound)>,
     ops: VecDeque<Op>,
     writes: Bucket,
     measured: VecDeque<Measured>,
@@ -103,6 +105,23 @@ struct State {
     heard: Option<(Instant, Audio)>,
     recording: Option<Arc<Capture>>,
     watch: Option<Watch>,
+    probe: Option<Probe>,
+}
+/// What level predictions are made on, and the latest of them. The last prediction is usually the
+/// current sound of the next one.
+struct Probe {
+    of: Heard,
+    input: Audio,
+    input_lufs: Option<f64>,
+    notes: Vec<Timed>,
+    known: VecDeque<(Sound, Level)>,
+}
+/// Where a probe came from.
+#[derive(Clone, Copy, PartialEq)]
+enum Heard {
+    Recording(Instant),
+    /// A test sound, at a level in steps of 3 dB.
+    Test { step: i32, bpm: f32, sr: f32 },
 }
 struct Op {
     id: String,
@@ -134,8 +153,12 @@ const MEASURED_FOR: Duration = Duration::from_secs(1800);
 /// How old a recording may be and still stand for "what is playing".
 const HEARD_FOR: Duration = Duration::from_secs(120);
 const LANDING: Duration = Duration::from_millis(250);
-/// Long enough to catch a delay or reverb whose feedback builds up.
+/// Long enough to catch a delay or reverb whose feedback builds up. Longer if something moves more
+/// slowly than that.
 const WATCH_FOR: Duration = Duration::from_secs(8);
+const WATCH_AT_MOST: f32 = 120.0;
+/// Length of the renders that predict the level.
+const PROBE_SECONDS: f32 = 1.5;
 const MAX_LU: f64 = 6.0;
 const MAX_PEAK_RISE: f64 = 3.0;
 /// Going from near silence to an ordinary level is not a jump.
@@ -171,12 +194,13 @@ impl Entry {
             heard: None,
             recording: None,
             watch: None,
+            probe: None,
         }))
     }
     /// The current revision, remembered so that a later `if_revision` can be judged by the
     /// parameters it concerns instead of by any automation that happened to move.
     fn revision(&self) -> u64 {
-        let (rev, snap) = (self.shared.revision.load(Relaxed), self.shared.snapshot());
+        let (rev, snap) = (self.shared.revision.load(Relaxed), self.shared.sound());
         self.with(|s| {
             if s.views.back().is_none_or(|v| v.0 != rev) {
                 s.views.push_back((rev, snap));
@@ -211,8 +235,8 @@ impl Entry {
         if !self.too_loud(&w) {
             return;
         }
-        let plan = s.journal.plan(Some(&w.tx), &self.shared.snapshot(), false);
-        if self.write(s, "Common Tone", "too loud, put back", &plan.restore, None).is_ok()
+        let plan = s.journal.plan(Some(&w.tx), &self.shared.sound(), false);
+        if self.write(s, "Common Tone", "too loud, put back", &plan.restore, plan.movement, None).is_ok()
             && let Some(t) = s.journal.list.iter_mut().find(|t| t.id == w.tx)
         {
             t.reverted_for_level = true;
@@ -259,7 +283,7 @@ impl Entry {
     }
 
     pub fn handle(self: &Arc<Self>, client: &str, method: &str, p: &Value, go: &dyn Fn() -> bool) -> Outcome {
-        let writes = matches!(method, "set" | "undo") || method == "preset" && p["action"] != "list";
+        let writes = matches!(method, "set" | "undo") || method == "preset" && !matches!(p["action"].as_str(), Some("list" | "read"));
         if writes && let Err(e) = self.may_write() {
             return Outcome::Done(Err(e));
         }
@@ -337,6 +361,10 @@ impl Entry {
                     let mut j = json!({ "id": t.id, "client": t.client, "reason": t.reason,
                         "seconds_ago": now_ms().saturating_sub(t.at_ms) / 1000,
                         "params": t.moves.iter().map(|m| self.def.params[m.0].id).collect::<Vec<_>>() });
+                    let parts = t.parts();
+                    if !parts.is_empty() {
+                        j["movement"] = parts.iter().map(|p| p.name(self.def)).collect();
+                    }
                     if t.reverted_for_level {
                         j["reverted_for_level"] = true.into();
                     }
@@ -344,6 +372,13 @@ impl Entry {
                 })
                 .collect();
         });
+        if only.is_none() {
+            let m = self.shared.movement();
+            v["movement"] = movement::show(self.def, &m, detailed(p));
+            if !m.is_idle() {
+                v["moved_to"] = movement::positions(self.def, &self.shared);
+            }
+        }
         v["meters"] = view::meters(self.def, &self.shared);
         v["preset"] = self.shared.with_history(|h| h.preset.clone()).map(|n| clean(&n, 128)).into();
         if detailed(p) {
@@ -358,11 +393,16 @@ impl Entry {
 
     /// The only place where an agent changes anything. Returns the transaction, or `None` if every
     /// value was already as asked.
-    fn write(&self, s: &mut State, client: &str, reason: &str, to: &[(usize, f32)], preset: Option<&str>) -> Result<Option<String>, Error> {
+    fn write(&self, s: &mut State, client: &str, reason: &str, to: &[(usize, f32)], moving: Option<Movement>, preset: Option<&str>) -> Result<Option<String>, Error> {
         let sh = &self.shared;
         let moves: Vec<_> = to.iter().map(|&(i, v)| (i, sh.norm(i), v)).filter(|m| !same(m.1, m.2)).collect();
-        if moves.is_empty() {
+        let was = sh.movement();
+        let moving = moving.map(|m| (m, movement::changed(&was, &m))).filter(|m| !m.1.is_empty());
+        if moves.is_empty() && moving.is_none() {
             return Ok(None);
+        }
+        if moving.is_some() && sh.recorder.state.load(Relaxed) != recording::IDLE {
+            return Err(Error::new("user_holding", "The user is recording a knob movement right now. Nothing was changed.").retry(5000));
         }
         if let Some(m) = moves.iter().find(|m| sh.is_held(m.0)) {
             let id = self.def.params[m.0].id;
@@ -380,7 +420,18 @@ impl Entry {
             sh.end(i);
             sh.agent.touched[i].store(now_ms(), Relaxed);
         }
+        let mut parts = vec![];
+        if let Some((m, p)) = &moving {
+            sh.set_movement(*m);
+            for p in p {
+                if let Part::Route(_, i) = p {
+                    sh.agent.touched[*i as usize].store(now_ms(), Relaxed);
+                }
+                parts.push(p.name(self.def));
+            }
+        }
         sh.with_history(|h| h.preset = preset.map(str::to_string));
+        sh.wake();
         let mut what: Vec<String> = moves
             .iter()
             .take(3)
@@ -389,18 +440,22 @@ impl Entry {
         if moves.len() > 3 {
             what.push(format!("{} more", moves.len() - 3));
         }
+        if !parts.is_empty() {
+            what.push(format!("movement {}", parts[..parts.len().min(3)].join(", ")));
+        }
         let reason_shown = if reason.is_empty() { String::new() } else { format!("{reason}: ") };
         sh.agent.note(format!("{client}, {reason_shown}{}", what.join(", ")));
-        Ok(Some(s.journal.add(client, reason, moves).id.clone()))
+        Ok(Some(s.journal.add(client, reason, moves, moving.map(|m| Box::new((was, m.0)))).id.clone()))
     }
 
     /// Like [`Self::write`], and [`Self::tick`] takes it back if the output gets far too loud.
-    fn write_watched(&self, s: &mut State, client: &str, reason: &str, to: &[(usize, f32)], preset: Option<&str>) -> Result<Option<String>, Error> {
+    fn write_watched(&self, s: &mut State, client: &str, reason: &str, to: &[(usize, f32)], moving: Option<Movement>, preset: Option<&str>) -> Result<Option<String>, Error> {
         let peak = &self.shared.viz.peak;
         let limit = (peak[2].get().max(peak[3].get()) * 1.41).max(1.0);
-        let tx = self.write(s, client, reason, to, preset)?;
+        let tx = self.write(s, client, reason, to, moving, preset)?;
         if let (Some(tx), true) = (&tx, self.def.kind != Kind::Midi) {
-            s.watch = Some(Watch { tx: tx.clone(), until: Instant::now() + WATCH_FOR, limit });
+            let once = movement::cycle(&self.shared.movement(), self.shared.viz.bpm.get()).min(WATCH_AT_MOST);
+            s.watch = Some(Watch { tx: tx.clone(), until: Instant::now() + WATCH_FOR.max(Duration::from_secs_f32(once)), limit });
         }
         Ok(tx)
     }
@@ -414,7 +469,8 @@ impl Entry {
             if !landed && Instant::now() < deadline {
                 return None;
             }
-            let moves = tx.as_ref().map(|t| e.with(|s| s.journal.find(t).map_or(vec![], |t| t.moves.clone()))).unwrap_or_default();
+            let done = tx.as_ref().and_then(|t| e.with(|s| s.journal.find(t).map(|t| (t.moves.clone(), t.parts()))));
+            let (moves, parts) = done.unwrap_or_default();
             answer["status"] = match (&tx, landed) {
                 (None, _) => "unchanged",
                 (_, true) => "landed",
@@ -434,6 +490,10 @@ impl Entry {
                     json!({ "id": s.id, "from": view::value(s, s.to_plain(before)), "to": view::value(s, now), "unit": view::unit(s), "text": s.format(now) })
                 })
                 .collect();
+            if !parts.is_empty() {
+                answer["movement_changed"] = parts.iter().map(|p| p.name(e.def)).collect();
+                answer["movement"] = movement::show(e.def, &e.shared.movement(), false);
+            }
             answer["revision"] = e.revision().into();
             if let Some(op) = &op {
                 e.with(|s| s.ops.iter_mut().filter(|o| o.id == *op).for_each(|o| o.result = answer.clone()));
@@ -445,7 +505,7 @@ impl Entry {
 
     fn set(self: &Arc<Self>, client: &str, p: &Value, go: &dyn Fn() -> bool) -> Result<Outcome, Error> {
         let op = p["op_id"].as_str().map(|s| clean(s, 64)).filter(|s| !s.is_empty());
-        let request = p["changes"].to_string();
+        let request = format!("{} {}", p["changes"], p["movement"]);
         if let Some(id) = &op
             && let Some((same_request, result)) = self.with(|s| s.ops.iter().find(|o| o.id == *id).map(|o| (o.request == request, o.result.clone())))
         {
@@ -454,17 +514,18 @@ impl Entry {
             }
             return Ok(Outcome::Done(Ok(result)));
         }
-        let changes = change::resolve(self.def, &p["changes"])?;
+        let now = self.shared.sound();
+        let (changes, target) = change::apply(self.def, &now, &p["changes"], &p["movement"])?;
         if let Some(rev) = p["if_revision"].as_u64() {
-            self.unchanged_since(rev, &changes)?;
+            self.unchanged_since(rev, &changes, &movement::changed(&now.movement, &target.movement))?;
         }
-        let mut target = self.shared.snapshot();
-        changes.iter().for_each(|c| target[c.index] = c.norm);
-        self.check_level(&target, go)?;
+        self.check_level(&now, &target, go)?;
         let reason = clean(p["reason"].as_str().unwrap_or(""), 120);
         let to: Vec<_> = changes.iter().map(|c| (c.index, c.norm)).collect();
         let tx = self.with(|s| {
-            let tx = self.write_watched(s, client, &reason, &to, None)?;
+            // The prediction took a moment, in which the user may have changed another part.
+            let moving = if p["movement"].is_null() { None } else { Some(movement::patch(self.def, &self.shared.movement(), &p["movement"])?) };
+            let tx = self.write_watched(s, client, &reason, &to, moving, None)?;
             if let Some(id) = &op {
                 let result = json!({ "status": "pending", "transaction": tx });
                 s.ops.push_back(Op { id: id.clone(), request, at: Instant::now(), result });
@@ -477,7 +538,7 @@ impl Entry {
         Ok(self.landing(tx, json!({}), op))
     }
 
-    fn unchanged_since(&self, rev: u64, changes: &[Change]) -> Result<(), Error> {
+    fn unchanged_since(&self, rev: u64, changes: &[Change], parts: &[Part]) -> Result<(), Error> {
         let now = self.shared.revision.load(Relaxed);
         if rev == now {
             return Ok(());
@@ -485,14 +546,16 @@ impl Entry {
         let Some(then) = self.with(|s| s.views.iter().find(|v| v.0 == rev).map(|v| v.1.clone())) else {
             return Err(Error::new("conflict", format!("Revision {rev} is unknown or too old. Read the instance again. Nothing was changed.")));
         };
-        let moved: Vec<String> = changes
+        let mut moved: Vec<String> = changes
             .iter()
-            .filter(|c| !same(then[c.index], self.shared.norm(c.index)))
+            .filter(|c| !same(then.knobs[c.index], self.shared.norm(c.index)))
             .map(|c| {
                 let s = &self.def.params[c.index];
-                format!("{} was {} and is now {}", s.id, s.format(s.to_plain(then[c.index])), s.format(self.shared.plain(c.index)))
+                format!("{} was {} and is now {}", s.id, s.format(s.to_plain(then.knobs[c.index])), s.format(self.shared.plain(c.index)))
             })
             .collect();
+        let now = self.shared.movement();
+        moved.extend(parts.iter().filter(|p| !p.same(&then.movement, &now)).map(|p| format!("the movement of {}", p.name(self.def))));
         if moved.is_empty() {
             return Ok(());
         }
@@ -504,7 +567,7 @@ impl Entry {
         let which = p["transaction"].as_str().unwrap_or("");
         let force = p["force"].as_bool().unwrap_or(false);
         let id = (which != "all").then_some(which);
-        let now = self.shared.snapshot();
+        let now = self.shared.sound();
         let (tx, kept) = self.with(|s| {
             if let Some(id) = id
                 && s.journal.find(id).is_none()
@@ -515,15 +578,16 @@ impl Entry {
             }
             let plan = s.journal.plan(id, &now, force);
             let reason = if which == "all" { "undo all".to_string() } else { format!("undo {which}") };
-            let tx = self.write(s, client, &reason, &plan.restore, None)?;
-            let kept: Vec<Value> = plan
+            let tx = self.write(s, client, &reason, &plan.restore, plan.movement, None)?;
+            let mut kept: Vec<Value> = plan
                 .keep
                 .iter()
                 .map(|&i| {
-                    let by = s.journal.author(i, now[i]).map_or("user or host", |t| t.id.as_str());
+                    let by = s.journal.author(i, now.knobs[i]).map_or("user or host", |t| t.id.as_str());
                     json!({ "id": self.def.params[i].id, "text": self.def.params[i].format(self.shared.plain(i)), "changed_by": by })
                 })
                 .collect();
+            kept.extend(plan.keep_parts.iter().map(|p| json!({ "movement": p.name(self.def), "changed_by": "user or host" })));
             Ok((tx, kept))
         })?;
         Ok(self.landing(tx, json!({ "kept": kept }), None))
@@ -532,65 +596,107 @@ impl Entry {
     fn preset(self: &Arc<Self>, client: &str, p: &Value) -> Result<Outcome, Error> {
         let name = p["name"].as_str().unwrap_or("");
         match p["action"].as_str() {
-            Some("list") => Ok(Outcome::Done(Ok(list_presets(self.def)))),
+            Some("list") => Ok(Outcome::Done(Ok(view::presets(self.def, p["query"].as_str().unwrap_or(""))))),
+            Some("read") => Ok(Outcome::Done(read_preset(self.def, name))),
             Some("load") => {
-                let (name, snap) = change::load_preset(self.def, name)?;
-                let to: Vec<_> = snap.into_iter().enumerate().collect();
+                let (name, sound) = change::load_preset(self.def, name)?;
+                let to: Vec<_> = sound.knobs.into_iter().enumerate().collect();
                 let shown = clean(&name, 128);
-                let tx = self.with(|s| self.write_watched(s, client, &format!("load preset {shown}"), &to, Some(&name)))?;
+                let tx = self.with(|s| self.write_watched(s, client, &format!("load preset {shown}"), &to, Some(sound.movement), Some(&name)))?;
                 Ok(self.landing(tx, json!({ "preset": shown }), None))
             }
             Some("save") => {
                 let name = change::preset_name(name)?;
                 let exists = |n: &str| n.eq_ignore_ascii_case(&name);
-                if self.def.presets.iter().any(|p| exists(p.name)) || ct_core::paths::user_presets(self.def.slug).iter().any(|(n, _)| exists(n)) {
+                if self.def.library().iter().any(|p| exists(&p.name)) || ct_core::paths::user_presets(self.def.slug).iter().any(|(n, _)| exists(n)) {
                     return Err(Error::new("exists", format!("A preset named \"{name}\" exists already and agents cannot overwrite. Choose another name.")));
                 }
                 ct_core::paths::save_user_preset(self.def.slug, &name, &self.def.save(&self.shared)).map_err(|e| Error::new("not_saved", e))?;
                 self.shared.agent.note(format!("{client}, saved preset {name}"));
                 Ok(Outcome::Done(Ok(json!({ "status": "saved", "preset": name }))))
             }
-            _ => Err(Error::new("bad_request", "action must be list, load or save.")),
+            _ => Err(Error::new("bad_request", "action must be list, read, load or save.")),
         }
     }
 
     // ---- listening ----
 
-    /// Refuses settings that would be much louder, judged offline on what is playing or, failing
+    /// Refuses a sound that would be much louder, judged offline on what is playing or, failing
     /// that, on a test sound.
-    fn check_level(&self, target: &[f32], go: &dyn Fn() -> bool) -> Result<(), Error> {
-        let now = self.shared.snapshot();
+    fn check_level(&self, now: &Sound, target: &Sound, go: &dyn Fn() -> bool) -> Result<(), Error> {
         if self.def.kind == Kind::Midi || now == target {
             return Ok(());
         }
-        let sr = self.shared.viz.sample_rate.get();
-        let bpm = self.shared.viz.bpm.get();
-        let secs = 1.5;
-        let mut input = self.with(|s| s.heard.as_ref().map(|(_, a)| a.clone())).unwrap_or_default();
-        input.truncate((secs * sr) as usize);
-        let mut notes = vec![];
-        if self.def.kind == Kind::Instrument {
-            input = Audio::silence(secs, sr);
-            notes = offline::parse_notes(offline::default_notes(self.def), bpm, sr)?;
-        } else if input.peak() < 1e-3 {
-            input = offline::source("drum_loop", secs, sr, bpm).unwrap_or_default();
-            let live = self.shared.viz.peak[0].get().max(self.shared.viz.peak[1].get());
-            if live > 1e-3 {
-                let g = live / input.peak().max(1e-9);
-                input.l.iter_mut().chain(&mut input.r).for_each(|x| *x *= g);
+        let probe = self.with(|s| s.probe.take());
+        let mut probe = self.probe(probe)?;
+        let mut level = |sound: &Sound| self.predict(&mut probe, sound, go).ok_or_else(|| Error::new("stopped", "The plugin is closing."));
+        let (is, will) = (level(now)?, level(target)?);
+        let input = probe.input_lufs;
+        self.with(|s| s.probe = Some(probe));
+        match level_problem(input, is, will) {
+            Some(why) => {
+                let at = if target.movement.is_idle() { "" } else { " That is where its movement is loudest." };
+                Err(Error::new("level_jump", format!("{why}{at} Turn the output down in the same call, or ask the user to make this change. Nothing was changed.")))
             }
-        }
-        let run = |norms: &[f32]| {
-            let a = offline::render(self.def, norms, &input, &notes, bpm, go)?.audio;
-            ct_analysis::analyse_while(&a.l, &a.r, a.sr, go)
-        };
-        let stopped = || Error::new("stopped", "The plugin is closing.");
-        let current = run(&now).ok_or_else(stopped)?;
-        let new = run(target).ok_or_else(stopped)?;
-        match level_problem(input.report().integrated_lufs, &current, &new) {
-            Some(why) => Err(Error::new("level_jump", format!("{why} Turn the output down in the same call, or ask the user to make this change. Nothing was changed."))),
             None => Ok(()),
         }
+    }
+
+    /// The input for a prediction, kept for the next one if it still fits.
+    fn probe(&self, old: Option<Probe>) -> Result<Probe, Error> {
+        let (sr, bpm) = (self.shared.viz.sample_rate.get(), self.shared.viz.bpm.get());
+        let recorded = self.with(|s| s.heard.as_ref().filter(|(_, a)| a.peak() >= 1e-3 && self.def.kind == Kind::Effect).map(|h| h.0));
+        let of = match recorded {
+            Some(at) => Heard::Recording(at),
+            None => {
+                let live = self.shared.viz.peak[0].get().max(self.shared.viz.peak[1].get());
+                Heard::Test { step: if live > 1e-3 { (2.0 * live.log2()).round() as i32 } else { -2 }, bpm, sr }
+            }
+        };
+        if let Some(p) = old.filter(|p| p.of == of) {
+            return Ok(p);
+        }
+        let mut notes = vec![];
+        let input = if self.def.kind == Kind::Instrument {
+            notes = offline::parse_notes(offline::default_notes(self.def), bpm, sr)?;
+            Audio::silence(PROBE_SECONDS, sr)
+        } else if let (Heard::Recording(_), Some(mut a)) = (of, self.with(|s| s.heard.as_ref().map(|h| h.1.clone()))) {
+            a.truncate((PROBE_SECONDS * a.sr) as usize);
+            a
+        } else {
+            let mut a = offline::source("drum_loop", PROBE_SECONDS, sr, bpm).unwrap_or_default();
+            if let Heard::Test { step, .. } = of {
+                let g = 2f32.powf(step as f32 / 2.0) / a.peak().max(1e-9);
+                a.l.iter_mut().chain(&mut a.r).for_each(|x| *x *= g);
+            }
+            a
+        };
+        let input_lufs = ct_analysis::level_while(&input.l, &input.r, input.sr, &|| true).and_then(|l| l.integrated_lufs);
+        Ok(Probe { of, input, input_lufs, notes, known: VecDeque::new() })
+    }
+
+    /// The level of a sound. If something moves in it, the loudest of it running, held at the top
+    /// and held at the bottom, because a slow movement may take a minute to get there.
+    fn predict(&self, p: &mut Probe, sound: &Sound, go: &dyn Fn() -> bool) -> Option<Level> {
+        if let Some((_, l)) = p.known.iter().find(|k| k.0 == *sound) {
+            return Some(*l);
+        }
+        let mut all = vec![sound.clone()];
+        if !sound.movement.is_idle() {
+            let still = |knobs| Sound { knobs, movement: Movement::default() };
+            all.extend(movement::extremes(&sound.knobs, &sound.movement).map(still));
+        }
+        let bpm = self.shared.viz.bpm.get();
+        let mut level = Level::default();
+        for s in &all {
+            let a = offline::render(self.def, s, &p.input, &p.notes, bpm, go)?.audio;
+            level = level.louder(ct_analysis::level_while(&a.l, &a.r, a.sr, go)?);
+        }
+        if p.known.len() == 8 {
+            p.known.pop_front();
+        }
+        p.known.push_back((sound.clone(), level));
+        Some(level)
     }
 
     fn measure(self: &Arc<Self>, client: &str, p: &Value) -> Result<Outcome, Error> {
@@ -688,16 +794,12 @@ impl Entry {
     /// Renders the current settings and each candidate over the same input. Nothing audible changes.
     fn attempt(self: &Arc<Self>, client: &str, p: &Value) -> Result<Outcome, Error> {
         let list = p["candidates"].as_array().filter(|c| (1..=4).contains(&c.len())).ok_or_else(|| {
-            Error::new("bad_request", "candidates must be a list of 1 to 4 items like {\"changes\": [{\"id\": \"gain\", \"value\": \"-3 dB\"}]}.")
+            Error::new("bad_request", "candidates must be a list of 1 to 4 items like {\"changes\": [{\"id\": \"gain\", \"value\": \"-3 dB\"}], \"movement\": {..}}.")
         })?;
-        let now = self.shared.snapshot();
+        let now = self.shared.sound();
         let mut todo = vec![(vec![], now.clone())];
         for (k, c) in list.iter().enumerate() {
-            let changes = change::resolve(self.def, if c.is_array() { c } else { &c["changes"] })
-                .map_err(|e| Error::new(&e.code, format!("Candidate {}: {}", k + 1, e.message)))?;
-            let mut n = now.clone();
-            changes.iter().for_each(|c| n[c.index] = c.norm);
-            todo.push((changes, n));
+            todo.push(change::apply(self.def, &now, &c["changes"], &c["movement"]).map_err(|e| Error::new(&e.code, format!("Candidate {}: {}", k + 1, e.message)))?);
         }
         let seconds = seconds(p, 6.0, 1.0, 20.0)?;
         let full = detailed(p);
@@ -722,8 +824,8 @@ impl Entry {
                 return None;
             };
             // One render per turn, so other clients are not kept waiting for all of them.
-            if let Some((_, norms)) = todo.get(done.len()) {
-                let Some(r) = offline::render(e.def, norms, &m.audio, &m.notes, m.bpm, go) else { return stopped() };
+            if let Some((_, sound)) = todo.get(done.len()) {
+                let Some(r) = offline::render(e.def, sound, &m.audio, &m.notes, m.bpm, go) else { return stopped() };
                 let mut a = r.audio.skip(m.settle);
                 a.fade(m.settle > 0, true);
                 let Some(report) = ct_analysis::analyse_while(&a.l, &a.r, a.sr, go) else { return stopped() };
@@ -764,7 +866,7 @@ impl Entry {
         Material { audio, notes: vec![], bpm, settle: 0, from: format!("the built-in test sound {name}, because no input was heard; play the track for a real answer") }
     }
 
-    fn tried(&self, todo: &[(Vec<Change>, Vec<f32>)], done: &[Tried], m: &Material, full: bool) -> Value {
+    fn tried(&self, todo: &[(Vec<Change>, Sound)], done: &[Tried], m: &Material, full: bool) -> Value {
         let midi = self.def.kind == Kind::Midi;
         let show = |d: &Tried| if midi { view::notes(&d.notes, m.audio.sr, m.bpm) } else { view::report(&d.report, full) };
         let key = if midi { "notes" } else { "output" };
@@ -774,15 +876,18 @@ impl Entry {
             .iter()
             .zip(&todo[1..])
             .enumerate()
-            .map(|(k, (d, (changes, norms)))| {
+            .map(|(k, (d, (changes, sound)))| {
                 let idx: Vec<usize> = changes.iter().map(|c| c.index).collect();
-                let mut v = json!({ "candidate": k + 1, "changes": view::settings(self.def, norms, Some(&idx)), key: show(d) });
+                let mut v = json!({ "candidate": k + 1, "changes": view::settings(self.def, &sound.knobs, Some(&idx)), key: show(d) });
+                if sound.movement != todo[0].1.movement {
+                    v["movement"] = movement::show(self.def, &sound.movement, false);
+                }
                 if let Some(x) = view::rendered_meters(self.def, &d.meters) {
                     v["meters"] = x;
                 }
                 if !midi {
                     v["against_current"] = view::difference(&compare(&current.report, &d.report), full);
-                    if let Some(w) = level_problem(input.integrated_lufs, &current.report, &d.report) {
+                    if let Some(w) = level_problem(input.integrated_lufs, current.report.level(), d.report.level()) {
                         v["would_be_refused"] = w.into();
                     }
                 }
@@ -794,8 +899,15 @@ impl Entry {
         if let Some(x) = view::rendered_meters(self.def, &current.meters) {
             v["current"]["meters"] = x;
         }
+        let mut warnings = vec![];
         if self.def.sidechain {
-            v["warnings"] = json!(["The sidechain input is not recorded, so these renders ran without it."]);
+            warnings.push("The sidechain input is not recorded, so these renders ran without it.");
+        }
+        if todo.iter().any(|t| movement::uses_camera(&t.1.movement)) {
+            warnings.push(CAMERA_RESTS);
+        }
+        if !warnings.is_empty() {
+            v["warnings"] = json!(warnings);
         }
         v
     }
@@ -827,7 +939,17 @@ fn seconds(p: &Value, default: f32, min: f32, max: f32) -> Result<f32, Error> {
     }
 }
 
-fn level_problem(input: Option<f64>, current: &Report, new: &Report) -> Option<String> {
+pub const CAMERA_RESTS: &str = "The camera counts as switched off in renders.";
+
+/// A preset in full, factory or the user's own.
+pub fn read_preset(def: &PluginDef, name: &str) -> Result<Value, Error> {
+    let (name, sound) = change::load_preset(def, name)?;
+    let mut v = def.library().iter().find(|e| e.name == name).map_or_else(|| json!({ "name": clean(&name, 128) }), view::preset);
+    v.as_object_mut().expect("a preset is an object").extend(view::sound(def, &sound).as_object().cloned().unwrap_or_default());
+    Ok(v)
+}
+
+fn level_problem(input: Option<f64>, current: Level, new: Level) -> Option<String> {
     let new_lufs = new.integrated_lufs?;
     let reference = current.integrated_lufs.unwrap_or(ORDINARY_LUFS).max(input.unwrap_or(ORDINARY_LUFS)).max(ORDINARY_LUFS);
     let jump = new_lufs - reference;
@@ -849,11 +971,4 @@ fn different_input(a: &Report, b: &Report) -> Option<String> {
     }
     let moved = (0..d.bands.len()).any(|k| (a.audible(k) || b.audible(k)) && d.bands[k].db.is_none_or(|x| x.abs() > 3.0));
     moved.then(|| "the input had a different tonal balance".into())
-}
-
-pub fn list_presets(def: &PluginDef) -> Value {
-    json!({
-        "factory": def.presets.iter().map(|p| json!({ "name": p.name, "for": p.desc })).collect::<Vec<_>>(),
-        "user": ct_core::paths::user_presets(def.slug).iter().take(200).map(|(n, _)| clean(n, 128)).collect::<Vec<_>>(),
-    })
 }

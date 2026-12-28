@@ -98,6 +98,8 @@ pub struct Main<'a> {
     pub shared: &'a Host<'a>,
     pub window: RefCell<Option<Window>>,
     track: Option<HostTrackInfo>,
+    #[cfg(feature = "agent")]
+    agent: ct_bridge::Instance,
 }
 impl<'a> Main<'a> {
     pub fn new(host: HostMainThreadHandle<'a>, shared: &'a Host<'a>) -> Self {
@@ -109,7 +111,30 @@ impl<'a> Main<'a> {
             })));
         }
         let track = shared.handle.get_extension::<HostTrackInfo>();
-        Self { host, shared, window: RefCell::new(None), track }
+        #[cfg(feature = "agent")]
+        let agent = {
+            let name = shared.handle.info().name().map(|n| n.to_string_lossy().into_owned());
+            ct_bridge::Instance::register(&shared.plugin.def, shared.state.clone(), name.unwrap_or_default())
+        };
+        let me = Self {
+            host,
+            shared,
+            window: RefCell::new(None),
+            track,
+            #[cfg(feature = "agent")]
+            agent,
+        };
+        me.read_track_name();
+        me
+    }
+    fn read_track_name(&self) {
+        #[cfg(feature = "agent")]
+        {
+            let mut host = self.host;
+            let mut buf = TrackInfoBuffer::new();
+            let info = self.track.as_ref().and_then(|t| t.get(&mut host, &mut buf));
+            self.agent.set_track_name(info.and_then(|i| i.name().map(|n| String::from_utf8_lossy(n).into_owned())));
+        }
     }
     fn params(&self) -> &'static [ct_core::ParamSpec] {
         self.shared.plugin.def.params
@@ -122,6 +147,8 @@ impl<'a> Main<'a> {
 impl<'a> PluginMainThread<'a, Host<'a>> for Main<'a> {
     fn on_main_thread(&self) {
         self.service_window();
+        #[cfg(feature = "agent")]
+        self.agent.poll();
         if self.shared.state.unsaved.swap(false, Relaxed)
             && let Some(s) = self.shared.handle.get_extension::<HostState>()
         {
@@ -340,10 +367,6 @@ impl PluginRemoteControlsImpl for Main<'_> {
 
 impl PluginTrackInfoImpl for Main<'_> {
     fn changed(&self) {
-        let mut host = self.host;
-        let _name = self.track.as_ref().and_then(|t| {
-            let mut buf = TrackInfoBuffer::new();
-            t.get(&mut host, &mut buf).and_then(|i| i.name().map(|n| String::from_utf8_lossy(n).into_owned()))
-        });
+        self.read_track_name();
     }
 }

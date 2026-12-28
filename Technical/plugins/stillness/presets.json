@@ -72,7 +72,7 @@
   {"name": "Splinters of ice", "group": "Extreme",
    "desc": "The top octaves hang for half a minute, tilted to glass. Below 1 kHz the part plays on",
    "tags": ["glass", "bright", "drone", "cold"],
-   "values": {"blur": 30, "low": 1000, "high": 14000, "tilt": 5, "drift": 0.7, "spread": 1.0, "smear": 0.0, "mix": 1.0, "output": -4}},
+   "values": {"blur": 30, "low": 1000, "high": 14000, "tilt": 5, "drift": 0.7, "spread": 1.0, "smear": 0.0, "mix": 1.0, "output": -6}},
   {"name": "Glacier", "group": "Extreme",
    "desc": "No attacks at all: chords rise over seconds, sink over half a minute, dark",
    "tags": ["drone", "slow", "dark", "cinematic"],

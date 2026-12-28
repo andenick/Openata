@@ -2,31 +2,45 @@
 
 use ct_ui::Plugin;
 
+pub use ct_anvil as anvil;
 pub use ct_backline as backline;
 pub use ct_balm as balm;
+pub use ct_bend as bend;
 pub use ct_berth as berth;
 pub use ct_breadth as breadth;
 pub use ct_ceiling as ceiling;
 pub use ct_chorale as chorale;
 pub use ct_clearing as clearing;
 pub use ct_cloudbank as cloudbank;
+pub use ct_compass as compass;
 pub use ct_contour as contour;
+pub use ct_drawbar as drawbar;
 pub use ct_ember as ember;
 pub use ct_footing as footing;
 pub use ct_graft as graft;
+pub use ct_hearth as hearth;
 pub use ct_hush as hush;
 pub use ct_keel as keel;
 pub use ct_keepsake as keepsake;
 pub use ct_lantern as lantern;
 pub use ct_latch as latch;
+pub use ct_mosaic as mosaic;
+pub use ct_nettle as nettle;
+pub use ct_orbit as orbit;
 pub use ct_orchard as orchard;
+pub use ct_partials as partials;
+pub use ct_pixel as pixel;
 pub use ct_places as places;
 pub use ct_plumb as plumb;
 pub use ct_press as press;
 pub use ct_pump as pump;
+pub use ct_reed as reed;
 pub use ct_reel as reel;
 pub use ct_ride as ride;
+pub use ct_rudiment as rudiment;
+pub use ct_satchel as satchel;
 pub use ct_scatter as scatter;
+pub use ct_sextet as sextet;
 pub use ct_shear as shear;
 pub use ct_sieve as sieve;
 pub use ct_skew as skew;
@@ -38,39 +52,59 @@ pub use ct_squeeze as squeeze;
 pub use ct_stillness as stillness;
 pub use ct_sway as sway;
 pub use ct_sympathy as sympathy;
+pub use ct_tether as tether;
+pub use ct_thicket as thicket;
 pub use ct_thud as thud;
 pub use ct_tide as tide;
+pub use ct_tine as tine;
 pub use ct_tracer as tracer;
 pub use ct_twin as twin;
+pub use ct_vesper as vesper;
+pub use ct_vowel as vowel;
+pub use ct_weather as weather;
 pub use ct_whirl as whirl;
 pub use ct_yardstick as yardstick;
 
 static ALL: &[&Plugin] = &[
+    &ct_anvil::PLUGIN,
     &ct_backline::PLUGIN,
     &ct_balm::PLUGIN,
+    &ct_bend::PLUGIN,
     &ct_berth::PLUGIN,
     &ct_breadth::PLUGIN,
     &ct_ceiling::PLUGIN,
     &ct_chorale::PLUGIN,
     &ct_clearing::PLUGIN,
     &ct_cloudbank::PLUGIN,
+    &ct_compass::PLUGIN,
     &ct_contour::PLUGIN,
+    &ct_drawbar::PLUGIN,
     &ct_ember::PLUGIN,
     &ct_footing::PLUGIN,
     &ct_graft::PLUGIN,
+    &ct_hearth::PLUGIN,
     &ct_hush::PLUGIN,
     &ct_keel::PLUGIN,
     &ct_keepsake::PLUGIN,
     &ct_lantern::PLUGIN,
     &ct_latch::PLUGIN,
+    &ct_mosaic::PLUGIN,
+    &ct_nettle::PLUGIN,
+    &ct_orbit::PLUGIN,
     &ct_orchard::PLUGIN,
+    &ct_partials::PLUGIN,
+    &ct_pixel::PLUGIN,
     &ct_places::PLUGIN,
     &ct_plumb::PLUGIN,
     &ct_press::PLUGIN,
     &ct_pump::PLUGIN,
+    &ct_reed::PLUGIN,
     &ct_reel::PLUGIN,
     &ct_ride::PLUGIN,
+    &ct_rudiment::PLUGIN,
+    &ct_satchel::PLUGIN,
     &ct_scatter::PLUGIN,
+    &ct_sextet::PLUGIN,
     &ct_shear::PLUGIN,
     &ct_sieve::PLUGIN,
     &ct_skew::PLUGIN,
@@ -82,10 +116,16 @@ static ALL: &[&Plugin] = &[
     &ct_stillness::PLUGIN,
     &ct_sway::PLUGIN,
     &ct_sympathy::PLUGIN,
+    &ct_tether::PLUGIN,
+    &ct_thicket::PLUGIN,
     &ct_thud::PLUGIN,
     &ct_tide::PLUGIN,
+    &ct_tine::PLUGIN,
     &ct_tracer::PLUGIN,
     &ct_twin::PLUGIN,
+    &ct_vesper::PLUGIN,
+    &ct_vowel::PLUGIN,
+    &ct_weather::PLUGIN,
     &ct_whirl::PLUGIN,
     &ct_yardstick::PLUGIN,
 ];

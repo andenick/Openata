@@ -11,7 +11,7 @@ Twelve small sound engines behind three knobs that keep their meaning: Structure
 | Fold | sine of a sine | symmetry, number of folds, growl at half the pitch |
 | Ratio | two operators, phase modulation | ratio, modulation, feedback |
 | Mouth | saw or breath through five formants | vowel, head size, breath |
-| Chord | four wavetable voices | nine chords, waveform, ensemble |
+| Chord | seven pulse waves: the root, and three notes for each ear | nine chords, filter, ensemble (detune and moving pulse width) |
 | Partials | 16 sines | spacing, tilt, shimmer |
 | Pluck | tuned string loop | pick place, pick hardness, scraping |
 | Bars | 20 modes under a mallet pulse | string, bar, skin, bell; mallet; roll |

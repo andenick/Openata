@@ -6,6 +6,9 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+/// Where the Max for Live device Lens listens.
+pub const LENS_PORT: u16 = 9010;
+
 /// What a hand's values do when it leaves the picture.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -32,6 +35,8 @@ pub struct Settings {
     pub leave: Leave,
     /// Learned `[low, high]` by channel id. Channels that are not listed use 0 to 1.
     pub ranges: BTreeMap<String, [f32; 2]>,
+    /// Numbers for the Max for Live device Lens, to this computer only. On from the start, so that
+    /// Lens works at once; the port changes only if the user changes it.
     pub osc: bool,
     pub osc_port: u16,
     pub midi: bool,
@@ -51,8 +56,8 @@ impl Default for Settings {
             calm: 0.5,
             leave: Leave::Rest,
             ranges: BTreeMap::new(),
-            osc: false,
-            osc_port: 9010,
+            osc: true,
+            osc_port: LENS_PORT,
             midi: false,
             midi_port: String::new(),
             midi_channel: 16,
@@ -95,9 +100,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_new_user_reaches_lens_but_is_not_filmed() {
+        let s = Settings::load(Path::new("/no/such/camera.json"));
+        assert!(s.osc && s.osc_port == 9010 && !s.midi && !s.start_on_open);
+    }
+
+    #[test]
     fn round_trip_and_damage() {
         let p = std::env::temp_dir().join(format!("ct-camera-settings-{}", std::process::id())).join("camera.json");
-        let mut s = Settings { camera: "Front".into(), osc: true, leave: Leave::Hold, ..Settings::default() };
+        let mut s = Settings { camera: "Front".into(), osc: false, leave: Leave::Hold, ..Settings::default() };
         s.ranges.insert("right_open".into(), [0.2, 0.7]);
         s.save(&p).unwrap();
         assert_eq!(Settings::load(&p), s);

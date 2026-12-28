@@ -16,6 +16,7 @@ ct-ui.workspace = true
 ct-registry.workspace = true
 ct-analysis.workspace = true
 ct-bridge.workspace = true
+ct-kits = { path = "../ct-kits" }
 serde_json.workspace = true
 clap = { version = "4", features = ["derive"] }
 hound = "3"
@@ -27,3 +28,7 @@ tokio = { version = "1", features = ["rt"] }
 ct-core.workspace = true
 ct-bridge.workspace = true
 ct-registry.workspace = true
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+clack-host = "0.2.0"
+clack-extensions = { version = "0.2.0", features = ["clack-host", "track-info"] }

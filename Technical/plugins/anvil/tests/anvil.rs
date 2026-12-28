@@ -144,9 +144,6 @@ fn nothing_runs_away() {
                 rig.set(&[("shape", shape), ("string", string), ("bow", 1.0), ("scrape", 1.0), ("hardness", 1.0), ("bright", 1.0), ("decay", 30_000.0), ("press", 1.0), ("room", 0.0), ("strike", 6.0), ("level", -36.0)]);
                 let z = vec![0.0; 48_000];
                 let y = rig.run(&z, &z, None, &[on(0, key, 1.0), press(4_800, key, 1.0)]).0;
-                if db(peak(&y)) + 36.0 > 9.0 {
-                    println!(" load shape {shape} key {key} string {string}: {:+.1} dBFS", db(peak(&y)) + 36.0);
-                }
                 top = top.max(peak(&y));
             }
         }
@@ -191,19 +188,5 @@ fn survey() {
         ev.extend((0..50).map(|k| Timed { at: 24_000 + k * 240, note: Note::Pressure { v: (k + 1) as f32 / 50.0, ch: 0, key: Some(60) } }));
         let y = make().run(&z, &z, None, &ev).0;
         println!(" press {:.0} to {:.0} dB c{:.0}", db(rms(&y[18_000..24_000])), db(rms(&y[60_000..])), centroid(&y[60_000..]));
-    }
-}
-#[test]
-#[ignore = "prints which exciter is loud"]
-fn parts() {
-    for (shape, key, string) in [(0.3, 124, 0.5), (0.3, 124, 1.0), (0.0, 70, 0.0), (0.5, 100, 0.5), (0.0, 12, 1.0)] {
-        for (strike, scrape, bow, touch) in [(6.0, 0.0, 0.0, 0.0), (-40.0, 1.0, 0.0, 0.0), (-40.0, 0.0, 1.0, 0.0), (-40.0, 0.0, 0.0, 1.0)] {
-            let mut rig = Rig::new(&PLUGIN.def, SR);
-            rig.set(&[("shape", shape), ("string", string), ("bow", bow), ("scrape", scrape), ("hardness", 1.0), ("bright", 1.0), ("decay", 30_000.0), ("press", 1.0), ("room", 0.0), ("strike", strike), ("level", -36.0)]);
-            let z = vec![0.0; 48_000];
-            let y = rig.run(&z, &z, None, &[on(0, key, 1.0), press(4_800, key, touch)]).0;
-            print!(" load {:+.1}", db(peak(&y)) + 36.0);
-        }
-        println!(" shape {shape} key {key} string {string}: strike, scrape, bow, press");
     }
 }
