@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Openata Studio</title>
+<style><!--STYLE--></style>
+<header><strong><svg width="33" height="24" viewBox="0 0 33 24" aria-hidden="true"><path d="M2 9v6M9 4v16M16 0v24M23 5v14M30 8v8" stroke="currentColor" stroke-width="4"/></svg>Openata <span>Studio</span></strong>
+<nav><button data-tab="dynamics" class="on">Dynamics</button><button data-tab="rhythms">Rhythms</button><button data-tab="presets">Presets</button></nav><small id="mode">Offline · MIDI 0 / 1</small></header>
+<main>
+<section id="dynamics">
+<div class="row"><div><h1>Shape a performance</h1><p id="source">Preview on a test grid or open your own MIDI file.</p></div>
+<div class="actions"><label class="button">Open MIDI<input id="file" type="file" accept=".mid,.midi" hidden></label><button class="primary" id="save" disabled>Save MIDI copy ↓</button></div></div>
+<div id="plot"><div class="row"><small>NOTE VELOCITY</small><span id="stats"></span></div><canvas aria-label="Velocity by beat, original outline and new filled bars"></canvas><div class="row"><small>Beat position</small><small>□ Original &nbsp; <em>■ Preview</em></small></div></div>
+<div class="row"><h2>Accent pattern</h2><button id="reset">Reset</button></div>
+<div class="fields"><label>Grouping<input id="groups" value="3+3+2" maxlength="54"></label><label>Cycle in quarter notes<input id="cycle" type="number" value="4" min=".25" max="1024" step=".25"></label><label>MIDI track<select id="track"><option value="0">All tracks</option></select></label><label>Pitch<select id="pitch"><option value="">All pitches</option></select></label></div>
+<div class="fields" id="sliders"></div>
+<p id="pattern">Group starts receive accents. The curve repeats once per cycle.</p>
+<div id="extensions"></div>
+<p class="note">Saving a copy changes only note-on velocities. Pitch, timing, note lengths, tempo maps and controller messages stay intact.</p>
+</section>
+<section id="library" hidden>
+<h1 id="title"></h1><div class="row"><input type="search" id="search" placeholder="Search" aria-label="Search library"><select id="filter" aria-label="Filter library"></select><small id="count"></small></div>
+<div class="split"><div id="results"></div><article></article></div>
+</section>
+<p role="alert" id="notice"></p>
+</main>
+<script><!--MIDI--></script>
+<script>const data = <!--CATALOGUE--></script>
+<script><!--APP--></script>
+</html>
