@@ -1,0 +1,19 @@
+{
+ "note": "The sounds of the listening round, from all families. 'plugin' and 'effect' are the short names in catalogue.json; a name that this version does not have is left out, so look through this list after a change of names. 'phrase' is chords, bass, line or drums. 'sound' may name a factory sound that the loader has put into the User Library; without it the plugin plays as it opens.",
+ "sounds": [
+  {"plugin": "tine", "phrase": "chords", "ask": "Electric piano. Would you play it? Do soft and hard keys differ?"},
+  {"plugin": "drawbar", "phrase": "chords", "ask": "Organ. Warm or thin? Clicks at the start of notes?"},
+  {"plugin": "hearth", "phrase": "chords", "ask": "String machine. Wide and warm, or cheap?"},
+  {"plugin": "vesper", "phrase": "chords", "ask": "Big analogue-style chords. Muddy with five notes? Harsh?"},
+  {"plugin": "nettle", "phrase": "bass", "ask": "Bass. Weight on the low notes, even from note to note?"},
+  {"plugin": "sextet", "phrase": "line", "ask": "FM line. Glassy or painful?"},
+  {"plugin": "zither", "phrase": "line", "ask": "Plucked strings. Alive or plastic?"},
+  {"plugin": "rosin", "phrase": "line", "ask": "Bowed string. Does it start and end like one?"},
+  {"plugin": "vowel", "phrase": "chords", "ask": "Voices. Pleasant for a minute?"},
+  {"plugin": "rudiment", "phrase": "drums", "ask": "Drums. Punch? Would they stand in a track?"},
+  {"plugin": "tine", "effect": "sway", "phrase": "chords", "ask": "Electric piano with chorus. Better than sound 1?"},
+  {"plugin": "tine", "effect": "clearing", "phrase": "chords", "ask": "Electric piano with reverb. A room, or metal?"},
+  {"plugin": "rudiment", "effect": "squeeze", "phrase": "drums", "ask": "Drums with compressor. Better than sound 10, or only louder?"},
+  {"plugin": "nettle", "effect": "backline", "phrase": "bass", "ask": "Bass through the amp. Growl or fizz?"}
+ ]
+}

@@ -1,0 +1,8 @@
+# The same line ends on every system. Otherwise Git on Windows changes patches, scripts and test files.
+* text=auto eol=lf
+*.amxd binary
+*.adg binary
+*.vstpreset binary
+*.mid binary
+# Made by a program that compares these byte by byte.
+Outputs/live_library/** -text
