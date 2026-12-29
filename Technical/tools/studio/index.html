@@ -24,7 +24,10 @@
 <small>Unknown marks may be missing, conflicting or unsupported. Manual settings leave the tempo and signature events in a saved MIDI copy unchanged.</small>
 </details>
 </div>
-<div id="plot"><div class="row"><small>NOTE VELOCITY</small><span id="stats"></span></div><canvas aria-label="Velocity by quarter note, original outline and preview filled bars"></canvas><div class="row"><small>Quarter notes from start</small><small>□ Original &nbsp; <em>■ Preview</em></small></div></div>
+<div id="plot"><div class="row"><small>NOTE VELOCITY</small><span id="stats"></span></div><canvas role="img" aria-label="Peak velocity by quarter note across all pitches and tracks" aria-describedby="voiceReadout"></canvas>
+<div class="row"><small>Quarter notes from start</small><small>□ Original peak &nbsp; <em>■ Preview peak</em></small></div>
+<small id="voiceKey" hidden>Selection · <span class="before">○ Original</span> &nbsp; <span class="after">◆ Preview</span> · Low and high per column</small>
+<div id="voiceReadout" role="status" aria-atomic="true"><div id="voiceText"></div><div id="voiceRows" class="rows"></div></div></div>
 <div class="row"><h2>Accent pattern</h2><div class="actions"><button id="loadRecipe">Open recipe</button><input id="sideFile" type="file" accept=".json" hidden><button id="exportRecipe">Save recipe ↓</button><button id="reset">Reset</button></div></div>
 <div class="fields"><label>Grouping<input id="groups" value="3+3+2" maxlength="255"></label><label>Cycle in quarter notes<input id="cycle" type="number" value="4" min=".03125" max="1024" step="any"></label><label>MIDI track<select id="track"><option value="0">All tracks</option></select></label><label>Pitch<select id="pitch"><option value="">All pitches</option></select></label></div>
 <div class="fields" id="sliders"></div>

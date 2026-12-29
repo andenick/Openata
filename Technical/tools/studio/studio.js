@@ -170,47 +170,124 @@ function settings() {
     lanes:[...drums.values()].map(d=>({...d,swing:numeric('swing-'+d.track+'-'+d.pitch),offset:numeric('offset-'+d.track+'-'+d.pitch),drift:numeric('drift-'+d.track+'-'+d.pitch)})),
     ...Object.fromEntries(sliders.map(([id])=>[id,Number($('#'+id).value)]))}
 }
+// The bars keep the whole clip in view. Summarize the actual track / pitch
+// selection separately, retaining at most four individual attacks for text.
+function showVoices(active,title,rows){
+  $('#voiceKey').hidden=!active
+  const label=$('#voiceText'),list=$('#voiceRows')
+  if(label.textContent===title && list.textContent===rows.map(r=>r.text).join(''))return
+  label.textContent=title
+  list.replaceChildren()
+  for(const r of rows) {
+    const line=add(list,'div','')
+    const split=r.text.lastIndexOf(' · ')+3
+    line.append(r.text.slice(0,split))
+    add(line,'span',r.text.slice(split))
+    if(r.changed)line.className='changed'
+  }
+}
 function draw() {
   if(section!=='dynamics')return
   const canvas=$('canvas'),w=canvas.clientWidth,h=canvas.clientHeight,ratio=window.devicePixelRatio||1
   canvas.width=w*ratio;canvas.height=h*ratio
-  if(!w||!values)return
+  if(!values){showVoices(false,'Check controls to see the velocity preview.',[]);return}
+  if(!w)return
   const ctx=canvas.getContext('2d');ctx.scale(ratio,ratio)
-  const axis=h-23, shifted=(n,i)=>n.beat+(timing.shifts[i]?timing.shifts[i]/file.ppq:0)
+  const track=Number($('#track').value), pitch=$('#pitch').value, focus=!!track||pitch!==''
+  // The 5.5 px circle has a 2 px outer stroke radius. Leave room for its
+  // whole rim, the bottom tick labels and the widest bar at the first tick.
+  const top=focus?10:0, axis=h-(focus?29:23), height=axis-top
+  const left=focus?12:8, velocityY=value=>top+height*(1-value/128)
+  const shifted=(n,i)=>n.beat+(timing.shifts[i]?timing.shifts[i]/file.ppq:0)
   let first=Infinity,last=-Infinity
   file.notes.forEach((n,i)=>{first=Math.min(first,n.beat,shifted(n,i));last=Math.max(last,n.beat,shifted(n,i))})
   const start=Math.floor(first),length=Math.max(1,Math.ceil(last+.125)-start)
-  const step=Math.max(1,Math.ceil(length/(w/55))), xpos=t=>8+(t-start)*(w-22)/length
+  const step=Math.max(1,Math.ceil(length/(w/55))), xpos=t=>left+(t-start)*(w-left-14)/length
   ctx.font='12px system-ui';ctx.fillStyle='#9faeb4';ctx.strokeStyle='#394348'
   ctx.beginPath()
   for(let i=start;i<start+length;i+=step){
     const x=xpos(i)
-    ctx.moveTo(x,0);ctx.lineTo(x,axis);ctx.fillText(String(i),x-3,h-4)
+    ctx.moveTo(x,top);ctx.lineTo(x,axis);ctx.fillText(String(i),x-3,h-4)
   }
   for(const level of [0,32,64,96,127]){
-    const y=axis*(1-level/128)
+    const y=velocityY(level)
     ctx.moveTo(0,y);ctx.lineTo(w,y)
   }
   ctx.stroke()
   const width=Math.max(1,Math.min(18,w*.55/file.notes.length)), bars=new Map()
+  let hits=0,lo=128,hi=0,loNext=128,hiNext=0
+  const sample=[],examples=[]
+  function describe(note,v,next){
+    const channel=Number.isInteger(note.channel)?' · Channel '+note.channel:''
+    const tick=Number.isInteger(note.tick)?' · Tick '+note.tick:''
+    return {text:'Track '+note.track+' · Pitch '+note.pitch+channel+tick+' · '+v+' → '+next,changed:v!==next}
+  }
+  let changed=0
+  // Each pixel column keeps just two peaks plus four extrema when filtered.
+  function column(x){
+    let row=bars.get(x)
+    if(!row){row=focus?[0,0,128,0,128,0]:[0,0];bars.set(x,row)}
+    return row
+  }
   file.notes.forEach((note,i)=>{
     const x=Math.floor(xpos(note.beat)),y=Math.floor(xpos(shifted(note,i)))
-    if (!bars.has(x)) bars.set(x,[0,0])
-    if (!bars.has(y)) bars.set(y,[0,0])
-    bars.get(x)[0]=Math.max(bars.get(x)[0],note.velocity)
-    bars.get(y)[1]=Math.max(bars.get(y)[1],values[i])
+    const a=column(x),b=column(y),v=note.velocity,next=values[i]
+    a[0]=Math.max(a[0],v)
+    b[1]=Math.max(b[1],next)
+    if((track&&note.track!==track)||(pitch!==''&&note.pitch!==Number(pitch)))return
+    if(focus){
+      a[2]=Math.min(a[2],v);a[3]=Math.max(a[3],v)
+      b[4]=Math.min(b[4],next);b[5]=Math.max(b[5],next)
+    }
+    lo=Math.min(lo,v);hi=Math.max(hi,v)
+    loNext=Math.min(loNext,next);hiNext=Math.max(hiNext,next)
+    if(v!==next){
+      changed++
+      // Include source channel and tick for simultaneous unisons. Never
+      // build an unbounded list or allocate labels beyond the first two.
+      if(examples.length<2)examples.push(describe(note,v,next))
+    }
+    if(++hits<=4)sample.push(describe(note,v,next))
   })
   ctx.strokeStyle='#bec9cf';ctx.fillStyle='#bdfa75'
   for(const [x,[a,b]] of bars) {
-    ctx.fillRect(x-width/2,axis,width,-axis*b/128)
-    if(a)ctx.strokeRect(x-width/2-1,axis,width+2,-axis*a/128)
+    ctx.fillRect(x-width/2,axis,width,-height*b/128)
+    if(a)ctx.strokeRect(x-width/2-1,axis,width+2,-height*a/128)
   }
+  if(focus){
+    // Circle and diamond share the true time coordinate, even when equal.
+    // The dark borders keep both markers visible over a bright peak.
+    function mark(x,value,after){
+      const y=velocityY(value)
+      ctx.beginPath()
+      if(after){
+        ctx.moveTo(x,y-4);ctx.lineTo(x+4,y);ctx.lineTo(x,y+4);ctx.lineTo(x-4,y);ctx.closePath()
+        ctx.fillStyle='#ffbb72';ctx.fill()
+        ctx.strokeStyle='#10191d';ctx.lineWidth=1.5;ctx.stroke()
+      }else{
+        ctx.arc(x,y,5.5,0,2*Math.PI)
+        ctx.strokeStyle='#10191d';ctx.lineWidth=4;ctx.stroke()
+        ctx.strokeStyle='#95c9ff';ctx.lineWidth=2;ctx.stroke()
+      }
+    }
+    for(const [x,bar] of bars){
+      if(bar[3]){mark(x,bar[2],false);if(bar[3]!==bar[2])mark(x,bar[3],false)}
+      if(bar[5]){mark(x,bar[4],true);if(bar[5]!==bar[4])mark(x,bar[5],true)}
+    }
+  }
+  const range=(a,b)=>a===b?String(a):a+'–'+b
+  const scope=(track?'Track '+track+' · ':'')+(pitch===''?'All pitches':'Pitch '+pitch)
+  const counts=hits.toLocaleString()+(hits===1?' attack':' attacks')
+  const summary=scope+' · '+counts+(hits?' · Original '+range(lo,hi)+' · Preview '+range(loNext,hiNext):'')
+  const detail=hits>4?examples:hits>=2?sample:[]
+  const changeLabel=changed.toLocaleString()+' changed'+(hits>4&&changed>2?' · First two changes shown':'')
+  showVoices(focus&&hits>0,summary+' · '+changeLabel,detail)
 }
 function preview(next) {
   if(next.length!==file.notes.length||next.some(n=>!Number.isInteger(n)||n<1||n>127)) throw Error('Invalid velocity preview.')
   values=next
   const n=values.filter((v,i)=>v!==file.notes[i].velocity).length
-  $('#stats').textContent=n.toLocaleString()+' velocities · '+timing.moved.toLocaleString()+' moved · peak '+values.reduce((a,b)=>Math.max(a,b),0)
+  $('#stats').textContent=n.toLocaleString()+(n===1?' velocity changed':' velocities changed')+' · '+timing.moved.toLocaleString()+' moved · file peak '+values.reduce((a,b)=>Math.max(a,b),0)
   updateSave()
   drumStats();draw()
   document.dispatchEvent(new Event('updated'))

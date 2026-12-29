@@ -19,6 +19,15 @@ h2{font-size:20px;font-weight:600;margin:0}h3{font-size:15px;margin-top:18px}
 small,p,label{color:var(--muted)}small,#stats{font-size:13px;font-variant-numeric:tabular-nums}
 #plot,article,#extensions:not(:empty){background:var(--panel);padding:22px;border:1px solid var(--line);border-radius:12px}
 #plot{margin:23px 0 29px}
+#voiceKey{color:#c8d0d3}
+#voiceText,#voiceKey{text-wrap:balance}
+#voiceKey .before{color:#95c9ff}
+#voiceKey .after{color:#ffbb72}
+#voiceReadout{margin-top:10px;border-top:1px solid var(--line);padding-top:9px;font-size:14px;font-variant-numeric:tabular-nums}
+#voiceReadout .rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,202px),1fr));gap:3px 10px;color:#c9d6dc;font-size:13px}
+#voiceReadout .rows:not(:empty){margin-top:5px}
+#voiceReadout .rows span{white-space:nowrap}
+#voiceReadout .changed{color:#ffcc91}
 canvas{display:block;width:100%;height:clamp(165px,25vh,260px);margin:13px 0}
 .fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin:16px 0 20px}
 .fields label{font-size:14px}

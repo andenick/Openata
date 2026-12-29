@@ -45,10 +45,42 @@ def check_file_order(tab):
     assert result == ['latest.mid', 67, '', True, 0, False], result
 
 
+def check_inner_voice(tab, save):
+    # An inner note changes while the overall peak stays at 80.
+    el = tab.locator
+    for voices in (4, 6):
+        notes = b''.join(bytes([0, 0x90 + ch, 60, 80]) for ch in range(voices))
+        ends = b''.join(bytes([0 if ch else 96, 0x80 + ch, 60, 0]) for ch in range(voices))
+        track = notes + ends + bytes.fromhex('00 ff 2f 00')
+        midi = bytes.fromhex('4d546864 00000006 0000 0001 0060 4d54726b') + len(track).to_bytes(4, 'big') + track
+        if voices == 4:
+            # Split the first chord into different pitches.
+            midi = midi.replace(b'\x91\x3c', b'\x91\x40').replace(b'\x81\x3c', b'\x81\x40')
+        name = f'Voices-{voices}.mid'
+        el('#file').set_input_files(dict(name=name, mimeType='audio/midi', buffer=midi))
+        tab.wait_for_function('name=>file.name===name && pendingRead===null', arg=name)
+        el('#reset').click()
+        el('#pitch').select_option('64' if voices == 4 else '60')
+        el('#accent').press('Home')
+        original = el('canvas').evaluate('c=>c.toDataURL()')
+        el('#amount').press('End')
+        assert el('canvas').evaluate('c=>c.toDataURL()') != original
+        summary = el('#voiceReadout').inner_text()
+        if voices == 4:
+            assert 'Pitch 64' in summary and 'Preview 48' in summary
+            assert save('#save').read_bytes() == midi.replace(b'\x91\x40\x50', b'\x91\x40\x30')
+        else:
+            assert '6 changed' in summary and el('#voiceRows > div').count() == 2
+            assert 'Channel 2' in summary and 'Tick 0' in summary
+        el('#reset').click()
+        assert '0 changed' in el('#voiceReadout').inner_text()
+        assert save('#save').read_bytes() == midi
+
+
 def check(playwright, browser_path, folder, panel=None):
     html = ROOT / 'Outputs/Openata Studio.html'
     assert html.read_text(encoding='utf8') == page(catalogue()), 'Rebuild Studio first'
-    browser = playwright.chromium.launch(executable_path=browser_path)
+    browser = playwright.chromium.launch(executable_path=browser_path, args=['--mute-audio'])
     tab = browser.new_page(offline=True)
     tab.set_default_timeout(4000)
     errors = []
@@ -231,6 +263,7 @@ def check(playwright, browser_path, folder, panel=None):
         assert el('#create').is_enabled()
         assert el('#save').is_disabled()
     assert not errors, errors
+    check_inner_voice(tab, save)
     browser.close()
 
 
