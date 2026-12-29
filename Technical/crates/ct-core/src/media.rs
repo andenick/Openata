@@ -96,7 +96,10 @@ impl Sample {
                 b"fmt " if n >= 16 && fmt.is_none() => fmt = Some(chunk),
                 b"data" if audio.is_none() => audio = Some(chunk),
                 b"fmt " | b"data" => return Err("invalid or duplicate WAV chunk"),
-                b"cue " if n >= 4 => {
+                b"cue " => {
+                    if n < 4 {
+                        return Err("truncated cue markers");
+                    }
                     let count = u32at(start);
                     if count > (n - 4) / 24 {
                         return Err("truncated cue markers");
@@ -159,6 +162,7 @@ impl Sample {
         let bytes = &mut sample.bytes;
         bytes.extend_from_slice(b"RIFF\0\0\0\0WAVEfmt \x10\0\0\0");
         bytes.extend_from_slice(&fmt[..16]);
+        bytes[28..32].copy_from_slice(&(rate * stride as u32).to_le_bytes());
         if !sample.cues.is_empty() {
             let n = sample.cues.len() as u32;
             bytes.extend_from_slice(b"cue ");

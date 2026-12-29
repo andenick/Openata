@@ -164,6 +164,37 @@ fn invalid_or_cross_device_state_cannot_replace_a_good_recording() {
 }
 
 #[test]
+fn incomplete_cue_count_is_not_an_empty_marker_list() {
+    // This file already has one marker. A broken second chunk must not be ignored.
+    for n in 0u32..=4 {
+        let mut bytes = fixture(1000);
+        bytes.extend(b"cue ");
+        bytes.extend(n.to_le_bytes());
+        bytes.extend(vec![0; (n + n % 2) as usize]);
+        let size = bytes.len() as u32 - 8;
+        bytes[4..8].copy_from_slice(&size.to_le_bytes());
+        if n < 4 {
+            assert_eq!(Sample::wav(&bytes).err(), Some("truncated cue markers"));
+        } else {
+            assert_eq!(Sample::wav(&bytes).unwrap().cues, [4096]);
+        }
+    }
+}
+
+#[test]
+fn embedded_wav_recomputes_byte_rate_without_changing_audio_or_markers() {
+    let expected = Sample::wav(&fixture(1000)).unwrap();
+    for bad_rate in [0u32, 1, 96000, u32::MAX] {
+        let mut bytes = fixture(1000);
+        bytes[28..32].copy_from_slice(&bad_rate.to_le_bytes());
+        let decoded = Sample::wav(&bytes).unwrap();
+        assert_eq!(&decoded.bytes()[28..32], &96000u32.to_le_bytes());
+        assert_eq!(decoded.bytes(), expected.bytes());
+        assert_eq!(Sample::wav(decoded.bytes()).unwrap().bytes(), expected.bytes());
+    }
+}
+
+#[test]
 fn cue_limit_counts_unique_in_range_positions_across_chunks() {
     let mut bytes = fixture(1000);
     let mut offsets = vec![0u32, 90_000];

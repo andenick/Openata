@@ -26,6 +26,27 @@ test('all PCM widths and float32, mono and stereo preserve sample bytes, rate, l
     assert.deepEqual(Buffer.from(result.wav),original)
   }
 })
+test('reject missing cue counts but preserve a real empty list',()=>{
+  for(let n=0;n<4;n++){
+    const short=chunk('cue ',Buffer.alloc(n))
+    assert.throws(()=>clean(wav(fmt(),data(8),cue(1),short)),/Incomplete WAV cue points/)
+  }
+  assert.deepEqual(clean(wav(fmt(),data(8),cue())).cues,[])
+  assert.deepEqual(clean(wav(fmt(),data(8),cue(1),cue())).cues,[1])
+})
+test('recompute byte rate while preserving PCM and float audio',()=>{
+  for(const [bits,channels,kind] of [[16,1,1],[24,2,1],[32,2,3]]){
+    const good=wav(fmt(bits,channels,kind),data(24))
+    for(const rate of [0,1,0xffffffff]){
+      const source=Buffer.from(good)
+      source.writeUInt32LE(rate,28)
+      const result=clean(source)
+      assert.deepEqual(Buffer.from(result.wav),good)
+      assert.deepEqual(clean(result.wav).wav,result.wav)
+      assert.equal(source.readUInt32LE(28),rate)
+    }
+  }
+})
 test('strip recorder text, trailing data and extra format bytes, retain only sorted in-range cue positions',()=>{
   const source=bytes(wav(chunk('LIST','private'),chunk('bext','another field'),data(100),
     fmt(16,1,1,48000,2,Buffer.from('private format')),cue(33,0,9,9,50,87)),'tail')

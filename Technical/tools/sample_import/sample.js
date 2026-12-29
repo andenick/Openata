@@ -26,7 +26,8 @@ const Sample = (() => {
         if (data) throw Error('Multiple audio chunks are unsupported.')
         data = start
         length = n
-      } else if (name === 'cue ' && n >= 4) {
+      } else if (name === 'cue ') {
+        if (n < 4) throw Error('Incomplete WAV cue points.')
         const count = u32(start)
         if (count * 24 > n - 4) throw Error('Incomplete WAV cue points.')
         // Keep the earliest 63 unique positive offsets even across cue chunks.
@@ -71,6 +72,7 @@ const Sample = (() => {
     const word = (i, text) => wav.set(encoder.encode(text), i)
     word(0, 'RIFF'); put(4, wav.length - 8); word(8, 'WAVEfmt '); put(16, 16)
     wav.set(b.subarray(fmt, fmt + 16), 20)
+    put(28, rate * stride)
     if (extra) {
       word(36, 'cue '); put(40, extra - 8); put(44, cues.length)
       cues.forEach((frame, i) => {
