@@ -56,7 +56,9 @@ fn echo_gain(mic: f32) -> f32 {
 }
 /// Linear gain of the whole box at a frequency.
 fn raw_at(f: &[BiquadCoeffs; 8], sr: f32, kind: usize, mic: f32, hz: f32) -> f32 {
-    let mut g: f32 = f.iter().map(|c| c.magnitude_at(hz, sr)).product();
+    with_echo(f.iter().map(|c| c.magnitude_at(hz, sr)).product(), kind, mic, hz)
+}
+fn with_echo(mut g: f32, kind: usize, mic: f32, hz: f32) -> f32 {
     if kind != NONE {
         let (mut re, mut im) = (1.0f32, 0.0f32);
         for (ms, a) in BOXES[kind].echoes {
@@ -69,19 +71,29 @@ fn raw_at(f: &[BiquadCoeffs; 8], sr: f32, kind: usize, mic: f32, hz: f32) -> f32
     g
 }
 /// Gain that makes every box equally loud on a guitar-like spectrum.
-fn level(f: &[BiquadCoeffs; 8], sr: f32, kind: usize, mic: f32) -> f32 {
+fn level(f: &[BiquadCoeffs; 8], sr: f32, kind: usize, mic: f32, fixed: &mut [f32; 36], rebuild: bool) -> f32 {
+    if kind == NONE {
+        return 1.0;
+    }
     let (mut sum, mut all) = (0.0f32, 0.0f32);
-    for k in 0..36 {
+    for (k, prefix) in fixed.iter_mut().enumerate() {
         let hz = 70.0 * 100f32.powf(k as f32 / 35.0);
         let w = 1.0 / (1.0 + (hz / 1800.0).powi(2));
-        sum += w * raw_at(f, sr, kind, mic, hz).powi(2);
+        // Highpass and the first three peaks depend only on sample rate and cabinet.
+        // prepare() invalidates key, so the first set after any rate change rebuilds.
+        if rebuild {
+            *prefix = f[..4].iter().map(|c| c.magnitude_at(hz, sr)).product();
+        }
+        // Preserve the original left-to-right f32 product.
+        let g = f[4..].iter().fold(*prefix, |gain, c| gain * c.magnitude_at(hz, sr));
+        sum += w * with_echo(g, kind, mic, hz).powi(2);
         all += w;
     }
     (all / sum).sqrt()
 }
 pub fn response_at(kind: usize, mic: f32, sr: f32) -> impl Fn(f32) -> f32 {
     let f = filters(sr, kind, mic);
-    let g = level(&f, sr, kind, mic);
+    let g = level(&f, sr, kind, mic, &mut [0.0; 36], true);
     move |hz| raw_at(&f, sr, kind, mic, hz) * g
 }
 
@@ -94,11 +106,12 @@ pub struct Cab {
     gain: f32,
     to: f32,
     echo: f32,
+    fixed: [f32; 36],
 }
 impl Cab {
     pub fn new() -> Self {
         let f = || std::array::from_fn(|_| Biquad::new());
-        Self { sr: 48_000.0, kind: 0, key: (9, 0.0), f: [f(), f()], line: [DelayLine::new(), DelayLine::new()], gain: 1.0, to: 1.0, echo: 1.0 }
+        Self { sr: 48_000.0, kind: 0, key: (9, 0.0), f: [f(), f()], line: [DelayLine::new(), DelayLine::new()], gain: 1.0, to: 1.0, echo: 1.0, fixed: [0.0; 36] }
     }
     pub fn prepare(&mut self, sr: f32) {
         self.sr = sr;
@@ -122,7 +135,7 @@ impl Cab {
         for ch in &mut self.f {
             ch.iter_mut().zip(c).for_each(|(f, c)| f.set(c));
         }
-        self.to = level(&c, self.sr, kind, mic);
+        self.to = level(&c, self.sr, kind, mic, &mut self.fixed, snap);
         self.echo = echo_gain(mic);
         if snap {
             self.gain = self.to;
@@ -151,5 +164,46 @@ impl Cab {
             out += a * self.echo * l.read_cubic(ms * 0.001 * self.sr);
         }
         out * self.gain
+    }
+}
+
+#[test]
+fn cabinet_level_matches_uncached_sweep() {
+    let mut cab = Cab::new();
+    for sr in [44_100.0, 48_000.0, 96_000.0, 192_000.0, 44_100.0] {
+        // End and start each rate at the same key to catch stale cached gains.
+        cab.prepare(sr);
+        for kind in [0, 1, 2, NONE, 2, 3, 4, 0] {
+            for step in (0..=16).chain((0..=16).rev()) {
+                let mic = step as f32 / 16.0;
+                cab.set(kind, mic);
+                let coeffs = filters(sr, kind, mic);
+                // Original level calculation, evaluating all eight filters at every point.
+                let (mut sum, mut all) = (0.0f32, 0.0f32);
+                for k in 0..36 {
+                    let hz = 70.0 * 100f32.powf(k as f32 / 35.0);
+                    let w = 1.0 / (1.0 + (hz / 1800.0).powi(2));
+                    sum += w * raw_at(&coeffs, sr, kind, mic, hz).powi(2);
+                    all += w;
+                }
+                let expected = (all / sum).sqrt();
+                assert_eq!(cab.to, expected, "sr={sr} kind={kind} mic={mic}");
+                if step == 8 {
+                    cab.reset();
+                    assert_eq!(cab.gain, expected);
+                }
+                let response = response_at(kind, mic, sr);
+                for hz in [82.0, 135.0, 430.0, 1500.0, 3300.0, 6500.0] {
+                    assert_eq!(response(hz), raw_at(&coeffs, sr, kind, mic, hz) * expected);
+                }
+                for ch in 0..2 {
+                    let y = cab.tick(ch, 0.25);
+                    assert!(y.is_finite());
+                    if kind == NONE {
+                        assert_eq!(y, 0.25);
+                    }
+                }
+            }
+        }
     }
 }
