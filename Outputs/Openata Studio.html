@@ -845,6 +845,7 @@ $('#division').onchange=showGrid
 $('#step').ontoggle=showGrid
 document.addEventListener('updated',showGrid)
 let file,values,timing,section='dynamics'
+let pendingRead=null
 const config=Study.defaults()
 const emptyPattern=$('#pattern').textContent
 const drums = new Map(), lanes = new Map()
@@ -1020,7 +1021,7 @@ function preview(next) {
   values=next
   const n=values.filter((v,i)=>v!==file.notes[i].velocity).length
   $('#stats').textContent=n.toLocaleString()+' velocities · '+timing.moved.toLocaleString()+' moved · peak '+values.reduce((a,b)=>Math.max(a,b),0)
-  $('#save').disabled=!file.bytes||!!file.sample
+  updateSave()
   drumStats();draw()
   document.dispatchEvent(new Event('updated'))
 }
@@ -1042,18 +1043,39 @@ function update(){
     document.dispatchEvent(new Event('updated'))
   }
 }
-$('#file').onchange=async e=>{
-  const input=e.target.files[0]
-  if(!input)return
-  try{
-    if(input.size>32*1024*1024) throw Error('File exceeds 32 MB.')
-    openClip({...Midi.read(await input.arrayBuffer()),name:input.name})
-  }catch(err){warn(err.message)}
-  e.target.value=''
+function updateSave() {
+  $('#save').disabled=!!pendingRead||!values||!file.bytes||!!file.sample
 }
+// File and recipe reads share one selection. An older completion must
+// never replace the active clip, its settings or a more recent error.
+function onSelection(id,read,apply) {
+  $(id).onchange=async e=>{
+    const input=e.target.files[0]
+    if(!input)return
+    e.target.value=''
+    const request={id,clip:file}
+    pendingRead=request
+    updateSave()
+    try {
+      const data=await read(input)
+      if(pendingRead===request && file===request.clip) apply(data,input.name)
+    } catch(err) {
+      if(pendingRead===request)warn(err.message)
+    } finally {
+      if(pendingRead===request){
+        pendingRead=null
+        updateSave()
+      }
+    }
+  }
+}
+onSelection('#file',input=>{
+  if(input.size>32*1024*1024)throw Error('File exceeds 32 MB.')
+  return input.arrayBuffer()
+},(data,name)=>openClip({...Midi.read(data),name}))
 $('#save').onclick=()=>{
   try {
-    if(!values||file.sample)return
+    if($('#save').disabled)return
     download(basename()+' - Dynamics.mid',Midi.write(file,values,settings()),'audio/midi')
   }catch(e){warn(e.message)}
 }
@@ -1072,21 +1094,21 @@ function applyRecipe(s) {
   })
   update()
 }
-$('#reset').onclick=()=>applyRecipe({...config,...(clock.complete?clock.grid:{}),amount:0,followMeter:true,meters:[clock.meterA,config.meters[1]]})
-$('#loadRecipe').onclick=()=>$('#sideFile').click()
-$('#sideFile').onchange=async e=>{
-  const input=e.target.files[0]
-  if(!input)return
-  try {
-    if(input.size>128*1024)throw Error('Choose a recipe under 128 KB.')
-    const s=Study.recipe(await input.text(),file.notes,!!file.bytes)
-    applyRecipe(s)
-    $('#groove').open=!!s.lanes.length
-    $('#pattern').textContent='Loaded '+input.name+'. '+(s.followMeter===undefined?'Older recipes use a fixed manual grid. ':
-      s.followMeter && !clock.grid?'No MIDI meter was available. Using the stored manual grid. ':'')+'Review before saving.'
-  } catch(e){warn(e.message)}
-  finally { e.target.value='' }
+$('#reset').onclick=()=>{
+  if(pendingRead?.id==='#sideFile')pendingRead=null
+  applyRecipe({...config,...(clock.complete?clock.grid:{}),amount:0,followMeter:true,meters:[clock.meterA,config.meters[1]]})
 }
+$('#loadRecipe').onclick=()=>$('#sideFile').click()
+onSelection('#sideFile',input=>{
+  if(input.size>128*1024)throw Error('Choose a recipe under 128 KB.')
+  return input.text()
+},(data,name)=>{
+  const s=Study.recipe(data,file.notes,!!file.bytes)
+  applyRecipe(s)
+  $('#groove').open=!!s.lanes.length
+  $('#pattern').textContent='Loaded '+name+'. '+(s.followMeter===undefined?'Older recipes use a fixed manual grid. ':
+    s.followMeter && !clock.grid?'No MIDI meter was available. Using the stored manual grid. ':'')+'Review before saving.'
+})
 $('#exportRecipe').onclick=()=>{
   try {
     const recipe=Study.serialize({...settings(),meters:meters()})

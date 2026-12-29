@@ -8,6 +8,43 @@ from playwright.sync_api import sync_playwright
 from build import ROOT, catalogue, page
 
 
+def check_file_order(tab):
+    # Release pending reads in a known order without relying on disk speed.
+    result = tab.evaluate("""async () => {
+      const original = file.bytes.slice()
+      const read = (selector, input) => $(selector).onchange({target:{files:[input]}})
+      const slow = () => {
+        let resolve, reject
+        const wait = new Promise((ok, err) => { resolve=ok; reject=err })
+        return {resolve, reject, name:'slow', arrayBuffer:()=>wait, text:()=>wait}
+      }
+      const fresh = {name:'latest.mid', arrayBuffer:async()=>original}
+      const recipe = amount=>JSON.stringify(Study.serialize({...settings(), meters:meters(), amount}))
+      const old = slow(), stale = read('#file', old)
+      await read('#file', fresh)
+      old.resolve(original)
+      await stale
+      const selected = file.name
+      const earlier = slow(), loading = read('#sideFile', earlier)
+      await read('#sideFile', {name:'latest.json', text:async()=>recipe(67)})
+      earlier.resolve(recipe(34))
+      await loading
+      const amount = settings().amount
+      const failed = slow(), delayed = read('#sideFile', failed)
+      await read('#file', fresh)
+      failed.reject(Error('obsolete'))
+      await delayed
+      const notice = $('#notice').textContent
+      const reset = slow(), late = read('#sideFile', reset)
+      const savingBlocked = $('#save').disabled
+      $('#reset').click()
+      reset.resolve(recipe(98))
+      await late
+      return [selected, amount, notice, savingBlocked, settings().amount, $('#save').disabled]
+    }""")
+    assert result == ['latest.mid', 67, '', True, 0, False], result
+
+
 def check(playwright, browser_path, folder, panel=None):
     html = ROOT / 'Outputs/Openata Studio.html'
     assert html.read_text(encoding='utf8') == page(catalogue()), 'Rebuild Studio first'
@@ -185,6 +222,8 @@ def check(playwright, browser_path, folder, panel=None):
     el('#sideFile').set_input_files(dict(name='Old.json', mimeType='application/json', buffer=json.dumps(auto).encode()))
     tab.wait_for_function("document.querySelector('#meterMode').value === 'manual'")
     assert 'Older recipes' in el('#pattern').inner_text()
+    assert save('#save').read_bytes() == changed
+    check_file_order(tab)
     assert save('#save').read_bytes() == changed
     if panel:
         tab.evaluate("openClip({ticket:'test',name:'Test',notes:[{track:1,pitch:36,beat:0,velocity:80}]})")
