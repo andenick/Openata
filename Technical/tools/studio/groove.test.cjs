@@ -157,3 +157,22 @@ test('channel diagnostics handle running status, key pressure, shared gestures, 
   assert.equal(rows[1].pressure,1)
   assert.deepEqual(m.expression({notes:[]}),[])
 })
+test('overlapping strikes keep one pitch active until its final recorded release',()=>{
+  for(const off of [[1,128,60,0],[1,144,60,0],[1,60,0]]){
+    const f=m.read(midi(track([[0,144,60,92],[1,60,88],[1,208,13],[1,144,60,79],off,
+      [1,128,60,5],[1,144,64,96],[1,208,20],[1,176,74,95],[1,224,32,72],
+      [1,128,60,0],[1,208,25],[1,128,64,0]])))
+    const [row]=m.expression(f)
+    assert.equal(row.peakKeys,2)
+    assert.equal(row.hits,4)
+    assert.equal(row.shared,3)
+  }
+})
+test('channel resets clear repeated strikes without affecting a neighboring channel',()=>{
+  for(const cc of [120,123]){
+    const f=m.read(midi(track([[0,144,60,80],[0,60,90],[0,145,60,80],[0,60,90],
+      [1,176,cc,0],[1,129,60,0],[1,144,65,85],[0,145,65,83],[1,208,11],[0,209,11],
+      [1,128,65,0],[0,129,65,0],[0,60,0]])))
+    assert.deepEqual(m.expression(f).map(x=>[x.peakKeys,x.shared]),[[1,0],[2,1]])
+  }
+})

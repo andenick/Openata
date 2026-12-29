@@ -176,16 +176,20 @@ const Midi = (() => {
         if(cmd===11 && ![74,120,123].includes(p)) continue
         if(!channels.has(channel)) {
           const row={track:track+1,channel,hits:0,peakKeys:0,pressure:0,polyPressure:0,slide:0,bend:0,shared:0}
-          channels.set(channel,{row,keys:new Set()})
+          channels.set(channel,{row,keys:new Map()})
           rows.push(row)
         }
         const {row,keys}=channels.get(channel)
         if(cmd===8 || cmd===9) {
           if(cmd===9 && v>0) {
-            keys.add(p)
+            keys.set(p,(keys.get(p)||0)+1)
             row.hits++
             row.peakKeys=Math.max(row.peakKeys,keys.size)
-          } else keys.delete(p)
+          } else {
+            const held=keys.get(p)||0
+            if (held>1) keys.set(p,held-1)
+            else keys.delete(p)
+          }
         } else if(cmd===11 && p!==74) keys.clear()
         else if(cmd===10) row.polyPressure++
         else {
