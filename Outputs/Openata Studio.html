@@ -255,6 +255,7 @@ const Midi = (() => {
       throw Error('Use a beat-based MIDI file of type 0 or 1.')
     i = 8 + header
     const notes = [], chunks = [], controls = new Map(), uncertain = new Set(), rates = [], signatures = []
+    const packets = new Map()
     let count = 0
     for (let track = 1; track <= tracks; track++) {
       if (tag() !== 'MTrk') throw Error('Expected a MIDI track.')
@@ -282,6 +283,16 @@ const Midi = (() => {
           } else if (status !== 240 && status !== 247) throw Error('Unsupported system status.')
           const n = variable()
           need(n); i += n
+          // A system message can span several F0/F7 packets. Preserve their
+          // order relative to every channel, even when tracks are merged.
+          if (status === 240 || status === 247) {
+            const group=packets.get(time)
+            if (!group) packets.set(time,{track,first:start,last:start})
+            else {
+              group.last=start
+              if (group.track!==track) group.track=0
+            }
+          }
           // Retain explicit set-tempo events for analysis. A malformed event interrupts
           // the known tempo until a valid event arrives. Do not assume 120 BPM.
           if (meta === 81) {
@@ -317,7 +328,10 @@ const Midi = (() => {
         event.end = i
       }
       for (const key of held.keys()) uncertain.add(key)
-      chunk.stop ??= time
+      if (chunk.stop === undefined) {
+        chunk.stop=time
+        chunk.implicitEnd=true
+      }
       end = bytes.length
     }
     if (!notes.length) throw Error('No sounding note attacks found.')
@@ -341,7 +355,8 @@ const Midi = (() => {
       }
       if (segment) n.meter=segment
     }
-    return {notes, bytes, ppq, tracks, chunks, controls, uncertain, tempos, meters}
+    const packetTicks=[...packets.keys()].sort((a,b)=>a-b)
+    return {notes, bytes, ppq, tracks, chunks, controls, uncertain, tempos, meters, packets, packetTicks}
   }
 
   // Seconds to the final track end. A gap without an unambiguous tempo
@@ -397,9 +412,10 @@ const Midi = (() => {
   }
 
   // Keep attacks and releases on the same side of channel expression, program and pedal changes.
-  function crosses(times, tick, shift) {
+  function crosses(times, tick, shift, interior=false) {
     if (!times) return false
-    const left = Math.min(tick,tick+shift), right = Math.max(tick,tick+shift)
+    const left = Math.min(tick,tick+shift)+(interior?1:0)
+    const right = Math.max(tick,tick+shift)-(interior?1:0)
     let lo=0, hi=times.length
     while (lo<hi) {
       const mid = (hi+lo)>>1
@@ -407,6 +423,18 @@ const Midi = (() => {
       else hi=mid
     }
     return times[lo]<=right
+  }
+
+  function crossesPacket(file, track, event, shift) {
+    if (!file.packetTicks.length) return false
+    const {tick,start}=event
+    if (crosses(file.packetTicks,tick,shift,true)) return true
+    // Equal ticks in one track retain byte order in retime(). Ties across
+    // tracks have no reliable order. Keep these notes where they were.
+    const from=file.packets.get(tick), to=file.packets.get(tick+shift)
+    if (to && to.track!==track) return true
+    if (!from) return false
+    return from.track!==track || (shift>0 ? start<from.last : start>from.first)
   }
 
   // Drift is a deterministic function of the original position within the cycle.
@@ -442,8 +470,12 @@ const Midi = (() => {
       const shift = Math.sign(delta)*Math.round(Math.abs(delta))
       if (!Number.isFinite(shift) || Math.abs(shift)>4*ppq) throw Error('Invalid timing offset.')
       if (!shift) continue
+      const chunk=file.chunks[n.track-1]
       if (file.uncertain.has(n.key) || !n.off) block(i,'ambiguous or missing releases')
-      else if (n.tick+shift<0 || n.off.tick+shift>file.chunks[n.track-1].stop) block(i,'track boundaries')
+      else if (n.tick+shift<0 || n.off.tick+shift>chunk.stop || (chunk.implicitEnd && n.off.tick===chunk.stop))
+        block(i,'track boundaries')
+      else if (crossesPacket(file,n.track,n.on,shift) || crossesPacket(file,n.track,n.off,shift))
+        block(i,'system messages')
       else if (crosses(file.controls.get(n.channel),n.tick,shift) || crosses(file.controls.get(n.channel),n.off.tick,shift))
         block(i,'controller changes')
       else shifts[i]=shift

@@ -15,6 +15,8 @@ Choose **Manual** under **Tempo reference** for a constant estimate and report t
 
 **Save MIDI copy** keeps the original tempo and signature events at their original ticks, even with manual overrides. The preview and export edit note velocities and optionally shift paired note attacks and releases. Crossing a tempo change preserves duration in ticks, so elapsed seconds may change. With Mix at zero the output is byte-identical.
 
+**Groove by drum** keeps a note in place if its attack or release would cross a system message packet. This protects split SysEx messages. Events at the same tick retain their original order within one track. If a packet on another track makes that order uncertain, Studio keeps the original timing. In files missing an end marker, Studio also holds notes whose release defines the track end. Other eligible notes can still move.
+
 ## Missing data and older recipes
 
 Missing, conflicting or malformed marks stay unknown until the next valid event. Studio does not infer 120 BPM. An unknown meter interval uses the manual fields, initially four quarters from zero. Supported signatures use a positive numerator, a denominator from 1 to 128 in powers of two and standard notation of eight thirty-second notes per MIDI quarter. Other marks remain in the saved copy.

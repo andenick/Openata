@@ -11,6 +11,50 @@ const role=(pitch,offset,more={})=>({track:1,pitch,offset,name:'',drift:0,pin:fa
 const setup=(...lanes)=>({...study.defaults(),accent:0,amount:100,lanes})
 const edited=(f,opts)=>m.write(f,m.shape(f.notes,opts),opts)
 const info=f=>f.notes.map(n=>[n.track,n.pitch,n.velocity,n.tick,n.off?.tick,n.channel])
+test('groove keeps notes clear of split system messages and permits independent edits',()=>{
+  const f=m.read(midi(track([[0,144,36,90],[4,128,36,0],[6,240,2,125,1],
+    [20,247,2,2,247],[2,144,37,90],[4,128,37,0],[8,144,38,80],[4,128,38,0]])))
+  const opts=setup(role(36,5),role(37,-2),role(38,5))
+  const g=m.groove(f,opts)
+  assert.deepEqual([...g.shifts],[0,0,24])
+  assert.equal(g.reasons['system messages'],2)
+  const copy=m.read(edited(f,opts))
+  assert.deepEqual(copy.chunks[0].events.map(e=>[e.tick,e.status]),[
+    [0,144],[4,128],[10,240],[30,247],[32,144],[36,128],[68,144],[72,128],[148,255]])
+  assert.deepEqual(edited(f,{...opts,amount:0}),f.bytes)
+})
+test('guard both edges of a note, including packets in another track',()=>{
+  const notes=track([[0,144,36,90],[20,128,36,0]])
+  const opts=setup(role(36,5))
+  for(const tick of [0,12,24,32,44]){
+    const f=m.read(midi(notes,track([[tick,240,2,125,247]])))
+    assert.deepEqual(edited(f,opts),f.bytes)
+  }
+  const after=m.read(midi(notes,track([[45,240,2,125,247]])))
+  assert.equal(m.read(edited(after,opts)).notes[0].off.tick,44)
+})
+test('system and note order on a shared tick survives a shift',()=>{
+  for(const [events,moved] of [
+    [[[0,240,2,125,247],[0,144,36,90],[4,128,36,0]],1],
+    [[[0,144,36,90],[0,240,2,125,247],[4,128,36,0]],0],
+    [[[0,144,36,90],[4,128,36,0],[24,240,2,125,247]],1]
+  ]) {
+    const f=m.read(midi(track(events))),opts=setup(role(36,5))
+    assert.equal(m.groove(f,opts).moved,moved)
+    assert.deepEqual(m.read(edited(f,opts)).chunks[0].events.map(e=>e.status),f.chunks[0].events.map(e=>e.status))
+  }
+})
+test('a missing end marker cannot shorten a track when its last release moves earlier',()=>{
+  const raw=track([[24,144,38,70],[4,128,38,0],[22,144,36,90],[40,128,36,0]])
+  raw.splice(-4)
+  raw[7]-=4
+  const f=m.read(midi(raw)),opts=setup(role(36,-5),role(38,1))
+  const copy=m.read(edited(f,opts))
+  assert.equal(copy.chunks[0].stop,90)
+  assert.equal(copy.notes[0].tick,29)
+  assert.equal(copy.notes[1].tick,50)
+  assert.deepEqual(edited(f,{...opts,amount:0}),f.bytes)
+})
 test('zero mix preserves exact bytes, moving one drum respects lengths, running status and controllers',()=>{
   const original=midi(track([[0,144,36,98],[0,42,87],[8,145,39,78],[2,225,1,2],[3,255,1,2,90,91],
     [7,128,36,30],[0,42,80],[30,145,39,0],[18,240,2,12,247]]),track([[0,255,81,3,7,161,32],[25,144,44,99],[10,44,0]]))
