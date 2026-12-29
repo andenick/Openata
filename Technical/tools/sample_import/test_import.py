@@ -97,6 +97,44 @@ def browser_test():
         assert len(slices) == 16 and 'key=36 offset=0 end=749 ' in slices[0]
         assert 'key=51 offset=11250 end=11999 ' in slices[-1]
         verify(save('#rack'))
+        # A text drop and an accidental multi-file drop must not clear a slice map.
+        tab.evaluate("""() => {
+          for (const count of [0, 2]) {
+            const transfer = new DataTransfer()
+            if (!count) transfer.setData('text/plain', 'not a file')
+            for (let i=0; i<count; i++) transfer.items.add(new File([], i+'.wav'))
+            document.dispatchEvent(new DragEvent('drop', {dataTransfer:transfer}))
+          }
+        }""")
+        assert tab.locator('#layout').input_value() == '16'
+        assert save('#sfz').decode().splitlines() == slices
+        verify(save('#rack'))
+
+        # Hold the read until the user cancels or picks a replacement.
+        for action in ['cancel', 'replace', 'fail']:
+            state = tab.evaluate("""async ([bytes, action]) => {
+              const data = Uint8Array.from(bytes)
+              let finish, fail
+              const wait = new Promise((ok, bad) => { finish=ok; fail=bad })
+              const pending = choose([{name:'slow.wav', size:data.length, arrayBuffer:()=>wait}])
+              const ready = !el('clear').disabled && el('rack').disabled && el('sfz').disabled
+              if (action==='replace') await choose([new File([data], 'recent.wav')])
+              else el('clear').click()
+              const status = el('status').textContent
+              if (action==='fail') fail(Error('Late read failure'))
+              else finish(data.buffer)
+              await pending
+              return [ready, status===el('status').textContent, el('clear').textContent]
+            }""", [list(source), action])
+            assert state == [True, True, 'Clear']
+            if action == 'replace':
+                assert tab.locator('#name').inner_text() == 'recent.wav'
+                verify(save('#rack'))
+            else:
+                assert tab.locator('#info').is_hidden()
+                assert tab.locator('#rack').is_disabled() and tab.locator('#sfz').is_disabled()
+        tab.locator('#file').set_input_files(dict(name='Again.wav', mimeType='audio/wav', buffer=source))
+        tab.locator('#rack:enabled').wait_for()
         tab.locator('#clear').click()
         assert tab.locator('#layout').input_value() == 'keys'
         assert tab.locator('#info').is_hidden()

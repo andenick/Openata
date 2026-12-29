@@ -18,6 +18,7 @@ function clearSample() {
   preview = null
   el('name').textContent = 'Drop one WAV file here'
   el('choose').textContent = 'Choose WAV'
+  el('clear').textContent = 'Clear'
   el('info').hidden = el('audioNote').hidden = el('sfzNote').hidden = true
   el('rack').disabled = el('sfz').disabled = el('clear').disabled = true
   statusLine('Choose a recording you have permission to use. The original file stays untouched.')
@@ -53,12 +54,19 @@ function updateMapping() {
 }
 el('layout').onchange = updateMapping
 async function choose(files) {
+  // A text drop or a group of files is not a request to replace the take.
+  if (!files.length) return
+  if (files.length !== 1) {
+    statusLine('Choose one WAV file at a time.', true)
+    return
+  }
   clearSample()
   const rev = revision
   try {
-    if (files.length !== 1) throw Error('Choose one WAV file at a time.')
     const file = files[0]
     if (file.size > Sample.limit) throw Error('Choose a WAV of 8 MiB or less.')
+    el('clear').textContent = 'Cancel import'
+    el('clear').disabled = false
     statusLine('Checking the recording…')
     const buffer = await file.arrayBuffer()
     if (revision !== rev) return
@@ -74,10 +82,15 @@ async function choose(files) {
     preview = URL.createObjectURL(new Blob([wav], {type:'audio/wav'}))
     el('listen').onerror = () => { if (rev === revision) el('audioNote').hidden = false }
     el('listen').src = preview
-    el('rack').disabled = el('clear').disabled = false
+    el('rack').disabled = false
     statusLine('Ready to save · '+frames.toLocaleString()+' frames at the original sample rate.')
   } catch (e) {
-    if (revision === rev) statusLine(e.message, true)
+    if (revision === rev) {
+      clearSample()
+      statusLine(e.message, true)
+    }
+  } finally {
+    if (revision === rev) el('clear').textContent = 'Clear'
   }
 }
 function download(name, blob) {
@@ -112,11 +125,11 @@ el('file').onchange = e => {
 }
 document.ondragover = e => {
   e.preventDefault()
-  document.body.classList.add('drag')
+  document.body.classList.toggle('drag', !!e.dataTransfer?.types.includes('Files'))
 }
 document.ondragleave = e => { if (!e.relatedTarget) document.body.classList.remove('drag') }
 document.ondrop = e => {
   e.preventDefault()
   document.body.classList.remove('drag')
-  choose(e.dataTransfer.files)
+  if (e.dataTransfer) choose(e.dataTransfer.files)
 }
